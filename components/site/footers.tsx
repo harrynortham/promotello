@@ -1,5 +1,6 @@
 "use client";
 
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiExternalLink } from "react-icons/fi";
@@ -39,14 +40,21 @@ const marketingFooters = {
         homeHref: "/",
         tagline: "Discover great local offers. Save them to your wallet. Enjoy more for less.",
         groups: [
-            {
-                title: "Explore",
-                links: [
-                    { label: "Browse offers", href: "/offers" },
-                    { label: "Categories", href: "/categories" },
-                    { label: "Businesses", href: "/businesses" },
-                ],
-            },
+            // The directory group, only while the directory is shown
+            // (lib/features.ts). A footer full of links to a page that
+            // sends you back here is worse than a shorter footer.
+            ...(DIRECTORY_ENABLED
+                ? [
+                      {
+                          title: "Explore",
+                          links: [
+                              { label: "Browse offers", href: "/offers" },
+                              { label: "Categories", href: "/categories" },
+                              { label: "Businesses", href: "/businesses" },
+                          ],
+                      },
+                  ]
+                : []),
             {
                 title: "Your account",
                 links: [
@@ -93,7 +101,9 @@ const marketingFooters = {
                 title: "Promotello",
                 links: [
                     { label: "About us", href: "/business/about" },
-                    { label: "Explore local offers", href: "/explore", external: true },
+                    ...(DIRECTORY_ENABLED
+                        ? [{ label: "Explore local offers", href: "/explore", external: true }]
+                        : []),
                     { label: "Contact", href: "/business/contact" },
                 ],
             },

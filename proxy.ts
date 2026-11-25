@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { safeNextPath } from "@/lib/redirects";
-import { movedAddress } from "@/lib/slugs";
+import { DIRECTORY_ENABLED } from "@/lib/features";
+import { isLiveCitySegment, movedAddress } from "@/lib/slugs";
 
 // 1. A business's handle, /@harbourgrind, is served by /bio/<handle>.
 //    Rewritten here rather than routed, because a folder named "@..."
@@ -27,6 +28,23 @@ export async function proxy(request: NextRequest) {
     }
 
     if (pathname.startsWith("/businesses/") || pathname.startsWith("/offers/")) {
+        // A city listing wearing an item's address: /offers/bristol and
+        // /businesses/bristol are the directory, and the directory is
+        // hidden (lib/features.ts).
+        //
+        // Here rather than in the page, because those pages stream: the
+        // 200 is already sent by the time the component that knows it
+        // is a city gets to run, and a redirect after that cannot
+        // change the status. The single offer and the single shop that
+        // share these addresses are untouched.
+        if (!DIRECTORY_ENABLED) {
+            const segment = pathname.split("/")[2];
+
+            if (segment && (await isLiveCitySegment(segment))) {
+                return NextResponse.redirect(new URL("/", request.url), 307);
+            }
+        }
+
         const moved = await movedAddress(pathname);
         return moved ? NextResponse.redirect(new URL(`${moved}${search}`, request.url), 308) : NextResponse.next();
     }

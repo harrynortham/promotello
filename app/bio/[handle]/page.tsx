@@ -11,7 +11,6 @@ import {
     FiGift,
     FiGlobe,
     FiMapPin,
-    FiClock,
     FiLink,
     FiMessageCircle,
     FiPhone,
@@ -37,7 +36,7 @@ import { cardLine } from "@/lib/loyalty-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
-import { businessPath, handlePath, offerPath } from "@/lib/slugs";
+import { handlePath, offerPath } from "@/lib/slugs";
 import { worthIndexing } from "@/lib/indexing";
 import { businessJsonLd, breadcrumbJsonLd } from "@/lib/business-schema";
 import { getLiveCities } from "@/lib/cities";
@@ -825,7 +824,6 @@ async function BioContent({ params, searchParams }: PageProps) {
     const tokenClaims = Boolean(
         exampleRows && (Array.isArray(exampleRows) ? exampleRows.length > 0 : true),
     );
-    const logo = storedImage(business.logo_url);
     const cover = storedImage(business.cover_image_url);
     // Every link out carries where it came from, so the business can be
     // told whether its bio is worth the slot it takes up.

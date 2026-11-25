@@ -1,16 +1,23 @@
 "use client";
 
-import { EVENTS_ENABLED } from "@/lib/features";
+import { DIRECTORY_ENABLED, EVENTS_ENABLED } from "@/lib/features";
 
 import { SiteHeader, type HeaderLink } from "./site-header";
 
 // One header component, configured per area of the site.
 
 const customerLinks: HeaderLink[] = [
-    { label: "Explore", href: "/explore", icon: "explore" },
-    { label: "Offers", href: "/offers", icon: "offers" },
-    { label: "Categories", href: "/categories", icon: "categories" },
-    { label: "Businesses", href: "/businesses", icon: "businesses" },
+    // The directory, shown only when it is switched on
+    // (lib/features.ts). Listed here rather than removed so turning it
+    // back on is one constant.
+    ...(DIRECTORY_ENABLED
+        ? ([
+              { label: "Explore", href: "/explore", icon: "explore" },
+              { label: "Offers", href: "/offers", icon: "offers" },
+              { label: "Categories", href: "/categories", icon: "categories" },
+              { label: "Businesses", href: "/businesses", icon: "businesses" },
+          ] as const)
+        : []),
     ...(EVENTS_ENABLED ? [{ label: "Events", href: "/events", icon: "events" as const }] : []),
 ];
 

@@ -1,9 +1,10 @@
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { FiArrowLeft } from "react-icons/fi";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -218,6 +219,11 @@ async function AreaContent({ params }: PageProps) {
 }
 
 export default function AreaPage(props: PageProps) {
+    // Hidden with the rest of the directory (lib/features.ts). Home
+    // rather than a 404: somebody who followed an old link has not done
+    // anything wrong, and the home page is where we would rather they
+    // were.
+    if (!DIRECTORY_ENABLED) redirect("/");
     return (
         <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 sm:px-10"><Skeleton className="h-72 rounded-3xl" /></div>}>

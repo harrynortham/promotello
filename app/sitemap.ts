@@ -7,7 +7,7 @@ import { blogCategories } from "@/keystatic.config";
 import { getPosts } from "@/lib/blog";
 import { areaPath, getLiveCities } from "@/lib/cities";
 import { filterBusinesses, filterOffers, getCategories, getLiveOffers, getPublicBusinesses } from "@/lib/listings";
-import { EVENTS_ENABLED } from "@/lib/features";
+import { DIRECTORY_ENABLED, EVENTS_ENABLED } from "@/lib/features";
 
 import { absoluteUrl } from "@/lib/site";
 import { createPublicClient } from "@/utils/supabase/public";
@@ -15,10 +15,10 @@ import { worthIndexing } from "@/lib/indexing";
 
 const staticPaths = [
     "/",
-    "/offers",
-    "/businesses",
-    "/explore",
-    "/categories",
+    // The directory's own addresses go in only when it is shown
+    // (lib/features.ts). While it is hidden they redirect home, and a
+    // sitemap that lists redirects is a sitemap asking to be ignored.
+    ...(DIRECTORY_ENABLED ? ["/offers", "/businesses", "/explore", "/categories"] : []),
     "/categories/food-drink",
     "/categories/things-to-do",
     "/categories/shopping",
@@ -51,6 +51,8 @@ const staticPaths = [
 const categorySlugs = ["food-drink", "things-to-do", "shopping", "health-beauty", "services", "travel-stays"];
 
 function cityPaths(slug: string) {
+    if (!DIRECTORY_ENABLED) return [];
+
     return [
         `/offers/${slug}`,
         `/businesses/${slug}`,
@@ -109,6 +111,9 @@ async function getPublicListings() {
 // Area pages and subcategory pages, only where there's something to show:
 // empty ones are noindex.
 async function landingPaths() {
+    // Area and subcategory pages are the directory too.
+    if (!DIRECTORY_ENABLED) return [];
+
     const [cities, groups, offers, businesses] = await Promise.all([
         getLiveCities(),
         getCategories(),

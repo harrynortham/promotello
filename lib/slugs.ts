@@ -47,3 +47,20 @@ export async function movedAddress(pathname: string): Promise<string | null> {
 
     return null;
 }
+
+// Whether a /businesses/<segment> or /offers/<segment> address is a
+// city listing rather than a single business or offer.
+//
+// A plain query, not getLiveCity(): that one is wrapped in "use cache"
+// and cacheLife, which cannot run in the proxy. This is the same shape
+// as canonicalPath() above, which has always been called from there.
+export async function isLiveCitySegment(segment: string): Promise<boolean> {
+    const { data } = await createPublicClient()
+        .from("cities")
+        .select("slug")
+        .eq("slug", segment)
+        .eq("is_live", true)
+        .maybeSingle();
+
+    return Boolean(data);
+}

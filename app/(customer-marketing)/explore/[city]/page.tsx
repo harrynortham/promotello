@@ -1,6 +1,7 @@
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { RememberCity } from "@/components/remember-city";
@@ -40,6 +41,11 @@ async function CityExplore({ params, searchParams }: PageProps) {
 // rebuilt. The cost is that an unknown city returns 200 with the not-found
 // page rather than a 404; those pages are noindex, so nothing indexes them.
 export default function CityExplorePage(props: PageProps) {
+    // Hidden with the rest of the directory (lib/features.ts). Home
+    // rather than a 404: somebody who followed an old link has not done
+    // anything wrong, and the home page is where we would rather they
+    // were.
+    if (!DIRECTORY_ENABLED) redirect("/");
     return (
         <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 sm:px-10"><Skeleton className="h-72 rounded-3xl" /></div>}>
             <CityExplore {...props} />
