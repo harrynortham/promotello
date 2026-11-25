@@ -89,7 +89,9 @@ export function LoyaltyCardScreen({
     businessName = business,
     required = 10,
     reward = "a free coffee",
-    colour = "coral",
+    // Lime: our own illustrations are the house colour, and one
+    // accent per page (docs/restyle/DESIGN.md).
+    colour = "lime",
     stampIcon = "coffee",
     logoUrl = null,
 }: {

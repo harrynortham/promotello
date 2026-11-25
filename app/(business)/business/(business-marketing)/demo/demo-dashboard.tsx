@@ -154,7 +154,7 @@ function Loyalty({ stampQr }: { stampQr: string }) {
                         stamps={6}
                         rewardsRedeemed={3}
                         code="4F8A2C91D0"
-                        colour="coral"
+                        colour="lime"
                         stampIcon="coffee"
                         qr={
                             <div
@@ -228,7 +228,7 @@ function Posters({ posterQr }: { posterQr: string }) {
                         offer={{ discount: "Free pastry", description: "A free pastry with any coffee, every morning before 10am." }}
                         qrMarkup={posterQr}
                         link="promotello.com/businesses/harbour-grind"
-                        colour="coral"
+                        colour="lime"
                         eyebrow="Scan for offers"
                         headline="See what's on at Harbour Grind"
                     />
