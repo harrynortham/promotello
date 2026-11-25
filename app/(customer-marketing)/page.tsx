@@ -5,6 +5,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { FiArrowRight, FiCheckCircle, FiMapPin, FiSearch, FiSmartphone } from "react-icons/fi";
 
+import { DIRECTORY_ENABLED } from "@/lib/features";
+import { PrelaunchHome } from "./prelaunch-home";
 import { BusinessCard } from "@/components/business-card";
 import {
     CategoryTile,
@@ -401,6 +403,25 @@ const organisation = {
 };
 
 export default function HomePage() {
+    // Two home pages, one switch. While the directory is hidden this
+    // talks to businesses, because they are who we are writing to and
+    // a directory with nothing in it is not an argument. Everything
+    // below is kept exactly as it was for when it comes back.
+    if (!DIRECTORY_ENABLED) {
+        return (
+            <main className="bg-brand-paper text-brand-ink">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}
+                />
+
+                <Suspense fallback={<HeroLoading />}>
+                    <PrelaunchHome />
+                </Suspense>
+            </main>
+        );
+    }
+
     return (
         <main className="bg-brand-paper pb-20 text-brand-ink">
             <script
