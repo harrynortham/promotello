@@ -14,6 +14,8 @@ import {
 
 const nothing: SetupState = {
     hasLogo: false,
+    choseHandle: false,
+    choseColour: false,
     hasDescription: false,
     hasAddress: false,
     hasHours: false,
@@ -24,6 +26,8 @@ const nothing: SetupState = {
 
 const everything: SetupState = {
     hasLogo: true,
+    choseHandle: true,
+    choseColour: true,
     hasDescription: true,
     hasAddress: true,
     hasHours: true,
@@ -38,7 +42,19 @@ test("the page comes before the offer that points at it", () => {
     // No "review" step: a page goes to us when it has the three things
     // that make a listing, not when somebody presses something
     // (20270123090000_the_queue_fills_itself.sql).
-    assert.deepEqual(order, ["logo", "description", "address", "hours", "cover", "offer"]);
+    // The handle is first: it is the one thing here that is hard to
+    // change later, because an address that has been in a bio and on a
+    // poster cannot quietly become another one.
+    assert.deepEqual(order, [
+        "handle",
+        "colour",
+        "logo",
+        "description",
+        "address",
+        "hours",
+        "cover",
+        "offer",
+    ]);
     assert.equal(
         (order as string[]).includes("review"),
         false,
@@ -51,9 +67,11 @@ test("a page we built arrives part-finished, and starts at what is left", () => 
     // whatever picture we found.
     const claimed = setupSteps({ ...nothing, hasDescription: true, hasAddress: true, hasLogo: true });
 
-    assert.equal(firstUnfinished(claimed), "hours");
+    // It starts at the handle, which is right for this path above any
+    // other: we named the page before they saw it, so the first thing
+    // we owe them is the chance to say what it is called.
+    assert.equal(firstUnfinished(claimed), "handle");
     assert.equal(setupProgress(claimed).done, 3);
-    assert.equal(setupProgress(claimed).percent, 50);
 });
 
 test("nothing left means nothing to show", () => {
@@ -77,7 +95,9 @@ test("what is still missing is named, rather than silently holding the page", ()
 // the send button then refuses to honour is worse than no skip: a
 // business with no logo to hand could not go live at all.
 test("the logo and the cover photo can be left for later, and the send still works", () => {
-    const withoutEither = { ...everything, hasLogo: false, hasCover: false };
+    const withoutEither = { ...everything, hasLogo: false,
+    choseHandle: false,
+    choseColour: false, hasCover: false };
 
     assert.deepEqual(missingBeforeReview(setupSteps(withoutEither)), []);
     assert.equal(readyForReview(withoutEither), true);

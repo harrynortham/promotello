@@ -7,6 +7,8 @@
 
 export type SetupStepId =
     | "logo"
+    | "handle"
+    | "colour"
     | "description"
     | "address"
     | "hours"
@@ -15,6 +17,12 @@ export type SetupStepId =
 
 export type SetupState = {
     hasLogo: boolean;
+    // Both of these have an answer before anybody is asked -- the
+    // handle from a trigger, the colour from a null meaning lime -- so
+    // "done" is whether they have been asked, not whether there is a
+    // value (20270329090000).
+    choseHandle: boolean;
+    choseColour: boolean;
     hasDescription: boolean;
     hasAddress: boolean;
     hasHours: boolean;
@@ -56,6 +64,26 @@ const steps: {
     done: (state: SetupState) => boolean;
 }[] = [
     {
+        id: "handle",
+        // The address they will put in a bio. It already works, so
+        // nothing waits for it, but it is first because it is the one
+        // thing here that is hard to change later: a handle that has
+        // been in a bio and on a poster cannot quietly become another.
+        blocksReview: false,
+        nav: "Your link",
+        title: "Your address on Promotello",
+        blurb: "This is the link for your Instagram bio. We have made one from your name — keep it or change it now.",
+        done: (state: SetupState) => state.choseHandle,
+    },
+    {
+        id: "colour",
+        blocksReview: false,
+        nav: "Your colour",
+        title: "Pick your colour",
+        blurb: "It runs through your page, your offers and your stamp card. You can change it any time.",
+        done: (state: SetupState) => state.choseColour,
+    },
+    {
         id: "logo",
         blocksReview: false,
         nav: "Logo",
@@ -92,7 +120,7 @@ const steps: {
         blocksReview: false,
         nav: "Cover photo",
         title: "The photo across the top",
-        blurb: "The first thing people see in the directory. Your shop front, counter or best dish.",
+        blurb: "The photo across the top of your page. Your shop front, counter or best dish.",
         done: (state) => state.hasCover,
     },
     {

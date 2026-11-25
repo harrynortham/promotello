@@ -27,6 +27,7 @@ import {
     OfferStep,
     type BusinessLocation,
 } from "./steps";
+import { ColourStep, HandleStep } from "./handle-colour-steps";
 import { trackStep } from "./track";
 
 export type SetupDraft = PagePreview;
@@ -47,6 +48,8 @@ export function SetupFlow({
     isLive,
     ours,
     starterOffer,
+    handle,
+    accent,
 }: {
     businessId: string;
     businessName: string;
@@ -67,6 +70,10 @@ export function SetupFlow({
     // The page was written by us, not by them: the steps that arrive
     // prefilled say so.
     ours: boolean;
+    // The handle the trigger made, and the colour if one has been
+    // picked. Both steps start from what is already true.
+    handle: string;
+    accent: string | null;
 }) {
     const router = useRouter();
 
@@ -207,6 +214,18 @@ export function SetupFlow({
 
             {finished ? (
                 <FinishedCard businessId={businessId} businessSlug={businessSlug} isLive={isLive} />
+            ) : step?.id === "handle" ? (
+                <HandleStep
+                    businessId={businessId}
+                    handle={handle}
+                    onDone={() => completed("handle")}
+                />
+            ) : step?.id === "colour" ? (
+                <ColourStep
+                    businessId={businessId}
+                    chosen={accent}
+                    onDone={() => completed("colour")}
+                />
             ) : step?.id === "logo" ? (
                 <LogoStep
                     businessId={businessId}

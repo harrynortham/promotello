@@ -53,6 +53,8 @@ type UnclaimedPage = {
 // between them with.
 const nothingDone = setupSteps({
     hasLogo: false,
+    choseHandle: false,
+    choseColour: false,
     hasDescription: false,
     hasAddress: false,
     hasHours: false,
