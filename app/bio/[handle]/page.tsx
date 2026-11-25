@@ -23,6 +23,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
+import { ShopLogo } from "@/components/shop-logo";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
@@ -833,27 +834,35 @@ async function BioContent({ params, searchParams }: PageProps) {
                 )}
 
                 <header className={`relative text-center ${cover ? "-mt-10" : "mt-10"}`}>
-                    {logo ? (
-                        <Image
-                            src={logo}
-                            alt=""
-                            width={96}
-                            height={96}
-                            className="mx-auto size-20 rounded-2xl border-4 border-brand-paper object-cover shadow-sm"
-                        />
-                    ) : (
-                        <span
-                            className="mx-auto flex size-20 items-center justify-center rounded-2xl border-4 border-brand-paper bg-white text-2xl font-semibold shadow-sm"
-                            style={{ color: accent }}
-                        >
-                            {business.name.charAt(0).toUpperCase()}
-                        </span>
-                    )}
+                    {/* Fits, never crops, and falls back to initials
+                        (docs/restyle/mockups/06-shop-logo-rules.html).
+                        A wide logo used to lose its ends to a square
+                        crop, which for a shop whose logo is its name
+                        meant losing its name. */}
+                    <div className="flex justify-center">
+                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} />
+                    </div>
 
-                    <h1 className="mt-3 text-2xl font-semibold tracking-tight">{business.name}</h1>
-                    <p className="mt-1 text-sm text-brand-ink/65">
-                        {business.category}
-                        {where ? ` · ${where}` : ""}
+                    <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">
+                        {business.name}
+                    </h1>
+
+                    {/* Open or shut, beside what they are. The thing
+                        most people are checking, said before anything
+                        else about them. */}
+                    <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-brand-ink/65">
+                        {(hours ?? []).length > 0 && (
+                            <span
+                                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                style={{ backgroundColor: accent, color: inkOn(accent) }}
+                            >
+                                {openingLabel(hours ?? [])}
+                            </span>
+                        )}
+                        <span>
+                            {business.category}
+                            {where ? ` · ${where}` : ""}
+                        </span>
                     </p>
 
                     {business.description && (
