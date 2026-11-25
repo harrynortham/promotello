@@ -94,7 +94,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
         <dl className="space-y-3 text-sm">
             {rows.map(([label, value]) => (
                 <div key={label} className="flex flex-wrap items-baseline justify-between gap-3">
-                    <dt className="text-[#17233B]/65">{label}</dt>
+                    <dt className="text-brand-ink/65">{label}</dt>
                     <dd className="text-right font-medium">
                         {value === null || value === undefined || value === "" ? "—" : value}
                     </dd>
@@ -192,7 +192,7 @@ async function Overview({ params }: PageProps) {
 
             <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-medium text-[#FF593F]">
+                    <p className="text-sm font-medium text-brand-accent-text">
                         <Link href={`/admin/businesses/${business.id}`} className="hover:underline">
                             {business.name}
                         </Link>{" "}
@@ -212,7 +212,7 @@ async function Overview({ params }: PageProps) {
                             <Badge variant="outline">Business {business.approval_status}</Badge>
                         )}
 
-                        <span className="text-sm text-[#17233B]/65">Submitted {when(offer.created_at)}</span>
+                        <span className="text-sm text-brand-ink/65">Submitted {when(offer.created_at)}</span>
                     </div>
                 </div>
 
@@ -230,7 +230,7 @@ async function Overview({ params }: PageProps) {
             </header>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">The offer</h2></CardHeader>
                     <CardContent>
                         {storedImage(offer.image_url) && (
@@ -251,17 +251,17 @@ async function Overview({ params }: PageProps) {
                             ]}
                         />
 
-                        <p className="mt-5 leading-7 text-[#17233B]/65">{offer.description}</p>
+                        <p className="mt-5 leading-7 text-brand-ink/65">{offer.description}</p>
 
-                        <p className="mt-4 text-sm leading-6 text-[#17233B]/65">{offer.terms}</p>
+                        <p className="mt-4 text-sm leading-6 text-brand-ink/65">{offer.terms}</p>
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader>
                         <h2 className="text-lg font-semibold">Put it right</h2>
 
-                        <p className="mt-1 text-sm text-[#17233B]/65">
+                        <p className="mt-1 text-sm text-brand-ink/65">
                             The headline and the availability line are built from the
                             answers below, and the type is what customers filter by.
                             Saving rewrites both lines and doesn&apos;t send the offer
@@ -287,7 +287,7 @@ async function Overview({ params }: PageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">What has happened</h2></CardHeader>
                     <CardContent>
                         <Facts
@@ -304,11 +304,11 @@ async function Overview({ params }: PageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">History</h2></CardHeader>
                     <CardContent>
                         {(history.data ?? []).length === 0 ? (
-                            <p className="text-sm text-[#17233B]/65">
+                            <p className="text-sm text-brand-ink/65">
                                 Nothing recorded. Offers made before the audit log started have
                                 no entries.
                             </p>
@@ -317,12 +317,12 @@ async function Overview({ params }: PageProps) {
                                 {(history.data ?? []).map((entry, index) => (
                                     <li
                                         key={`${entry.action}-${entry.created_at}-${index}`}
-                                        className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#17233B]/10 pb-3 last:border-0 last:pb-0"
+                                        className="flex flex-wrap items-baseline justify-between gap-3 border-b border-brand-ink/10 pb-3 last:border-0 last:pb-0"
                                     >
                                         <span className="font-medium">
                                             {actionNames[entry.action] ?? entry.action}
                                             {entry.actor_user_id && (
-                                                <span className="block text-xs font-normal text-[#17233B]/65">
+                                                <span className="block text-xs font-normal text-brand-ink/65">
                                                     {actors.get(entry.actor_user_id)}
                                                 </span>
                                             )}
@@ -331,30 +331,30 @@ async function Overview({ params }: PageProps) {
                                                 about it doesn't rely on
                                                 anybody remembering. */}
                                             {declineOf(entry.action, entry.metadata) && (
-                                                <span className="mt-1 block text-xs font-normal text-[#17233B]/65">
+                                                <span className="mt-1 block text-xs font-normal text-brand-ink/65">
                                                     {declineOf(entry.action, entry.metadata)}
                                                 </span>
                                             )}
                                         </span>
 
-                                        <span className="text-right text-[#17233B]/65">{when(entry.created_at)}</span>
+                                        <span className="text-right text-brand-ink/65">{when(entry.created_at)}</span>
                                     </li>
                                 ))}
                             </ol>
                         )}
 
-                        <p className="mt-5 text-xs text-[#17233B]/65">
+                        <p className="mt-5 text-xs text-brand-ink/65">
                             Submitted by {offer.created_by ? actors.get(offer.created_by) : "someone"} ·
                             reference {offer.public_id}
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">Claims</h2></CardHeader>
                     <CardContent>
                         {claimed.length === 0 ? (
-                            <p className="text-sm text-[#17233B]/65">
+                            <p className="text-sm text-brand-ink/65">
                                 Nobody has claimed this offer yet.
                             </p>
                         ) : (
@@ -362,11 +362,11 @@ async function Overview({ params }: PageProps) {
                                 {claimed.slice(0, 15).map((claim) => (
                                     <li
                                         key={claim.redemption_code}
-                                        className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#17233B]/10 pb-3 last:border-0 last:pb-0"
+                                        className="flex flex-wrap items-baseline justify-between gap-3 border-b border-brand-ink/10 pb-3 last:border-0 last:pb-0"
                                     >
                                         <span className="font-mono text-xs">{claim.redemption_code}</span>
 
-                                        <span className="text-right text-[#17233B]/65">
+                                        <span className="text-right text-brand-ink/65">
                                             Claimed {when(claim.created_at)}
                                             <span className="block text-xs">
                                                 {claim.used_at ? `Used ${when(claim.used_at)}` : "Not used yet"}
@@ -378,7 +378,7 @@ async function Overview({ params }: PageProps) {
                         )}
 
                         {claimed.length > 15 && (
-                            <p className="mt-4 text-xs text-[#17233B]/65">
+                            <p className="mt-4 text-xs text-brand-ink/65">
                                 Showing the 15 most recent of {claimed.length}.
                             </p>
                         )}

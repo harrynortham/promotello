@@ -437,9 +437,9 @@ function Examples({
     if (!offer && !reward) return null;
 
     return (
-        <section className="rounded-2xl border border-[#17233B]/10 bg-white p-5">
+        <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
             <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#17233B]/55">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/55">
                     What your page could carry
                 </p>
                 <ExampleBadge />
@@ -465,7 +465,7 @@ function Examples({
                 )}
             </div>
 
-            <p className="mt-4 text-sm leading-6 text-[#17233B]/65">
+            <p className="mt-4 text-sm leading-6 text-brand-ink/65">
                 Examples, not promises — we wrote them to show you the shape of it. Claim the page
                 and the words are yours.
             </p>
@@ -483,14 +483,14 @@ function OneTap({
     error: string | null;
 }) {
     return (
-        <section className="rounded-2xl border border-[#FF593F]/25 bg-[#FF593F]/[0.04] p-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+        <section className="rounded-2xl border border-brand-accent-text/25 bg-brand-accent/[0.04] p-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                 Your page
             </p>
             <h2 className="mt-2 text-xl font-semibold tracking-tight">
                 This one is yours, {businessName}
             </h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#17233B]/75">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-brand-ink/75">
                 We built it for you. Claim it and it&apos;s yours to change — your photos, your
                 words, an offer people claim on their phone. Free to claim and free to keep.
             </p>
@@ -508,7 +508,7 @@ function OneTap({
                 </SubmitButton>
             </form>
 
-            <p className="mt-3 text-xs text-[#17233B]/60">
+            <p className="mt-3 text-xs text-brand-ink/60">
                 Not your business? Nothing happens until you press it.
             </p>
         </section>
@@ -541,7 +541,7 @@ function Action({
     accent?: string;
 }) {
     const className = `flex items-center gap-3 rounded-2xl border px-5 py-4 transition ${
-        lead ? "border-transparent" : "border-[#17233B]/12 bg-white hover:shadow-sm"
+        lead ? "border-transparent" : "border-brand-ink/12 bg-white hover:shadow-sm"
     }`;
 
     // Inline rather than a class, because it is a value from the
@@ -558,7 +558,7 @@ function Action({
             <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-6">{label}</span>
                 {note && (
-                    <span className={`block text-sm leading-5 ${lead ? "text-white/85" : "text-[#17233B]/65"}`}>
+                    <span className={`block text-sm leading-5 ${lead ? "text-white/85" : "text-brand-ink/65"}`}>
                         {note}
                     </span>
                 )}
@@ -601,13 +601,13 @@ export default function BioPage({ params, searchParams }: PageProps) {
 
 function Loading() {
     return (
-        <main className="min-h-screen bg-[#FFF8F0]">
+        <main className="min-h-screen bg-brand-paper">
             <div className="mx-auto w-full max-w-lg px-5 py-10" role="status" aria-label="Loading">
-                <div className="mx-auto size-20 animate-pulse rounded-2xl bg-[#17233B]/10" />
-                <div className="mx-auto mt-4 h-7 w-48 animate-pulse rounded bg-[#17233B]/10" />
+                <div className="mx-auto size-20 animate-pulse rounded-2xl bg-brand-ink/10" />
+                <div className="mx-auto mt-4 h-7 w-48 animate-pulse rounded bg-brand-ink/10" />
                 <div className="mt-8 space-y-3">
                     {[0, 1, 2].map((row) => (
-                        <div key={row} className="h-16 animate-pulse rounded-2xl bg-[#17233B]/10" />
+                        <div key={row} className="h-16 animate-pulse rounded-2xl bg-brand-ink/10" />
                     ))}
                 </div>
             </div>
@@ -727,7 +727,7 @@ async function BioContent({ params, searchParams }: PageProps) {
     const onward = (path: string) => `${path}?ref=bio`;
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-16 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-16 text-brand-ink">
             <PageViewTracker businessId={business.id} source="bio" />
 
             <div className="mx-auto w-full max-w-lg px-5">
@@ -744,11 +744,11 @@ async function BioContent({ params, searchParams }: PageProps) {
                             alt=""
                             width={96}
                             height={96}
-                            className="mx-auto size-20 rounded-2xl border-4 border-[#FFF8F0] object-cover shadow-sm"
+                            className="mx-auto size-20 rounded-2xl border-4 border-brand-paper object-cover shadow-sm"
                         />
                     ) : (
                         <span
-                            className="mx-auto flex size-20 items-center justify-center rounded-2xl border-4 border-[#FFF8F0] bg-white text-2xl font-semibold shadow-sm"
+                            className="mx-auto flex size-20 items-center justify-center rounded-2xl border-4 border-brand-paper bg-white text-2xl font-semibold shadow-sm"
                             style={{ color: accent }}
                         >
                             {business.name.charAt(0).toUpperCase()}
@@ -756,13 +756,13 @@ async function BioContent({ params, searchParams }: PageProps) {
                     )}
 
                     <h1 className="mt-3 text-2xl font-semibold tracking-tight">{business.name}</h1>
-                    <p className="mt-1 text-sm text-[#17233B]/65">
+                    <p className="mt-1 text-sm text-brand-ink/65">
                         {business.category}
                         {where ? ` · ${where}` : ""}
                     </p>
 
                     {business.description && (
-                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-[#17233B]/75">
+                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-brand-ink/75">
                             {truncate(business.description, 160)}
                         </p>
                     )}
@@ -819,8 +819,8 @@ async function BioContent({ params, searchParams }: PageProps) {
 
                 {/* Ours, at the bottom, the size of a credit. Anything
                     louder and this stops being their page. */}
-                <p className="mt-10 text-center text-xs text-[#17233B]/50">
-                    <Link href={onward(businessPath(business))} className="hover:text-[#FF593F]">
+                <p className="mt-10 text-center text-xs text-brand-ink/50">
+                    <Link href={onward(businessPath(business))} className="hover:text-brand-accent-text">
                         {business.name} on {siteName}
                     </Link>
                 </p>

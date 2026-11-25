@@ -31,8 +31,8 @@ type Follower = {
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <main className="flex min-h-dvh items-start justify-center bg-[#FFF8F0] px-5 py-10 text-[#17233B] sm:items-center">
-            <div className="w-full max-w-md rounded-3xl border border-[#17233B]/10 bg-white p-8">{children}</div>
+        <main className="flex min-h-dvh items-start justify-center bg-brand-paper px-5 py-10 text-brand-ink sm:items-center">
+            <div className="w-full max-w-md rounded-3xl border border-brand-ink/10 bg-white p-8">{children}</div>
         </main>
     );
 }
@@ -67,9 +67,9 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                         </Alert>
                     ) : (
                         <>
-                            <p className="text-sm font-medium text-[#17233B]/70">Email preferences</p>
+                            <p className="text-sm font-medium text-brand-ink/70">Email preferences</p>
                             <h1 className="mt-1 text-2xl font-semibold leading-tight">Stop the setup tips?</h1>
-                            <p className="mt-3 text-[#17233B]/65">
+                            <p className="mt-3 text-brand-ink/65">
                                 These are the few emails that help you get set up. You&apos;ll still hear from us
                                 about your account itself.
                             </p>
@@ -83,9 +83,9 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                         </>
                     )}
 
-                    <p className="mt-6 text-sm text-[#17233B]/70">
+                    <p className="mt-6 text-sm text-brand-ink/70">
                         Changed your mind? Turn them back on in{" "}
-                        <Link href="/account/notifications" className="font-medium text-[#FF593F] hover:underline">
+                        <Link href="/account/notifications" className="font-medium text-brand-accent-text hover:underline">
                             your email settings
                         </Link>
                         .
@@ -99,7 +99,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
         return (
             <Shell>
                 <h1 className="text-2xl font-semibold">Link not recognised</h1>
-                <p className="mt-3 text-[#17233B]/65">
+                <p className="mt-3 text-brand-ink/65">
                     This unsubscribe link has expired, perhaps because you unfollowed
                     the business. You can manage every email from your account.
                 </p>
@@ -127,13 +127,13 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                 </Alert>
             ) : (
                 <>
-                    <p className="text-sm font-medium text-[#17233B]/70">Email preferences</p>
+                    <p className="text-sm font-medium text-brand-ink/70">Email preferences</p>
                     <h1 className="mt-1 text-2xl font-semibold leading-tight">
                         {stoppedBusiness
                             ? `You're not getting emails from ${follower.business_name}`
                             : `Stop emails from ${follower.business_name}?`}
                     </h1>
-                    <p className="mt-3 text-[#17233B]/65">
+                    <p className="mt-3 text-brand-ink/65">
                         You&apos;ll stay a follower and can still see their offers on Promotello.
                     </p>
                 </>
@@ -168,9 +168,9 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                 )}
             </form>
 
-            <p className="mt-6 text-sm text-[#17233B]/70">
+            <p className="mt-6 text-sm text-brand-ink/70">
                 Changed your mind? Turn emails back on in{" "}
-                <Link href="/account/notifications" className="font-medium text-[#FF593F] hover:underline">
+                <Link href="/account/notifications" className="font-medium text-brand-accent-text hover:underline">
                     your email settings
                 </Link>
                 .

@@ -196,7 +196,7 @@ export function SharePanel({
                     )}
 
                     {stats && (
-                        <p className="rounded-md bg-[#FF593F]/5 px-3 py-2 text-sm">
+                        <p className="rounded-md bg-brand-accent/5 px-3 py-2 text-sm">
                             Last 30 days: <strong>{stats.views}</strong> views of this offer,{" "}
                             <strong>{stats.sharedViews}</strong> from shared links.
                         </p>

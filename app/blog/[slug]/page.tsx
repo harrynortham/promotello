@@ -122,22 +122,22 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             <article>
                 <header className="mx-auto max-w-3xl px-6 pt-10 sm:px-10 sm:pt-16">
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[#17233B]/70">
-                        <Link href="/blog" className="inline-flex items-center gap-1.5 hover:text-[#17233B]">
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-brand-ink/70">
+                        <Link href="/blog" className="inline-flex items-center gap-1.5 hover:text-brand-ink">
                             <FiArrowLeft aria-hidden="true" />
                             Blog
                         </Link>
                         <span aria-hidden="true">/</span>
-                        <Link href={`/blog/category/${post.category}`} className="hover:text-[#17233B]">
+                        <Link href={`/blog/category/${post.category}`} className="hover:text-brand-ink">
                             {post.categoryLabel}
                         </Link>
                     </nav>
 
                     <h1 className="mt-6 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{post.title}</h1>
-                    <p className="mt-5 text-xl leading-8 text-[#17233B]/75">{post.summary}</p>
+                    <p className="mt-5 text-xl leading-8 text-brand-ink/75">{post.summary}</p>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#17233B]/70">
-                        {post.author && <span className="font-medium text-[#17233B]">{post.author.name}</span>}
+                    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-brand-ink/70">
+                        {post.author && <span className="font-medium text-brand-ink">{post.author.name}</span>}
                         <span aria-hidden="true">·</span>
                         <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
                         {post.updatedAt && post.updatedAt !== post.publishedAt && (
@@ -163,14 +163,14 @@ export default async function BlogPostPage({ params }: PageProps) {
 
                 <div className="mx-auto max-w-3xl px-6 sm:px-10">
                     {post.keyTakeaways.length > 0 && (
-                        <section aria-labelledby="takeaways" className="mt-10 rounded-3xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                        <section aria-labelledby="takeaways" className="mt-10 rounded-3xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                             <h2 id="takeaways" className="text-lg font-semibold">
                                 Key takeaways
                             </h2>
                             <ul className="mt-4 space-y-3">
                                 {post.keyTakeaways.map((takeaway) => (
-                                    <li key={takeaway} className="flex gap-3 leading-7 text-[#17233B]/85">
-                                        <FiCheckCircle aria-hidden="true" className="mt-1.5 shrink-0 text-[#FF593F]" />
+                                    <li key={takeaway} className="flex gap-3 leading-7 text-brand-ink/85">
+                                        <FiCheckCircle aria-hidden="true" className="mt-1.5 shrink-0 text-brand-accent-text" />
                                         {takeaway}
                                     </li>
                                 ))}
@@ -179,14 +179,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                     )}
 
                     {post.headings.length >= 3 && (
-                        <nav aria-labelledby="contents" className="mt-8 border-l-2 border-[#FF593F] pl-5">
-                            <h2 id="contents" className="text-sm font-semibold uppercase tracking-[0.14em] text-[#17233B]/70">
+                        <nav aria-labelledby="contents" className="mt-8 border-l-2 border-brand-accent-text pl-5">
+                            <h2 id="contents" className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-ink/70">
                                 In this guide
                             </h2>
-                            <ol className="mt-3 space-y-2 text-[#17233B]/85">
+                            <ol className="mt-3 space-y-2 text-brand-ink/85">
                                 {post.headings.map((heading) => (
                                     <li key={heading.id}>
-                                        <a href={`#${heading.id}`} className="hover:text-[#17233B] hover:underline">
+                                        <a href={`#${heading.id}`} className="hover:text-brand-ink hover:underline">
                                             {heading.text}
                                         </a>
                                     </li>
@@ -204,11 +204,11 @@ export default async function BlogPostPage({ params }: PageProps) {
                             <h2 id="faqs" className="text-2xl font-semibold tracking-tight">
                                 Questions and answers
                             </h2>
-                            <div className="mt-6 divide-y divide-[#17233B]/10 rounded-3xl border border-[#17233B]/10 bg-white">
+                            <div className="mt-6 divide-y divide-brand-ink/10 rounded-3xl border border-brand-ink/10 bg-white">
                                 {post.faqs.map((faq) => (
                                     <div key={faq.question} className="p-6">
                                         <h3 className="font-semibold">{faq.question}</h3>
-                                        <p className="mt-2 leading-7 text-[#17233B]/80">{faq.answer}</p>
+                                        <p className="mt-2 leading-7 text-brand-ink/80">{faq.answer}</p>
                                     </div>
                                 ))}
                             </div>
@@ -220,14 +220,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                             {post.author.avatar ? (
                                 <Image src={post.author.avatar} alt="" width={64} height={64} className="size-16 shrink-0 rounded-full object-cover" />
                             ) : (
-                                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#17233B] text-xl font-semibold text-white">
+                                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-ink text-xl font-semibold text-white">
                                     {post.author.name.charAt(0)}
                                 </span>
                             )}
                             <div>
                                 <p className="font-semibold">{post.author.name}</p>
-                                {post.author.role && <p className="text-sm text-[#17233B]/70">{post.author.role}</p>}
-                                {post.author.bio && <p className="mt-2 leading-7 text-[#17233B]/80">{post.author.bio}</p>}
+                                {post.author.role && <p className="text-sm text-brand-ink/70">{post.author.role}</p>}
+                                {post.author.bio && <p className="mt-2 leading-7 text-brand-ink/80">{post.author.bio}</p>}
                                 {post.author.linkedin && (
                                     <a href={post.author.linkedin} rel="noopener noreferrer" target="_blank" className="mt-2 inline-block text-sm font-medium underline">
                                         LinkedIn

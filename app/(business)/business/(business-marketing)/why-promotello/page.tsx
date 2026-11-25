@@ -81,17 +81,17 @@ function Plan({
 }) {
     return (
         <div
-            className={`rounded-2xl border p-5 print:p-3 ${highlight ? "border-[#FF593F]/40 bg-white shadow-sm" : "border-[#17233B]/10 bg-white/60"}`}
+            className={`rounded-2xl border p-5 print:p-3 ${highlight ? "border-brand-accent-text/40 bg-white shadow-sm" : "border-brand-ink/10 bg-white/60"}`}
         >
             <p className="text-sm font-semibold">{name}</p>
             <p className="mt-1">
                 <span className="text-3xl font-semibold">{price}</span>{" "}
-                <span className="text-sm text-[#17233B]/70">{note}</span>
+                <span className="text-sm text-brand-ink/70">{note}</span>
             </p>
             <ul className="mt-4 space-y-2 text-sm print:mt-2 print:space-y-1 print:text-xs">
                 {features.map((feature) => (
                     <li key={feature} className="flex gap-2">
-                        <FiCheck aria-hidden="true" className="mt-0.5 shrink-0 text-[#FF593F]" />
+                        <FiCheck aria-hidden="true" className="mt-0.5 shrink-0 text-brand-accent-text" />
                         {feature}
                     </li>
                 ))}
@@ -106,33 +106,33 @@ export default async function WhyPromotelloPage() {
     const founding = foundingLeft === null || foundingLeft > 0;
 
     return (
-        <main className="bg-[#FFF8F0] px-6 py-10 text-[#17233B] sm:py-16 print:bg-white print:p-0">
+        <main className="bg-brand-paper px-6 py-10 text-brand-ink sm:py-16 print:bg-white print:p-0">
             <article className="mx-auto max-w-4xl print:max-w-none">
                 <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-                    <p className="text-sm text-[#17233B]/70">A one-page overview you can share or print.</p>
+                    <p className="text-sm text-brand-ink/70">A one-page overview you can share or print.</p>
                     <PrintButton />
                 </div>
 
                 <header className="mt-6 print:mt-0">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Promotello for local businesses
                     </p>
                     <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl print:text-3xl">
                         Turn first-time visitors into regulars.
                     </h1>
-                    <p className="mt-4 max-w-2xl text-lg leading-8 text-[#17233B]/70 print:mt-2 print:text-sm print:leading-6">
+                    <p className="mt-4 max-w-2xl text-lg leading-8 text-brand-ink/70 print:mt-2 print:text-sm print:leading-6">
                         A local directory that sends you customers, and the offers, QR posters and stamp
                         cards that bring them back. It works from day one with your own customers. No
                         hardware, no contract, free to start.
                     </p>
                 </header>
 
-                <section className="mt-10 rounded-2xl border border-[#FF593F]/30 bg-white p-5 print:mt-4 print:break-inside-avoid print:rounded-xl print:p-3">
-                    <span className="flex size-9 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F] print:size-7">
+                <section className="mt-10 rounded-2xl border border-brand-accent-text/30 bg-white p-5 print:mt-4 print:break-inside-avoid print:rounded-xl print:p-3">
+                    <span className="flex size-9 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text print:size-7">
                         <FiMapPin />
                     </span>
                     <h2 className="mt-3 font-semibold print:mt-2 print:text-sm">Your page in the local directory</h2>
-                    <p className="mt-1 max-w-3xl text-sm leading-6 text-[#17233B]/65 print:text-xs print:leading-5">
+                    <p className="mt-1 max-w-3xl text-sm leading-6 text-brand-ink/65 print:text-xs print:leading-5">
                         This is the part a loyalty app can&apos;t give you. Customers browse Promotello by
                         area, by category and by the kind of offer they are after &mdash; freebies, 2 for
                         1, money off &mdash; so your offers and your card are seen by people who have
@@ -142,12 +142,12 @@ export default async function WhyPromotelloPage() {
 
                 <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:mt-2 print:grid-cols-3 print:gap-2">
                     {tools.map((tool) => (
-                        <div key={tool.title} className="rounded-2xl border border-[#17233B]/10 bg-white p-5 print:break-inside-avoid print:rounded-xl print:p-3">
-                            <span className="flex size-9 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F] print:size-7">
+                        <div key={tool.title} className="rounded-2xl border border-brand-ink/10 bg-white p-5 print:break-inside-avoid print:rounded-xl print:p-3">
+                            <span className="flex size-9 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text print:size-7">
                                 {tool.icon}
                             </span>
                             <h2 className="mt-3 font-semibold print:mt-2 print:text-sm">{tool.title}</h2>
-                            <p className="mt-1 text-sm leading-6 text-[#17233B]/65 print:text-xs print:leading-5">{tool.body}</p>
+                            <p className="mt-1 text-sm leading-6 text-brand-ink/65 print:text-xs print:leading-5">{tool.body}</p>
                         </div>
                     ))}
                 </section>
@@ -157,12 +157,12 @@ export default async function WhyPromotelloPage() {
                     <ol className="mt-4 grid gap-4 sm:grid-cols-3 print:grid-cols-3">
                         {steps.map((step, index) => (
                             <li key={step.title} className="flex gap-3">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#17233B] text-sm font-semibold text-white">
+                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-ink text-sm font-semibold text-white">
                                     {index + 1}
                                 </span>
                                 <span>
                                     <span className="block font-semibold">{step.title}</span>
-                                    <span className="block text-sm text-[#17233B]/65">{step.body}</span>
+                                    <span className="block text-sm text-brand-ink/65">{step.body}</span>
                                 </span>
                             </li>
                         ))}
@@ -193,13 +193,13 @@ export default async function WhyPromotelloPage() {
                         />
                     </div>
                     {founding && (
-                        <p className="mt-3 text-sm text-[#17233B]/70">
+                        <p className="mt-3 text-sm text-brand-ink/70">
                             Founding members: {foundingOffer()}.
                         </p>
                     )}
                 </section>
 
-                <section className="mt-10 flex flex-col gap-4 rounded-3xl bg-[#17233B] p-8 text-white sm:flex-row sm:items-center sm:justify-between print:mt-4 print:break-inside-avoid print:rounded-xl print:p-4">
+                <section className="mt-10 flex flex-col gap-4 rounded-3xl bg-brand-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between print:mt-4 print:break-inside-avoid print:rounded-xl print:p-4">
                     <div>
                         <h2 className="text-2xl font-semibold">See it for yourself</h2>
                         <p className="mt-1 text-white/70">

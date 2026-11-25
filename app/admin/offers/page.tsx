@@ -435,7 +435,7 @@ export default function AdminOffersPage() {
                         Offers
                     </h1>
 
-                    <p className="mt-3 text-[#17233B]/65">
+                    <p className="mt-3 text-brand-ink/65">
                         {tab === "pending"
                             ? "Offers waiting for review, oldest first."
                             : tab === "edits"
@@ -465,7 +465,7 @@ export default function AdminOffersPage() {
                 </div>
 
                 {tab !== "edits" && (
-                <Card className="mt-4 border-[#17233B]/10">
+                <Card className="mt-4 border-brand-ink/10">
                     <CardContent className="p-6">
                         <form
                             onSubmit={(event: FormEvent<HTMLFormElement>) => {
@@ -529,7 +529,7 @@ export default function AdminOffersPage() {
                     than rereading a whole offer to find what moved. */}
                 {tab === "edits" && !isLoading && (
                     edits.length === 0 ? (
-                        <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                        <Alert className="mt-10 border-brand-ink/10 bg-white">
                             <AlertTitle>No changes waiting</AlertTitle>
 
                             <AlertDescription>
@@ -555,11 +555,11 @@ export default function AdminOffersPage() {
                                     : [];
 
                                 return (
-                                    <Card key={edit.id} className="border-[#17233B]/10 shadow-sm">
+                                    <Card key={edit.id} className="border-brand-ink/10 shadow-sm">
                                         <CardHeader>
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-[#FF593F]">
+                                                    <p className="text-sm font-medium text-brand-accent-text">
                                                         {business?.name ?? "Unknown business"}
                                                     </p>
 
@@ -567,7 +567,7 @@ export default function AdminOffersPage() {
                                                         {live?.title ?? "Offer"}
                                                     </CardTitle>
 
-                                                    <p className="mt-2 text-sm text-[#17233B]/70">
+                                                    <p className="mt-2 text-sm text-brand-ink/70">
                                                         Sent {when(edit.submitted_at)} · still live with the old wording
                                                     </p>
                                                 </div>
@@ -582,19 +582,19 @@ export default function AdminOffersPage() {
                                             <dl className="space-y-4">
                                                 {fields.map(([label, before, after]) => (
                                                     <div key={label}>
-                                                        <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                                                        <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                                                             {label}
                                                         </dt>
 
                                                         <dd className="mt-1 grid gap-2 sm:grid-cols-2">
                                                             <p
-                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-[#17233B]/[0.03] text-[#17233B]/55" : "bg-red-50 text-[#17233B]/75 line-through decoration-red-300"}`}
+                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-brand-ink/[0.03] text-brand-ink/55" : "bg-red-50 text-brand-ink/75 line-through decoration-red-300"}`}
                                                             >
                                                                 {before}
                                                             </p>
 
                                                             <p
-                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-[#17233B]/[0.03] text-[#17233B]/55" : "bg-emerald-50 font-medium"}`}
+                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-brand-ink/[0.03] text-brand-ink/55" : "bg-emerald-50 font-medium"}`}
                                                             >
                                                                 {after}
                                                             </p>
@@ -649,7 +649,7 @@ export default function AdminOffersPage() {
                 {tab !== "edits" && (isLoading ? (
                     <div className="mt-10 space-y-4">
                         {[1, 2, 3].map((item) => (
-                            <div key={item} className="rounded-xl border border-[#17233B]/10 bg-white p-6">
+                            <div key={item} className="rounded-xl border border-brand-ink/10 bg-white p-6">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="space-y-3">
                                         <Skeleton className="h-4 w-32 rounded-md" />
@@ -668,7 +668,7 @@ export default function AdminOffersPage() {
                         ))}
                     </div>
                 ) : offers.length === 0 ? (
-                    <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                    <Alert className="mt-10 border-brand-ink/10 bg-white">
                         <AlertTitle>
                             {tab === "pending" ? "No offers need review" : "No offers found"}
                         </AlertTitle>
@@ -690,11 +690,11 @@ export default function AdminOffersPage() {
                                 const businessLive = business?.approval_status === "approved";
 
                                 return (
-                                    <Card key={offer.id} className="border-[#17233B]/10 shadow-sm">
+                                    <Card key={offer.id} className="border-brand-ink/10 shadow-sm">
                                         <CardHeader>
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-[#FF593F]">
+                                                    <p className="text-sm font-medium text-brand-accent-text">
                                                         {getBusinessName(offer)}
                                                     </p>
 
@@ -702,7 +702,7 @@ export default function AdminOffersPage() {
                                                         {offer.title}
                                                     </CardTitle>
 
-                                                    <p className="mt-2 text-sm text-[#17233B]/70">
+                                                    <p className="mt-2 text-sm text-brand-ink/70">
                                                         {offer.discount} · {offer.category} · submitted{" "}
                                                         {when(offer.created_at)}
                                                     </p>
@@ -728,7 +728,7 @@ export default function AdminOffersPage() {
                                                         {business && (
                                                             <Link
                                                                 href={`/admin/businesses/${business.id}`}
-                                                                className="font-medium text-[#FF593F]"
+                                                                className="font-medium text-brand-accent-text"
                                                             >
                                                                 Open the business
                                                             </Link>
@@ -847,7 +847,7 @@ export default function AdminOffersPage() {
                                 <span />
                             )}
 
-                            <span className="text-sm text-[#17233B]/70">
+                            <span className="text-sm text-brand-ink/70">
                                 Page {page} of {totalPages}
                             </span>
 
@@ -895,7 +895,7 @@ export default function AdminOffersPage() {
                                 </div>
                             )}
 
-                            <p className="leading-7 text-[#17233B]/70">{reading.description}</p>
+                            <p className="leading-7 text-brand-ink/70">{reading.description}</p>
 
                             <dl className="space-y-2 text-sm">
                                 {[
@@ -910,7 +910,7 @@ export default function AdminOffersPage() {
                                     ["Terms", reading.terms],
                                 ].map(([label, value]) => (
                                     <div key={label} className="flex flex-wrap gap-x-3">
-                                        <dt className="text-[#17233B]/65">{label}</dt>
+                                        <dt className="text-brand-ink/65">{label}</dt>
                                         <dd className="flex-1 text-right font-medium">{value}</dd>
                                     </div>
                                 ))}

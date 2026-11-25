@@ -72,13 +72,13 @@ function Pills() {
                                     ref={isActive ? current : undefined}
                                     aria-current={isActive ? "page" : undefined}
                                     className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition ${isActive
-                                        ? "border-[#FF593F]/25 bg-[#FF593F]/10 font-semibold text-[#17233B]"
-                                        : "border-[#17233B]/10 bg-white font-medium text-[#17233B]/75 hover:border-[#17233B]/30 hover:text-[#17233B]"
+                                        ? "border-brand-accent-text/25 bg-brand-accent/10 font-semibold text-brand-ink"
+                                        : "border-brand-ink/10 bg-white font-medium text-brand-ink/75 hover:border-brand-ink/30 hover:text-brand-ink"
                                         }`}
                                 >
                                     <Icon
                                         aria-hidden="true"
-                                        className={isActive ? "size-4 shrink-0 text-[#FF593F]" : "size-4 shrink-0 text-[#17233B]/55"}
+                                        className={isActive ? "size-4 shrink-0 text-brand-accent-text" : "size-4 shrink-0 text-brand-ink/55"}
                                     />
                                     {link.label}
                                 </Link>

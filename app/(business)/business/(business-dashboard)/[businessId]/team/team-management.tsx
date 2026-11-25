@@ -274,11 +274,11 @@ export default function TeamManagement({
     );
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Team management
                         </p>
 
@@ -286,7 +286,7 @@ export default function TeamManagement({
                             {businessName} team
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             Anyone serving customers can scan a voucher without borrowing
                             your login. Invite them here, choose what each person can
                             reach, and take it back the day they leave.
@@ -318,7 +318,7 @@ export default function TeamManagement({
                                         : "We couldn't send the email, so share this link with them directly:"}
                                 </p>
                                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                                    <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-xs text-[#17233B]">
+                                    <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-xs text-brand-ink">
                                         {shareLink.url}
                                     </code>
                                     <Button type="button" variant="outline" size="sm" onClick={copyShareLink}>
@@ -337,7 +337,7 @@ export default function TeamManagement({
                     )}
                 </div>
 
-                <Card className="mt-10 border-[#17233B]/10">
+                <Card className="mt-10 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Invite a team member</CardTitle>
                     </CardHeader>
@@ -388,14 +388,14 @@ export default function TeamManagement({
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Current members</CardTitle>
                     </CardHeader>
 
                     <CardContent className="space-y-4">
                         {members.length === 0 ? (
-                            <p className="text-sm text-[#17233B]/70">
+                            <p className="text-sm text-brand-ink/70">
                                 No team members found.
                             </p>
                         ) : (
@@ -475,14 +475,14 @@ export default function TeamManagement({
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Pending invitations</CardTitle>
                     </CardHeader>
 
                     <CardContent className="space-y-4">
                         {pendingInvitations.length === 0 ? (
-                            <p className="text-sm text-[#17233B]/70">
+                            <p className="text-sm text-brand-ink/70">
                                 No pending invitations.
                             </p>
                         ) : (
@@ -497,7 +497,7 @@ export default function TeamManagement({
                                                     {invitation.role === "owner" ? "Hand-over" : invitation.role}
                                                 </Badge>
 
-                                                <span className="text-sm text-[#17233B]/70">
+                                                <span className="text-sm text-brand-ink/70">
                                                     Expires{" "}
                                                     {new Date(
                                                         invitation.expires_at,
@@ -531,11 +531,11 @@ export default function TeamManagement({
 
                 <Card
                     id="hand-over"
-                    className={`mt-8 scroll-mt-28 ${suggestHandOver ? "border-[#FF593F]/40 ring-2 ring-[#FF593F]/15" : "border-[#17233B]/10"}`}
+                    className={`mt-8 scroll-mt-28 ${suggestHandOver ? "border-brand-accent-text/40 ring-2 ring-brand-accent-text/15" : "border-brand-ink/10"}`}
                 >
                     <CardHeader>
                         <CardTitle>Hand over this business</CardTitle>
-                        <p className="text-sm text-[#17233B]/65">
+                        <p className="text-sm text-brand-ink/65">
                             {suggestHandOver
                                 ? "Finished setting this business up? Send it to the owner. When they accept, they become owner and you leave the team."
                                 : "Pass ownership to someone else. When they accept, they become owner and you leave the team."}

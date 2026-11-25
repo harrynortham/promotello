@@ -54,7 +54,7 @@ export default function AccountLayout({
     children,
 }: AccountLayoutProps) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <CustomerAppHeader />
 
             <div className="flex-1 px-6 py-8 sm:px-10 lg:py-12">

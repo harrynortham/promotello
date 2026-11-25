@@ -61,7 +61,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
     const issued = (holders ?? 0) > 0;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Loyalty cards
@@ -69,7 +69,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
 
             <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         {!program.is_active
                             ? "Stopped card"
                             : program.closed_at
@@ -79,7 +79,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
 
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">{program.name}</h1>
 
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Collect {program.stamps_required} stamps, get{" "}
                         {program.reward.charAt(0).toLowerCase() + program.reward.slice(1)}.
                     </p>
@@ -119,7 +119,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
                 submitLabel="Save changes"
                 notice={
                     issued ? (
-                        <Alert className="mb-6 border-[#17233B]/10 bg-[#FFF8F0]">
+                        <Alert className="mb-6 border-brand-ink/10 bg-brand-paper">
                             <AlertTitle>The deal on this card is settled</AlertTitle>
 
                             <AlertDescription>
@@ -129,7 +129,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
                                 Its name and its colours are yours to change.{" "}
                                 <Link
                                     href={`/business/${businessId}/loyalty/new`}
-                                    className="font-medium text-[#FF593F]"
+                                    className="font-medium text-brand-accent-text"
                                 >
                                     Start a new card
                                 </Link>{" "}

@@ -79,9 +79,9 @@ function AreaCard({
     return (
         <Link
             href={href}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
         >
-            <div className="relative aspect-[16/9] overflow-hidden bg-[#17233B]">
+            <div className="relative aspect-[16/9] overflow-hidden bg-brand-ink">
                 {cover && (
                     <Image
                         src={cover}
@@ -92,7 +92,7 @@ function AreaCard({
                     />
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#17233B]/85 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/85 to-transparent" />
 
                 <div className="absolute bottom-0 left-0 p-5 text-white">
                     <h3 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
@@ -110,15 +110,15 @@ function AreaCard({
             <ul className="flex-1 space-y-2 p-5 text-sm">
                 {offers.slice(0, 3).map((offer) => (
                     <li key={offer.id} className="flex gap-2">
-                        <span className="shrink-0 font-semibold text-[#FF593F]">{offer.discount}</span>
-                        <span className="truncate text-[#17233B]/70">
+                        <span className="shrink-0 font-semibold text-brand-accent-text">{offer.discount}</span>
+                        <span className="truncate text-brand-ink/70">
                             {offer.business.name}
                         </span>
                     </li>
                 ))}
             </ul>
 
-            <p className="flex items-center gap-1.5 border-t border-[#17233B]/10 px-5 py-4 text-sm font-semibold text-[#17233B] group-hover:text-[#FF593F]">
+            <p className="flex items-center gap-1.5 border-t border-brand-ink/10 px-5 py-4 text-sm font-semibold text-brand-ink group-hover:text-brand-accent-text">
                 Explore {name}
                 <FiArrowRight aria-hidden="true" />
             </p>
@@ -171,7 +171,7 @@ async function ExploreContent({ city, searchParams }: ListingProps) {
                     >
                         {item.name}
                         {!city && item.cityName && (
-                            <span className="ml-1.5 text-[#17233B]/65">{item.cityName}</span>
+                            <span className="ml-1.5 text-brand-ink/65">{item.cityName}</span>
                         )}
                     </FilterChip>
                 ))}
@@ -280,8 +280,8 @@ export async function ExploreListing({ city, searchParams }: ListingProps) {
     ]);
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
-            <section className="relative isolate overflow-hidden bg-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
+            <section className="relative isolate overflow-hidden bg-brand-ink">
                 <Image
                     src={photos.feature}
                     alt=""
@@ -297,7 +297,7 @@ export async function ExploreListing({ city, searchParams }: ListingProps) {
                     right, where nothing is written. */}
                 <div
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17233B] via-[#17233B]/80 to-transparent"
+                    className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink via-brand-ink/80 to-transparent"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20">

@@ -327,7 +327,7 @@ export async function uploadOfferImage(supabase: SupabaseClient, businessId: str
 }
 
 function Required() {
-    return <span className="text-[#FF593F]">*</span>;
+    return <span className="text-brand-accent-text">*</span>;
 }
 
 // What each type calls its inputs. The label says what to type, so the
@@ -386,7 +386,7 @@ function AmountInput({
             {unit === "£" && (
                 <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-[#17233B]/60 md:text-sm"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-brand-ink/60 md:text-sm"
                 >
                     £
                 </span>
@@ -407,7 +407,7 @@ function AmountInput({
             {unit === "%" && (
                 <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-base text-[#17233B]/60 md:text-sm"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-base text-brand-ink/60 md:text-sm"
                 >
                     %
                 </span>
@@ -556,9 +556,9 @@ export function OfferKindFields({
                     )}
 
                     {headline && (
-                        <p className="text-xs leading-5 text-[#17233B]/70">
+                        <p className="text-xs leading-5 text-brand-ink/70">
                             On your card:{" "}
-                            <strong className="font-semibold text-[#17233B]">{headline}</strong>
+                            <strong className="font-semibold text-brand-ink">{headline}</strong>
                         </p>
                     )}
                 </div>
@@ -596,13 +596,13 @@ function Choice({
     return (
         <label
             htmlFor={id}
-            className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#17233B]/10 px-3 py-2.5 text-sm transition has-checked:border-[#FF593F] has-checked:bg-[#FF593F]/5"
+            className="flex cursor-pointer items-center gap-3 rounded-xl border border-brand-ink/10 px-3 py-2.5 text-sm transition has-checked:border-brand-accent-text has-checked:bg-brand-accent/5"
         >
             <input
                 id={id}
                 type="radio"
                 value={value}
-                className="size-4 shrink-0 accent-[#FF593F]"
+                className="size-4 shrink-0 accent-brand-accent"
                 {...registration}
             />
             {label}
@@ -706,7 +706,7 @@ export function OfferAvailabilityFields({
                                             type="button"
                                             aria-pressed={on}
                                             onClick={() => toggleDay(day)}
-                                            className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition ${on ? "border-[#FF593F] bg-[#FF593F] text-white" : "border-[#17233B]/15 bg-white hover:border-[#17233B]/40"}`}
+                                            className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition ${on ? "border-brand-accent-text bg-brand-accent text-brand-on-accent" : "border-brand-ink/15 bg-white hover:border-brand-ink/40"}`}
                                         >
                                             {dayLabels[day]}
                                         </button>
@@ -764,12 +764,12 @@ export function OfferAvailabilityFields({
                         {hideEnforcement ? null : canSchedule ? (
                             <label
                                 htmlFor="enforceSchedule"
-                                className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#17233B]/10 p-4 text-sm"
+                                className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-ink/10 p-4 text-sm"
                             >
                                 <input
                                     id="enforceSchedule"
                                     type="checkbox"
-                                    className="mt-0.5 size-4 shrink-0 accent-[#FF593F]"
+                                    className="mt-0.5 size-4 shrink-0 accent-brand-accent"
                                     {...register("enforceSchedule")}
                                 />
 
@@ -778,7 +778,7 @@ export function OfferAvailabilityFields({
                                         Only let staff redeem it at these times
                                     </span>
 
-                                    <span className="mt-1 block text-[#17233B]/65">
+                                    <span className="mt-1 block text-brand-ink/65">
                                         Anyone can claim it whenever they see it. Outside
                                         these times their voucher won&apos;t mark as used,
                                         and the screen tells them when to come back — so
@@ -787,12 +787,12 @@ export function OfferAvailabilityFields({
                                 </span>
                             </label>
                         ) : (
-                            <div className="flex gap-3 rounded-xl border border-dashed border-[#17233B]/20 p-4 text-sm">
-                                <FiLock aria-hidden="true" className="mt-0.5 shrink-0 text-[#17233B]/65" />
+                            <div className="flex gap-3 rounded-xl border border-dashed border-brand-ink/20 p-4 text-sm">
+                                <FiLock aria-hidden="true" className="mt-0.5 shrink-0 text-brand-ink/65" />
 
-                                <div className="text-[#17233B]/65">
+                                <div className="text-brand-ink/65">
                                     <p>
-                                        <strong className="text-[#17233B]">
+                                        <strong className="text-brand-ink">
                                             Want the voucher to say no for you?
                                         </strong>{" "}
                                         As it stands these times are a request. Someone can
@@ -809,7 +809,7 @@ export function OfferAvailabilityFields({
                                         the counter has to be the one refusing.{" "}
                                         <Link
                                             href={`/business/${businessId}/billing`}
-                                            className="font-medium text-[#FF593F] underline"
+                                            className="font-medium text-brand-accent-text underline"
                                         >
                                             See Growth
                                         </Link>
@@ -838,9 +838,9 @@ export function OfferAvailabilityFields({
                 </div>
             </fieldset>
 
-            <p className="text-xs leading-5 text-[#17233B]/70">
+            <p className="text-xs leading-5 text-brand-ink/70">
                 On your card:{" "}
-                <strong className="font-semibold text-[#17233B]">{line}</strong>
+                <strong className="font-semibold text-brand-ink">{line}</strong>
             </p>
 
         </div>
@@ -995,7 +995,7 @@ export function OfferFields({
                     {...invalidProps("maxRedemptions-error", errors.maxRedemptions)}
                 />
                 <FieldError id="maxRedemptions-error" message={errors.maxRedemptions?.message} />
-                <p className="text-xs leading-5 text-[#17233B]/70">
+                <p className="text-xs leading-5 text-brand-ink/70">
                     {minRedemptions > 0
                         ? "The limit cannot be lower than the number already claimed. Leave empty for unlimited redemptions."
                         : "Set a limit to create scarcity or control your campaign budget. Leave this empty for unlimited redemptions."}

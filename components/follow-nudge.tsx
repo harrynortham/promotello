@@ -22,10 +22,10 @@ export function FollowNudge({
     reason: string;
 }) {
     return (
-        <div className="mt-6 rounded-2xl border border-[#17233B]/10 bg-[#FFF8F0] p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <div className="mt-6 rounded-2xl border border-brand-ink/10 bg-brand-paper p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
             <div>
-                <p className="font-medium text-[#17233B]">Hear from {businessName}</p>
-                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">{reason}</p>
+                <p className="font-medium text-brand-ink">Hear from {businessName}</p>
+                <p className="mt-1 text-sm leading-6 text-brand-ink/70">{reason}</p>
             </div>
 
             <div className="mt-3 shrink-0 sm:mt-0">

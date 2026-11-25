@@ -46,7 +46,7 @@ type BusinessSummary = Business & {
 // straight to its overview.
 function Page({ children }: { children: React.ReactNode }) {
     return (
-        <main className="bg-[#FFF8F0] px-6 py-12 text-[#17233B] sm:py-16">
+        <main className="bg-brand-paper px-6 py-12 text-brand-ink sm:py-16">
             <div className="mx-auto max-w-2xl">{children}</div>
         </main>
     );
@@ -62,7 +62,7 @@ function IconTile({ icon: Icon, className }: { icon: IconType; className?: strin
             // of these colours, and which one wins can't be left to the
             // order the classes happen to land in the stylesheet.
             className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-[#FF593F]",
+                "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-brand-accent-text",
                 className,
             )}
         >
@@ -96,17 +96,17 @@ function BusinessCard({ business }: { business: BusinessSummary }) {
     const href = `/business/${business.id}`;
 
     return (
-        <li className="group relative flex items-center gap-4 rounded-xl border border-[#17233B]/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:gap-5 sm:p-6">
+        <li className="group relative flex items-center gap-4 rounded-xl border border-brand-ink/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:gap-5 sm:p-6">
             {storedImage(business.logo_url) ? (
                 <Image
                     src={storedImage(business.logo_url)!}
                     alt=""
                     width={64}
                     height={64}
-                    className="size-14 shrink-0 rounded-xl border border-[#17233B]/10 object-cover sm:size-16"
+                    className="size-14 shrink-0 rounded-xl border border-brand-ink/10 object-cover sm:size-16"
                 />
             ) : (
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-2xl font-semibold text-[#FF593F] sm:size-16">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-2xl font-semibold text-brand-accent-text sm:size-16">
                     {business.name.charAt(0).toUpperCase()}
                 </span>
             )}
@@ -120,7 +120,7 @@ function BusinessCard({ business }: { business: BusinessSummary }) {
                         </Link>
                     </h2>
                     {business.closed_at ? (
-                        <Badge variant="outline" className="border-[#FF593F]/40 bg-[#FF593F]/5 text-[#FF593F]">
+                        <Badge variant="outline" className="border-brand-accent-text/40 bg-brand-accent/5 text-brand-accent-text">
                             Closed
                         </Badge>
                     ) : (
@@ -129,7 +129,7 @@ function BusinessCard({ business }: { business: BusinessSummary }) {
                     )}
                 </div>
 
-                <p className="mt-1 text-sm text-[#17233B]/65">
+                <p className="mt-1 text-sm text-brand-ink/65">
                     {business.closed_at
                         ? "Off the directory. Open it to reopen it."
                         : status.note ??
@@ -137,7 +137,7 @@ function BusinessCard({ business }: { business: BusinessSummary }) {
                 </p>
             </div>
 
-            <span className="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-[#17233B]/70 transition group-hover:text-[#17233B] sm:inline-flex">
+            <span className="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-brand-ink/70 transition group-hover:text-brand-ink sm:inline-flex">
                 Open
                 <FiArrowRight aria-hidden="true" className="transition group-hover:translate-x-0.5" />
             </span>
@@ -197,7 +197,7 @@ function NewBusinessWelcome({
 }) {
     return (
         <Page>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                 Getting started
             </p>
 
@@ -205,15 +205,15 @@ function NewBusinessWelcome({
                 Promotello for Business
             </h1>
 
-            <p className="mt-4 text-lg leading-8 text-[#17233B]/70">
+            <p className="mt-4 text-lg leading-8 text-brand-ink/70">
                 {firstName ? `Welcome, ${firstName}. The` : "The"} customers Promotello
                 works on first are the ones already walking past your door. Give them a
                 reason to come in, and a reason to come back.
             </p>
 
-            <div className="mt-10 rounded-xl border border-[#17233B]/10 bg-white p-6 shadow-sm sm:p-8">
+            <div className="mt-10 rounded-xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-xl font-semibold">Four steps to your first regulars</h2>
-                <p className="mt-2 text-sm leading-6 text-[#17233B]/65">
+                <p className="mt-2 text-sm leading-6 text-brand-ink/65">
                     Start at the top. Nothing here is permanent, and nothing is public
                     until you say so.
                 </p>
@@ -224,7 +224,7 @@ function NewBusinessWelcome({
                             <div className="relative shrink-0">
                                 <IconTile
                                     icon={step.icon}
-                                    className={index === 0 ? "bg-[#FF593F] text-white" : ""}
+                                    className={index === 0 ? "bg-brand-accent text-brand-on-accent" : ""}
                                 />
 
                                 {/* A line down the margin, through the gap
@@ -233,20 +233,20 @@ function NewBusinessWelcome({
                                 {index < welcomeSteps(trialLength).length - 1 && (
                                     <span
                                         aria-hidden="true"
-                                        className="absolute -bottom-6 left-1/2 top-13 w-px -translate-x-1/2 bg-[#17233B]/10"
+                                        className="absolute -bottom-6 left-1/2 top-13 w-px -translate-x-1/2 bg-brand-ink/10"
                                     />
                                 )}
                             </div>
 
                             <div className="pb-1">
                                 <p className="font-semibold">
-                                    <span className="text-[#17233B]/40">{index + 1}.</span>{" "}
+                                    <span className="text-brand-ink/40">{index + 1}.</span>{" "}
                                     {step.title}
                                 </p>
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                     {step.description}
                                 </p>
-                                <p className="mt-2 text-xs font-medium uppercase tracking-[0.12em] text-[#17233B]/50">
+                                <p className="mt-2 text-xs font-medium uppercase tracking-[0.12em] text-brand-ink/50">
                                     {step.time}
                                 </p>
                             </div>
@@ -264,17 +264,17 @@ function NewBusinessWelcome({
                     <FiArrowRight aria-hidden="true" />
                 </Button>
 
-                <ul className="mt-7 space-y-2.5 border-t border-[#17233B]/10 pt-6">
+                <ul className="mt-7 space-y-2.5 border-t border-brand-ink/10 pt-6">
                     {reassurances.map((line) => (
-                        <li key={line} className="flex gap-2.5 text-sm leading-6 text-[#17233B]/70">
-                            <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-[#FF593F]" />
+                        <li key={line} className="flex gap-2.5 text-sm leading-6 text-brand-ink/70">
+                            <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-brand-accent-text" />
                             {line}
                         </li>
                     ))}
                 </ul>
             </div>
 
-            <p className="mt-8 text-center text-sm text-[#17233B]/65">
+            <p className="mt-8 text-center text-sm text-brand-ink/65">
                 Been invited to join a team? Open the link in your invitation email.
             </p>
         </Page>
@@ -372,7 +372,7 @@ async function BusinessDashboardContent() {
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 {firstName ? `Good to see you, ${firstName}` : "Good to see you"}
             </h1>
-            <p className="mt-3 text-[#17233B]/65">
+            <p className="mt-3 text-brand-ink/65">
                 Choose a business to manage.
             </p>
 
@@ -387,7 +387,7 @@ async function BusinessDashboardContent() {
                 render={<Link href="/business/setup/new" />}
                 nativeButton={false}
                 variant="ghost"
-                className="mt-6 text-[#17233B]/70 hover:text-[#17233B]"
+                className="mt-6 text-brand-ink/70 hover:text-brand-ink"
             >
                 <FiPlus aria-hidden="true" />
                 Add another business

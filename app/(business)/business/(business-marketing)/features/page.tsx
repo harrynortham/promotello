@@ -51,16 +51,16 @@ export default async function FeaturesPage() {
     const founding = foundingLeft === null || foundingLeft > 0;
 
     return (
-        <main className="overflow-hidden bg-background text-[#17233B]">
+        <main className="overflow-hidden bg-background text-brand-ink">
             <section className="relative isolate">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#FF593F]/10 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand-accent/10 blur-3xl" />
                 <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-2">
                     <div>
                         <Eyebrow>Features</Eyebrow>
                         <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
                             Everything you need to bring customers back.
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-6 max-w-xl text-lg leading-8 text-brand-ink/70">
                             Your page in the local directory, offers customers claim on their phone, QR
                             posters, a loyalty card, follower emails and results. Customers use it in their
                             phone&apos;s browser, and your staff scan it on their own phones.
@@ -78,7 +78,7 @@ export default async function FeaturesPage() {
                             <li key={section.id}>
                                 <Link
                                     href={`#${section.id}`}
-                                    className="inline-flex rounded-full border border-[#17233B]/10 bg-white px-4 py-1.5 text-sm hover:border-[#FF593F]/40 hover:text-[#FF593F]"
+                                    className="inline-flex rounded-full border border-brand-ink/10 bg-white px-4 py-1.5 text-sm hover:border-brand-accent-text/40 hover:text-brand-accent-text"
                                 >
                                     {section.label}
                                 </Link>
@@ -227,16 +227,16 @@ export default async function FeaturesPage() {
             <section className="mx-auto max-w-5xl px-6 py-20 sm:px-10">
                 <Eyebrow>Plans</Eyebrow>
                 <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">What&apos;s in each plan</h2>
-                <p className="mt-3 text-lg text-[#17233B]/70">
+                <p className="mt-3 text-lg text-brand-ink/70">
                     Free to start. Pro is {plans.pro_monthly.price} a month and Growth is{" "}
                     {plans.growth_monthly.price}, both with a {freeFor(TRIAL_DAYS)} free trial — {freeFor(FOUNDING_TRIAL_DAYS)} on a founding place — and
                     no card to start one.{founding ? ` Right now ${foundingOffer()}.` : ""}{" "}
-                    <Link href="/business/pricing" className="font-medium text-[#FF593F] underline underline-offset-4">
+                    <Link href="/business/pricing" className="font-medium text-brand-accent-text underline underline-offset-4">
                         See pricing
                     </Link>
                 </p>
 
-                <div className="mt-8 overflow-x-auto rounded-2xl border border-[#17233B]/10 bg-white">
+                <div className="mt-8 overflow-x-auto rounded-2xl border border-brand-ink/10 bg-white">
                     <PlanComparison />
                 </div>
             </section>

@@ -81,10 +81,10 @@ async function TimelineContent({ params }: PageProps) {
     ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Link
                 href="/admin/analytics"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#17233B]/70 hover:text-[#17233B]"
+                className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
             >
                 <FiArrowLeft aria-hidden="true" />
                 Onboarding funnel
@@ -92,7 +92,7 @@ async function TimelineContent({ params }: PageProps) {
 
             <header className="mt-6">
                 <h1 className="text-3xl font-semibold tracking-tight">{timeline.business.name}</h1>
-                <p className="mt-2 text-[#17233B]/65">
+                <p className="mt-2 text-brand-ink/65">
                     Every step this business reached, looked at, or couldn&apos;t finish.
                 </p>
 
@@ -109,15 +109,15 @@ async function TimelineContent({ params }: PageProps) {
             </header>
 
             {events.length === 0 ? (
-                <p className="mt-8 rounded-2xl border border-dashed border-[#17233B]/15 bg-white px-5 py-6 text-[#17233B]/65">
+                <p className="mt-8 rounded-2xl border border-dashed border-brand-ink/15 bg-white px-5 py-6 text-brand-ink/65">
                     Nothing recorded yet.
                 </p>
             ) : (
-                <ol className="mt-8 space-y-px overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white">
+                <ol className="mt-8 space-y-px overflow-hidden rounded-2xl border border-brand-ink/10 bg-white">
                     {events.map((event, index) => (
                         <li
                             key={`${event.kind}-${event.step}-${event.at}-${index}`}
-                            className="flex items-start gap-3 border-b border-[#17233B]/5 px-4 py-3 last:border-0"
+                            className="flex items-start gap-3 border-b border-brand-ink/5 px-4 py-3 last:border-0"
                         >
                             <span
                                 aria-hidden="true"
@@ -126,7 +126,7 @@ async function TimelineContent({ params }: PageProps) {
                                         ? "bg-emerald-100 text-emerald-700"
                                         : event.kind === "failed"
                                           ? "bg-red-100 text-red-700"
-                                          : "bg-[#17233B]/5 text-[#17233B]/60"
+                                          : "bg-brand-ink/5 text-brand-ink/60"
                                 }`}
                             >
                                 {event.kind === "reached" ? (
@@ -141,7 +141,7 @@ async function TimelineContent({ params }: PageProps) {
                             <div className="min-w-0 flex-1">
                                 <p className="font-medium">
                                     {stepLabel(event.step)}
-                                    <span className="ml-2 text-sm font-normal text-[#17233B]/55">
+                                    <span className="ml-2 text-sm font-normal text-brand-ink/55">
                                         {event.kind === "reached"
                                             ? "done"
                                             : event.kind === "failed"
@@ -151,13 +151,13 @@ async function TimelineContent({ params }: PageProps) {
                                 </p>
 
                                 {event.note && (
-                                    <p className="mt-0.5 text-sm text-[#17233B]/65">{event.note}</p>
+                                    <p className="mt-0.5 text-sm text-brand-ink/65">{event.note}</p>
                                 )}
                             </div>
 
                             <time
                                 dateTime={event.at}
-                                className="shrink-0 text-sm tabular-nums text-[#17233B]/55"
+                                className="shrink-0 text-sm tabular-nums text-brand-ink/55"
                             >
                                 {when(event.at)}
                             </time>

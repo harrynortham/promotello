@@ -38,7 +38,7 @@ export function ReadMore({ text, className = "" }: { text: string; className?: s
                     type="button"
                     onClick={() => setOpen((shown) => !shown)}
                     aria-expanded={open}
-                    className="mt-1 text-sm font-medium text-[#FF593F] underline underline-offset-4 hover:text-[#17233B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                    className="mt-1 text-sm font-medium text-brand-accent-text underline underline-offset-4 hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                 >
                     {open ? "Show less" : "Read more"}
                 </button>

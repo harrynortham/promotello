@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
 import { ImageResponse } from "next/og";
 
 // Share images for an offer or event, in brand colours, using the offer's
@@ -30,7 +31,7 @@ function Badge({ text, size }: { text: string; size: number }) {
             style={{
                 display: "flex",
                 alignSelf: "flex-start",
-                background: "#FF593F",
+                background: BRAND_ACCENT,
                 color: "white",
                 fontSize: size,
                 fontWeight: 700,
@@ -45,7 +46,7 @@ function Badge({ text, size }: { text: string; size: number }) {
 
 function Story({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={760} style={{ width: 1080, height: 760, objectFit: "cover" }} />
@@ -65,7 +66,7 @@ function Story({ content }: { content: ShareImageContent }) {
                 </div>
                 <div style={{ display: "flex", flexDirection: "column" }}>
                     <div style={{ fontSize: 42, opacity: 0.7 }}>Claim it free on</div>
-                    <div style={{ fontSize: 72, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                    <div style={{ fontSize: 72, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
                     <div style={{ fontSize: 34, opacity: 0.6, marginTop: 8 }}>{content.url}</div>
                 </div>
             </div>
@@ -75,7 +76,7 @@ function Story({ content }: { content: ShareImageContent }) {
 
 function Post({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={1080} style={{ position: "absolute", top: 0, left: 0, width: 1080, height: 1080, objectFit: "cover" }} />
@@ -103,7 +104,7 @@ function Post({ content }: { content: ShareImageContent }) {
                 <div style={{ display: "flex", width: 920, fontSize: content.headline.length > 40 ? 62 : 76, fontWeight: 700, lineHeight: 1.08, marginTop: 24 }}>{content.headline}</div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 36 }}>
                     <div style={{ fontSize: 34, opacity: 0.8 }}>{content.detail ?? ""}</div>
-                    <div style={{ fontSize: 46, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                    <div style={{ fontSize: 46, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
                 </div>
             </div>
         </div>
@@ -112,7 +113,7 @@ function Post({ content }: { content: ShareImageContent }) {
 
 function LinkPreview({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={520} height={630} style={{ width: 520, height: 630, objectFit: "cover" }} />
@@ -128,7 +129,7 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
                     <div style={{ display: "flex", width: 560, fontSize: content.headline.length > 50 ? 46 : 56, fontWeight: 700, lineHeight: 1.1, marginTop: 22 }}>{content.headline}</div>
                     {content.detail && <div style={{ fontSize: 28, marginTop: 18, opacity: 0.8 }}>{content.detail}</div>}
                 </div>
-                <div style={{ fontSize: 36, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                <div style={{ fontSize: 36, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
             </div>
         </div>
     );

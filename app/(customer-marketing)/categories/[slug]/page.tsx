@@ -29,7 +29,7 @@ async function VisitorCategory({ params, searchParams }: PageProps) {
 
 export default function CategoryPage(props: PageProps) {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             <Suspense fallback={<div className="pt-8"><CategoryLoading /></div>}>
                 <VisitorCategory {...props} />
             </Suspense>

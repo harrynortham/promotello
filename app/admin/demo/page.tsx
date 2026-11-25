@@ -143,25 +143,25 @@ async function Demo() {
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <header>
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                     The demo business
                 </h1>
 
-                <p className="mt-2 max-w-2xl text-[#17233B]/65">
+                <p className="mt-2 max-w-2xl text-brand-ink/65">
                     A real business, approved and stocked, that nobody can see but us. Scan its
                     codes, stamp its cards, read its report — then press the button below to put
                     it back the way it demos best.
                 </p>
             </header>
 
-            <Card className="mt-8 border-[#17233B]/10">
+            <Card className="mt-8 border-brand-ink/10">
                 <CardContent>
                     {business ? (
                         <>
                             <h2 className="text-lg font-semibold">{business.name}</h2>
-                            <p className="mt-1 text-sm text-[#17233B]/65">
+                            <p className="mt-1 text-sm text-brand-ink/65">
                                 Approved and hidden. Sign out and every link below is a 404 —
                                 which is the point.
                             </p>
@@ -169,7 +169,7 @@ async function Demo() {
                     ) : (
                         <>
                             <h2 className="text-lg font-semibold">Nothing to show yet</h2>
-                            <p className="mt-1 text-sm text-[#17233B]/65">
+                            <p className="mt-1 text-sm text-brand-ink/65">
                                 Build it once and it stays. You become its owner, so it turns up
                                 in your own dashboard and the staff tools work on your phone.
                             </p>
@@ -187,7 +187,7 @@ async function Demo() {
                         second business. Say what that costs before
                         somebody finds out by pressing it. */}
                     {business && (
-                        <p className="mt-3 text-sm text-[#17233B]/65">
+                        <p className="mt-3 text-sm text-brand-ink/65">
                             Rebuilds the card, its twelve holders and the three offers from
                             scratch — for after a demo has stamped them. Your logo and cover
                             stay; the card links and the poster code change.
@@ -200,16 +200,16 @@ async function Demo() {
                 <ol className="mt-8 space-y-3">
                     {steps.map((step, index) => (
                         <li key={step.href}>
-                            <Card className="border-[#17233B]/10">
+                            <Card className="border-brand-ink/10">
                                 <CardContent className="flex flex-wrap items-center justify-between gap-4">
                                     <div className="flex min-w-0 items-start gap-4">
-                                        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-sm font-bold text-[#FF593F]">
+                                        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-sm font-bold text-brand-accent-text">
                                             {index + 1}
                                         </span>
 
                                         <div className="min-w-0">
                                             <p className="font-semibold">{step.label}</p>
-                                            <p className="mt-0.5 text-sm text-[#17233B]/65">
+                                            <p className="mt-0.5 text-sm text-brand-ink/65">
                                                 {step.detail}
                                             </p>
                                         </div>

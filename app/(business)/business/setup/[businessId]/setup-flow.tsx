@@ -267,7 +267,7 @@ function FinishedCard({
     isLive: boolean;
 }) {
     return (
-        <div className="rounded-2xl border border-[#17233B]/10 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-2xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                 <FiCheck aria-hidden="true" className="size-6" />
             </span>
@@ -276,7 +276,7 @@ function FinishedCard({
                 {isLive ? "Your page is live" : "Nothing left to do"}
             </h2>
 
-            <p className="mt-3 leading-7 text-[#17233B]/65">
+            <p className="mt-3 leading-7 text-brand-ink/65">
                 {isLive
                     ? "Customers browsing the directory can find you now. We check your offer before it joins the page — usually the same day — and we'll email you when it does."
                     : "We'll email you the moment your page is approved."}{" "}

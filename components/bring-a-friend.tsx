@@ -80,15 +80,15 @@ export function BringAFriend({
     return (
         <section
             aria-labelledby="bring-a-friend"
-            className="rounded-2xl border border-[#FF593F]/25 bg-[#FF593F]/[0.04] p-6"
+            className="rounded-2xl border border-brand-accent-text/25 bg-brand-accent/[0.04] p-6"
         >
             <div className="flex items-start gap-3">
-                <FiUsers aria-hidden="true" className="mt-1 size-5 shrink-0 text-[#FF593F]" />
+                <FiUsers aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand-accent-text" />
                 <div className="min-w-0">
                     <h2 id="bring-a-friend" className="text-lg font-semibold">
                         Bring a friend
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/75">
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/75">
                         Send somebody who hasn&apos;t been to {businessName} before. Once they
                         come in and the counter scans them, you get{" "}
                         <strong className="font-semibold">{reward.toLowerCase()}</strong>.
@@ -97,7 +97,7 @@ export function BringAFriend({
             </div>
 
             {!isSignedIn ? (
-                <p className="mt-4 text-sm text-[#17233B]/65">
+                <p className="mt-4 text-sm text-brand-ink/65">
                     Sign in to get your link.
                 </p>
             ) : link ? (
@@ -127,7 +127,7 @@ export function BringAFriend({
                     </Button>
 
                     {failed && (
-                        <p className="mt-2 text-sm text-[#17233B]/65">
+                        <p className="mt-2 text-sm text-brand-ink/65">
                             That didn&apos;t work. Try again in a moment.
                         </p>
                     )}

@@ -81,14 +81,14 @@ export function TellUsYourName() {
     return (
         <section
             aria-labelledby="tell-us-your-name"
-            className="mt-8 rounded-2xl border border-[#17233B]/10 bg-white p-5 sm:p-6"
+            className="mt-8 rounded-2xl border border-brand-ink/10 bg-white p-5 sm:p-6"
         >
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <h2 id="tell-us-your-name" className="font-semibold">
                         What should we call you?
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                         So an email from us opens with your name rather than nothing. It is
                         only ever seen by you and the businesses you visit.
                     </p>
@@ -135,7 +135,7 @@ export function TellUsYourName() {
                 </p>
             )}
 
-            <p className="mt-3 text-sm text-[#17233B]/65">
+            <p className="mt-3 text-sm text-brand-ink/65">
                 Want a photo on it too?{" "}
                 <Link href="/account/profile" className="font-medium underline underline-offset-4">
                     Add one in your profile

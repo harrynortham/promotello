@@ -1,0 +1,113 @@
+# The restyle: design reference
+
+Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the page designs as plain HTML files and the rules that go with them.
+
+## How to use the mockups
+
+- `mockups/*.html` open straight in a browser. They are static pages with inline styles, so every colour, size, radius and line of copy can be read from the markup. Compare the running site against them side by side.
+- `mockups/source/*.dc.html` are the two interactive designs (the accent picker and the tap-through setup and dashboard flow). They do not run outside the design tool. Read them as markup: each screen sits inside an `<sc-if>` block, and the script at the bottom shows the state and the lists (tabs, swatches, chips).
+- `mockups/photos/` are blurred stand-in images, not real photography.
+- They were drawn before anyone had read this codebase. **Copy the look, not the structure.** Keep the repo's own components, data and routes.
+
+## Which design goes with which phase
+
+| Phase | Design | File |
+|---|---|---|
+| 1b | Colours, type and shapes in use | any of them; start with `05-shop-page-example.html` |
+| 1b | Logo set | `07-logo-variations.html`, files in `public/brand/restyle/` |
+| 3 | Shop page (`/@handle`), filled in | `05-shop-page-example.html` |
+| 3 | Shop page with nothing uploaded | `03-shop-page-empty.html` |
+| 3 | Logo badge, wide logo, no logo | `06-shop-logo-rules.html` |
+| 3 | Accent picker | `source/accent-picker.dc.html` |
+| 4 | Home page, business-led | `04-home-page.html` |
+| 4 | Business marketing page | `02-business-marketing.html` |
+| 5 | Setup steps, including handle and colour | `source/setup-and-dashboard-flow.dc.html` (screens `welcome`, `s1` to `s4`, `done`) |
+| 6 | Dashboard, five tabs | `source/setup-and-dashboard-flow.dc.html` (screens `today`, `offers`, `newoffer`, `customers`, `page`, `more`) |
+| 6 | Dashboard overview at desktop width | `01-dashboard-today.html` |
+| 7 | Letter | `08-letter-front.html`, `09-letter-back.html` |
+| 7 | Email signature | `10-email-signature.html` |
+| 7 | Instagram posts, 1080 × 1350 | `11` to `16` |
+| Later | Calmer page style | `17-shop-page-classic-later.html` |
+
+## Known errors in the mockups
+
+Do not copy these.
+
+- **"Loyalty card" appears in places.** It is "stamp card", always.
+- **Prices, trial lengths and limits are typed in**, and some are wrong ("first month free" for founding members). Use `lib/billing.ts`.
+- **Placeholders** such as `[XX] of 50`, `[trial length]`, `[Your shop name]`.
+- **All names, numbers, menus and hours are sample data.** "Odd Sock Coffee", "Harlow & Finch" and "Fade Room" are invented.
+- **The link list on the shop page is a guess.** The real page has `bio_sections`, `bio_links` and fixed kinds; use those.
+- **QR codes are decorative patterns.**
+- **The address window on the letter is indicative.** Use Stannp's guide.
+
+## Colours
+
+| Name | Value | Use |
+|---|---|---|
+| Ink | `#151412` | Dark backgrounds, text on light |
+| Paper | `#F4F0E6` | Light backgrounds, text on dark |
+| Paper, deeper | `#E8E2D3` | Secondary cards on light |
+| Panel | `#24221F` | Cards on dark |
+| Muted on dark | `#A8A39A`, `#D9D4C8` | Labels and body on dark |
+| Muted on light | `#4F4A42`, `#5C574E` | Labels and body on light |
+| Lime | `#C8F53C` | Promotello's accent. Always with ink text on it |
+
+Lime is a fill and a highlight. It is never text on a light background and never has white text on it. On dark backgrounds lime text is fine.
+
+Shop accent colours (ink text on all of them): Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. The stamp card uses the same eight. The dashboard always uses lime.
+
+## Type and shape
+
+- **Display:** Bricolage Grotesque, weight 800, tight letter spacing (about -0.03em), line height near 0.95 for large headlines. Headlines, big numbers, buttons.
+- **Body:** Inter, 400 to 600.
+- **Cards:** 22px radius. **Buttons:** pills, at least 44px tall.
+- **Offers are tickets:** notched sides and a dashed tear line above the action.
+- **Stickers:** small tilted labels (3 to 5 degrees) for status. Nothing else tilts.
+- **Stamps:** filled circles for collected, dashed circles for remaining.
+- One accent per page. No gradients. No emoji as icons. Text contrast at least 4.5:1.
+
+## Logo
+
+Files in `public/brand/restyle/svg` and `png`. Letters are outlines.
+
+| Role | File | Where |
+|---|---|---|
+| Primary | `promotello-wordmark-light`, `-dark`, `-ink`, `-paper` | Header, emails, letter |
+| Icon | `promotello-icon-dark`, `-lime`, `-round` | Favicon, app icon, profile picture |
+| Supporting | `promotello-stamp-ink`, `-paper` | Window stickers, posters |
+| Supporting | `promotello-ticket`, `promotello-sticker` | Social posts; tilt when placed |
+| Supporting | `promotello-stacked-light`, `-dark` | Square spaces |
+| Business side | `promotello-for-business-light`, `-dark` | `/business` pages |
+
+Favicons, app icons and the share image are in `Claude outputs/promotello-brand-assets/website` and `apps`, with a README.
+
+## Voice: "your mate who knows the street"
+
+This overrides `docs/VOICE.md` until that file is rewritten.
+
+- **Short and spoken.** "Pop in before 11", not "Valid until 11:00".
+- **Local and specific.** Real things, British words: cuppa, pop in, on the house.
+- **Verbs with a bit of grab.** Grab, nab, pop in, stamp, drop.
+- **One wink per screen.** One playful line; the rest plain.
+- **Words before numbers.** "12 people grabbed your offer", then the figure.
+- **Straight where it matters.** Errors, payments and legal text are plain.
+- **Customers get it turned up; owners get it to the point,** always about footfall or money.
+- **Avoid:** dated slang, strings of emoji or exclamation marks, "leverage", "solutions", "engage your audience".
+- **Fixed words:** "stamp card", "offers".
+- **Still true whatever the tone:** numbers come from `lib/billing.ts`, and copy does not claim the product does something it does not do.
+
+| Where | Before | After |
+|---|---|---|
+| Offer button | Redeem offer | Grab it |
+| Offer saved | Offer successfully claimed | It's yours. Show this at the counter. |
+| Redeemed | Coupon redeemed | Stamped. Enjoy. |
+| Followed | You are now subscribed | You're in. We'll shout when there's something new. |
+| Stamp card progress | 5 of 8 visits completed | 3 more and the next one's on the house |
+| Empty dashboard | You have no active promotions | Nothing live. Your street's waiting. |
+| Create offer | Create promotion | Drop an offer |
+| Dashboard headline | Redemptions this week: 12 | 12 people grabbed your offer |
+| Quiet week | No activity recorded | Quiet one. Try an offer for your slowest day. |
+| Save error | An error occurred | That didn't save. Try again. |
+| Marketing headline | Promotion solutions for local businesses | Get the street through your door |
+| Pricing headline | Plans and pricing | Free to be found. Pro when it pays. |

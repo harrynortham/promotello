@@ -29,8 +29,8 @@ type Preview = {
 
 function Shell({ children }: { children: ReactNode }) {
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-[#FFF8F0] px-6 py-10 text-[#17233B]">
-            <section className="w-full max-w-lg rounded-3xl border border-[#17233B]/10 bg-white p-8 text-center shadow-sm sm:p-10">
+        <main className="flex min-h-dvh items-center justify-center bg-brand-paper px-6 py-10 text-brand-ink">
+            <section className="w-full max-w-lg rounded-3xl border border-brand-ink/10 bg-white p-8 text-center shadow-sm sm:p-10">
                 {children}
             </section>
         </main>
@@ -39,7 +39,7 @@ function Shell({ children }: { children: ReactNode }) {
 
 function LoadingState() {
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-[#FFF8F0] px-6">
+        <main className="flex min-h-dvh items-center justify-center bg-brand-paper px-6">
             <div className="h-72 w-full max-w-lg animate-pulse rounded-3xl bg-white" />
         </main>
     );
@@ -64,7 +64,7 @@ async function InviteContent({ params }: PageProps) {
                 <h1 className="text-2xl font-semibold">
                     {invitation?.status === "accepted" ? "Invitation already accepted" : "Invitation not available"}
                 </h1>
-                <p className="mt-3 leading-7 text-[#17233B]/65">
+                <p className="mt-3 leading-7 text-brand-ink/65">
                     {invitation?.status === "accepted"
                         ? "This invitation has been used. Sign in to open the business dashboard."
                         : "This link has expired or been cancelled. Ask the person who sent it for a new one."}
@@ -86,7 +86,7 @@ async function InviteContent({ params }: PageProps) {
 
     return (
         <Shell>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                 {invitation.hand_over ? "Your business is ready" : "Team invitation"}
             </p>
 
@@ -96,7 +96,7 @@ async function InviteContent({ params }: PageProps) {
                     : `Join ${invitation.business_name}`}
             </h1>
 
-            <p className="mt-4 leading-7 text-[#17233B]/65">
+            <p className="mt-4 leading-7 text-brand-ink/65">
                 {invitation.hand_over
                     ? `${invitation.business_name} has been set up on Promotello for you. Accept to become its owner.`
                     : `You've been invited to join ${invitation.business_name} as ${roleText}.`}
@@ -104,8 +104,8 @@ async function InviteContent({ params }: PageProps) {
 
             {!user ? (
                 <>
-                    <p className="mt-4 text-sm text-[#17233B]/65">
-                        Use <strong className="text-[#17233B]">{invitation.email}</strong> to continue.
+                    <p className="mt-4 text-sm text-brand-ink/65">
+                        Use <strong className="text-brand-ink">{invitation.email}</strong> to continue.
                     </p>
                     <div className="mt-8 grid gap-3">
                         <Button render={<Link href={`/signup?next=${next}&email=${email}`} />} nativeButton={false}>

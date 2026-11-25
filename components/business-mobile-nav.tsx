@@ -90,10 +90,10 @@ export function BusinessMobileNav({
                                 alt=""
                                 width={40}
                                 height={40}
-                                className="size-10 shrink-0 rounded-xl border border-[#17233B]/10 object-cover"
+                                className="size-10 shrink-0 rounded-xl border border-brand-ink/10 object-cover"
                             />
                         ) : (
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-[#FF593F]">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-brand-accent-text">
                                 {businessName.charAt(0).toUpperCase()}
                             </span>
                         )}
@@ -119,7 +119,7 @@ export function BusinessMobileNav({
                         button that opened it. */}
                     <SheetClose
                         aria-label="Close menu"
-                        className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-[#17233B]/65 transition hover:bg-[#17233B]/5 hover:text-[#17233B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                        className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-brand-ink/65 transition hover:bg-brand-ink/5 hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                     >
                         <FiX aria-hidden="true" className="size-6" />
                     </SheetClose>
@@ -129,7 +129,7 @@ export function BusinessMobileNav({
                     {businesses.length > 1 && (
                         <>
                             <div>
-                                <p className="mb-2 text-sm font-semibold text-[#17233B]">
+                                <p className="mb-2 text-sm font-semibold text-brand-ink">
                                     Switch business
                                 </p>
 
@@ -149,8 +149,8 @@ export function BusinessMobileNav({
                                                 variant={isCurrent ? "secondary" : "ghost"}
                                                 className={
                                                     isCurrent
-                                                        ? "h-11 w-full justify-start gap-3 bg-[#FF593F]/10 pl-2 font-semibold text-[#17233B] hover:bg-[#FF593F]/15"
-                                                        : "h-11 w-full justify-start gap-3 pl-2 text-[#17233B]/70 hover:bg-[#17233B]/5 hover:text-[#17233B]"
+                                                        ? "h-11 w-full justify-start gap-3 bg-brand-accent/10 pl-2 font-semibold text-brand-ink hover:bg-brand-accent/15"
+                                                        : "h-11 w-full justify-start gap-3 pl-2 text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink"
                                                 }
                                             >
                                                 <BusinessInitial name={business.name} current={isCurrent} />
@@ -162,7 +162,7 @@ export function BusinessMobileNav({
                                                 {isCurrent && (
                                                     <FiCheck
                                                         aria-hidden="true"
-                                                        className="ml-auto size-4 text-[#FF593F]"
+                                                        className="ml-auto size-4 text-brand-accent-text"
                                                     />
                                                 )}
                                             </Button>

@@ -65,8 +65,8 @@ export function DeclineReason({
                             key={reason.code}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${
                                 value.reason === reason.code
-                                    ? "border-[#FF593F] bg-[#FFF4EE]"
-                                    : "border-[#17233B]/10 hover:bg-[#FFF8F0]"
+                                    ? "border-brand-accent-text bg-[#FFF4EE]"
+                                    : "border-brand-ink/10 hover:bg-brand-paper"
                             }`}
                         >
                             <input
@@ -75,7 +75,7 @@ export function DeclineReason({
                                 value={reason.code}
                                 checked={value.reason === reason.code}
                                 onChange={() => onChange({ ...value, reason: reason.code })}
-                                className="mt-1 size-4 shrink-0 accent-[#FF593F]"
+                                className="mt-1 size-4 shrink-0 accent-brand-accent"
                             />
 
                             <span className="font-medium leading-5">{reason.label}</span>
@@ -86,8 +86,8 @@ export function DeclineReason({
 
             {/* What they will read, in their words, before it is sent. */}
             {chosen && chosen.says !== "" && (
-                <div className="rounded-xl bg-[#FFF8F0] p-3 text-sm leading-6 text-[#17233B]/75">
-                    <p className="font-medium text-[#17233B]">They are sent:</p>
+                <div className="rounded-xl bg-brand-paper p-3 text-sm leading-6 text-brand-ink/75">
+                    <p className="font-medium text-brand-ink">They are sent:</p>
                     <p className="mt-1">{chosen.says}</p>
                     <p className="mt-2">{chosen.fix}</p>
                 </div>
@@ -112,7 +112,7 @@ export function DeclineReason({
                     onChange={(event) => onChange({ ...value, note: event.target.value })}
                 />
 
-                <p className="text-xs text-[#17233B]/60">
+                <p className="text-xs text-brand-ink/60">
                     {needsNote
                         ? "Required: this is the whole message."
                         : "Written in the email, the notification and on their dashboard."}

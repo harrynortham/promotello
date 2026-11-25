@@ -51,7 +51,7 @@ type PageProps = { params: Promise<{ businessId: string }> };
 function Step({ number, children }: { number: number; children: React.ReactNode }) {
     return (
         <li className="flex gap-3">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#FF593F] text-xs font-bold text-white print:bg-white print:text-[#17233B] print:outline print:outline-1 print:outline-[#17233B]">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-accent text-xs font-bold text-brand-on-accent print:bg-white print:text-brand-ink print:outline print:outline-1 print:outline-brand-ink">
                 {number}
             </span>
             <span className="leading-6">{children}</span>
@@ -118,8 +118,8 @@ async function Guide({ params }: PageProps) {
             <PrintToolbar backHref={`/business/${businessId}/loyalty`} />
 
             <div className="mx-auto max-w-[21cm] px-6 py-10 print:p-0">
-                <article className="rounded-2xl border border-[#17233B]/10 bg-white p-8 text-[#17233B] shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none">
-                    <header className="flex items-start justify-between gap-6 border-b border-[#17233B]/10 pb-6">
+                <article className="rounded-2xl border border-brand-ink/10 bg-white p-8 text-brand-ink shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none">
+                    <header className="flex items-start justify-between gap-6 border-b border-brand-ink/10 pb-6">
                         <div className="flex items-center gap-4">
                             {storedImage(business?.logo_url) ? (
                                 <Image
@@ -132,13 +132,13 @@ async function Guide({ params }: PageProps) {
                             ) : null}
 
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                                     Staff guide
                                 </p>
                                 <h1 className="mt-1 text-3xl font-semibold tracking-tight">
                                     {business?.name ?? "Your business"}
                                 </h1>
-                                <p className="mt-1 text-sm text-[#17233B]/65">
+                                <p className="mt-1 text-sm text-brand-ink/65">
                                     What to do when a customer holds out their phone.
                                 </p>
                             </div>
@@ -149,7 +149,7 @@ async function Guide({ params }: PageProps) {
                                 className="size-24 [&_svg]:h-full [&_svg]:w-full"
                                 dangerouslySetInnerHTML={{ __html: qr }}
                             />
-                            <p className="mt-1 w-24 text-[0.65rem] leading-4 text-[#17233B]/65">
+                            <p className="mt-1 w-24 text-[0.65rem] leading-4 text-brand-ink/65">
                                 Scan to open the staff tools
                             </p>
                         </div>
@@ -160,7 +160,7 @@ async function Guide({ params }: PageProps) {
                             <h2 id="voucher-heading" className="text-lg font-semibold">
                                 A voucher
                             </h2>
-                            <p className="mt-1 text-sm text-[#17233B]/65">
+                            <p className="mt-1 text-sm text-brand-ink/65">
                                 A discount they claimed on Promotello. One voucher, used once.
                             </p>
 
@@ -180,7 +180,7 @@ async function Guide({ params }: PageProps) {
                             </ol>
 
                             <h3 className="mt-5 text-sm font-semibold">If the screen says</h3>
-                            <ul className="mt-2 space-y-2 text-sm text-[#17233B]/80">
+                            <ul className="mt-2 space-y-2 text-sm text-brand-ink/80">
                                 <Says heading="Already used">
                                     It has been used before, and the date is on the screen. Don&apos;t
                                     give the discount again.
@@ -199,7 +199,7 @@ async function Guide({ params }: PageProps) {
                             <h2 id="loyalty-heading" className="text-lg font-semibold">
                                 A loyalty card
                             </h2>
-                            <p className="mt-1 text-sm text-[#17233B]/65">
+                            <p className="mt-1 text-sm text-brand-ink/65">
                                 {reward
                                     ? `Ours is ${card!.stamps_required} stamps for ${reward}.`
                                     : "A stamp card they keep on their phone."}
@@ -223,7 +223,7 @@ async function Guide({ params }: PageProps) {
                             </ol>
 
                             <h3 className="mt-5 text-sm font-semibold">If the screen says</h3>
-                            <ul className="mt-2 space-y-2 text-sm text-[#17233B]/80">
+                            <ul className="mt-2 space-y-2 text-sm text-brand-ink/80">
                                 <Says heading="Stamped in the last 10 minutes">
                                     It is already on — this looks like the same visit scanned twice.
                                 </Says>
@@ -242,9 +242,9 @@ async function Guide({ params }: PageProps) {
                         </section>
                     </div>
 
-                    <footer className="mt-6 border-t border-[#17233B]/10 pt-4 text-sm text-[#17233B]/65">
+                    <footer className="mt-6 border-t border-brand-ink/10 pt-4 text-sm text-brand-ink/65">
                         <p>
-                            <span className="font-semibold text-[#17233B]">You need your own login.</span>{" "}
+                            <span className="font-semibold text-brand-ink">You need your own login.</span>{" "}
                             Ask whoever runs the business to invite you from Team — then everything
                             you stamp is yours, and nobody has to share a password.
                         </p>
@@ -261,7 +261,7 @@ async function Guide({ params }: PageProps) {
 
 export default function StaffGuidePage(props: PageProps) {
     return (
-        <main className="min-h-dvh bg-[#FFF8F0] print:bg-white">
+        <main className="min-h-dvh bg-brand-paper print:bg-white">
             <Suspense fallback={<div className="h-dvh animate-pulse bg-white/50" />}>
                 <Guide {...props} />
             </Suspense>

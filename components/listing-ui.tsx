@@ -23,24 +23,24 @@ export function SectionHeading({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 {eyebrow && (
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                         {eyebrow}
                     </p>
                 )}
 
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#17233B] sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
                     {title}
                 </h2>
 
                 {description && (
-                    <p className="mt-2 max-w-2xl text-[#17233B]/65">{description}</p>
+                    <p className="mt-2 max-w-2xl text-brand-ink/65">{description}</p>
                 )}
             </div>
 
             {href && (
                 <Link
                     href={href}
-                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#17233B] hover:text-[#FF593F]"
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-ink hover:text-brand-accent-text"
                 >
                     {linkLabel ?? "See all"}
                     <FiArrowRight aria-hidden="true" />
@@ -66,8 +66,8 @@ export function FilterChip({
             scroll={false}
             aria-current={active ? "page" : undefined}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition ${active
-                ? "border-[#17233B] bg-[#17233B] text-white"
-                : "border-[#17233B]/15 bg-white text-[#17233B]/75 hover:border-[#17233B]/40 hover:text-[#17233B]"
+                ? "border-brand-ink bg-brand-ink text-white"
+                : "border-brand-ink/15 bg-white text-brand-ink/75 hover:border-brand-ink/40 hover:text-brand-ink"
                 }`}
         >
             {children}
@@ -106,13 +106,13 @@ export function SearchForm({
             // took the search box from 66px to 88px with it, while
             // somebody was aiming at it. The picker still stretches, so
             // the two stay level when there is no message.
-            className={`flex w-full self-start items-center gap-2 rounded-2xl border border-[#17233B]/10 bg-white p-1.5 shadow-sm ${size === "lg" ? "sm:p-2" : ""}`}
+            className={`flex w-full self-start items-center gap-2 rounded-2xl border border-brand-ink/10 bg-white p-1.5 shadow-sm ${size === "lg" ? "sm:p-2" : ""}`}
         >
             {Object.entries(hidden).map(([name, value]) =>
                 value ? <input key={name} type="hidden" name={name} value={value} /> : null,
             )}
 
-            <FiSearch aria-hidden="true" className="ml-3 size-5 shrink-0 text-[#17233B]/65" />
+            <FiSearch aria-hidden="true" className="ml-3 size-5 shrink-0 text-brand-ink/65" />
 
             <input
                 type="search"
@@ -120,7 +120,7 @@ export function SearchForm({
                 defaultValue={defaultValue}
                 placeholder={placeholder}
                 aria-label={label}
-                className={`min-w-0 flex-1 bg-transparent px-1 text-[#17233B] outline-none placeholder:text-[#17233B]/65 ${size === "lg" ? "h-12 text-base" : "h-10 text-sm"}`}
+                className={`min-w-0 flex-1 bg-transparent px-1 text-brand-ink outline-none placeholder:text-brand-ink/65 ${size === "lg" ? "h-12 text-base" : "h-10 text-sm"}`}
             />
 
             <Button type="submit" size={size === "lg" ? "lg" : "default"} className="shrink-0 rounded-xl">
@@ -142,9 +142,9 @@ export function EmptyState({
     linkLabel?: string;
 }) {
     return (
-        <div className="rounded-3xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
-            <h3 className="text-xl font-semibold text-[#17233B]">{title}</h3>
-            <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">{description}</p>
+        <div className="rounded-3xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
+            <h3 className="text-xl font-semibold text-brand-ink">{title}</h3>
+            <p className="mx-auto mt-2 max-w-md text-brand-ink/65">{description}</p>
 
             {href && (
                 <Button
@@ -198,7 +198,7 @@ export function ShowMore({
 
     return (
         <div className="mt-10 flex flex-col items-center gap-4">
-            <p aria-live="polite" className="text-sm text-[#17233B]/65">
+            <p aria-live="polite" className="text-sm text-brand-ink/65">
                 Showing {shown} of {total} {noun}
             </p>
 
@@ -209,14 +209,14 @@ export function ShowMore({
                 <Link
                     href={nextHref}
                     scroll={false}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#17233B]/15 bg-white px-6 py-3 text-sm font-semibold text-[#17233B] transition hover:border-[#17233B]/40 hover:bg-[#17233B]/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                    className="inline-flex items-center gap-2 rounded-full border border-brand-ink/15 bg-white px-6 py-3 text-sm font-semibold text-brand-ink transition hover:border-brand-ink/40 hover:bg-brand-ink/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                 >
                     Show more {noun}
                     <FiChevronDown aria-hidden="true" className="size-4" />
                 </Link>
             ) : (
                 capped && (
-                    <p className="max-w-sm text-center text-sm text-[#17233B]/65">
+                    <p className="max-w-sm text-center text-sm text-brand-ink/65">
                         That is as many as we show at once. Search, or filter by
                         category or area, to narrow it down.
                     </p>
@@ -244,7 +244,7 @@ export function CategoryTile({
     return (
         <Link
             href={href}
-            className={`group relative isolate flex overflow-hidden rounded-2xl bg-[#17233B] ${size === "lg" ? "aspect-[4/3]" : "aspect-[5/4]"}`}
+            className={`group relative isolate flex overflow-hidden rounded-2xl bg-brand-ink ${size === "lg" ? "aspect-[4/3]" : "aspect-[5/4]"}`}
         >
             <Image
                 src={image}
@@ -254,7 +254,7 @@ export function CategoryTile({
                 className="-z-10 object-cover transition duration-500 group-hover:scale-105"
             />
 
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#17233B]/90 via-[#17233B]/30 to-transparent" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-ink/90 via-brand-ink/30 to-transparent" />
 
             <div className="mt-auto p-5 text-white">
                 <h3 className={`font-semibold tracking-tight ${size === "lg" ? "text-2xl" : "text-xl"}`}>

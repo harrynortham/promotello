@@ -106,7 +106,7 @@ export function ProgramFields({
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Coffee card"
                 />
-                <p className="text-xs leading-5 text-[#17233B]/65">
+                <p className="text-xs leading-5 text-brand-ink/65">
                     Customers see this when they choose which of your cards to
                     join, so name it after what it stamps.
                 </p>
@@ -226,7 +226,7 @@ function CardPreview({
 }) {
     return (
         <aside className="h-fit lg:sticky lg:top-24">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                 The card customers carry
             </p>
 
@@ -244,11 +244,11 @@ function CardPreview({
                     header={custom.header}
                     accent={custom.accent}
                     stampIcon={icon}
-                    className="border-[#17233B]/10"
+                    className="border-brand-ink/10"
                 />
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-[#17233B]/65">
+            <p className="mt-3 text-xs leading-5 text-brand-ink/65">
                 An example card with sample stamps. Each customer gets
                 their own code and QR when they join.
             </p>
@@ -331,7 +331,7 @@ export function LoyaltyCardBuilder({
 
     return (
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
-            <Card className="border-[#17233B]/10">
+            <Card className="border-brand-ink/10">
                 <CardHeader>
                     <CardTitle>Set up your stamp card</CardTitle>
                 </CardHeader>
@@ -341,8 +341,8 @@ export function LoyaltyCardBuilder({
                         <div className="space-y-5">
                             {fields}
 
-                            <div className="rounded-xl border border-[#FF593F]/30 bg-[#FFF8F0] p-5">
-                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                            <div className="rounded-xl border border-brand-accent-text/30 bg-brand-paper p-5">
+                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                                     Pro feature
                                 </p>
 
@@ -350,7 +350,7 @@ export function LoyaltyCardBuilder({
                                     Your card is ready to go live
                                 </p>
 
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/65">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/65">
                                     Publishing puts it on your business page,
                                     so customers can start collecting stamps
                                     today.{" "}
@@ -363,7 +363,7 @@ export function LoyaltyCardBuilder({
                                     render={<Link href={`/business/${businessId}/billing`} />}
                                     nativeButton={false}
                                     size="lg"
-                                    className="mt-4 bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                                    className="mt-4 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                                 >
                                     {trialSpent ? "Go Pro to publish" : "Start free trial to publish"}
                                 </Button>
@@ -376,7 +376,7 @@ export function LoyaltyCardBuilder({
                             <SubmitButton
                                 size="lg"
                                 pendingLabel="Saving…"
-                                className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                                className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                             >
                                 {submitLabel}
                             </SubmitButton>
@@ -437,7 +437,7 @@ export function ProgramSettingsForm({
 
     return (
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
-            <Card className="border-[#17233B]/10">
+            <Card className="border-brand-ink/10">
                 <CardHeader>
                     <CardTitle>Card settings</CardTitle>
                 </CardHeader>
@@ -469,7 +469,7 @@ export function ProgramSettingsForm({
                         <SubmitButton
                             size="lg"
                             pendingLabel="Saving…"
-                            className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                            className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         >
                             {submitLabel}
                         </SubmitButton>

@@ -48,14 +48,14 @@ async function NewLoyaltyCard({ params }: PageProps) {
         : { count: 0 };
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Loyalty cards
             </Button>
 
             <header className="mt-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                     {current ? "Change the deal" : "New loyalty card"}
                 </p>
 
@@ -63,7 +63,7 @@ async function NewLoyaltyCard({ params }: PageProps) {
                     {current ? "Start a new card" : "Start your loyalty card"}
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     {current
                         ? "A card in someone's wallet is a promise, so its stamps and reward don't change. A new one takes its place for anyone joining from now on."
                         : "A digital stamp card customers keep on their phone. Decide what it takes and what they get."}
@@ -71,7 +71,7 @@ async function NewLoyaltyCard({ params }: PageProps) {
             </header>
 
             {current && (
-                <Alert className="mt-8 border-[#17233B]/10 bg-white">
+                <Alert className="mt-8 border-brand-ink/10 bg-white">
                     <AlertTitle>
                         {current.name} stops being handed out
                     </AlertTitle>

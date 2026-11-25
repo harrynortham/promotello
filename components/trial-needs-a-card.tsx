@@ -44,7 +44,7 @@ export function TrialNeedsACard({
     }).format(new Date(trialEnd));
 
     return (
-        <Alert className={soon ? "border-[#FF593F]/40 bg-[#FF593F]/5" : "border-[#17233B]/15 bg-white"}>
+        <Alert className={soon ? "border-brand-accent-text/40 bg-brand-accent/5" : "border-brand-ink/15 bg-white"}>
             <AlertTitle>
                 {soon
                     ? `Add a card to keep Pro past ${ends}`

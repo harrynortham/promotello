@@ -27,7 +27,7 @@ function PillLink({ href, children }: { href: string; children: React.ReactNode 
     return (
         <Link
             href={href}
-            className="inline-flex items-center rounded-full border border-[#17233B]/10 bg-white px-4 py-2 text-sm font-medium text-[#17233B]/75 transition hover:border-[#FF593F]/40 hover:text-[#17233B]"
+            className="inline-flex items-center rounded-full border border-brand-ink/10 bg-white px-4 py-2 text-sm font-medium text-brand-ink/75 transition hover:border-brand-accent-text/40 hover:text-brand-ink"
         >
             {children}
         </Link>
@@ -156,7 +156,7 @@ async function AreaContent({ params }: PageProps) {
             <RememberCity slug={place.slug} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
 
-            <section className="relative isolate overflow-hidden bg-[#17233B]">
+            <section className="relative isolate overflow-hidden bg-brand-ink">
                 <Image src={backdrop} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-70" />
 
                 {/* A photo from a neighbourhood can be any brightness, so the
@@ -165,7 +165,7 @@ async function AreaContent({ params }: PageProps) {
                     right, where nothing is written. */}
                 <div
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17233B] via-[#17233B]/80 to-transparent"
+                    className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink via-brand-ink/80 to-transparent"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20">
@@ -219,7 +219,7 @@ async function AreaContent({ params }: PageProps) {
 
 export default function AreaPage(props: PageProps) {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-16 sm:px-10"><Skeleton className="h-72 rounded-3xl" /></div>}>
                 <AreaContent {...props} />
             </Suspense>

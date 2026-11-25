@@ -5,7 +5,7 @@ import { BusinessMarketingHeader } from "@/components/site/headers";
 // (with "Get started") and footer.
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <BusinessMarketingHeader />
             {children}
             <MarketingFooter variant="business" />

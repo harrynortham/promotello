@@ -73,7 +73,7 @@ const errorMessages: Record<string, string> = {
 // customer whose card is on it.
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <BusinessAppHeader />
 
             <main className="flex-1 px-5 py-6 sm:py-10">
@@ -106,9 +106,9 @@ async function StampContent({ params, searchParams }: PageProps) {
     if (!card) {
         return (
             <Shell>
-                <div className="rounded-3xl border border-[#17233B]/10 bg-white p-8 text-center">
+                <div className="rounded-3xl border border-brand-ink/10 bg-white p-8 text-center">
                     <h1 className="text-2xl font-semibold">Card not found</h1>
-                    <p className="mt-3 text-[#17233B]/65">
+                    <p className="mt-3 text-brand-ink/65">
                         This loyalty card doesn&apos;t belong to a business you work at,
                         or the code is wrong. Check you&apos;re signed in with your
                         business account.
@@ -194,11 +194,11 @@ async function StampContent({ params, searchParams }: PageProps) {
                     qrSize="size-28"
                     lastOne={state === "last-lap"}
                     finished={state === "finished"}
-                    className="border-[#17233B]/10"
+                    className="border-brand-ink/10"
                 />
             </div>
 
-            <div className="mt-5 rounded-3xl border border-[#17233B]/10 bg-white p-6 shadow-sm">
+            <div className="mt-5 rounded-3xl border border-brand-ink/10 bg-white p-6 shadow-sm">
 
                 {done && !error && (
                     <Alert className="mb-5 border-emerald-200 bg-emerald-50 text-emerald-900">
@@ -229,7 +229,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                     buttons do: staff are explaining this to somebody
                     standing in front of them. */}
                 {state === "finished" && (
-                    <p className="mb-5 text-sm text-[#17233B]/65">
+                    <p className="mb-5 text-sm text-brand-ink/65">
                         This card is finished — its reward has been claimed and it
                         was the last one.
                         {newCard
@@ -239,7 +239,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                 )}
 
                 {state === "reward-ready" && card.program_closed && (
-                    <p className="mb-5 text-sm text-[#17233B]/65">
+                    <p className="mb-5 text-sm text-brand-ink/65">
                         This card is full and isn&apos;t handed out any more, so it
                         takes no more stamps.
                         {newCard && !newCard.stampedThisVisit
@@ -251,14 +251,14 @@ async function StampContent({ params, searchParams }: PageProps) {
                 )}
 
                 {newCard?.stampedThisVisit && (
-                    <p className="mb-5 text-sm text-[#17233B]/65">
+                    <p className="mb-5 text-sm text-brand-ink/65">
                         This visit&apos;s stamp is on the card that just filled, so{" "}
                         {newCard.name} takes its first one next time they&apos;re in.
                     </p>
                 )}
 
                 {card.is_own_card ? (
-                    <p className="text-sm text-[#17233B]/65">
+                    <p className="text-sm text-brand-ink/65">
                         This is your own card. Ask a colleague to stamp it.
                     </p>
                 ) : (
@@ -266,7 +266,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                         {rewardReady && (
                             <form action={redeemReward}>
                                 <input type="hidden" name="code" value={card.card_code} />
-                                <SubmitButton pendingLabel="Redeeming…" className="h-12 w-full bg-[#17233B] text-base text-white hover:bg-[#17233B]/90">
+                                <SubmitButton pendingLabel="Redeeming…" className="h-12 w-full bg-brand-ink text-base text-white hover:bg-brand-ink/90">
                                     <FiGift aria-hidden="true" />
                                     Redeem reward
                                 </SubmitButton>
@@ -279,7 +279,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 <SubmitButton
                                     pendingLabel="Stamping…"
                                     variant={rewardReady ? "outline" : "default"}
-                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"}
+                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"}
                                 >
                                     Add a stamp
                                 </SubmitButton>
@@ -294,7 +294,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 <SubmitButton
                                     pendingLabel="Stamping…"
                                     variant={rewardReady ? "outline" : "default"}
-                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"}
+                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"}
                                 >
                                     Add a stamp on {newCard.name}
                                 </SubmitButton>

@@ -58,14 +58,14 @@ const features = [
 
 export default function About() {
     return (
-        <main className="bg-[#FFF8F0] text-[#17233B]">
-            <section className="relative overflow-hidden bg-[#17233B]">
-                <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#FF593F]/20 blur-3xl" />
+        <main className="bg-brand-paper text-brand-ink">
+            <section className="relative overflow-hidden bg-brand-ink">
+                <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-brand-accent/20 blur-3xl" />
                 <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#FF8F7D]/10 blur-3xl" />
 
                 <div className="relative mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-28">
                     <div className="max-w-3xl">
-                        <Badge className="bg-[#FF593F] text-[#17233B] hover:bg-[#FF593F]">
+                        <Badge className="bg-brand-accent text-brand-ink hover:bg-brand-accent">
                             For local businesses
                         </Badge>
 
@@ -86,7 +86,7 @@ export default function About() {
                                 render={<RegisterLink />}
                                 nativeButton={false}
                                 size="lg"
-                                className="bg-[#FF593F] text-[#17233B] hover:bg-[#ff735e]"
+                                className="bg-brand-accent text-brand-ink hover:bg-[#ff735e]"
                             >
                                 Get started
                             </Button>
@@ -110,7 +110,7 @@ export default function About() {
             <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10">
                 <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Why Promotello
                         </p>
 
@@ -119,7 +119,7 @@ export default function About() {
                         </h2>
                     </div>
 
-                    <div className="space-y-6 text-lg leading-8 text-[#17233B]/70">
+                    <div className="space-y-6 text-lg leading-8 text-brand-ink/70">
                         <p>
                             Most local businesses don&apos;t struggle to
                             make a good first impression. The hard part is
@@ -145,10 +145,10 @@ export default function About() {
                 </div>
             </section>
 
-            <section className="border-y border-[#17233B]/10 bg-white">
+            <section className="border-y border-brand-ink/10 bg-white">
                 <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10">
                     <div className="max-w-2xl">
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             What you get
                         </p>
 
@@ -161,7 +161,7 @@ export default function About() {
                         {features.map((feature) => (
                             <Card
                                 key={feature.title}
-                                className="rounded-3xl border-[#17233B]/10 shadow-none"
+                                className="rounded-3xl border-brand-ink/10 shadow-none"
                             >
                                 <CardHeader>
                                     <CardTitle className="text-xl">
@@ -170,7 +170,7 @@ export default function About() {
                                 </CardHeader>
 
                                 <CardContent>
-                                    <p className="leading-7 text-[#17233B]/65">
+                                    <p className="leading-7 text-brand-ink/65">
                                         {feature.description}
                                     </p>
                                 </CardContent>
@@ -185,10 +185,10 @@ export default function About() {
                     {principles.map((principle) => (
                         <Card
                             key={principle.number}
-                            className="rounded-3xl border-[#17233B]/10 bg-transparent shadow-none"
+                            className="rounded-3xl border-brand-ink/10 bg-transparent shadow-none"
                         >
                             <CardHeader>
-                                <p className="text-sm font-semibold text-[#FF593F]">
+                                <p className="text-sm font-semibold text-brand-accent-text">
                                     {principle.number}
                                 </p>
 
@@ -198,7 +198,7 @@ export default function About() {
                             </CardHeader>
 
                             <CardContent>
-                                <p className="leading-7 text-[#17233B]/65">
+                                <p className="leading-7 text-brand-ink/65">
                                     {principle.description}
                                 </p>
                             </CardContent>
@@ -208,16 +208,16 @@ export default function About() {
             </section>
 
             <section className="mx-auto max-w-5xl px-6 pb-20 sm:px-10">
-                <div className="rounded-3xl bg-[#FF593F] px-6 py-12 text-center sm:px-12">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#17233B]/70">
+                <div className="rounded-3xl bg-brand-accent px-6 py-12 text-center sm:px-12">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-ink/70">
                         Ready when you are
                     </p>
 
-                    <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#17233B] sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">
                         Start free with one offer.
                     </h2>
 
-                    <p className="mx-auto mt-4 max-w-2xl leading-7 text-[#17233B]/70">
+                    <p className="mx-auto mt-4 max-w-2xl leading-7 text-brand-ink/70">
                         Set up your page, create an offer and print your
                         QR poster. Upgrade when you can see it working.
                     </p>
@@ -227,7 +227,7 @@ export default function About() {
                             render={<RegisterLink />}
                             nativeButton={false}
                             size="lg"
-                            className="bg-[#17233B] text-white hover:bg-[#293b60]"
+                            className="bg-brand-ink text-white hover:bg-[#293b60]"
                         >
                             Create a business account
                         </Button>
@@ -237,7 +237,7 @@ export default function About() {
                             nativeButton={false}
                             size="lg"
                             variant="outline"
-                            className="border-[#17233B]/20 bg-transparent text-[#17233B] hover:bg-[#17233B]/10"
+                            className="border-brand-ink/20 bg-transparent text-brand-ink hover:bg-brand-ink/10"
                         >
                             Talk to us
                         </Button>
@@ -248,7 +248,7 @@ export default function About() {
             <Separator />
 
             <section className="mx-auto max-w-7xl px-6 py-10 text-center sm:px-10">
-                <p className="text-sm text-[#17233B]/70">
+                <p className="text-sm text-brand-ink/70">
                     We are building Promotello with local businesses, not just
                     for them.
                 </p>

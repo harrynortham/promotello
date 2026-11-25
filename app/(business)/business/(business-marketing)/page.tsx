@@ -102,10 +102,10 @@ export default async function BusinessPage() {
     const posterQr = await qrSvg("https://www.promotello.com/business/demo");
 
     return (
-        <main className="overflow-hidden bg-background text-[#17233B]">
+        <main className="overflow-hidden bg-background text-brand-ink">
             {/* Hero */}
             <section className="relative isolate">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 -z-10 h-[36rem] w-[36rem] rounded-full bg-[#FF593F]/10 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 -z-10 h-[36rem] w-[36rem] rounded-full bg-brand-accent/10 blur-3xl" />
 
                 <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-[1.05fr_1fr]">
                     <div>
@@ -117,9 +117,9 @@ export default async function BusinessPage() {
                             customers. */}
                         <h1 className="mt-5 max-w-xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
                             Turn the people who already notice you into{" "}
-                            <span className="text-[#FF593F]">regulars.</span>
+                            <span className="text-brand-accent-text">regulars.</span>
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-6 max-w-xl text-lg leading-8 text-brand-ink/70">
                             One link for your Instagram bio — your offers, your stamp card, your
                             hours — and the same page behind the QR code in your window. Change it
                             once and it changes everywhere.
@@ -135,18 +135,18 @@ export default async function BusinessPage() {
                             <PrimaryActions />
                         </div>
 
-                        <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#17233B]/65">
+                        <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-ink/65">
                             {["Free to start", "No app for customers to download", "Set up in 15 minutes"].map((item) => (
                                 <li key={item} className="inline-flex items-center gap-2">
-                                    <FiCheck aria-hidden="true" className="text-[#FF593F]" />
+                                    <FiCheck aria-hidden="true" className="text-brand-accent-text" />
                                     {item}
                                 </li>
                             ))}
                         </ul>
 
-                        <p className="mt-7 text-sm text-[#17233B]/70">
+                        <p className="mt-7 text-sm text-brand-ink/70">
                             Already on Promotello?{" "}
-                            <Link href="/business/dashboard" className="font-medium text-[#17233B] underline underline-offset-4">
+                            <Link href="/business/dashboard" className="font-medium text-brand-ink underline underline-offset-4">
                                 Open your dashboard
                             </Link>
                         </p>
@@ -173,18 +173,18 @@ export default async function BusinessPage() {
             </section>
 
             {/* The loop */}
-            <section className="border-y border-[#17233B]/10 bg-[#FFF8F0]">
+            <section className="border-y border-brand-ink/10 bg-brand-paper">
                 <div className="mx-auto grid max-w-7xl gap-8 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
                     {loop.map(({ icon: Icon, title, body }, index) => (
                         <div key={title}>
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 items-center justify-center rounded-full bg-white text-[#FF593F] shadow-sm">
+                                <span className="flex size-10 items-center justify-center rounded-full bg-white text-brand-accent-text shadow-sm">
                                     <Icon aria-hidden="true" />
                                 </span>
-                                <span className="text-xs font-semibold text-[#17233B]/65">0{index + 1}</span>
+                                <span className="text-xs font-semibold text-brand-ink/65">0{index + 1}</span>
                             </div>
                             <h2 className="mt-4 text-lg font-semibold">{title}</h2>
-                            <p className="mt-2 leading-7 text-[#17233B]/65">{body}</p>
+                            <p className="mt-2 leading-7 text-brand-ink/65">{body}</p>
                         </div>
                     ))}
                 </div>
@@ -197,14 +197,14 @@ export default async function BusinessPage() {
                     <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
                         Built for any local business with customers who could come back.
                     </h2>
-                    <p className="mt-4 text-lg leading-8 text-[#17233B]/70">
+                    <p className="mt-4 text-lg leading-8 text-brand-ink/70">
                         If people visit you in person, Promotello can help them visit again. A few ideas to
                         get you started:
                     </p>
                 </div>
                 <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {businessTypes.map(({ icon: Icon, type, example, photo }) => (
-                        <li key={type} className="overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white">
+                        <li key={type} className="overflow-hidden rounded-2xl border border-brand-ink/10 bg-white">
                             <div className="relative aspect-[16/10]">
                                 <Image
                                     src={`/images/marketing/${photo}.jpg`}
@@ -213,13 +213,13 @@ export default async function BusinessPage() {
                                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                                     className="object-cover"
                                 />
-                                <span className="absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full bg-white text-[#FF593F] shadow">
+                                <span className="absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full bg-white text-brand-accent-text shadow">
                                     <Icon aria-hidden="true" />
                                 </span>
                             </div>
                             <div className="p-5">
                                 <p className="font-semibold">{type}</p>
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/65">&ldquo;{example}&rdquo;</p>
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/65">&ldquo;{example}&rdquo;</p>
                             </div>
                         </li>
                     ))}
@@ -347,7 +347,7 @@ export default async function BusinessPage() {
             />
 
             {/* Growth */}
-            <section className="bg-[#17233B] text-white">
+            <section className="bg-brand-ink text-white">
                 <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-2 lg:py-24">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8F7D]">Growth plan</p>
@@ -385,7 +385,7 @@ export default async function BusinessPage() {
                     <div className="max-w-2xl">
                         <Eyebrow>Pricing</Eyebrow>
                         <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Start free. Upgrade when it&apos;s working.</h2>
-                        <p className="mt-4 text-lg text-[#17233B]/70">
+                        <p className="mt-4 text-lg text-brand-ink/70">
                             Paid plans include a {freeFor(TRIAL_DAYS)} free trial. The first {FOUNDING_MEMBER_LIMIT} businesses get {freeFor(FOUNDING_TRIAL_DAYS)} free and Pro for {plans.pro_founding_monthly.price} a month, for life.
                         </p>
                     </div>
@@ -400,24 +400,24 @@ export default async function BusinessPage() {
             </section>
 
             {/* FAQ */}
-            <section className="border-t border-[#17233B]/10 bg-[#FFF8F0]">
+            <section className="border-t border-brand-ink/10 bg-brand-paper">
                 <div className="mx-auto grid max-w-7xl gap-10 px-6 py-20 sm:px-10 lg:grid-cols-[1fr_2fr]">
                     <div>
                         <Eyebrow>Questions</Eyebrow>
                         <h2 className="mt-4 text-3xl font-semibold tracking-tight">Good to know</h2>
-                        <p className="mt-4 text-[#17233B]/65">
+                        <p className="mt-4 text-brand-ink/65">
                             More in{" "}
-                            <Link href="/business/faq" className="font-medium text-[#FF593F] underline underline-offset-4">
+                            <Link href="/business/faq" className="font-medium text-brand-accent-text underline underline-offset-4">
                                 the full FAQ
                             </Link>
                             .
                         </p>
                     </div>
-                    <dl className="divide-y divide-[#17233B]/10">
+                    <dl className="divide-y divide-brand-ink/10">
                         {faqs.map((faq) => (
                             <div key={faq.question} className="py-5 first:pt-0">
                                 <dt className="font-semibold">{faq.question}</dt>
-                                <dd className="mt-2 leading-7 text-[#17233B]/70">{faq.answer}</dd>
+                                <dd className="mt-2 leading-7 text-brand-ink/70">{faq.answer}</dd>
                             </div>
                         ))}
                     </dl>

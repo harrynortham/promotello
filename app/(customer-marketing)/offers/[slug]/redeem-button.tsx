@@ -199,7 +199,7 @@ export default function RedeemButton({
                 : "Your claimed voucher";
 
         return (
-            <Card className="mt-6 border-[#17233B] bg-[#17233B] text-white">
+            <Card className="mt-6 border-brand-ink bg-brand-ink text-white">
                 <CardContent className="p-6 text-center">
                     <Badge
                         variant="outline"

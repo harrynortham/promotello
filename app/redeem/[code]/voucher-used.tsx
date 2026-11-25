@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_ACCENT } from "@/lib/brand";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
@@ -65,7 +66,7 @@ export function VoucherUsed({
     }).format(new Date(usedAt));
 
     return (
-        <div className="overflow-hidden rounded-3xl bg-[#17233B] text-white shadow-[0_1.5rem_3rem_rgba(23,35,59,0.25)]">
+        <div className="overflow-hidden rounded-3xl bg-brand-ink text-white shadow-[0_1.5rem_3rem_rgba(23,35,59,0.25)]">
             <div className="relative px-7 pb-8 pt-10 text-center">
                 <Sparks playing={playing} />
 
@@ -75,7 +76,7 @@ export function VoucherUsed({
                             playing ? "motion-safe:animate-[ring_700ms_ease-out_forwards]" : ""
                         }`}
                     />
-                    <span className="relative flex size-16 items-center justify-center rounded-full bg-emerald-400 text-[#17233B]">
+                    <span className="relative flex size-16 items-center justify-center rounded-full bg-emerald-400 text-brand-ink">
                         <FiCheck
                             aria-hidden="true"
                             className={`size-9 ${playing ? "motion-safe:animate-[pop_420ms_cubic-bezier(.2,1.4,.4,1)_both]" : ""}`}
@@ -158,7 +159,7 @@ export function VoucherUsed({
                     render={<Link href={`/business/${businessId}/redemptions`} />}
                     nativeButton={false}
                     size="lg"
-                    className="w-full bg-white text-[#17233B] hover:bg-white/90"
+                    className="w-full bg-white text-brand-ink hover:bg-white/90"
                 >
                     Next voucher
                     <FiArrowRight aria-hidden="true" />
@@ -174,14 +175,14 @@ export function VoucherUsed({
 // from anything reading the page aloud.
 function Sparks({ playing }: { playing: boolean }) {
     const marks = [
-        { x: -120, y: -40, delay: 0, colour: "#FF593F" },
+        { x: -120, y: -40, delay: 0, colour: BRAND_ACCENT },
         { x: 120, y: -50, delay: 60, colour: "#FFC24B" },
         { x: -90, y: 60, delay: 120, colour: "#4ADE80" },
-        { x: 95, y: 55, delay: 40, colour: "#FF593F" },
+        { x: 95, y: 55, delay: 40, colour: BRAND_ACCENT },
         { x: -45, y: -90, delay: 100, colour: "#FFC24B" },
         { x: 55, y: -95, delay: 20, colour: "#4ADE80" },
         { x: -150, y: 10, delay: 150, colour: "#FFC24B" },
-        { x: 150, y: 5, delay: 90, colour: "#FF593F" },
+        { x: 150, y: 5, delay: 90, colour: BRAND_ACCENT },
     ];
 
     return (

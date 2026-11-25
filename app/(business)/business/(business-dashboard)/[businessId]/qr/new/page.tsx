@@ -41,14 +41,14 @@ async function NewQrCode({ params, searchParams }: PageProps) {
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 QR posters
             </Button>
 
             <header className="mt-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                     New poster
                 </p>
 
@@ -56,7 +56,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
                     {another ? "Make another poster" : "Make a poster"}
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     {another
                         ? "One per spot: your window, the till, the tables. Each one counts its own scans, so you can see which placement brings people in."
                         : "Put it in your window or by the till. It counts its own scans, so you can see what the spot is worth."}
@@ -64,7 +64,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
             </header>
 
             {designer.offers.length === 0 && (
-                <Alert className="mt-8 border-[#17233B]/10 bg-white">
+                <Alert className="mt-8 border-brand-ink/10 bg-white">
                     <AlertTitle>No live offers to point at</AlertTitle>
 
                     <AlertDescription>
@@ -75,7 +75,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
                 </Alert>
             )}
 
-            <Card id="create-qr" className="mt-8 overflow-visible border-[#17233B]/10">
+            <Card id="create-qr" className="mt-8 overflow-visible border-brand-ink/10">
                 <CardHeader>
                     <CardTitle>Make a poster</CardTitle>
                 </CardHeader>

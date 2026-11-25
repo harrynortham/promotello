@@ -180,7 +180,7 @@ export default function BusinessPricingPage() {
             <section className="relative isolate">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-96 max-w-3xl rounded-full bg-[#FF593F]/10 blur-3xl"
+                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-96 max-w-3xl rounded-full bg-brand-accent/10 blur-3xl"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 pb-14 pt-16 sm:px-10 sm:pt-24">
@@ -208,14 +208,14 @@ export default function BusinessPricingPage() {
                                 Founding member offer
                             </p>
 
-                            <p className="mt-2 text-xl font-semibold text-[#17233B]">
+                            <p className="mt-2 text-xl font-semibold text-brand-ink">
                                 Pro for {plans.pro_founding_monthly.price} a
                                 month, locked in for life, with{" "}
                                 {freeFor(FOUNDING_TRIAL_DAYS)} free instead of{" "}
                                 {freeFor(TRIAL_DAYS)}.
                             </p>
 
-                            <p className="mt-2 text-sm text-[#17233B]/70">
+                            <p className="mt-2 text-sm text-brand-ink/70">
                                 <Suspense
                                     fallback={
                                         <>
@@ -519,11 +519,11 @@ export default function BusinessPricingPage() {
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
                 <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-[#17233B] sm:text-5xl">
+                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Let’s find your next reason to welcome someone in.
                         </h2>
 
-                        <p className="mt-5 text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-5 text-lg leading-8 text-brand-ink/70">
                             Set up your business profile and your first
                             offer in a few minutes. It&apos;s free to start.
                         </p>

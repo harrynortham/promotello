@@ -188,7 +188,7 @@ export function ImagePicker({
                     type="button"
                     onClick={cancelCrop}
                     disabled={disabled}
-                    className="mx-auto block cursor-pointer text-sm text-[#17233B]/65 underline-offset-4 hover:underline"
+                    className="mx-auto block cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
                 >
                     Cancel
                 </button>
@@ -215,14 +215,14 @@ export function ImagePicker({
 
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <div
-                    className="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#17233B]/10 bg-[#FFF8F0]"
+                    className="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-ink/10 bg-brand-paper"
                     style={{ width: 128, height: Math.round(128 / aspect) }}
                 >
                     {preview ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={preview} alt="" className="size-full object-cover" />
                     ) : (
-                        <FiImage aria-hidden="true" className="size-8 text-[#17233B]/30" />
+                        <FiImage aria-hidden="true" className="size-8 text-brand-ink/30" />
                     )}
                 </div>
 
@@ -245,14 +245,14 @@ export function ImagePicker({
                                 type="button"
                                 onClick={remove}
                                 disabled={disabled}
-                                className="cursor-pointer text-sm text-[#17233B]/65 underline-offset-4 hover:underline"
+                                className="cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
                             >
                                 Remove
                             </button>
                         )}
                     </div>
 
-                    <p id={`${id}-hint`} className="text-xs text-[#17233B]/65">
+                    <p id={`${id}-hint`} className="text-xs text-brand-ink/65">
                         {hint}
                     </p>
                 </div>

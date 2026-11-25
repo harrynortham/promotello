@@ -177,11 +177,11 @@ export function ScanQrButton({
                     </DialogHeader>
 
                     {problem ? (
-                        <p className="rounded-xl bg-[#FFF4E8] px-4 py-3 text-sm text-[#17233B]/75">
+                        <p className="rounded-xl bg-[#FFF4E8] px-4 py-3 text-sm text-brand-ink/75">
                             {problem}
                         </p>
                     ) : (
-                        <div className="relative overflow-hidden rounded-xl bg-[#17233B]">
+                        <div className="relative overflow-hidden rounded-xl bg-brand-ink">
                             <video
                                 ref={videoRef}
                                 muted

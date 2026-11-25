@@ -93,19 +93,19 @@ async function Notifications() {
 
 export default function NotificationsPage() {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <CustomerAppHeader />
 
             <div className="flex-1 px-6 py-8 sm:px-10 lg:py-12">
                 <div className="mx-auto max-w-3xl">
                     <h1 className="text-3xl font-semibold tracking-tight">Notifications</h1>
 
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         What has happened with your offers, your vouchers and the
                         businesses you follow. We email you as well &mdash;{" "}
                         <Link
                             href="/account/notifications"
-                            className="font-medium text-[#17233B] underline underline-offset-4 hover:text-[#FF593F]"
+                            className="font-medium text-brand-ink underline underline-offset-4 hover:text-brand-accent-text"
                         >
                             choose which emails you get
                         </Link>

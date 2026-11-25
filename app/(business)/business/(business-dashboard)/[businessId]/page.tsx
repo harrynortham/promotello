@@ -473,7 +473,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         <div className="space-y-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Overview
                     </p>
 
@@ -489,7 +489,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                     alt=""
                                     width={64}
                                     height={64}
-                                    className="size-16 rounded-xl border border-[#17233B]/10 bg-white object-cover shadow-sm"
+                                    className="size-16 rounded-xl border border-brand-ink/10 bg-white object-cover shadow-sm"
                                 />
                             </Link>
                         ) : (
@@ -497,7 +497,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             <Link
                                 href={`/business/${businessId}/logo`}
                                 aria-label="Add your logo"
-                                className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#FF593F]/40 bg-[#FFF4E8] text-2xl font-semibold text-[#FF593F] transition hover:border-[#FF593F]"
+                                className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-accent-text/40 bg-[#FFF4E8] text-2xl font-semibold text-brand-accent-text transition hover:border-brand-accent-text"
                             >
                                 {business.name.charAt(0).toUpperCase()}
                             </Link>
@@ -514,7 +514,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         day one and a year in — the card below it comes
                         and goes, so a line about what is in it would be
                         wrong half the time. */}
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         {isLive
                             ? `Everything ${business.name} does on Promotello, in one place: offers that bring people in, QR posters that get them scanning, and a loyalty card that brings them back. How it is all going is below.`
                             : `Everything ${business.name} will do on Promotello starts here: offers that bring people in, QR posters that get them scanning, and a loyalty card that brings them back. Nothing is public until we have checked your page, which is usually the same day.`}
@@ -536,7 +536,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {business.closed_at && (
-                <Alert className="border-[#FF593F]/30 bg-[#FF593F]/5">
+                <Alert className="border-brand-accent-text/30 bg-brand-accent/5">
                     <AlertTitle>This business is closed</AlertTitle>
                     <AlertDescription>
                         <p>
@@ -574,7 +574,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {awaitingSend && (
-                <Alert id="send-for-review" className="scroll-mt-24 border-[#FF593F]/30 bg-[#FF593F]/5">
+                <Alert id="send-for-review" className="scroll-mt-24 border-brand-accent-text/30 bg-brand-accent/5">
                     <AlertTitle>Your page isn&apos;t live yet</AlertTitle>
                     <AlertDescription>
                         {/* There is nothing to press any more: the page
@@ -668,7 +668,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                        <CardTitle className="text-sm font-medium text-brand-ink/70">
                             Total offers
                         </CardTitle>
                     </CardHeader>
@@ -682,7 +682,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                        <CardTitle className="text-sm font-medium text-brand-ink/70">
                             Approved offers
                         </CardTitle>
                     </CardHeader>
@@ -696,7 +696,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                        <CardTitle className="text-sm font-medium text-brand-ink/70">
                             Total claims
                         </CardTitle>
                     </CardHeader>
@@ -710,7 +710,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                        <CardTitle className="text-sm font-medium text-brand-ink/70">
                             Redemptions
                         </CardTitle>
                     </CardHeader>
@@ -801,14 +801,14 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                                 </Badge>
                                             </div>
 
-                                            <p className="text-sm font-semibold text-[#FF593F]">
+                                            <p className="text-sm font-semibold text-brand-accent-text">
                                                 {offer.redemption_count} claimed
                                             </p>
                                         </div>
 
                                         {offer.max_redemptions !== null && (
                                             <div className="mt-4">
-                                                <div className="flex justify-between text-xs text-[#17233B]/70">
+                                                <div className="flex justify-between text-xs text-brand-ink/70">
                                                     <span>Usage limit</span>
 
                                                     <span>

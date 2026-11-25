@@ -72,7 +72,7 @@ export function FollowButton({ businessId, initialFollowing, isSignedIn, size = 
             size={size}
             aria-pressed={following}
             title={following ? "You'll get an email when they post a new offer. Click to unfollow." : "Get an email when they post a new offer"}
-            className={following ? "border-[#FF593F]/40 bg-[#FF593F]/10 text-[#C2341F] hover:bg-[#FF593F]/15" : undefined}
+            className={following ? "border-brand-accent-text/40 bg-brand-accent/10 text-[#C2341F] hover:bg-brand-accent/15" : undefined}
         >
             {following ? <FiCheck aria-hidden="true" /> : <FiPlus aria-hidden="true" />}
             {failed ? "Try again" : following ? "Following" : "Follow"}

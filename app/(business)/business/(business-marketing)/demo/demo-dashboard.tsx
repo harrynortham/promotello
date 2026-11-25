@@ -87,8 +87,8 @@ const posters = [
 
 function Stat({ label, value, note }: { label: string; value: string; note: string }) {
     return (
-        <div className="rounded-xl border border-[#17233B]/10 bg-white p-5">
-            <p className="text-sm font-medium text-[#17233B]/70">{label}</p>
+        <div className="rounded-xl border border-brand-ink/10 bg-white p-5">
+            <p className="text-sm font-medium text-brand-ink/70">{label}</p>
             <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
             <p className="mt-1 text-xs text-emerald-700">{note}</p>
         </div>
@@ -99,7 +99,7 @@ function Panel({ title, description, children }: { title: string; description: s
     return (
         <section>
             <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-            <p className="mt-2 max-w-2xl text-[#17233B]/65">{description}</p>
+            <p className="mt-2 max-w-2xl text-brand-ink/65">{description}</p>
             <div className="mt-6">{children}</div>
         </section>
     );
@@ -118,9 +118,9 @@ function Overview() {
                 <Stat label="Google review clicks" value="21" note="▲ 12 vs last month" />
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[#17233B]/10 bg-white p-6">
+            <div className="mt-6 rounded-2xl border border-brand-ink/10 bg-white p-6">
                 <h3 className="font-semibold">Recent activity</h3>
-                <ul className="mt-4 divide-y divide-[#17233B]/5 text-sm">
+                <ul className="mt-4 divide-y divide-brand-ink/5 text-sm">
                     {[
                         ["Sam stamped Ellie's loyalty card", "2 min ago"],
                         ["Voucher used: Free pastry with any coffee", "14 min ago"],
@@ -130,7 +130,7 @@ function Overview() {
                     ].map(([text, when]) => (
                         <li key={text} className="flex items-center justify-between gap-4 py-3">
                             <span>{text}</span>
-                            <span className="shrink-0 text-[#17233B]/65">{when}</span>
+                            <span className="shrink-0 text-brand-ink/65">{when}</span>
                         </li>
                     ))}
                 </ul>
@@ -174,7 +174,7 @@ function Loyalty({ stampQr }: { stampQr: string }) {
                 </div>
             </div>
 
-            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#17233B] p-5 text-white">
+            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-ink p-5 text-white">
                 <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#FF8F7D]" />
                 <p className="text-sm leading-6 text-white/80">
                     <strong className="text-white">When they pay:</strong> the customer shows their card, your
@@ -195,7 +195,7 @@ function Posters({ posterQr }: { posterQr: string }) {
             description="Print a poster for each spot. Scanning takes people to your page, where they can follow you, join your loyalty card or claim an offer."
         >
             <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
-                <div className="rounded-2xl border border-[#17233B]/10 bg-white p-6">
+                <div className="rounded-2xl border border-brand-ink/10 bg-white p-6">
                     <h3 className="font-semibold">Scans this month</h3>
                     <ul className="mt-5 space-y-4">
                         {posters.map((poster) => (
@@ -204,21 +204,21 @@ function Posters({ posterQr }: { posterQr: string }) {
                                     <span>{poster.name}</span>
                                     <span className="font-semibold tabular-nums">{poster.scans}</span>
                                 </div>
-                                <div className="mt-2 h-2 rounded-full bg-[#17233B]/5">
+                                <div className="mt-2 h-2 rounded-full bg-brand-ink/5">
                                     <div
-                                        className="h-2 rounded-full bg-[#FF593F]"
+                                        className="h-2 rounded-full bg-brand-accent"
                                         style={{ width: `${(poster.scans / max) * 100}%` }}
                                     />
                                 </div>
                             </li>
                         ))}
                     </ul>
-                    <p className="mt-5 text-sm text-[#17233B]/70">
+                    <p className="mt-5 text-sm text-brand-ink/70">
                         Your window poster brings in the most people. Worth keeping it at eye level.
                     </p>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-[#17233B]/10 shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-brand-ink/10 shadow-sm">
                     <QrPoster
                         width="256px"
                         height={`${Math.round(256 * (297 / 210))}px`}
@@ -245,13 +245,13 @@ function BusinessProfile() {
             description="Four tabs: your details, photos, where you are and when you're open. The card beside them is the one the Promotello directory shows, and it changes as you type."
         >
             <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-                <div className="rounded-2xl border border-[#17233B]/10 bg-white p-6">
+                <div className="rounded-2xl border border-brand-ink/10 bg-white p-6">
                     <div className="flex flex-wrap gap-2">
                         {["Profile", "Photos", "Location", "Hours"].map((label, index) => (
                             <span
                                 key={label}
                                 className={`rounded-full px-3 py-1 text-sm font-medium ${
-                                    index === 0 ? "bg-[#FF593F] text-white" : "bg-[#17233B]/5 text-[#17233B]/70"
+                                    index === 0 ? "bg-brand-accent text-brand-on-accent" : "bg-brand-ink/5 text-brand-ink/70"
                                 }`}
                             >
                                 {label}
@@ -267,7 +267,7 @@ function BusinessProfile() {
                             ["Google review link", "Set, so customers are asked after a visit"],
                         ].map(([label, value]) => (
                             <div key={label}>
-                                <dt className="font-medium text-[#17233B]/70">{label}</dt>
+                                <dt className="font-medium text-brand-ink/70">{label}</dt>
                                 <dd className="mt-1">{value}</dd>
                             </div>
                         ))}
@@ -275,13 +275,13 @@ function BusinessProfile() {
                 </div>
 
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#17233B]/50">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/50">
                         How customers see you
                     </p>
                     <div className="mt-3">
                         <BusinessCard business={listing} />
                     </div>
-                    <p className="mt-3 text-sm text-[#17233B]/70">
+                    <p className="mt-3 text-sm text-brand-ink/70">
                         Your logo and cover photo go on here too, so the directory shows your place rather than a
                         placeholder.
                     </p>
@@ -297,10 +297,10 @@ function Redemptions() {
             title="Redeeming takes seconds when they pay"
             description="Point your phone camera at the QR code on the customer's voucher. It opens here, you tap Mark as used, and it can't be used twice."
         >
-            <div className="overflow-x-auto rounded-2xl border border-[#17233B]/10 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-brand-ink/10 bg-white">
                 <table className="w-full min-w-[34rem] text-left text-sm">
-                    <thead className="text-[#17233B]/70">
-                        <tr className="border-b border-[#17233B]/10">
+                    <thead className="text-brand-ink/70">
+                        <tr className="border-b border-brand-ink/10">
                             <th className="px-5 py-3 font-medium">Offer</th>
                             <th className="px-5 py-3 font-medium">Code</th>
                             <th className="px-5 py-3 font-medium">When</th>
@@ -309,10 +309,10 @@ function Redemptions() {
                     </thead>
                     <tbody>
                         {redemptions.map((row) => (
-                            <tr key={row.code} className="border-b border-[#17233B]/5 last:border-0">
+                            <tr key={row.code} className="border-b border-brand-ink/5 last:border-0">
                                 <td className="px-5 py-3 font-medium">{row.offer}</td>
                                 <td className="px-5 py-3 font-mono text-xs tracking-[0.12em]">{row.code}</td>
-                                <td className="px-5 py-3 text-[#17233B]/70">{row.when}</td>
+                                <td className="px-5 py-3 text-brand-ink/70">{row.when}</td>
                                 <td className="px-5 py-3">
                                     <Badge variant={row.status === "Used" ? "secondary" : "outline"}>{row.status}</Badge>
                                 </td>
@@ -322,7 +322,7 @@ function Redemptions() {
                 </table>
             </div>
 
-            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#17233B] p-5 text-white">
+            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-ink p-5 text-white">
                 <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#FF8F7D]" />
                 <p className="text-sm leading-6 text-white/80">
                     <strong className="text-white">Already used, expired or outside its hours?</strong> Your
@@ -339,10 +339,10 @@ function Offers() {
             title="Offers that go out to your followers"
             description="Create an offer in a minute and choose how many people can claim it. Once it passes review it goes live, and everyone who follows you gets an email."
         >
-            <div className="overflow-x-auto rounded-2xl border border-[#17233B]/10 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-brand-ink/10 bg-white">
                 <table className="w-full min-w-[34rem] text-left text-sm">
-                    <thead className="text-[#17233B]/70">
-                        <tr className="border-b border-[#17233B]/10">
+                    <thead className="text-brand-ink/70">
+                        <tr className="border-b border-brand-ink/10">
                             <th className="px-5 py-3 font-medium">Offer</th>
                             <th className="px-5 py-3 text-right font-medium">Claimed</th>
                             <th className="px-5 py-3 text-right font-medium">Used in store</th>
@@ -351,7 +351,7 @@ function Offers() {
                     </thead>
                     <tbody>
                         {offers.map((offer) => (
-                            <tr key={offer.title} className="border-b border-[#17233B]/5 last:border-0">
+                            <tr key={offer.title} className="border-b border-brand-ink/5 last:border-0">
                                 <td className="px-5 py-3 font-medium">{offer.title}</td>
                                 <td className="px-5 py-3 text-right tabular-nums">{offer.claims}</td>
                                 <td className="px-5 py-3 text-right tabular-nums">{offer.used}</td>
@@ -370,15 +370,15 @@ function Offers() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="flex gap-3 rounded-2xl border border-[#17233B]/10 bg-white p-5">
-                    <FiHeart aria-hidden="true" className="mt-1 size-5 shrink-0 text-[#FF593F]" />
+                <div className="flex gap-3 rounded-2xl border border-brand-ink/10 bg-white p-5">
+                    <FiHeart aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand-accent-text" />
                     <p className="text-sm leading-6">
                         <strong>186 followers</strong> got an email about your Monday offer. Customers follow
                         you from your page or a QR poster, and can unsubscribe any time.
                     </p>
                 </div>
-                <div className="flex gap-3 rounded-2xl border border-[#17233B]/10 bg-white p-5">
-                    <FiStar aria-hidden="true" className="mt-1 size-5 shrink-0 text-[#FF593F]" />
+                <div className="flex gap-3 rounded-2xl border border-brand-ink/10 bg-white p-5">
+                    <FiStar aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand-accent-text" />
                     <p className="text-sm leading-6">
                         <strong>21 customers</strong> were sent to leave a Google review after a visit this
                         month.
@@ -412,24 +412,24 @@ function CustomerView() {
 
                 <div>
                     <p className="mb-3 text-sm font-semibold">Their voucher</p>
-                    <div className="rounded-2xl border border-[#17233B]/10 bg-white p-5 text-center">
-                        <p className="text-sm text-[#17233B]/70">{business}</p>
+                    <div className="rounded-2xl border border-brand-ink/10 bg-white p-5 text-center">
+                        <p className="text-sm text-brand-ink/70">{business}</p>
                         <p className="mt-1 font-semibold">Free pastry with any coffee</p>
                         <VoucherQr code="HG7K2Q" className="mx-auto mt-4 w-40" />
                         <p className="mt-3 font-mono text-lg font-semibold tracking-widest">HG7K2Q</p>
-                        <p className="mt-1 text-xs text-[#17233B]/70">Staff scan this to redeem</p>
+                        <p className="mt-1 text-xs text-brand-ink/70">Staff scan this to redeem</p>
                     </div>
                 </div>
 
                 <div>
                     <p className="mb-3 text-sm font-semibold">Their loyalty card</p>
-                    <div className="rounded-2xl border border-[#17233B]/10 bg-white p-5">
-                        <p className="text-sm text-[#17233B]/70">{business}</p>
+                    <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
+                        <p className="text-sm text-brand-ink/70">{business}</p>
                         <p className="mt-1 font-semibold">Free coffee after 9</p>
                         <div className="mt-4">
                             <LoyaltyStamps stamps={6} required={10} size="sm" />
                         </div>
-                        <p className="mt-3 text-xs text-[#17233B]/70">4 more to go</p>
+                        <p className="mt-3 text-xs text-brand-ink/70">4 more to go</p>
                     </div>
                 </div>
             </div>
@@ -441,8 +441,8 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
     const [tab, setTab] = useState<TabId>("overview");
 
     return (
-        <main className="bg-[#FFF8F0] text-[#17233B]">
-            <div className="border-b border-[#FF593F]/20 bg-[#FF593F]/10 px-6 py-3">
+        <main className="bg-brand-paper text-brand-ink">
+            <div className="border-b border-brand-accent-text/20 bg-brand-accent/10 px-6 py-3">
                 <div className="mx-auto flex max-w-6xl flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                     <p>
                         <strong>Demo:</strong> you&apos;re looking around a café&apos;s dashboard with made-up data.
@@ -458,7 +458,7 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
             <div className="mx-auto max-w-6xl px-6 py-8 lg:py-12">
                 <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
                     <nav aria-label="Demo sections" className="min-w-0">
-                        <p className="mb-4 hidden px-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#17233B]/65 lg:block">
+                        <p className="mb-4 hidden px-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/65 lg:block">
                             {business}
                         </p>
                         <div className="-mx-6 overflow-x-auto px-6 pb-2 lg:mx-0 lg:overflow-visible lg:p-0">
@@ -503,7 +503,7 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
                     </div>
                 </div>
 
-                <section className="mt-14 flex flex-col gap-4 rounded-3xl bg-[#17233B] p-8 text-white sm:flex-row sm:items-center sm:justify-between">
+                <section className="mt-14 flex flex-col gap-4 rounded-3xl bg-brand-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-2xl font-semibold">Set this up for your business</h2>
                         <p className="mt-1 text-white/70">Free to start. Most businesses are live in 15 minutes.</p>

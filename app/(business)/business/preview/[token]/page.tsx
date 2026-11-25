@@ -64,7 +64,7 @@ function NotAvailable() {
         <section className="px-6 py-14 sm:py-20">
             <div className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Preview unavailable
                     </p>
 
@@ -72,7 +72,7 @@ function NotAvailable() {
                         This preview isn&apos;t available
                     </h1>
 
-                    <p className="mt-5 max-w-lg text-lg leading-8 text-[#17233B]/65">
+                    <p className="mt-5 max-w-lg text-lg leading-8 text-brand-ink/65">
                         The link may have expired. You can still add your business to
                         Promotello in a few minutes.
                     </p>
@@ -188,13 +188,13 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                     decides whether to read the rest. */}
                 <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
                     <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                     A preview made for {preview.business_name}
                 </p>
                 <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
                     {preview.contact_name ? `Hi ${preview.contact_name}, here's` : "Here's"} {preview.business_name} on Promotello.
                 </h1>
-                <p className="mt-5 max-w-2xl text-lg leading-8 text-[#17233B]/70">
+                <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ink/70">
                     We&apos;ve set up your page, a digital loyalty card and a QR poster for your window, to show how
                     Promotello turns first-time visitors into regulars.
                     {/* The section, not just the directory. "The Bristol
@@ -246,14 +246,14 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                 </div>
             </section>
 
-            <section className="border-y border-[#17233B]/10 bg-white">
+            <section className="border-y border-brand-ink/10 bg-white">
                 <div className="mx-auto grid max-w-7xl items-start gap-12 px-6 py-14 sm:px-10 lg:grid-cols-3">
                     <div id="offer" className="scroll-mt-24">
                         <h2 className="flex items-center gap-2 font-semibold">
-                            <FiTag aria-hidden="true" className="text-[#FF593F]" />
+                            <FiTag aria-hidden="true" className="text-brand-accent-text" />
                             Your offer
                         </h2>
-                        <p className="mt-2 text-sm leading-6 text-[#17233B]/65">
+                        <p className="mt-2 text-sm leading-6 text-brand-ink/65">
                             {town && section
                                 ? `This is how it looks to someone browsing ${section.toLowerCase()} in ${town}. They claim it on their phone and show the code when they pay.`
                                 : "This is how it looks to someone browsing the directory. They claim it on their phone and show the code when they pay."}
@@ -282,10 +282,10 @@ async function PreviewContent({ params, searchParams }: PageProps) {
 
                     <div>
                         <h2 className="flex items-center gap-2 font-semibold">
-                            <FiCheckCircle aria-hidden="true" className="text-[#FF593F]" />
+                            <FiCheckCircle aria-hidden="true" className="text-brand-accent-text" />
                             Your poster
                         </h2>
-                        <p className="mt-2 text-sm leading-6 text-[#17233B]/65">
+                        <p className="mt-2 text-sm leading-6 text-brand-ink/65">
                             Print it in a minute and put it in the window. People scan it, claim your
                             offer on their phone, and show the code when they pay.
                             {nearby ? ` Every scan on ${nearby} is counted, so you can see what's working.` : " Every scan is counted, so you can see what's working."}
@@ -303,10 +303,10 @@ async function PreviewContent({ params, searchParams }: PageProps) {
 
                     <div id="card" className="scroll-mt-24">
                         <h2 className="flex items-center gap-2 font-semibold">
-                            <FiGift aria-hidden="true" className="text-[#FF593F]" />
+                            <FiGift aria-hidden="true" className="text-brand-accent-text" />
                             Your loyalty card
                         </h2>
-                        <p className="mt-2 text-sm leading-6 text-[#17233B]/65">
+                        <p className="mt-2 text-sm leading-6 text-brand-ink/65">
                             Customers keep it on their phone. Staff stamp it by scanning, so no paper cards to lose.
                         </p>
                         {/* The same component the marketing pages use,
@@ -340,7 +340,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             Free to claim. Pro is free for{" "}
                             {freeFor(founding ? FOUNDING_TRIAL_DAYS : TRIAL_DAYS)}.
                         </h2>
-                        <ul className="mt-4 space-y-2 text-[#17233B]/70">
+                        <ul className="mt-4 space-y-2 text-brand-ink/70">
                             <li>Free plan: your page, one live offer and a QR poster for your window, for as long as you like.</li>
                             <li>Pro: loyalty card, a poster for every spot with scan counts, followers and unlimited offers.</li>
                             {founding && (
@@ -352,7 +352,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                                 </li>
                             )}
                         </ul>
-                        <p className="mt-4 text-sm text-[#17233B]/70">
+                        <p className="mt-4 text-sm text-brand-ink/70">
                             <Link href="/business/pricing" className="underline">See pricing</Link> ·{" "}
                             <Link href="/business/how-it-works" className="underline">How it works</Link>
                         </p>
@@ -361,8 +361,8 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             and has no time: at fifty businesses this
                             costs an afternoon a week and is worth more
                             than any feature (docs/LAUNCH-FUNNEL.md). */}
-                        <p className="mt-6 rounded-xl bg-white p-4 text-sm leading-6 text-[#17233B]/75">
-                            <span className="font-semibold text-[#17233B]">No time for it?</span>{" "}
+                        <p className="mt-6 rounded-xl bg-white p-4 text-sm leading-6 text-brand-ink/75">
+                            <span className="font-semibold text-brand-ink">No time for it?</span>{" "}
                             Claim the page and email us a photo of your shop and your opening
                             hours, and we&apos;ll finish the rest for you — you look at it
                             before anybody else does.{" "}
@@ -380,7 +380,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
 
 export default function BusinessPreviewPage(props: PageProps) {
     return (
-        <main className="flex-1 bg-[#FFF8F0] text-[#17233B]">
+        <main className="flex-1 bg-brand-paper text-brand-ink">
             <Suspense fallback={<div className="mx-auto max-w-7xl px-6 py-20 sm:px-10"><Skeleton className="h-96 rounded-3xl" /></div>}>
                 <PreviewContent {...props} />
             </Suspense>

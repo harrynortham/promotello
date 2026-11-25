@@ -24,7 +24,7 @@ type PageProps = {
 
 function LoadingState() {
     return (
-        <main className="min-h-dvh bg-[#FFF8F0] px-6 py-10">
+        <main className="min-h-dvh bg-brand-paper px-6 py-10">
             <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="space-y-6">
                     <Skeleton className="h-4 w-40 rounded-full" />

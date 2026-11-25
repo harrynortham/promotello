@@ -69,7 +69,7 @@ async function FollowView({ params }: PageProps) {
                     <Button
                         render={<Link href={`/signup?next=${next}`} />}
                         nativeButton={false}
-                        className="h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"
+                        className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
                     >
                         Create a free account
                     </Button>
@@ -84,7 +84,7 @@ async function FollowView({ params }: PageProps) {
                     </Button>
                 </div>
 
-                <p className="mt-4 text-center text-sm text-[#17233B]/60">
+                <p className="mt-4 text-center text-sm text-brand-ink/60">
                     No app to download, and you can unsubscribe in a tap.
                 </p>
             </Card>
@@ -146,7 +146,7 @@ async function FollowView({ params }: PageProps) {
                 <Button
                     render={<Link href={businessPath(business)} />}
                     nativeButton={false}
-                    className="h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"
+                    className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
                 >
                     See what&apos;s on
                 </Button>
@@ -162,7 +162,7 @@ async function FollowView({ params }: PageProps) {
             </div>
 
             {followed && !failed && (
-                <p className="mt-4 text-center text-sm text-[#17233B]/60">
+                <p className="mt-4 text-center text-sm text-brand-ink/60">
                     Every email has an unsubscribe link, and you can stop any time.
                 </p>
             )}
@@ -183,10 +183,10 @@ function Reasons({ reasons }: { reasons: string[] }) {
         <ul className="mt-6 space-y-3">
             {reasons.map((text, index) => ({ text, icon: icons[index] })).map((reason) => (
                 <li key={reason.text} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                         <reason.icon aria-hidden="true" className="size-3.5" />
                     </span>
-                    <span className="text-[#17233B]/75">{reason.text}</span>
+                    <span className="text-brand-ink/75">{reason.text}</span>
                 </li>
             ))}
         </ul>
@@ -204,7 +204,7 @@ function Card({
 
     return (
         <div className="mx-auto max-w-md px-6 py-14 sm:px-10">
-            <div className="rounded-3xl border border-[#17233B]/10 bg-white p-7 text-[#17233B] shadow-sm">
+            <div className="rounded-3xl border border-brand-ink/10 bg-white p-7 text-brand-ink shadow-sm">
                 {logo ? (
                     <Image
                         src={logo}
@@ -218,7 +218,7 @@ function Card({
                     // broken box for a business that never uploaded one.
                     <span
                         aria-hidden="true"
-                        className="flex size-14 items-center justify-center rounded-xl bg-[#FF593F]/10 text-xl font-bold text-[#FF593F]"
+                        className="flex size-14 items-center justify-center rounded-xl bg-brand-accent/10 text-xl font-bold text-brand-accent-text"
                     >
                         {business.name.charAt(0).toUpperCase()}
                     </span>
@@ -233,9 +233,9 @@ function Card({
 function Gone() {
     return (
         <div className="mx-auto max-w-md px-6 py-14 sm:px-10">
-            <div className="rounded-3xl border border-[#17233B]/10 bg-white p-7 text-[#17233B] shadow-sm">
+            <div className="rounded-3xl border border-brand-ink/10 bg-white p-7 text-brand-ink shadow-sm">
                 <h1 className="text-2xl font-semibold tracking-tight">This poster isn&apos;t working</h1>
-                <p className="mt-3 text-[#17233B]/70">
+                <p className="mt-3 text-brand-ink/70">
                     The business it points at isn&apos;t on Promotello at the moment. Nothing has gone
                     wrong with your phone.
                 </p>
@@ -243,7 +243,7 @@ function Gone() {
                 <Button
                     render={<Link href="/offers" />}
                     nativeButton={false}
-                    className="mt-6 h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"
+                    className="mt-6 h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
                 >
                     See what&apos;s on nearby
                 </Button>
@@ -254,7 +254,7 @@ function Gone() {
 
 export default function FollowPage(props: PageProps) {
     return (
-        <main className="min-h-dvh bg-[#FFF8F0]">
+        <main className="min-h-dvh bg-brand-paper">
             <Suspense
                 fallback={
                     <div className="mx-auto max-w-md px-6 py-14 sm:px-10">

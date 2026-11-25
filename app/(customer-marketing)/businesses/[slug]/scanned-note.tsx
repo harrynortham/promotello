@@ -46,10 +46,10 @@ export function ScannedNote({ reason, businessName }: { reason: string; business
     return (
         <section
             aria-labelledby="scanned-note-heading"
-            className="mb-5 flex flex-col gap-4 rounded-2xl border border-[#FF593F]/30 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+            className="mb-5 flex flex-col gap-4 rounded-2xl border border-brand-accent-text/30 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
         >
             <div className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                     <FiClock aria-hidden="true" className="size-5" />
                 </span>
 
@@ -57,13 +57,13 @@ export function ScannedNote({ reason, businessName }: { reason: string; business
                     <h2 id="scanned-note-heading" className="font-semibold">
                         {copy.heading}
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">{copy.body(businessName)}</p>
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/70">{copy.body(businessName)}</p>
                 </div>
             </div>
 
             <Link
                 href="#offers"
-                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-[#FF593F] px-4 py-2 text-sm font-semibold text-white sm:self-auto"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-accent px-4 py-2 text-sm font-semibold text-brand-on-accent sm:self-auto"
             >
                 See what&rsquo;s on
                 <FiArrowDown aria-hidden="true" />

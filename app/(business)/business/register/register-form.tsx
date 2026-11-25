@@ -180,7 +180,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                 </section>
 
                 {/* Marketing visual: 40% on desktop */}
-                <aside className="relative hidden overflow-hidden bg-[#17233B] text-white lg:flex lg:items-center">
+                <aside className="relative hidden overflow-hidden bg-brand-ink text-white lg:flex lg:items-center">
                     {preview ? (
                         /* The page we built, in the panel they are
                            looking at while they type. Somebody who
@@ -239,7 +239,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
 
                         <div
                             aria-hidden="true"
-                            className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-[#FF593F]/20 blur-3xl"
+                            className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-brand-accent/20 blur-3xl"
                         />
 
                         <div
@@ -262,7 +262,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                             </p>
 
                             <div className="relative my-10 rounded-3xl border border-white/15 bg-white/5 p-6">
-                                <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FF593F] text-[#17233B]">
+                                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent text-brand-ink">
                                     <FiGift
                                         aria-hidden="true"
                                         className="size-6"

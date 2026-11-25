@@ -293,21 +293,21 @@ export default function NewOfferForm({
     if (createdOffer) {
         return (
             <div className="flex items-center justify-center">
-                <Card className="w-full max-w-lg border-[#17233B]/10 text-center">
+                <Card className="w-full max-w-lg border-brand-ink/10 text-center">
                     <CardContent className="p-8 sm:p-10">
-                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FF593F]/15 text-2xl text-[#FF593F]">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-accent/15 text-2xl text-brand-accent-text">
                             ✓
                         </div>
 
-                        <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Offer submitted
                         </p>
 
-                        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#17233B]">
+                        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-brand-ink">
                             Your offer is with us
                         </h1>
 
-                        <p className="mt-4 leading-7 text-[#17233B]/65">
+                        <p className="mt-4 leading-7 text-brand-ink/65">
                             We check every offer before customers see it, usually the
                             same day
                             {followers > 0
@@ -319,12 +319,12 @@ export default function NewOfferForm({
                             numbered list of things to do: the only step on
                             that list they could act on was the poster, and
                             it sat third behind two rows of "wait". */}
-                        <div className="mt-7 rounded-xl bg-[#FFF8F0] p-5 text-left">
-                            <p className="text-sm font-semibold text-[#17233B]">
+                        <div className="mt-7 rounded-xl bg-brand-paper p-5 text-left">
+                            <p className="text-sm font-semibold text-brand-ink">
                                 {spentPoster ? "About your poster" : "While you wait: put a poster up"}
                             </p>
 
-                            <p className="mt-1.5 text-sm leading-6 text-[#17233B]/75">
+                            <p className="mt-1.5 text-sm leading-6 text-brand-ink/75">
                                 {posterStep}
                             </p>
 
@@ -366,13 +366,13 @@ export default function NewOfferForm({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <BackButton href={`/business/${businessId}/offers`} />
 
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             New offer
                         </p>
 
@@ -380,14 +380,14 @@ export default function NewOfferForm({
                             Create an offer
                         </h1>
 
-                        <p className="mt-4 max-w-2xl leading-7 text-[#17233B]/65">
+                        <p className="mt-4 max-w-2xl leading-7 text-brand-ink/65">
                             Our team checks every offer before customers see it,
                             usually the same day. You will get an email when
                             yours is approved. A few kinds of offer we
                             can&apos;t publish:{" "}
                             <Link
                                 href="/legal/restricted-businesses#offer-rules"
-                                className="font-medium text-[#17233B] underline underline-offset-4"
+                                className="font-medium text-brand-ink underline underline-offset-4"
                             >
                                 see which
                             </Link>
@@ -401,7 +401,7 @@ export default function NewOfferForm({
                 </div>
 
                 <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <Card className="order-2 border-[#17233B]/10 lg:order-1">
+                <Card className="order-2 border-brand-ink/10 lg:order-1">
                     <CardHeader>
                         <CardTitle>Offer details</CardTitle>
                     </CardHeader>
@@ -464,8 +464,8 @@ export default function NewOfferForm({
                 </Card>
 
                 <aside className="order-1 lg:order-2 lg:sticky lg:top-24">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+                    <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                             Preview
                         </p>
 
@@ -486,7 +486,7 @@ export default function NewOfferForm({
                             />
                         </div>
 
-                        <p className="mt-3 text-xs leading-5 text-[#17233B]/65">
+                        <p className="mt-3 text-xs leading-5 text-brand-ink/65">
                             How your offer will look to customers as they
                             browse. It updates as you type.
                         </p>

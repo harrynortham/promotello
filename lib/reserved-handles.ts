@@ -1,0 +1,89 @@
+// Handles that cannot be registered as promotello.com/@handle.
+// NOT WIRED IN. The live rule is handle_is_reserved() in the database
+// (supabase/migrations/20270313090000_a_link_worth_putting_in_a_bio.sql), which holds
+// 27 names. This file is the longer list proposed on 25 Nov 2026, to be folded into
+// that function by a migration. Handle shape matches business_handles: a-z, 0-9, hyphens.
+// Compared after normalising: lower case, separators removed, common digit swaps undone.
+
+export const RESERVED_HANDLES: readonly string[] = [
+  'promotello', 'promo', 'team', 'staff', 'official', 'founder', 'owner', 'support', 'help',
+  'helpdesk', 'admin', 'administrator', 'root', 'system', 'sysadmin', 'moderator', 'mod',
+  'security', 'verified', 'trust', 'safety', 'abuse', 'legal', 'press', 'media', 'careers',
+  'jobs', 'hello', 'hi', 'info', 'contact', 'billing', 'sales', 'accounts', 'noreply', 'no-reply',
+  'postmaster', 'webmaster', 'hostmaster', 'mail', 'email', 'newsletter', 'notifications',
+  'business', 'businesses', 'dashboard', 'login', 'logout', 'signin', 'signup', 'sign-in',
+  'sign-up', 'register', 'account', 'settings', 'profile', 'profiles', 'user', 'users', 'me',
+  'my', 'api', 'auth', 'oauth', 'callback', 'confirm', 'verify', 'reset', 'password', 'app',
+  'apps', 'www', 'web', 'static', 'assets', 'public', 'cdn', 'img', 'images', 'image', 'files',
+  'uploads', 'upload', 'favicon', 'icon', 'icons', 'robots', 'sitemap', 'manifest',
+  'opengraph-image', 'next', 'vercel', 'supabase', 'home', 'index', 'new', 'edit', 'delete',
+  'create', 'update', 'remove', 'error', '404', '500', 'offline', 'offers', 'offer', 'coupons',
+  'coupon', 'vouchers', 'voucher', 'deals', 'deal', 'discounts', 'discount', 'loyalty',
+  'loyalty-card', 'rewards', 'reward', 'stamps', 'stamp', 'card', 'cards', 'qr', 'qrcode', 'scan',
+  'claim', 'redeem', 'grab', 'follow', 'following', 'followers', 'preview', 'previews', 'bio',
+  'link', 'links', 'page', 'pages', 'shop', 'shops', 'store', 'stores', 'poster', 'posters',
+  'sticker', 'stickers', 'letter', 'sales-pack', 'directory', 'locations', 'location', 'places',
+  'place', 'map', 'maps', 'search', 'explore', 'discover', 'browse', 'categories', 'category',
+  'near', 'nearby', 'local', 'street', 'streets', 'town', 'towns', 'city', 'cities', 'area',
+  'areas', 'uk', 'gb', 'england', 'scotland', 'wales', 'ireland', 'usa', 'us', 'bristol',
+  'gloucester-road', 'london', 'birmingham', 'manchester', 'leeds', 'liverpool', 'sheffield',
+  'newcastle', 'nottingham', 'glasgow', 'edinburgh', 'cardiff', 'belfast', 'bath', 'brighton',
+  'oxford', 'cambridge', 'gibraltar', 'pricing', 'plans', 'plan', 'free', 'pro', 'growth',
+  'founding', 'founder-member', 'upgrade', 'downgrade', 'checkout', 'pay', 'payment', 'payments',
+  'invoice', 'invoices', 'subscribe', 'subscription', 'unsubscribe', 'refund', 'refunds', 'terms',
+  'privacy', 'cookies', 'gdpr', 'policy', 'policies', 'licence', 'license', 'copyright',
+  'trademark', 'dmca', 'about', 'blog', 'news', 'faq', 'faqs', 'docs', 'guide', 'guides',
+  'tutorial', 'tutorials', 'status', 'changelog', 'roadmap', 'feedback', 'report', 'invite',
+  'join', 'welcome', 'onboarding', 'start', 'get-started', 'demo', 'example', 'examples',
+  'sample', 'test', 'testing', 'null', 'undefined', 'nan', 'true', 'false', 'none', 'anonymous',
+  'guest', 'everyone', 'all', 'nobody', 'unknown', 'default', 'placeholder', 'yourshop',
+  'yourname', 'mycompany', 'username', 'handle', 'instagram', 'insta', 'facebook', 'meta',
+  'tiktok', 'twitter', 'x', 'youtube', 'snapchat', 'whatsapp', 'linkedin', 'pinterest', 'threads',
+  'google', 'apple', 'microsoft', 'amazon', 'stripe', 'paypal', 'wise', 'revolut', 'stannp',
+];
+
+// Well-known chains and institutions: not blocked outright, but held for manual approval
+// so that only the real business can take the name.
+export const REVIEW_HANDLES: readonly string[] = [
+  'starbucks', 'costa', 'caffe-nero', 'pret', 'greggs', 'mcdonalds', 'kfc', 'burger-king',
+  'subway', 'nandos', 'dominos', 'pizza-hut', 'wetherspoons', 'tesco', 'sainsburys', 'asda',
+  'morrisons', 'aldi', 'lidl', 'waitrose', 'co-op', 'marks-and-spencer', 'boots', 'superdrug',
+  'wh-smith', 'waterstones', 'primark', 'next', 'h-and-m', 'zara', 'nike', 'adidas', 'ikea',
+  'argos', 'b-and-q', 'screwfix', 'royal-mail', 'post-office', 'nhs', 'bbc',
+];
+
+const FORMAT = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/; // 3 to 30 characters
+
+const squash = (s: string) => s.replace(/[._\-\s]/g, '');
+const variants = (s: string) => {
+  const base = squash(s);
+  const swap = (one: string) =>
+    base.replace(/0/g, 'o').replace(/1/g, one).replace(/3/g, 'e').replace(/5/g, 's').replace(/\$/g, 's');
+  return [base, swap('i'), swap('l')];
+};
+
+const reserved = new Set(RESERVED_HANDLES.map(squash));
+const review = new Set(REVIEW_HANDLES.map(squash));
+
+export function normaliseHandle(raw: string): string {
+  return raw.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9-]+/g, '');
+}
+
+export type HandleCheck =
+  | { ok: true; handle: string }
+  | { ok: false; handle: string; reason: 'format' | 'reserved' | 'needs_review' };
+
+export function checkHandle(raw: string): HandleCheck {
+  const handle = normaliseHandle(raw);
+  if (!FORMAT.test(handle) || /^[0-9-]+$/.test(handle) || /--/.test(handle)) {
+    return { ok: false, handle, reason: 'format' };
+  }
+  const forms = variants(handle);
+  if (forms.some((f) => reserved.has(f) || f.startsWith('promotello'))) {
+    return { ok: false, handle, reason: 'reserved' };
+  }
+  if (forms.some((f) => review.has(f))) {
+    return { ok: false, handle, reason: 'needs_review' };
+  }
+  return { ok: true, handle };
+}

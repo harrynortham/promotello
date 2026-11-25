@@ -1,8 +1,10 @@
+import { BRAND_ACCENT, BRAND_INK } from "@/lib/brand";
+
 // Small two-tone illustrations for the main header links, in the brand's
 // coral, ink and cream. Decorative: the link's label says what it is.
 
-const INK = "#17233B";
-const CORAL = "#FF593F";
+const INK = BRAND_INK;
+const CORAL = BRAND_ACCENT;
 const CREAM = "#FFF4E8";
 
 type IconProps = { className?: string };

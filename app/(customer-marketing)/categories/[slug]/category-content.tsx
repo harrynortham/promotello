@@ -160,7 +160,7 @@ export async function CategoryContent({
     return (
         <>
             <section className="mx-auto max-w-7xl px-6 sm:px-10">
-                <div className="relative isolate overflow-hidden rounded-3xl bg-[#17233B]">
+                <div className="relative isolate overflow-hidden rounded-3xl bg-brand-ink">
                     <Image
                         src={categoryPageImage(group, subcategory)}
                         alt=""
@@ -169,7 +169,7 @@ export async function CategoryContent({
                         sizes="(min-width: 1280px) 1200px, 100vw"
                         className="-z-10 object-cover"
                     />
-                    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17233B]/90 via-[#17233B]/60 to-[#17233B]/10" />
+                    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink/90 via-brand-ink/60 to-brand-ink/10" />
 
                     <div className="max-w-2xl px-8 py-14 text-white sm:px-12 sm:py-20">
                         <Link

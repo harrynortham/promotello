@@ -160,19 +160,19 @@ export function BusinessImageForm({
     const title = `${theirs ? "Change" : "Add"} your ${config.name}`;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <BackButton href={back} />
 
                 <div className="mt-8">
                     <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
-                    <p className="mt-3 text-[#17233B]/65">{config.intro(businessName)}</p>
+                    <p className="mt-3 text-brand-ink/65">{config.intro(businessName)}</p>
                 </div>
 
                 {/* A column the width of the thing being cropped: the
                     picture, the zoom and the buttons read as one piece,
                     rather than a small square adrift in a page-wide card. */}
-                <Card className="mt-8 max-w-xl border-[#17233B]/10">
+                <Card className="mt-8 max-w-xl border-brand-ink/10">
                     <CardContent className="p-5 sm:p-8">
                         <input
                             ref={inputRef}
@@ -222,7 +222,7 @@ export function BusinessImageForm({
                                     type="button"
                                     onClick={startOver}
                                     disabled={isSaving}
-                                    className="mx-auto block cursor-pointer text-sm text-[#17233B]/65 underline-offset-4 hover:underline"
+                                    className="mx-auto block cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
                                 >
                                     Cancel
                                 </button>
@@ -230,13 +230,13 @@ export function BusinessImageForm({
                         ) : (
                             <div className="flex flex-col items-center gap-6 text-center">
                                 <div
-                                    className={`flex items-center justify-center overflow-hidden rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] ${kind === "cover" ? "aspect-video w-full max-w-[min(30rem,42vh)]" : "size-32"}`}
+                                    className={`flex items-center justify-center overflow-hidden rounded-xl border border-brand-ink/10 bg-brand-paper ${kind === "cover" ? "aspect-video w-full max-w-[min(30rem,42vh)]" : "size-32"}`}
                                 >
                                     {imageUrl ? (
                                         // eslint-disable-next-line @next/next/no-img-element
                                         <img src={imageUrl} alt={`${businessName} ${config.name}`} className="size-full object-cover" />
                                     ) : (
-                                        <FiImage aria-hidden="true" className="size-10 text-[#17233B]/30" />
+                                        <FiImage aria-hidden="true" className="size-10 text-brand-ink/30" />
                                     )}
                                 </div>
 
@@ -259,7 +259,7 @@ export function BusinessImageForm({
                                     </Button>
 
                                     <FieldError id={`${kind}-error`} message={fileError || undefined} />
-                                    <p id={`${kind}-hint`} className="text-xs text-[#17233B]/65">
+                                    <p id={`${kind}-hint`} className="text-xs text-brand-ink/65">
                                         {config.hint}
                                     </p>
                                 </div>
@@ -269,7 +269,7 @@ export function BusinessImageForm({
                                         type="button"
                                         onClick={remove}
                                         disabled={isSaving}
-                                        className="cursor-pointer text-sm text-[#17233B]/65 underline-offset-4 hover:underline"
+                                        className="cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
                                     >
                                         {isSaving ? "Removing…" : "Remove cover photo"}
                                     </button>

@@ -162,7 +162,7 @@ export default function BusinessGettingStartedPage() {
             <section className="relative isolate border-b">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-[#FF593F]/10 blur-3xl"
+                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-brand-accent/10 blur-3xl"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-24">
@@ -260,7 +260,7 @@ export default function BusinessGettingStartedPage() {
                                     <CardContent className="p-6 sm:p-9">
                                         <div className="grid gap-6 sm:grid-cols-[4.5rem_1fr] sm:gap-8">
                                             <div className="flex items-center gap-5 sm:block">
-                                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-sm font-semibold text-[#FF593F] sm:mx-auto">
+                                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-sm font-semibold text-brand-accent-text sm:mx-auto">
                                                     {step.number}
                                                 </span>
 
@@ -327,7 +327,7 @@ export default function BusinessGettingStartedPage() {
                 </ol>
             </section>
 
-            <section className="border-y bg-[#17233B] text-white">
+            <section className="border-y bg-brand-ink text-white">
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20">
                     <div className="max-w-2xl">
                         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8F7D]">
@@ -366,11 +366,11 @@ export default function BusinessGettingStartedPage() {
             <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10">
                 <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-[#17233B] sm:text-5xl">
+                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Ready to welcome your first regulars?
                         </h2>
 
-                        <p className="mt-5 text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-5 text-lg leading-8 text-brand-ink/70">
                             Start with your business profile. Your dashboard
                             checklist will help you keep track of the next steps.
                         </p>
@@ -397,7 +397,7 @@ export default function BusinessGettingStartedPage() {
                             </Button>
                         </div>
 
-                        <p className="mt-6 text-sm text-[#17233B]/65">
+                        <p className="mt-6 text-sm text-brand-ink/65">
                             Still exploring?{" "}
                             <Link
                                 href="/business/pricing"

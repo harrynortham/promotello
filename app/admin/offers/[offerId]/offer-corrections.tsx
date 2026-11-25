@@ -144,7 +144,7 @@ export function OfferCorrections({
             />
 
             {enforcedAtTill && (
-                <p className="text-sm text-[#17233B]/65">
+                <p className="text-sm text-brand-ink/65">
                     This offer&apos;s voucher refuses to be marked used outside its
                     window. That window is separate and isn&apos;t changed here — if
                     these days and times no longer match it, the business needs to

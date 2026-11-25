@@ -102,16 +102,16 @@ export function CoverColourPicker({
                     type="button"
                     disabled={disabled}
                     onClick={() => setIsOpen((open) => !open)}
-                    className="flex items-center gap-2 rounded-lg border border-[#17233B]/15 bg-white px-3 py-2 text-xs text-[#17233B] transition hover:border-[#17233B]/30 disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-lg border border-brand-ink/15 bg-white px-3 py-2 text-xs text-brand-ink transition hover:border-brand-ink/30 disabled:opacity-50"
                 >
                     <span
                         aria-hidden="true"
-                        className="size-5 shrink-0 rounded border border-[#17233B]/15"
+                        className="size-5 shrink-0 rounded border border-brand-ink/15"
                         style={{ background: showing }}
                     />
                     <span className="font-mono">{showing}</span>
-                    <span className="text-[#17233B]/55">{value ? "picked" : whereFrom(autoSource)}</span>
-                    <span aria-hidden="true" className="text-[#17233B]/40">
+                    <span className="text-brand-ink/55">{value ? "picked" : whereFrom(autoSource)}</span>
+                    <span aria-hidden="true" className="text-brand-ink/40">
                         {isOpen ? "▴" : "▾"}
                     </span>
                 </button>
@@ -121,7 +121,7 @@ export function CoverColourPicker({
                         type="button"
                         disabled={disabled}
                         onClick={() => onChange(null)}
-                        className="text-xs text-[#17233B]/60 underline underline-offset-4 disabled:opacity-50"
+                        className="text-xs text-brand-ink/60 underline underline-offset-4 disabled:opacity-50"
                     >
                         Back to {whereFrom(autoSource)}
                     </button>
@@ -129,10 +129,10 @@ export function CoverColourPicker({
             </div>
 
             {isOpen && (
-                <div className="space-y-3 rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-3">
+                <div className="space-y-3 rounded-xl border border-brand-ink/10 bg-brand-paper p-3">
                     {swatches.length > 0 && (
                         <div className="space-y-1.5">
-                            <p className="text-xs text-[#17233B]/60">In the logo</p>
+                            <p className="text-xs text-brand-ink/60">In the logo</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {swatches.map((colour) => (
                                     <button
@@ -143,8 +143,8 @@ export function CoverColourPicker({
                                         onClick={() => choose(colour)}
                                         className={`size-8 rounded-lg border transition disabled:opacity-50 ${
                                             showing.toUpperCase() === colour
-                                                ? "border-[#FF593F] ring-2 ring-[#FF593F]/30"
-                                                : "border-[#17233B]/15 hover:scale-105"
+                                                ? "border-brand-accent-text ring-2 ring-brand-accent-text/30"
+                                                : "border-brand-ink/15 hover:scale-105"
                                         }`}
                                         style={{ background: colour }}
                                     />
@@ -155,20 +155,20 @@ export function CoverColourPicker({
 
                     {logoUrl && (
                         <div className="space-y-1.5">
-                            <p className="text-xs text-[#17233B]/60">Or click anywhere on the logo</p>
+                            <p className="text-xs text-brand-ink/60">Or click anywhere on the logo</p>
                             {/* eslint-disable-next-line @next/next/no-img-element -- a blob
                                 that exists only in this tab; nothing for the optimiser to fetch. */}
                             <img
                                 src={logoUrl}
                                 alt="The logo, to pick a colour from"
                                 onClick={sample}
-                                className="size-24 cursor-crosshair rounded-lg border border-[#17233B]/15 bg-white object-contain"
+                                className="size-24 cursor-crosshair rounded-lg border border-brand-ink/15 bg-white object-contain"
                             />
                         </div>
                     )}
 
                     <div className="space-y-1.5">
-                        <p className="text-xs text-[#17233B]/60">
+                        <p className="text-xs text-brand-ink/60">
                             {logo ? "Or type one, or open the wheel" : "Type one, or open the wheel"}
                         </p>
                         <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export function CoverColourPicker({
                                 disabled={disabled}
                                 onChange={(event) => onChange(event.target.value.toUpperCase())}
                                 aria-label="Colour wheel"
-                                className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-[#17233B]/15 bg-white p-1"
+                                className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-brand-ink/15 bg-white p-1"
                             />
                         </div>
                     </div>

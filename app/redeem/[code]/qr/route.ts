@@ -1,3 +1,4 @@
+import { BRAND_INK } from "@/lib/brand";
 import sharp from "sharp";
 
 import { qrSvg } from "@/lib/qr";
@@ -30,7 +31,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
         return new Response("Not found", { status: 404 });
     }
 
-    const svg = await qrSvg(absoluteUrl(`/redeem/${wanted}`), "#17233B", 2);
+    const svg = await qrSvg(absoluteUrl(`/redeem/${wanted}`), BRAND_INK, 2);
     const png = await sharp(Buffer.from(svg)).resize(SIZE, SIZE).png().toBuffer();
 
     return new Response(new Uint8Array(png), {

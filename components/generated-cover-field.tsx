@@ -116,7 +116,7 @@ export function GeneratedCoverField({
                 <img
                     src={url}
                     alt={`A generated cover for ${name || "the business"}`}
-                    className="aspect-video w-full rounded-xl border border-[#17233B]/10 object-cover"
+                    className="aspect-video w-full rounded-xl border border-brand-ink/10 object-cover"
                 />
             )}
 
@@ -174,7 +174,7 @@ export function GeneratedCoverField({
                 )}
             </div>
 
-            <p className="text-xs leading-5 text-[#17233B]/60">
+            <p className="text-xs leading-5 text-brand-ink/60">
                 {url
                     ? "Saved with the preview, and replaced the moment they upload a photo of their own."
                     : "Their logo's colour and their trade, with no words on it — the page prints the name right underneath. For a business with no photo worth using."}

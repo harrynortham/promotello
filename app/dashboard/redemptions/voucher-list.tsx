@@ -37,9 +37,9 @@ export function WalletHeader({ title, description, filter }: { title: string; de
     return (
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">Your vouchers</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Your vouchers</p>
                 <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-                <p className="mt-2 max-w-xl text-[#17233B]/65">{description}</p>
+                <p className="mt-2 max-w-xl text-brand-ink/65">{description}</p>
             </div>
 
             {/* Its own box, or the column stretches the button wide. */}
@@ -82,7 +82,7 @@ export function CompactVoucher({ item }: { item: StatusedVoucher }) {
     return (
         <Link
             href={`/dashboard/redemptions/${voucher.id}`}
-            className={`group relative flex h-full flex-col rounded-2xl border border-[#17233B]/10 bg-white transition hover:-translate-y-0.5 hover:shadow-lg ${isReady ? "" : "opacity-90 hover:opacity-100"}`}
+            className={`group relative flex h-full flex-col rounded-2xl border border-brand-ink/10 bg-white transition hover:-translate-y-0.5 hover:shadow-lg ${isReady ? "" : "opacity-90 hover:opacity-100"}`}
         >
             <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-[#FFF4E8]">
                 {image ? (
@@ -94,32 +94,32 @@ export function CompactVoucher({ item }: { item: StatusedVoucher }) {
                         className={`object-cover ${isReady ? "" : "grayscale"}`}
                     />
                 ) : (
-                    <FiGift aria-hidden="true" className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[#FF593F]/70" />
+                    <FiGift aria-hidden="true" className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-brand-accent-text/70" />
                 )}
 
                 {/* Spent, and it looks it. */}
                 {stamp && (
-                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-lg border-2 border-[#17233B]/55 bg-white/85 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-[#17233B]/70">
+                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-lg border-2 border-brand-ink/55 bg-white/85 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-brand-ink/70">
                         {stamp}
                     </span>
                 )}
             </div>
 
             <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                <p className="truncate text-sm text-[#17233B]/65">{voucher.business?.name ?? "Business"}</p>
+                <p className="truncate text-sm text-brand-ink/65">{voucher.business?.name ?? "Business"}</p>
 
                 {offer?.discount && (
-                    <p className={`mt-1 truncate text-xl font-semibold leading-tight ${isReady ? "text-[#FF593F]" : "text-[#17233B]/70"}`}>
+                    <p className={`mt-1 truncate text-xl font-semibold leading-tight ${isReady ? "text-brand-accent-text" : "text-brand-ink/70"}`}>
                         {offer.discount}
                     </p>
                 )}
 
-                <p className="mt-1 line-clamp-2 text-sm leading-snug text-[#17233B]/80">
+                <p className="mt-1 line-clamp-2 text-sm leading-snug text-brand-ink/80">
                     {offer?.title ?? "Offer details unavailable"}
                 </p>
 
                 {timing && (
-                    <p className={`mt-2 inline-flex items-center gap-1 text-xs font-medium ${timing.urgent ? "text-amber-700" : "text-[#17233B]/65"}`}>
+                    <p className={`mt-2 inline-flex items-center gap-1 text-xs font-medium ${timing.urgent ? "text-amber-700" : "text-brand-ink/65"}`}>
                         <FiClock aria-hidden="true" />
                         {timing.text}
                     </p>
@@ -130,23 +130,23 @@ export function CompactVoucher({ item }: { item: StatusedVoucher }) {
                 page's own colour: what makes a hole read as a hole is the
                 card's edge stopping at it. */}
             <div className="relative">
-                <span className="absolute -left-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-[#FFF8F0]" />
-                <span className="absolute -right-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-[#FFF8F0]" />
-                <div className="mx-3.5 border-t border-dashed border-[#17233B]/25" />
+                <span className="absolute -left-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-brand-paper" />
+                <span className="absolute -right-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-brand-paper" />
+                <div className="mx-3.5 border-t border-dashed border-brand-ink/25" />
             </div>
 
             <div className="flex items-center justify-between gap-3 px-5 py-4">
                 {isReady ? (
-                    <span className="rounded-lg bg-[#17233B] px-2.5 py-1 font-mono text-sm font-semibold tracking-widest text-white">
+                    <span className="rounded-lg bg-brand-ink px-2.5 py-1 font-mono text-sm font-semibold tracking-widest text-white">
                         {voucher.code}
                     </span>
                 ) : (
-                    <span className="font-mono text-sm font-semibold tracking-widest text-[#17233B]/65 line-through">
+                    <span className="font-mono text-sm font-semibold tracking-widest text-brand-ink/65 line-through">
                         {voucher.code}
                     </span>
                 )}
 
-                <span className={`inline-flex shrink-0 items-center gap-1 text-sm font-medium group-hover:underline ${isReady ? "text-[#FF593F]" : "text-[#17233B]/65"}`}>
+                <span className={`inline-flex shrink-0 items-center gap-1 text-sm font-medium group-hover:underline ${isReady ? "text-brand-accent-text" : "text-brand-ink/65"}`}>
                     {isReady ? "Show QR code" : "View details"}
                     <FiArrowRight aria-hidden="true" />
                 </span>
@@ -167,10 +167,10 @@ export function VoucherGrid({ items }: { items: StatusedVoucher[] }) {
 
 export function WalletEmpty({ title, description }: { title: string; description: string }) {
     return (
-        <div className="rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-12 text-center">
-            <FiGift aria-hidden="true" className="mx-auto size-8 text-[#FF593F]" />
+        <div className="rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-12 text-center">
+            <FiGift aria-hidden="true" className="mx-auto size-8 text-brand-accent-text" />
             <h2 className="mt-4 text-xl font-semibold">{title}</h2>
-            <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">{description}</p>
+            <p className="mx-auto mt-2 max-w-md text-brand-ink/65">{description}</p>
             <Button size="lg" render={<Link href="/offers" />} nativeButton={false} className="mt-6">
                 Browse offers
                 <FiArrowRight aria-hidden="true" />

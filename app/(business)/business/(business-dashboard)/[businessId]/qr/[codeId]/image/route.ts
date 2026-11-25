@@ -1,3 +1,4 @@
+import { BRAND_INK } from "@/lib/brand";
 import { connection } from "next/server";
 import sharp from "sharp";
 
@@ -53,7 +54,7 @@ export async function GET(
         return new Response("Not found", { status: 404 });
     }
 
-    const svg = await qrSvg(qrLink(siteUrl, code.code), "#17233B", 4);
+    const svg = await qrSvg(qrLink(siteUrl, code.code), BRAND_INK, 4);
 
     const body = wantsSvg
         ? Buffer.from(svg)

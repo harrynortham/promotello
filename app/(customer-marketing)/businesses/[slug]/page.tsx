@@ -87,7 +87,7 @@ function formatTime(value: string | null) {
 
 function LoadingState() {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-6 py-10 sm:px-10">
+        <main className="min-h-screen bg-brand-paper px-6 py-10 sm:px-10">
             <div
                 role="status"
                 aria-label="Loading business profile"
@@ -528,7 +528,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
     };
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-6 py-8 text-[#17233B] sm:px-10 sm:py-10">
+        <main className="min-h-screen bg-brand-paper px-6 py-8 text-brand-ink sm:px-10 sm:py-10">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
@@ -562,10 +562,10 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                 {/* Business identity */}
                 <section
                     aria-labelledby="business-name"
-                    className="overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-sm"
                 >
                     <div
-                        className={`relative overflow-hidden bg-[#17233B] ${coverImageUrl ? "h-44 sm:h-64" : "h-24 sm:h-28"}`}
+                        className={`relative overflow-hidden bg-brand-ink ${coverImageUrl ? "h-44 sm:h-64" : "h-24 sm:h-28"}`}
                     >
                         {!canEdit && (
                             <CoverBackLink
@@ -595,12 +595,12 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                     sizes="(min-width: 1280px) 1200px, 100vw"
                                     className="object-cover"
                                 />
-                                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#17233B]/50 to-transparent" />
+                                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-ink/50 to-transparent" />
                             </>
                         ) : (
                             <div aria-hidden="true">
                                 <div className="absolute -right-8 -top-24 size-64 rounded-full border-[32px] border-white/5" />
-                                <div className="absolute right-44 top-12 size-32 rounded-full bg-[#FF593F]/20" />
+                                <div className="absolute right-44 top-12 size-32 rounded-full bg-brand-accent/20" />
                             </div>
                         )}
 
@@ -681,7 +681,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                 {business.description && (
                                     <ReadMore
                                         text={business.description}
-                                        className="mt-3 max-w-prose text-[15px] leading-relaxed text-[#17233B]/75"
+                                        className="mt-3 max-w-prose text-[15px] leading-relaxed text-brand-ink/75"
                                     />
                                 )}
                             </div>
@@ -929,7 +929,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                         aria-label="Business visiting information"
                         className="space-y-5"
                     >
-                        <Card className="gap-0 overflow-hidden rounded-2xl border-[#17233B]/10 pb-0 shadow-none">
+                        <Card className="gap-0 overflow-hidden rounded-2xl border-brand-ink/10 pb-0 shadow-none">
                             <CardHeader className="pb-5">
                                 <CardTitle className="flex items-center justify-between gap-3 text-base">
                                     <span className="flex items-center gap-2">
@@ -1004,7 +1004,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                             {hours.length > 0 && (
                                 <section
                                     aria-labelledby="opening-hours"
-                                    className="border-t border-[#17233B]/10 px-(--card-spacing) py-(--card-spacing)"
+                                    className="border-t border-brand-ink/10 px-(--card-spacing) py-(--card-spacing)"
                                 >
                                     <h3
                                         id="opening-hours"
@@ -1077,7 +1077,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                             this is for seeing what they are like before
                             you do. */}
                         {socialsOf(business).length > 0 && (
-                            <Card className="gap-4 rounded-2xl border-[#17233B]/10 shadow-none">
+                            <Card className="gap-4 rounded-2xl border-brand-ink/10 shadow-none">
                                 <CardHeader>
                                     <CardTitle className="text-base">Follow {business.name}</CardTitle>
                                 </CardHeader>
@@ -1090,7 +1090,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
 
                         {(business.website_url ||
                             business.contact_email) && (
-                                <Card className="gap-4 rounded-2xl border-[#17233B]/10 shadow-none">
+                                <Card className="gap-4 rounded-2xl border-brand-ink/10 shadow-none">
                                     <CardHeader>
                                         <CardTitle className="text-base">
                                             Get in touch

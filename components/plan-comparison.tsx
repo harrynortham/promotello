@@ -11,11 +11,11 @@ const columns: { tier: PlanTier; name: string }[] = [
 
 function Cell({ value }: { value: Availability }) {
     if (value === true) {
-        return <FiCheck aria-label="Included" className="mx-auto text-[#FF593F]" />;
+        return <FiCheck aria-label="Included" className="mx-auto text-brand-accent-text" />;
     }
 
     if (value === false) {
-        return <FiMinus aria-label="Not included" className="mx-auto text-[#17233B]/25" />;
+        return <FiMinus aria-label="Not included" className="mx-auto text-brand-ink/25" />;
     }
 
     return <span className="text-xs font-medium sm:text-sm">{value === "Unlimited" ? "No limit" : value}</span>;
@@ -27,15 +27,15 @@ export function PlanComparison({ highlight = "pro", current }: { highlight?: Pla
     return (
         <table className="w-full text-left">
             <thead>
-                <tr className="border-b border-[#17233B]/10 text-sm">
-                    <th className="px-3 py-4 text-sm font-medium text-[#17233B]/70 sm:px-5">Feature</th>
+                <tr className="border-b border-brand-ink/10 text-sm">
+                    <th className="px-3 py-4 text-sm font-medium text-brand-ink/70 sm:px-5">Feature</th>
                     {columns.map(({ tier, name }) => (
                         <th
                             key={tier}
-                            className={`w-16 px-1 py-4 text-center align-bottom font-semibold sm:w-24 sm:px-5 ${tier === highlight ? "text-[#FF593F]" : ""}`}
+                            className={`w-16 px-1 py-4 text-center align-bottom font-semibold sm:w-24 sm:px-5 ${tier === highlight ? "text-brand-accent-text" : ""}`}
                         >
                             {current === tier && (
-                                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-[#17233B]/65 sm:text-xs">
+                                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-brand-ink/65 sm:text-xs">
                                     Your plan
                                 </span>
                             )}
@@ -46,12 +46,12 @@ export function PlanComparison({ highlight = "pro", current }: { highlight?: Pla
             </thead>
             <tbody>
                 {planComparison.map((row) => (
-                    <tr key={row.feature} className="border-b border-[#17233B]/5 last:border-0">
+                    <tr key={row.feature} className="border-b border-brand-ink/5 last:border-0">
                         <td className="px-3 py-3 text-sm sm:px-5">{row.feature}</td>
                         {columns.map(({ tier }) => (
                             <td
                                 key={tier}
-                                className={`px-1 py-3 text-center sm:px-5 ${tier === highlight ? "bg-[#FF593F]/[0.04]" : ""}`}
+                                className={`px-1 py-3 text-center sm:px-5 ${tier === highlight ? "bg-brand-accent/[0.04]" : ""}`}
                             >
                                 <Cell value={row[tier]} />
                             </td>

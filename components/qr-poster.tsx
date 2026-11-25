@@ -150,7 +150,7 @@ function Name({
             </p>
             {place && (
                 <p
-                    className={`mt-[0.2em] ${onColour ? "opacity-70" : "text-[#17233B]/60"}`}
+                    className={`mt-[0.2em] ${onColour ? "opacity-70" : "text-brand-ink/60"}`}
                     style={{ fontSize: "1.05em" }}
                 >
                     {place}
@@ -202,7 +202,7 @@ function Title({ children, size }: { children: string; size: string }) {
 function Body({ children, dark }: { children: string; dark: boolean }) {
     return (
         <p
-            className={`line-clamp-3 max-w-[24em] text-balance ${dark ? "opacity-80" : "text-[#17233B]/75"}`}
+            className={`line-clamp-3 max-w-[24em] text-balance ${dark ? "opacity-80" : "text-brand-ink/75"}`}
             style={{ fontSize: "1.45em", lineHeight: 1.3 }}
         >
             {children}
@@ -339,7 +339,7 @@ function CardOnPoster({
                     // tile has none: a printer flattens the blur into a
                     // solid grey rectangle round the card. The hairline
                     // border it already has keeps its edge.
-                    className="border-[#17233B]/10 print:shadow-none"
+                    className="border-brand-ink/10 print:shadow-none"
                 />
             </div>
         </div>
@@ -352,7 +352,7 @@ function CardOnPoster({
 function Code({ markup, size = "23em" }: { markup: string; size?: string }) {
     return (
         <div
-            className="rounded-[1.4em] bg-white p-[1em] shadow-[0_0.4em_1.6em_rgba(23,35,59,0.12)] print:border print:border-[#17233B]/10 print:shadow-none [&>svg]:h-full [&>svg]:w-full"
+            className="rounded-[1.4em] bg-white p-[1em] shadow-[0_0.4em_1.6em_rgba(23,35,59,0.12)] print:border print:border-brand-ink/10 print:shadow-none [&>svg]:h-full [&>svg]:w-full"
             style={{ width: size, height: size }}
             dangerouslySetInnerHTML={{ __html: markup }}
         />
@@ -366,7 +366,7 @@ function ScanLines({ caption, dark }: { caption: string; dark: boolean }) {
                 Point your phone camera here
             </p>
             <p
-                className={`mt-[0.3em] ${dark ? "opacity-75" : "text-[#17233B]/70"}`}
+                className={`mt-[0.3em] ${dark ? "opacity-75" : "text-brand-ink/70"}`}
                 style={{ fontSize: "1.05em" }}
             >
                 {caption}
@@ -378,7 +378,7 @@ function ScanLines({ caption, dark }: { caption: string; dark: boolean }) {
 function Footer({ link, dark }: { link: string; dark: boolean }) {
     return (
         <footer
-            className={`flex items-center justify-between px-[2.5em] py-[1.2em] ${dark ? "bg-white" : "border-t border-[#17233B]/10"}`}
+            className={`flex items-center justify-between px-[2.5em] py-[1.2em] ${dark ? "bg-white" : "border-t border-brand-ink/10"}`}
         >
             <Image
                 src="/brand/promotello-horizontal-primary.svg"
@@ -387,7 +387,7 @@ function Footer({ link, dark }: { link: string; dark: boolean }) {
                 height={48}
                 style={{ width: "9em", height: "auto" }}
             />
-            <p className="text-[#17233B]/70" style={{ fontSize: "0.95em" }}>
+            <p className="text-brand-ink/70" style={{ fontSize: "0.95em" }}>
                 {link.replace(/^https?:\/\//, "")}
             </p>
         </footer>
@@ -477,7 +477,7 @@ export function QrPoster(props: PosterProps) {
     // A written headline is usually a sentence, so it needs smaller type.
     const titleSize = headline?.trim() ? "3.4em" : offer ? "5.4em" : "3.8em";
 
-    const sheet = `relative flex flex-col overflow-hidden ${dark ? "" : "bg-[#FFF8F0] text-[#17233B]"} ${className}`;
+    const sheet = `relative flex flex-col overflow-hidden ${dark ? "" : "bg-brand-paper text-brand-ink"} ${className}`;
     const style = {
         width,
         height,
@@ -831,7 +831,7 @@ export function QrPoster(props: PosterProps) {
                         {title}
                     </h1>
 
-                    <p className="text-[#17233B]/70" style={{ fontSize: "1.2em" }}>
+                    <p className="text-brand-ink/70" style={{ fontSize: "1.2em" }}>
                         Point your phone camera here
                     </p>
                 </div>

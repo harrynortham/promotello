@@ -8,9 +8,9 @@ function hrefFor(basePath: string, page: number) {
 
 const base =
     "inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-full border px-4 text-sm font-medium transition";
-const idle = "border-[#17233B]/15 bg-white text-[#17233B]/75 hover:border-[#17233B]/40 hover:text-[#17233B]";
-const current = "border-[#17233B] bg-[#17233B] text-white";
-const disabled = "pointer-events-none border-[#17233B]/10 bg-white text-[#17233B]/30";
+const idle = "border-brand-ink/15 bg-white text-brand-ink/75 hover:border-brand-ink/40 hover:text-brand-ink";
+const current = "border-brand-ink bg-brand-ink text-white";
+const disabled = "pointer-events-none border-brand-ink/10 bg-white text-brand-ink/30";
 
 export function Pagination({ basePath, page, totalPages }: { basePath: string; page: number; totalPages: number }) {
     if (totalPages <= 1) return null;

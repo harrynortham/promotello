@@ -39,7 +39,7 @@ async function CityCategory({ params, searchParams }: PageProps) {
 // or /categories/cafes-coffee/bristol.
 export default function CityCategoryPage(props: PageProps) {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 pt-8 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 pt-8 text-brand-ink">
             <Suspense fallback={<CategoryLoading />}>
                 <CityCategory {...props} />
             </Suspense>

@@ -22,7 +22,7 @@ export function BusinessPageLink({
             rel="noreferrer"
             aria-label={`Open ${business.name}'s page in a new tab`}
             className={cn(
-                "shrink-0 rounded text-[#17233B]/55 transition hover:text-[#FF593F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]",
+                "shrink-0 rounded text-brand-ink/55 transition hover:text-brand-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text",
                 className,
             )}
         >

@@ -329,7 +329,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
                 ← The pipeline
             </Button>
@@ -352,7 +352,7 @@ async function Lead({ params, searchParams }: PageProps) {
             )}
 
             {filled && (
-                <p className="mt-4 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-4 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     {filled === "nothing"
                         ? `Nothing to add: ${nohours ?? "nothing new was found"}.`
                         : `Filled in ${filled}.${nohours ? ` No hours: ${nohours}.` : ""}`}
@@ -368,7 +368,7 @@ async function Lead({ params, searchParams }: PageProps) {
             {/* Reading their site takes a few seconds and often finds
                 nothing, which looked like a button that did nothing. */}
             {crawled && (
-                <p className="mt-4 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-4 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     {crawled === "email"
                         ? "Read their site and found an email."
                         : crawled === "address"
@@ -436,12 +436,12 @@ async function Lead({ params, searchParams }: PageProps) {
 
                         <JumpToField
                             target="name"
-                            className="cursor-pointer text-sm text-[#17233B]/65 underline-offset-4 hover:text-[#FF593F] hover:underline"
+                            className="cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:text-brand-accent-text hover:underline"
                         >
                             Rename
                         </JumpToField>
                     </div>
-                    <p className="mt-2 text-sm text-[#17233B]/65">
+                    <p className="mt-2 text-sm text-brand-ink/65">
                         {[leadAddress(lead), area?.name].filter(Boolean).join(" · ") || "No address yet"}
                     </p>
                 </div>
@@ -450,7 +450,7 @@ async function Lead({ params, searchParams }: PageProps) {
                     {lead.can_email ? (
                         <Badge variant="secondary">Emailable</Badge>
                     ) : (
-                        <Badge variant="outline" className="border-[#FF593F]/30 text-[#FF593F]">
+                        <Badge variant="outline" className="border-brand-accent-text/30 text-brand-accent-text">
                             Post only
                         </Badge>
                     )}
@@ -460,7 +460,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
                 <div className="space-y-6 lg:col-span-2">
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">What we know, and where from</CardTitle>
                         </CardHeader>
@@ -468,13 +468,13 @@ async function Lead({ params, searchParams }: PageProps) {
                         <CardContent className="space-y-4 text-sm">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <p className="text-xs uppercase tracking-wide text-[#17233B]/55">Email</p>
+                                    <p className="text-xs uppercase tracking-wide text-brand-ink/55">Email</p>
                                     <p className="mt-1 font-medium">{lead.email ?? "Not found yet"}</p>
                                     {/* "typed" is not a URL, and linking to it
                                         went nowhere. Only a page they published
                                         is worth opening. */}
                                     {typedEmail ? (
-                                        <p className="mt-1 text-xs text-[#17233B]/60">
+                                        <p className="mt-1 text-xs text-brand-ink/60">
                                             Entered by hand, and left alone by the crawler.
                                         </p>
                                     ) : (
@@ -483,7 +483,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 href={lead.email_source}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="mt-1 inline-flex items-center gap-1 text-xs text-[#17233B]/60 hover:text-[#FF593F]"
+                                                className="mt-1 inline-flex items-center gap-1 text-xs text-brand-ink/60 hover:text-brand-accent-text"
                                             >
                                                 from {lead.email_source.replace(/^https?:\/\//, "").slice(0, 48)}
                                                 <FiExternalLink aria-hidden="true" className="size-3" />
@@ -517,10 +517,10 @@ async function Lead({ params, searchParams }: PageProps) {
                                 own contact page is theirs and published
                                 (20270202090000). */}
                             <div className="border-t pt-4">
-                                <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                     Postal address
                                 </p>
-                                <p className="mt-1 text-xs leading-5 text-[#17233B]/60">
+                                <p className="mt-1 text-xs leading-5 text-brand-ink/60">
                                     {lead.address_source === "website"
                                         ? "Published on their own site — ours to keep, and where a letter goes."
                                         : lead.address_source === "typed"
@@ -565,7 +565,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                             maxLength={200}
                                             placeholder="e.g. Horfield"
                                         />
-                                        <p className="text-[11px] leading-5 text-[#17233B]/55">
+                                        <p className="text-[11px] leading-5 text-brand-ink/55">
                                             The line between the street and the town on an envelope.
                                             Not the area below, which is where they are listed.
                                         </p>
@@ -591,7 +591,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
                             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                                 <div>
-                                    <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                    <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                         Companies House
                                     </p>
                                     <p className="mt-1 font-medium">
@@ -601,7 +601,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 ? "No confident match — post only"
                                                 : "Not checked"}
                                     </p>
-                                    <p className="mt-1 text-xs leading-5 text-[#17233B]/60">
+                                    <p className="mt-1 text-xs leading-5 text-brand-ink/60">
                                         A limited company may be emailed. A sole trader may not,
                                         so they get a letter instead.
                                     </p>
@@ -625,7 +625,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                 <input type="hidden" name="leadId" value={lead.id} />
 
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                    <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                    <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                         Or write the company down
                                     </p>
 
@@ -639,7 +639,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         href={companiesHouseSearch}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF593F] hover:underline"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent-text hover:underline"
                                     >
                                         Look it up on Companies House
                                         <FiExternalLink aria-hidden="true" className="size-3" />
@@ -678,7 +678,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                     Save the company
                                 </SubmitButton>
 
-                                <p className="text-[11px] leading-5 text-[#17233B]/55">
+                                <p className="text-[11px] leading-5 text-brand-ink/55">
                                     A number here makes them emailable. Clearing it puts them back to
                                     post only.
                                 </p>
@@ -691,7 +691,7 @@ async function Lead({ params, searchParams }: PageProps) {
                         hand, so it is corrected by hand too — a name typed
                         wrong, an email found later, the person who actually
                         runs the place. */}
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">The details</CardTitle>
                         </CardHeader>
@@ -743,7 +743,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         maxLength={200}
                                         placeholder="I see you’ve got 4.8 stars from over 300 reviews, which is why you’re one of the first places I wanted on here."
                                     />
-                                    <p className="text-[11px] leading-5 text-[#17233B]/55">
+                                    <p className="text-[11px] leading-5 text-brand-ink/55">
                                         One specific, true sentence about this business, e.g. something
                                         from their reviews or photos. Leave blank to skip.
                                     </p>
@@ -806,7 +806,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     href={lead.website}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-xs text-[#FF593F] underline underline-offset-2"
+                                                    className="inline-flex items-center gap-1 text-xs text-brand-accent-text underline underline-offset-2"
                                                 >
                                                     Open
                                                     <FiExternalLink aria-hidden="true" />
@@ -838,7 +838,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     href={`https://instagram.com/${dmHandle}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-xs text-[#FF593F] underline underline-offset-2"
+                                                    className="inline-flex items-center gap-1 text-xs text-brand-accent-text underline underline-offset-2"
                                                 >
                                                     @{dmHandle}
                                                     <FiExternalLink aria-hidden="true" />
@@ -865,7 +865,7 @@ async function Lead({ params, searchParams }: PageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">The preview</CardTitle>
                         </CardHeader>
@@ -874,14 +874,14 @@ async function Lead({ params, searchParams }: PageProps) {
                             {preview ? (
                                 <>
                                     <div>
-                                        <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                        <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                             The link they get
                                         </p>
                                         <a
                                             href={publicPreview ?? "#"}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="mt-1 inline-flex items-center gap-1 break-all font-medium hover:text-[#FF593F]"
+                                            className="mt-1 inline-flex items-center gap-1 break-all font-medium hover:text-brand-accent-text"
                                         >
                                             {publicPreview?.replace(/^https?:\/\//, "")}
                                             <FiExternalLink aria-hidden="true" className="size-3 shrink-0" />
@@ -890,7 +890,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
                                     {dmLink && (
                                         <div className="border-t pt-4">
-                                            <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                            <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                                 The link for a DM
                                             </p>
                                             <p className="mt-1 break-all font-medium">
@@ -899,7 +899,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                             <div className="mt-2">
                                                 <CopyButton text={dmLink} label="Copy the DM link" size="sm" />
                                             </div>
-                                            <p className="mt-2 text-xs text-[#17233B]/55">
+                                            <p className="mt-2 text-xs text-brand-ink/55">
                                                 Same token, one tap, and it reads as their page. Treat it
                                                 like the one above: whoever holds it can claim.
                                             </p>
@@ -907,7 +907,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                     )}
 
                                     <div className="border-t pt-4">
-                                        <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                        <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                             Has it been read
                                         </p>
                                         <p className="mt-1 font-medium">
@@ -918,7 +918,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     : "Not opened yet"}
                                         </p>
                                         {preview.last_viewed_at && !preview.claimed_at && (
-                                            <p className="mt-0.5 text-xs text-[#17233B]/55">
+                                            <p className="mt-0.5 text-xs text-brand-ink/55">
                                                 Last <When value={preview.last_viewed_at} />
                                             </p>
                                         )}
@@ -928,7 +928,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         they are contacted, so the email is
                                         about a page that already exists. */}
                                     <div className="border-t pt-4">
-                                        <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                        <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                             The public page
                                         </p>
 
@@ -938,12 +938,12 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     href={livePage}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="mt-1 inline-flex items-center gap-1 break-all font-medium hover:text-[#FF593F]"
+                                                    className="mt-1 inline-flex items-center gap-1 break-all font-medium hover:text-brand-accent-text"
                                                 >
                                                     {livePage.replace(/^https?:\/\//, "")}
                                                     <FiExternalLink aria-hidden="true" className="size-3 shrink-0" />
                                                 </a>
-                                                <p className="mt-1 text-xs text-[#17233B]/55">
+                                                <p className="mt-1 text-xs text-brand-ink/55">
                                                     Built <When value={previewBusiness!.listed_at!} />. Name,
                                                     category and map only: no offer or card can show until they
                                                     claim it.
@@ -954,7 +954,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                         <p className="text-xs font-medium">
                                                             Only people with the link
                                                         </p>
-                                                        <p className="mt-1 text-xs text-[#17233B]/60">
+                                                        <p className="mt-1 text-xs text-brand-ink/60">
                                                             It is in no listing, no search and no index until they
                                                             claim it. Send them the link and it works.
                                                         </p>
@@ -998,7 +998,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         ) : (
                                             <>
                                                 <p className="mt-1 font-medium">Not published</p>
-                                                <p className="mt-1 text-xs text-[#17233B]/55">
+                                                <p className="mt-1 text-xs text-brand-ink/55">
                                                     Publishing puts it in the directory and the sitemap, so they
                                                     can find it by searching their own name.
                                                 </p>
@@ -1020,18 +1020,18 @@ async function Lead({ params, searchParams }: PageProps) {
 
                                     {(claimRequests ?? []).length > 0 && (
                                         <div className="border-t pt-4">
-                                            <p className="text-xs uppercase tracking-wide text-[#FF593F]">
+                                            <p className="text-xs uppercase tracking-wide text-brand-accent-text">
                                                 Somebody says it is theirs
                                             </p>
 
                                             <ul className="mt-2 space-y-3">
                                                 {(claimRequests ?? []).map((request) => (
-                                                    <li key={request.id} className="rounded-lg bg-[#FF593F]/[0.04] p-3">
+                                                    <li key={request.id} className="rounded-lg bg-brand-accent/[0.04] p-3">
                                                         <p className="font-medium">{request.contact_name}</p>
-                                                        <p className="break-all text-xs text-[#17233B]/70">
+                                                        <p className="break-all text-xs text-brand-ink/70">
                                                             {request.contact_email}
                                                         </p>
-                                                        <p className="mt-1 text-xs text-[#17233B]/70">
+                                                        <p className="mt-1 text-xs text-brand-ink/70">
                                                             &ldquo;{request.connection}&rdquo; ·{" "}
                                                             <When value={request.created_at} />
                                                         </p>
@@ -1069,7 +1069,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 ))}
                                             </ul>
 
-                                            <p className="mt-2 text-xs text-[#17233B]/55">
+                                            <p className="mt-2 text-xs text-brand-ink/55">
                                                 Releasing emails the claim link to the address above, and starts
                                                 its own 90 days.
                                             </p>
@@ -1091,7 +1091,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 value={lead.preview_business_id ?? ""}
                                             />
 
-                                            <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                                            <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                                                 The examples on it
                                             </p>
 
@@ -1104,7 +1104,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     maxLength={80}
                                                     placeholder="Free side with any main, before 5pm"
                                                 />
-                                                <p className="text-xs leading-5 text-[#17233B]/55">
+                                                <p className="text-xs leading-5 text-brand-ink/55">
                                                     The offer card and the poster headline. They write
                                                     the real one when they claim the page, so this is
                                                     better showing the shape than guessing their menu.
@@ -1169,17 +1169,17 @@ async function Lead({ params, searchParams }: PageProps) {
                                 </>
                             ) : missingForPreview.length > 0 ? (
                                 <>
-                                    <p className="text-[#17233B]/65">
+                                    <p className="text-brand-ink/65">
                                         A page built for them is the whole argument, and it is built
                                         from what is written down here.
                                     </p>
-                                    <p className="text-[#17233B]/65">
+                                    <p className="text-brand-ink/65">
                                         Still needed: <strong>{missingForPreview.join(", ")}</strong>.
                                     </p>
                                 </>
                             ) : (
                                 <>
-                                    <p className="text-[#17233B]/65">
+                                    <p className="text-brand-ink/65">
                                         A page built for them is the whole argument. Build it
                                         when this one is worth writing to, not before.
                                     </p>
@@ -1199,26 +1199,26 @@ async function Lead({ params, searchParams }: PageProps) {
 
                     {/* Queueing, not sending. The draft is read in the
                         outbox and goes when somebody says so. */}
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">Write to them</CardTitle>
                         </CardHeader>
 
                         <CardContent className="text-sm">
                             {!lead.can_email ? (
-                                <p className="text-[#17233B]/65">
+                                <p className="text-brand-ink/65">
                                     Post only. A letter needs no consent, which is how this
                                     one is reached — check Companies House if that looks wrong.
                                 </p>
                             ) : !lead.email || !lead.preview_business_id ? (
-                                <p className="text-[#17233B]/65">
+                                <p className="text-brand-ink/65">
                                     {!lead.email
                                         ? "No address to write to yet."
                                         : "Build the preview first — the email is a link to it."}
                                 </p>
                             ) : (
                                 <>
-                                    <p className="text-[#17233B]/65">
+                                    <p className="text-brand-ink/65">
                                         Drafted from the preview and put in the outbox. You read
                                         it there, and it goes when you press send.
                                     </p>
@@ -1235,17 +1235,17 @@ async function Lead({ params, searchParams }: PageProps) {
                                             {drafts.map((draft) => (
                                                 <details
                                                     key={draft.kind}
-                                                    className="rounded-lg border border-[#17233B]/10 bg-[#FFF8F0] p-3"
+                                                    className="rounded-lg border border-brand-ink/10 bg-brand-paper p-3"
                                                 >
                                                     <summary className="cursor-pointer text-xs font-medium">
                                                         Read the {draft.kind} email
                                                     </summary>
 
                                                     <p className="mt-3 text-xs font-semibold">{draft.subject}</p>
-                                                    <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-[#17233B]/80">
+                                                    <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-brand-ink/80">
                                                         {draft.body}
                                                     </p>
-                                                    <p className="mt-3 text-[11px] text-[#17233B]/55">
+                                                    <p className="mt-3 text-[11px] text-brand-ink/55">
                                                         Your signature is added when it sends.
                                                     </p>
                                                 </details>
@@ -1270,7 +1270,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 </SubmitButton>
                                             </form>
                                         ) : (
-                                            <p className="text-xs text-[#17233B]/60">
+                                            <p className="text-xs text-brand-ink/60">
                                                 First email sent {whenSaid(firstSentAt)}.
                                             </p>
                                         )}
@@ -1289,7 +1289,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     </SubmitButton>
                                                 </form>
 
-                                                <p className="text-xs text-[#17233B]/60">
+                                                <p className="text-xs text-brand-ink/60">
                                                     {followUpDue(firstSentAt)
                                                         ? "Due now — four days with no reply."
                                                         : `Worth leaving until ${dueDate(firstSentAt, 4)}, four days after the first.`}
@@ -1298,7 +1298,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         )}
 
                                         {followUpSentAt && (
-                                            <p className="text-xs text-[#17233B]/60">
+                                            <p className="text-xs text-brand-ink/60">
                                                 Followed up {whenSaid(followUpSentAt)}.{" "}
                                                 {letterDue(followUpSentAt)
                                                     ? "A letter is the next thing."
@@ -1316,24 +1316,24 @@ async function Lead({ params, searchParams }: PageProps) {
                         Copied and pasted by hand: there is no API for a
                         cold DM, and there should not be. */}
                     {dmHandle && dms && (
-                        <Card className="border-[#17233B]/10">
+                        <Card className="border-brand-ink/10">
                             <CardHeader>
                                 <CardTitle className="text-base">Send a DM</CardTitle>
                             </CardHeader>
 
                             <CardContent className="space-y-4 text-sm">
-                                <p className="leading-6 text-[#17233B]/65">
+                                <p className="leading-6 text-brand-ink/65">
                                     To <strong>@{dmHandle}</strong>. Copy one, open the DM and
                                     paste — nothing is sent from here.
                                 </p>
 
                                 {dms.map((option) => (
                                     <div key={option.key} className="space-y-2">
-                                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                                             {option.label}
                                         </p>
 
-                                        <p className="whitespace-pre-wrap rounded-lg border border-[#17233B]/10 bg-[#FFF8F0] p-3 text-xs leading-6">
+                                        <p className="whitespace-pre-wrap rounded-lg border border-brand-ink/10 bg-brand-paper p-3 text-xs leading-6">
                                             {option.body}
                                         </p>
 
@@ -1341,12 +1341,12 @@ async function Lead({ params, searchParams }: PageProps) {
                                     </div>
                                 ))}
 
-                                <div className="flex flex-wrap items-center gap-4 border-t border-[#17233B]/10 pt-3">
+                                <div className="flex flex-wrap items-center gap-4 border-t border-brand-ink/10 pt-3">
                                     <a
                                         href={instagramDmUrl(dmHandle)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF593F] hover:underline"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent-text hover:underline"
                                     >
                                         Open the DM
                                         <FiExternalLink aria-hidden="true" className="size-3" />
@@ -1358,7 +1358,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         untouched and the board would call
                                         for a letter a fortnight later. */}
                                     {dmSentAt ? (
-                                        <span className="text-xs text-[#17233B]/60">
+                                        <span className="text-xs text-brand-ink/60">
                                             Sent {whenSaid(dmSentAt)}.
                                         </span>
                                     ) : (
@@ -1381,19 +1381,19 @@ async function Lead({ params, searchParams }: PageProps) {
                     {/* Paper, after the email went quiet — and the only
                         way to reach a sole trader at all, since a letter
                         needs no consent. */}
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">Send a letter</CardTitle>
                         </CardHeader>
 
                         <CardContent>
                             {!lettersConfigured() ? (
-                                <p className="text-sm leading-6 text-[#17233B]/65">
+                                <p className="text-sm leading-6 text-brand-ink/65">
                                     No Stannp key set, so nothing can be posted. Add{" "}
                                     <code className="text-xs">{STANNP_KEY}</code> and this comes back.
                                 </p>
                             ) : !lead.preview_business_id ? (
-                                <p className="text-sm leading-6 text-[#17233B]/65">
+                                <p className="text-sm leading-6 text-brand-ink/65">
                                     Build the preview first — the letter is a way to it.
                                 </p>
                             ) : (
@@ -1406,7 +1406,7 @@ async function Lead({ params, searchParams }: PageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">Notes</CardTitle>
                         </CardHeader>
@@ -1430,7 +1430,7 @@ async function Lead({ params, searchParams }: PageProps) {
                 </div>
 
                 <div className="space-y-6">
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">Move it on</CardTitle>
                         </CardHeader>
@@ -1465,7 +1465,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                 </SubmitButton>
 
                                 {!lead.can_email && (
-                                    <p className="text-xs leading-5 text-[#17233B]/60">
+                                    <p className="text-xs leading-5 text-brand-ink/60">
                                         Emailed and Followed up are refused while this is post
                                         only. Check Companies House first.
                                     </p>
@@ -1474,14 +1474,14 @@ async function Lead({ params, searchParams }: PageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">What has happened</CardTitle>
                         </CardHeader>
 
                         <CardContent className="space-y-3 text-sm">
                             {(events ?? []).length === 0 ? (
-                                <p className="text-[#17233B]/60">Nothing yet.</p>
+                                <p className="text-brand-ink/60">Nothing yet.</p>
                             ) : (
                                 (events ?? []).map((event) => (
                                     <div key={event.id} className="border-b pb-3 last:border-0 last:pb-0">
@@ -1497,14 +1497,14 @@ async function Lead({ params, searchParams }: PageProps) {
                                             <p
                                                 className={
                                                     eventLabel(event.kind)
-                                                        ? "mt-0.5 text-xs leading-5 text-[#17233B]/65"
+                                                        ? "mt-0.5 text-xs leading-5 text-brand-ink/65"
                                                         : "font-medium"
                                                 }
                                             >
                                                 {event.detail}
                                             </p>
                                         )}
-                                        <p className="mt-0.5 text-xs text-[#17233B]/50">
+                                        <p className="mt-0.5 text-xs text-brand-ink/50">
                                             <When value={event.created_at} />
                                         </p>
                                     </div>
@@ -1519,20 +1519,20 @@ async function Lead({ params, searchParams }: PageProps) {
                         undo. A lead we have written to cannot be deleted
                         at all — that record is the reason we would not
                         write again — and the action refuses it too. */}
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
                             <CardTitle className="text-base">Remove it</CardTitle>
                         </CardHeader>
 
                         <CardContent className="text-sm">
                             {(writtenTo ?? 0) > 0 ? (
-                                <p className="leading-6 text-[#17233B]/65">
+                                <p className="leading-6 text-brand-ink/65">
                                     We have written to this lead, so it stays. That record is why we
                                     would not write again. Move it to <strong>Not interested</strong> or{" "}
                                     <strong>Closed</strong> to take it off the list.
                                 </p>
                             ) : lead.preview_business_id ? (
-                                <p className="leading-6 text-[#17233B]/65">
+                                <p className="leading-6 text-brand-ink/65">
                                     A preview was built from this lead, and that business has a page of
                                     its own. Close the business first, or move this to{" "}
                                     <strong>Closed</strong>.
@@ -1540,7 +1540,7 @@ async function Lead({ params, searchParams }: PageProps) {
                             ) : (
                                 confirming ? (
                                     <div>
-                                        <p className="leading-6 text-[#17233B]/65">
+                                        <p className="leading-6 text-brand-ink/65">
                                             <strong>{lead.name}</strong> and everything written down
                                             about it goes, and it cannot be undone.
                                         </p>
@@ -1573,7 +1573,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         nativeButton={false}
                                         variant="ghost"
                                         size="sm"
-                                        className="px-0 text-[#FF593F]"
+                                        className="px-0 text-brand-accent-text"
                                     >
                                         Delete this lead
                                     </Button>

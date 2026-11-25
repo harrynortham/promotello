@@ -42,7 +42,7 @@ export function ImageCropper({
                 Save 450px below the fold. The cap is on the width, so the
                 shape holds and a phone still gets the full width. */}
             <div
-                className={`relative mx-auto w-full overflow-hidden rounded-2xl bg-[#17233B] ${aspect > 1 ? "aspect-[4/3] max-w-[min(30rem,48vh)]" : "aspect-square max-w-[min(22rem,36vh)]"}`}
+                className={`relative mx-auto w-full overflow-hidden rounded-2xl bg-brand-ink ${aspect > 1 ? "aspect-[4/3] max-w-[min(30rem,48vh)]" : "aspect-square max-w-[min(22rem,36vh)]"}`}
             >
                 <Cropper
                     image={src}
@@ -81,7 +81,7 @@ export function ImageCropper({
                     step={0.01}
                     value={zoom}
                     onChange={(event) => changeZoom(Number(event.target.value))}
-                    className="h-2 min-w-0 flex-1 cursor-pointer accent-[#FF593F]"
+                    className="h-2 min-w-0 flex-1 cursor-pointer accent-brand-accent"
                 />
 
                 <Button
@@ -96,7 +96,7 @@ export function ImageCropper({
                 </Button>
             </div>
 
-            <p className="text-center text-xs text-[#17233B]/65">
+            <p className="text-center text-xs text-brand-ink/65">
                 {allowSpace
                     ? "Drag to reposition. Zoom in to trim the edges, or out to fit the whole image."
                     : "Drag to reposition, and zoom in to focus on the best part."}

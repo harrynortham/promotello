@@ -161,7 +161,7 @@ async function HomeListings({ city }: { city: City | null }) {
 
             {destinations.length > 0 && (
                 <section className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
-                    <div className="grid overflow-hidden rounded-3xl bg-[#17233B] text-white lg:grid-cols-[1.1fr_0.9fr]">
+                    <div className="grid overflow-hidden rounded-3xl bg-brand-ink text-white lg:grid-cols-[1.1fr_0.9fr]">
                         <div className="p-8 sm:p-12">
                             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8A73]">
                                 {city ? `Explore ${place}` : "Choose where to look"}
@@ -306,7 +306,7 @@ async function VisitorHome() {
                     className="-z-10 object-cover"
                 />
 
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17233B]/90 via-[#17233B]/70 to-[#17233B]/20" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink/90 via-brand-ink/70 to-brand-ink/20" />
 
                 <div className="mx-auto max-w-7xl px-6 py-24 sm:px-10 sm:py-32">
                     <div className="max-w-2xl md:max-w-[47rem]">
@@ -358,7 +358,7 @@ async function HeroLoading() {
         <>
             <div className="relative isolate h-[34rem] overflow-hidden">
                 <Image src={photos.hero} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17233B]/90 via-[#17233B]/70 to-[#17233B]/20" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink/90 via-brand-ink/70 to-brand-ink/20" />
             </div>
             <HomeLoading />
         </>
@@ -402,7 +402,7 @@ const organisation = {
 
 export default function HomePage() {
     return (
-        <main className="bg-[#FFF8F0] pb-20 text-[#17233B]">
+        <main className="bg-brand-paper pb-20 text-brand-ink">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}
@@ -426,19 +426,19 @@ export default function HomePage() {
                         return (
                             <div
                                 key={step.title}
-                                className="rounded-2xl border border-[#17233B]/10 bg-white p-7"
+                                className="rounded-2xl border border-brand-ink/10 bg-white p-7"
                             >
                                 <div className="flex items-center gap-3">
-                                    <span className="flex size-11 items-center justify-center rounded-xl bg-[#FF593F]/10 text-[#FF593F]">
+                                    <span className="flex size-11 items-center justify-center rounded-xl bg-brand-accent/10 text-brand-accent-text">
                                         <Icon aria-hidden="true" className="size-5" />
                                     </span>
-                                    <span className="text-sm font-semibold text-[#17233B]/65">
+                                    <span className="text-sm font-semibold text-brand-ink/65">
                                         Step {index + 1}
                                     </span>
                                 </div>
 
                                 <h3 className="mt-5 text-xl font-semibold">{step.title}</h3>
-                                <p className="mt-2 leading-7 text-[#17233B]/65">{step.description}</p>
+                                <p className="mt-2 leading-7 text-brand-ink/65">{step.description}</p>
                             </div>
                         );
                     })}
@@ -446,7 +446,7 @@ export default function HomePage() {
             </section>
 
             <section className="mx-auto max-w-7xl px-6 pt-20 sm:px-10">
-                <div className="flex flex-col items-start gap-6 rounded-3xl bg-[#FF593F] px-8 py-12 text-white sm:flex-row sm:items-center sm:justify-between sm:px-12">
+                <div className="flex flex-col items-start gap-6 rounded-3xl bg-brand-accent px-8 py-12 text-brand-on-accent sm:flex-row sm:items-center sm:justify-between sm:px-12">
                     <div>
                         <h2 className="text-3xl font-semibold tracking-tight">
                             Run a local business?
@@ -461,7 +461,7 @@ export default function HomePage() {
                         render={<Link href="/business" />}
                         nativeButton={false}
                         size="lg"
-                        className="shrink-0 bg-white text-[#17233B] hover:bg-white/90"
+                        className="shrink-0 bg-white text-brand-ink hover:bg-white/90"
                     >
                         List your business
                         <FiArrowRight aria-hidden="true" />

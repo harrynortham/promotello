@@ -191,20 +191,20 @@ export function PhotosManager({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             {/* The same header every other page in the dashboard has:
                 the eyebrow, then the headline, then one line saying
                 why. A page that sets its own type scale reads as
                 somebody else's screen. */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Photos
                     </p>
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                         Show them the place first
                     </h1>
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         The room, the counter, what you make. These show on your page under your
                         offers, and they are the reason somebody picks you over the place next
                         door.
@@ -217,15 +217,15 @@ export function PhotosManager({
             {/* Said here rather than only behind the dialog: most people
                 will not open it, and the order is the part they can get
                 wrong without noticing. */}
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#17233B]/70">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/70">
                 They show as a grid, and tapping one fills the screen. Drag them into
                 the order you want &mdash; the first is the one almost everybody sees.
                 Shoot the place itself in daylight, close up: a sign or a price list
                 tells somebody nothing your page has not already told them.
             </p>
 
-            <p className="mt-4 text-sm text-[#17233B]/65">
-                <strong className="text-[#17233B]">
+            <p className="mt-4 text-sm text-brand-ink/65">
+                <strong className="text-brand-ink">
                     {shown.length} of {limit}
                 </strong>{" "}
                 used.
@@ -234,7 +234,7 @@ export function PhotosManager({
                         {" "}
                         <Link
                             href={`/business/${businessId}/billing`}
-                            className="font-medium text-[#FF593F] underline underline-offset-2"
+                            className="font-medium text-brand-accent-text underline underline-offset-2"
                         >
                             Pro holds {PRO_PHOTO_LIMIT}
                         </Link>
@@ -278,7 +278,7 @@ export function PhotosManager({
                 />
 
                 {full && (
-                    <p className="mt-2 text-xs leading-5 text-[#17233B]/60">
+                    <p className="mt-2 text-xs leading-5 text-brand-ink/60">
                         {hasPro
                             ? "That is all 25. Remove one to add another."
                             : "That is all 5 on Free. Upgrade to Pro for 25, or remove one."}
@@ -333,11 +333,11 @@ export function PhotosManager({
                             onDragEnd={() => setDragging(null)}
                             className={`cursor-grab rounded-xl border bg-white p-2 transition active:cursor-grabbing ${
                                 dragging === at
-                                    ? "border-[#FF593F] opacity-60"
-                                    : "border-[#17233B]/10"
+                                    ? "border-brand-accent-text opacity-60"
+                                    : "border-brand-ink/10"
                             } ${photo.plan_paused_at ? "opacity-60" : ""}`}
                         >
-                            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[#FFF8F0]">
+                            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-brand-paper">
                                 <Image
                                     src={publicUrl(photo.storage_path)}
                                     alt={photoAlt(photo, businessName, at)}
@@ -357,7 +357,7 @@ export function PhotosManager({
                                 />
 
                                 {at === 0 && !photo.plan_paused_at && (
-                                    <span className="absolute left-2 top-2 rounded-full bg-[#17233B]/80 px-2 py-0.5 text-[11px] text-white">
+                                    <span className="absolute left-2 top-2 rounded-full bg-brand-ink/80 px-2 py-0.5 text-[11px] text-white">
                                         First
                                     </span>
                                 )}
@@ -414,7 +414,7 @@ export function PhotosManager({
                                     variant="ghost"
                                     disabled={busy}
                                     onClick={() => setConfirming(photo)}
-                                    className="text-[#17233B]/60 hover:text-red-700"
+                                    className="text-brand-ink/60 hover:text-red-700"
                                     aria-label={`Remove ${photoAlt(photo, businessName, at)}`}
                                 >
                                     <FiTrash2 aria-hidden="true" />

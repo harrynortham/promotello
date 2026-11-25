@@ -65,7 +65,7 @@ export function LoyaltyCallout({
         <section
             id={`loyalty-${program.id}`}
             aria-labelledby={`loyalty-heading-${program.id}`}
-            className="scroll-mt-28 overflow-hidden rounded-2xl bg-[#17233B] text-white"
+            className="scroll-mt-28 overflow-hidden rounded-2xl bg-brand-ink text-white"
         >
             <div className="flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -121,7 +121,7 @@ export function LoyaltyCallout({
                         render={<Link href={`/loyalty/${program.id}`} />}
                         nativeButton={false}
                         size="lg"
-                        className="shrink-0 bg-white text-[#17233B] hover:bg-white/90"
+                        className="shrink-0 bg-white text-brand-ink hover:bg-white/90"
                     >
                         Show my card
                         <FiArrowRight aria-hidden="true" />
@@ -130,7 +130,7 @@ export function LoyaltyCallout({
                     <form action={joinLoyaltyProgram} className="shrink-0">
                         <input type="hidden" name="programId" value={program.id} />
                         <input type="hidden" name="businessId" value={businessId} />
-                        <SubmitButton pendingLabel="Joining…" className="h-11 bg-[#FF593F] px-6 text-base text-white hover:bg-[#FF593F]/90">
+                        <SubmitButton pendingLabel="Joining…" className="h-11 bg-brand-accent px-6 text-base text-brand-on-accent hover:bg-brand-accent/90">
                             Join the loyalty card
                         </SubmitButton>
                     </form>

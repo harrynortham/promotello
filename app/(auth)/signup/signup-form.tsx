@@ -100,9 +100,9 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
 
                 <aside
                     aria-hidden="true"
-                    className="relative hidden items-center justify-center overflow-hidden bg-[#17233B] lg:flex"
+                    className="relative hidden items-center justify-center overflow-hidden bg-brand-ink lg:flex"
                 >
-                    <div className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-[#FF593F]/20 blur-3xl" />
+                    <div className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-brand-accent/20 blur-3xl" />
 
                     <div className="absolute -bottom-32 -left-32 size-[32rem] rounded-full border-[60px] border-white/5" />
 
@@ -115,7 +115,7 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                             <FiUserPlus className="size-14 text-[#FF8F7D]" />
                         </div>
 
-                        <span className="absolute right-7 top-12 size-5 rounded-full bg-[#FF593F]" />
+                        <span className="absolute right-7 top-12 size-5 rounded-full bg-brand-accent" />
 
                         <span className="absolute bottom-12 left-8 size-3 rounded-full bg-white/30" />
                     </div>

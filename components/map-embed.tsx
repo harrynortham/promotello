@@ -23,7 +23,7 @@ export function MapEmbed({ src, title }: { src: string; title: string }) {
     }
 
     return (
-        <div className="flex h-52 flex-col items-center justify-center gap-3 bg-[#FFF8F0] px-6 text-center">
+        <div className="flex h-52 flex-col items-center justify-center gap-3 bg-brand-paper px-6 text-center">
             <Button type="button" variant="outline" size="sm" onClick={() => setShown(true)}>
                 <FiMap aria-hidden="true" />
                 Show map

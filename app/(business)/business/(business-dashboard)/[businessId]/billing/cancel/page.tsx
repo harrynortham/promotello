@@ -38,7 +38,7 @@ function Line({ consequence, kind }: { consequence: Consequence; kind: "stops" |
         <li className="flex gap-3">
             <span
                 className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${
-                    kind === "stops" ? "bg-[#FF593F]/10 text-[#FF593F]" : "bg-emerald-50 text-emerald-700"
+                    kind === "stops" ? "bg-brand-accent/10 text-brand-accent-text" : "bg-emerald-50 text-emerald-700"
                 }`}
             >
                 {kind === "stops" ? (
@@ -50,7 +50,7 @@ function Line({ consequence, kind }: { consequence: Consequence; kind: "stops" |
 
             <span className="min-w-0">
                 <span className="font-semibold">{consequence.heading}</span>
-                <span className="mt-0.5 block text-sm leading-6 text-[#17233B]/75">
+                <span className="mt-0.5 block text-sm leading-6 text-brand-ink/75">
                     {consequence.body}
                 </span>
             </span>
@@ -118,7 +118,7 @@ async function BeforeYouCancel({ params }: PageProps) {
         : null;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button
                 render={<Link href={`/business/${businessId}/billing`} />}
                 nativeButton={false}
@@ -142,12 +142,12 @@ async function BeforeYouCancel({ params }: PageProps) {
                 )}
 
                 {visits && (
-                    <p className="mt-2 max-w-2xl text-[#17233B]/75">{repeatVisitSentence(visits)}</p>
+                    <p className="mt-2 max-w-2xl text-brand-ink/75">{repeatVisitSentence(visits)}</p>
                 )}
             </header>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-                <Card className="border-[#FF593F]/20">
+                <Card className="border-brand-accent-text/20">
                     <CardContent>
                         <h2 className="text-lg font-semibold">
                             What stops {ends ? `on ${ends}` : "when it ends"}
@@ -161,7 +161,7 @@ async function BeforeYouCancel({ params }: PageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardContent>
                         <h2 className="text-lg font-semibold">What doesn&apos;t</h2>
 
@@ -181,13 +181,13 @@ async function BeforeYouCancel({ params }: PageProps) {
             {/* Half a plan beats none, and Growth is the one people
                 outgrow the need for first. */}
             {standing.tier === "growth" && (
-                <Card className="mt-6 border-[#17233B]/10">
+                <Card className="mt-6 border-brand-ink/10">
                     <CardContent className="flex flex-wrap items-center justify-between gap-4">
                         <div className="min-w-0">
                             <h2 className="font-semibold">
                                 If it is the price, there is a smaller one
                             </h2>
-                            <p className="mt-1 text-sm text-[#17233B]/75">
+                            <p className="mt-1 text-sm text-brand-ink/75">
                                 Pro is {plans.pro_monthly.price} a {plans.pro_monthly.interval}. You
                                 keep your offers, your posters, your followers and the review
                                 prompts; you lose the automations and the reports.
@@ -218,7 +218,7 @@ async function BeforeYouCancel({ params }: PageProps) {
                 </form>
             </div>
 
-            <p className="mt-4 max-w-2xl text-sm text-[#17233B]/65">
+            <p className="mt-4 max-w-2xl text-sm text-brand-ink/65">
                 Cancelling is done in the Stripe billing portal, and takes effect at the end of
                 the period you have already paid for
                 {ends ? `, on ${ends}` : ""}. Nothing is deleted, and you can come back whenever

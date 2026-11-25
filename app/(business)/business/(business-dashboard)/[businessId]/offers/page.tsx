@@ -240,11 +240,11 @@ async function OffersContent({ params }: PageProps) {
     ).length;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Offers
                         </p>
 
@@ -252,7 +252,7 @@ async function OffersContent({ params }: PageProps) {
                             {business?.name ?? "Business offers"}
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             An offer gives somebody a reason to come in today. We
                             check every one before it goes live, usually the same
                             day, and each card below shows what it has done since.
@@ -265,7 +265,7 @@ async function OffersContent({ params }: PageProps) {
                 </header>
 
                 {!hasPro && canManageOffers && (
-                    <Alert className="mt-8 border-[#FF593F]/30 bg-[#FF593F]/5">
+                    <Alert className="mt-8 border-brand-accent-text/30 bg-brand-accent/5">
                         <AlertTitle>
                             Free plan · {liveOfferCount} of{" "}
                             {FREE_LIVE_OFFER_LIMIT} live offer used
@@ -277,7 +277,7 @@ async function OffersContent({ params }: PageProps) {
                                 : "Run as many offers as you like at once."}{" "}
                             <Link
                                 href={`/business/${businessId}/billing`}
-                                className="font-medium text-[#FF593F]"
+                                className="font-medium text-brand-accent-text"
                             >
                                 Upgrade to Pro
                             </Link>
@@ -295,10 +295,10 @@ async function OffersContent({ params }: PageProps) {
                     </Alert>
                 ) : typedOffers.length === 0 ? (
                     <>
-                        <div className="mt-10 rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
+                        <div className="mt-10 rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
                             <h2 className="text-xl font-semibold">No offers yet</h2>
 
-                            <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">
+                            <p className="mx-auto mt-2 max-w-md text-brand-ink/65">
                                 {canManageOffers
                                     ? "Create your first offer and submit it for approval."
                                     : "This business has not created any offers yet."}
@@ -320,7 +320,7 @@ async function OffersContent({ params }: PageProps) {
                         </div>
 
                         {canManageOffers && (
-                            <section className="mt-10 rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                            <section className="mt-10 rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                                 <h3 className="text-lg font-semibold">
                                     What happens after you create one
                                 </h3>
@@ -330,13 +330,13 @@ async function OffersContent({ params }: PageProps) {
                                         <li key={step.title}>
                                             {step.art}
 
-                                            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                                            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                                                 Step {index + 1}
                                             </p>
 
                                             <p className="mt-1 font-semibold">{step.title}</p>
 
-                                            <p className="mt-1 text-sm leading-6 text-[#17233B]/65">
+                                            <p className="mt-1 text-sm leading-6 text-brand-ink/65">
                                                 {step.body}
                                             </p>
                                         </li>
@@ -349,8 +349,8 @@ async function OffersContent({ params }: PageProps) {
                     <section className="mt-10">
                         <div className="grid gap-5 xl:grid-cols-2">
                         {canManageOffers && (
-                            <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-white p-8 text-center">
-                                <span className="flex size-12 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                            <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8 text-center">
+                                <span className="flex size-12 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                                     <FiPlus aria-hidden="true" className="size-5" />
                                 </span>
 
@@ -360,7 +360,7 @@ async function OffersContent({ params }: PageProps) {
                                             Add another offer
                                         </h2>
 
-                                        <p className="mt-2 max-w-sm text-sm leading-6 text-[#17233B]/65">
+                                        <p className="mt-2 max-w-sm text-sm leading-6 text-brand-ink/65">
                                             Run as many as you like at once. A
                                             second offer gives people another
                                             reason to choose you.
@@ -383,7 +383,7 @@ async function OffersContent({ params }: PageProps) {
                                             Add another offer
                                         </h2>
 
-                                        <p className="mt-2 max-w-sm text-sm leading-6 text-[#17233B]/65">
+                                        <p className="mt-2 max-w-sm text-sm leading-6 text-brand-ink/65">
                                             The Free plan covers {FREE_LIVE_OFFER_LIMIT}{" "}
                                             offer at a time. Pro lets you run
                                             several together, so you can test
@@ -396,7 +396,7 @@ async function OffersContent({ params }: PageProps) {
                                             }
                                             nativeButton={false}
                                             size="lg"
-                                            className="mt-5 bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                                            className="mt-5 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                                         >
                                             Upgrade to Pro
                                         </Button>
@@ -421,10 +421,10 @@ async function OffersContent({ params }: PageProps) {
                                     key={offer.id}
                                     // The card pads its top for text. A
                                     // picture runs to the edge instead.
-                                    className={`overflow-hidden border-[#17233B]/10 ${storedImage(offer.image_url) ? "pt-0" : ""}`}
+                                    className={`overflow-hidden border-brand-ink/10 ${storedImage(offer.image_url) ? "pt-0" : ""}`}
                                 >
                                     {storedImage(offer.image_url) && (
-                                        <div className="relative aspect-[3/1] w-full overflow-hidden bg-[#FFF8F0]">
+                                        <div className="relative aspect-[3/1] w-full overflow-hidden bg-brand-paper">
                                             <Image
                                                 src={storedImage(offer.image_url)!}
                                                 alt={offer.title}
@@ -437,7 +437,7 @@ async function OffersContent({ params }: PageProps) {
                                     <CardHeader>
                                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                             <div>
-                                                <p className="text-sm font-medium text-[#FF593F]">
+                                                <p className="text-sm font-medium text-brand-accent-text">
                                                     {offer.discount}
                                                 </p>
 
@@ -445,7 +445,7 @@ async function OffersContent({ params }: PageProps) {
                                                     {offer.title}
                                                 </h2>
 
-                                                <p className="mt-2 text-sm text-[#17233B]/70">
+                                                <p className="mt-2 text-sm text-brand-ink/70">
                                                     {offer.category}
                                                 </p>
                                             </div>
@@ -496,11 +496,11 @@ async function OffersContent({ params }: PageProps) {
                                             />
                                         )}
 
-                                        <p className="leading-7 text-[#17233B]/65">
+                                        <p className="leading-7 text-brand-ink/65">
                                             {offer.description}
                                         </p>
 
-                                        <div className="mt-6 grid gap-3 border-t border-[#17233B]/10 pt-5 text-sm text-[#17233B]/70 sm:grid-cols-2">
+                                        <div className="mt-6 grid gap-3 border-t border-brand-ink/10 pt-5 text-sm text-brand-ink/70 sm:grid-cols-2">
                                             <p>{offer.availability}</p>
 
                                             <p>
@@ -508,16 +508,16 @@ async function OffersContent({ params }: PageProps) {
                                             </p>
                                         </div>
 
-                                        <div className="mt-6 rounded-xl bg-[#FFF8F0] p-4">
+                                        <div className="mt-6 rounded-xl bg-brand-paper p-4">
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                                 <div>
                                                     <p className="font-semibold">
                                                         {vouchersByOffer.get(offer.id)?.claimed ?? 0} claimed
-                                                        <span className="text-[#17233B]/55"> · </span>
+                                                        <span className="text-brand-ink/55"> · </span>
                                                         {vouchersByOffer.get(offer.id)?.used ?? 0} used
                                                     </p>
 
-                                                    <p className="mt-1 text-sm text-[#17233B]/65">
+                                                    <p className="mt-1 text-sm text-brand-ink/65">
                                                         {offer.max_redemptions === null
                                                             ? "No limit on how many can be claimed"
                                                             : isFullyClaimed

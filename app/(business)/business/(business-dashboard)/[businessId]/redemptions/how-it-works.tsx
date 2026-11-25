@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_PAPER } from "@/lib/brand";
 import {
     CORAL,
     HowItWorksDialog,
@@ -28,7 +29,7 @@ function ShowArt() {
         <StepFrame>
             <rect x="21" y="12" width="30" height="48" rx="7" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
             <rect x="32" y="16" width="8" height="2" rx="1" fill={INK} fillOpacity="0.3" />
-            <rect x="26" y="22" width="20" height="20" rx="3" fill="#FFF8F0" />
+            <rect x="26" y="22" width="20" height="20" rx="3" fill={BRAND_PAPER} />
             <QrGlyph x={29} y={25} scale={0.53} />
             <rect x="27" y="47" width="18" height="3" rx="1.5" fill={INK} fillOpacity="0.45" />
             <rect x="30" y="53" width="12" height="2.4" rx="1.2" fill={INK} fillOpacity="0.2" />

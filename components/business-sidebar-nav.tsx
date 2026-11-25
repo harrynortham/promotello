@@ -138,15 +138,15 @@ export function BusinessSidebarNav({
                         variant={isActive ? "secondary" : "ghost"}
                         className={
                             isActive
-                                ? "h-9 w-full justify-start gap-3 bg-[#FF593F]/10 font-semibold text-[#17233B] hover:bg-[#FF593F]/15"
-                                : "h-9 w-full justify-start gap-3 text-[#17233B]/70 hover:bg-[#17233B]/5 hover:text-[#17233B]"
+                                ? "h-9 w-full justify-start gap-3 bg-brand-accent/10 font-semibold text-brand-ink hover:bg-brand-accent/15"
+                                : "h-9 w-full justify-start gap-3 text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink"
                         }
                     >
                         {/* The label says what it is; the icon is there to
                             find the row again at a glance. */}
                         <Icon
                             aria-hidden="true"
-                            className={isActive ? "size-4 text-[#FF593F]" : "size-4 text-[#17233B]/50"}
+                            className={isActive ? "size-4 text-brand-accent-text" : "size-4 text-brand-ink/50"}
                         />
                         {link.label}
                     </Button>

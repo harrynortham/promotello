@@ -57,12 +57,12 @@ export default function EventsPage() {
     }
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
-            <section className="border-b border-[#17233B]/10 bg-white">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
+            <section className="border-b border-brand-ink/10 bg-white">
                 <div className="mx-auto max-w-7xl px-6 py-12 sm:px-10 sm:py-16">
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">What&apos;s on</p>
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">What&apos;s on</p>
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Local events</h1>
-                    <p className="mt-3 max-w-2xl text-lg text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-lg text-brand-ink/65">
                         Tastings, live music, workshops and late openings at local businesses.
                     </p>
                 </div>

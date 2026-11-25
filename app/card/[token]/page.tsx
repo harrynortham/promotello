@@ -55,10 +55,10 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function CardNotAvailable() {
     return (
         <div className="mx-auto max-w-xl px-6 py-24 text-center sm:px-10">
-            <h1 className="text-3xl font-semibold tracking-tight text-[#17233B]">
+            <h1 className="text-3xl font-semibold tracking-tight text-brand-ink">
                 This card link isn&apos;t live
             </h1>
-            <p className="mt-4 text-[#17233B]/65">
+            <p className="mt-4 text-brand-ink/65">
                 It may have been added to a Promotello account. Sign in with the email you joined
                 with and your card and stamps are there.
             </p>
@@ -110,13 +110,13 @@ async function GuestCardView({ params, searchParams }: PageProps) {
 
     return (
         <div className="mx-auto max-w-xl px-6 py-12 sm:px-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                 Your loyalty card
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#17233B]">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-brand-ink">
                 {data.business_name}
             </h1>
-            <p className="mt-2 text-[#17233B]/65">
+            <p className="mt-2 text-brand-ink/65">
                 {state === "finished"
                     ? "This card is done: the reward on it has been claimed."
                     : "Show this when you pay and staff will scan it to add a stamp."}
@@ -158,9 +158,9 @@ async function GuestCardView({ params, searchParams }: PageProps) {
                 />
             </div>
 
-            <div className="mt-8 rounded-2xl border border-[#17233B]/10 bg-white p-6">
-                <h2 className="font-semibold text-[#17233B]">Keep your stamps safe</h2>
-                <p className="mt-2 text-sm leading-6 text-[#17233B]/70">
+            <div className="mt-8 rounded-2xl border border-brand-ink/10 bg-white p-6">
+                <h2 className="font-semibold text-brand-ink">Keep your stamps safe</h2>
+                <p className="mt-2 text-sm leading-6 text-brand-ink/70">
                     This card lives at this address only. Make a free Promotello account with the same
                     email and your stamps come with you, along with every other card and voucher in one
                     place.
@@ -184,7 +184,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
 
 export default function GuestCardPage(props: PageProps) {
     return (
-        <main className="min-h-dvh bg-[#FFF8F0]">
+        <main className="min-h-dvh bg-brand-paper">
             <Suspense
                 fallback={
                     <div className="mx-auto max-w-xl px-6 py-12 sm:px-10">

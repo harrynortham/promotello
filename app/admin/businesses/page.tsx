@@ -328,7 +328,7 @@ export default function AdminBusinessesPage() {
                             Businesses
                         </h1>
 
-                        <p className="mt-3 text-[#17233B]/65">
+                        <p className="mt-3 text-brand-ink/65">
                             {tab === "pending"
                                 ? "Businesses waiting to join Promotello, oldest first."
                                 : "Every business on Promotello, newest first."}
@@ -381,7 +381,7 @@ export default function AdminBusinessesPage() {
                     ))}
                 </div>
 
-                <Card className="mt-4 border-[#17233B]/10">
+                <Card className="mt-4 border-brand-ink/10">
                     <CardContent className="p-6">
                         <form
                             onSubmit={(event: FormEvent<HTMLFormElement>) => {
@@ -444,7 +444,7 @@ export default function AdminBusinessesPage() {
                         {[1, 2, 3].map((item) => (
                             <div
                                 key={item}
-                                className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8"
+                                className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8"
                             >
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="space-y-3">
@@ -471,7 +471,7 @@ export default function AdminBusinessesPage() {
                         ))}
                     </div>
                 ) : businesses.length === 0 ? (
-                    <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                    <Alert className="mt-10 border-brand-ink/10 bg-white">
                         <AlertTitle>
                             {tab === "pending" ? "No businesses need review" : "No businesses found"}
                         </AlertTitle>
@@ -504,12 +504,12 @@ export default function AdminBusinessesPage() {
                                 return (
                                     <Card
                                         key={business.id}
-                                        className={`border-[#17233B]/10 shadow-sm ${business.closed_at ? "bg-[#17233B]/[0.02] opacity-70" : ""}`}
+                                        className={`border-brand-ink/10 shadow-sm ${business.closed_at ? "bg-brand-ink/[0.02] opacity-70" : ""}`}
                                     >
                                         <CardHeader>
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                                 <div>
-                                                    <p className="text-sm font-medium text-[#FF593F]">
+                                                    <p className="text-sm font-medium text-brand-accent-text">
                                                         {business.category}
                                                     </p>
 
@@ -524,7 +524,7 @@ export default function AdminBusinessesPage() {
                                                     </Badge>
 
                                                     {business.closed_at ? (
-                                                        <Badge variant="outline" className="w-fit text-[#17233B]/55">
+                                                        <Badge variant="outline" className="w-fit text-brand-ink/55">
                                                             Closed
                                                         </Badge>
                                                     ) : (
@@ -541,12 +541,12 @@ export default function AdminBusinessesPage() {
 
                                         <CardContent>
                                             {business.description && (
-                                                <p className="leading-7 text-[#17233B]/65">
+                                                <p className="leading-7 text-brand-ink/65">
                                                     {business.description}
                                                 </p>
                                             )}
 
-                                            <div className="mt-5 space-y-2 text-sm text-[#17233B]/70">
+                                            <div className="mt-5 space-y-2 text-sm text-brand-ink/70">
                                                 {business.contact_email && (
                                                     <p>Contact: {business.contact_email}</p>
                                                 )}
@@ -694,7 +694,7 @@ export default function AdminBusinessesPage() {
                                 <span />
                             )}
 
-                            <span className="text-sm text-[#17233B]/70">
+                            <span className="text-sm text-brand-ink/70">
                                 Page {page} of {totalPages}
                             </span>
 

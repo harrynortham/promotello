@@ -34,9 +34,9 @@ export function BlogListing({
     return (
         <main className="flex-1 pb-24">
             <section className="mx-auto max-w-7xl px-6 pb-10 pt-14 sm:px-10 sm:pt-20">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">The Promotello blog</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">The Promotello blog</p>
                 <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-                <p className="mt-5 max-w-2xl text-lg leading-8 text-[#17233B]/70">{intro}</p>
+                <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ink/70">{intro}</p>
 
                 <nav aria-label="Blog categories" className="mt-8 flex flex-wrap gap-2">
                     {[{ label: "All posts", value: null }, ...blogCategories].map((item) => {
@@ -47,8 +47,8 @@ export function BlogListing({
                                 href={item.value ? `/blog/category/${item.value}` : "/blog"}
                                 aria-current={active ? "page" : undefined}
                                 className={`rounded-full border px-4 py-2 text-sm font-medium transition ${active
-                                    ? "border-[#17233B] bg-[#17233B] text-white"
-                                    : "border-[#17233B]/15 bg-white text-[#17233B]/75 hover:border-[#17233B]/40 hover:text-[#17233B]"
+                                    ? "border-brand-ink bg-brand-ink text-white"
+                                    : "border-brand-ink/15 bg-white text-brand-ink/75 hover:border-brand-ink/40 hover:text-brand-ink"
                                     }`}
                             >
                                 {item.label}
@@ -60,7 +60,7 @@ export function BlogListing({
 
             <section className="mx-auto max-w-7xl px-6 sm:px-10">
                 {posts.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-[#17233B]/20 p-10 text-center text-[#17233B]/70">
+                    <p className="rounded-2xl border border-dashed border-brand-ink/20 p-10 text-center text-brand-ink/70">
                         No posts here yet. New guides are on their way.
                     </p>
                 ) : (
@@ -75,7 +75,7 @@ export function BlogListing({
             </section>
 
             <section className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
-                <div className="flex flex-col items-start gap-6 rounded-3xl bg-[#17233B] px-8 py-12 text-white sm:flex-row sm:items-center sm:justify-between sm:px-12">
+                <div className="flex flex-col items-start gap-6 rounded-3xl bg-brand-ink px-8 py-12 text-white sm:flex-row sm:items-center sm:justify-between sm:px-12">
                     <div>
                         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Turn first-time visitors into regulars</h2>
                         <p className="mt-2 max-w-xl text-white/80">

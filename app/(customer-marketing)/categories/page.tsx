@@ -54,9 +54,9 @@ async function CategoryGrid({ city }: { city: City | null }) {
                 return (
                     <article
                         key={group.id}
-                        className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#17233B]/10 bg-white shadow-sm transition hover:shadow-lg"
+                        className="group relative flex flex-col overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-sm transition hover:shadow-lg"
                     >
-                        <div className="relative aspect-[16/8] overflow-hidden bg-[#17233B]">
+                        <div className="relative aspect-[16/8] overflow-hidden bg-brand-ink">
                             <Image
                                 src={categoryImage(group)}
                                 alt=""
@@ -64,7 +64,7 @@ async function CategoryGrid({ city }: { city: City | null }) {
                                 sizes="(min-width: 768px) 50vw, 100vw"
                                 className="object-cover transition duration-500 group-hover:scale-105"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#17233B]/80 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-transparent to-transparent" />
 
                             <div className="absolute bottom-0 left-0 flex w-full items-end justify-between gap-4 p-6 text-white">
                                 <h2 className="text-3xl font-semibold tracking-tight">
@@ -73,7 +73,7 @@ async function CategoryGrid({ city }: { city: City | null }) {
                                     </Link>
                                 </h2>
 
-                                <span className="shrink-0 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-[#17233B]">
+                                <span className="shrink-0 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-brand-ink">
                                     {count} {count === 1 ? "offer" : "offers"}
                                 </span>
                             </div>
@@ -90,7 +90,7 @@ async function CategoryGrid({ city }: { city: City | null }) {
 
                         <div className="flex flex-1 flex-col p-6">
                             {group.description && (
-                                <p className="leading-7 text-[#17233B]/70">{group.description}</p>
+                                <p className="leading-7 text-brand-ink/70">{group.description}</p>
                             )}
 
                             <div className="relative z-10 mt-5 flex flex-wrap gap-2">
@@ -102,8 +102,8 @@ async function CategoryGrid({ city }: { city: City | null }) {
                                             key={sub.id}
                                             href={`/categories/${sub.slug}${suffix}`}
                                             className={`rounded-full border px-3 py-1.5 text-sm transition ${active
-                                                ? "border-[#17233B]/15 bg-[#FFF8F0] text-[#17233B] hover:border-[#FF593F] hover:text-[#FF593F]"
-                                                : "border-transparent bg-[#17233B]/[0.04] text-[#17233B]/65 hover:text-[#17233B]"
+                                                ? "border-brand-ink/15 bg-brand-paper text-brand-ink hover:border-brand-accent-text hover:text-brand-accent-text"
+                                                : "border-transparent bg-brand-ink/[0.04] text-brand-ink/65 hover:text-brand-ink"
                                                 }`}
                                         >
                                             {sub.name}
@@ -112,7 +112,7 @@ async function CategoryGrid({ city }: { city: City | null }) {
                                 })}
                             </div>
 
-                            <p className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#17233B] group-hover:text-[#FF593F]">
+                            <p className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink group-hover:text-brand-accent-text">
                                 Explore {group.name.toLowerCase()}
                                 <FiArrowRight aria-hidden="true" />
                             </p>
@@ -128,9 +128,9 @@ async function Categories({ city }: { city: City | null }) {
     const [place, places, oneCity] = await Promise.all([placeName(city), getLiveCities(), placeIsOneCity(city)]);
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             <section className="mx-auto max-w-7xl px-6 py-14 text-center sm:px-10 sm:py-20">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                     Browse by category
                 </p>
 
@@ -138,7 +138,7 @@ async function Categories({ city }: { city: City | null }) {
                     Find something you&apos;ll love.
                 </h1>
 
-                <p className="mx-auto mt-5 max-w-2xl text-lg text-[#17233B]/65">
+                <p className="mx-auto mt-5 max-w-2xl text-lg text-brand-ink/65">
                     From a morning coffee to a night away, explore offers from
                     local businesses{oneCity ? ` in ${place}` : ""} by the things you enjoy.
                 </p>

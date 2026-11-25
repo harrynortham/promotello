@@ -205,7 +205,7 @@ export default function BusinessFaqPage() {
             <section className="relative isolate border-b">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-[#FF593F]/10 blur-3xl"
+                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-brand-accent/10 blur-3xl"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-24">
@@ -316,7 +316,7 @@ export default function BusinessFaqPage() {
                                             {"link" in item && item.link && (
                                                 <Link
                                                     href={item.link.href}
-                                                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#FF593F] underline-offset-4 hover:underline"
+                                                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
                                                 >
                                                     {item.link.label}
                                                     <FiArrowRight aria-hidden="true" className="size-4" />
@@ -334,11 +334,11 @@ export default function BusinessFaqPage() {
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
                 <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-12 text-center sm:px-12 sm:py-16">
                     <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-[#17233B] sm:text-4xl">
+                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">
                             Ready for the next step?
                         </h2>
 
-                        <p className="mt-4 text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-4 text-lg leading-8 text-brand-ink/70">
                             Start free, try the demo or talk to us about your
                             business.
                         </p>

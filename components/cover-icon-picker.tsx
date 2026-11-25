@@ -115,17 +115,17 @@ export function CoverIconPicker({
                 type="button"
                 disabled={disabled}
                 onClick={() => setIsOpen((open) => !open)}
-                className="flex items-center gap-2 rounded-lg border border-[#17233B]/15 bg-white px-3 py-2 text-xs text-[#17233B] transition hover:border-[#17233B]/30 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border border-brand-ink/15 bg-white px-3 py-2 text-xs text-brand-ink transition hover:border-brand-ink/30 disabled:opacity-50"
             >
                 {chosen ? <Mark shapes={chosen} /> : <span className="size-5" />}
                 <span>{spaced(value)}</span>
-                <span aria-hidden="true" className="text-[#17233B]/40">
+                <span aria-hidden="true" className="text-brand-ink/40">
                     {isOpen ? "▴" : "▾"}
                 </span>
             </button>
 
             {isOpen && (
-                <div className="space-y-2 rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-3">
+                <div className="space-y-2 rounded-xl border border-brand-ink/10 bg-brand-paper p-3">
                     <Input
                         autoFocus
                         value={query}
@@ -137,7 +137,7 @@ export function CoverIconPicker({
                         className="h-10 bg-white text-sm"
                     />
 
-                    <div className="flex items-center justify-between text-xs text-[#17233B]/55">
+                    <div className="flex items-center justify-between text-xs text-brand-ink/55">
                         <span>
                             {!library
                                 ? "Loading…"
@@ -155,7 +155,7 @@ export function CoverIconPicker({
                                     setBrowsing((all) => !all);
                                     setLimit(SHOWN);
                                 }}
-                                className="font-medium text-[#FF593F] underline underline-offset-2"
+                                className="font-medium text-brand-accent-text underline underline-offset-2"
                             >
                                 {browsing ? "Just the common ones" : `Browse all ${Object.keys(library).length}`}
                             </button>
@@ -163,9 +163,9 @@ export function CoverIconPicker({
                     </div>
 
                     {!library ? (
-                        <p className="py-6 text-center text-xs text-[#17233B]/55">Loading the icons…</p>
+                        <p className="py-6 text-center text-xs text-brand-ink/55">Loading the icons…</p>
                     ) : results.length === 0 ? (
-                        <p className="py-6 text-center text-xs text-[#17233B]/55">
+                        <p className="py-6 text-center text-xs text-brand-ink/55">
                             Nothing called that, and nothing tagged it. Try the thing
                             itself — a pint, a comb, a spanner — or browse the lot.
                         </p>
@@ -185,11 +185,11 @@ export function CoverIconPicker({
                                             setIsOpen(false);
                                         }}
                                         className={`flex flex-col items-center gap-1 rounded-lg px-1 py-2 transition disabled:opacity-50 ${
-                                            name === value ? "bg-[#FF593F]/10" : "hover:bg-white"
+                                            name === value ? "bg-brand-accent/10" : "hover:bg-white"
                                         }`}
                                     >
                                         <Mark shapes={shapes} />
-                                        <span className="w-full truncate text-[0.625rem] leading-3 text-[#17233B]/60">
+                                        <span className="w-full truncate text-[0.625rem] leading-3 text-brand-ink/60">
                                             {spaced(name)}
                                         </span>
                                     </button>
@@ -202,7 +202,7 @@ export function CoverIconPicker({
                         <button
                             type="button"
                             onClick={() => setLimit((count) => count + 240)}
-                            className="w-full rounded-lg bg-white py-2 text-xs font-medium text-[#FF593F] transition hover:bg-white/70"
+                            className="w-full rounded-lg bg-white py-2 text-xs font-medium text-brand-accent-text transition hover:bg-white/70"
                         >
                             Show more ({results.length - shown.length} to go)
                         </button>
@@ -217,7 +217,7 @@ function Mark({ shapes }: { shapes: IconShapes }) {
     return (
         <svg
             viewBox="0 0 24 24"
-            className="size-5 shrink-0 text-[#17233B]"
+            className="size-5 shrink-0 text-brand-ink"
             fill="none"
             stroke="currentColor"
             strokeWidth={1.5}

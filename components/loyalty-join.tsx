@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { joinLoyaltyAsGuest } from "@/app/(customer-marketing)/businesses/[slug]/actions";
 
 const action =
-    "h-11 w-full bg-[#FF593F] px-6 text-base font-medium text-white transition hover:bg-[#FF593F]/90 " +
+    "h-11 w-full bg-brand-accent px-6 text-base font-medium text-brand-on-accent transition hover:bg-brand-accent/90 " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 // The panel this sits on. On a business page it is the dark card; on
@@ -25,9 +25,9 @@ const tones = {
     },
     light: {
         box: "bg-white",
-        label: "text-[#17233B]/70",
-        small: "text-[#17233B]/65",
-        link: "text-[#17233B]",
+        label: "text-brand-ink/70",
+        small: "text-brand-ink/65",
+        link: "text-brand-ink",
     },
 };
 
@@ -100,7 +100,7 @@ export function LoyaltyJoin({
                     autoComplete="given-name"
                     autoFocus={!startOpen}
                     placeholder="Ellie"
-                    className="bg-white text-[#17233B]"
+                    className="bg-white text-brand-ink"
                 />
 
                 <Label htmlFor="loyalty-email" className={`text-xs ${colours.label}`}>
@@ -113,7 +113,7 @@ export function LoyaltyJoin({
                     required
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="bg-white text-[#17233B]"
+                    className="bg-white text-brand-ink"
                 />
             </div>
 

@@ -313,24 +313,24 @@ export function PosterDesigner({
                         where the business finds out why a line it
                         expected is not on it. */}
                     {follows && (
-                        <div className="rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-4 text-sm leading-6">
-                            <p className="font-medium text-[#17233B]">
+                        <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4 text-sm leading-6">
+                            <p className="font-medium text-brand-ink">
                                 Following you means they hear from you without having to look.
                             </p>
 
                             {promised.length > 0 ? (
                                 <>
-                                    <p className="mt-2 text-[#17233B]/75">
+                                    <p className="mt-2 text-brand-ink/75">
                                         Your poster promises{promised.length === 1 ? "" : ":"}
                                     </p>
-                                    <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[#17233B]/75">
+                                    <ul className="mt-1 list-disc space-y-0.5 pl-5 text-brand-ink/75">
                                         {promised.map((line) => (
                                             <li key={line}>{line}</li>
                                         ))}
                                     </ul>
                                 </>
                             ) : (
-                                <p className="mt-2 text-[#17233B]/75">
+                                <p className="mt-2 text-brand-ink/75">
                                     Right now the poster promises nothing, because nothing is sent
                                     to your followers on Free. It still works: a scan puts them on
                                     your list, and they hear from you the moment you move up.
@@ -338,11 +338,11 @@ export function PosterDesigner({
                             )}
 
                             {missing.length > 0 && (
-                                <p className="mt-3 text-[#17233B]/75">
+                                <p className="mt-3 text-brand-ink/75">
                                     {missing.join(" ")}{" "}
                                     <Link
                                         href={`/business/${businessId}/billing`}
-                                        className="font-medium text-[#FF593F] underline-offset-4 hover:underline"
+                                        className="font-medium text-brand-accent-text underline-offset-4 hover:underline"
                                     >
                                         See the plans
                                     </Link>
@@ -388,8 +388,8 @@ export function PosterDesigner({
                                 onClick={() => setLayout(option.value)}
                                 className={`cursor-pointer rounded-lg border p-1.5 text-center transition ${
                                     layout === option.value
-                                        ? "border-[#FF593F] ring-2 ring-[#FF593F]/20"
-                                        : "border-[#17233B]/15 hover:border-[#17233B]/40"
+                                        ? "border-brand-accent-text ring-2 ring-brand-accent-text/20"
+                                        : "border-brand-ink/15 hover:border-brand-ink/40"
                                 }`}
                             >
                                 {/* A picture of a poster, not a poster:
@@ -398,7 +398,7 @@ export function PosterDesigner({
                                     posters read out to them. */}
                                 <span
                                     aria-hidden="true"
-                                    className="mx-auto block w-fit overflow-hidden rounded border border-[#17233B]/10"
+                                    className="mx-auto block w-fit overflow-hidden rounded border border-brand-ink/10"
                                 >
                                     <QrPoster {...poster} {...posterAtWidth(72)} layout={option.value} />
                                 </span>
@@ -410,7 +410,7 @@ export function PosterDesigner({
                         ))}
                     </div>
 
-                    <p className="text-xs leading-5 text-[#17233B]/65">
+                    <p className="text-xs leading-5 text-brand-ink/65">
                         {layoutsOnOffer.find((option) => option.value === layout)?.hint}
                     </p>
                 </div>
@@ -437,7 +437,7 @@ export function PosterDesigner({
                         onChange={(event) => setHeadline(event.target.value)}
                         placeholder={suggestedHeadline}
                     />
-                    <p className="text-xs leading-5 text-[#17233B]/65">
+                    <p className="text-xs leading-5 text-brand-ink/65">
                         Leave both empty and the poster uses the words above.
                     </p>
                 </div>
@@ -453,7 +453,7 @@ export function PosterDesigner({
                             value={description}
                             onChange={(event) => setDetail(event.target.value)}
                         />
-                        <p className="text-xs leading-5 text-[#17233B]/65">
+                        <p className="text-xs leading-5 text-brand-ink/65">
                             The line under the headline. It starts as the{" "}
                             {chosenLoyalty ? "card's own terms" : "offer's own description"} —
                             shorten it for a poster read from across the room.
@@ -473,7 +473,7 @@ export function PosterDesigner({
                 <SubmitButton
                     size="lg"
                     pendingLabel="Creating…"
-                    className="w-full bg-[#FF593F] text-white hover:bg-[#FF593F]/90 sm:w-auto"
+                    className="w-full bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90 sm:w-auto"
                 >
                     Make this poster
                 </SubmitButton>
@@ -483,7 +483,7 @@ export function PosterDesigner({
                     page that says the business is coming, so this is a
                     note about timing rather than a thing withheld. */}
                 {waitingForApproval && (
-                    <p className="text-sm leading-6 text-[#17233B]/65">
+                    <p className="text-sm leading-6 text-brand-ink/65">
                         Make it now and keep it ready: a scan opens your page, so it starts
                         working the moment your page is live — usually the same day. Until
                         then, anyone scanning it is told you are on your way.
@@ -494,19 +494,19 @@ export function PosterDesigner({
             {/* top-24 clears the site header, which is sticky and 80px
                 tall, so the poster isn't half under it. */}
             <div className="w-full shrink-0 lg:sticky lg:top-24 lg:w-64">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                     What gets printed
                 </p>
 
                 <div
                     data-slot="poster-preview"
-                    className="mt-3 overflow-hidden rounded-xl border border-[#17233B]/10 shadow-sm"
+                    className="mt-3 overflow-hidden rounded-xl border border-brand-ink/10 shadow-sm"
                     style={{ width }}
                 >
                     <QrPoster {...poster} {...posterAtWidth(width)} layout={layout} />
                 </div>
 
-                <p className="mt-3 text-xs leading-5 text-[#17233B]/65">
+                <p className="mt-3 text-xs leading-5 text-brand-ink/65">
                     Ready to print, with your logo filled in.
                 </p>
 
@@ -514,12 +514,12 @@ export function PosterDesigner({
                     bare code has to be shown rather than mentioned: the
                     download buttons sit beside each code further down,
                     where nobody about to print a poster is looking. */}
-                <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+                <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                     And the code on its own
                 </p>
 
                 <div
-                    className="mt-3 flex items-center gap-3 rounded-xl border border-[#17233B]/10 bg-white p-3"
+                    className="mt-3 flex items-center gap-3 rounded-xl border border-brand-ink/10 bg-white p-3"
                     style={{ width }}
                 >
                     <span
@@ -527,7 +527,7 @@ export function PosterDesigner({
                         dangerouslySetInnerHTML={{ __html: previewSvg }}
                     />
 
-                    <p className="text-xs leading-5 text-[#17233B]/65">
+                    <p className="text-xs leading-5 text-brand-ink/65">
                         Yours to download as an image or a print-shop file, for a
                         menu, a sticker, a leaflet or a post.
                     </p>

@@ -85,13 +85,13 @@ function Sheet({
     return (
         <section
             aria-label={SHEETS[number - 1]}
-            className={`mx-auto mt-6 flex max-w-[21cm] flex-col rounded-2xl border border-[#17233B]/10 bg-white p-8 text-[#17233B] shadow-sm first:mt-0 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none ${
+            className={`mx-auto mt-6 flex max-w-[21cm] flex-col rounded-2xl border border-brand-ink/10 bg-white p-8 text-brand-ink shadow-sm first:mt-0 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none ${
                 last ? "" : "print:break-after-page"
             }`}
         >
             <div className="flex-1">{children}</div>
 
-            <footer className="mt-8 flex items-center justify-between border-t border-[#17233B]/10 pt-3 text-[0.7rem] text-[#17233B]/55">
+            <footer className="mt-8 flex items-center justify-between border-t border-brand-ink/10 pt-3 text-[0.7rem] text-brand-ink/55">
                 <span>{businessName} · Promotello</span>
                 <span>
                     {number} of {SHEETS.length} · promotello.com
@@ -103,7 +103,7 @@ function Sheet({
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
             {children}
         </p>
     );
@@ -112,7 +112,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function Step({ number, children }: { number: number; children: React.ReactNode }) {
     return (
         <li className="flex gap-3">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#FF593F] text-xs font-bold text-white">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-accent text-xs font-bold text-brand-on-accent">
                 {number}
             </span>
             <span className="leading-6">{children}</span>
@@ -122,16 +122,16 @@ function Step({ number, children }: { number: number; children: React.ReactNode 
 
 function Aside({ heading, body }: { heading: string; body: string }) {
     return (
-        <div className="rounded-xl bg-[#FFF8F0] p-4">
+        <div className="rounded-xl bg-brand-paper p-4">
             <h3 className="text-sm font-semibold">{heading}</h3>
-            <p className="mt-1 text-sm leading-6 text-[#17233B]/75">{body}</p>
+            <p className="mt-1 text-sm leading-6 text-brand-ink/75">{body}</p>
         </div>
     );
 }
 
 function Example({ children }: { children: React.ReactNode }) {
     return (
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
             {children}
         </p>
     );
@@ -141,7 +141,7 @@ function Has({ value }: { value: Availability }) {
     if (value === true) {
         return (
             <>
-                <FiCheck aria-hidden="true" className="mx-auto size-4 text-[#17233B]" />
+                <FiCheck aria-hidden="true" className="mx-auto size-4 text-brand-ink" />
                 <span className="sr-only">Included</span>
             </>
         );
@@ -150,7 +150,7 @@ function Has({ value }: { value: Availability }) {
     if (value === false) {
         return (
             <>
-                <FiMinus aria-hidden="true" className="mx-auto size-4 text-[#17233B]/30" />
+                <FiMinus aria-hidden="true" className="mx-auto size-4 text-brand-ink/30" />
                 <span className="sr-only">Not included</span>
             </>
         );
@@ -318,7 +318,7 @@ async function Pack({ params }: PageProps) {
                                 <h1 className="mt-1 text-4xl font-semibold tracking-tight">
                                     {business.name}
                                 </h1>
-                                <p className="mt-1 text-sm text-[#17233B]/65">
+                                <p className="mt-1 text-sm text-brand-ink/65">
                                     {business.category}
                                 </p>
                             </div>
@@ -329,7 +329,7 @@ async function Pack({ params }: PageProps) {
                                 className="size-28 [&_svg]:h-full [&_svg]:w-full"
                                 dangerouslySetInnerHTML={{ __html: qr }}
                             />
-                            <p className="mt-1 w-28 text-[0.65rem] leading-4 text-[#17233B]/65">
+                            <p className="mt-1 w-28 text-[0.65rem] leading-4 text-brand-ink/65">
                                 Scan to see it working
                             </p>
                         </div>
@@ -343,12 +343,12 @@ async function Pack({ params }: PageProps) {
                         {cover.points.map((point) => (
                             <div key={point.heading}>
                                 <h2 className="text-lg font-semibold">{point.heading}</h2>
-                                <p className="mt-1 leading-7 text-[#17233B]/75">{point.body}</p>
+                                <p className="mt-1 leading-7 text-brand-ink/75">{point.body}</p>
                             </div>
                         ))}
                     </div>
 
-                    <p className="mt-8 rounded-xl bg-[#17233B] px-5 py-4 font-medium text-white">
+                    <p className="mt-8 rounded-xl bg-brand-ink px-5 py-4 font-medium text-white">
                         {cover.footer}
                     </p>
                 </Sheet>
@@ -359,13 +359,13 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {directorySheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{directorySheet.problem}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{directorySheet.problem}</p>
 
                     <div className="mt-6 grid gap-5 sm:grid-cols-2 print:grid-cols-2">
                         {directorySheet.places.map((place) => (
-                            <div key={place.heading} className="rounded-xl border border-[#17233B]/10 p-5">
+                            <div key={place.heading} className="rounded-xl border border-brand-ink/10 p-5">
                                 <h3 className="font-semibold">{place.heading}</h3>
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/75">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/75">
                                     {place.body}
                                 </p>
                             </div>
@@ -373,7 +373,7 @@ async function Pack({ params }: PageProps) {
                     </div>
 
                     {business.slug && !business.demo_at && (
-                        <p className="mt-6 rounded-xl bg-[#FFF8F0] px-5 py-4 text-sm">
+                        <p className="mt-6 rounded-xl bg-brand-paper px-5 py-4 text-sm">
                             <span className="font-semibold">Your page: </span>
                             promotello.com/businesses/{business.slug}
                         </p>
@@ -383,7 +383,7 @@ async function Pack({ params }: PageProps) {
                     <ul className="mt-3 space-y-2 text-sm">
                         {directorySheet.extras.map((extra) => (
                             <li key={extra} className="flex gap-3 leading-6">
-                                <FiCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#FF593F]" />
+                                <FiCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand-accent-text" />
                                 <span>{extra}</span>
                             </li>
                         ))}
@@ -396,7 +396,7 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {posterSheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{posterSheet.problem}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{posterSheet.problem}</p>
 
                     <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
                         <ol className="space-y-3 text-sm">
@@ -435,7 +435,7 @@ async function Pack({ params }: PageProps) {
                                 className="shadow-sm"
                             />
 
-                            <p className="mt-3 text-xs leading-5 text-[#17233B]/65">
+                            <p className="mt-3 text-xs leading-5 text-brand-ink/65">
                                 {posterSheet.caption}
                             </p>
                         </div>
@@ -454,7 +454,7 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {offerSheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{offerSheet.problem}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{offerSheet.problem}</p>
 
                     <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
                         <ol className="space-y-3 text-sm">
@@ -466,17 +466,17 @@ async function Pack({ params }: PageProps) {
                         </ol>
 
                         <div className="w-full max-w-xs">
-                            <div className="rounded-2xl border border-[#17233B]/10 p-5">
-                                <p className="text-2xl font-semibold tracking-tight text-[#FF593F]">
+                            <div className="rounded-2xl border border-brand-ink/10 p-5">
+                                <p className="text-2xl font-semibold tracking-tight text-brand-accent-text">
                                     {(offer ?? EXAMPLE.offer).discount}
                                 </p>
                                 <h3 className="mt-2 font-semibold leading-6">
                                     {(offer ?? EXAMPLE.offer).title}
                                 </h3>
-                                <p className="mt-2 text-sm leading-6 text-[#17233B]/75">
+                                <p className="mt-2 text-sm leading-6 text-brand-ink/75">
                                     {(offer ?? EXAMPLE.offer).description}
                                 </p>
-                                <dl className="mt-4 space-y-1 text-xs text-[#17233B]/65">
+                                <dl className="mt-4 space-y-1 text-xs text-brand-ink/65">
                                     <div>
                                         <dt className="inline font-semibold">When: </dt>
                                         <dd className="inline">{(offer ?? EXAMPLE.offer).availability}</dd>
@@ -505,7 +505,7 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {cardSheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{cardSheet.problem}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{cardSheet.problem}</p>
 
                     <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
                         <ol className="space-y-3 text-sm">
@@ -533,7 +533,7 @@ async function Pack({ params }: PageProps) {
                                     scanTitle={cardSheet.scanTitle}
                                     scanHint={cardSheet.scanHint}
                                     qrSize="size-24"
-                                    className="border-[#17233B]/10"
+                                    className="border-brand-ink/10"
                                 />
                             ) : (
                                 <>
@@ -549,7 +549,7 @@ async function Pack({ params }: PageProps) {
                                         scanTitle={cardSheet.scanTitle}
                                         scanHint={cardSheet.scanHint}
                                         qrSize="size-24"
-                                        className="border-[#17233B]/10"
+                                        className="border-brand-ink/10"
                                     />
                                     <Example>{EXAMPLE.label}</Example>
                                 </>
@@ -570,11 +570,11 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {priceSheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{priceSheet.blurb}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{priceSheet.blurb}</p>
 
                     <table className="mt-6 w-full border-collapse text-sm">
                         <thead>
-                            <tr className="border-b border-[#17233B]/15 text-left">
+                            <tr className="border-b border-brand-ink/15 text-left">
                                 <th scope="col" className="py-2 font-semibold">
                                     Feature
                                 </th>
@@ -583,13 +583,13 @@ async function Pack({ params }: PageProps) {
                                 </th>
                                 <th scope="col" className="w-24 py-2 text-center font-semibold">
                                     Pro
-                                    <span className="block text-xs font-normal text-[#17233B]/65">
+                                    <span className="block text-xs font-normal text-brand-ink/65">
                                         {plans.pro_monthly.price}/mo
                                     </span>
                                 </th>
                                 <th scope="col" className="w-24 py-2 text-center font-semibold">
                                     Growth
-                                    <span className="block text-xs font-normal text-[#17233B]/65">
+                                    <span className="block text-xs font-normal text-brand-ink/65">
                                         {plans.growth_monthly.price}/mo
                                     </span>
                                 </th>
@@ -598,7 +598,7 @@ async function Pack({ params }: PageProps) {
 
                         <tbody>
                             {planComparison.map((row) => (
-                                <tr key={row.feature} className="border-b border-[#17233B]/10">
+                                <tr key={row.feature} className="border-b border-brand-ink/10">
                                     <th scope="row" className="py-2 pr-4 text-left font-normal leading-6">
                                         {row.feature}
                                     </th>
@@ -616,9 +616,9 @@ async function Pack({ params }: PageProps) {
                         </tbody>
                     </table>
 
-                    <p className="mt-4 text-xs text-[#17233B]/65">{priceSheet.note}</p>
+                    <p className="mt-4 text-xs text-brand-ink/65">{priceSheet.note}</p>
 
-                    <p className="mt-6 rounded-xl bg-[#FFF8F0] px-5 py-4 text-sm">
+                    <p className="mt-6 rounded-xl bg-brand-paper px-5 py-4 text-sm">
                         <span className="font-semibold">
                             {plans.pro_founding_monthly.name}, {plans.pro_founding_monthly.price} a{" "}
                             {plans.pro_founding_monthly.interval}:{" "}
@@ -634,9 +634,9 @@ async function Pack({ params }: PageProps) {
                     <h2 className="mt-1 text-3xl font-semibold tracking-tight">
                         {reportSheet.heading}
                     </h2>
-                    <p className="mt-2 leading-7 text-[#17233B]/75">{reportSheet.blurb}</p>
+                    <p className="mt-2 leading-7 text-brand-ink/75">{reportSheet.blurb}</p>
 
-                    <blockquote className="mt-6 rounded-2xl bg-[#17233B] px-6 py-5 text-xl font-semibold leading-8 text-white">
+                    <blockquote className="mt-6 rounded-2xl bg-brand-ink px-6 py-5 text-xl font-semibold leading-8 text-white">
                         {visits ? repeatVisitSentence(visits) : EXAMPLE.report}
                     </blockquote>
 
@@ -645,7 +645,7 @@ async function Pack({ params }: PageProps) {
                     {visits && visits.byMonth.length > 0 && (
                         <table className="mt-6 w-full border-collapse text-sm">
                             <thead>
-                                <tr className="border-b border-[#17233B]/15 text-left">
+                                <tr className="border-b border-brand-ink/15 text-left">
                                     <th scope="col" className="py-2 font-semibold">
                                         Month
                                     </th>
@@ -663,7 +663,7 @@ async function Pack({ params }: PageProps) {
 
                             <tbody>
                                 {visits.byMonth.map((month) => (
-                                    <tr key={month.month} className="border-b border-[#17233B]/10">
+                                    <tr key={month.month} className="border-b border-brand-ink/10">
                                         <th scope="row" className="py-2 text-left font-normal">
                                             {new Date(month.month).toLocaleDateString("en-GB", {
                                                 month: "long",
@@ -689,7 +689,7 @@ async function Pack({ params }: PageProps) {
                         ))}
                     </ol>
 
-                    <p className="mt-6 text-sm leading-6 text-[#17233B]/75">
+                    <p className="mt-6 text-sm leading-6 text-brand-ink/75">
                         {reportSheet.caution}
                     </p>
                 </Sheet>

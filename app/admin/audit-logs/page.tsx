@@ -48,7 +48,7 @@ function LoadingState() {
                 <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-md" />
             </div>
 
-            <div className="mt-8 rounded-xl border border-[#17233B]/10 bg-white p-6">
+            <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
                 <Skeleton className="h-10 w-full rounded-md" />
             </div>
 
@@ -56,7 +56,7 @@ function LoadingState() {
                 {[1, 2, 3, 4].map((item) => (
                     <div
                         key={item}
-                        className="rounded-xl border border-[#17233B]/10 bg-white p-6"
+                        className="rounded-xl border border-brand-ink/10 bg-white p-6"
                     >
                         <div className="flex items-start justify-between gap-4">
                             <div className="space-y-3">
@@ -141,12 +141,12 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                     Audit log
                 </h1>
 
-                <p className="mt-3 text-[#17233B]/65">
+                <p className="mt-3 text-brand-ink/65">
                     Review important activity across Promotello.
                 </p>
             </header>
 
-            <Card className="mt-8 border-[#17233B]/10">
+            <Card className="mt-8 border-brand-ink/10">
                 <CardContent className="p-6">
                     <form method="get" className="flex flex-col gap-3 sm:flex-row">
                         <Input
@@ -172,7 +172,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                     </AlertDescription>
                 </Alert>
             ) : logs.length === 0 ? (
-                <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                <Alert className="mt-10 border-brand-ink/10 bg-white">
                     <AlertTitle>No matching activity</AlertTitle>
 
                     <AlertDescription>
@@ -188,7 +188,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                             return (
                                 <Card
                                     key={log.id}
-                                    className="border-[#17233B]/10 shadow-sm"
+                                    className="border-brand-ink/10 shadow-sm"
                                 >
                                     <CardHeader>
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -206,14 +206,14 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                                                     </Badge>
                                                 </div>
 
-                                                <p className="mt-2 text-sm text-[#17233B]/70">
+                                                <p className="mt-2 text-sm text-brand-ink/70">
                                                     {getBusinessName(log)}
                                                 </p>
                                             </div>
 
                                             <time
                                                 dateTime={log.created_at}
-                                                className="text-sm text-[#17233B]/65"
+                                                className="text-sm text-brand-ink/65"
                                             >
                                                 {new Intl.DateTimeFormat("en-GB", {
                                                     dateStyle: "medium",
@@ -224,7 +224,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                                     </CardHeader>
 
                                     <CardContent>
-                                        <p className="text-xs text-[#17233B]/65">
+                                        <p className="text-xs text-brand-ink/65">
                                             Entity ID: {log.entity_id}
                                         </p>
 
@@ -232,7 +232,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                                             <>
                                                 <Separator className="my-4" />
 
-                                                <pre className="overflow-x-auto rounded-xl bg-[#17233B]/5 p-4 text-xs leading-6 text-[#17233B]/70">
+                                                <pre className="overflow-x-auto rounded-xl bg-brand-ink/5 p-4 text-xs leading-6 text-brand-ink/70">
                                                     {JSON.stringify(metadata, null, 2)}
                                                 </pre>
                                             </>
@@ -261,7 +261,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                             <span />
                         )}
 
-                        <span className="text-sm text-[#17233B]/70">
+                        <span className="text-sm text-brand-ink/70">
                             Page {page} of {totalPages}
                         </span>
 

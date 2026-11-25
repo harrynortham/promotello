@@ -68,7 +68,7 @@ export function BusinessGallery({
                             opener.current = event.currentTarget;
                             setOpen(at);
                         }}
-                        className="group relative aspect-square overflow-hidden rounded-xl bg-[#FFF8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                        className="group relative aspect-square overflow-hidden rounded-xl bg-brand-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                     >
                         <Image
                             src={photo.url}
@@ -106,7 +106,7 @@ export function BusinessGallery({
                     dark. */}
                 <DialogContent
                     className={[
-                        "max-w-4xl bg-[#17233B] p-4 text-white ring-foreground/20",
+                        "max-w-4xl bg-brand-ink p-4 text-white ring-foreground/20",
                         // The close button sits over the photo, so it
                         // cannot borrow its contrast from the panel —
                         // white on whatever happens to be in the top
@@ -115,11 +115,11 @@ export function BusinessGallery({
                         // a thumb at.
                         "[&_[data-slot=dialog-close]]:size-9",
                         "[&_[data-slot=dialog-close]]:rounded-full",
-                        "[&_[data-slot=dialog-close]]:bg-[#17233B]/70",
+                        "[&_[data-slot=dialog-close]]:bg-brand-ink/70",
                         "[&_[data-slot=dialog-close]]:text-white",
                         "[&_[data-slot=dialog-close]]:ring-1",
                         "[&_[data-slot=dialog-close]]:ring-white/25",
-                        "[&_[data-slot=dialog-close]]:hover:bg-[#17233B]",
+                        "[&_[data-slot=dialog-close]]:hover:bg-brand-ink",
                         "[&_[data-slot=dialog-close]]:hover:text-white",
                         "[&_[data-slot=dialog-close]]:top-6",
                         "[&_[data-slot=dialog-close]]:right-6",

@@ -170,7 +170,7 @@ export function NewBusinessStep({
             stepBlurb="This is the name on your page, your offers and your stamp card."
         >
             <form onSubmit={handleSubmit(create)} noValidate>
-                <div className="rounded-2xl border border-[#17233B]/10 bg-white p-6 shadow-sm sm:p-8">
+                <div className="rounded-2xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
                     <div className="space-y-5">
                         {/* First, because it is about them rather than
                             the business, and because the page beside
@@ -191,7 +191,7 @@ export function NewBusinessStep({
                                 />
                                 <FieldError id="yourName-error" message={errors.yourName?.message} />
 
-                                <p className="text-sm text-[#17233B]/65">
+                                <p className="text-sm text-brand-ink/65">
                                     So we know who we&apos;re writing to. Customers see your
                                     business name, never yours.
                                 </p>
@@ -203,13 +203,13 @@ export function NewBusinessStep({
                             the way out underneath for the pub on the
                             next road with the same name. */}
                         {maybeTheirs !== null && maybeTheirs.length > 0 && (
-                            <div className="rounded-xl border border-[#FF593F]/30 bg-[#FF593F]/[0.04] p-5">
+                            <div className="rounded-xl border border-brand-accent-text/30 bg-brand-accent/[0.04] p-5">
                                 <p className="font-semibold">
                                     {maybeTheirs.length === 1
                                         ? "We may already have a page for this"
                                         : "We may already have a page for one of these"}
                                 </p>
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                     We build pages for local businesses before they join. If one of
                                     these is you, claim it rather than starting again: it is already
                                     public, and everything on it becomes yours to change.
@@ -223,7 +223,7 @@ export function NewBusinessStep({
                                         >
                                             <div className="min-w-0">
                                                 <p className="font-medium">{page.page_name}</p>
-                                                <p className="truncate text-sm text-[#17233B]/65">
+                                                <p className="truncate text-sm text-brand-ink/65">
                                                     {[page.page_address, page.page_area, page.page_city]
                                                         .filter(Boolean)
                                                         .join(", ")}
@@ -246,7 +246,7 @@ export function NewBusinessStep({
                                     ))}
                                 </ul>
 
-                                <p className="mt-4 text-sm text-[#17233B]/65">
+                                <p className="mt-4 text-sm text-brand-ink/65">
                                     {maybeTheirs.length === 1 ? "Not you?" : "None of them you?"}{" "}
                                     Carry on below and we&apos;ll set up a new one.
                                 </p>
@@ -313,7 +313,7 @@ export function NewBusinessStep({
                                         message={errors.otherCategory?.message}
                                     />
 
-                                    <p className="text-sm text-[#17233B]/65">
+                                    <p className="text-sm text-brand-ink/65">
                                         Your page says this until we add a category for you,
                                         which we do when we check your business over.
                                     </p>

@@ -398,12 +398,12 @@ export default function EditOfferForm({
         : null;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <BackButton href={`/business/${businessId}/offers`} />
 
                 <div className="mt-8">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Offer management
                     </p>
 
@@ -412,7 +412,7 @@ export default function EditOfferForm({
                     </h1>
 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <p className="text-[#17233B]/65">Current status:</p>
+                        <p className="text-brand-ink/65">Current status:</p>
 
                         <Badge variant="outline" className="capitalize">
                             {offer.approval_status}
@@ -420,7 +420,7 @@ export default function EditOfferForm({
                     </div>
 
                     {offer.approval_status === "approved" && (
-                        <p className="mt-3 text-sm text-[#17233B]/70">
+                        <p className="mt-3 text-sm text-brand-ink/70">
                             Changing the type of offer, the headline, title, description
                             or terms sends the new wording to us for a quick check. Your offer stays live
                             with the words we approved until then, so nothing you have
@@ -447,7 +447,7 @@ export default function EditOfferForm({
                     )}
                 </div>
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Redemption usage</CardTitle>
                     </CardHeader>
@@ -457,7 +457,7 @@ export default function EditOfferForm({
                             {offer.redemption_count} claimed
                         </p>
 
-                        <p className="mt-1 text-sm text-[#17233B]/70">
+                        <p className="mt-1 text-sm text-brand-ink/70">
                             {offer.max_redemptions === null
                                 ? "Unlimited total redemptions"
                                 : `${offer.max_redemptions} total redemptions allowed`}
@@ -465,7 +465,7 @@ export default function EditOfferForm({
                     </CardContent>
                 </Card>
 
-                <Card className="mt-6 border-[#17233B]/10">
+                <Card className="mt-6 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Offer details</CardTitle>
                     </CardHeader>
@@ -552,10 +552,10 @@ export default function EditOfferForm({
                         {/* The two things people don't think of: the
                             vouchers customers are holding, and the poster
                             already stuck in the window. */}
-                        <ul className="space-y-2 text-sm text-[#17233B]/75">
+                        <ul className="space-y-2 text-sm text-brand-ink/75">
                             {attached.claims > 0 && (
                                 <li>
-                                    <strong className="font-semibold text-[#17233B]">
+                                    <strong className="font-semibold text-brand-ink">
                                         {attached.claims === 1
                                             ? "1 customer has claimed it."
                                             : `${attached.claims} customers have claimed it.`}
@@ -567,7 +567,7 @@ export default function EditOfferForm({
 
                             {attached.codes > 0 && (
                                 <li>
-                                    <strong className="font-semibold text-[#17233B]">
+                                    <strong className="font-semibold text-brand-ink">
                                         {attached.codes === 1
                                             ? "1 QR code points at it."
                                             : `${attached.codes} QR codes point at it.`}

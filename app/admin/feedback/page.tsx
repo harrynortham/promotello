@@ -64,8 +64,8 @@ async function FeedbackList() {
         return (
             <Card>
                 <CardContent className="py-12 text-center">
-                    <p className="font-medium text-[#17233B]">Nothing yet</p>
-                    <p className="mt-2 text-sm text-[#17233B]/65">
+                    <p className="font-medium text-brand-ink">Nothing yet</p>
+                    <p className="mt-2 text-sm text-brand-ink/65">
                         Feedback businesses send from their dashboard arrives here.
                     </p>
                 </CardContent>
@@ -83,10 +83,10 @@ async function FeedbackList() {
                                 <Badge variant={item.status === "new" ? "default" : "secondary"}>
                                     {kindLabels[item.kind] ?? item.kind}
                                 </Badge>
-                                <span className="text-sm font-medium text-[#17233B]">
+                                <span className="text-sm font-medium text-brand-ink">
                                     {item.businesses?.name ?? "A business"}
                                 </span>
-                                <span className="text-sm text-[#17233B]/55">
+                                <span className="text-sm text-brand-ink/55">
                                     {formatDate(item.created_at)}
                                     {item.page && ` · ${item.page}`}
                                 </span>
@@ -97,7 +97,7 @@ async function FeedbackList() {
                                 )}
                             </div>
 
-                            <p className="mt-3 whitespace-pre-wrap text-[#17233B]/80">{item.message}</p>
+                            <p className="mt-3 whitespace-pre-wrap text-brand-ink/80">{item.message}</p>
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {(nextStatuses[item.status] ?? []).map((option) => (
@@ -123,7 +123,7 @@ export default function AdminFeedbackPage() {
         <div className="space-y-8">
             <header>
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Feedback</h1>
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     What businesses have asked for from their dashboard, newest first. Mark one planned
                     once you intend to build it, so the list stays what is still undecided.
                 </p>

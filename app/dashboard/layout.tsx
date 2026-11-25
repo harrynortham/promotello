@@ -48,7 +48,7 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="flex flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex flex-col bg-brand-paper text-brand-ink">
             <CustomerAppHeader />
 
             <div className="flex-1 px-6 pb-12 pt-8 sm:px-10 sm:pt-10">

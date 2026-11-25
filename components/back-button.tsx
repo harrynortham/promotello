@@ -12,7 +12,7 @@ export function BackButton({ href }: { href: string }) {
             nativeButton={false}
             variant="ghost"
             size="sm"
-            className="-ml-2.5 text-[#17233B]/70 hover:text-[#17233B]"
+            className="-ml-2.5 text-brand-ink/70 hover:text-brand-ink"
         >
             <FiArrowLeft aria-hidden="true" />
             Back

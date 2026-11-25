@@ -37,7 +37,7 @@ export function WhyNotApproved({
 
     return (
         <div className={`rounded-xl border border-red-100 bg-red-50/60 p-4 ${className}`}>
-            <p className="text-sm font-semibold text-[#17233B]">
+            <p className="text-sm font-semibold text-brand-ink">
                 {action === "suspended"
                     ? of === "business"
                         ? "Why it was taken down"
@@ -49,12 +49,12 @@ export function WhyNotApproved({
 
             {said.length > 0 ? (
                 said.map((line, index) => (
-                    <p key={index} className="mt-2 text-sm leading-6 text-[#17233B]/75">
+                    <p key={index} className="mt-2 text-sm leading-6 text-brand-ink/75">
                         {line}
                     </p>
                 ))
             ) : (
-                <p className="mt-2 text-sm leading-6 text-[#17233B]/75">
+                <p className="mt-2 text-sm leading-6 text-brand-ink/75">
                     We didn&apos;t record a reason for this one. Ask us and we&apos;ll tell you
                     straight away.
                 </p>
@@ -62,14 +62,14 @@ export function WhyNotApproved({
 
             {fix && (
                 <div className="mt-3 rounded-lg bg-white/70 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#FF593F]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent-text">
                         {action === "suspended" ? "What puts it back" : "What to change"}
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/80">{fix}</p>
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/80">{fix}</p>
                 </div>
             )}
 
-            <p className="mt-3 text-sm text-[#17233B]/70">
+            <p className="mt-3 text-sm text-brand-ink/70">
                 <Link href={helpAnchor(of, action)} className="font-medium underline underline-offset-4">
                     {action === "suspended"
                         ? "What suspended means"

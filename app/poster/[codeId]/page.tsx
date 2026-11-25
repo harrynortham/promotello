@@ -234,13 +234,13 @@ async function Poster({ params, searchParams }: PageProps) {
                             // horizontal one.
                             dims.copies === 4
                                 ? copy % 2 === 1
-                                    ? "border-l border-dashed border-[#17233B]/30"
+                                    ? "border-l border-dashed border-brand-ink/30"
                                     : ""
                                 : copy > 0
-                                    ? "border-l border-dashed border-[#17233B]/30"
+                                    ? "border-l border-dashed border-brand-ink/30"
                                     : "",
                             dims.copies === 4 && copy >= 2
-                                ? "border-t border-dashed border-[#17233B]/30"
+                                ? "border-t border-dashed border-brand-ink/30"
                                 : "",
                         ]
                             .filter(Boolean)

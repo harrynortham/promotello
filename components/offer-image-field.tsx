@@ -24,7 +24,7 @@ export function OfferImageField({
             id="image"
             label={
                 <>
-                    Offer image <span className="text-[#FF593F]">*</span>
+                    Offer image <span className="text-brand-accent-text">*</span>
                 </>
             }
             hint="A landscape JPG, PNG or WebP photo. You can zoom and reposition it next."

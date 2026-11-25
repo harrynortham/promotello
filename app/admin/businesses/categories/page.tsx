@@ -55,7 +55,7 @@ async function WaitingList() {
     const waiting = (data ?? []) as Waiting[];
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="ghost" size="sm" className="-ml-2">
                 <FiArrowLeft aria-hidden="true" />
                 Businesses
@@ -66,12 +66,12 @@ async function WaitingList() {
                     Businesses without a category
                 </h1>
 
-                <p className="mt-2 max-w-2xl text-[#17233B]/65">
+                <p className="mt-2 max-w-2xl text-brand-ink/65">
                     They chose &ldquo;Something else&rdquo; and told us what they do. Their
                     page says that, and they are in the city listing and the search —
                     they are only missing from the category pages. Put them on a shelf,
                     or{" "}
-                    <Link href="/admin/categories" className="font-medium text-[#FF593F] hover:underline">
+                    <Link href="/admin/categories" className="font-medium text-brand-accent-text hover:underline">
                         add the category they need
                     </Link>{" "}
                     first.
@@ -79,23 +79,23 @@ async function WaitingList() {
             </header>
 
             {error ? (
-                <p className="mt-8 text-[#17233B]/65">That didn&apos;t load. Try again.</p>
+                <p className="mt-8 text-brand-ink/65">That didn&apos;t load. Try again.</p>
             ) : waiting.length === 0 ? (
-                <p className="mt-8 rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-12 text-center text-[#17233B]/65">
+                <p className="mt-8 rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-12 text-center text-brand-ink/65">
                     Every business is in a category. Nobody has had to describe themselves.
                 </p>
             ) : (
                 <div className="mt-8 space-y-4">
                     {waiting.map((business) => (
-                        <Card key={business.id} className="border-[#17233B]/10">
+                        <Card key={business.id} className="border-brand-ink/10">
                             <CardContent>
                                 <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                                     <div className="min-w-0">
                                         <h2 className="text-lg font-semibold">{business.name}</h2>
 
-                                        <p className="mt-1 text-sm text-[#17233B]/65">
+                                        <p className="mt-1 text-sm text-brand-ink/65">
                                             Said they are{" "}
-                                            <span className="font-semibold text-[#17233B]">
+                                            <span className="font-semibold text-brand-ink">
                                                 &ldquo;{business.said}&rdquo;
                                             </span>{" "}
                                             · {business.approval_status} · joined{" "}

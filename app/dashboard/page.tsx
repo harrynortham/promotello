@@ -112,17 +112,17 @@ async function CustomerDashboardContent() {
     ];
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div className="mx-auto max-w-6xl">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                             Your Promotello
                         </p>
                         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
                             {firstName ? `Hi ${firstName}` : "Welcome back"}
                         </h1>
-                        <p className="mt-2 text-[#17233B]/65">
+                        <p className="mt-2 text-brand-ink/65">
                             Your vouchers, and new offers from businesses around {place}.
                         </p>
                     </div>
@@ -143,17 +143,17 @@ async function CustomerDashboardContent() {
                             <Link
                                 key={stat.label}
                                 href={stat.href}
-                                className="group flex flex-col rounded-xl border border-[#17233B]/10 bg-white p-5 transition hover:border-[#FF593F]/40 hover:shadow-sm"
+                                className="group flex flex-col rounded-xl border border-brand-ink/10 bg-white p-5 transition hover:border-brand-accent-text/40 hover:shadow-sm"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-sm text-[#17233B]/70">{stat.label}</p>
+                                        <p className="text-sm text-brand-ink/70">{stat.label}</p>
                                         <p className="mt-1 text-3xl font-semibold">{stat.value}</p>
                                     </div>
-                                    <Icon aria-hidden="true" className="size-6 shrink-0 text-[#FF593F]" />
+                                    <Icon aria-hidden="true" className="size-6 shrink-0 text-brand-accent-text" />
                                 </div>
 
-                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#FF593F] underline-offset-4 group-hover:underline">
+                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-accent-text underline-offset-4 group-hover:underline">
                                     {stat.action}
                                     <FiArrowRight
                                         aria-hidden="true"
@@ -170,19 +170,19 @@ async function CustomerDashboardContent() {
                         {prompts.map((prompt) => (
                             <div
                                 key={prompt.business_id}
-                                className="flex flex-col gap-4 rounded-xl border border-[#FF593F]/30 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+                                className="flex flex-col gap-4 rounded-xl border border-brand-accent-text/30 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div className="flex items-center gap-4">
                                     {storedImage(prompt.logo_url) ? (
                                         <Image src={storedImage(prompt.logo_url)!} alt="" width={48} height={48} className="size-12 rounded-xl object-cover" />
                                     ) : (
-                                        <span className="flex size-12 items-center justify-center rounded-xl bg-[#FFF4E8] text-lg font-semibold text-[#FF593F]">
+                                        <span className="flex size-12 items-center justify-center rounded-xl bg-[#FFF4E8] text-lg font-semibold text-brand-accent-text">
                                             {prompt.business_name.charAt(0)}
                                         </span>
                                     )}
                                     <div>
                                         <p className="font-semibold">How was your visit to {prompt.business_name}?</p>
-                                        <p className="text-sm text-[#17233B]/70">
+                                        <p className="text-sm text-brand-ink/70">
                                             {prompt.source === "loyalty" ? "You got a loyalty stamp" : "You used a voucher"}{" "}
                                             {visitedLabel(prompt.happened_at)}. A quick Google review really helps small businesses.
                                         </p>
@@ -193,7 +193,7 @@ async function CustomerDashboardContent() {
                                     size="lg"
                                     render={<a href={`/review/${prompt.business_id}?source=${prompt.source}`} target="_blank" rel="noreferrer" />}
                                     nativeButton={false}
-                                    className="shrink-0 bg-[#17233B] text-white hover:bg-[#17233B]/90"
+                                    className="shrink-0 bg-brand-ink text-white hover:bg-brand-ink/90"
                                 >
                                     <FiStar aria-hidden="true" />
                                     Leave a Google review
@@ -274,7 +274,7 @@ async function CustomerDashboardContent() {
                     </section>
                 )}
 
-                <section className="mt-8 flex flex-col gap-5 rounded-xl bg-[#17233B] p-8 text-white sm:flex-row sm:items-center sm:justify-between">
+                <section className="mt-8 flex flex-col gap-5 rounded-xl bg-brand-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-4">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
                             <FiBriefcase aria-hidden="true" className="size-5" />
@@ -295,7 +295,7 @@ async function CustomerDashboardContent() {
                         size="lg"
                         render={<Link href={hasBusiness ? "/business/dashboard" : "/business"} />}
                         nativeButton={false}
-                        className="shrink-0 bg-white text-[#17233B] hover:bg-white/90"
+                        className="shrink-0 bg-white text-brand-ink hover:bg-white/90"
                     >
                         {hasBusiness ? "Business dashboard" : "List your business"}
                         <FiArrowRight aria-hidden="true" />

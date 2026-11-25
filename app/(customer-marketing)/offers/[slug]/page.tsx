@@ -47,7 +47,7 @@ type OfferPageProps = {
 
 function LoadingState() {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-6 pt-8 sm:px-10">
+        <main className="min-h-screen bg-brand-paper px-6 pt-8 sm:px-10">
             <div className="mx-auto max-w-6xl">
                 <Skeleton className="h-5 w-56 rounded-md" />
                 <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
@@ -381,7 +381,7 @@ async function OfferContent({ params }: OfferPageProps) {
     };
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-20 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-20 text-brand-ink">
             {/* Only for offers people can actually find: a preview is
                 noindex, and telling a crawler about it would undo that. */}
             {!isPreview && !business.is_sample && (
@@ -395,9 +395,9 @@ async function OfferContent({ params }: OfferPageProps) {
             <div className="mx-auto max-w-6xl px-6 pt-5 sm:px-10 sm:pt-8">
                 <nav
                     aria-label="Breadcrumb"
-                    className="flex items-center gap-1.5 text-sm text-[#17233B]/70"
+                    className="flex items-center gap-1.5 text-sm text-brand-ink/70"
                 >
-                    <Link href="/offers" className="hover:text-[#FF593F]">
+                    <Link href="/offers" className="hover:text-brand-accent-text">
                         Offers
                     </Link>
                     {group && (
@@ -405,14 +405,14 @@ async function OfferContent({ params }: OfferPageProps) {
                             <FiChevronRight aria-hidden="true" className="size-3.5" />
                             <Link
                                 href={`/categories/${group.slug}`}
-                                className="hover:text-[#FF593F]"
+                                className="hover:text-brand-accent-text"
                             >
                                 {group.name}
                             </Link>
                         </>
                     )}
                     <FiChevronRight aria-hidden="true" className="size-3.5" />
-                    <span className="truncate text-[#17233B]/80">{business.name}</span>
+                    <span className="truncate text-brand-ink/80">{business.name}</span>
                 </nav>
 
                 {isPreview && (
@@ -434,7 +434,7 @@ async function OfferContent({ params }: OfferPageProps) {
                             />
                         ) : (
                             <div
-                                className={`flex h-full items-center justify-center bg-gradient-to-br from-[#FF593F]/20 via-[#FFF4E8] to-[#FFF8F0] px-8 text-center font-semibold text-[#FF593F] ${offer.discount.length > 24 ? "text-3xl" : offer.discount.length > 12 ? "text-4xl" : "text-5xl"}`}
+                                className={`flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#FFF4E8] to-brand-paper px-8 text-center font-semibold text-brand-accent-text ${offer.discount.length > 24 ? "text-3xl" : offer.discount.length > 12 ? "text-4xl" : "text-5xl"}`}
                             >
                                 {offer.discount}
                             </div>
@@ -443,7 +443,7 @@ async function OfferContent({ params }: OfferPageProps) {
                         {/* Without a photo the discount is already the whole
                             picture, so the corner pill would just say it twice. */}
                         {offer.image_url && (
-                            <span className="absolute left-4 top-4 max-w-[70%] truncate rounded-full bg-[#FF593F] px-4 py-1.5 text-base font-semibold text-white shadow-sm">
+                            <span className="absolute left-4 top-4 max-w-[70%] truncate rounded-full bg-brand-accent px-4 py-1.5 text-base font-semibold text-brand-on-accent shadow-sm">
                                 {offer.discount}
                             </span>
                         )}
@@ -451,7 +451,7 @@ async function OfferContent({ params }: OfferPageProps) {
                         {business.is_sample && <CoverExampleBadge what="offer" />}
                     </div>
 
-                    <aside className="rounded-3xl border border-[#17233B]/10 bg-white p-6 shadow-sm sm:p-7 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
+                    <aside className="rounded-3xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-7 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
                         <Link
                             href={businessPath(business)}
                             className="group flex items-center gap-3"
@@ -465,17 +465,17 @@ async function OfferContent({ params }: OfferPageProps) {
                                     className="size-11 rounded-xl object-cover"
                                 />
                             ) : (
-                                <span className="flex size-11 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-[#FF593F]">
+                                <span className="flex size-11 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-brand-accent-text">
                                     {business.name.charAt(0).toUpperCase()}
                                 </span>
                             )}
 
                             <span className="min-w-0">
-                                <span className="block truncate font-semibold group-hover:text-[#FF593F]">
+                                <span className="block truncate font-semibold group-hover:text-brand-accent-text">
                                     {business.name}
                                 </span>
                                 {area && (
-                                    <span className="mt-0.5 flex items-center gap-1 text-sm text-[#17233B]/70">
+                                    <span className="mt-0.5 flex items-center gap-1 text-sm text-brand-ink/70">
                                         <FiMapPin aria-hidden="true" className="size-3.5" />
                                         {area}
                                     </span>
@@ -494,7 +494,7 @@ async function OfferContent({ params }: OfferPageProps) {
                                 return (
                                     <li
                                         key={fact.label}
-                                        className={`flex items-center gap-2.5 text-sm ${fact.highlight ? "font-semibold text-[#FF593F]" : "text-[#17233B]/75"}`}
+                                        className={`flex items-center gap-2.5 text-sm ${fact.highlight ? "font-semibold text-brand-accent-text" : "text-brand-ink/75"}`}
                                     >
                                         <Icon aria-hidden="true" className="size-4 shrink-0" />
                                         {fact.label}
@@ -504,13 +504,13 @@ async function OfferContent({ params }: OfferPageProps) {
                         </ul>
 
                         {isPreview ? (
-                            <p className="mt-6 rounded-xl bg-[#FFF8F0] px-4 py-3 text-center text-sm text-[#17233B]/75">
+                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-center text-sm text-brand-ink/75">
                                 Customers can claim this once it&apos;s live.
                             </p>
                         ) : business.is_sample ? (
-                            <p className="mt-6 rounded-xl bg-[#FFF8F0] px-4 py-3 text-sm leading-6 text-[#17233B]/75">
+                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/75">
                                 Example offers can&apos;t be claimed.{" "}
-                                <Link href="/offers" className="font-medium text-[#FF593F] underline underline-offset-4">
+                                <Link href="/offers" className="font-medium text-brand-accent-text underline underline-offset-4">
                                     Browse real offers
                                 </Link>
                             </p>
@@ -530,7 +530,7 @@ async function OfferContent({ params }: OfferPageProps) {
                         )}
 
                         {!isPreview && !business.is_sample && !existingResult.data && !isExpired && !isFullyClaimed && (
-                            <p className="mt-4 text-center text-xs leading-5 text-[#17233B]/70">
+                            <p className="mt-4 text-center text-xs leading-5 text-brand-ink/70">
                                 Free to claim. Show your code when you pay.
                             </p>
                         )}
@@ -546,17 +546,17 @@ async function OfferContent({ params }: OfferPageProps) {
                     {/* What there is to read about the offer, in one card with
                         rules between its parts rather than three that each
                         need their own gap. */}
-                    <article className="divide-y divide-[#17233B]/10 overflow-hidden rounded-3xl border border-[#17233B]/10 bg-white lg:col-start-1 lg:row-start-2">
+                    <article className="divide-y divide-brand-ink/10 overflow-hidden rounded-3xl border border-brand-ink/10 bg-white lg:col-start-1 lg:row-start-2">
                         <section className="p-6 sm:p-8">
                             <h2 className="text-lg font-semibold">About this offer</h2>
-                            <p className="mt-3 whitespace-pre-line leading-7 text-[#17233B]/70">
+                            <p className="mt-3 whitespace-pre-line leading-7 text-brand-ink/70">
                                 {offer.description}
                             </p>
                         </section>
 
                         <section className="p-6 sm:p-8">
                             <h2 className="text-lg font-semibold">Terms</h2>
-                            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-[#17233B]/65">
+                            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-brand-ink/65">
                                 {offer.terms}
                             </p>
                         </section>
@@ -567,7 +567,7 @@ async function OfferContent({ params }: OfferPageProps) {
                             <p className="mt-3 font-medium">{business.name}</p>
 
                             {address.length > 0 && (
-                                <address className="mt-1 not-italic text-sm leading-6 text-[#17233B]/65">
+                                <address className="mt-1 not-italic text-sm leading-6 text-brand-ink/65">
                                     {address.join(", ")}
                                 </address>
                             )}

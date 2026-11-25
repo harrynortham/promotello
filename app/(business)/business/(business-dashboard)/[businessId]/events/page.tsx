@@ -87,18 +87,18 @@ async function EventsContent({ params, searchParams }: PageProps) {
     const canAdd = tier === "growth" && ["owner", "admin"].includes(membership.role);
 
     return (
-        <div className="space-y-8 text-[#17233B]">
+        <div className="space-y-8 text-brand-ink">
             <header>
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">Growth</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">Growth</p>
                 <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Events</h1>
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     Tastings, live music, workshops, late openings. Events show on your page and in
                     Promotello&apos;s events listing, and each one gets an Instagram story image.
                 </p>
             </header>
 
             {tier !== "growth" && (
-                <Alert className="border-[#FF593F]/30 bg-[#FF593F]/5">
+                <Alert className="border-brand-accent-text/30 bg-brand-accent/5">
                     <AlertTitle>Events are part of Growth</AlertTitle>
                     <AlertDescription>
                         <Button render={<Link href={`/business/${businessId}/billing`} />} nativeButton={false} size="sm" className="mt-2">
@@ -123,7 +123,7 @@ async function EventsContent({ params, searchParams }: PageProps) {
             )}
 
             {canAdd && (
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Add an event</CardTitle>
                     </CardHeader>
@@ -171,20 +171,20 @@ async function EventsContent({ params, searchParams }: PageProps) {
             <section>
                 <h2 className="text-xl font-semibold">Coming up</h2>
                 {upcoming.length === 0 ? (
-                    <p className="mt-3 rounded-xl border border-dashed border-[#17233B]/15 bg-white px-4 py-8 text-center text-sm text-[#17233B]/70">
+                    <p className="mt-3 rounded-xl border border-dashed border-brand-ink/15 bg-white px-4 py-8 text-center text-sm text-brand-ink/70">
                         No upcoming events.
                     </p>
                 ) : (
                     <ul className="mt-4 space-y-3">
                         {upcoming.map((event) => (
-                            <li key={event.id} className="flex flex-col gap-3 rounded-xl border border-[#17233B]/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <li key={event.id} className="flex flex-col gap-3 rounded-xl border border-brand-ink/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex gap-3">
-                                    <FiCalendar aria-hidden="true" className="mt-1 shrink-0 text-[#FF593F]" />
+                                    <FiCalendar aria-hidden="true" className="mt-1 shrink-0 text-brand-accent-text" />
                                     <div>
-                                        <Link href={`/events/${event.id}`} className="font-semibold hover:text-[#FF593F]">
+                                        <Link href={`/events/${event.id}`} className="font-semibold hover:text-brand-accent-text">
                                             {event.title}
                                         </Link>
-                                        <p className="text-sm text-[#17233B]/70">
+                                        <p className="text-sm text-brand-ink/70">
                                             {formatEventTime(event.starts_at, event.ends_at)}
                                             {event.price ? ` · ${event.price}` : ""}
                                         </p>
@@ -220,7 +220,7 @@ async function EventsContent({ params, searchParams }: PageProps) {
             {past.length > 0 && (
                 <section>
                     <h2 className="text-lg font-semibold">Recent</h2>
-                    <ul className="mt-3 space-y-2 text-sm text-[#17233B]/70">
+                    <ul className="mt-3 space-y-2 text-sm text-brand-ink/70">
                         {past.map((event) => (
                             <li key={event.id}>
                                 {event.title} · {formatEventTime(event.starts_at, event.ends_at)}

@@ -29,10 +29,10 @@ function SetupScreen() {
             <div className="p-6">
                 <div className="flex gap-2" aria-hidden="true">
                     {steps.map((step, index) => (
-                        <span key={step} className={`h-1.5 flex-1 rounded-full ${index < 2 ? "bg-[#FF593F]" : "bg-[#17233B]/10"}`} />
+                        <span key={step} className={`h-1.5 flex-1 rounded-full ${index < 2 ? "bg-brand-accent" : "bg-brand-ink/10"}`} />
                     ))}
                 </div>
-                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF593F]">Step 2 of 3</p>
+                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent-text">Step 2 of 3</p>
                 <p className="mt-1 text-lg font-semibold">Where can customers find you?</p>
                 <div className="mt-4 space-y-3 text-sm">
                     {[
@@ -41,12 +41,12 @@ function SetupScreen() {
                         ["Opening hours", "Mon–Fri 7:30am–5pm, Sat 8am–4pm"],
                     ].map(([label, value]) => (
                         <div key={label}>
-                            <p className="text-xs text-[#17233B]/70">{label}</p>
-                            <p className="mt-1 rounded-lg border border-[#17233B]/10 px-3 py-2">{value}</p>
+                            <p className="text-xs text-brand-ink/70">{label}</p>
+                            <p className="mt-1 rounded-lg border border-brand-ink/10 px-3 py-2">{value}</p>
                         </div>
                     ))}
                 </div>
-                <div className="mt-5 inline-flex rounded-full bg-[#FF593F] px-5 py-2 text-sm font-semibold text-white">Continue</div>
+                <div className="mt-5 inline-flex rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-on-accent">Continue</div>
             </div>
         </BrowserFrame>
     );
@@ -95,15 +95,15 @@ export default async function HowItWorksPage() {
     const posterQr = await qrSvg("https://www.promotello.com/business/demo");
 
     return (
-        <main className="overflow-hidden bg-background text-[#17233B]">
+        <main className="overflow-hidden bg-background text-brand-ink">
             <section className="relative isolate">
-                <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#FF593F]/10 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-20 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand-accent/10 blur-3xl" />
                 <div className="mx-auto max-w-4xl px-6 py-16 text-center sm:px-10 sm:py-24">
                     <Eyebrow>How it works</Eyebrow>
                     <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-6xl">
                         From sign-up to regulars, in six steps.
                     </h1>
-                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[#17233B]/70">
+                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-brand-ink/70">
                         Promotello works with the customers you already have. Set up once, put up a poster, and
                         your staff take it from there with nothing but their phones.
                     </p>
@@ -185,21 +185,21 @@ export default async function HowItWorksPage() {
                 }
             />
 
-            <section className="border-t border-[#17233B]/10">
+            <section className="border-t border-brand-ink/10">
                 <div className="mx-auto grid max-w-7xl gap-6 px-6 py-20 sm:px-10 md:grid-cols-2">
                     {[
                         { title: "What your customers do", steps: customerSteps },
                         { title: "What your staff do", steps: staffSteps },
                     ].map((column) => (
-                        <div key={column.title} className="rounded-3xl border border-[#17233B]/10 bg-white p-8">
+                        <div key={column.title} className="rounded-3xl border border-brand-ink/10 bg-white p-8">
                             <h2 className="text-2xl font-semibold tracking-tight">{column.title}</h2>
                             <ol className="mt-6 space-y-4">
                                 {column.steps.map((step, index) => (
                                     <li key={step} className="flex gap-3">
-                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#17233B] text-xs font-semibold text-white">
+                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-ink text-xs font-semibold text-white">
                                             {index + 1}
                                         </span>
-                                        <span className="pt-0.5 text-[#17233B]/80">{step}</span>
+                                        <span className="pt-0.5 text-brand-ink/80">{step}</span>
                                     </li>
                                 ))}
                             </ol>
@@ -208,20 +208,20 @@ export default async function HowItWorksPage() {
                 </div>
             </section>
 
-            <section className="bg-[#FFF8F0]">
+            <section className="bg-brand-paper">
                 <div className="mx-auto grid max-w-7xl gap-10 px-6 py-20 sm:px-10 lg:grid-cols-[1fr_2fr]">
                     <div>
                         <Eyebrow>Questions</Eyebrow>
                         <h2 className="mt-4 text-3xl font-semibold tracking-tight">The practical bits</h2>
                     </div>
-                    <dl className="divide-y divide-[#17233B]/10">
+                    <dl className="divide-y divide-brand-ink/10">
                         {faqs.map((faq) => (
                             <div key={faq.question} className="py-5 first:pt-0">
                                 <dt className="flex gap-2 font-semibold">
-                                    <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-[#FF593F]" />
+                                    <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-brand-accent-text" />
                                     {faq.question}
                                 </dt>
-                                <dd className="mt-2 pl-6 leading-7 text-[#17233B]/70">{faq.answer}</dd>
+                                <dd className="mt-2 pl-6 leading-7 text-brand-ink/70">{faq.answer}</dd>
                             </div>
                         ))}
                     </dl>

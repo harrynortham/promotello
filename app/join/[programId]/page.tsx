@@ -93,7 +93,7 @@ export default function JoinCardPage({ params, searchParams }: PageProps) {
 
 function Loading() {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-5 py-10">
+        <main className="min-h-screen bg-brand-paper px-5 py-10">
             <div className="mx-auto w-full max-w-md" role="status" aria-label="Loading">
                 <Skeleton className="mx-auto h-6 w-40" />
                 <Skeleton className="mt-6 h-[26rem] rounded-2xl" />
@@ -146,7 +146,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
     const afterSignIn = encodeURIComponent(`${businessPath(business)}?join=1`);
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-5 py-10 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper px-5 py-10 text-brand-ink">
             <div className="mx-auto w-full max-w-md">
                 <div className="flex items-center justify-center gap-3">
                     {logo ? (
@@ -158,7 +158,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                             className="size-10 rounded-xl object-cover"
                         />
                     ) : (
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-base font-semibold text-[#FF593F]">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-base font-semibold text-brand-accent-text">
                             {business.name.charAt(0).toUpperCase()}
                         </span>
                     )}
@@ -187,7 +187,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                         qr={
                             <div
                                 aria-hidden="true"
-                                className="h-full w-full rounded-lg border-2 border-dashed border-[#17233B]/15"
+                                className="h-full w-full rounded-lg border-2 border-dashed border-brand-ink/15"
                             />
                         }
                         scanTitle="Your code lands here"
@@ -228,13 +228,13 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                     )}
                 </div>
 
-                <p className="mt-4 text-center text-sm text-[#17233B]/60">
+                <p className="mt-4 text-center text-sm text-brand-ink/60">
                     Free to join. It lives on your phone, so there&apos;s nothing to download and
                     nothing to lose.
                 </p>
 
-                <p className="mt-8 text-center text-xs text-[#17233B]/50">
-                    <Link href={businessPath(business)} className="hover:text-[#FF593F]">
+                <p className="mt-8 text-center text-xs text-brand-ink/50">
+                    <Link href={businessPath(business)} className="hover:text-brand-accent-text">
                         See everything {business.name} is running
                     </Link>
                 </p>

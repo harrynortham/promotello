@@ -117,7 +117,7 @@ function LoadingState() {
                     {[1, 2, 3].map((item) => (
                         <div
                             key={item}
-                            className="rounded-xl border border-[#17233B]/10 bg-white p-6"
+                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
                         >
                             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                                 <div className="space-y-3">
@@ -298,13 +298,13 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
         <div>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         {business.name}
                     </p>
 
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">Redemptions</h1>
 
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Every voucher your customers are holding, and the one in front of
                         you right now. Search the code they read out, mark it used in a
                         tap, and nobody can use it twice.
@@ -334,9 +334,9 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
             {usedRow && <JustUsed code={usedRow.code} discount={usedRow.discount ?? null} />}
 
             {chosenOffer && (
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#17233B]/10 bg-white px-4 py-3">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-ink/10 bg-white px-4 py-3">
                     <p className="text-sm">
-                        <span className="text-[#17233B]/60">Vouchers for</span>{" "}
+                        <span className="text-brand-ink/60">Vouchers for</span>{" "}
                         <span className="font-semibold">{chosenOffer.title}</span>
                     </p>
 
@@ -351,19 +351,19 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
                 </div>
             )}
 
-            <div className="mt-8 grid gap-6 rounded-xl border border-[#17233B]/10 bg-white p-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-8 sm:p-8">
+            <div className="mt-8 grid gap-6 rounded-xl border border-brand-ink/10 bg-white p-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-8 sm:p-8">
                 <ScanVoucherIllustration className="mx-auto w-36 sm:w-40" />
 
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Quickest when they pay
                     </p>
 
-                    <h2 className="mt-2 text-xl font-semibold text-[#17233B]">
+                    <h2 className="mt-2 text-xl font-semibold text-brand-ink">
                         Scan the customer&apos;s voucher
                     </h2>
 
-                    <p className="mt-2 text-sm leading-6 text-[#17233B]/70">
+                    <p className="mt-2 text-sm leading-6 text-brand-ink/70">
                         Point your phone camera at the QR code on their voucher. It opens the
                         voucher here, so you can mark it used in one tap.
                     </p>
@@ -376,8 +376,8 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
                         className="mt-4 w-full sm:w-auto"
                     />
 
-                    <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-[#17233B]/55">
-                        <FiCamera aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#FF593F]" />
+                    <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-brand-ink/55">
+                        <FiCamera aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand-accent-text" />
                         No camera to hand? Type the code below, or find the offer in the list.
                     </p>
                 </div>
@@ -414,7 +414,7 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
             </form>
 
             {code ? (
-                <p className="mt-6 text-sm text-[#17233B]/65">
+                <p className="mt-6 text-sm text-brand-ink/65">
                     {rows.length === 0
                         ? `No voucher of yours has the code ${code}. Check the code with the customer.`
                         : `One voucher with the code ${code}.`}
@@ -430,7 +430,7 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
                             size="sm"
                         >
                             {filter.label}
-                            <span className={show === filter.id ? "text-white/70" : "text-[#17233B]/50"}>
+                            <span className={show === filter.id ? "text-white/70" : "text-brand-ink/50"}>
                                 {countFor(filter.id)}
                             </span>
                         </Button>
@@ -439,11 +439,11 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
             )}
 
             {rows.length === 0 ? (
-                <div className="mt-6 rounded-2xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
+                <div className="mt-6 rounded-2xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
                     <h2 className="text-xl font-semibold">
                         {code ? "Nothing with that code" : "Nothing here"}
                     </h2>
-                    <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">
+                    <p className="mx-auto mt-2 max-w-md text-brand-ink/65">
                         {code
                             ? "Codes are ten characters. Check it with the customer, or scan their voucher instead."
                             : "Vouchers appear here when customers claim your offers."}
@@ -478,7 +478,7 @@ async function RedemptionsContent({ params, searchParams }: PageProps) {
                         Newer
                     </Button>
 
-                    <p className="text-[#17233B]/65">
+                    <p className="text-brand-ink/65">
                         Page {Math.min(page, pages)} of {pages}
                     </p>
 

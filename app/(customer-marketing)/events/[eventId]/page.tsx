@@ -58,39 +58,39 @@ async function EventContent({ params }: PageProps) {
     }
 
     return (
-        <article className="rounded-3xl border border-[#17233B]/10 bg-white p-8 sm:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">Event</p>
+        <article className="rounded-3xl border border-brand-ink/10 bg-white p-8 sm:p-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Event</p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{event.title}</h1>
             {event.business && (
                 <p className="mt-2 text-lg">
                     at{" "}
-                    <Link href={businessPath(event.business)} className="font-medium text-[#FF593F] hover:underline">
+                    <Link href={businessPath(event.business)} className="font-medium text-brand-accent-text hover:underline">
                         {event.business.name}
                     </Link>
                 </p>
             )}
 
-            <ul className="mt-6 space-y-2 text-[#17233B]/75">
+            <ul className="mt-6 space-y-2 text-brand-ink/75">
                 <li className="flex items-center gap-2">
-                    <FiCalendar aria-hidden="true" className="text-[#FF593F]" />
+                    <FiCalendar aria-hidden="true" className="text-brand-accent-text" />
                     {formatEventTime(event.starts_at, event.ends_at)}
                 </li>
                 {event.location && (
                     <li className="flex items-center gap-2">
-                        <FiMapPin aria-hidden="true" className="text-[#FF593F]" />
+                        <FiMapPin aria-hidden="true" className="text-brand-accent-text" />
                         {event.location}
                     </li>
                 )}
                 {event.price && (
                     <li className="flex items-center gap-2">
-                        <FiTag aria-hidden="true" className="text-[#FF593F]" />
+                        <FiTag aria-hidden="true" className="text-brand-accent-text" />
                         {event.price}
                     </li>
                 )}
             </ul>
 
             {event.description && (
-                <p className="mt-6 whitespace-pre-line leading-7 text-[#17233B]/75">{event.description}</p>
+                <p className="mt-6 whitespace-pre-line leading-7 text-brand-ink/75">{event.description}</p>
             )}
 
             {event.business && (
@@ -104,7 +104,7 @@ async function EventContent({ params }: PageProps) {
 
 export default function EventPage(props: PageProps) {
     return (
-        <main className="min-h-screen bg-[#FFF8F0] px-6 py-10 text-[#17233B] sm:px-10">
+        <main className="min-h-screen bg-brand-paper px-6 py-10 text-brand-ink sm:px-10">
             <div className="mx-auto max-w-3xl">
                 <Button render={<Link href="/events" />} nativeButton={false} variant="ghost" size="sm">
                     <FiArrowLeft aria-hidden="true" />

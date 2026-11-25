@@ -124,17 +124,17 @@ export default function HelpCentre({
 
     return (
         <main className="bg-background text-foreground">
-            <section className="border-b bg-[#FFF8F0]">
+            <section className="border-b bg-brand-paper">
                 <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20">
                     <div className="mx-auto max-w-3xl text-center">
-                        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#FF593F]/10 text-[#FF593F]">
+                        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-accent/10 text-brand-accent-text">
                             <FiBookOpen
                                 aria-hidden="true"
                                 className="size-6"
                             />
                         </span>
 
-                        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             {audience}
                         </p>
 
@@ -376,11 +376,11 @@ export default function HelpCentre({
                 )}
 
                 <section className="mt-14 rounded-3xl bg-[#FFF4E8] px-6 py-10 text-center sm:px-10">
-                    <h2 className="text-2xl font-semibold tracking-tight text-[#17233B] sm:text-3xl">
+                    <h2 className="text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
                         Still need a hand?
                     </h2>
 
-                    <p className="mx-auto mt-3 max-w-xl leading-7 text-[#17233B]/70">
+                    <p className="mx-auto mt-3 max-w-xl leading-7 text-brand-ink/70">
                         Tell us what you were trying to do and what happened.
                         Please don’t send passwords, payment details, or
                         redemption codes.
@@ -395,14 +395,14 @@ export default function HelpCentre({
                         <FiArrowRight aria-hidden="true" />
                     </Button>
 
-                    <p className="mt-4 text-sm text-[#17233B]/70">
+                    <p className="mt-4 text-sm text-brand-ink/70">
                         Or email{" "}
                         <a href={`mailto:${company.supportEmail}`} className="font-medium underline underline-offset-4">
                             {company.supportEmail}
                         </a>
                     </p>
 
-                    <p className="mt-6 text-sm text-[#17233B]/65">
+                    <p className="mt-6 text-sm text-brand-ink/65">
                         <Link
                             href={alternateHref}
                             className="font-medium underline underline-offset-4"

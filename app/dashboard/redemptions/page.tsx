@@ -26,7 +26,7 @@ async function WalletOverview({ searchParams }: PageProps) {
     const page = pageOf(all, show, PER_SCREEN);
 
     return (
-        <section className="mx-auto max-w-6xl space-y-8 text-[#17233B]">
+        <section className="mx-auto max-w-6xl space-y-8 text-brand-ink">
             <WalletHeader
                 title="My vouchers"
                 description="Tap a voucher to show its QR code when you pay. The one you claimed last is first, then the ones ending soonest."

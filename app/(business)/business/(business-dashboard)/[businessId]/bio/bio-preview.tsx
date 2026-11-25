@@ -46,11 +46,11 @@ export function BioPreview({
 
     return (
         <div className="lg:sticky lg:top-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#17233B]/55">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/55">
                 How it looks
             </p>
 
-            <div className="mt-3 rounded-[2rem] border-4 border-[#17233B]/15 bg-[#FFF8F0] p-4">
+            <div className="mt-3 rounded-[2rem] border-4 border-brand-ink/15 bg-brand-paper p-4">
                 <div className="mx-auto max-w-[17rem]">
                     <div className="flex flex-col items-center">
                         <span
@@ -66,7 +66,7 @@ export function BioPreview({
 
                     <div className="mt-4 space-y-2">
                         {showing.length === 0 && (
-                            <p className="rounded-xl border border-dashed border-[#17233B]/20 px-3 py-6 text-center text-xs leading-5 text-[#17233B]/55">
+                            <p className="rounded-xl border border-dashed border-brand-ink/20 px-3 py-6 text-center text-xs leading-5 text-brand-ink/55">
                                 Everything is switched off, so there is nothing on your page but
                                 your name.
                             </p>
@@ -116,13 +116,13 @@ export function BioPreview({
                         })}
                     </div>
 
-                    <p className="mt-5 text-center text-[10px] text-[#17233B]/45">
+                    <p className="mt-5 text-center text-[10px] text-brand-ink/45">
                         {businessName} on Promotello
                     </p>
                 </div>
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-[#17233B]/55">
+            <p className="mt-3 text-xs leading-5 text-brand-ink/55">
                 A likeness, not the page. Your photos, colours and the real wording are on the page
                 itself.
             </p>
@@ -146,7 +146,7 @@ function Row({
     return (
         <div
             className={`flex items-center gap-2 rounded-xl px-3 py-2 ${
-                loud ? "" : "border border-[#17233B]/10 bg-white text-[#17233B]"
+                loud ? "" : "border border-brand-ink/10 bg-white text-brand-ink"
             }`}
             style={loud ? { backgroundColor: accent, color: inkOn(accent) } : undefined}
         >
@@ -160,7 +160,7 @@ function Row({
                 {note && (
                     <span
                         className={`block truncate text-[10px] leading-4 ${
-                            loud ? "text-white/85" : "text-[#17233B]/60"
+                            loud ? "text-white/85" : "text-brand-ink/60"
                         }`}
                     >
                         {note}

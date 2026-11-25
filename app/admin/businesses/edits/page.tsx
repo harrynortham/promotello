@@ -56,7 +56,7 @@ function Loading() {
 function Side({ label, value, field }: { label: string; value: string | null; field: BusinessEditField }) {
     return (
         <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/50">{label}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/50">{label}</p>
 
             {isImageField(field) ? (
                 value ? (
@@ -64,16 +64,16 @@ function Side({ label, value, field }: { label: string; value: string | null; fi
                         href={value}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 break-all text-sm font-medium text-[#FF593F] hover:underline"
+                        className="mt-1 inline-flex items-center gap-1.5 break-all text-sm font-medium text-brand-accent-text hover:underline"
                     >
                         Open the image
                         <FiExternalLink aria-hidden="true" className="size-3.5" />
                     </a>
                 ) : (
-                    <p className="mt-1 text-sm text-[#17233B]/65">None</p>
+                    <p className="mt-1 text-sm text-brand-ink/65">None</p>
                 )
             ) : (
-                <p className="mt-1 text-sm leading-6 text-[#17233B]/80">{shorten(value, 400)}</p>
+                <p className="mt-1 text-sm leading-6 text-brand-ink/80">{shorten(value, 400)}</p>
             )}
         </div>
     );
@@ -118,7 +118,7 @@ async function Edits({ searchParams }: PageProps) {
     const grouped = groupByBusiness(edits);
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="ghost" size="sm" className="-ml-2">
                 <FiArrowLeft aria-hidden="true" />
                 Businesses
@@ -127,7 +127,7 @@ async function Edits({ searchParams }: PageProps) {
             <header className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
                 <div>
                     <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Edited since approval</h1>
-                    <p className="mt-2 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-2 max-w-2xl text-brand-ink/65">
                         What a business changed on its own page after we said yes to it. Each
                         one is already live — this is reading it, not approving it.
                     </p>
@@ -144,9 +144,9 @@ async function Edits({ searchParams }: PageProps) {
             </header>
 
             {error ? (
-                <p className="mt-8 text-[#17233B]/65">That didn&apos;t load. Try again.</p>
+                <p className="mt-8 text-brand-ink/65">That didn&apos;t load. Try again.</p>
             ) : grouped.length === 0 ? (
-                <p className="mt-8 rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-12 text-center text-[#17233B]/65">
+                <p className="mt-8 rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-12 text-center text-brand-ink/65">
                     {showSeen
                         ? "No business has changed its page since it was approved."
                         : "Nothing to read. Every edit since approval has been looked at."}
@@ -158,12 +158,12 @@ async function Edits({ searchParams }: PageProps) {
                         const unread = business.edits.filter((edit) => edit.reviewedAt === null);
 
                         return (
-                            <Card key={business.businessId} className="border-[#17233B]/10">
+                            <Card key={business.businessId} className="border-brand-ink/10">
                                 <CardContent>
                                     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                                         <div>
                                             <h2 className="text-lg font-semibold">{first.businessName}</h2>
-                                            <p className="mt-1 text-sm text-[#17233B]/65">
+                                            <p className="mt-1 text-sm text-brand-ink/65">
                                                 Changed {editSummary(business.edits.map((edit) => edit.field))} ·{" "}
                                                 {timeAgo(business.latest)}
                                             </p>
@@ -195,10 +195,10 @@ async function Edits({ searchParams }: PageProps) {
 
                                     <ul className="mt-5 space-y-4">
                                         {business.edits.map((edit) => (
-                                            <li key={edit.id} className="rounded-xl border border-[#17233B]/10 p-4">
+                                            <li key={edit.id} className="rounded-xl border border-brand-ink/10 p-4">
                                                 <p className="text-sm font-semibold">
                                                     {editFieldLabels[edit.field]}
-                                                    <span className="ml-2 font-normal text-[#17233B]/55">
+                                                    <span className="ml-2 font-normal text-brand-ink/55">
                                                         {timeAgo(edit.editedAt)}
                                                         {edit.reviewedAt && " · read"}
                                                     </span>

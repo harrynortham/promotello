@@ -173,7 +173,7 @@ export function LiveLoyaltyCard({
             // sees something happen even if the new stamp is at the
             // other end of the row.
             className={`${card.className ?? ""} transition duration-500 ${
-                justStamped ? "scale-[1.015] ring-2 ring-[#FF593F]/40" : "scale-100"
+                justStamped ? "scale-[1.015] ring-2 ring-brand-accent-text/40" : "scale-100"
             }`}
             // The stamp that just landed, so it can arrive rather
             // than simply be there.
@@ -188,7 +188,7 @@ export function LiveLoyaltyCard({
                     // Coral, not the card's own colour: a card in a
                     // muted palette washed the message out, and this is
                     // the one thing on it that has just happened.
-                    className={`inline-flex items-center gap-1.5 rounded-full bg-[#FF593F] text-xs font-semibold text-white transition duration-300 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full bg-brand-accent text-xs font-semibold text-brand-on-accent transition duration-300 ${
                         justStamped ? "px-2.5 py-1 opacity-100" : "opacity-0"
                     }`}
                 >

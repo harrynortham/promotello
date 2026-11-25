@@ -29,7 +29,7 @@ export function OwnerEdit({
             size="sm"
             aria-label={label}
             className={cn(
-                "shrink-0 border-[#17233B]/15 bg-white/90 text-[#17233B]/70 hover:text-[#FF593F]",
+                "shrink-0 border-brand-ink/15 bg-white/90 text-brand-ink/70 hover:text-brand-accent-text",
                 className,
             )}
         >
@@ -53,8 +53,8 @@ export function OwnerBar({
     privacy?: "unsent" | "waiting";
 }) {
     return (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#17233B]/10 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#17233B]/70">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-brand-ink/10 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-brand-ink/70">
                 You&rsquo;re looking at your page the way a customer sees it.
                 {/* Both states are now the same sentence from the
                     business's side: there is nothing for them to do

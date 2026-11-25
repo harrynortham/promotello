@@ -1,3 +1,4 @@
+import { BRAND_INK } from "@/lib/brand";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -46,7 +47,7 @@ export async function letterBackground(url: string) {
         width: QR_SIZE,
         margin: 1,
         errorCorrectionLevel: "H",
-        color: { dark: "#17233BFF", light: "#FFFFFFFF" },
+        color: { dark: `${BRAND_INK}FF`, light: "#FFFFFFFF" },
     });
 
     const logo = await readFile(
@@ -79,7 +80,7 @@ export async function letterBackground(url: string) {
 async function caption() {
     const svg = `<svg width="${QR_SIZE + 80}" height="90" xmlns="http://www.w3.org/2000/svg">
         <text x="${(QR_SIZE + 80) / 2}" y="58" text-anchor="middle"
-              font-family="Helvetica, Arial, sans-serif" font-size="40" fill="#17233B">
+              font-family="Helvetica, Arial, sans-serif" font-size="40" fill="${BRAND_INK}">
             Scan to see your page
         </text>
     </svg>`;

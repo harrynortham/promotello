@@ -47,7 +47,7 @@ export default function ContactPage() {
             <section className="relative isolate">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-[#FF593F]/10 blur-3xl"
+                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-brand-accent/10 blur-3xl"
                 />
 
                 <div className="mx-auto max-w-7xl px-6 pb-12 pt-16 sm:px-10 sm:pt-24">
@@ -57,7 +57,7 @@ export default function ContactPage() {
 
                     <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
                         A question, an idea or a little{" "}
-                        <span className="text-[#FF593F]">
+                        <span className="text-brand-accent-text">
                             help along the way?
                         </span>
                     </h1>
@@ -81,7 +81,7 @@ export default function ContactPage() {
                                     key={topic.title}
                                     className="flex items-start gap-4"
                                 >
-                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF593F]/10 text-[#FF593F]">
+                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10 text-brand-accent-text">
                                         <Icon
                                             aria-hidden="true"
                                             className="size-5"

@@ -261,11 +261,11 @@ async function DirectoryLauncher({ city, searchParams, places }: ListingProps & 
             heading="Search businesses"
         >
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">What</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">What</p>
                 <DirectorySearch city={city} searchParams={searchParams} />
             </div>
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">Where</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">Where</p>
                 <LocationSearch places={places} basePath="/businesses" current={city} size="lg" />
             </div>
         </SearchLauncher>
@@ -315,7 +315,7 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
         : null;
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             {breadcrumbs && (
                 <script
                     type="application/ld+json"
@@ -324,10 +324,10 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
             )}
 
             {/* Phones get a compact heading and one search pill, so businesses start near the top. */}
-            <section className="border-b border-[#17233B]/10 bg-white">
+            <section className="border-b border-brand-ink/10 bg-white">
                 <div className="mx-auto grid max-w-7xl gap-10 px-6 pb-5 pt-4 sm:px-10 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-end">
                     <div>
-                        <p className="hidden text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F] sm:block">
+                        <p className="hidden text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text sm:block">
                             Business directory
                         </p>
 
@@ -335,7 +335,7 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
                             {oneCity ? `${place}'s local businesses` : "Local businesses"}
                         </h1>
 
-                        <p className="mt-3 hidden max-w-2xl text-lg text-[#17233B]/65 sm:block">
+                        <p className="mt-3 hidden max-w-2xl text-lg text-brand-ink/65 sm:block">
                             Cafés, shops, studios and stays run by people who
                             live and work {oneCity ? "in the city" : "nearby"}.
                         </p>
@@ -359,10 +359,10 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
                         className="group hidden max-w-xs rounded-2xl bg-[#FFF4E8] p-6 lg:block"
                     >
                         <p className="font-semibold">Own a business?</p>
-                        <p className="mt-1 text-sm text-[#17233B]/65">
+                        <p className="mt-1 text-sm text-brand-ink/65">
                             Get listed for free and publish your first offer today.
                         </p>
-                        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF593F]">
+                        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent-text">
                             List your business
                             <FiArrowRight aria-hidden="true" className="transition group-hover:translate-x-0.5" />
                         </p>

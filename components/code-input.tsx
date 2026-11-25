@@ -97,10 +97,10 @@ export function CodeInput({
                                 invalid
                                     ? "border-destructive text-destructive"
                                     : here
-                                      ? "border-[#FF593F] ring-2 ring-[#FF593F]/20"
+                                      ? "border-brand-accent-text ring-2 ring-brand-accent-text/20"
                                       : digit
-                                        ? "border-[#17233B]/25"
-                                        : "border-[#17233B]/15"
+                                        ? "border-brand-ink/25"
+                                        : "border-brand-ink/15"
                             } ${disabled ? "opacity-60" : ""}`}
                         >
                             {digit || (here ? <Caret /> : null)}
@@ -113,5 +113,5 @@ export function CodeInput({
 }
 
 function Caret() {
-    return <span className="h-7 w-px animate-pulse bg-[#17233B]/50" />;
+    return <span className="h-7 w-px animate-pulse bg-brand-ink/50" />;
 }

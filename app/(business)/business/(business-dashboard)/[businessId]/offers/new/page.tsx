@@ -196,10 +196,10 @@ function OfferLimitReached({
     awaitingApproval: boolean;
 }) {
     return (
-        <div className="flex items-center justify-center text-[#17233B]">
-            <Card className="w-full max-w-lg border-[#17233B]/10 text-center">
+        <div className="flex items-center justify-center text-brand-ink">
+            <Card className="w-full max-w-lg border-brand-ink/10 text-center">
                 <CardContent className="p-8 sm:p-10">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Free plan
                     </p>
 
@@ -209,7 +209,7 @@ function OfferLimitReached({
                             : "You've reached your live offer limit"}
                     </h1>
 
-                    <p className="mt-4 leading-7 text-[#17233B]/65">
+                    <p className="mt-4 leading-7 text-brand-ink/65">
                         {awaitingApproval
                             ? `The Free plan covers ${FREE_LIVE_OFFER_LIMIT} offer at a time, and the one waiting for approval already counts. Upgrade to Pro for unlimited offers, or delete that offer to write a different one.`
                             : `The Free plan includes ${FREE_LIVE_OFFER_LIMIT} live offer. Upgrade to Pro for unlimited offers, or wait for your current offer to expire.`}
@@ -220,7 +220,7 @@ function OfferLimitReached({
                             size="lg"
                             render={<Link href={`/business/${businessId}/billing`} />}
                             nativeButton={false}
-                            className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                            className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         >
                             Upgrade to Pro
                         </Button>

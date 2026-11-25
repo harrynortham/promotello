@@ -10,10 +10,10 @@ import { ClosedShopfront } from "./not-found";
 
 export function BusinessClosedNotice({ name }: { name: string }) {
     return (
-        <main className="bg-[#FFF8F0] px-6 py-14 text-[#17233B] sm:py-20">
+        <main className="bg-brand-paper px-6 py-14 text-brand-ink sm:py-20">
             <div className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         No longer listed
                     </p>
 
@@ -21,7 +21,7 @@ export function BusinessClosedNotice({ name }: { name: string }) {
                         {name} isn&rsquo;t on Promotello any more.
                     </h1>
 
-                    <p className="mt-5 max-w-md text-lg leading-8 text-[#17233B]/70">
+                    <p className="mt-5 max-w-md text-lg leading-8 text-brand-ink/70">
                         The shop may well still be there &mdash; it&rsquo;s the Promotello
                         page that has gone. Any stamps or vouchers you collected stay in
                         your account.

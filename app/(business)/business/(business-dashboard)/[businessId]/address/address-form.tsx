@@ -114,7 +114,7 @@ export default function AddressForm({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <BackButton href={back} />
 
             <div className="mt-8">
@@ -122,13 +122,13 @@ export default function AddressForm({
                     {location ? "Your address" : "Add your address"}
                 </h1>
 
-                <p className="mt-3 text-[#17233B]/65">
+                <p className="mt-3 text-brand-ink/65">
                     Shown on {businessName}&apos;s page so customers can find you and get
                     directions, and it is how you are filed by area.
                 </p>
             </div>
 
-            <Card className="mt-10 border-[#17233B]/10">
+            <Card className="mt-10 border-brand-ink/10">
                 <CardContent className="p-4 sm:p-8">
                     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                         <div className="space-y-2">

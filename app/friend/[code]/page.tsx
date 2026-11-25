@@ -54,7 +54,7 @@ async function FriendView({ params }: PageProps) {
                 <h1 className="mt-5 text-3xl font-semibold tracking-tight">
                     A friend sent you to {shop.business_name}
                 </h1>
-                <p className="mt-3 leading-7 text-[#17233B]/70">
+                <p className="mt-3 leading-7 text-brand-ink/70">
                     Make a free account and their offers are yours to claim on your phone. No app to
                     download, and nothing to pay.
                 </p>
@@ -63,7 +63,7 @@ async function FriendView({ params }: PageProps) {
                     <Button
                         render={<Link href={`/signup?next=${next}`} />}
                         nativeButton={false}
-                        className="h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"
+                        className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
                     >
                         Create a free account
                     </Button>
@@ -102,7 +102,7 @@ async function FriendView({ params }: PageProps) {
             <h1 className="mt-4 text-3xl font-semibold tracking-tight">
                 Welcome to {shop.business_name}
             </h1>
-            <p className="mt-3 leading-7 text-[#17233B]/70">
+            <p className="mt-3 leading-7 text-brand-ink/70">
                 Here is what they are running. Claim anything you like on your phone and show the
                 code when you pay.
             </p>
@@ -110,7 +110,7 @@ async function FriendView({ params }: PageProps) {
             <Button
                 render={<Link href={`${businessPath({ slug: shop.business_slug })}?ref=share`} />}
                 nativeButton={false}
-                className="mt-7 h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90"
+                className="mt-7 h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
             >
                 See what&apos;s on
                 <FiArrowRight aria-hidden="true" />
@@ -131,8 +131,8 @@ function Card({
     const logo = storedImage(logoUrl);
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-5 py-12 text-[#17233B]">
-            <div className="w-full max-w-md rounded-2xl border border-[#17233B]/10 bg-white px-7 py-8 text-center shadow-sm">
+        <main className="flex min-h-screen items-center justify-center bg-brand-paper px-5 py-12 text-brand-ink">
+            <div className="w-full max-w-md rounded-2xl border border-brand-ink/10 bg-white px-7 py-8 text-center shadow-sm">
                 <div className="flex justify-center">
                     {logo ? (
                         <Image
@@ -143,7 +143,7 @@ function Card({
                             className="size-16 rounded-2xl object-cover"
                         />
                     ) : (
-                        <span className="flex size-16 items-center justify-center rounded-2xl bg-[#FFF4E8] text-xl font-semibold text-[#FF593F]">
+                        <span className="flex size-16 items-center justify-center rounded-2xl bg-[#FFF4E8] text-xl font-semibold text-brand-accent-text">
                             {name.charAt(0).toUpperCase()}
                         </span>
                     )}
@@ -157,10 +157,10 @@ function Card({
 
 function Gone() {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-5 py-12 text-[#17233B]">
-            <div className="w-full max-w-md rounded-2xl border border-[#17233B]/10 bg-white px-7 py-10 text-center shadow-sm">
+        <main className="flex min-h-screen items-center justify-center bg-brand-paper px-5 py-12 text-brand-ink">
+            <div className="w-full max-w-md rounded-2xl border border-brand-ink/10 bg-white px-7 py-10 text-center shadow-sm">
                 <h1 className="text-2xl font-semibold tracking-tight">That link has gone</h1>
-                <p className="mt-3 leading-7 text-[#17233B]/70">
+                <p className="mt-3 leading-7 text-brand-ink/70">
                     It may have been shared a while ago, or the shop may have stopped running it.
                     There is plenty else nearby.
                 </p>
@@ -179,8 +179,8 @@ function Gone() {
 
 function Loading() {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-5 py-12">
-            <div className="w-full max-w-md rounded-2xl border border-[#17233B]/10 bg-white px-7 py-8">
+        <main className="flex min-h-screen items-center justify-center bg-brand-paper px-5 py-12">
+            <div className="w-full max-w-md rounded-2xl border border-brand-ink/10 bg-white px-7 py-8">
                 <Skeleton className="mx-auto size-16 rounded-2xl" />
                 <Skeleton className="mx-auto mt-5 h-8 w-64" />
                 <Skeleton className="mx-auto mt-3 h-5 w-full" />

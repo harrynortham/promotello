@@ -102,11 +102,11 @@ export default function NotificationSettingsForm({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Business settings
                         </p>
 
@@ -114,7 +114,7 @@ export default function NotificationSettingsForm({
                             Notifications
                         </h1>
 
-                        <p className="mt-3 text-[#17233B]/65">
+                        <p className="mt-3 text-brand-ink/65">
                             Choose which notifications {businessName} receives.
                         </p>
                     </div>
@@ -124,7 +124,7 @@ export default function NotificationSettingsForm({
                     </div>
                 </div>
 
-                <Card className="mt-10 border-[#17233B]/10">
+                <Card className="mt-10 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Email notifications</CardTitle>
                     </CardHeader>
@@ -136,7 +136,7 @@ export default function NotificationSettingsForm({
                                     Daily redemption summary
                                 </Label>
 
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                     Receive one daily email summarising new and used
                                     redemptions.
                                 </p>
@@ -159,7 +159,7 @@ export default function NotificationSettingsForm({
                                     Fully claimed offer alerts
                                 </Label>
 
-                                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                     Receive an email when a limited offer has no
                                     redemptions remaining.
                                 </p>
@@ -186,7 +186,7 @@ export default function NotificationSettingsForm({
                                         Low inventory alerts
                                     </Label>
 
-                                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                                    <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                         Receive an email when a limited offer reaches
                                         the threshold below.
                                     </p>
@@ -221,7 +221,7 @@ export default function NotificationSettingsForm({
                                     }
                                 />
 
-                                <p className="text-xs text-[#17233B]/65">
+                                <p className="text-xs text-brand-ink/65">
                                     Remaining redemptions
                                 </p>
                             </div>

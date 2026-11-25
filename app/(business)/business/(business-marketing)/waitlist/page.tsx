@@ -40,7 +40,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
     return (
         <>
-            <p className="text-lg leading-8 text-[#17233B]/70">
+            <p className="text-lg leading-8 text-brand-ink/70">
                 Promotello is launching city by city, starting with {liveCities}, so each place has enough
                 businesses and customers to be worth it. Tell us where you are and we&apos;ll email you when we
                 arrive. The towns with the most interest are first in line.
@@ -53,7 +53,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
                 </Alert>
             )}
 
-            <form action={joinWaitlist} className="mt-8 space-y-5 rounded-3xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+            <form action={joinWaitlist} className="mt-8 space-y-5 rounded-3xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                 <div className="grid gap-5 sm:grid-cols-2">
                     <div className="space-y-2">
                         <Label htmlFor="name">Your name</Label>
@@ -75,7 +75,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
                     </div>
                 </div>
                 <SubmitButton pendingLabel="Joining…">Join the waitlist</SubmitButton>
-                <p className="text-xs text-[#17233B]/70">
+                <p className="text-xs text-brand-ink/70">
                     We&apos;ll only use your email to tell you when Promotello opens near you. See our{" "}
                     <Link href="/legal/privacy" className="underline">privacy policy</Link>.
                 </p>
@@ -86,9 +86,9 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
 export default function WaitlistPage(props: PageProps) {
     return (
-        <main className="bg-[#FFF8F0] px-6 py-16 text-[#17233B] sm:py-24">
+        <main className="bg-brand-paper px-6 py-16 text-brand-ink sm:py-24">
             <div className="mx-auto max-w-2xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">Coming to your town</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Coming to your town</p>
                 <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Join the waitlist</h1>
                 <div className="mt-6">
                     <Suspense fallback={<Skeleton className="h-96 rounded-3xl" />}>

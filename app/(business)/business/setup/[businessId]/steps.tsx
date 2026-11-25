@@ -58,7 +58,7 @@ function StepCard({
     footer?: ReactNode;
 }) {
     return (
-        <div className="rounded-2xl border border-[#17233B]/10 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-2xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
             {children}
 
             {error && (
@@ -79,7 +79,7 @@ function OurGuess({ show, children }: { show: boolean; children: ReactNode }) {
     if (!show) return null;
 
     return (
-        <p className="mb-4 rounded-xl bg-[#FFF8F0] px-4 py-3 text-sm leading-6 text-[#17233B]/70">
+        <p className="mb-4 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/70">
             {children}
         </p>
     );
@@ -90,7 +90,7 @@ function SkipLink({ onSkip, children }: { onSkip: () => void; children: ReactNod
         <button
             type="button"
             onClick={onSkip}
-            className="cursor-pointer text-sm font-medium text-[#17233B]/60 underline-offset-4 hover:text-[#17233B] hover:underline"
+            className="cursor-pointer text-sm font-medium text-brand-ink/60 underline-offset-4 hover:text-brand-ink hover:underline"
         >
             {children}
         </button>
@@ -201,7 +201,7 @@ function ImageStep({
                 onChange={(chosen) => setFile(chosen)}
             />
 
-            <p className="mt-4 text-xs leading-6 text-[#17233B]/60">
+            <p className="mt-4 text-xs leading-6 text-brand-ink/60">
                 It appears on {businessName}&apos;s page straight away — but nobody outside your
                 team can see the page until we have checked it.
             </p>
@@ -604,24 +604,24 @@ export function OfferStep({
         >
             {fromEmail ? (
                 <>
-                    <p className="leading-7 text-[#17233B]/70">
+                    <p className="leading-7 text-brand-ink/70">
                         The offer we showed you is still here, and nothing is live yet. It
                         opens filled in, so you can change it or publish it as it is.
                     </p>
 
-                    <p className="mt-4 rounded-xl bg-[#FFF8F0] px-4 py-3 font-medium text-[#17233B]">
+                    <p className="mt-4 rounded-xl bg-brand-paper px-4 py-3 font-medium text-brand-ink">
                         {starterOffer}
                     </p>
                 </>
             ) : (
-                <p className="leading-7 text-[#17233B]/70">
+                <p className="leading-7 text-brand-ink/70">
                     An offer is what brings someone in the first time: a free side, 20% off, a
                     coffee with any pastry. It goes on your page, and on a QR poster for your
                     window that people scan to claim it.
                 </p>
             )}
 
-            <p className="mt-4 text-sm leading-6 text-[#17233B]/60">
+            <p className="mt-4 text-sm leading-6 text-brand-ink/60">
                 We check every offer before customers see it, the same way we check your page.
             </p>
         </StepCard>

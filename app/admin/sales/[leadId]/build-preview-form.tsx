@@ -117,8 +117,8 @@ export function BuildPreviewForm({
             {/* What it is about to use, so it is obvious nothing needs
                 retyping — and obvious what to go and fix on the lead if any
                 of it is wrong. */}
-            <div className="rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-4 text-sm leading-6 text-[#17233B]/70">
-                <p className="font-medium text-[#17233B]">Taken from the lead</p>
+            <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4 text-sm leading-6 text-brand-ink/70">
+                <p className="font-medium text-brand-ink">Taken from the lead</p>
                 <p>{taking.join(" · ")}</p>
             </div>
 
@@ -141,7 +141,7 @@ export function BuildPreviewForm({
                     placeholder="A neighbourhood bakery on Gloucester Road"
                     disabled={isSaving}
                 />
-                <p className="text-xs text-[#17233B]/60">
+                <p className="text-xs text-brand-ink/60">
                     The line under their name on the page. Without one, claiming it does
                     not publish it.
                 </p>
@@ -158,7 +158,7 @@ export function BuildPreviewForm({
                     placeholder="10% off your first order"
                     disabled={isSaving}
                 />
-                <p className="text-xs text-[#17233B]/60">
+                <p className="text-xs text-brand-ink/60">
                     An example of what they might run. They can change it once it is theirs.
                 </p>
             </div>
@@ -224,8 +224,8 @@ export function BuildPreviewForm({
                         }}
                     />
 
-                    <div className="border-t border-[#17233B]/10 pt-4">
-                        <p className="text-sm font-medium text-[#17233B]">Or build one</p>
+                    <div className="border-t border-brand-ink/10 pt-4">
+                        <p className="text-sm font-medium text-brand-ink">Or build one</p>
 
                         <div className="mt-3">
                             <GeneratedCoverField
@@ -240,7 +240,7 @@ export function BuildPreviewForm({
                 </div>
             </div>
 
-            <div className="flex items-center gap-3 border-t border-[#17233B]/10 pt-6">
+            <div className="flex items-center gap-3 border-t border-brand-ink/10 pt-6">
                 <Button type="submit" disabled={isSaving}>
                     {isSaving ? "Building…" : "Build it"}
                 </Button>

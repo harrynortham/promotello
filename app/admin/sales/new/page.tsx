@@ -43,7 +43,7 @@ async function AddLeadContent({ error }: { error?: string }) {
 
                 <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Add a lead</h1>
 
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     Only the name is needed. Give it a website and the crawler can find their
                     email and the address they publish; the rest can wait.
                 </p>
@@ -59,7 +59,7 @@ async function AddLeadContent({ error }: { error?: string }) {
                 </p>
             )}
 
-            <Card className="border-[#17233B]/10">
+            <Card className="border-brand-ink/10">
                 <CardContent className="p-6 sm:p-8">
                     <AddLeadForm cities={cities} />
                 </CardContent>

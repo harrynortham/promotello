@@ -7,6 +7,16 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* The three brand colours, by what they are for. Classes use these names
+     (bg-brand-ink, text-brand-accent/70) so the palette changes in one place. */
+  --color-brand-ink: var(--promotello-ink);
+  --color-brand-accent: var(--promotello-coral);
+  --color-brand-paper: var(--promotello-cream);
+  /* Two more, for the day the accent is not a colour white text can sit on:
+     brand-on-accent is text on a solid accent fill, brand-accent-text is the
+     accent used as text, a border or a ring. */
+  --color-brand-on-accent: var(--promotello-on-accent);
+  --color-brand-accent-text: var(--promotello-accent-text);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
@@ -54,8 +64,8 @@
 }
 
 :root {
-  --background: #fff8f0;
-  --foreground: #17233b;
+  --background: var(--promotello-cream);
+  --foreground: var(--promotello-ink);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -63,7 +73,7 @@
   --popover-foreground: oklch(0.145 0 0);
 
   /* The brand coral. Always this colour for buttons and coral elements. */
-  --primary: #ff593f;
+  --primary: var(--promotello-coral);
   --primary-foreground: #ffffff;
 
   --secondary: oklch(0.97 0 0);
@@ -101,6 +111,8 @@
   --promotello-coral: #ff593f;
   --promotello-ink: #17233b;
   --promotello-cream: #fff8f0;
+  --promotello-on-accent: #ffffff;
+  --promotello-accent-text: var(--promotello-coral);
 }
 
 .dark {
@@ -179,7 +191,7 @@
    design. */
 @layer components {
   .blog-prose {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-size: 1.0625rem;
     line-height: 1.8;
   }
@@ -220,21 +232,21 @@
     margin-top: 0.5rem;
   }
   .blog-prose li::marker {
-    color: #ff593f;
+    color: var(--promotello-coral);
   }
   .blog-prose a {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: #ff593f;
+    text-decoration-color: var(--promotello-coral);
     text-underline-offset: 3px;
   }
   .blog-prose strong {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-weight: 600;
   }
   .blog-prose > blockquote {
-    border-left: 3px solid #ff593f;
+    border-left: 3px solid var(--promotello-coral);
     padding-left: 1.25rem;
     font-style: italic;
   }

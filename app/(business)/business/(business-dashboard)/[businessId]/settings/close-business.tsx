@@ -63,7 +63,7 @@ export function CloseBusiness({
                     </DialogHeader>
 
                     {(cardHolders > 0 || followers > 0 || posters > 0) && (
-                        <p className="rounded-xl bg-[#FFF8F0] px-4 py-3 text-sm leading-6">
+                        <p className="rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6">
                             <span className="font-semibold">Right now: </span>
                             {[
                                 cardHolders > 0
@@ -82,9 +82,9 @@ export function CloseBusiness({
                         </p>
                     )}
 
-                    <ul className="space-y-2 text-sm text-[#17233B]/75">
+                    <ul className="space-y-2 text-sm text-brand-ink/75">
                         <li>
-                            <strong className="font-semibold text-[#17233B]">
+                            <strong className="font-semibold text-brand-ink">
                                 It comes off the directory.
                             </strong>{" "}
                             Its page says you have left straight away, and it drops out of
@@ -93,7 +93,7 @@ export function CloseBusiness({
                         </li>
 
                         <li>
-                            <strong className="font-semibold text-[#17233B]">
+                            <strong className="font-semibold text-brand-ink">
                                 Nothing is deleted.
                             </strong>{" "}
                             The stamps and vouchers customers are holding stay theirs. The
@@ -104,7 +104,7 @@ export function CloseBusiness({
 
                         {hasSubscription && (
                             <li>
-                                <strong className="font-semibold text-[#17233B]">
+                                <strong className="font-semibold text-brand-ink">
                                     Your subscription is cancelled.
                                 </strong>{" "}
                                 It runs to the end of the period you have already paid for,
@@ -114,7 +114,7 @@ export function CloseBusiness({
 
                         {teammates.length > 0 && (
                             <li>
-                                <strong className="font-semibold text-[#17233B]">
+                                <strong className="font-semibold text-brand-ink">
                                     {teammates.length === 1
                                         ? "1 other person loses access:"
                                         : `${teammates.length} other people lose access:`}

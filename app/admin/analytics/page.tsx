@@ -83,17 +83,17 @@ async function FunnelContent({ searchParams }: PageProps) {
     const chosen = city ?? "all";
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <header>
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Analytics</h1>
 
                 {/* The funnel is what Analytics holds for now, so it is
                     named as a section rather than left as the whole page
                     wearing a wider title than it earns. */}
-                <p className="mt-2 text-sm font-medium uppercase tracking-wide text-[#17233B]/55">
+                <p className="mt-2 text-sm font-medium uppercase tracking-wide text-brand-ink/55">
                     Onboarding funnel
                 </p>
-                <p className="mt-2 max-w-2xl text-[#17233B]/65">
+                <p className="mt-2 max-w-2xl text-brand-ink/65">
                     Where businesses stop, between the link we send them and paying us. Sample
                     businesses are left out. A step counted for more businesses than the one before
                     it means people arrived another way — somebody who signed up never opened a
@@ -120,10 +120,10 @@ async function FunnelContent({ searchParams }: PageProps) {
                     {funnel.businesses} {funnel.businesses === 1 ? "business" : "businesses"}
                 </h2>
 
-                <div className="mt-4 overflow-x-auto rounded-2xl border border-[#17233B]/10 bg-white">
+                <div className="mt-4 overflow-x-auto rounded-2xl border border-brand-ink/10 bg-white">
                     <table className="w-full min-w-[40rem] text-left text-sm">
                         <thead>
-                            <tr className="border-b border-[#17233B]/10 text-[#17233B]/65">
+                            <tr className="border-b border-brand-ink/10 text-brand-ink/65">
                                 <th className="px-4 py-3 font-medium">Step</th>
                                 <th className="px-4 py-3 font-medium">Got there</th>
                                 <th className="px-4 py-3 font-medium">Of the step before</th>
@@ -132,7 +132,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                         </thead>
                         <tbody>
                             {rows.map((row) => (
-                                <tr key={row.step} className="border-b border-[#17233B]/5 last:border-0">
+                                <tr key={row.step} className="border-b border-brand-ink/5 last:border-0">
                                     <td className="px-4 py-3 font-medium">
                                         {row.position}. {row.label}
                                     </td>
@@ -140,15 +140,15 @@ async function FunnelContent({ searchParams }: PageProps) {
                                     <td className="px-4 py-3">
                                         <span className="tabular-nums">{percent(row.conversion)}</span>
                                         {row.lost > 0 && (
-                                            <span className="ml-2 text-[#17233B]/55">
+                                            <span className="ml-2 text-brand-ink/55">
                                                 {row.lost} stopped
                                             </span>
                                         )}
                                         {row.arrivedAnotherWay && (
-                                            <span className="ml-2 text-[#17233B]/55">another way in</span>
+                                            <span className="ml-2 text-brand-ink/55">another way in</span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 text-[#17233B]/70">
+                                    <td className="px-4 py-3 text-brand-ink/70">
                                         {formatGap(row.median_seconds) ?? "—"}
                                     </td>
                                 </tr>
@@ -158,7 +158,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                 </div>
 
                 {funnel.signups_without_a_business > 0 && (
-                    <p className="mt-3 text-sm text-[#17233B]/65">
+                    <p className="mt-3 text-sm text-brand-ink/65">
                         {funnel.signups_without_a_business} started signing up and never made a
                         business at all, so they aren&apos;t in the table.
                     </p>
@@ -169,27 +169,27 @@ async function FunnelContent({ searchParams }: PageProps) {
                 <h2 id="stuck-heading" className="text-xl font-semibold">
                     Stuck for more than {funnel.stuck_after_days} days
                 </h2>
-                <p className="mt-2 text-[#17233B]/65">
+                <p className="mt-2 text-brand-ink/65">
                     Where each one got to, and how long it has been sitting there. One business is
                     an email to send; five on the same step is something to fix.
                 </p>
 
                 {stuck.length === 0 ? (
-                    <p className="mt-4 rounded-2xl border border-dashed border-[#17233B]/15 bg-white px-5 py-6 text-[#17233B]/65">
+                    <p className="mt-4 rounded-2xl border border-dashed border-brand-ink/15 bg-white px-5 py-6 text-brand-ink/65">
                         Nobody is stuck. Either everyone is moving, or nobody has started.
                     </p>
                 ) : (
                     <div className="mt-4 space-y-6">
                         {stuck.map((group) => (
                             <div key={group.step}>
-                                <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#FF593F]">
+                                <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-brand-accent-text">
                                     {group.label}
-                                    <span className="ml-2 text-[#17233B]/55">
+                                    <span className="ml-2 text-brand-ink/55">
                                         {group.businesses.length}
                                     </span>
                                 </h3>
 
-                                <ul className="mt-3 divide-y divide-[#17233B]/5 rounded-2xl border border-[#17233B]/10 bg-white">
+                                <ul className="mt-3 divide-y divide-brand-ink/5 rounded-2xl border border-brand-ink/10 bg-white">
                                     {group.businesses.map((business) => (
                                         <li
                                             key={business.business_id}
@@ -197,7 +197,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                                         >
                                             <div className="min-w-0">
                                                 <p className="truncate font-medium">{business.name}</p>
-                                                <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#17233B]/65">
+                                                <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-brand-ink/65">
                                                     <FiClock aria-hidden="true" />
                                                     {business.waiting_days}{" "}
                                                     {business.waiting_days === 1 ? "day" : "days"} here

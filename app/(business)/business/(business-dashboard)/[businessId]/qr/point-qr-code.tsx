@@ -32,7 +32,7 @@ export function PointQrCode({
             {loyalty && <input type="hidden" name="loyaltyProgramId" value={loyalty.id} />}
 
             <div className="min-w-0 flex-1 space-y-1.5">
-                <label htmlFor={selectId} className="text-xs font-medium text-[#17233B]/70">
+                <label htmlFor={selectId} className="text-xs font-medium text-brand-ink/70">
                     Point this poster at
                 </label>
 

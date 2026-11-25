@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_PAPER } from "@/lib/brand";
 import {
     CORAL,
     HowItWorksDialog,
@@ -26,7 +27,7 @@ function DisplayArt() {
             {/* A shop window with the poster in it. */}
             <path d="M14 26l6-10h32l6 10z" fill={CORAL} fillOpacity="0.25" />
             <rect x="14" y="26" width="44" height="32" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="24" y="32" width="24" height="20" rx="3" fill="#FFF8F0" stroke={INK} strokeOpacity="0.2" />
+            <rect x="24" y="32" width="24" height="20" rx="3" fill={BRAND_PAPER} stroke={INK} strokeOpacity="0.2" />
             <QrGlyph x={28} y={35} scale={0.56} />
             <rect x="14" y="56" width="44" height="3" rx="1.5" fill={INK} />
         </StepFrame>

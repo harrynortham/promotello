@@ -40,11 +40,11 @@ function byTown(entries: { town: string }[]) {
 
 function TownList({ towns, empty }: { towns: [string, number][]; empty: string }) {
     if (towns.length === 0) {
-        return <p className="text-sm text-[#17233B]/70">{empty}</p>;
+        return <p className="text-sm text-brand-ink/70">{empty}</p>;
     }
 
     return (
-        <ul className="divide-y divide-[#17233B]/5 text-sm">
+        <ul className="divide-y divide-brand-ink/5 text-sm">
             {towns.map(([town, count]) => (
                 <li key={town} className="flex justify-between py-2">
                     <span>{town}</span>
@@ -93,7 +93,7 @@ async function CitiesContent({ searchParams }: PageProps) {
         <div className="space-y-8">
             <header>
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Cities and areas</h1>
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     Businesses can only add locations in live cities, in one of that city&apos;s areas, with a
                     postcode from its districts. Add a city here, check its areas, then switch it to live.
                 </p>
@@ -112,13 +112,13 @@ async function CitiesContent({ searchParams }: PageProps) {
             )}
 
             {cities.map((city) => (
-                <Card key={city.id} className="border-[#17233B]/10">
+                <Card key={city.id} className="border-brand-ink/10">
                     <CardHeader>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <CardTitle className="text-xl">{city.name}</CardTitle>
                             <div className="flex items-center gap-2">
                                 <Badge variant="outline">{businessesByCity.get(city.id) ?? 0} locations</Badge>
-                                <Badge className={city.is_live ? "bg-emerald-100 text-emerald-800" : "bg-[#17233B]/5 text-[#17233B]/70"}>
+                                <Badge className={city.is_live ? "bg-emerald-100 text-emerald-800" : "bg-brand-ink/5 text-brand-ink/70"}>
                                     {city.is_live ? "Live" : "Not live"}
                                 </Badge>
                             </div>
@@ -145,7 +145,7 @@ async function CitiesContent({ searchParams }: PageProps) {
                                     <Input id={`radius-${city.id}`} name="radiusKm" type="number" min={1} max={200} defaultValue={city.radius_km} />
                                 </div>
                             </div>
-                            <p className="text-xs text-[#17233B]/70">
+                            <p className="text-xs text-brand-ink/70">
                                 Visitors within the radius of the centre see {city.name} first. Without a centre,
                                 visitors are never matched to this city automatically. Photos are a path on
                                 this site or a Supabase Storage link.
@@ -162,7 +162,7 @@ async function CitiesContent({ searchParams }: PageProps) {
                             </div>
                             <div className="flex items-center justify-between gap-4">
                                 <label className="flex items-center gap-2 text-sm font-medium">
-                                    <input type="checkbox" name="isLive" defaultChecked={city.is_live} className="size-4 accent-[#FF593F]" />
+                                    <input type="checkbox" name="isLive" defaultChecked={city.is_live} className="size-4 accent-brand-accent" />
                                     Live
                                 </label>
                                 <SubmitButton variant="outline" pendingLabel="Saving…">Save</SubmitButton>
@@ -180,10 +180,10 @@ async function CitiesContent({ searchParams }: PageProps) {
                                             <button
                                                 type="submit"
                                                 title={area.is_active ? "Click to hide from new locations" : "Click to make available again"}
-                                                className={`rounded-full border px-3 py-1 text-sm ${area.is_active ? "border-[#17233B]/15 bg-white" : "border-dashed text-[#17233B]/65 line-through"}`}
+                                                className={`rounded-full border px-3 py-1 text-sm ${area.is_active ? "border-brand-ink/15 bg-white" : "border-dashed text-brand-ink/65 line-through"}`}
                                             >
                                                 {area.name}
-                                                <span className="ml-1.5 text-xs text-[#17233B]/65">{businessesByArea.get(area.id) ?? 0}</span>
+                                                <span className="ml-1.5 text-xs text-brand-ink/65">{businessesByArea.get(area.id) ?? 0}</span>
                                             </button>
                                         </form>
                                     </li>
@@ -200,7 +200,7 @@ async function CitiesContent({ searchParams }: PageProps) {
             ))}
 
             <div className="grid gap-6 lg:grid-cols-3">
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader>
                         <CardTitle className="text-lg">Add a city</CardTitle>
                     </CardHeader>
@@ -214,26 +214,26 @@ async function CitiesContent({ searchParams }: PageProps) {
                                 <Label htmlFor="new-districts">Postcode districts</Label>
                                 <Input id="new-districts" name="postcodeDistricts" required placeholder="BA1, BA2" />
                             </div>
-                            <p className="text-xs text-[#17233B]/70">New cities start not live. Add their areas, then switch them on.</p>
+                            <p className="text-xs text-brand-ink/70">New cities start not live. Add their areas, then switch them on.</p>
                             <SubmitButton pendingLabel="Adding…">Add city</SubmitButton>
                         </form>
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader>
                         <CardTitle className="text-lg">Waitlist</CardTitle>
-                        <p className="text-sm text-[#17233B]/70">{waitlist?.length ?? 0} businesses waiting, by town.</p>
+                        <p className="text-sm text-brand-ink/70">{waitlist?.length ?? 0} businesses waiting, by town.</p>
                     </CardHeader>
                     <CardContent>
                         <TownList towns={topTowns} empty="No one on the waitlist yet." />
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader>
                         <CardTitle className="text-lg">Customers asking</CardTitle>
-                        <p className="text-sm text-[#17233B]/70">
+                        <p className="text-sm text-brand-ink/70">
                             {interest?.length ?? 0} customers want Promotello in their town.
                         </p>
                     </CardHeader>

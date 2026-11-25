@@ -25,8 +25,8 @@ export type FilterSection = { title: string; options: FilterOption[] };
 
 function triggerClasses(chosen: string[]) {
     return `inline-flex max-w-64 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${chosen.length
-        ? "border-[#17233B] bg-[#17233B] text-white"
-        : "border-[#17233B]/15 bg-white text-[#17233B]/75 hover:border-[#17233B]/40 hover:text-[#17233B]"
+        ? "border-brand-ink bg-brand-ink text-white"
+        : "border-brand-ink/15 bg-white text-brand-ink/75 hover:border-brand-ink/40 hover:text-brand-ink"
         }`;
 }
 
@@ -44,7 +44,7 @@ function Choices({ sections, onChoose }: { sections: FilterSection[]; onChoose: 
         <div className="space-y-6" onClick={onChoose}>
             {sections.map((section) => (
                 <section key={section.title}>
-                    <h3 className="px-4 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/65">
+                    <h3 className="px-4 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/65">
                         {section.title}
                     </h3>
                     <ul className="space-y-1">
@@ -55,19 +55,19 @@ function Choices({ sections, onChoose }: { sections: FilterSection[]; onChoose: 
                                     scroll={false}
                                     aria-current={option.active ? "page" : undefined}
                                     className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition ${option.active
-                                        ? "bg-[#17233B]/5 font-semibold text-[#17233B]"
-                                        : "text-[#17233B]/75 hover:bg-[#17233B]/5 hover:text-[#17233B]"
+                                        ? "bg-brand-ink/5 font-semibold text-brand-ink"
+                                        : "text-brand-ink/75 hover:bg-brand-ink/5 hover:text-brand-ink"
                                         }`}
                                 >
                                     {option.label}
 
                                     <span className="flex shrink-0 items-center gap-2">
                                         {option.count !== undefined && (
-                                            <span className="rounded-full bg-[#17233B]/5 px-2 py-0.5 text-xs text-[#17233B]/65">
+                                            <span className="rounded-full bg-brand-ink/5 px-2 py-0.5 text-xs text-brand-ink/65">
                                                 {option.count}
                                             </span>
                                         )}
-                                        {option.active && <FiCheck aria-hidden="true" className="size-4 text-[#FF593F]" />}
+                                        {option.active && <FiCheck aria-hidden="true" className="size-4 text-brand-accent-text" />}
                                     </span>
                                 </Link>
                             </li>
@@ -110,7 +110,7 @@ export function FilterDrawer({ sections, description }: { sections: FilterSectio
                 <DialogContent className="top-3 flex max-h-[82dvh] -translate-y-0 flex-col gap-0 p-0 sm:max-w-md">
                     <div className="min-h-0 overflow-y-auto p-4">
                         <DialogTitle className="text-lg font-semibold">Filter</DialogTitle>
-                        {description && <p className="mt-1 text-sm text-[#17233B]/70">{description}</p>}
+                        {description && <p className="mt-1 text-sm text-brand-ink/70">{description}</p>}
 
                         <div className="mt-4">
                             <Choices sections={sections} onChoose={closeOnLink} />
@@ -139,7 +139,7 @@ export function FilterDrawer({ sections, description }: { sections: FilterSectio
                             the backdrop isn't an obvious target with a pointer. */}
                         <DrawerClose
                             aria-label="Close"
-                            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#17233B]/65 transition hover:bg-[#17233B]/5 hover:text-[#17233B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-full text-brand-ink/65 transition hover:bg-brand-ink/5 hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                         >
                             <FiX aria-hidden="true" className="size-5" />
                         </DrawerClose>

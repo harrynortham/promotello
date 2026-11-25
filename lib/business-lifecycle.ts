@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_INK } from "@/lib/brand";
 import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
@@ -767,10 +768,10 @@ function personalEmail({ to, subject, paragraphs, unsubscribeToken }: { to: stri
     const e = escapeHtml;
     const signature = [FOUNDER.name, FOUNDER.title];
     const settings = optOutUrl(unsubscribeToken);
-    const linked = (text: string) => e(text).replace(/(https:\/\/[^\s]+)/g, '<a href="$1" style="color:#FF593F">$1</a>');
+    const linked = (text: string) => e(text).replace(/(https:\/\/[^\s]+)/g, `<a href="$1" style="color:${BRAND_ACCENT}">$1</a>`);
 
     const html = `<!doctype html>
-<html><body style="margin:0;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#17233B;font-size:15px;line-height:1.6">
+<html><body style="margin:0;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK};font-size:15px;line-height:1.6">
 <div style="max-width:520px">
 ${paragraphs.map((text) => `<p style="margin:0 0 14px">${linked(text)}</p>`).join("\n")}
 <p style="margin:0 0 14px">${signature.map(e).join("<br>")}</p>

@@ -144,11 +144,11 @@ async function BillingContent({ params, searchParams }: PageProps) {
     const trialEligible = !subscriptions?.length;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Business settings
                         </p>
 
@@ -156,7 +156,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
                             Billing
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             What you&apos;re on, what it costs, and what the next plan up
                             would add. Change it whenever you like &mdash; it takes effect
                             the same day, and nothing you have already made goes anywhere.
@@ -258,7 +258,7 @@ async function CurrentPlan({
 
     return (
         <>
-        <Card className="mt-10 border-[#17233B]/10">
+        <Card className="mt-10 border-brand-ink/10">
             <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle>{plan?.name ?? "Current plan"}</CardTitle>
@@ -272,14 +272,14 @@ async function CurrentPlan({
                 {plan && (
                     <p className="text-3xl font-semibold">
                         {plan.price}
-                        <span className="text-base font-normal text-[#17233B]/70">
+                        <span className="text-base font-normal text-brand-ink/70">
                             {" "}
                             / {plan.interval}
                         </span>
                     </p>
                 )}
 
-                {detail && <p className="text-[#17233B]/70">{detail}</p>}
+                {detail && <p className="text-brand-ink/70">{detail}</p>}
 
                 {!subscription.cancel_at_period_end && (
                     <ChangePlan businessId={businessId} currentPlan={planKey} />
@@ -296,7 +296,7 @@ async function CurrentPlan({
                         <SubmitButton
                             size="lg"
                             pendingLabel="Opening…"
-                            className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                            className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         >
                             Add a card to keep Pro
                         </SubmitButton>
@@ -310,14 +310,14 @@ async function CurrentPlan({
                         pendingLabel="Opening…"
                         variant={needsCard ? "outline" : undefined}
                         className={
-                            needsCard ? undefined : "bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                            needsCard ? undefined : "bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         }
                     >
                         Manage billing
                     </SubmitButton>
                 </form>
 
-                <p className="text-sm text-[#17233B]/70">
+                <p className="text-sm text-brand-ink/70">
                     {needsCard ? "Add a card" : "Update your card"}, download invoices or cancel in the
                     secure Stripe billing portal. Questions about a payment?
                     Email{" "}
@@ -338,7 +338,7 @@ async function CurrentPlan({
                 <p className="text-sm">
                     <Link
                         href={`/business/${businessId}/billing/cancel`}
-                        className="font-medium text-[#17233B]/70 underline underline-offset-4 hover:text-[#FF593F]"
+                        className="font-medium text-brand-ink/70 underline underline-offset-4 hover:text-brand-accent-text"
                     >
                         {subscription.cancel_at_period_end
                             ? "See what stops when it ends"
@@ -358,7 +358,7 @@ function PlusList({ items }: { items: string[] }) {
         <ul className="space-y-2.5 text-sm">
             {items.map((item) => (
                 <li key={item} className="flex gap-2.5">
-                    <FiCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#FF593F]" />
+                    <FiCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-accent-text" />
                     <span>{item}</span>
                 </li>
             ))}
@@ -370,8 +370,8 @@ function ComparePlans({ current }: { current: "free" | "pro" | "growth" }) {
     return (
         <section className="mt-12">
             <h2 className="text-xl font-semibold">Compare plans</h2>
-            <p className="mt-2 text-sm text-[#17233B]/65">Everything each plan includes, side by side.</p>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-[#17233B]/10 bg-white">
+            <p className="mt-2 text-sm text-brand-ink/65">Everything each plan includes, side by side.</p>
+            <div className="mt-5 overflow-x-auto rounded-xl border border-brand-ink/10 bg-white">
                 <PlanComparison highlight={current === "growth" ? "growth" : "pro"} current={current} />
             </div>
         </section>
@@ -385,11 +385,11 @@ function ChangePlan({ businessId, currentPlan }: { businessId: string; currentPl
         : ["growth_monthly", "growth_yearly"];
 
     return (
-        <div className="rounded-xl border border-[#17233B]/10 p-4">
+        <div className="rounded-xl border border-brand-ink/10 p-4">
             <p className="font-semibold">{isGrowth ? "Change plan" : "Upgrade to Growth"}</p>
             {!isGrowth && (
                 <div className="mt-3">
-                    <p className="mb-2 text-sm text-[#17233B]/65">Everything in Pro, plus:</p>
+                    <p className="mb-2 text-sm text-brand-ink/65">Everything in Pro, plus:</p>
                     <PlusList items={planAdds("growth")} />
                 </div>
             )}
@@ -489,7 +489,7 @@ async function PlanOptions({
         <div className="mt-10">
             <h2 className="text-xl font-semibold">Choose a plan</h2>
 
-            <p className="mt-2 text-[#17233B]/65">
+            <p className="mt-2 text-brand-ink/65">
                 You&apos;re on the Free plan: your business page and{" "}
                 {FREE_LIVE_OFFER_LIMIT} live offer.{" "}
                 {trialEligible
@@ -503,7 +503,7 @@ async function PlanOptions({
                 open while a page is being read now, so the trial starts
                 when they start it and the days are theirs to use. */}
             {!isLive && trialEligible && (
-                <Alert className="mt-4 border-[#17233B]/15 bg-white">
+                <Alert className="mt-4 border-brand-ink/15 bg-white">
                     <AlertTitle>Your page is still being checked</AlertTitle>
                     <AlertDescription>
                         That doesn&apos;t hold a trial up. Start one today and build your
@@ -526,28 +526,28 @@ async function PlanOptions({
                     return (
                         <Card
                             key={card.tier}
-                            className={`flex flex-col ${isFounding ? "border-2 border-[#FF593F]" : "border-[#17233B]/10"}`}
+                            className={`flex flex-col ${isFounding ? "border-2 border-brand-accent-text" : "border-brand-ink/10"}`}
                         >
                             <CardHeader>
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <CardTitle className="text-2xl">{card.name}</CardTitle>
                                     {isFounding && (
-                                        <Badge variant="outline" className="border-[#FF593F]/30 bg-[#FF593F]/10 text-[#FF593F]">
+                                        <Badge variant="outline" className="border-brand-accent-text/30 bg-brand-accent/10 text-brand-accent-text">
                                             Founding price
                                         </Badge>
                                     )}
                                 </div>
-                                <p className="text-sm text-[#17233B]/65">{card.tagline}</p>
+                                <p className="text-sm text-brand-ink/65">{card.tagline}</p>
                             </CardHeader>
 
                             <CardContent className="flex flex-1 flex-col gap-5">
                                 <div>
                                     <p className="text-4xl font-semibold tracking-tight">
                                         {monthly.price}
-                                        <span className="text-base font-normal text-[#17233B]/70"> / month</span>
+                                        <span className="text-base font-normal text-brand-ink/70"> / month</span>
                                     </p>
                                     {isFounding ? (
-                                        <p className="mt-1 text-sm text-[#17233B]/70">
+                                        <p className="mt-1 text-sm text-brand-ink/70">
                                             Locked for life. Usually {plans.pro_monthly.price}.
                                             {/* Two different things, and only one of them is
                                                 worth withholding. "50 of 50 left" says nobody
@@ -573,12 +573,12 @@ async function PlanOptions({
                                         scarcity, because it is the better
                                         half of the offer. */}
                                     {isFounding ? (
-                                        <p className="mt-2 text-sm font-medium text-[#FF593F]">
+                                        <p className="mt-2 text-sm font-medium text-brand-accent-text">
                                             {freeFor(FOUNDING_TRIAL_DAYS)} free to start, not{" "}
                                             {freeFor(TRIAL_DAYS)}.
                                         </p>
                                     ) : (
-                                        <p className="mt-1 text-sm text-[#17233B]/70">
+                                        <p className="mt-1 text-sm text-brand-ink/70">
                                             Or {yearly.price} a year, {yearly.note?.toLowerCase()}.
                                         </p>
                                     )}

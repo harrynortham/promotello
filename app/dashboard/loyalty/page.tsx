@@ -50,7 +50,7 @@ async function LoyaltyCardsContent({ searchParams }: PageProps) {
     const page = pageOf(sortCards(cards), show, PER_SCREEN);
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             {/* A card arriving, or one finishing: both change the list
                 rather than a card in it. */}
             <LoyaltyCardsLive userId={userId} />
@@ -58,9 +58,9 @@ async function LoyaltyCardsContent({ searchParams }: PageProps) {
             <div className="mx-auto max-w-6xl">
                 <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">Your wallet</p>
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Your wallet</p>
                         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">My loyalty cards</h1>
-                        <p className="mt-2 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-2 max-w-2xl text-brand-ink/65">
                             Show your card when you pay. Staff scan the code to add a stamp.
                             Rewards you can claim are first.
                         </p>

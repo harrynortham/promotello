@@ -140,7 +140,7 @@ export function CardDesign({
                                 <Button
                                     type="button"
                                     size="lg"
-                                    className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90 sm:flex-1"
+                                    className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90 sm:flex-1"
                                     disabled={isSaving}
                                     onClick={save}
                                 >
@@ -150,7 +150,7 @@ export function CardDesign({
                         </div>
 
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                                 Preview
                             </p>
 
@@ -166,7 +166,7 @@ export function CardDesign({
                                     qr={<StampQr code={SAMPLE_CARD_CODE} />}
                                     colour={colour}
                                     stampIcon={icon}
-                                    className="border-[#17233B]/10"
+                                    className="border-brand-ink/10"
                                 />
                             </div>
                         </div>

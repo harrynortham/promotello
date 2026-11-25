@@ -17,7 +17,7 @@ export function UserAvatar({
         <Avatar aria-hidden="true" style={{ width: size, height: size }}>
             {src && <AvatarImage src={src} alt="" width={size} height={size} />}
             <AvatarFallback
-                className="bg-[#17233B] font-semibold text-white"
+                className="bg-brand-ink font-semibold text-white"
                 style={{ fontSize: Math.round(size * 0.38) }}
             >
                 {initials}

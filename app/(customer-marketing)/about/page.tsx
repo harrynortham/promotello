@@ -72,7 +72,7 @@ export default function AboutPage() {
             <section className="relative isolate">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-[#FF593F]/10 blur-3xl"
+                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-brand-accent/10 blur-3xl"
                 />
 
                 <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-2">
@@ -83,7 +83,7 @@ export default function AboutPage() {
 
                         <h1 className="mt-6 text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
                             Good things happen when you{" "}
-                            <span className="text-[#FF593F]">
+                            <span className="text-brand-accent-text">
                                 try somewhere new.
                             </span>
                         </h1>
@@ -122,10 +122,10 @@ export default function AboutPage() {
 
                     {/* Replace this illustration with a local lifestyle photo later. */}
                     <div className="relative rounded-[2rem] bg-[#FFF4E8] p-6 sm:p-10">
-                        <div className="relative overflow-hidden rounded-3xl bg-[#17233B] px-7 py-14 text-center text-white sm:py-20">
+                        <div className="relative overflow-hidden rounded-3xl bg-brand-ink px-7 py-14 text-center text-white sm:py-20">
                             <div
                                 aria-hidden="true"
-                                className="absolute -right-12 -top-12 size-48 rounded-full bg-[#FF593F]/25"
+                                className="absolute -right-12 -top-12 size-48 rounded-full bg-brand-accent/25"
                             />
 
                             <div
@@ -170,7 +170,7 @@ export default function AboutPage() {
             <section className="border-y bg-muted/30">
                 <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-10 lg:grid-cols-[0.8fr_1.2fr]">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                             Why we’re here
                         </p>
 
@@ -205,7 +205,7 @@ export default function AboutPage() {
 
             <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
                 <div className="max-w-2xl">
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                         More reasons to explore
                     </p>
 
@@ -224,7 +224,7 @@ export default function AboutPage() {
                                 className="rounded-3xl shadow-none"
                             >
                                 <CardHeader>
-                                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FF593F]/10 text-[#FF593F]">
+                                    <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent/10 text-brand-accent-text">
                                         <Icon
                                             aria-hidden="true"
                                             className="size-6"
@@ -247,7 +247,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            <section className="bg-[#17233B] text-white">
+            <section className="bg-brand-ink text-white">
                 <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10">
                     <div className="max-w-2xl">
                         <Badge
@@ -298,7 +298,7 @@ export default function AboutPage() {
 
             <section className="mx-auto grid max-w-7xl gap-10 px-6 py-20 sm:px-10 sm:py-24 lg:grid-cols-2">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                         Clear details matter
                     </p>
 
@@ -341,7 +341,7 @@ export default function AboutPage() {
                                 >
                                     <FiCheck
                                         aria-hidden="true"
-                                        className="mt-1 size-5 shrink-0 text-[#FF593F]"
+                                        className="mt-1 size-5 shrink-0 text-brand-accent-text"
                                     />
 
                                     <span className="leading-7">
@@ -357,11 +357,11 @@ export default function AboutPage() {
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
                 <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-[#17233B] sm:text-5xl">
+                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Where will curiosity take you?
                         </h2>
 
-                        <p className="mt-5 text-lg leading-8 text-[#17233B]/70">
+                        <p className="mt-5 text-lg leading-8 text-brand-ink/70">
                             Browse a category you love or try something
                             unexpected. Your next local favourite is waiting
                             to be discovered.
@@ -387,7 +387,7 @@ export default function AboutPage() {
                             </Button>
                         </div>
 
-                        <p className="mt-7 text-sm text-[#17233B]/65">
+                        <p className="mt-7 text-sm text-brand-ink/65">
                             Run a local business?{" "}
                             <Link
                                 href="/business"

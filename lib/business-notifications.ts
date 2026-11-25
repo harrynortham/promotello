@@ -1,3 +1,4 @@
+import { BRAND_ACCENT } from "@/lib/brand";
 import { EMAIL_WIDTH, emailShell, brandedEmail, escapeHtml, sendEmails, type Email } from "@/lib/email";
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -54,13 +55,13 @@ export function dailySummaryEmail(summary: DailySummary, to: string, dayName: st
 
     const html = emailShell({
         rows: `<tr><td style="padding:16px 0 8px">
-<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FF593F">${e(summary.business_name)} · Daily summary</p>
+<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">${e(summary.business_name)} · Daily summary</p>
 <h1 style="margin:12px 0 0;font-size:24px;line-height:1.3">${e(headline)}</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px">
 <tr><td style="padding:0 0 8px;font-size:12px;color:#6b7387">Offer</td><td style="padding:0 0 8px 12px;font-size:12px;color:#6b7387;text-align:right">Claimed</td><td style="padding:0 0 8px 12px;font-size:12px;color:#6b7387;text-align:right">Used</td></tr>
 ${rows}
 </table>
-<a href="${redemptionsUrl}" style="display:inline-block;margin-top:24px;background:#FF593F;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See redemptions</a>
+<a href="${redemptionsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See redemptions</a>
 </td></tr>`,
         footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:#6b7387">You're getting this because the daily summary is on for ${e(summary.business_name)}.<br><a href="${settingsUrl}" style="color:#6b7387">Notification settings</a></p>`,
     });

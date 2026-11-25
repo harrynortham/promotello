@@ -41,13 +41,13 @@ async function Cards({ group, searchParams }: PageProps & { group: LoyaltyGroup 
     const page = pageOf(groups[group], show, PER_SCREEN);
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <LoyaltyCardsLive userId={userId} />
 
             <div className="mx-auto max-w-6xl">
                 <Link
                     href="/dashboard/loyalty"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#17233B]/70 hover:text-[#17233B]"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
                 >
                     <FiArrowLeft aria-hidden="true" className="size-4" />
                     All my loyalty cards
@@ -56,9 +56,9 @@ async function Cards({ group, searchParams }: PageProps & { group: LoyaltyGroup 
                 <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                            {words.label} <span className="text-[#17233B]/50">({page.total})</span>
+                            {words.label} <span className="text-brand-ink/50">({page.total})</span>
                         </h1>
-                        <p className="mt-2 max-w-2xl text-[#17233B]/65">{words.description}</p>
+                        <p className="mt-2 max-w-2xl text-brand-ink/65">{words.description}</p>
                     </div>
 
                     <LoyaltyFilter active={group} counts={counts} />

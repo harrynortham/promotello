@@ -4,7 +4,7 @@ export function ExampleBadge({ className = "" }: { className?: string }) {
     return (
         <span
             title="An example to show how Promotello works, not a real business"
-            className={`rounded-full bg-[#17233B] px-2.5 py-1 text-xs font-semibold text-white shadow-sm ${className}`}
+            className={`rounded-full bg-brand-ink px-2.5 py-1 text-xs font-semibold text-white shadow-sm ${className}`}
         >
             Example
         </span>

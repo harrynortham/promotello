@@ -321,11 +321,11 @@ async function OffersLauncher({ city, searchParams, places }: ListingProps & { p
             heading="Search offers"
         >
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">What</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">What</p>
                 <OffersSearch city={city} searchParams={searchParams} />
             </div>
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">Where</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">Where</p>
                 <LocationSearch places={places} basePath="/offers" current={city} size="lg" />
             </div>
         </SearchLauncher>
@@ -366,7 +366,7 @@ export async function OffersListing({ city, searchParams }: ListingProps) {
         : null;
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-24 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
             {breadcrumbs && (
                 <script
                     type="application/ld+json"
@@ -375,9 +375,9 @@ export async function OffersListing({ city, searchParams }: ListingProps) {
             )}
 
             {/* Phones get a compact heading and one search pill, so offers start near the top. */}
-            <section className="border-b border-[#17233B]/10 bg-white">
+            <section className="border-b border-brand-ink/10 bg-white">
                 <div className="mx-auto max-w-7xl px-6 pb-5 pt-4 sm:px-10 sm:py-16">
-                    <p className="hidden text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F] sm:block">
+                    <p className="hidden text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text sm:block">
                         All offers
                     </p>
 
@@ -385,7 +385,7 @@ export async function OffersListing({ city, searchParams }: ListingProps) {
                         {oneCity ? `Offers across ${place}` : "Offers from local businesses"}
                     </h1>
 
-                    <p className="mt-3 hidden max-w-2xl text-lg text-[#17233B]/65 sm:block">
+                    <p className="mt-3 hidden max-w-2xl text-lg text-brand-ink/65 sm:block">
                         Every live offer from local businesses, in one place.
                         Filter by what you fancy or where you are.
                     </p>

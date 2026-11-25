@@ -37,10 +37,10 @@ type Business = {
 
 function BusinessLayoutLoading() {
     return (
-        <div className="bg-[#FFF8F0]">
+        <div className="bg-brand-paper">
             <div className="mx-auto flex max-w-7xl gap-8 px-6 py-8">
                 <aside className="hidden w-64 shrink-0 lg:block">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-5">
+                    <div className="rounded-xl border border-brand-ink/10 bg-white p-5">
                         <Skeleton className="h-10 w-full rounded-lg" />
                         <Skeleton className="mt-5 h-8 w-48 rounded-lg" />
                         <Skeleton className="mt-3 h-6 w-24 rounded-full" />
@@ -151,17 +151,17 @@ async function BusinessLayoutContent({
         membership.role === "owner" || membership.role === "admin";
 
     return (
-        <div className="bg-[#FFF8F0]">
+        <div className="bg-brand-paper">
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:flex-row lg:items-start">
                 <div className="flex items-center justify-between lg:hidden">
                     <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-semibold text-[#17233B]">
+                        <p className="flex items-center gap-1.5 font-semibold text-brand-ink">
                             <span className="truncate">{currentBusiness.name}</span>
 
                             <BusinessPageLink business={currentBusiness} />
                         </p>
 
-                        <p className="text-sm text-[#17233B]/70">
+                        <p className="text-sm text-brand-ink/70">
                             Business management
                         </p>
                     </div>
@@ -181,7 +181,7 @@ async function BusinessLayoutContent({
                 </div>
 
                 <aside className="hidden w-64 shrink-0 lg:sticky lg:top-24 lg:block">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-5 shadow-sm">
+                    <div className="rounded-xl border border-brand-ink/10 bg-white p-5 shadow-sm">
                         <BusinessSwitcher
                             currentBusinessId={businessId}
                             businesses={businesses}
@@ -193,7 +193,7 @@ async function BusinessLayoutContent({
                             dashboard page rather than only the overview.
                             A business still waiting for approval sees its
                             own page as a preview. */}
-                        <h2 className="flex items-start gap-1.5 text-xl font-semibold text-[#17233B]">
+                        <h2 className="flex items-start gap-1.5 text-xl font-semibold text-brand-ink">
                             <span className="min-w-0">{currentBusiness.name}</span>
 
                             <BusinessPageLink business={currentBusiness} className="mt-1" />
