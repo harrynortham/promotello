@@ -6,8 +6,24 @@ import { createPublicClient } from "@/utils/supabase/public";
 // The database sets slugs from the name (and, for businesses, the area and
 // city). Old addresses, including /businesses/<uuid>, redirect permanently.
 
-export function businessPath(business: { slug: string }) {
-    return `/businesses/${business.slug}`;
+// A business has one page, at its handle.
+export function handlePath(handle: string) {
+    return `/@${handle}`;
+}
+
+// The path to a business.
+//
+// /@handle is the address now; /businesses/<slug> redirects to it
+// permanently. Both forms are accepted here so this can move caller by
+// caller rather than in one edit across every query that loads a
+// business: pass the handle and you get the new address, pass only a
+// slug and you get the old one, which still arrives in the right place
+// by way of the redirect.
+//
+// The fallback is a bridge, not a design. A caller still using it
+// costs its visitor a redirect.
+export function businessPath(business: { slug: string; handle?: string | null }) {
+    return business.handle ? handlePath(business.handle) : `/businesses/${business.slug}`;
 }
 
 export function offerPath(offer: { slug: string }) {

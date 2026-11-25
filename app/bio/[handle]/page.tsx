@@ -32,7 +32,10 @@ import { cardLine } from "@/lib/loyalty-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
-import { businessPath, offerPath } from "@/lib/slugs";
+import { businessPath, handlePath, offerPath } from "@/lib/slugs";
+import { worthIndexing } from "@/lib/indexing";
+import { businessJsonLd, breadcrumbJsonLd } from "@/lib/business-schema";
+import { getLiveCities } from "@/lib/cities";
 import { socialsOf } from "@/lib/social-links";
 import {
     BIO_DEFAULT_ACCENT,
@@ -78,6 +81,7 @@ type BioBusiness = {
     slug: string;
     name: string;
     approval_status: string;
+    is_sample: boolean | null;
     description: string | null;
     logo_url: string | null;
     cover_image_url: string | null;
@@ -125,7 +129,8 @@ async function findByHandle(handle: string) {
         .from("businesses")
         .select(
             `
-                id, slug, name, approval_status, description, logo_url, cover_image_url, category,
+                id, slug, name, approval_status, is_sample, description, logo_url, cover_image_url, category,
+                contact_email,
                 website_url, menu_url, booking_url, phone,
                 whatsapp, bio_notice, bio_notice_until, bio_accent, google_review_url,
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
@@ -164,16 +169,57 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     if (!business) return { title: "Not found", robots: { index: false } };
 
+    const location = business.business_locations?.[0] ?? null;
+
+    // "Harbour Grind, Clifton, Bristol": the area and the city people
+    // search for. The address is not in the URL any more, so the title
+    // is where it has to be.
+    const where = [location?.region, location?.city]
+        .filter((part, index, parts) => part && parts.indexOf(part) === index)
+        .join(", ");
+    const place = location?.city ? ` in ${location.city}` : "";
+
+    // A page published before it was claimed has no offers and no card
+    // and cannot have, so neither the title nor the description may
+    // promise either (20270307090000).
+    const unclaimed = business.approval_status !== "approved";
+
+    const description = truncate(
+        business.description ||
+            (unclaimed
+                ? `${business.name} is a ${business.category.toLowerCase()} business${place}, on ${siteName}. Is it yours? Claim the page free.`
+                : `${business.name} is a ${business.category.toLowerCase()} business${place}. See their latest offers and opening hours on ${siteName}.`),
+    );
+
+    const path = handlePath(handle);
+
     return {
-        title: { absolute: `${business.name} on ${siteName}` },
-        description: truncate(
-            business.description || `${business.name}: what's on, and how to find us.`,
-        ),
-        // Their business page is the one search engines should rank.
-        // This is the same business said twice, and the bio link is for
-        // people arriving from a bio rather than from a search.
-        alternates: { canonical: absoluteUrl(businessPath(business)) },
-        robots: { index: false, follow: true },
+        title: where
+            ? unclaimed
+                ? `${business.name}, ${where}`
+                : `${business.name}, ${where}: offers and stamp card`
+            : business.name,
+        description,
+        // This page, not the old address. It is the business's one page
+        // now and the other one redirects here.
+        alternates: { canonical: absoluteUrl(path) },
+        // A demo listing never appears in search. Nor does a page we
+        // built that nobody has claimed: it works for anyone we send
+        // the link to and it is not ours to advertise (lib/indexing.ts).
+        // follow stays on either way, because the links off it are real.
+        robots: business.is_sample
+            ? { index: false, follow: false }
+            : worthIndexing({ unclaimed })
+                ? undefined
+                : { index: false, follow: true },
+        openGraph: {
+            type: "website",
+            url: path,
+            title: business.name,
+            description,
+            // No image named here: naming one overrides the
+            // opengraph-image route beside this file.
+        },
     };
 }
 
@@ -315,16 +361,19 @@ function Block({
         case "hours":
             // Open or shut right now, which is the thing most people
             // are actually checking.
-            return business.hours ? (
-                <Action
-                    href={onward(`${businessPath(business)}#hours`)}
-                    icon={FiClock}
-                    label={openingLabel(business.hours)}
-                    note="See all our hours"
-                    accent={accent}
-                    businessId={business.id}
-                    tap="hours"
-                />
+            //
+            // Not a link. It used to open #hours on the business page,
+            // and that page is retiring before this one has an hours
+            // table of its own -- Phase 3 adds one, and this becomes a
+            // link to it then. A row that goes nowhere is better than a
+            // row that goes somewhere that is not there.
+            return business.hours.length > 0 ? (
+                <div className="flex items-center gap-3 rounded-2xl border border-brand-ink/12 bg-white px-5 py-4">
+                    <FiClock aria-hidden="true" className="size-5 shrink-0" />
+                    <span className="min-w-0 flex-1 font-semibold leading-6">
+                        {openingLabel(business.hours)}
+                    </span>
+                </div>
             ) : null;
 
         case "find_us":
@@ -699,6 +748,38 @@ async function BioContent({ params, searchParams }: PageProps) {
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
 
+    // What a search engine reads. This page is the business's page
+    // now, so the LocalBusiness record belongs here rather than on the
+    // address that redirects to it. Never on a demo listing or an
+    // unclaimed page: both are noindex, and marking up a page we ask
+    // nobody to find is telling Google about a business that has not
+    // agreed to be told about.
+    const indexed =
+        !business.is_sample &&
+        worthIndexing({ unclaimed: business.approval_status !== "approved" });
+    const pageUrl = absoluteUrl(handlePath(handle));
+    const cityPage = location?.city
+        ? ((await getLiveCities()).find((city) => city.name === location.city) ?? null)
+        : null;
+
+    const schema = indexed
+        ? [
+              businessJsonLd({
+                  business,
+                  location,
+                  hours: hours ?? [],
+                  offers: (offers ?? []).map((offer) => ({
+                      title: offer.title,
+                      description: null,
+                      expires_at: null,
+                      path: offerPath(offer),
+                  })),
+                  pageUrl,
+              }),
+              breadcrumbJsonLd({ businessName: business.name, pageUrl, city: cityPage }),
+          ]
+        : [];
+
     // A page nobody has claimed, which is the one we send a business to
     // from an Instagram message. Everybody else arrives here from a bio
     // that only exists once somebody has claimed it, so on an unclaimed
@@ -735,6 +816,14 @@ async function BioContent({ params, searchParams }: PageProps) {
     return (
         <main className="min-h-screen bg-brand-paper pb-16 text-brand-ink">
             <PageViewTracker businessId={business.id} source="bio" />
+
+            {schema.map((entry, index) => (
+                <script
+                    key={index}
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+                />
+            ))}
 
             <div className="mx-auto w-full max-w-lg px-5">
                 {cover && (
@@ -826,7 +915,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                 {/* Ours, at the bottom, the size of a credit. Anything
                     louder and this stops being their page. */}
                 <p className="mt-10 text-center text-xs text-brand-ink/50">
-                    <Link href={onward(businessPath(business))} className="hover:text-brand-accent-text">
+                    <Link href={onward(handlePath(handle))} className="hover:text-brand-accent-text">
                         {business.name} on {siteName}
                     </Link>
                 </p>

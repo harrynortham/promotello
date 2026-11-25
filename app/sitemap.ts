@@ -79,7 +79,11 @@ async function getPublicListings() {
         // it, so the sitemap has to leave it out itself.
         supabase
             .from("businesses")
-            .select("slug, updated_at, approval_status")
+            // The handle, because the sitemap lists the address a
+            // search engine should hold, and /businesses/<slug> now
+            // redirects to it.
+            .select("slug, updated_at, approval_status, business_handles!inner ( handle, is_current )")
+            .eq("business_handles.is_current", true)
             .eq("is_sample", false)
             .is("closed_at", null),
         supabase
@@ -90,9 +94,14 @@ async function getPublicListings() {
     ]);
 
     return {
-        businesses: (businesses ?? []).filter((business) =>
-            worthIndexing({ unclaimed: business.approval_status !== "approved" }),
-        ),
+        businesses: (businesses ?? [])
+            .filter((business) =>
+                worthIndexing({ unclaimed: business.approval_status !== "approved" }),
+            )
+            .map((business) => ({
+                ...business,
+                handle: business.business_handles?.[0]?.handle ?? null,
+            })),
         offers,
     };
 }

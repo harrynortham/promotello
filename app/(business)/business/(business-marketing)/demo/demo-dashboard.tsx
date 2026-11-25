@@ -55,6 +55,7 @@ const redemptions = [
 const listing = {
     id: "demo",
     slug: "harbour-grind-harbourside-bristol-demo",
+    handle: null,
     name: business,
     description: "A harbourside coffee roaster pulling espresso and serving pastries from the bakery next door.",
     logoUrl: null,

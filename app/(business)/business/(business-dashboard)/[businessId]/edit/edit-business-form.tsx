@@ -380,6 +380,7 @@ function BusinessForm({
     const preview: ListingBusiness = {
         id: businessId,
         slug: business.slug ?? "",
+        handle: null,
         name: draft.businessName?.trim() || business.name,
         description: draft.description?.trim() || null,
         logoUrl: business.logo_url,

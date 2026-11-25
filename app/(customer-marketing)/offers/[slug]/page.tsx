@@ -89,7 +89,7 @@ export async function generateMetadata({
     const { data: offer } = await createPublicClient()
         .from("offers")
         .select(
-            "slug, title, discount, description, image_url, businesses!inner ( name, logo_url, is_sample, business_locations ( city, region ) )",
+            "slug, title, discount, description, image_url, businesses!inner ( name, logo_url, is_sample, business_handles ( handle, is_current ), business_locations ( city, region ) )",
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -104,9 +104,14 @@ export async function generateMetadata({
         return { title: own?.title ?? "Offer not found", robots: { index: false } };
     }
 
-    const business = Array.isArray(offer.businesses)
-        ? offer.businesses[0]
-        : offer.businesses;
+    const found = Array.isArray(offer.businesses) ? offer.businesses[0] : offer.businesses;
+    // businessPath() takes the handle when it is there, so unwrapping
+    // it here points every link on this page at /@handle rather than
+    // through the redirect.
+    const business = found && {
+        ...found,
+        handle: found.business_handles?.find((row) => row.is_current)?.handle ?? null,
+    };
 
     const title = business
         ? `${offer.discount} at ${business.name}: ${offer.title}`
@@ -174,6 +179,7 @@ async function OfferContent({ params }: OfferPageProps) {
                     logo_url,
                     approval_status,
                     is_sample,
+                    business_handles ( handle, is_current ),
                     business_locations (
                         name,
                         address_line_1,
@@ -202,9 +208,14 @@ async function OfferContent({ params }: OfferPageProps) {
         notFound();
     }
 
-    const business = Array.isArray(offer.businesses)
-        ? offer.businesses[0]
-        : offer.businesses;
+    const found = Array.isArray(offer.businesses) ? offer.businesses[0] : offer.businesses;
+    // businessPath() takes the handle when it is there, so unwrapping
+    // it here points every link on this page at /@handle rather than
+    // through the redirect.
+    const business = found && {
+        ...found,
+        handle: found.business_handles?.find((row) => row.is_current)?.handle ?? null,
+    };
 
     if (!business) {
         notFound();
