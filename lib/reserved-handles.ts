@@ -1,9 +1,17 @@
-// Handles that cannot be registered as promotello.com/@handle.
-// NOT WIRED IN. The live rule is handle_is_reserved() in the database
-// (supabase/migrations/20270313090000_a_link_worth_putting_in_a_bio.sql), which holds
-// 27 names. This file is the longer list proposed on 25 Nov 2026, to be folded into
-// that function by a migration. Handle shape matches business_handles: a-z, 0-9, hyphens.
-// Compared after normalising: lower case, separators removed, common digit swaps undone.
+// The list of handles nobody can register, and the chains held for
+// approval.
+//
+// The live rule is handle_is_reserved() and handle_needs_review() in
+// the database (20270326090000). This file is where the list is
+// written down and where the migration's arrays were generated from,
+// and tests/unit/reserved-handles.test.ts holds the two together --
+// including the thing that went wrong the first time, which is that
+// both sides squash separators, so a hyphen in the list is cover that
+// does not cover.
+//
+// Handle shape matches business_handles: a-z, 0-9, hyphens. Compared
+// after normalising: lower case, separators removed, common digit
+// swaps undone.
 
 export const RESERVED_HANDLES: readonly string[] = [
   'promotello', 'promo', 'team', 'staff', 'official', 'founder', 'owner', 'support', 'help',
