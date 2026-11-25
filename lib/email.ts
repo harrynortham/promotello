@@ -187,9 +187,14 @@ export function escapeHtml(value: string) {
         .replace(/'/g, "&#39;");
 }
 
-// Where Promotello is, elsewhere. The same six accounts the website's
-// footer links to (socialProfiles), so the two never disagree, and the
+// Where Promotello is, elsewhere: all six of socialProfiles, and the
 // file names are the network keys — nothing to keep in step by hand.
+//
+// The website's footer shows only Instagram now, which the restyle's
+// mockup draws that way (docs/restyle/mockups/18-site-footer.html).
+// All six are still in the site's structured data, so nothing is lost
+// to search; this row is the full list because an email is where
+// somebody checks whether we are a real company.
 //
 // A business deciding whether to put its name next to ours looks for
 // signs we are a real company, and a row of accounts it can go and

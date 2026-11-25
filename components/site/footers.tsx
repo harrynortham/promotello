@@ -4,13 +4,6 @@ import { DIRECTORY_ENABLED } from "@/lib/features";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiExternalLink } from "react-icons/fi";
-import { SocialIcon } from "react-social-icons/component";
-import "react-social-icons/instagram";
-import "react-social-icons/facebook";
-import "react-social-icons/x";
-import "react-social-icons/youtube";
-import "react-social-icons/linkedin";
-import "react-social-icons/tiktok";
 
 import { Button } from "@/components/ui/button";
 import { company, companyDisclosure } from "@/lib/legal";
@@ -35,48 +28,62 @@ const businessLegalLinks: FooterLink[] = [
 
 const socialLinks = socialProfiles;
 
+// The marketing footer (docs/restyle/mockups/18-site-footer.html).
+//
+// Three columns of links, a brand block that asks for the one thing
+// the site wants, and the wordmark across the foot at the size the
+// mockup draws it.
+//
+// The customer variant is the one on "/", which talks to businesses
+// now, so it carries the mockup's own links. The business variant
+// keeps its longer list -- somebody reading /business/pricing has
+// more to go and look at -- in the same shape.
 const marketingFooters = {
     customer: {
         homeHref: "/",
-        tagline: "Discover great local offers. Save them to your wallet. Enjoy more for less.",
+        tagline: "One page for your shop, in your bio and in your window. We count who walks in.",
         groups: [
-            // The directory group, only while the directory is shown
-            // (lib/features.ts). A footer full of links to a page that
-            // sends you back here is worse than a shorter footer.
-            ...(DIRECTORY_ENABLED
-                ? [
-                      {
-                          title: "Explore",
-                          links: [
-                              { label: "Browse offers", href: "/offers" },
-                              { label: "Categories", href: "/categories" },
-                              { label: "Businesses", href: "/businesses" },
-                          ],
-                      },
-                  ]
-                : []),
             {
-                title: "Your account",
+                title: "Product",
                 links: [
-                    { label: "Loyalty cards", href: "/dashboard/loyalty" },
-                    { label: "My vouchers", href: "/dashboard/redemptions" },
-                    { label: "Help centre", href: "/help" },
+                    { label: "How it works", href: "/business/how-it-works" },
+                    // There is no bio section on the features page yet,
+                    // and the demo is the only place that shows a real
+                    // one. The features copy is phase 7.
+                    { label: "Your bio page", href: "/business/demo" },
+                    { label: "Offers", href: "/business/features#offers" },
+                    { label: "Stamp cards", href: "/business/features#loyalty" },
+                    { label: "QR posters", href: "/business/features#posters" },
+                    { label: "Pricing", href: "/business/pricing" },
                 ],
             },
             {
                 title: "Promotello",
                 links: [
-                    { label: "About us", href: "/about" },
-                    { label: "Promote your business", href: "/business" },
+                    { label: "About", href: "/about" },
+                    { label: "Blog", href: "/blog" },
+                    { label: "Help", href: "/help" },
                     { label: "Contact", href: "/contact" },
+                    { label: "Log in", href: "/login" },
                 ],
             },
-            { title: "Legal", links: legalLinks },
+            // The mockup's four, with its shorter labels. Refunds
+            // belongs here now: the page above this one is asking a
+            // business to pay for something.
+            {
+                title: "The small print",
+                links: [
+                    { label: "Terms", href: "/legal/terms" },
+                    { label: "Privacy", href: "/legal/privacy" },
+                    { label: "Cookies", href: "/legal/cookies" },
+                    { label: "Refunds", href: "/legal/refunds" },
+                ],
+            },
         ],
     },
     business: {
         homeHref: "/business",
-        tagline: "Turn first-time visitors into regulars. A local directory, offers, QR posters and stamp cards for local businesses.",
+        tagline: "One page for your shop, in your bio and in your window. We count who walks in.",
         groups: [
             {
                 title: "Product",
@@ -107,7 +114,7 @@ const marketingFooters = {
                     { label: "Contact", href: "/business/contact" },
                 ],
             },
-            { title: "Legal", links: businessLegalLinks },
+            { title: "The small print", links: businessLegalLinks },
         ],
     },
 } satisfies Record<string, { homeHref: string; tagline: string; groups: { title: string; links: FooterLink[] }[] }>;
@@ -115,73 +122,112 @@ const marketingFooters = {
 // Full footer for the public customer and business marketing pages.
 export function MarketingFooter({ variant }: { variant: keyof typeof marketingFooters }) {
     const config = marketingFooters[variant];
+    const instagram = socialLinks.find((social) => social.network === "instagram");
 
     return (
-        <footer className="mt-auto bg-foreground px-6 text-background print:hidden">
-            <div className="mx-auto max-w-7xl py-12">
-                <div className="flex flex-wrap gap-10 lg:flex-nowrap lg:justify-between lg:gap-12">
-                    <div className="min-w-0 basis-full lg:flex-2">
-                        <Link href={config.homeHref} aria-label="Promotello home" className="inline-flex max-w-full">
-                            <Image
-                                src="/brand/promotello-horizontal-white.svg"
-                                alt="Promotello"
-                                width={180}
-                                height={48}
-                                className="h-auto max-w-full"
-                            />
-                        </Link>
+        <footer className="mt-auto bg-brand-ink px-5 pb-16 pt-6 text-brand-paper print:hidden">
+            <div className="mx-auto max-w-[1120px]">
+                <div className="flex flex-col gap-11 border-t-2 border-[#3A3731] pt-12">
+                    <div className="flex flex-wrap gap-x-8 gap-y-10">
+                        <div className="flex min-w-0 flex-[2_1_280px] flex-col items-start gap-4">
+                            <Link
+                                href={config.homeHref}
+                                aria-label="Promotello home"
+                                className="font-heading text-3xl font-extrabold leading-none tracking-[-1px]"
+                            >
+                                promotello<span className="text-brand-accent">.</span>
+                            </Link>
 
-                        <p className="text-sm text-balance">{config.tagline}</p>
+                            <p className="max-w-80 text-[17px] leading-relaxed text-[#D9D4C8]">
+                                {config.tagline}
+                            </p>
 
-                        <nav aria-label="Social media" className="mt-5 flex flex-wrap gap-2">
-                            {socialLinks.map((social) => (
-                                <SocialIcon
-                                    key={social.network}
-                                    url={social.url}
-                                    network={social.network}
-                                    label={social.label}
-                                    title={social.label}
+                            <Link
+                                href="/business/register"
+                                className="flex min-h-[50px] items-center rounded-full bg-brand-accent px-[22px] font-heading text-[17px] font-extrabold text-brand-on-accent"
+                            >
+                                Claim your free page
+                            </Link>
+
+                            {instagram && (
+                                <a
+                                    href={instagram.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    bgColor="transparent"
-                                    fgColor="currentColor"
-                                    style={{ width: 40, height: 40 }}
-                                    className="rounded-full bg-background text-foreground transition-colors hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-                                />
-                            ))}
-                        </nav>
+                                    className="flex min-h-11 items-center gap-2.5 text-base font-semibold"
+                                >
+                                    <svg
+                                        aria-hidden="true"
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                                        <circle cx="12" cy="12" r="4" />
+                                        <path d="M17.5 6.5h.01" />
+                                    </svg>
+                                    @promotello
+                                </a>
+                            )}
+                        </div>
+
+                        {config.groups.map((group) => (
+                            <nav
+                                key={group.title}
+                                aria-label={group.title}
+                                className="flex min-w-0 flex-[1_1_150px] flex-col gap-1.5"
+                            >
+                                <h2 className="mb-1 text-[13px] font-semibold uppercase tracking-[1.5px] text-[#A8A39A]">
+                                    {group.title}
+                                </h2>
+
+                                <ul>
+                                    {group.links.map((link: FooterLink) => (
+                                        <li key={link.href}>
+                                            <Link
+                                                href={link.href}
+                                                className="flex min-h-11 items-center gap-1 text-base font-medium underline-offset-4 hover:underline"
+                                            >
+                                                {link.label}
+                                                {link.external && (
+                                                    <FiExternalLink
+                                                        aria-hidden="true"
+                                                        className="size-3.5"
+                                                    />
+                                                )}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        ))}
                     </div>
 
-                    {config.groups.map((group) => (
-                        <nav
-                            key={group.title}
-                            aria-label={`${group.title} links`}
-                            className="min-w-0 basis-[calc(50%-1.25rem)] lg:flex-1"
-                        >
-                            <h2 className="text-sm font-semibold">{group.title}</h2>
+                    {/* The wordmark across the foot, as big as the page
+                        is wide. Decoration: the real one is at the top
+                        of this footer and leads home. */}
+                    <div
+                        aria-hidden="true"
+                        className="-mx-1 overflow-hidden whitespace-nowrap font-heading font-extrabold leading-[0.8] tracking-[-0.05em] text-[#24221F]"
+                        style={{ fontSize: "clamp(64px, 17.5vw, 212px)" }}
+                    >
+                        promotello<span className="text-brand-accent">.</span>
+                    </div>
 
-                            <ul className="mt-5 space-y-3">
-                                {group.links.map((link: FooterLink) => (
-                                    <li key={link.href}>
-                                        <Link
-                                            href={link.href}
-                                            className="inline-flex items-center gap-1 text-sm text-background/75 underline-offset-4 transition-colors hover:text-background hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
-                                        >
-                                            {link.label}
-                                            {link.external && (
-                                                <FiExternalLink aria-hidden="true" className="size-3.5" />
-                                            )}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </nav>
-                    ))}
-                </div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-[#A8A39A]">
+                        <span>
+                            &copy; 2026 {company.name} &middot; {companyDisclosure()}
+                        </span>
 
-                <div className="mt-10 space-y-2 border-t border-background/20 pt-6 text-xs leading-5 text-background/60">
-                    <p>&copy; 2026 {company.name}. All rights reserved.</p>
-                    <p>{companyDisclosure()}</p>
+                        <span className="-rotate-3 rounded-md bg-brand-paper px-2.5 py-[5px] font-heading text-[13px] font-extrabold uppercase tracking-[1px] text-brand-ink">
+                            Made for the high street
+                        </span>
+                    </div>
                 </div>
             </div>
         </footer>
