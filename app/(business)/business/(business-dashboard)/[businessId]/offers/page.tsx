@@ -248,8 +248,12 @@ async function OffersContent({ params }: PageProps) {
                             Offers
                         </p>
 
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                            {business?.name ?? "Business offers"}
+                        {/* The shell says whose dashboard this is, so
+                            the page says what the page is
+                            (docs/restyle/mockups/source/
+                            setup-and-dashboard-flow.dc.html). */}
+                        <h1 className="mt-3 font-heading text-4xl font-extrabold tracking-tight">
+                            Offers
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-brand-ink/65">

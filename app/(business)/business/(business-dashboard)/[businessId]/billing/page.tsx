@@ -470,7 +470,7 @@ async function PlanOptions({
         {
             tier: "pro",
             name: "Pro",
-            tagline: "Bring customers back with a loyalty card, followers and review prompts.",
+            tagline: "Bring customers back with a stamp card, followers and review prompts.",
             monthly: proMonthly,
             yearly: "pro_yearly",
             plusLabel: "Everything in Free, plus:",
@@ -507,7 +507,7 @@ async function PlanOptions({
                     <AlertTitle>Your page is still being checked</AlertTitle>
                     <AlertDescription>
                         That doesn&apos;t hold a trial up. Start one today and build your
-                        loyalty card, your posters and your offers while you wait — they
+                        stamp card, your posters and your offers while you wait — they
                         all go live with the page, usually the same day.
                     </AlertDescription>
                 </Alert>

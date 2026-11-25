@@ -64,7 +64,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
         <div className="text-brand-ink">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
-                Loyalty cards
+                Stamp cards
             </Button>
 
             <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

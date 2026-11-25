@@ -4,7 +4,7 @@ import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
 import { createClient } from "@/utils/supabase/server";
 
 // Who is asking and what they are allowed to do, for the pages that
-// build or change a loyalty card.
+// build or change a stamp card.
 export async function loadLoyaltyEditor(businessId: string) {
     const supabase = await createClient();
 

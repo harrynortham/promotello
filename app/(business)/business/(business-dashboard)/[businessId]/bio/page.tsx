@@ -140,7 +140,7 @@ async function BioContent({ params }: PageProps) {
         loyalty: {
             note: card ? `${card.stamps_required} stamps for ${card.reward.toLowerCase()}` : nothing,
             edit: `${dashboard}/loyalty`,
-            locked: hasPro ? undefined : "A loyalty card comes with Pro",
+            locked: hasPro ? undefined : "A stamp card comes with Pro",
             empty: !card,
         },
         links: {

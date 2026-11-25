@@ -1,0 +1,40 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
+// What the dashboard's pages sit on.
+//
+// The shell is dark now, and the overview is built for it. The other
+// thirteen pages were written for a light page: they are full of ink
+// text, hairline ink borders and white cards, and roughly four
+// hundred of those. Most are right as they are -- a paper card on ink
+// is exactly the mockup -- and only the text directly on the
+// background is wrong, which cannot be told apart by searching for a
+// class name. It needs looking at, page by page.
+//
+// So until a page has been through that, it gets a paper surface and
+// reads as it always did. This is a bridge, not a design: a page that
+// still needs it is a page that has not been converted yet.
+const darkPages = [/^$/];
+
+export function DashboardSurface({
+    businessId,
+    children,
+}: {
+    businessId: string;
+    children: React.ReactNode;
+}) {
+    const pathname = usePathname();
+    const base = `/business/${businessId}`;
+    const section = pathname.startsWith(base) ? pathname.slice(base.length) : "";
+
+    if (darkPages.some((pattern) => pattern.test(section))) {
+        return <main className="min-w-0">{children}</main>;
+    }
+
+    return (
+        <main className="min-w-0 rounded-[22px] bg-brand-paper p-6 text-brand-ink sm:p-8">
+            {children}
+        </main>
+    );
+}

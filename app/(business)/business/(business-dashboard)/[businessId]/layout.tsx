@@ -2,11 +2,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BusinessMobileNav } from "@/components/business-mobile-nav";
 import { BusinessPageLink } from "@/components/business-page-link";
-import { BusinessSidebarNav } from "@/components/business-sidebar-nav";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { BusinessTabsNav } from "@/components/business-tabs-nav";
+import { BusinessBottomNav } from "@/components/business-bottom-nav";
+import { DashboardSurface } from "@/components/dashboard-surface";
 import { BusinessSwitcher } from "@/components/business-switcher";
 import { BusinessPlanBadge } from "@/components/business-plan-badge";
 import { BusinessStatusBadge } from "@/components/business-status-badge";
@@ -37,31 +40,24 @@ type Business = {
 
 function BusinessLayoutLoading() {
     return (
-        <div className="bg-brand-paper">
-            <div className="mx-auto flex max-w-7xl gap-8 px-6 py-8">
-                <aside className="hidden w-64 shrink-0 lg:block">
-                    <div className="rounded-xl border border-brand-ink/10 bg-white p-5">
-                        <Skeleton className="h-10 w-full rounded-lg" />
-                        <Skeleton className="mt-5 h-8 w-48 rounded-lg" />
-                        <Skeleton className="mt-3 h-6 w-24 rounded-full" />
-
-                        <Separator className="my-5" />
-
-                        <div className="space-y-3">
-                            {[1, 2, 3, 4, 5].map((item) => (
-                                <Skeleton
-                                    key={item}
-                                    className="h-9 w-full rounded-lg"
-                                />
-                            ))}
-                        </div>
+        <div className="min-h-screen bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 pb-28 lg:pb-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <Skeleton className="h-8 w-56 rounded-lg bg-brand-paper/10" />
+                        <Skeleton className="mt-2 h-6 w-32 rounded-full bg-brand-paper/10" />
                     </div>
-                </aside>
 
-                <main className="min-w-0 flex-1">
-                    <Skeleton className="h-10 w-full rounded-lg" />
-                    <Skeleton className="mt-8 h-96 w-full rounded-xl" />
-                </main>
+                    <Skeleton className="h-11 w-32 rounded-full bg-brand-paper/10" />
+                </div>
+
+                <div className="hidden flex-wrap gap-2 lg:flex">
+                    {[1, 2, 3, 4, 5].map((item) => (
+                        <Skeleton key={item} className="h-11 w-28 rounded-full bg-brand-paper/10" />
+                    ))}
+                </div>
+
+                <Skeleton className="h-96 w-full rounded-[22px] bg-brand-paper/10" />
             </div>
         </div>
     );
@@ -151,78 +147,80 @@ async function BusinessLayoutContent({
         membership.role === "owner" || membership.role === "admin";
 
     return (
-        <div className="bg-brand-paper">
-            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:flex-row lg:items-start">
-                <div className="flex items-center justify-between lg:hidden">
+        // The dashboard is dark now (docs/restyle/mockups/
+        // 01-dashboard-today.html): ink behind, paper cards on top. It
+        // is a working surface rather than a page to read, and the
+        // mockups draw it as one.
+        <div className="min-h-screen bg-brand-ink text-brand-paper">
+            {/* Room at the foot for the bottom bar, which floats over
+                everything on a phone. */}
+            <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 pb-28 lg:pb-8">
+                <header className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-semibold text-brand-ink">
-                            <span className="truncate">{currentBusiness.name}</span>
+                        <div className="flex items-start gap-1.5">
+                            <h2 className="min-w-0 truncate font-heading text-2xl font-extrabold tracking-tight">
+                                {currentBusiness.name}
+                            </h2>
 
-                            <BusinessPageLink business={currentBusiness} />
-                        </p>
+                            <BusinessPageLink business={currentBusiness} className="mt-1.5" />
+                        </div>
 
-                        <p className="text-sm text-brand-ink/70">
-                            Business management
-                        </p>
-                    </div>
-
-                    <BusinessMobileNav
-                        businessId={businessId}
-                        businessName={currentBusiness.name}
-                        businessSlug={currentBusiness.slug}
-                        businessLogoUrl={currentBusiness.logo_url}
-                        approvalStatus={currentBusiness.approval_status}
-                        reviewRequested={Boolean(currentBusiness.review_requested_at)}
-                        tier={plan.tier}
-                        trialing={plan.trialing}
-                        canManage={canManage}
-                        businesses={businesses}
-                    />
-                </div>
-
-                <aside className="hidden w-64 shrink-0 lg:sticky lg:top-24 lg:block">
-                    <div className="rounded-xl border border-brand-ink/10 bg-white p-5 shadow-sm">
-                        <BusinessSwitcher
-                            currentBusinessId={businessId}
-                            businesses={businesses}
-                        />
-
-                        <Separator className="my-5" />
-
-                        {/* The page customers see, a click from every
-                            dashboard page rather than only the overview.
-                            A business still waiting for approval sees its
-                            own page as a preview. */}
-                        <h2 className="flex items-start gap-1.5 text-xl font-semibold text-brand-ink">
-                            <span className="min-w-0">{currentBusiness.name}</span>
-
-                            <BusinessPageLink business={currentBusiness} className="mt-1" />
-                        </h2>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {/* Both badges are built for a light page:
+                                an outline badge takes the foreground
+                                colour, which is ink, and an ink badge on
+                                ink is a blank pill. */}
                             <BusinessStatusBadge
                                 status={currentBusiness.approval_status}
                                 reviewRequested={Boolean(currentBusiness.review_requested_at)}
+                                className="border-brand-paper/25 bg-transparent text-brand-paper"
                             />
 
-                            <BusinessPlanBadge tier={plan.tier} trialing={plan.trialing} />
+                            <BusinessPlanBadge
+                                tier={plan.tier}
+                                trialing={plan.trialing}
+                                className="border-brand-paper/25 text-brand-paper"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Its own line on a phone, where the switcher
+                        and the button together are wider than the
+                        screen; beside the name once there is room. */}
+                    <div className="flex w-full min-w-0 items-center gap-2 lg:w-auto lg:shrink-0">
+                        {/* The switcher's own trigger is w-full, so
+                            it needs a box that can shrink or it takes
+                            the row and pushes the button off the
+                            side. */}
+                        <div className="min-w-0 flex-1 lg:max-w-56">
+                            <BusinessSwitcher
+                                currentBusinessId={businessId}
+                                businesses={businesses}
+                            />
                         </div>
 
-                        <Separator className="my-5" />
-
-                        <BusinessSidebarNav
-                            businessId={businessId}
-                            canManage={canManage}
-                        />
-
-                        <Separator className="my-5" />
-
-                        <FeedbackDialog businessId={businessId} />
+                        <Button
+                            render={<Link href={`/business/${businessId}/offers/new`} />}
+                            nativeButton={false}
+                            className="shrink-0 font-heading font-extrabold"
+                        >
+                            New offer
+                        </Button>
                     </div>
-                </aside>
+                </header>
 
-                <main className="min-w-0 flex-1">{children}</main>
+                {/* Pills on a wide screen, a bottom bar on a phone.
+                    Both read the same five destinations. */}
+                <div className="hidden lg:block">
+                    <BusinessTabsNav businessId={businessId} canManage={canManage} />
+                </div>
+
+                <DashboardSurface businessId={businessId}>{children}</DashboardSurface>
+
+                <FeedbackDialog businessId={businessId} />
             </div>
+
+            <BusinessBottomNav businessId={businessId} canManage={canManage} />
         </div>
     );
 }

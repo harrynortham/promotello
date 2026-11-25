@@ -51,16 +51,16 @@ async function NewLoyaltyCard({ params }: PageProps) {
         <div className="text-brand-ink">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
-                Loyalty cards
+                Stamp cards
             </Button>
 
             <header className="mt-6">
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                    {current ? "Change the deal" : "New loyalty card"}
+                    {current ? "Change the deal" : "New stamp card"}
                 </p>
 
                 <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                    {current ? "Start a new card" : "Start your loyalty card"}
+                    {current ? "Start a new card" : "Start your stamp card"}
                 </h1>
 
                 <p className="mt-3 max-w-2xl text-brand-ink/65">

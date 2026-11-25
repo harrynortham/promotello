@@ -89,7 +89,7 @@ export function CloseBusiness({
                             </strong>{" "}
                             Its page says you have left straight away, and it drops out of
                             the listings within a few minutes. Nobody new can join its
-                            loyalty card or claim its offers from the moment you confirm.
+                            stamp card or claim its offers from the moment you confirm.
                         </li>
 
                         <li>

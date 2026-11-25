@@ -105,7 +105,7 @@ export function BioManager({
     const names: Record<BioKind, string> = {
         notice: "A notice",
         offers: "Your offers",
-        loyalty: "Your loyalty card",
+        loyalty: "Your stamp card",
         links: "Your own links",
         booking: "Book with us",
         menu: "See the menu",

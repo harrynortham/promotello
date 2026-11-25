@@ -162,7 +162,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
 
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/70">
                         Takes {business.name} off Promotello: it leaves the directory, its
-                        offers stop showing and nobody new can join its loyalty card.
+                        offers stop showing and nobody new can join its stamp card.
                         Nothing is deleted, customers keep what they have collected, and
                         you can reopen it whenever you like. Anything else you run is
                         untouched.

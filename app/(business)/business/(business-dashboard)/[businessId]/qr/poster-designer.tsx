@@ -290,7 +290,7 @@ export function PosterDesigner({
                             <option value="review">Review us: a scan opens your Google reviews</option>
                         )}
                         {loyalty && (
-                            <option value="loyalty">Loyalty card: {loyalty.name}</option>
+                            <option value="loyalty">Stamp card: {loyalty.name}</option>
                         )}
                         {offers.map((option) => {
                             // An offer still being checked can't be pointed at

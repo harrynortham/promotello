@@ -175,7 +175,7 @@ const welcomeSteps = (trialLength: string) => [
     },
     {
         icon: FiAward,
-        title: "Your loyalty card",
+        title: "Your stamp card",
         description:
             "Digital stamps that live in a phone rather than the bottom of a bag, so the next one is worth walking past somewhere else for.",
         time: `On Pro, free for ${trialLength}`,

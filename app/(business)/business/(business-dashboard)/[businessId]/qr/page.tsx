@@ -86,7 +86,7 @@ function describeTarget(target: ReturnType<typeof qrTarget>) {
     }
 
     if (target.kind === "card") {
-        return "your loyalty card, ready to join";
+        return "your stamp card, ready to join";
     }
 
     if (target.kind === "follow") {
@@ -239,7 +239,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                             Put a QR poster in your window, by the till or on
                             tables. A scan opens whatever you point it at —
                             your business profile page, one offer, or your
-                            loyalty card — and you see how many scans each
+                            stamp card — and you see how many scans each
                             spot gets.
                         </p>
                         {/* The sheets have existed for weeks and were
@@ -486,7 +486,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     {target.kind === "offer" && target.name
                                                         ? `“${target.name}” offer`
                                                         : target.kind === "card"
-                                                            ? "your loyalty card"
+                                                            ? "your stamp card"
                                                             : target.kind === "follow"
                                                                 ? "a follow: one scan and they're on your list"
                                                                 : target.kind === "review"

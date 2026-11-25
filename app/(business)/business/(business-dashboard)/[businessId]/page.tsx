@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+
+import { daysAgo } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import { FiExternalLink } from "react-icons/fi";
 
@@ -33,7 +34,6 @@ import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
 import { SharePanel } from "@/components/share-panel";
 import { businessShareCaption, shareLink } from "@/lib/share";
-import { storedImage } from "@/lib/images";
 import { uploadedCover } from "@/lib/business-images";
 import { createClient } from "@/utils/supabase/server";
 
@@ -144,9 +144,13 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         notFound();
     }
 
+    const weekAgo = daysAgo(7);
+
     const [
         { data: offerRows },
         { count: redemptionCount },
+        { count: weekRedemptions },
+        { count: weekFollowers },
         { data: locations },
         { data: hours },
         { count: memberCount },
@@ -178,6 +182,29 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 { count: "exact", head: true },
             )
             .eq("offers.business_id", businessId),
+
+        // The same two, for the last seven days: what the overview
+        // opens with is this week rather than all time, because a
+        // number that only ever goes up stops being news.
+        supabase
+            .from("offer_redemptions")
+            .select(
+                `
+                    id,
+                    offers!inner (
+                        business_id
+                    )
+                `,
+                { count: "exact", head: true },
+            )
+            .eq("offers.business_id", businessId)
+            .gte("created_at", weekAgo),
+
+        supabase
+            .from("business_followers")
+            .select("business_id", { count: "exact", head: true })
+            .eq("business_id", businessId)
+            .gte("created_at", weekAgo),
 
         supabase
             .from("business_locations")
@@ -426,7 +453,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 {
                     id: "qr",
                     label: loyaltyCount
-                        ? "Put your loyalty card in the window"
+                        ? "Put your stamp card in the window"
                         : posterOffer
                             ? "Put your offer in the window"
                             : "Print a QR poster",
@@ -441,7 +468,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 },
                 {
                     id: "loyalty",
-                    label: "Start a loyalty card",
+                    label: "Start a stamp card",
                     description: "Digital stamps that turn first visits into regulars.",
                     completed: Boolean(loyaltyCount),
                     href: hasPro ? `${base}/loyalty` : `${base}/billing`,
@@ -460,7 +487,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 {
                     id: "team",
                     label: "Invite your team",
-                    description: "So staff can check codes and stamp loyalty cards.",
+                    description: "So staff can check codes and stamp stamp cards.",
                     completed: Boolean(memberCount && memberCount > 1),
                     href: `${base}/team`,
                     action: "Invite team",
@@ -471,56 +498,70 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
     return (
         <div className="space-y-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        Overview
-                    </p>
+            {/* The overview opens with a sentence rather than a
+                dashboard (docs/restyle/mockups/01-dashboard-today.html).
+                The number is the week's, and the words around it say
+                what it means without anybody having to work it out.
 
-                    <div className="mt-3 flex items-center gap-4">
-                        {storedImage(business.logo_url) ? (
-                            <Link
-                                href={`/business/${businessId}/logo`}
-                                aria-label="Change your logo"
-                                className="shrink-0"
+                Before there is anything to count it says what happens
+                next instead, because "0 people grabbed your offer" is a
+                worse first screen than no screen at all. */}
+            <section>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+                    This week on your street
+                </p>
+
+                <h1 className="mt-3 max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                    {!isLive ? (
+                        "Your page is nearly ready."
+                    ) : weekRedemptions ? (
+                        <>
+                            {weekRedemptions} {weekRedemptions === 1 ? "person" : "people"} used
+                            your offer.
+                        </>
+                    ) : approvedOffers.length ? (
+                        "Quiet week. Your offer is live and waiting."
+                    ) : (
+                        "Put an offer up and give them a reason to come in."
+                    )}
+                </h1>
+
+                {isLive && (
+                    <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+                        {[
+                            {
+                                value: weekRedemptions ?? 0,
+                                label: "walked in and used it",
+                            },
+                            {
+                                value: weekFollowers ?? 0,
+                                label: "new faces this week",
+                            },
+                            {
+                                // Claimed and not yet spent: people who
+                                // mean to come in and have not yet.
+                                value: Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0),
+                                label: "still holding a coupon",
+                            },
+                        ].map((tile) => (
+                            <div
+                                key={tile.label}
+                                className="rounded-[22px] bg-[#24221F] px-6 py-5"
                             >
-                                <Image
-                                    src={storedImage(business.logo_url)!}
-                                    alt=""
-                                    width={64}
-                                    height={64}
-                                    className="size-16 rounded-xl border border-brand-ink/10 bg-white object-cover shadow-sm"
-                                />
-                            </Link>
-                        ) : (
-                            // Until there's a logo, the initial stands in and leads to adding one.
-                            <Link
-                                href={`/business/${businessId}/logo`}
-                                aria-label="Add your logo"
-                                className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-accent-text/40 bg-[#E8E2D3] text-2xl font-semibold text-brand-accent-text transition hover:border-brand-accent-text"
-                            >
-                                {business.name.charAt(0).toUpperCase()}
-                            </Link>
-                        )}
-
-                        <h1 className="text-4xl font-semibold tracking-tight">
-                            {business.name}
-                        </h1>
-                    </div>
-
-                    {/* The first screen anybody sees. It says what
-                        Promotello does for them rather than what this
-                        screen is called, and it says the same thing on
-                        day one and a year in — the card below it comes
-                        and goes, so a line about what is in it would be
-                        wrong half the time. */}
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        {isLive
-                            ? `Everything ${business.name} does on Promotello, in one place: offers that bring people in, QR posters that get them scanning, and a loyalty card that brings them back. How it is all going is below.`
-                            : `Everything ${business.name} will do on Promotello starts here: offers that bring people in, QR posters that get them scanning, and a loyalty card that brings them back. Nothing is public until we have checked your page, which is usually the same day.`}
-                    </p>
-                </div>
-            </div>
+                                <dt className="sr-only">{tile.label}</dt>
+                                <dd>
+                                    <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                        {tile.value}
+                                    </span>
+                                    <span className="mt-1 block text-sm text-brand-paper/60">
+                                        {tile.label}
+                                    </span>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </section>
 
             {isWelcome && !awaitingSend && (
                 <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
@@ -541,7 +582,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     <AlertDescription>
                         <p>
                             It has left the directory, its offers aren&apos;t showing and
-                            nobody new can join its loyalty card. Nothing has been deleted,
+                            nobody new can join its stamp card. Nothing has been deleted,
                             and the stamps and vouchers your customers are holding are
                             still theirs. Anything else you run is unaffected.
                         </p>
@@ -561,7 +602,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     <AlertTitle>{business.name} is open again</AlertTitle>
                     <AlertDescription>
                         It is back in the directory exactly as it was, with its offers and
-                        its loyalty card.
+                        its stamp card.
                     </AlertDescription>
                 </Alert>
             )}
@@ -629,7 +670,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         <AlertDescription>
                             It isn&apos;t visible to customers.{" "}
                             {business.approval_status === "suspended"
-                                ? "Nothing is deleted: your offers, your loyalty cards and their stamps are all still here."
+                                ? "Nothing is deleted: your offers, your stamp cards and their stamps are all still here."
                                 : null}{" "}
                             <Link href="/business/contact" className="underline underline-offset-4">
                                 Contact us
@@ -661,68 +702,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             <FromYourEmail businessId={businessId} offer={fromEmail.offer} card={fromEmail.card} />
 
             <BusinessOnboardingChecklist groups={checklist} setupHref={`/business/setup/${businessId}`} />
-
-            {isLive && (
-            // Two across on a phone: four counts stacked full width is
-            // most of a screen given over to four numbers.
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm font-medium text-brand-ink/70">
-                            Total offers
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <p className="text-3xl font-semibold sm:text-4xl">
-                            {offers.length}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm font-medium text-brand-ink/70">
-                            Approved offers
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <p className="text-3xl font-semibold sm:text-4xl">
-                            {approvedOffers.length}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm font-medium text-brand-ink/70">
-                            Total claims
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <p className="text-3xl font-semibold sm:text-4xl">
-                            {totalClaims}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm font-medium text-brand-ink/70">
-                            Redemptions
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <p className="text-3xl font-semibold sm:text-4xl">
-                            {redemptionCount ?? 0}
-                        </p>
-                    </CardContent>
-                </Card>
-            </div>
-            )}
 
             {lowInventoryOffers.length > 0 && (
                 <Alert className="border-orange-200 bg-orange-50 text-orange-800">

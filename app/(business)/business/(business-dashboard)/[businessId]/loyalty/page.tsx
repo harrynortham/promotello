@@ -65,8 +65,8 @@ type Program = {
 
 const errorMessages: Record<string, string> = {
     invalid: "Choose between 3 and 20 stamps and describe the reward in 2 to 80 characters.",
-    pro: "Loyalty cards are part of Pro. Upgrade to start a stamp card.",
-    save: "We couldn't save the loyalty card. Please try again.",
+    pro: "Stamp cards are part of Pro. Upgrade to start a stamp card.",
+    save: "We couldn't save the stamp card. Please try again.",
     name: "You have had a card with that name before, so this one needs a different name — even a closed card keeps hold of its own.",
     frozen: "Customers are collecting that card, so its stamps and reward stay as they are. Start a new card to change the deal.",
     code: "That doesn't look like a card code. Codes are 10 letters and numbers.",
@@ -261,7 +261,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Loyalty card
+                            Stamp card
                         </p>
                         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                             Reward your regulars
@@ -303,7 +303,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
 
                 {saved && !error && (
                     <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
-                        <AlertTitle>Loyalty card saved</AlertTitle>
+                        <AlertTitle>Stamp card saved</AlertTitle>
                         {/* The business page is the quiet half of this: it
                             reaches people already looking us up. A poster
                             by the till reaches the ones standing in front
@@ -360,13 +360,13 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                             businessLogoUrl={business?.logo_url ?? null}
                             suggested={fromEmail.card}
                             program={null}
-                            submitLabel="Start loyalty card"
+                            submitLabel="Start stamp card"
                             locked={!hasPro}
                             trialLength={freeFor(await trialOnOffer())}
                 trialSpent={trialSpent}
                         />
                     ) : (
-                        <p className="mt-8 text-brand-ink/65">Ask a business owner or admin to set up the loyalty card.</p>
+                        <p className="mt-8 text-brand-ink/65">Ask a business owner or admin to set up the stamp card.</p>
                     )
                 ) : (
                     <>
@@ -386,7 +386,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
 
                         <AlertDescription>
                             <p className="text-brand-ink/75">
-                                A loyalty card is part of Pro. Everyone already collecting
+                                A stamp card is part of Pro. Everyone already collecting
                                 keeps their stamps and you can carry on stamping them —
                                 but nobody new can join until you are back on Pro.
                             </p>
@@ -640,7 +640,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     <section id="issued" className="mt-10 scroll-mt-24">
                         <div className="flex flex-wrap items-end justify-between gap-3">
                             <div>
-                                <h3 className="text-lg font-semibold">Loyalty cards issued</h3>
+                                <h3 className="text-lg font-semibold">Stamp cards issued</h3>
 
                                 <p className="mt-1 max-w-2xl text-sm text-brand-ink/65">
                                     Every card a customer is carrying, on any of your
@@ -727,7 +727,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 </ul>
 
                                 <Pager
-                                    label="Loyalty cards issued"
+                                    label="Stamp cards issued"
                                     basePath={basePath}
                                     param="issued"
                                     page={issuedPage.page}
