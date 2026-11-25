@@ -12,3 +12,18 @@
 export const BRAND_INK = "#151412";
 export const BRAND_ACCENT = "#C8F53C";
 export const BRAND_PAPER = "#F4F0E6";
+
+// The greys between ink and paper, for the same places. They are warm
+// -- mixed towards the paper rather than towards blue -- because the
+// old set was tinted to the navy the brand no longer uses, and a cool
+// grey next to #F4F0E6 reads as a mistake rather than as a shade.
+//
+// Named by what they are for. BRAND_MUTED is body text that is not
+// the main line; BRAND_FAINT is small print; BRAND_LINE is a border.
+export const BRAND_MUTED = "#4A463E";
+export const BRAND_FAINT = "#7D776C";
+export const BRAND_LINE = "#3A3731";
+
+// On ink, where the same roles need to be lighter rather than darker.
+export const BRAND_MUTED_ON_INK = "#D9D4C8";
+export const BRAND_FAINT_ON_INK = "#A8A39A";

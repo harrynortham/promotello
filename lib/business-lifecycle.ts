@@ -1,4 +1,4 @@
-import { BRAND_ACCENT, BRAND_INK } from "@/lib/brand";
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_INK } from "@/lib/brand";
 import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
@@ -775,7 +775,7 @@ function personalEmail({ to, subject, paragraphs, unsubscribeToken }: { to: stri
 <div style="max-width:520px">
 ${paragraphs.map((text) => `<p style="margin:0 0 14px">${linked(text)}</p>`).join("\n")}
 <p style="margin:0 0 14px">${signature.map(e).join("<br>")}</p>
-<p style="margin:24px 0 0;font-size:12px;color:#6b7387">You're getting this because you run a business on Promotello. <a href="${e(settings)}" style="color:#6b7387">Turn off setup tips</a></p>
+<p style="margin:24px 0 0;font-size:12px;color:${BRAND_FAINT}">You're getting this because you run a business on Promotello. <a href="${e(settings)}" style="color:${BRAND_FAINT}">Turn off setup tips</a></p>
 </div>
 ${emailCompanyFooter()}
 </body></html>`;

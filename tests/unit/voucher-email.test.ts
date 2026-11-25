@@ -237,3 +237,19 @@ test("a gift from a business with no logo shows its initials", () => {
     assert.match(html, />DP</);
     assert.ok(!html.includes("undefined"));
 });
+
+// The email palette lives in lib/brand.ts, and the colours are pasted
+// into style attributes inside template literals. A hex moved into a
+// plain string would ship the characters "${BRAND_MUTED}" to an inbox
+// and tsc would not notice, because it is valid text.
+test("no colour constant reaches an inbox as its own name", () => {
+    const { html } = voucher();
+
+    assert.doesNotMatch(html, /\$\{[A-Za-z_]+\}/);
+
+    // And nothing navy is left: the old palette was tinted towards a
+    // colour the brand no longer uses.
+    for (const stale of ["#17233B", "#45506a", "#6b7387", "#aab1c2", "#3a4258", "#c6cbd8", "#8a91a3"]) {
+        assert.ok(!html.includes(stale), `${stale} is still in the email`);
+    }
+});

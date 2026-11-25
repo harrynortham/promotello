@@ -22,6 +22,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 4 | Home page, business-led | `04-home-page.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
+| 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
 | 5 | Setup steps, including handle and colour | `source/setup-and-dashboard-flow.dc.html` (screens `welcome`, `s1` to `s4`, `done`) |
 | 6 | Dashboard, five tabs | `source/setup-and-dashboard-flow.dc.html` (screens `today`, `offers`, `newoffer`, `customers`, `page`, `more`) |
 | 6 | Dashboard overview at desktop width | `01-dashboard-today.html` |
