@@ -23,6 +23,14 @@ export function safeNextPath(value: string | null | undefined) {
 
     const path = value.split(/[?#]/)[0];
 
+    // A shop's page. /@handle is what /businesses/<slug> used to be,
+    // so somebody signing in to follow a shop comes back to it. Shaped
+    // exactly as business_handles allows, so this cannot be used to
+    // reach anything else beginning with an @.
+    if (/^\/@[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(path)) {
+        return value;
+    }
+
     const allowed = allowedPrefixes.some((prefix) =>
         prefix.endsWith("/")
             ? path.startsWith(prefix) && path.length > prefix.length

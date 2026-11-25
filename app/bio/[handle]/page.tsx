@@ -24,6 +24,10 @@ import { claimPreview } from "@/app/(business)/business/preview/[token]/actions"
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { ShopLogo } from "@/components/shop-logo";
+import { FollowButton } from "@/components/follow-button";
+import { Button } from "@/components/ui/button";
+import { OfferTicket } from "@/components/offer-ticket";
+import { FindUsBlock, StampCardBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
@@ -228,7 +232,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // written to by name and has already been asked -- the form beside this
 // one is for a stranger who found the page, and asking somebody twice
 // is how you lose them on a phone.
-type BioOffer = { id: string; slug: string; title: string; discount: string };
+type BioOffer = {
+    id: string;
+    slug: string;
+    title: string;
+    discount: string;
+    // The line availabilityLine() builds: when it can be used, and who
+    // for. The tilted label on the ticket.
+    availability: string | null;
+};
 type BioCard = { id: string; stamps_required: number; reward: string };
 type BioLink = { id: string; label: string; url: string };
 type BioPhoto = { id: string; storage_path: string; caption: string | null };
@@ -277,41 +289,46 @@ function Block({
             ) : null;
 
         case "offers":
+            if (offers.length === 0) return null;
+
             return (
-                <>
+                <section className="flex flex-col gap-3">
+                    <h2 className="font-heading text-[22px] font-extrabold tracking-tight">
+                        On right now
+                    </h2>
+
                     {offers.map((offer, index) => (
-                        <Action
-                            key={offer.id}
-                            href={onward(offerPath(offer))}
-                            icon={FiGift}
-                            label={offer.discount}
-                            note={offer.title}
-                            // The first offer is the loudest thing on
-                            // the page: it is the only one somebody can
-                            // take away with them today.
-                            lead={index === 0}
-                            accent={accent}
-                            businessId={business.id}
-                            tap="offers"
-                        />
+                        <BioTap key={offer.id} businessId={business.id} kind="offers">
+                            <OfferTicket
+                                href={onward(offerPath(offer))}
+                                discount={offer.discount}
+                                title={offer.title}
+                                when={offer.availability}
+                                // One loud one. A shop with four offers
+                                // should have one thing to look at
+                                // rather than four things shouting.
+                                loud={index === 0}
+                                accent={accent}
+                                onAccentInk={inkOn(accent)}
+                            />
+                        </BioTap>
                     ))}
-                </>
+                </section>
             );
 
         case "loyalty":
             // Straight to the card rather than to the page it sits on.
             // Somebody who pressed this was promised stamps.
             return card ? (
-                <Action
-                    href={onward(`/join/${card.id}`)}
-                    icon={FiGift}
-                    label="Collect stamps with us"
-                    note={cardLine(card.stamps_required, card.reward)}
-                    lead={offers.length === 0}
-                    accent={accent}
-                    businessId={business.id}
-                    tap="loyalty"
-                />
+                <BioTap businessId={business.id} kind="loyalty">
+                    <StampCardBlock
+                        required={card.stamps_required}
+                        reward={card.reward}
+                        href={onward(`/join/${card.id}`)}
+                        accent={accent}
+                        onAccentInk={inkOn(accent)}
+                    />
+                </BioTap>
             ) : null;
 
         case "links":
@@ -360,36 +377,23 @@ function Block({
             ) : null;
 
         case "hours":
-            // Open or shut right now, which is the thing most people
-            // are actually checking.
-            //
-            // Not a link. It used to open #hours on the business page,
-            // and that page is retiring before this one has an hours
-            // table of its own -- Phase 3 adds one, and this becomes a
-            // link to it then. A row that goes nowhere is better than a
-            // row that goes somewhere that is not there.
-            return business.hours.length > 0 ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-brand-ink/12 bg-white px-5 py-4">
-                    <FiClock aria-hidden="true" className="size-5 shrink-0" />
-                    <span className="min-w-0 flex-1 font-semibold leading-6">
-                        {openingLabel(business.hours)}
-                    </span>
-                </div>
+            // The table the header's badge is the summary of, and the
+            // address with it: both answer "can I go, and where".
+            return business.hours.length > 0 || addressLine ? (
+                <BioTap businessId={business.id} kind="hours">
+                    <FindUsBlock
+                        address={addressLine || null}
+                        directions={directions}
+                        hours={business.hours}
+                    />
+                </BioTap>
             ) : null;
 
         case "find_us":
-            return directions ? (
-                <Action
-                    href={directions}
-                    icon={FiMapPin}
-                    label="Find us"
-                    note={addressLine}
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="find_us"
-                />
-            ) : null;
+            // Nothing of its own: the Find us block carries the address
+            // and the directions, and a row saying the same thing above
+            // it is the page telling you twice.
+            return null;
 
         case "call":
             return business.phone ? (
@@ -695,7 +699,7 @@ async function BioContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("offers")
-            .select("id, slug, title, discount")
+            .select("id, slug, title, discount, availability")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
             .gte("expires_at", today)
@@ -734,6 +738,19 @@ async function BioContent({ params, searchParams }: PageProps) {
             .order("sort_order")
             .limit(6),
     ]);
+
+    const {
+        data: { user: viewer },
+    } = await supabase.auth.getUser();
+
+    const { data: follow } = viewer
+        ? await supabase
+              .from("business_followers")
+              .select("business_id")
+              .eq("business_id", business.id)
+              .eq("user_id", viewer.id)
+              .maybeSingle()
+        : { data: null };
 
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
@@ -870,6 +887,33 @@ async function BioContent({ params, searchParams }: PageProps) {
                             {truncate(business.description, 160)}
                         </p>
                     )}
+
+                    {/* Follow, and the way there. Not on an unclaimed
+                        page: there is nobody to follow yet, and the
+                        insert would be refused. */}
+                    {!unclaimed && (
+                        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                            <FollowButton
+                                businessId={business.id}
+                                initialFollowing={Boolean(follow)}
+                                isSignedIn={Boolean(viewer)}
+                                returnTo={handlePath(handle)}
+                            />
+
+                            {directions && (
+                                <Button
+                                    render={
+                                        <a href={directions} target="_blank" rel="noopener noreferrer" />
+                                    }
+                                    nativeButton={false}
+                                    variant="outline"
+                                >
+                                    <FiMapPin aria-hidden="true" />
+                                    Directions
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </header>
 
                 {/* Only on the link we sent them, and only with the
@@ -924,6 +968,19 @@ async function BioContent({ params, searchParams }: PageProps) {
                 {/* Ours, at the bottom, the size of a credit. Anything
                     louder and this stops being their page. */}
                 <p className="mt-10 text-center text-xs text-brand-ink/50">
+                    {/* Contact, not /report: Phase 8 builds the
+                        reports list and the admin action behind it,
+                        and until then this has to reach a person
+                        rather than a page that does nothing. The
+                        handle rides along so the message says which
+                        page it is about. */}
+                    <Link
+                        href={`/contact?about=${encodeURIComponent(handle)}`}
+                        className="hover:text-brand-ink/80"
+                    >
+                        Report this page
+                    </Link>
+                    {" · "}
                     <Link href={onward(handlePath(handle))} className="hover:text-brand-accent-text">
                         {business.name} on {siteName}
                     </Link>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -85,10 +85,14 @@ export function Pill({
     children,
     tone = "accent",
     className,
+    style,
 }: {
     children: ReactNode;
     tone?: "accent" | "ink" | "paper";
     className?: string;
+    // For a shop's own colour, which comes out of the database and so
+    // cannot be a class.
+    style?: CSSProperties;
 }) {
     const tones = {
         accent: "bg-brand-accent text-brand-on-accent",
@@ -104,6 +108,7 @@ export function Pill({
                 tones[tone],
                 className,
             )}
+            style={style}
         >
             {children}
         </span>
