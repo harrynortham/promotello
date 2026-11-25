@@ -330,7 +330,7 @@ export default function BusinessGettingStartedPage() {
             <section className="border-y bg-brand-ink text-white">
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20">
                     <div className="max-w-2xl">
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8F7D]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
                             Before you publish
                         </p>
 
@@ -364,7 +364,7 @@ export default function BusinessGettingStartedPage() {
             </section>
 
             <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
+                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
                         <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Ready to welcome your first regulars?

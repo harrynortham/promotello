@@ -20,7 +20,7 @@ export function ExpiredPreview() {
             {/* The one underneath, for depth. */}
             <div className="absolute inset-x-6 top-6 h-full rotate-3 rounded-[1.75rem] border border-brand-ink/10 bg-white/60" />
 
-            <div className="relative -rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(23,35,59,0.08)]">
+            <div className="relative -rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(21, 20, 18,0.08)]">
                 <div className="flex items-center gap-3 border-b border-brand-ink/10 bg-brand-paper px-5 py-3.5">
                     <span className="flex gap-1.5">
                         <span className="size-2 rounded-full bg-brand-ink/15" />

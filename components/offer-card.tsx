@@ -81,7 +81,7 @@ export function OfferCard({
             data-slot="offer-card"
             className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
         >
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#FFF4E8]">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#E8E2D3]">
                 {raw ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -102,7 +102,7 @@ export function OfferCard({
                     // made before that. It says the business's name
                     // rather than repeating the discount that is already
                     // on the pill an inch above it.
-                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#FFF4E8] to-brand-paper px-6 text-center">
+                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#E8E2D3] to-brand-paper px-6 text-center">
                         <span className="line-clamp-2 text-xl font-semibold tracking-tight text-brand-accent-text/75">
                             {business ?? title}
                         </span>
@@ -142,7 +142,7 @@ export function OfferCard({
                                 className="size-8 rounded-lg object-cover"
                             />
                         ) : (
-                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF4E8] text-sm font-semibold text-brand-accent-text">
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#E8E2D3] text-sm font-semibold text-brand-accent-text">
                                 {business.charAt(0).toUpperCase()}
                             </span>
                         )}

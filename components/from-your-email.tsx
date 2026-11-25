@@ -31,7 +31,7 @@ export function FromYourEmail({
     return (
         <section
             aria-labelledby="from-your-email"
-            className="rounded-2xl border border-brand-accent-text/20 bg-[#FFF4EE] p-5 sm:p-6"
+            className="rounded-2xl border border-brand-accent-text/20 bg-[#F4F0E6] p-5 sm:p-6"
         >
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent-text">
                 From your email

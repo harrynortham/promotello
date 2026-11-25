@@ -375,7 +375,7 @@ export default function HelpCentre({
                     </div>
                 )}
 
-                <section className="mt-14 rounded-3xl bg-[#FFF4E8] px-6 py-10 text-center sm:px-10">
+                <section className="mt-14 rounded-3xl bg-[#E8E2D3] px-6 py-10 text-center sm:px-10">
                     <h2 className="text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
                         Still need a hand?
                     </h2>

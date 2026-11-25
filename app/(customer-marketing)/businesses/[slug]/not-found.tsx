@@ -18,12 +18,12 @@ export function ClosedShopfront() {
             {/* The one underneath, for depth. */}
             <div className="absolute inset-x-6 top-6 h-full rotate-3 rounded-[1.75rem] border border-brand-ink/10 bg-white/60" />
 
-            <div className="relative -rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(23,35,59,0.08)]">
+            <div className="relative -rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(21, 20, 18,0.08)]">
                 <div
                     className="h-12"
                     style={{
                         backgroundImage:
-                            `repeating-linear-gradient(90deg, ${BRAND_ACCENT} 0 1.25rem, #FFD9D1 1.25rem 2.5rem)`,
+                            `repeating-linear-gradient(90deg, ${BRAND_ACCENT} 0 1.25rem, #E8E2D3 1.25rem 2.5rem)`,
                     }}
                 />
 

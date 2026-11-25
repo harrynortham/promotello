@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { BRAND_INK } from "@/lib/brand";
 import { voucherConfirmationEmail } from "@/lib/account-emails";
 import { automationEmail } from "@/lib/automations";
 
@@ -28,7 +29,7 @@ test("the email carries the voucher, not directions to it", () => {
 
     // The same card the offer page shows once it's claimed.
     assert.match(html, /Your claimed voucher/);
-    assert.match(html, /background:#17233B/);
+    assert.match(html, new RegExp(`background:${BRAND_INK}`, "i"));
     assert.match(html, /5280613F90/);
     assert.match(html, /Show this to staff when you pay/);
 

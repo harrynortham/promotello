@@ -55,7 +55,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
                 // not configured for, and the boundary would take the
                 // whole page with it -- leaving staff mid-redemption with
                 // nothing on screen to press (lib/images.ts).
-                <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#FFF4E8]">
+                <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#E8E2D3]">
                     <Image
                         src={storedImage(gift.image_url)!}
                         alt=""

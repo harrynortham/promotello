@@ -9,6 +9,6 @@
 // Named for what each is for rather than what it looks like, so the
 // palette can change without every name becoming a lie.
 
-export const BRAND_INK = "#17233B";
-export const BRAND_ACCENT = "#FF593F";
-export const BRAND_PAPER = "#FFF8F0";
+export const BRAND_INK = "#151412";
+export const BRAND_ACCENT = "#C8F53C";
+export const BRAND_PAPER = "#F4F0E6";

@@ -66,7 +66,7 @@ export function VoucherUsed({
     }).format(new Date(usedAt));
 
     return (
-        <div className="overflow-hidden rounded-3xl bg-brand-ink text-white shadow-[0_1.5rem_3rem_rgba(23,35,59,0.25)]">
+        <div className="overflow-hidden rounded-3xl bg-brand-ink text-white shadow-[0_1.5rem_3rem_rgba(21, 20, 18,0.25)]">
             <div className="relative px-7 pb-8 pt-10 text-center">
                 <Sparks playing={playing} />
 

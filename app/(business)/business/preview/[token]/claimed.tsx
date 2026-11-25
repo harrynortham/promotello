@@ -15,13 +15,13 @@ function SignedShopfront({ name }: { name: string }) {
             {/* The one underneath, for depth. */}
             <div className="absolute inset-x-6 top-6 h-full -rotate-3 rounded-[1.75rem] border border-brand-ink/10 bg-white/60" />
 
-            <div className="relative rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(23,35,59,0.08)]">
+            <div className="relative rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(21, 20, 18,0.08)]">
                 {/* The awning, lit rather than shuttered. */}
                 <div
                     className="h-12"
                     style={{
                         backgroundImage:
-                            `repeating-linear-gradient(90deg, ${BRAND_ACCENT} 0 1.25rem, #FFD9D1 1.25rem 2.5rem)`,
+                            `repeating-linear-gradient(90deg, ${BRAND_ACCENT} 0 1.25rem, #E8E2D3 1.25rem 2.5rem)`,
                     }}
                 />
 
@@ -31,7 +31,7 @@ function SignedShopfront({ name }: { name: string }) {
                     <div className="mt-2.5 h-3 w-2/5 rounded-full bg-brand-ink/10" />
 
                     <div className="mt-7 flex items-end gap-4">
-                        <div className="relative h-24 flex-1 rounded-xl bg-[#FFF4E8]">
+                        <div className="relative h-24 flex-1 rounded-xl bg-[#E8E2D3]">
                             <span className="absolute left-1/2 top-6 -translate-x-1/2 rotate-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text shadow-sm">
                                 Open
                             </span>

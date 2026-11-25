@@ -121,7 +121,7 @@ export default function AboutPage() {
                     </div>
 
                     {/* Replace this illustration with a local lifestyle photo later. */}
-                    <div className="relative rounded-[2rem] bg-[#FFF4E8] p-6 sm:p-10">
+                    <div className="relative rounded-[2rem] bg-[#E8E2D3] p-6 sm:p-10">
                         <div className="relative overflow-hidden rounded-3xl bg-brand-ink px-7 py-14 text-center text-white sm:py-20">
                             <div
                                 aria-hidden="true"
@@ -137,7 +137,7 @@ export default function AboutPage() {
                                 <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-white/10">
                                     <FiMapPin
                                         aria-hidden="true"
-                                        className="size-8 text-[#FF8F7D]"
+                                        className="size-8 text-[#C8F53C]"
                                     />
                                 </span>
 
@@ -273,7 +273,7 @@ export default function AboutPage() {
                                 key={step.number}
                                 className="rounded-3xl border border-white/15 bg-white/5 p-6 sm:p-8"
                             >
-                                <span className="text-sm font-semibold text-[#FF8F7D]">
+                                <span className="text-sm font-semibold text-[#C8F53C]">
                                     {step.number}
                                 </span>
 
@@ -355,7 +355,7 @@ export default function AboutPage() {
             </section>
 
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
+                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
                         <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Where will curiosity take you?

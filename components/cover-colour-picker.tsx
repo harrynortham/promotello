@@ -93,7 +93,7 @@ export function CoverColourPicker({
         choose(hexOf(pixel[0], pixel[1], pixel[2]));
     }
 
-    const showing = value ?? auto ?? "#17233B";
+    const showing = value ?? auto ?? "#151412";
 
     return (
         <div className="space-y-2">

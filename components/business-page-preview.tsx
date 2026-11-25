@@ -22,7 +22,7 @@ function Initials({ name }: { name: string }) {
     const letters = name.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
 
     return (
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFF4E8] text-xl font-semibold text-brand-ink">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E8E2D3] text-xl font-semibold text-brand-ink">
             {letters}
         </span>
     );

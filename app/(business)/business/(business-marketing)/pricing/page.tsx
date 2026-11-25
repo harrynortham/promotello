@@ -202,7 +202,7 @@ export default function BusinessPricingPage() {
                         </p>
                     </div>
 
-                    <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-primary/30 bg-[#FFF4E8] p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
+                    <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-primary/30 bg-[#E8E2D3] p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
                         <div>
                             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
                                 Founding member offer
@@ -517,7 +517,7 @@ export default function BusinessPricingPage() {
             </section>
 
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-14 text-center sm:px-12 sm:py-20">
+                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-14 text-center sm:px-12 sm:py-20">
                     <div className="mx-auto max-w-2xl">
                         <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
                             Let’s find your next reason to welcome someone in.

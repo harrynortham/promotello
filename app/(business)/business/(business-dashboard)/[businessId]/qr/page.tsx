@@ -529,7 +529,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     can't be fixed by changing the poster, so it is
                                                     fixed by changing what the code opens. */}
                                                 {!target.live && (
-                                                    <div className="mt-3 rounded-lg border border-brand-accent-text/30 bg-[#FFF4E8] p-3">
+                                                    <div className="mt-3 rounded-lg border border-brand-accent-text/30 bg-[#E8E2D3] p-3">
                                                         <p className="text-sm font-medium text-brand-ink">
                                                             {target.problem}
                                                         </p>

@@ -86,7 +86,7 @@ export default function NotFound() {
                     >
                         <div className="absolute left-8 top-8 size-12 rounded-full border-2 border-dashed border-brand-accent-text/30" />
 
-                        <div className="absolute bottom-8 right-8 size-20 rounded-full bg-[#FFF4E8]" />
+                        <div className="absolute bottom-8 right-8 size-20 rounded-full bg-[#E8E2D3]" />
 
                         <div className="relative text-center">
                             <div className="flex items-center justify-center gap-2 text-[7rem] font-semibold leading-none tracking-tighter sm:text-[10rem]">

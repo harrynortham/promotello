@@ -202,7 +202,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 {/* What they are holding up, at the size it is read across
                     a counter: the discount first, because that is the
                     thing about to be given away. */}
-                <div className="bg-[#FFF4E8] px-7 pb-6 pt-7 text-center">
+                <div className="bg-[#E8E2D3] px-7 pb-6 pt-7 text-center">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         {voucher.business_name} voucher
                     </p>

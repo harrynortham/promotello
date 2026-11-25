@@ -176,7 +176,7 @@ async function CustomerDashboardContent() {
                                     {storedImage(prompt.logo_url) ? (
                                         <Image src={storedImage(prompt.logo_url)!} alt="" width={48} height={48} className="size-12 rounded-xl object-cover" />
                                     ) : (
-                                        <span className="flex size-12 items-center justify-center rounded-xl bg-[#FFF4E8] text-lg font-semibold text-brand-accent-text">
+                                        <span className="flex size-12 items-center justify-center rounded-xl bg-[#E8E2D3] text-lg font-semibold text-brand-accent-text">
                                             {prompt.business_name.charAt(0)}
                                         </span>
                                     )}

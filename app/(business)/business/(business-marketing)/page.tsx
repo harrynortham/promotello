@@ -350,7 +350,7 @@ export default async function BusinessPage() {
             <section className="bg-brand-ink text-white">
                 <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-2 lg:py-24">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8F7D]">Growth plan</p>
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">Growth plan</p>
                         <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Marketing that runs while you work.</h2>
                         <p className="mt-5 text-lg leading-8 text-white/70">
                             Switch on an automation once and Promotello keeps sending it, each with a personal
@@ -364,7 +364,7 @@ export default async function BusinessPage() {
                                 { icon: FiClock, title: "Quiet hours", body: "A Monday 2pm offer won't scan on Saturday night, so your staff never have to refuse it." },
                             ].map(({ icon: Icon, title, body }) => (
                                 <li key={title} className="flex gap-3">
-                                    <Icon aria-hidden="true" className="mt-1 shrink-0 text-[#FF8F7D]" />
+                                    <Icon aria-hidden="true" className="mt-1 shrink-0 text-[#C8F53C]" />
                                     <span>
                                         <span className="block font-semibold">{title}</span>
                                         <span className="block text-sm text-white/65">{body}</span>

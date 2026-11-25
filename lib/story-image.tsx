@@ -55,7 +55,7 @@ function Story({ content }: { content: ShareImageContent }) {
             )}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "70px 90px 110px" }}>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                    <div style={{ fontSize: 40, letterSpacing: 6, textTransform: "uppercase", color: "#FF8F7D" }}>{`${content.eyebrow} · ${content.business}`}</div>
+                    <div style={{ fontSize: 40, letterSpacing: 6, textTransform: "uppercase", color: "#C8F53C" }}>{`${content.eyebrow} · ${content.business}`}</div>
                     {content.badge && (
                         <div style={{ display: "flex", marginTop: 44 }}>
                             <Badge text={content.badge} size={58} />
@@ -92,10 +92,10 @@ function Post({ content }: { content: ShareImageContent }) {
                     flexDirection: "column",
                     justifyContent: "flex-end",
                     padding: 80,
-                    backgroundImage: "linear-gradient(to bottom, rgba(23,35,59,0.05) 25%, rgba(23,35,59,0.95) 72%)",
+                    backgroundImage: "linear-gradient(to bottom, rgba(21, 20, 18,0.05) 25%, rgba(21, 20, 18,0.95) 72%)",
                 }}
             >
-                <div style={{ fontSize: 34, letterSpacing: 5, textTransform: "uppercase", color: "#FF8F7D" }}>{content.business}</div>
+                <div style={{ fontSize: 34, letterSpacing: 5, textTransform: "uppercase", color: "#C8F53C" }}>{content.business}</div>
                 {content.badge && (
                     <div style={{ display: "flex", marginTop: 28 }}>
                         <Badge text={content.badge} size={46} />
@@ -120,7 +120,7 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
             )}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 60px" }}>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                    <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#FF8F7D" }}>{content.business}</div>
+                    <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#C8F53C" }}>{content.business}</div>
                     {content.badge && (
                         <div style={{ display: "flex", marginTop: 26 }}>
                             <Badge text={content.badge} size={34} />

@@ -301,7 +301,7 @@ export async function ExploreListing({ city, searchParams }: ListingProps) {
                 />
 
                 <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20">
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8A73]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
                         {oneCity ? `Explore ${place}` : "Explore by neighbourhood"}
                     </p>
 

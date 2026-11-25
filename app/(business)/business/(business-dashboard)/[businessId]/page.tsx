@@ -497,7 +497,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             <Link
                                 href={`/business/${businessId}/logo`}
                                 aria-label="Add your logo"
-                                className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-accent-text/40 bg-[#FFF4E8] text-2xl font-semibold text-brand-accent-text transition hover:border-brand-accent-text"
+                                className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-accent-text/40 bg-[#E8E2D3] text-2xl font-semibold text-brand-accent-text transition hover:border-brand-accent-text"
                             >
                                 {business.name.charAt(0).toUpperCase()}
                             </Link>

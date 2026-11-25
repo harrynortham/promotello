@@ -62,7 +62,7 @@ function IconTile({ icon: Icon, className }: { icon: IconType; className?: strin
             // of these colours, and which one wins can't be left to the
             // order the classes happen to land in the stylesheet.
             className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-brand-accent-text",
+                "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E8E2D3] text-brand-accent-text",
                 className,
             )}
         >
@@ -106,7 +106,7 @@ function BusinessCard({ business }: { business: BusinessSummary }) {
                     className="size-14 shrink-0 rounded-xl border border-brand-ink/10 object-cover sm:size-16"
                 />
             ) : (
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-2xl font-semibold text-brand-accent-text sm:size-16">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#E8E2D3] text-2xl font-semibold text-brand-accent-text sm:size-16">
                     {business.name.charAt(0).toUpperCase()}
                 </span>
             )}

@@ -2,13 +2,24 @@
 // the palette lives here rather than in the database and a card can be
 // restyled without a migration.
 
+// The same eight the shop page offers, so a business picks one colour
+// and it is the colour everywhere (docs/restyle/DESIGN.md).
+//
+// The stamp is ink on every one of them. It used to be a second,
+// contrasting colour because the headers were dark; these are all
+// light enough to take ink, and the mockup draws collected stamps as
+// filled ink circles against the card's own colour.
+import { BRAND_INK } from "@/lib/brand";
+
 export const CARD_COLOURS = {
-    navy: { label: "Navy", header: "#17233B", stamp: "#FF593F" },
-    coral: { label: "Coral", header: "#FF593F", stamp: "#17233B" },
-    forest: { label: "Forest", header: "#1F4034", stamp: "#C8763C" },
-    plum: { label: "Plum", header: "#3C2342", stamp: "#D4705A" },
-    ocean: { label: "Ocean", header: "#13404F", stamp: "#2FA3A3" },
-    charcoal: { label: "Charcoal", header: "#2B2B2B", stamp: "#E0A33E" },
+    lime: { label: "Lime", header: "#C8F53C", stamp: "#151412" },
+    coral: { label: "Coral", header: "#FF6B4A", stamp: "#151412" },
+    sunshine: { label: "Sunshine", header: "#FFD23F", stamp: "#151412" },
+    mint: { label: "Mint", header: "#7CE0D3", stamp: "#151412" },
+    bubblegum: { label: "Bubblegum", header: "#FF8FC7", stamp: "#151412" },
+    sky: { label: "Sky", header: "#6CB8FF", stamp: "#151412" },
+    lilac: { label: "Lilac", header: "#B79CFF", stamp: "#151412" },
+    tangerine: { label: "Tangerine", header: "#FF9A3D", stamp: "#151412" },
 } as const;
 
 export type CardColour = keyof typeof CARD_COLOURS;
@@ -34,7 +45,7 @@ export const STAMP_ICON_LABELS: Record<StampIcon, string> = {
 // the two are the same card rather than two cards that nearly match.
 export const SAMPLE_CARD_CODE = "4F8A2C91D0";
 
-export const DEFAULT_CARD_COLOUR: CardColour = "navy";
+export const DEFAULT_CARD_COLOUR: CardColour = "lime";
 export const DEFAULT_STAMP_ICON: StampIcon = "check";
 
 // A business's own two colours, instead of one of the six.
@@ -100,13 +111,15 @@ function toHex(channels: number[]) {
         .join("")}`;
 }
 
-// White on the band and on a filled stamp, which is how the brand
-// looks and how white-on-coral is meant to look — until the colour is
-// light enough that white stops being a mark on it at all. Three to one
-// is the line for something you look at rather than read, and only a
-// pale gold or a yellow somebody has chosen themselves falls under it.
+// Whichever of the two reads on it.
+//
+// This used to start from white and fall back to dark only when white
+// stopped being a mark at all, because every colour in the palette was
+// a dark band. The eight are all light, so starting from white gets
+// every one of them wrong; asking which has more contrast gets both
+// the old dark customs and the new bright palette right.
 export function readableInk(hex: string) {
-    return contrastRatio("#FFFFFF", hex) < 3 ? "#17233B" : "#FFFFFF";
+    return contrastRatio(BRAND_INK, hex) >= contrastRatio("#FFFFFF", hex) ? BRAND_INK : "#FFFFFF";
 }
 
 // What the picker can have chosen, and the pair behind "custom".
@@ -148,8 +161,9 @@ export function cardTheme({
 
     const named = cardColour(colour);
 
-    // The six are all dark enough to carry white.
-    return { header: named.header, stamp: named.stamp, ink: "#FFFFFF" };
+    // Asked, not assumed: the palette used to be six dark bands and is
+    // now eight light ones.
+    return { header: named.header, stamp: named.stamp, ink: readableInk(named.header) };
 }
 
 // Anything stored before a colour or icon was chosen, or a value that has

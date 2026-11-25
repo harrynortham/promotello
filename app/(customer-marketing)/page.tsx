@@ -163,7 +163,7 @@ async function HomeListings({ city }: { city: City | null }) {
                 <section className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
                     <div className="grid overflow-hidden rounded-3xl bg-brand-ink text-white lg:grid-cols-[1.1fr_0.9fr]">
                         <div className="p-8 sm:p-12">
-                            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8A73]">
+                            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
                                 {city ? `Explore ${place}` : "Choose where to look"}
                             </p>
 

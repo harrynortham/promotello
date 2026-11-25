@@ -356,7 +356,7 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
 
                     <Link
                         href="/business"
-                        className="group hidden max-w-xs rounded-2xl bg-[#FFF4E8] p-6 lg:block"
+                        className="group hidden max-w-xs rounded-2xl bg-[#E8E2D3] p-6 lg:block"
                     >
                         <p className="font-semibold">Own a business?</p>
                         <p className="mt-1 text-sm text-brand-ink/65">

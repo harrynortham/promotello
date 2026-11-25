@@ -332,7 +332,7 @@ export default function BusinessFaqPage() {
             </div>
 
             <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#FFF4E8] px-6 py-12 text-center sm:px-12 sm:py-16">
+                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-12 text-center sm:px-12 sm:py-16">
                     <div className="mx-auto max-w-2xl">
                         <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">
                             Ready for the next step?

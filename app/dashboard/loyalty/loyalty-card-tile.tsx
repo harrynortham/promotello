@@ -17,7 +17,7 @@ export function LoyaltyCardTile({ card }: { card: CustomerLoyaltyCard }) {
             href={`/dashboard/loyalty#${card.programId}`}
             className="group flex overflow-hidden rounded-xl border border-brand-ink/10 bg-white transition hover:shadow-md"
         >
-            <div className="relative flex w-24 shrink-0 items-center justify-center bg-[#FFF4E8] sm:w-28">
+            <div className="relative flex w-24 shrink-0 items-center justify-center bg-[#E8E2D3] sm:w-28">
                 {storedImage(card.business?.logo_url) ? (
                     <Image src={storedImage(card.business?.logo_url)!} alt="" fill sizes="112px" className="object-cover" />
                 ) : (

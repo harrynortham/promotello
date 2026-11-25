@@ -16,7 +16,7 @@ function TornVoucher() {
             {/* The one underneath, for depth. */}
             <div className="absolute inset-x-6 top-6 h-full rotate-3 rounded-[1.75rem] border border-brand-ink/10 bg-white/60" />
 
-            <div className="relative -rotate-2 rounded-[1.75rem] border border-brand-ink/10 bg-white p-7 shadow-[0_1rem_3rem_rgba(23,35,59,0.08)]">
+            <div className="relative -rotate-2 rounded-[1.75rem] border border-brand-ink/10 bg-white p-7 shadow-[0_1rem_3rem_rgba(21, 20, 18,0.08)]">
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-accent text-brand-on-accent">
                     <FiTag className="size-7" />
                 </span>
@@ -37,7 +37,7 @@ function TornVoucher() {
                 <div className="mt-7 flex items-center justify-between">
                     <div className="h-3 w-20 rounded-full bg-brand-ink/10" />
 
-                    <span className="rounded-full bg-[#FFF4E8] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent-text">
+                    <span className="rounded-full bg-[#E8E2D3] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent-text">
                         Gone
                     </span>
                 </div>

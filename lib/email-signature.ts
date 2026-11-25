@@ -18,7 +18,7 @@ export const SIGNATURE_HTML = `<div
   style="
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
-    color: #17233b;
+    color: #151412;
   "
 >
   <div style="line-height: 18px">Harry Northam<br />Founder</div>
@@ -36,7 +36,7 @@ export const SIGNATURE_HTML = `<div
   <div style="line-height: 18px">
     <b>Promotello</b><br />Local offers, real customers<br /><a
       href="https://www.promotello.com"
-      style="text-decoration: none; color: #ff593f"
+      style="text-decoration: none; color: #151412"
       ><b>www.promotello.com</b></a
     >
   </div>

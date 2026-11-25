@@ -49,12 +49,12 @@ export function BusinessCard({ business, showCity = false }: { business: Listing
                             className="size-16 rounded-2xl border-4 border-white object-cover shadow-sm"
                         />
                     ) : (
-                        <span className="flex size-16 items-center justify-center rounded-2xl border-4 border-white bg-[#FFF4E8] text-xl font-semibold text-brand-accent-text shadow-sm">
+                        <span className="flex size-16 items-center justify-center rounded-2xl border-4 border-white bg-[#E8E2D3] text-xl font-semibold text-brand-accent-text shadow-sm">
                             {business.name.charAt(0).toUpperCase()}
                         </span>
                     )}
 
-                    <span className="mb-1 truncate rounded-full bg-[#FFF4E8] px-3 py-1 text-xs font-medium text-brand-ink/75">
+                    <span className="mb-1 truncate rounded-full bg-[#E8E2D3] px-3 py-1 text-xs font-medium text-brand-ink/75">
                         {business.categoryName}
                     </span>
                 </div>

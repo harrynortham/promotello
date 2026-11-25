@@ -284,8 +284,8 @@ export function emailBusinessRow(business: { name: string; logoUrl?: string | nu
     const logo = emailSafeImage(business.logoUrl);
 
     const mark = logo
-        ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:#FFF4EE">`
-        : `<table role="presentation" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:#FFF4EE;border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
+        ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:#F4F0E6">`
+        : `<table role="presentation" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:#F4F0E6;border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
 
     return `<tr><td style="padding:4px 0 2px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>

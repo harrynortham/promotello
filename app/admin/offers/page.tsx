@@ -884,7 +884,7 @@ export default function AdminOffersPage() {
                             </DialogHeader>
 
                             {storedImage(reading.image_url) && (
-                                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#FFF4E8]">
+                                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#E8E2D3]">
                                     <Image
                                         src={storedImage(reading.image_url)!}
                                         alt=""

@@ -35,7 +35,7 @@ import { previewLink } from "@/lib/previews";
 import { businessPath, offerPath } from "@/lib/slugs";
 import { socialsOf } from "@/lib/social-links";
 import {
-    BIO_CORAL,
+    BIO_DEFAULT_ACCENT,
     arrangement,
     bioAccent,
     inkOn,
@@ -522,7 +522,7 @@ function Action({
     note,
     external = false,
     lead = false,
-    accent = BIO_CORAL,
+    accent = BIO_DEFAULT_ACCENT,
     businessId,
     tap,
     linkId,
@@ -553,13 +553,19 @@ function Action({
             <Icon
                 aria-hidden="true"
                 className="size-5 shrink-0"
-                style={lead ? undefined : { color: accent }}
+                style={lead ? undefined : { color: "inherit" }}
             />
             <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-6">{label}</span>
                 {note && (
-                    <span className={`block text-sm leading-5 ${lead ? "text-white/85" : "text-brand-ink/65"}`}>
-                        {note}
+                    <span
+                        className="block text-sm leading-5"
+                        style={lead ? { opacity: 0.75 } : undefined}
+                        // Not a tint of white: on lime that disappears.
+                        // Inheriting the row's ink and dropping the
+                        // opacity reads on every one of the eight.
+                    >
+                        <span className={lead ? "" : "text-brand-ink/65"}>{note}</span>
                     </span>
                 )}
             </span>

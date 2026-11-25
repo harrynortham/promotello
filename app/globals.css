@@ -17,9 +17,9 @@
      accent used as text, a border or a ring. */
   --color-brand-on-accent: var(--promotello-on-accent);
   --color-brand-accent-text: var(--promotello-accent-text);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-bricolage);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -74,7 +74,7 @@
 
   /* The brand coral. Always this colour for buttons and coral elements. */
   --primary: var(--promotello-coral);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--promotello-on-accent);
 
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -108,11 +108,20 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  --promotello-coral: #ff593f;
-  --promotello-ink: #17233b;
-  --promotello-cream: #fff8f0;
-  --promotello-on-accent: #ffffff;
-  --promotello-accent-text: var(--promotello-coral);
+  /* The new palette (docs/restyle/DESIGN.md). The variable names keep
+     their old spellings on purpose: 2,500 class names across the repo
+     resolve through them, and renaming the variables as well as their
+     values would make one change into two. */
+  --promotello-coral: #c8f53c;
+  --promotello-ink: #151412;
+  --promotello-cream: #f4f0e6;
+  /* Lime never carries white text. Ink on accent, everywhere. */
+  --promotello-on-accent: #151412;
+  /* The accent used as text, a border or a ring. Lime is a fill and a
+     highlight, never text on a light background, so on paper this is
+     ink -- and inside a dark section it becomes lime again, where it
+     reads. */
+  --promotello-accent-text: var(--promotello-ink);
 }
 
 .dark {
@@ -164,13 +173,37 @@
   }
 
   html {
-    font-family: var(--font-jakarta), Arial, sans-serif;
+    font-family: var(--font-inter), Arial, sans-serif;
   }
 
   body {
-    font-family: var(--font-jakarta), Arial, sans-serif;
+    font-family: var(--font-inter), Arial, sans-serif;
     @apply bg-background text-foreground;
   }
+
+  /* Display type: Bricolage at 800, set tight. Headings only -- the
+     body stays Inter, which is what makes the headlines read as
+     headlines. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-bricolage), var(--font-inter), Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* Only the large ones get the near-solid line height; a two-line h3
+     set at 0.95 collides with itself. */
+  h1 {
+    line-height: 0.95;
+  }
+}
+
+/* On ink, the accent can be itself again. Anything inside a dark
+   section gets lime back for text, borders and rings. */
+.bg-brand-ink,
+.dark {
+  --promotello-accent-text: var(--promotello-coral);
 }
 
 /* Printable pages (e.g. /business/why-promotello) fit one A4 sheet. */

@@ -5,7 +5,7 @@ import { BRAND_ACCENT, BRAND_INK } from "@/lib/brand";
 
 const INK = BRAND_INK;
 const CORAL = BRAND_ACCENT;
-const CREAM = "#FFF4E8";
+const CREAM = "#E8E2D3";
 
 type IconProps = { className?: string };
 

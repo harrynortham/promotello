@@ -61,7 +61,7 @@ export default function About() {
         <main className="bg-brand-paper text-brand-ink">
             <section className="relative overflow-hidden bg-brand-ink">
                 <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-brand-accent/20 blur-3xl" />
-                <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#FF8F7D]/10 blur-3xl" />
+                <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#C8F53C]/10 blur-3xl" />
 
                 <div className="relative mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-28">
                     <div className="max-w-3xl">

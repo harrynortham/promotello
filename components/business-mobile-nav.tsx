@@ -93,7 +93,7 @@ export function BusinessMobileNav({
                                 className="size-10 shrink-0 rounded-xl border border-brand-ink/10 object-cover"
                             />
                         ) : (
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-brand-accent-text">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8E2D3] font-semibold text-brand-accent-text">
                                 {businessName.charAt(0).toUpperCase()}
                             </span>
                         )}

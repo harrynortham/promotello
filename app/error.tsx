@@ -128,7 +128,7 @@ export default function ErrorPage({
                         <div className="relative text-center">
                             <div className="relative mx-auto flex size-36 items-center justify-center rounded-full border-2 border-dashed border-brand-accent-text/30 sm:size-44">
                                 <div className="flex size-24 items-center justify-center rounded-3xl bg-brand-ink shadow-lg sm:size-28">
-                                    <FiTool className="size-11 text-[#FF8F7D] sm:size-14" />
+                                    <FiTool className="size-11 text-[#C8F53C] sm:size-14" />
                                 </div>
 
                                 <span className="absolute bottom-0 right-0 flex size-12 items-center justify-center rounded-2xl border-4 border-brand-paper bg-brand-accent text-brand-on-accent">

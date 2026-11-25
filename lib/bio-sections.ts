@@ -151,33 +151,59 @@ export function waUrl(number: string): string | null {
 //
 // Stored as a hex on businesses.bio_accent, null meaning coral, so
 // nothing has to be migrated when the palette changes.
-export const BIO_CORAL = "#FF593F";
+// Lime, and still called BIO_DEFAULT_ACCENT nowhere: the name went with the
+// colour. Null in the database means this, so a business that never
+// chose gets the house accent.
+export const BIO_DEFAULT_ACCENT = "#C8F53C";
 
 export function bioAccent(value: string | null | undefined): string {
     const hex = value?.trim();
-    return hex && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : BIO_CORAL;
+    return hex && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : BIO_DEFAULT_ACCENT;
 }
 
-// Readable text on top of it. The palette runs from a near-black navy
-// to a mid coral, and white holds on all of them, but a business can
-// be given a free hand later and this is where that would be decided.
-export function inkOn(hex: string): string {
+// Readable text on top of an accent.
+//
+// Proper sRGB luminance and a real contrast ratio, not an average of
+// the channels. The quick version got coral wrong: #FF6B4A is bright
+// in the green channel but dark to the eye, so a simple average put it
+// over the line and chose white, which lands at 2.5:1 and fails. Ink
+// on that same coral is 6.6:1.
+//
+// DESIGN.md says ink on all eight accents, and this is the arithmetic
+// that agrees rather than a rule typed in beside it.
+const INK = "#151412";
+const PAPER = "#FFFFFF";
+
+function luminance(hex: string): number {
     const value = hex.replace("#", "");
-    const [r, g, b] = [0, 2, 4].map((at) => parseInt(value.slice(at, at + 2), 16) / 255);
-    // Rec. 709, which is close enough for a choice between two inks.
-    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const channels = [0, 2, 4].map((at) => {
+        const srgb = parseInt(value.slice(at, at + 2), 16) / 255;
+        return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+    });
 
-    return light > 0.6 ? "#17233B" : "#FFFFFF";
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-// The six on offer, plus coral. Taken from the loyalty card's palette
-// rather than a second list, so a business that chose a colour once is
-// not asked to choose a different one for the page it sits on.
+function contrast(a: string, b: string): number {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+}
+
+export function inkOn(hex: string): string {
+    return contrast(INK, hex) >= contrast(PAPER, hex) ? INK : PAPER;
+}
+
+// The eight bright ones (docs/restyle/DESIGN.md). Ink text reads on
+// every one of them, which is why they are all this light: the six
+// before these were dark enough to need white, and white on lime is
+// the thing the new look cannot do.
 export const BIO_ACCENTS: { label: string; hex: string }[] = [
-    { label: "Coral", hex: BIO_CORAL },
-    { label: "Navy", hex: "#17233B" },
-    { label: "Forest", hex: "#1F4034" },
-    { label: "Plum", hex: "#3C2342" },
-    { label: "Ocean", hex: "#13404F" },
-    { label: "Charcoal", hex: "#2B2B2B" },
+    { label: "Lime", hex: BIO_DEFAULT_ACCENT },
+    { label: "Coral", hex: "#FF6B4A" },
+    { label: "Sunshine", hex: "#FFD23F" },
+    { label: "Mint", hex: "#7CE0D3" },
+    { label: "Bubblegum", hex: "#FF8FC7" },
+    { label: "Sky", hex: "#6CB8FF" },
+    { label: "Lilac", hex: "#B79CFF" },
+    { label: "Tangerine", hex: "#FF9A3D" },
 ];

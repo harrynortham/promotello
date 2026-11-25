@@ -143,7 +143,7 @@ function Card({
                             className="size-16 rounded-2xl object-cover"
                         />
                     ) : (
-                        <span className="flex size-16 items-center justify-center rounded-2xl bg-[#FFF4E8] text-xl font-semibold text-brand-accent-text">
+                        <span className="flex size-16 items-center justify-center rounded-2xl bg-[#E8E2D3] text-xl font-semibold text-brand-accent-text">
                             {name.charAt(0).toUpperCase()}
                         </span>
                     )}

@@ -69,7 +69,7 @@ export function LoyaltyCallout({
         >
             <div className="flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF8A73]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
                         {program.name?.trim() || "Loyalty card"}
                     </p>
                     <h2
@@ -102,7 +102,7 @@ export function LoyaltyCallout({
                     </div>
 
                     {problem && problems[problem] && (
-                        <p role="alert" className="mt-4 text-sm text-[#FFB0A3]">
+                        <p role="alert" className="mt-4 text-sm text-[#C8F53C]">
                             {problems[problem]}
                         </p>
                     )}

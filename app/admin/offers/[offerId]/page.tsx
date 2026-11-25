@@ -234,7 +234,7 @@ async function Overview({ params }: PageProps) {
                     <CardHeader><h2 className="text-lg font-semibold">The offer</h2></CardHeader>
                     <CardContent>
                         {storedImage(offer.image_url) && (
-                            <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-xl bg-[#FFF4E8]">
+                            <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-xl bg-[#E8E2D3]">
                                 <Image src={storedImage(offer.image_url)!} alt="" fill sizes="480px" className="object-cover" />
                             </div>
                         )}

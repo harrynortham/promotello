@@ -192,7 +192,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                            page and the setup shell, so it really is
                            the same page. */
                         <div className="relative w-full px-10 py-16 xl:px-14">
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF8F7D]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8F53C]">
                                 Claiming {preview.business_name}
                             </p>
 
@@ -251,7 +251,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-medium text-white/80">
                                 <FiMapPin
                                     aria-hidden="true"
-                                    className="text-[#FF8F7D]"
+                                    className="text-[#C8F53C]"
                                 />
                                 Built around local discovery
                             </span>
@@ -303,7 +303,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                     >
                                         <FiCheck
                                             aria-hidden="true"
-                                            className="mt-1 size-4 shrink-0 text-[#FF8F7D]"
+                                            className="mt-1 size-4 shrink-0 text-[#C8F53C]"
                                         />
                                         {benefit}
                                     </li>

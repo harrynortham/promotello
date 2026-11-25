@@ -65,7 +65,7 @@ export function DeclineReason({
                             key={reason.code}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${
                                 value.reason === reason.code
-                                    ? "border-brand-accent-text bg-[#FFF4EE]"
+                                    ? "border-brand-accent-text bg-[#F4F0E6]"
                                     : "border-brand-ink/10 hover:bg-brand-paper"
                             }`}
                         >

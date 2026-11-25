@@ -619,7 +619,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                         className="h-full w-full rounded-xl object-cover"
                                     />
                                 ) : (
-                                    <span className="flex h-full w-full items-center justify-center bg-[#FFF4E8] text-3xl font-semibold">
+                                    <span className="flex h-full w-full items-center justify-center bg-[#E8E2D3] text-3xl font-semibold">
                                         {initials}
                                     </span>
                                 )}

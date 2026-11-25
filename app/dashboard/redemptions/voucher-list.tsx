@@ -84,7 +84,7 @@ export function CompactVoucher({ item }: { item: StatusedVoucher }) {
             href={`/dashboard/redemptions/${voucher.id}`}
             className={`group relative flex h-full flex-col rounded-2xl border border-brand-ink/10 bg-white transition hover:-translate-y-0.5 hover:shadow-lg ${isReady ? "" : "opacity-90 hover:opacity-100"}`}
         >
-            <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-[#FFF4E8]">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-[#E8E2D3]">
                 {image ? (
                     <Image
                         src={image}

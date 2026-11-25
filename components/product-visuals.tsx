@@ -480,7 +480,7 @@ export function StoryImagePreview() {
             className="flex aspect-[9/16] w-52 flex-col justify-between rounded-2xl bg-brand-ink p-5 text-brand-paper shadow-2xl shadow-brand-ink/25"
         >
             <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#FF8F7D]">Offer</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#C8F53C]">Offer</p>
                 <p className="mt-1 text-sm opacity-80">{business}</p>
             </div>
             <div>
@@ -559,7 +559,7 @@ export function SquarePostPreview({ className = "" }: { className?: string }) {
         <figure aria-label="A square Instagram post made from an offer" className={`relative aspect-square w-60 overflow-hidden rounded-2xl shadow-2xl shadow-brand-ink/25 ${className}`}>
             <Image src="/images/marketing/pastry-counter.jpg" alt="" fill sizes="240px" className="object-cover" />
             <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-b from-transparent via-brand-ink/30 to-brand-ink/95 p-4 text-brand-paper">
-                <p className="text-[9px] uppercase tracking-[0.18em] text-[#FF8F7D]">{business}</p>
+                <p className="text-[9px] uppercase tracking-[0.18em] text-[#C8F53C]">{business}</p>
                 <span className="mt-1.5 inline-flex self-start rounded-full bg-brand-accent px-2 py-0.5 text-[10px] font-semibold text-brand-on-accent">Free pastry</span>
                 <p className="mt-1.5 text-base font-semibold leading-tight">With any coffee before 10am</p>
                 <p className="mt-2 text-right text-xs font-semibold text-brand-accent-text">promotello</p>

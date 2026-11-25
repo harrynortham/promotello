@@ -483,7 +483,7 @@ function DetailsEditor({
                 <fieldset className="space-y-2">
                     <legend className="text-sm font-medium">Your colour</legend>
                     <p className="text-xs leading-5 text-brand-ink/55">
-                        The top row, your initial and the notice. The same six your loyalty card
+                        The top row, your initial and the notice. The same eight your stamp card
                         offers.
                     </p>
 

@@ -422,7 +422,7 @@ async function OfferContent({ params }: OfferPageProps) {
                 )}
 
                 <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
-                    <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-[#FFF4E8] sm:aspect-[16/10] lg:col-start-1 lg:row-start-1 lg:aspect-[4/3]">
+                    <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-[#E8E2D3] sm:aspect-[16/10] lg:col-start-1 lg:row-start-1 lg:aspect-[4/3]">
                         {storedImage(offer.image_url) ? (
                             <Image
                                 src={storedImage(offer.image_url)!}
@@ -434,7 +434,7 @@ async function OfferContent({ params }: OfferPageProps) {
                             />
                         ) : (
                             <div
-                                className={`flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#FFF4E8] to-brand-paper px-8 text-center font-semibold text-brand-accent-text ${offer.discount.length > 24 ? "text-3xl" : offer.discount.length > 12 ? "text-4xl" : "text-5xl"}`}
+                                className={`flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#E8E2D3] to-brand-paper px-8 text-center font-semibold text-brand-accent-text ${offer.discount.length > 24 ? "text-3xl" : offer.discount.length > 12 ? "text-4xl" : "text-5xl"}`}
                             >
                                 {offer.discount}
                             </div>
@@ -465,7 +465,7 @@ async function OfferContent({ params }: OfferPageProps) {
                                     className="size-11 rounded-xl object-cover"
                                 />
                             ) : (
-                                <span className="flex size-11 items-center justify-center rounded-xl bg-[#FFF4E8] font-semibold text-brand-accent-text">
+                                <span className="flex size-11 items-center justify-center rounded-xl bg-[#E8E2D3] font-semibold text-brand-accent-text">
                                     {business.name.charAt(0).toUpperCase()}
                                 </span>
                             )}

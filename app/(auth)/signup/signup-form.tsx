@@ -112,7 +112,7 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                         <div className="absolute inset-8 rounded-full border border-dashed border-white/10" />
 
                         <div className="flex size-36 items-center justify-center rounded-[2rem] border border-white/15 bg-white/5 shadow-2xl">
-                            <FiUserPlus className="size-14 text-[#FF8F7D]" />
+                            <FiUserPlus className="size-14 text-[#C8F53C]" />
                         </div>
 
                         <span className="absolute right-7 top-12 size-5 rounded-full bg-brand-accent" />

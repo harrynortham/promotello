@@ -37,7 +37,7 @@ export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken
         rows: `<tr><td style="padding:16px 0 8px">
 <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">New from ${e(business)}</p>
 <h1 style="margin:12px 0 0;font-size:24px;line-height:1.25">${e(offer.title)}</h1>
-<p style="margin:12px 0 0;display:inline-block;background:#FFF0EC;color:#C2341F;font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px">${e(offer.discount)}</p>
+<p style="margin:12px 0 0;display:inline-block;background:#E8E2D3;color:#C2341F;font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px">${e(offer.discount)}</p>
 <p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#45506a">${e(offer.description)}</p>
 ${until ? `<p style="margin:12px 0 0;font-size:13px;color:#6b7387">Available until ${e(until)}.</p>` : ""}
 </td></tr>

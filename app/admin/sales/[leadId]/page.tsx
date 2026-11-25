@@ -950,7 +950,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                 </p>
 
                                                 {unclaimedPage && (
-                                                    <div className="mt-3 rounded-lg bg-[#FFF4E8] px-3 py-2.5">
+                                                    <div className="mt-3 rounded-lg bg-[#E8E2D3] px-3 py-2.5">
                                                         <p className="text-xs font-medium">
                                                             Only people with the link
                                                         </p>

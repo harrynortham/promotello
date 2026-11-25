@@ -177,7 +177,7 @@ export function ScanQrButton({
                     </DialogHeader>
 
                     {problem ? (
-                        <p className="rounded-xl bg-[#FFF4E8] px-4 py-3 text-sm text-brand-ink/75">
+                        <p className="rounded-xl bg-[#E8E2D3] px-4 py-3 text-sm text-brand-ink/75">
                             {problem}
                         </p>
                     ) : (

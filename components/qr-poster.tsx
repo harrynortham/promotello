@@ -263,7 +263,7 @@ function StampRow({
                         style={{
                             width: size,
                             height: size,
-                            borderColor: isFilled || isReward ? colour : "rgba(23,35,59,0.22)",
+                            borderColor: isFilled || isReward ? colour : "rgba(21, 20, 18,0.22)",
                             backgroundColor: isFilled ? colour : isReward ? `${colour}1a` : "transparent",
                             color: isFilled ? ink : colour,
                         }}
@@ -352,7 +352,7 @@ function CardOnPoster({
 function Code({ markup, size = "23em" }: { markup: string; size?: string }) {
     return (
         <div
-            className="rounded-[1.4em] bg-white p-[1em] shadow-[0_0.4em_1.6em_rgba(23,35,59,0.12)] print:border print:border-brand-ink/10 print:shadow-none [&>svg]:h-full [&>svg]:w-full"
+            className="rounded-[1.4em] bg-white p-[1em] shadow-[0_0.4em_1.6em_rgba(21, 20, 18,0.12)] print:border print:border-brand-ink/10 print:shadow-none [&>svg]:h-full [&>svg]:w-full"
             style={{ width: size, height: size }}
             dangerouslySetInnerHTML={{ __html: markup }}
         />

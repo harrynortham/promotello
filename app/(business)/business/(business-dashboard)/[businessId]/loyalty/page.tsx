@@ -415,7 +415,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     so it goes the moment they make one; the dashboard
                     checklist carries it from there to the printer. */}
                 {program && hasPro && !pointedAtCard && !saved && canManage && (
-                    <Alert className="mt-8 border-brand-accent-text/30 bg-[#FFF4E8]">
+                    <Alert className="mt-8 border-brand-accent-text/30 bg-[#E8E2D3]">
                         <AlertTitle>No poster opens this card yet</AlertTitle>
 
                         <AlertDescription>

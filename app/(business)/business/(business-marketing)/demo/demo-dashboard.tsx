@@ -175,7 +175,7 @@ function Loyalty({ stampQr }: { stampQr: string }) {
             </div>
 
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-ink p-5 text-white">
-                <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#FF8F7D]" />
+                <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#C8F53C]" />
                 <p className="text-sm leading-6 text-white/80">
                     <strong className="text-white">When they pay:</strong> the customer shows their card, your
                     staff scan it with their phone camera and tap &ldquo;Add stamp&rdquo;. No app or
@@ -323,7 +323,7 @@ function Redemptions() {
             </div>
 
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-ink p-5 text-white">
-                <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#FF8F7D]" />
+                <FiCamera aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#C8F53C]" />
                 <p className="text-sm leading-6 text-white/80">
                     <strong className="text-white">Already used, expired or outside its hours?</strong> Your
                     staff see a clear warning before they hand anything over.
