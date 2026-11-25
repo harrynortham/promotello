@@ -55,7 +55,12 @@ export function PrintToolbar({
                         <span className="text-sm leading-5">{option.label}</span>
                         <span
                             className={`text-[11px] leading-4 ${
-                                size === option.value ? "text-white/80" : "text-brand-ink/55"
+                                // Ink either way: the selected pill is
+                                // the accent now, and white on it is
+                                // not a faint label, it is no label.
+                                size === option.value
+                                    ? "text-brand-on-accent/75"
+                                    : "text-brand-ink/55"
                             }`}
                         >
                             {option.where}
