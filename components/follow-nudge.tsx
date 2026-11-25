@@ -1,7 +1,7 @@
 import { FollowButton } from "@/components/follow-button";
 
 // Asked where somebody has just shown they want to come back: on a
-// loyalty card they have joined, or are holding out to be stamped.
+// stamp card they have joined, or are holding out to be stamped.
 //
 // Not gated to Growth. A follower is worth having on every plan --
 // announcements of a new offer go to followers whatever the business

@@ -108,7 +108,7 @@ test("admins can browse every business and open one", async ({ browser }) => {
 
         // Every email we have sent it, newest first.
         const history = page.locator("main ol li");
-        await expect(history.first()).toContainText("Loyalty card pitch");
+        await expect(history.first()).toContainText("Stamp card pitch");
         await expect(history.nth(1)).toContainText("Welcome");
 
         // A count of none is a fact, not a blank.

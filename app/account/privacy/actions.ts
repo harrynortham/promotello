@@ -39,7 +39,7 @@ export async function deleteAccount(_: unknown, formData: FormData) {
     }
 
     // Businesses only this person runs are closed, not deleted. Deleting
-    // cascaded through offers, redemptions, loyalty cards and stamps, which
+    // cascaded through offers, redemptions, stamp cards and stamps, which
     // took customers' records with it and left every printed QR code
     // pointing at nothing. Closing unlists it and leaves all of that intact
     // for an admin to erase properly.

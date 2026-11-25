@@ -1,4 +1,4 @@
-// How a loyalty card looks. The names are stored on loyalty_programs, so
+// How a stamp card looks. The names are stored on loyalty_programs, so
 // the palette lives here rather than in the database and a card can be
 // restyled without a migration.
 

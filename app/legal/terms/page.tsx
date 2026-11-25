@@ -63,7 +63,7 @@ const sections: LegalSection[] = [
     },
     {
         id: "offers",
-        title: "Offers, vouchers and loyalty cards",
+        title: "Offers, vouchers and stamp cards",
         content: (
             <>
                 <p>
@@ -78,7 +78,7 @@ const sections: LegalSection[] = [
                     Claiming an offer gives you a voucher code. Show it, or let
                     staff scan it, when you pay. A voucher can be used once,
                     can&apos;t be exchanged for cash and may stop working if the
-                    offer ends or is withdrawn. Loyalty stamps are added by the
+                    offer ends or is withdrawn. Stamps are added by the
                     business&apos;s staff when you visit; rewards are
                     whatever the business&apos;s card says.
                 </p>
@@ -114,7 +114,7 @@ const sections: LegalSection[] = [
             <>
                 <p>
                     You must be allowed to act for the business you list. Its
-                    details, photos, offers and loyalty cards must be accurate
+                    details, photos, offers and stamp cards must be accurate
                     and lawful, and you must honour every offer and reward you
                     publish while it&apos;s live, within its stated terms. You
                     control your offers and can pause or end them at any time;

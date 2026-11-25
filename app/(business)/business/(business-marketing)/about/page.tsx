@@ -47,7 +47,7 @@ const features = [
     {
         title: "Bring them back",
         description:
-            "A digital loyalty card, emails to your followers about every new offer, and on Growth, welcome, birthday and win-back rewards that send themselves.",
+            "A digital stamp card, emails to your followers about every new offer, and on Growth, welcome, birthday and win-back rewards that send themselves.",
     },
     {
         title: "See what it's worth",
@@ -129,7 +129,7 @@ export default function About() {
 
                         <p>
                             Promotello works from day one with the customers you
-                            already have: an offer to try, a loyalty card on
+                            already have: an offer to try, a stamp card on
                             their phone, a poster that turns passers-by into
                             followers, and emails that keep you in mind. Your
                             staff need nothing but their own phones.

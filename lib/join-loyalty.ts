@@ -2,7 +2,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 import { firstCustomerFromCard } from "@/lib/first-customer";
 
-// Joining a loyalty card happens three ways, and they end the same.
+// Joining a stamp card happens three ways, and they end the same.
 //
 // Signed in, the button on the business page does it. Signed out, the
 // same button says "Log in to get your card" — both halves of that

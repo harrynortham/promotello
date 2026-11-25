@@ -78,15 +78,15 @@ const businessTypes = [
 const faqs = [
     {
         question: "Do my customers need to download an app?",
-        answer: "No. Customers scan your poster or open your page in their phone's browser and sign up in seconds. Their vouchers and loyalty cards live in their Promotello account.",
+        answer: "No. Customers scan your poster or open your page in their phone's browser and sign up in seconds. Their vouchers and stamp cards live in their Promotello account.",
     },
     {
         question: "Do I need a card reader or any hardware?",
-        answer: "No. Staff stamp loyalty cards and redeem vouchers by scanning the customer's QR code with their own phone's camera. Customers can't stamp their own cards.",
+        answer: "No. Staff stamp stamp cards and redeem vouchers by scanning the customer's QR code with their own phone's camera. Customers can't stamp their own cards.",
     },
     {
         question: "How long does it take to set up?",
-        answer: "Most businesses are live in about 15 minutes: add your details, create an offer or loyalty card, and print your QR poster.",
+        answer: "Most businesses are live in about 15 minutes: add your details, create an offer or stamp card, and print your QR poster.",
     },
     {
         question: "Who gets the emails?",
@@ -252,7 +252,7 @@ export default async function BusinessPage() {
                 reverse
                 eyebrow="QR posters"
                 title="Turn passers-by into followers."
-                body="Print a poster for your window, your till or your tables. A scan takes people to your page, where they can follow you, join your loyalty card or claim your offer."
+                body="Print a poster for your window, your till or your tables. A scan takes people to your page, where they can follow you, join your stamp card or claim your offer."
                 points={[
                     "A ready-to-print poster for each spot",
                     "See how many scans each one gets",
@@ -270,7 +270,7 @@ export default async function BusinessPage() {
 
             <FeatureSection
                 tinted
-                eyebrow="Loyalty cards"
+                eyebrow="Stamp cards"
                 title="A stamp card that never gets lost in a coat pocket."
                 body="Set your reward once, like a free coffee after nine stamps. Customers keep the card on their phone, and staff stamp it by scanning, so nobody can stamp their own card. Your card also sits on your Promotello page and your poster, so someone who has never been in can join before their first visit."
                 points={[
@@ -337,7 +337,7 @@ export default async function BusinessPage() {
                 reverse
                 eyebrow="Results"
                 title="Know it's worth it."
-                body="Your dashboard shows views, claims, visits, QR scans and loyalty stamps for the last 30 days, compared with the 30 before. On Growth, a summary lands in your inbox on the 1st of every month."
+                body="Your dashboard shows views, claims, visits, QR scans and stamps for the last 30 days, compared with the 30 before. On Growth, a summary lands in your inbox on the 1st of every month."
                 points={[
                     "Page and offer views, claims and visits",
                     "Scans for each QR poster",

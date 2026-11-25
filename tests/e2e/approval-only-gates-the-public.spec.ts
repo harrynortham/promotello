@@ -8,7 +8,7 @@ import { throwawayBusinesses } from "../throwaway";
 // The guarantee everything else now rests on.
 //
 // A business builds its whole page before anybody reads it — profile,
-// offers, loyalty card, QR posters, a trial
+// offers, stamp card, QR posters, a trial
 // (20270123090000_the_queue_fills_itself.sql). That is only safe while
 // approval still decides the one thing it is for: whether any of it is
 // public. The gate is in the database rather than in a page, so no

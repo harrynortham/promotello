@@ -16,19 +16,19 @@ export async function GET() {
 
 > Promotello is a marketplace for local businesses in the UK${cityNames.length ? `, live in ${listPlaces(cityNames)}` : ""}. Businesses use it to turn first-time visitors into regulars: customers keep a digital stamp card on their phone (no app to download), claim offers, and follow businesses for new-offer emails. Customers find businesses in a local directory.
 
-Promotello is for local cafés, bakeries, restaurants, pubs, barbers, hair and beauty salons, gyms and studios and shops. Staff stamp loyalty cards and redeem vouchers by scanning a QR code with their phone camera, so there's no card reader or till integration.
+Promotello is for local cafés, bakeries, restaurants, pubs, barbers, hair and beauty salons, gyms and studios and shops. Staff stamp stamp cards and redeem vouchers by scanning a QR code with their phone camera, so there's no card reader or till integration.
 
 ## Plans
 
 - Free: a business page, ${FREE_LIVE_OFFER_LIMIT} live offer and a QR poster, with no time limit.
-- Pro: ${plans.pro_monthly.price} a month (${plans.pro_yearly.price} a year): unlimited offers, a digital loyalty card, QR posters with scan counts, followers and new-offer emails, Google review prompts, staff scanning, team accounts. Founding members: ${foundingOffer()}.
+- Pro: ${plans.pro_monthly.price} a month (${plans.pro_yearly.price} a year): unlimited offers, a digital stamp card, QR posters with scan counts, followers and new-offer emails, Google review prompts, staff scanning, team accounts. Founding members: ${foundingOffer()}.
 - Growth: ${plans.growth_monthly.price} a month: everything in Pro plus automated welcome, birthday and win-back offers, quiet hours that a voucher enforces when staff scan it, and a monthly report.
 - Paid plans start with a ${TRIAL_DAYS}-day free trial, or ${FOUNDING_TRIAL_DAYS} days on a founding place, and starting one takes no card. Prices are in GBP; Promotello isn't VAT registered.
 
 ## For businesses
 
 ${[
-        link("How it works", "/business/how-it-works", "how loyalty cards, offers and QR posters work day to day"),
+        link("How it works", "/business/how-it-works", "how stamp cards, offers and QR posters work day to day"),
         link("Features", "/business/features", "everything included"),
         link("Pricing", "/business/pricing", "plans, the free trial and founding-member pricing"),
         link("FAQs", "/business/faq", "common questions from business owners"),

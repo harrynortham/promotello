@@ -235,7 +235,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         await expect(panel.getByText("Not taking new members")).toBeVisible();
 
         // And no door that leads nowhere.
-        await expect(panel.getByRole("button", { name: "Join the loyalty card" })).toHaveCount(0);
+        await expect(panel.getByRole("button", { name: "Join the stamp card" })).toHaveCount(0);
     } finally {
         await admin.from("qr_codes").delete().eq("code", code);
         await admin.from("loyalty_programs").delete().eq("id", program!.id);

@@ -8,8 +8,8 @@ import type { CustomerLoyaltyCard } from "./cards";
 import { storedImage } from "@/lib/images";
 import { cardLine } from "@/lib/loyalty-state";
 
-// A loyalty card in brief, the same shape as a compact voucher. Opens the
-// card on the loyalty cards page, where its QR code is.
+// A stamp card in brief, the same shape as a compact voucher. Opens the
+// card on the stamp cards page, where its QR code is.
 export function LoyaltyCardTile({ card }: { card: CustomerLoyaltyCard }) {
 
     return (

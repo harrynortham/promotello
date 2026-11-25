@@ -29,6 +29,7 @@ import {
     offerRestored,
     offerSuspended,
 } from "@/lib/notifications";
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import { daysUntil } from "@/lib/daily-notices";
 
 const business = { id: "b-1", name: "Dublin Pub" };
@@ -202,7 +203,7 @@ test("every notification is one line, somewhere in this app, told once", () => {
 
 // Handed the new card as the old one filled: the card is already theirs,
 // so this says where it is rather than asking them to do anything.
-test("the new loyalty card names the deal and leads to the card", () => {
+test("the new stamp card names the deal and leads to the card", () => {
     const told = newLoyaltyCard({
         id: "c-1",
         programId: "p-2",
@@ -229,13 +230,20 @@ test("the new loyalty card names the deal and leads to the card", () => {
 test("a downgrade says how many offers went dark, and that they come back", () => {
     const many = offersPaused({ businessId: "b1", paused: 4 });
 
-    assert.equal(many.title, "4 offers have come off the directory");
+    // Where an offer "comes off" depends on whether there is a
+    // directory to come off (lib/features.ts).
+    assert.equal(
+        many.title,
+        DIRECTORY_ENABLED
+            ? "4 offers have come off the directory"
+            : "4 offers have come off your page",
+    );
     assert.match(many.body!, /go back up the moment/);
     assert.equal(many.href, "/business/b1/billing");
 
     assert.equal(
         offersPaused({ businessId: "b1", paused: 1 }).title,
-        "An offer has come off the directory",
+        DIRECTORY_ENABLED ? "An offer has come off the directory" : "An offer has come off your page",
     );
 });
 

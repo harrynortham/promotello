@@ -18,7 +18,7 @@ import { createClient } from "@/utils/supabase/server";
 import { addStamp, redeemReward } from "./actions";
 
 export const metadata: Metadata = {
-    title: "Stamp a loyalty card",
+    title: "Stamp a stamp card",
     robots: { index: false, follow: false },
 };
 
@@ -109,7 +109,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                 <div className="rounded-3xl border border-brand-ink/10 bg-white p-8 text-center">
                     <h1 className="text-2xl font-semibold">Card not found</h1>
                     <p className="mt-3 text-brand-ink/65">
-                        This loyalty card doesn&apos;t belong to a business you work at,
+                        This stamp card doesn&apos;t belong to a business you work at,
                         or the code is wrong. Check you&apos;re signed in with your
                         business account.
                     </p>
@@ -170,8 +170,8 @@ async function StampContent({ params, searchParams }: PageProps) {
 
             <h1 className="sr-only">
                 {card.customer_name
-                    ? `${card.customer_name}'s loyalty card at ${card.business_name}`
-                    : `A loyalty card at ${card.business_name}`}
+                    ? `${card.customer_name}'s stamp card at ${card.business_name}`
+                    : `A stamp card at ${card.business_name}`}
             </h1>
 
             <div className="mt-3">

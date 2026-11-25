@@ -6,7 +6,7 @@ import { getPosts, paginatePosts } from "@/lib/blog";
 export const metadata: Metadata = {
     title: "Blog: guides for local business owners",
     description:
-        "Practical guides on loyalty cards, offers and getting more repeat customers, for local cafés, salons and shops.",
+        "Practical guides on stamp cards, offers and getting more repeat customers, for local cafés, salons and shops.",
     alternates: {
         canonical: "/blog",
         types: { "application/rss+xml": "/blog/rss.xml" },

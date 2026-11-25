@@ -25,7 +25,7 @@ test("the notification says what happened and where to deal with it", () => {
 
     const joined = firstCustomer(business, card);
 
-    assert.match(joined.body!, /joined your loyalty card/);
+    assert.match(joined.body!, /joined your stamp card/);
     assert.equal(joined.href, "/business/b-1/loyalty");
 });
 
@@ -72,7 +72,7 @@ test("a card join leads with the card, not with a pitch for one", () => {
     const email = firstCustomerEmail(business, card, false, "owner@example.com");
 
     assert.equal(email.subject, "Someone just joined the card at Dublin Pub");
-    assert.match(email.text, /joined your loyalty card for “A free flat white”/);
+    assert.match(email.text, /joined your stamp card for “A free flat white”/);
     assert.ok(!email.text.includes("A stamp card is what brings them back"));
     assert.ok(email.html.includes("/business/b-1/loyalty"));
 });

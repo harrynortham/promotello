@@ -118,7 +118,7 @@ test("a payload with no flag is the full report", () => {
         "October",
     );
 
-    assert.match(email.text, /Customer visits \(vouchers used and loyalty stamps\): 2/);
+    assert.match(email.text, /Customer visits \(vouchers used and stamps\): 2/);
 });
 
 // A month of nothing is a sentence and a nudge on either plan: a grid

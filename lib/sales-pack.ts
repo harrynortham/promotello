@@ -24,7 +24,11 @@
 // which sheet it is rather than repeating its heading.
 export const SHEETS = [
     "What this does",
-    "The directory",
+    // Was "The directory" until the directory stopped being reachable
+    // (lib/features.ts). The pack is printed and handed over, so a
+    // sheet selling a listing nobody can browse is the worst place for
+    // it.
+    "Your bio page",
     "The poster",
     "The offers",
     "The card",
@@ -38,7 +42,7 @@ export const cover = {
     points: [
         {
             heading: "People are already looking",
-            body: "They search for somewhere nearby before they walk out of the house. Your page is where they land: your offers, your hours, your photos, in a directory of local places rather than a list of national chains.",
+            body: "They look you up on their phone before they walk out of the house. Your page is where they land: your offers, your hours, your photos, and a reason to come in today.",
         },
         {
             heading: "Coming back is the whole business",
@@ -88,7 +92,7 @@ export const offerSheet = {
         "A discount in the window is seen by people already walking past. The ones who have never been are the ones worth reaching.",
     steps: [
         "You write the offer: what it is, when it can be used, and how many you will give away.",
-        "It goes live on your page and across the directory once we have checked it — usually the same day.",
+        "It goes live on your page once we have checked it — usually the same day.",
         "A customer claims it on their phone and brings a code in with them.",
         "Staff scan or type the code and mark it used. It can only be used once, and the screen says so if somebody tries twice.",
     ],
@@ -105,25 +109,25 @@ export const offerSheet = {
 };
 
 export const directorySheet = {
-    heading: "Where people find you",
+    heading: "The only link your bio needs",
     problem:
-        "Being findable is not one page. It is being in the right list at the moment somebody is deciding where to go.",
+        "Instagram gives you one link. It should carry everything you want somebody to do, and tell you which of it worked.",
     places: [
         {
-            heading: "Your own page",
-            body: "Your photos, your description, your hours, your offers and your card — on a web address you can print on anything.",
+            heading: "The link in your bio",
+            body: "Your photos, your hours, your offers and your stamp card on one page. Change it once and it changes everywhere you have put the link.",
         },
         {
-            heading: "Your city and your area",
-            body: "The city listing, and the part of town you are actually in, so somebody looking locally finds you first.",
-        },
-        {
-            heading: "Your category",
-            body: "The people who want exactly what you do, browsing the kind of business you are.",
+            heading: "The code in your window",
+            body: "The same page behind a QR poster, a sheet for your tables and a code that gets people onto your Wi-Fi.",
         },
         {
             heading: "Search, and the rest of the web",
             body: "Your page and every offer get their own search-engine listing, written properly, with your name on it.",
+        },
+        {
+            heading: "And you see which of them worked",
+            body: "Linktree can tell you how many people clicked. We can tell you how many walked in.",
         },
     ],
     // The poster had a line here until it earned a sheet of its own,

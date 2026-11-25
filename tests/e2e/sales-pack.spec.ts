@@ -200,7 +200,7 @@ test("the pack prints seven sheets off a business's own card, offer and report",
         await expect(page.getByText("Monthly report by email")).toBeVisible();
         await expect(page.getByText("£39/mo")).toBeVisible();
 
-        // The seeded business has no loyalty card, so that sheet says
+        // The seeded business has no stamp card, so that sheet says
         // so rather than printing an empty box.
         await expect(page.getByText("An example, until yours has one").first()).toBeVisible();
     } finally {

@@ -50,7 +50,7 @@ async function Cards({ group, searchParams }: PageProps & { group: LoyaltyGroup 
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
                 >
                     <FiArrowLeft aria-hidden="true" className="size-4" />
-                    All my loyalty cards
+                    All my stamp cards
                 </Link>
 
                 <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
@@ -70,7 +70,7 @@ async function Cards({ group, searchParams }: PageProps & { group: LoyaltyGroup 
                             title={`No cards ${words.label.toLowerCase()}`}
                             description={words.empty}
                             href="/dashboard/loyalty"
-                            linkLabel="All my loyalty cards"
+                            linkLabel="All my stamp cards"
                         />
                     ) : (
                         <>

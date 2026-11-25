@@ -143,7 +143,7 @@ export function waUrl(number: string): string | null {
 
 // Their colour on their page.
 //
-// The same six the loyalty card offers, so a business that has chosen
+// The same six the stamp card offers, so a business that has chosen
 // a colour once is not asked to choose a different one for the page it
 // sits on. Promotello coral is the default and the seventh option
 // rather than an absence -- a business that picks it has decided, and

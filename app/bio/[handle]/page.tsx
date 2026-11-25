@@ -512,7 +512,7 @@ function Examples({
                     <Action
                         href={`${customerView}#card`}
                         icon={FiGift}
-                        label="Your loyalty card"
+                        label="Your stamp card"
                         note={cardLine(stamps, reward)}
                     />
                 )}

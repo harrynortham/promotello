@@ -1,8 +1,8 @@
 import { liveCardsFirst } from "@/lib/loyalty-state";
 import { createClient } from "@/utils/supabase/server";
 
-// The signed-in customer's loyalty cards, newest first. Shared by the
-// loyalty cards page and the dashboard.
+// The signed-in customer's stamp cards, newest first. Shared by the
+// stamp cards page and the dashboard.
 
 type CardRow = {
     id: string;

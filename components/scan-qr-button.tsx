@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 
 // Scanning a customer's QR from the dashboard, for staff who are
-// already on the page with a phone in their hand. A loyalty card's QR
+// already on the page with a phone in their hand. A stamp card's QR
 // opens /stamp/<code> and a voucher's opens /redeem/<code> when read by
 // the phone's own camera app; this does the same without leaving the
 // browser.
@@ -33,7 +33,7 @@ export function ScanQrButton({
     description = "Point the camera at the QR code on their card. It opens the same page as scanning it with your phone's camera.",
     className = "",
 }: {
-    // What the code is: a loyalty card to stamp, or a voucher to mark used.
+    // What the code is: a stamp card to stamp, or a voucher to mark used.
     kind?: ScannedKind;
     label?: string;
     title?: string;

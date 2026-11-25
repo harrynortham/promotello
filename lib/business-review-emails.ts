@@ -93,7 +93,7 @@ export function businessReviewedEmail(
                 title: `${business.name} is back on Promotello`,
                 paragraphs: [
                     `${hello}Thanks for sorting that out. ${business.name} is visible to customers again, along with every offer that was live before.`,
-                    "Nothing was lost while it was down: your loyalty cards kept their stamps, your posters still point at the same places, and your followers are still following.",
+                    "Nothing was lost while it was down: your stamp cards kept their stamps, your posters still point at the same places, and your followers are still following.",
                 ],
                 action: { label: "See your page", url: absoluteUrl(`/businesses/${business.slug}`) },
                 footer: "You're getting this because you run a business on Promotello.",
@@ -108,7 +108,7 @@ export function businessReviewedEmail(
             title: `${business.name} is live on Promotello`,
             paragraphs: [
                 `${hello}Customers can now find ${business.name} on Promotello, along with your offers once each one is approved.`,
-                "Next, print your QR poster from your dashboard and put it in your window or by the counter. It's how passers-by find your offers and loyalty card.",
+                "Next, print your QR poster from your dashboard and put it in your window or by the counter. It's how passers-by find your offers and stamp card.",
             ],
             action: { label: "See your page", url: absoluteUrl(`/businesses/${business.slug}`) },
             footer: "You're getting this because you run a business on Promotello.",
@@ -125,7 +125,7 @@ export function businessReviewedEmail(
             "suspended",
             review,
             `${hello}We've taken ${business.name} off Promotello for now, and this is why.`,
-            "Nothing is deleted: your profile, your offers, your loyalty cards and their stamps are all exactly as you left them, and they come back the moment this is settled. Reply to this email and we'll deal with it today.",
+            "Nothing is deleted: your profile, your offers, your stamp cards and their stamps are all exactly as you left them, and they come back the moment this is settled. Reply to this email and we'll deal with it today.",
         );
 
         const { html, text } = brandedEmail({

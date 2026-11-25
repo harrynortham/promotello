@@ -82,7 +82,7 @@ export function FromYourEmail({
                         <div>
                             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-ink/55">
                                 <FiGift aria-hidden="true" className="text-brand-accent-text" />
-                                Your loyalty card
+                                Your stamp card
                             </p>
                             <p className="mt-2 font-semibold leading-6">
                                 {cardLine(card.stamps, card.reward)}

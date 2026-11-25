@@ -32,7 +32,7 @@ const businessLinks: HeaderLink[] = [
 // Signed in, the bottom of the menu points at your own pages. Only the
 // avatar leads there otherwise, and nothing says a photo of you is a menu.
 const yourPages = {
-    text: "Your vouchers and loyalty cards",
+    text: "Your vouchers and stamp cards",
     label: "Go to your dashboard",
     href: "/dashboard",
 };

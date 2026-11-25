@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 
 
 const summary = [
-    "We collect what we need to run your account, your vouchers and loyalty cards, and the tools businesses use.",
+    "We collect what we need to run your account, your vouchers and stamp cards, and the tools businesses use.",
     "Marketing emails are optional. Every one has an unsubscribe link, and you can turn them off in your account.",
-    "Businesses see your first name on vouchers and loyalty cards you use with them. They never see who follows them or your email address.",
+    "Businesses see your first name on vouchers and stamp cards you use with them. They never see who follows them or your email address.",
     "We count page views with a tool that sets no cookies and can't recognise you tomorrow or on any other site. We don't sell your information or use advertising trackers.",
     "If you sign in with Google, we only receive your name, email address and profile photo, and use them only to run your account.",
 ];
@@ -64,7 +64,7 @@ const sections: LegalSection[] = [
                     marked them as used.
                 </p>
                 <p>
-                    <strong>Loyalty cards.</strong> The cards you join, each
+                    <strong>Stamp cards.</strong> The cards you join, each
                     stamp and reward, and when they happened.
                 </p>
                 <p>
@@ -251,7 +251,7 @@ const sections: LegalSection[] = [
                 <ul>
                     <li>
                         <strong>To provide Promotello (contract):</strong> your
-                        account, claiming and using vouchers, loyalty cards,
+                        account, claiming and using vouchers, stamp cards,
                         following businesses, business dashboards, team
                         invitations and subscriptions.
                     </li>
@@ -346,7 +346,7 @@ const sections: LegalSection[] = [
             <>
                 <p>
                     <strong>Businesses you use.</strong> When you use a voucher
-                    or loyalty card, that business&apos;s staff see your first
+                    or stamp card, that business&apos;s staff see your first
                     name, the voucher or card, and its history, so they can
                     serve you.
                     Businesses see statistics about their followers, such as how

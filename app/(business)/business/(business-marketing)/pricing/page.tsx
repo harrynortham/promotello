@@ -32,7 +32,7 @@ import { foundingPlacesLeft } from "@/lib/founding-places";
 
 export const metadata: Metadata = {
     title: "Business Pricing",
-    description: `Start free with ${FREE_LIVE_OFFER_LIMIT} live offer, go Pro for unlimited offers and loyalty cards at ${plans.pro_monthly.price}/month, or Growth for automated marketing at ${plans.growth_monthly.price}/month, each with a ${TRIAL_DAYS}-day free trial. Founding members pay ${plans.pro_founding_monthly.price}/month and get ${freeFor(FOUNDING_TRIAL_DAYS)} free.`,
+    description: `Start free with ${FREE_LIVE_OFFER_LIMIT} live offer, go Pro for unlimited offers and stamp cards at ${plans.pro_monthly.price}/month, or Growth for automated marketing at ${plans.growth_monthly.price}/month, each with a ${TRIAL_DAYS}-day free trial. Founding members pay ${plans.pro_founding_monthly.price}/month and get ${freeFor(FOUNDING_TRIAL_DAYS)} free.`,
 };
 
 const freeFeatures = [
@@ -129,7 +129,7 @@ const questions = [
     {
         question: "What's the difference between Pro and Growth?",
         answer:
-            "Pro has everything to bring customers back: unlimited offers, a loyalty card, QR posters, follower emails and review prompts. Growth adds marketing that runs itself: welcome, birthday and win-back emails with reward vouchers, quiet-hours offers and a monthly value report. You can switch between them any time.",
+            "Pro has everything to bring customers back: unlimited offers, a stamp card, QR posters, follower emails and review prompts. Growth adds marketing that runs itself: welcome, birthday and win-back emails with reward vouchers, quiet-hours offers and a monthly value report. You can switch between them any time.",
     },
     {
         question: "Is VAT included?",

@@ -115,7 +115,7 @@ test("the nudge names what is missing rather than a button to press", () => {
     assert.match(notReady!.text, /comes to us on its own/);
 });
 
-// A loyalty card is part of Pro, and enforce_loyalty_plan will not let a
+// A stamp card is part of Pro, and enforce_loyalty_plan will not let a
 // Free business start one. Counting it as setup told a business that was
 // fully live its customers could not find it.
 test("a business on Free is never chased for a card it cannot start", () => {
@@ -142,7 +142,7 @@ test("a business on Free is never chased for a card it cannot start", () => {
     // On Pro the card is a real next step, and is named.
     const onPro = lifecycleEmail({ ...done, hasPro: true }, "sam@example.com");
     assert.ok(onPro);
-    assert.match(onPro!.text, /loyalty card/i);
+    assert.match(onPro!.text, /stamp card/i);
 });
 
 test("no setup email sends anybody to a till", () => {
@@ -204,7 +204,7 @@ test("interest without a visit is said as interest, not as a result", () => {
 
     assert.ok(email);
     assert.match(email!.subject, /People are finding/);
-    assert.match(email!.text, /9 people are carrying your loyalty card/);
+    assert.match(email!.text, /9 people are carrying your stamp card/);
     assert.match(email!.text, /Nobody has been in and used one yet/);
     // The weak numbers stay out of it.
     assert.doesNotMatch(email!.text, /page view/);
@@ -317,7 +317,7 @@ test("the welcome names the offer and the card we drew for them", () => {
     // "9 stamps, then a free flat white" left the first half doing two
     // jobs -- is nine what I have or what I need? cardLine() says both
     // verbs out loud, here and everywhere else a card is described.
-    assert.match(email.text, /your loyalty card \(collect 9 stamps, get a free flat white\) are waiting/);
+    assert.match(email.text, /your stamp card \(collect 9 stamps, get a free flat white\) are waiting/);
     assert.match(email.text, /Nothing is live yet/);
 });
 
@@ -345,7 +345,7 @@ test("a half they have already done is not offered back", () => {
     )!;
 
     assert.ok(!email.text.includes("2 for 1 on coffee"));
-    assert.match(email.text, /Your loyalty card \(collect 9 stamps/, "capitalised when it leads");
+    assert.match(email.text, /Your stamp card \(collect 9 stamps/, "capitalised when it leads");
     assert.match(email.text, /is waiting on your dashboard/, "one thing, so singular");
     assert.match(email.text, /it opens filled in/, "and singular all the way through");
 });

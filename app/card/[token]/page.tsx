@@ -12,10 +12,10 @@ import { qrSvg } from "@/lib/qr";
 import { requestOrigin } from "@/lib/request-origin";
 import { createClient } from "@/utils/supabase/server";
 
-// A loyalty card belonging to someone without an account. The address is the
+// A stamp card belonging to someone without an account. The address is the
 // only way back to it, so it is never indexed and never guessable.
 export const metadata: Metadata = {
-    title: "Your loyalty card",
+    title: "Your stamp card",
     robots: { index: false, follow: false },
 };
 
@@ -111,7 +111,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
     return (
         <div className="mx-auto max-w-xl px-6 py-12 sm:px-10">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
-                Your loyalty card
+                Your stamp card
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-brand-ink">
                 {data.business_name}

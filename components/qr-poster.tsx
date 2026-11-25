@@ -39,7 +39,7 @@ const stampIcons: Record<StampIcon, typeof FiCheck> = {
 //   bold        the whole sheet in colour, read from the pavement
 //   minimal     no colour block at all, for a window that wants quiet
 //
-// And two more for a code that opens a loyalty card, which draw the
+// And two more for a code that opens a stamp card, which draw the
 // card itself. A passer-by reading "Get a free coffee" has no idea
 // whether that is today's offer or nine visits away; a row of empty
 // stamps says it without a sentence:
@@ -89,7 +89,7 @@ type PosterProps = {
     // description.
     detail?: string | null;
     // The small line to use when the business hasn't written one, for a
-    // poster that isn't about an offer — a loyalty card says what it
+    // poster that isn't about an offer — a stamp card says what it
     // takes to fill: "Collect 9 stamps".
     eyebrowFallback?: string | null;
     // The line under "Point your phone camera here". A claim and a
@@ -98,7 +98,7 @@ type PosterProps = {
     // What this business can actually promise a follower, for the sheet
     // that asks for one. Nothing is listed when nothing is true.
     promises?: FollowPromises;
-    // The loyalty card this code opens, for the layouts that draw one.
+    // The stamp card this code opens, for the layouts that draw one.
     // Its own colours, not the poster's: what is on the wall should be
     // what lands in their phone.
     card?: {
@@ -534,7 +534,7 @@ export function QrPoster(props: PosterProps) {
                                 className="mt-[0.15em] opacity-70"
                                 style={{ fontSize: "1.05em", lineHeight: 1.35 }}
                             >
-                                {offer?.discount ?? "Offers and our loyalty card"}
+                                {offer?.discount ?? "Offers and our stamp card"}
                             </p>
                         </div>
                     </div>

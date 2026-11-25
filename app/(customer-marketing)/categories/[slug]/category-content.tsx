@@ -67,13 +67,13 @@ export async function categoryMetadata(slug: string, city: City | null, sub?: st
     const offerCount = filterOffers(offers, groups, { category: category.slug }).length;
     const businessCount = filterBusinesses(businesses, groups, { category: category.slug }).length;
 
-    // "Bakeries in Bristol: offers and loyalty cards"; "Food & drink offers in Bristol".
+    // "Bakeries in Bristol: offers and stamp cards"; "Food & drink offers in Bristol".
     const title = subcategory
-        ? `${category.name} in ${place}: offers and loyalty cards`
+        ? `${category.name} in ${place}: offers and stamp cards`
         : `${category.name} offers in ${place}`;
     const description = truncate(
         subcategory
-            ? `${offerCount > 0 ? `${offerCount} live` : "Live"} ${category.name.toLowerCase()} offers and loyalty cards from local businesses in ${place}.`
+            ? `${offerCount > 0 ? `${offerCount} live` : "Live"} ${category.name.toLowerCase()} offers and stamp cards from local businesses in ${place}.`
             : `${group.name} offers in ${place}. ${group.description ?? ""}`,
     );
 

@@ -112,7 +112,7 @@ test("a closed business keeps its customers' records, and takes no new ones", as
     const name = `E2E Closed Records ${Date.now()}`;
     const business = await seedBusiness(admin, state.businessUserId, name);
 
-    // A loyalty card is part of Pro, so the seeded business needs one.
+    // A stamp card is part of Pro, so the seeded business needs one.
     const stamp = Date.now();
     const { error: subscriptionError } = await admin.from("subscriptions").insert({
         business_id: business.id,
@@ -135,7 +135,7 @@ test("a closed business keeps its customers' records, and takes no new ones", as
         .select("id")
         .single();
 
-    expect(programError, "could not seed a loyalty card").toBeNull();
+    expect(programError, "could not seed a stamp card").toBeNull();
 
     try {
         // A customer who joined before it closed.

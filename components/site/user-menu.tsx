@@ -51,7 +51,7 @@ const accountLinks = {
         [
             { label: "Dashboard", href: "/dashboard", icon: FiGrid },
             { label: "My vouchers", href: "/dashboard/redemptions", icon: FiTag },
-            { label: "Loyalty cards", href: "/dashboard/loyalty", icon: FiAward },
+            { label: "Stamp cards", href: "/dashboard/loyalty", icon: FiAward },
         ],
         [{ label: "Business dashboard", href: "/business/dashboard", icon: FiBriefcase, needsBusiness: true }],
         [

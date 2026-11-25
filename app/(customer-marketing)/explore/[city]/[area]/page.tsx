@@ -19,7 +19,7 @@ import { SelectedArea } from "../../explore-listing";
 
 // One neighbourhood's page, e.g. /explore/bristol/gloucester-road: its
 // businesses and live offers. Built for searches like "Gloucester Road
-// offers" or "loyalty cards in Clifton".
+// offers" or "stamp cards in Clifton".
 
 type PageProps = { params: Promise<{ city: string; area: string }> };
 
@@ -68,10 +68,10 @@ function kindsOf(businesses: { categoryName: string }[]) {
 
 function describe(name: string, cityName: string, businessCount: number, offerCount: number, kinds: string) {
     if (businessCount === 0) {
-        return `Local businesses in ${name}, ${cityName}, are joining Promotello. Check back soon for local offers and loyalty cards.`;
+        return `Local businesses in ${name}, ${cityName}, are joining Promotello. Check back soon for local offers and stamp cards.`;
     }
 
-    return `${businessCount} local ${businessCount === 1 ? "business" : "businesses"} in ${name}, ${cityName}${kinds ? `, including ${kinds},` : ""} with ${offerCount} live ${offerCount === 1 ? "offer" : "offers"} and digital loyalty cards on Promotello.`;
+    return `${businessCount} local ${businessCount === 1 ? "business" : "businesses"} in ${name}, ${cityName}${kinds ? `, including ${kinds},` : ""} with ${offerCount} live ${offerCount === 1 ? "offer" : "offers"} and digital stamp cards on Promotello.`;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -85,7 +85,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const { place, name } = found;
     const { offers, businesses } = await areaListings(place, name);
     const path = areaPath(place, name)!;
-    const title = `${name}, ${place.name}: offers, loyalty cards and local businesses`;
+    const title = `${name}, ${place.name}: offers, stamp cards and local businesses`;
     const description = truncate(describe(name, place.name, businesses.length, offers.length, kindsOf(businesses)));
 
     return {

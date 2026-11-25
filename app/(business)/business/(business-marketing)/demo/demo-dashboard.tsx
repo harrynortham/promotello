@@ -37,7 +37,7 @@ const tabs = [
     { id: "profile", label: "Business profile", icon: FiShoppingBag },
     { id: "offers", label: "Offers", icon: FiGift },
     { id: "posters", label: "QR posters", icon: FiGrid },
-    { id: "loyalty", label: "Loyalty card", icon: FiAward },
+    { id: "loyalty", label: "Stamp card", icon: FiAward },
     { id: "redemptions", label: "Redemptions", icon: FiCheckCircle },
     { id: "results", label: "Analytics", icon: FiBarChart2 },
     { id: "customer", label: "What customers see", icon: FiSmartphone },
@@ -114,7 +114,7 @@ function Overview() {
         >
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Stat label="Followers" value="186" note="▲ 32 this month" />
-                <Stat label="Loyalty members" value="94" note="▲ 18 this month" />
+                <Stat label="Stamp card holders" value="94" note="▲ 18 this month" />
                 <Stat label="Visits from Promotello" value="312" note="▲ 27% vs last month" />
                 <Stat label="Google review clicks" value="21" note="▲ 12 vs last month" />
             </div>
@@ -123,7 +123,7 @@ function Overview() {
                 <h3 className="font-semibold">Recent activity</h3>
                 <ul className="mt-4 divide-y divide-brand-ink/5 text-sm">
                     {[
-                        ["Sam stamped Ellie's loyalty card", "2 min ago"],
+                        ["Sam stamped Ellie's stamp card", "2 min ago"],
                         ["Voucher used: Free pastry with any coffee", "14 min ago"],
                         ["New follower from your window poster", "38 min ago"],
                         ["Jo claimed Two flat whites for £5", "1 hour ago"],
@@ -143,7 +143,7 @@ function Overview() {
 function Loyalty({ stampQr }: { stampQr: string }) {
     return (
         <Panel
-            title="A loyalty card that lives on their phone"
+            title="A stamp card that lives on their phone"
             description="Choose the reward, the card colour and the stamp once. Staff stamp cards by scanning the customer's card with their phone camera, so nobody can stamp themselves."
         >
             <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
@@ -193,7 +193,7 @@ function Posters({ posterQr }: { posterQr: string }) {
     return (
         <Panel
             title="QR posters that count every scan"
-            description="Print a poster for each spot. Scanning takes people to your page, where they can follow you, join your loyalty card or claim an offer."
+            description="Print a poster for each spot. Scanning takes people to your page, where they can follow you, join your stamp card or claim an offer."
         >
             <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
                 <div className="rounded-2xl border border-brand-ink/10 bg-white p-6">
@@ -394,7 +394,7 @@ function CustomerView() {
     return (
         <Panel
             title="What your customers see"
-            description="Customers find you on Promotello or by scanning your poster. Vouchers and loyalty cards live in their account. No app to download."
+            description="Customers find you on Promotello or by scanning your poster. Vouchers and stamp cards live in their account. No app to download."
         >
             <div className="grid gap-6 md:grid-cols-3">
                 <div>
@@ -423,7 +423,7 @@ function CustomerView() {
                 </div>
 
                 <div>
-                    <p className="mb-3 text-sm font-semibold">Their loyalty card</p>
+                    <p className="mb-3 text-sm font-semibold">Their stamp card</p>
                     <div className="rounded-2xl border border-brand-ink/10 bg-white p-5">
                         <p className="text-sm text-brand-ink/70">{business}</p>
                         <p className="mt-1 font-semibold">Free coffee after 9</p>

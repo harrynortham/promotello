@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
     title: "Business Help Centre",
     description:
-        "Practical guides to offers, vouchers, loyalty cards, QR posters, followers, automations, your team and billing.",
+        "Practical guides to offers, vouchers, stamp cards, QR posters, followers, automations, your team and billing.",
 };
 
 const guides: HelpGuide[] = [
@@ -197,7 +197,7 @@ const guides: HelpGuide[] = [
                 items: [
                 "Your page or offer comes off the directory, and a poster pointing at a suspended offer sends people to your page instead of nowhere.",
                 "Vouchers customers already claimed are not cancelled. Somebody turning up with one is holding something real, and you should honour it.",
-                "Loyalty cards keep running: stamps already collected stay collected, and nobody loses a reward over this.",
+                "Stamp cards keep running: stamps already collected stay collected, and nobody loses a reward over this.",
                 "Nothing is deleted. Your profile, offers, photos, followers and analytics are all exactly as you left them.",
                     "It is not a cancellation and it does not touch your plan or your billing.",
                 ],
@@ -359,26 +359,26 @@ const guides: HelpGuide[] = [
     },
     {
         id: "loyalty-card",
-        category: "Loyalty cards",
-        title: "Start a loyalty card",
+        category: "Stamp cards",
+        title: "Start a stamp card",
         description: "Set up a digital stamp card on Pro.",
         steps: [
-            "Open your business and choose Loyalty card.",
+            "Open your business and choose Stamp card.",
             "Choose how many stamps it takes, from 3 to 20.",
             "Describe the reward and add any terms.",
             "Pick the card colour and the stamp icon. The card beside the form changes as you choose, and it is the card customers carry.",
             "Save it. Customers can now join from your page or your QR poster.",
         ],
-        note: "Loyalty cards are part of Pro and Growth. On Free a card you have already started keeps running — your staff keep stamping and nobody loses a stamp — but nobody new can join it.",
+        note: "Stamp cards are part of Pro and Growth. On Free a card you have already started keeps running — your staff keep stamping and nobody loses a stamp — but nobody new can join it.",
         link: { label: "Open business dashboard", href: "/business/dashboard" },
     },
     {
         id: "stamp-card",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Stamp a customer’s card",
         description: "Add a stamp by scanning their phone.",
         steps: [
-            "Ask the customer to open their loyalty card on their phone.",
+            "Ask the customer to open their stamp card on their phone.",
             "Scan the QR code on their card with your phone camera and open the link.",
             "Tap Add a stamp. One stamp per visit, however much they spend.",
             "When the card is full it says Reward ready. Give them the reward, then tap Redeem reward and the card starts again.",
@@ -388,21 +388,21 @@ const guides: HelpGuide[] = [
     },
     {
         id: "staff-guide",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Print the guide for your staff",
         description: "One page for whoever is on the counter.",
         steps: [
-            "Open your business and choose Loyalty card or Redemptions.",
+            "Open your business and choose Stamp card or Redemptions.",
             "Choose Print the staff guide.",
             "Print it, or save it as a PDF and send it to your team.",
         ],
         note:
-            "One sheet of A4: what to do when somebody holds out a voucher or a loyalty card, and what each message on the screen means. It names your own card, so whoever reads it knows what they are promising, and it carries a QR code that opens the staff tools on their phone.",
+            "One sheet of A4: what to do when somebody holds out a voucher or a stamp card, and what each message on the screen means. It names your own card, so whoever reads it knows what they are promising, and it carries a QR code that opens the staff tools on their phone.",
         link: { label: "Open business dashboard", href: "/business/dashboard" },
     },
     {
         id: "card-finishes",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Change the deal without breaking a promise",
         description: "What happens to the cards people are already holding.",
         steps: [
@@ -512,7 +512,7 @@ export default function BusinessHelpPage() {
         <HelpCentre
             audience="Business help centre"
             title="Let’s keep your business moving."
-            description="Practical guides for offers, loyalty cards, QR posters, scanning a code, automations and more."
+            description="Practical guides for offers, stamp cards, QR posters, scanning a code, automations and more."
             searchPlaceholder="Search scanning, loyalty, posters, billing…"
             guides={guides}
             contactHref="/business/contact"

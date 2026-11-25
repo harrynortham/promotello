@@ -23,7 +23,7 @@ const KINDS = {
         allowSpace: true,
         maxSize: 1024,
         intro: (business: string) =>
-            `It shows on your page, your offers and your loyalty card, so customers recognise ${business}.`,
+            `It shows on your page, your offers and your stamp card, so customers recognise ${business}.`,
         hint: "PNG, JPG or WebP. You can zoom and reposition it next.",
     },
     cover: {

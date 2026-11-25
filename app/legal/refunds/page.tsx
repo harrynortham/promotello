@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 // Must agree with the "Plans, trials and payment" section of the terms.
 const summary = [
-    "Only businesses pay Promotello. Customers never pay us: browsing, claiming offers and loyalty cards are free.",
+    "Only businesses pay Promotello. Customers never pay us: browsing, claiming offers and stamp cards are free.",
     `Paid plans start with a ${TRIAL_DAYS}-day free trial — ${FOUNDING_TRIAL_DAYS} days on the founding-member price — and starting one takes no card. Nothing is charged unless you add one before it ends.`,
     "Cancel any time from your Billing page. You keep your plan until the end of the period you've paid for, and you won't be charged again.",
     "Payments already made aren't refunded, except where we've charged you in error or the law requires it.",
@@ -32,7 +32,7 @@ const sections: LegalSection[] = [
                 <p>
                     Promotello is run by {companyLine()}. It&apos;s free for
                     customers: browsing offers, claiming vouchers and collecting
-                    loyalty stamps never cost anything, and customers never pay
+                    stamps never cost anything, and customers never pay
                     us. When a customer uses an offer, they pay the business
                     directly for whatever they buy, not through Promotello.
                 </p>

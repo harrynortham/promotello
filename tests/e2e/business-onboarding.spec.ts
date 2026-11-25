@@ -186,7 +186,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             .single();
         businessId = business!.id;
 
-        // Pro, so the loyalty card is allowed.
+        // Pro, so the stamp card is allowed.
         await admin.from("subscriptions").insert({
             business_id: businessId,
             stripe_subscription_id: `sub_e2e_done_${run}`,
@@ -252,7 +252,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             })
             .select("id")
             .single();
-        expect(loyaltyError, "the loyalty card was set up").toBeNull();
+        expect(loyaltyError, "the stamp card was set up").toBeNull();
 
         // Printed, not made: the step ticks on poster_printed_at, which
         // the poster page sets when somebody prints it or saves the PDF.
@@ -311,7 +311,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
         await page.reload();
 
         await expect(
-            page.getByText("Put your loyalty card in the window"),
+            page.getByText("Put your stamp card in the window"),
         ).toBeVisible({ timeout: 20_000 });
 
         await expect(

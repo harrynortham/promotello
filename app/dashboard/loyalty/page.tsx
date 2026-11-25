@@ -13,7 +13,7 @@ import { getGroupedCards } from "./loyalty-wallet";
 import { LoyaltyCardGrid, LoyaltyFilter } from "./wallet";
 
 export const metadata: Metadata = {
-    title: "My loyalty cards",
+    title: "My stamp cards",
 };
 
 type PageProps = {
@@ -59,7 +59,7 @@ async function LoyaltyCardsContent({ searchParams }: PageProps) {
                 <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Your wallet</p>
-                        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">My loyalty cards</h1>
+                        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">My stamp cards</h1>
                         <p className="mt-2 max-w-2xl text-brand-ink/65">
                             Show your card when you pay. Staff scan the code to add a stamp.
                             Rewards you can claim are first.
@@ -81,8 +81,8 @@ async function LoyaltyCardsContent({ searchParams }: PageProps) {
                 <div className="mt-8">
                     {total === 0 ? (
                         <EmptyState
-                            title="No loyalty cards yet"
-                            description="Look for the loyalty card on a business's page and join it to start collecting stamps."
+                            title="No stamp cards yet"
+                            description="Look for the stamp card on a business's page and join it to start collecting stamps."
                             href="/businesses"
                             linkLabel="Find businesses"
                         />

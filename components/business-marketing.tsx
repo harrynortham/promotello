@@ -108,7 +108,7 @@ export const planSummaries = [
         price: plans.pro_monthly.price,
         note: "a month",
         description: "Everything to bring customers back.",
-        features: ["Unlimited live offers", "Digital loyalty cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"],
+        features: ["Unlimited live offers", "Digital stamp cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"],
         highlight: true,
     },
     {

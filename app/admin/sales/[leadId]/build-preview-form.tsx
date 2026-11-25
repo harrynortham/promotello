@@ -165,7 +165,7 @@ export function BuildPreviewForm({
 
             <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
                 <div className="space-y-2">
-                    <Label htmlFor="sampleReward">The loyalty card gives</Label>
+                    <Label htmlFor="sampleReward">The stamp card gives</Label>
                     <Input
                         id="sampleReward"
                         name="sampleReward"

@@ -10,7 +10,7 @@ import { RegisterLink } from "@/components/register-link";
 export const metadata: Metadata = {
     title: { absolute: "Frequently Asked Questions | Promotello for Business" },
     description:
-        "Answers about your directory page, offers and vouchers, loyalty cards, QR posters, follower emails, automations, your team and pricing.",
+        "Answers about your directory page, offers and vouchers, stamp cards, QR posters, follower emails, automations, your team and pricing.",
 };
 
 const sections = [
@@ -22,7 +22,7 @@ const sections = [
             {
                 question: "What is Promotello?",
                 answer:
-                    "Promotello helps local businesses turn first-time visitors into regulars. Your business gets a page in the Promotello directory, where customers browse by area, by category and by the kind of offer — freebies, 2 for 1, money off — to find somewhere to go. On top of that you get offers customers claim on their phone, a digital loyalty card, QR posters, follower emails and monthly results, all in one place.",
+                    "Promotello helps local businesses turn first-time visitors into regulars. Your business gets a page in the Promotello directory, where customers browse by area, by category and by the kind of offer — freebies, 2 for 1, money off — to find somewhere to go. On top of that you get offers customers claim on their phone, a digital stamp card, QR posters, follower emails and monthly results, all in one place.",
             },
             {
                 question: "Is it right for my business?",
@@ -38,7 +38,7 @@ const sections = [
             {
                 question: "How long does it take to set up?",
                 answer:
-                    "About 15 minutes. Add your business details, opening hours and logo, create an offer or loyalty card, and print your QR poster. Our team checks each new business before it appears publicly.",
+                    "About 15 minutes. Add your business details, opening hours and logo, create an offer or stamp card, and print your QR poster. Our team checks each new business before it appears publicly.",
             },
             {
                 question: "Do I or my customers need to download an app?",
@@ -91,13 +91,13 @@ const sections = [
     },
     {
         id: "loyalty",
-        title: "Loyalty cards and QR posters",
+        title: "Stamp cards and QR posters",
         description: "Bringing customers back and getting found.",
         questions: [
             {
-                question: "How does the loyalty card work?",
+                question: "How does the stamp card work?",
                 answer:
-                    "Choose how many stamps it takes (3 to 20) and the reward. Customers join from your page and keep the card on their phone. Staff scan the customer's card and tap \"Add a stamp\" — one per visit. Change the deal whenever you like: the people holding the old card finish it and claim what they were promised once, then move to your new one. Loyalty cards are part of Pro.",
+                    "Choose how many stamps it takes (3 to 20) and the reward. Customers join from your page and keep the card on their phone. Staff scan the customer's card and tap \"Add a stamp\" — one per visit. Change the deal whenever you like: the people holding the old card finish it and claim what they were promised once, then move to your new one. Stamp cards are part of Pro.",
             },
             {
                 question: "Can customers stamp their own cards?",
@@ -107,7 +107,7 @@ const sections = [
             {
                 question: "What are QR posters?",
                 answer:
-                    "Printable A4 and A5 posters for your window, till or tables. Scanning one takes people to your page, where they can follow you, join your loyalty card or claim an offer. Each poster counts its own scans, so you can see which spots work. Free includes one poster; Pro and Growth have no limit.",
+                    "Printable A4 and A5 posters for your window, till or tables. Scanning one takes people to your page, where they can follow you, join your stamp card or claim an offer. Each poster counts its own scans, so you can see which spots work. Free includes one poster; Pro and Growth have no limit.",
             },
         ],
     },
@@ -151,7 +151,7 @@ const sections = [
             {
                 question: "Can my staff help?",
                 answer:
-                    "Yes. Invite them by email from the Team page. Members can scan vouchers and stamp loyalty cards; admins can also create offers and manage settings. There's no charge per team member.",
+                    "Yes. Invite them by email from the Team page. Members can scan vouchers and stamp stamp cards; admins can also create offers and manage settings. There's no charge per team member.",
             },
             {
                 question: "Can I manage more than one business?",
@@ -166,7 +166,7 @@ const sections = [
             {
                 question: "How do I see whether it's working?",
                 answer:
-                    "Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, loyalty stamps and review clicks. On Growth, owners also get a monthly report by email.",
+                    "Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, stamps and review clicks. On Growth, owners also get a monthly report by email.",
             },
         ],
     },
@@ -222,7 +222,7 @@ export default function BusinessFaqPage() {
 
                         <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
                             Everything businesses ask before getting started:
-                            offers, loyalty cards, emails, your team and
+                            offers, stamp cards, emails, your team and
                             pricing.
                         </p>
 

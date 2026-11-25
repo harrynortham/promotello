@@ -92,7 +92,7 @@ test.describe("business setup and trial emails", () => {
         expect(lifecycleEmail({ ...nudge, details: sent }, "a@b.c")!.subject)
             .toMatch(/^Post your first offer/);
 
-        // Set up, on Free: the loyalty card is part of Pro, so there is
+        // Set up, on Free: the stamp card is part of Pro, so there is
         // nothing left to nudge about and nothing is sent.
         expect(
             lifecycleEmail(
@@ -102,7 +102,7 @@ test.describe("business setup and trial emails", () => {
         ).toBeNull();
     });
 
-    test("the loyalty card is a step only for a business that can start one", async () => {
+    test("the stamp card is a step only for a business that can start one", async () => {
         await admin().from("businesses").update({ created_at: daysAgo(3) }).eq("id", businessId);
 
         const [claimed] = await claim(businessId);
@@ -130,10 +130,10 @@ test.describe("business setup and trial emails", () => {
         // checklist. The loyalty_pitch email makes that case on its own.
         const free = lifecycleEmail({ ...nudge, hasPro: false, approved: true }, "a@b.c")!;
         expect(free.subject).toMatch(/^Put up your QR poster/);
-        expect(free.text).not.toContain("loyalty card");
+        expect(free.text).not.toContain("stamp card");
 
         const pro = lifecycleEmail({ ...nudge, hasPro: true, approved: true }, "a@b.c")!;
-        expect(pro.subject).toMatch(/^Set up your loyalty card/);
+        expect(pro.subject).toMatch(/^Set up your stamp card/);
         expect(pro.text).toContain(`/business/${businessId}/loyalty`);
 
         // Once the card exists, the poster step is about that card: a
@@ -148,7 +148,7 @@ test.describe("business setup and trial emails", () => {
             },
             "a@b.c",
         )!;
-        expect(withCard.subject).toMatch(/^Put your loyalty card in the window/);
+        expect(withCard.subject).toMatch(/^Put your stamp card in the window/);
         expect(withCard.text).toContain(`/business/${businessId}/qr/new?for=loyalty`);
     });
 
@@ -215,7 +215,7 @@ test.describe("business setup and trial emails", () => {
             ({ ...welcome, kind, hasPro: false, approved: true, details: { ...welcome.details, ...details } });
 
         const pitch = lifecycleEmail(due("loyalty_pitch"), "a@b.c")!;
-        expect(pitch.subject).toMatch(/^A loyalty card for E2E Lifecycle .*, free for 30 days$/);
+        expect(pitch.subject).toMatch(/^A stamp card for E2E Lifecycle .*, free for 30 days$/);
         expect(pitch.text).toContain(`/business/${businessId}/billing`);
         expect(pitch.text).toContain("Turn off setup tips");
 
@@ -504,7 +504,7 @@ test("the welcome counts what it leaves to the checklist", async () => {
 
         // And the rest counted rather than listed. This one is already
         // approved, so sending the page is behind it: hours, cover,
-        // offer and poster are what is left, with no loyalty card
+        // offer and poster are what is left, with no stamp card
         // because it is on Free.
         expect(email.text).toMatch(/Then four more, none of them long/);
         expect(email.text).not.toMatch(/things more/);

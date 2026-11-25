@@ -1,7 +1,7 @@
 import { businessShareImage } from "@/lib/business-share";
 
 // The link preview when a business page is shared on WhatsApp, Facebook, X
-// and so on. Without it, the page a loyalty card is joined from shares as
+// and so on. Without it, the page a stamp card is joined from shares as
 // a bare link.
 export const alt = "A business on Promotello";
 export const size = { width: 1200, height: 630 };

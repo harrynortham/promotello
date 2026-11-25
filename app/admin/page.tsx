@@ -311,7 +311,7 @@ async function OverviewContent() {
                         <SignupsLabel current={customers.new} previous={customers.new_previous} noun="joined" />
                     </Stat>
                     <Stat label="Following a business" value={customers.followers} />
-                    <Stat label="Holding a loyalty card" value={customers.loyalty_holders} />
+                    <Stat label="Holding a stamp card" value={customers.loyalty_holders} />
                 </div>
             </Section>
 
@@ -326,7 +326,7 @@ async function OverviewContent() {
                     <Stat label="Vouchers used" value={(activity.used ?? empty).current}>
                         <ChangeLabel metric={activity.used ?? empty} />
                     </Stat>
-                    <Stat label="Loyalty stamps" value={(activity.stamps ?? empty).current}>
+                    <Stat label="Stamps" value={(activity.stamps ?? empty).current}>
                         <ChangeLabel metric={activity.stamps ?? empty} />
                     </Stat>
                     <Stat label="QR poster scans" value={(activity.qr_scans ?? empty).current}>
@@ -344,7 +344,7 @@ async function OverviewContent() {
                     <CardHeader>
                         <CardTitle className="text-base">Customer visits per day</CardTitle>
                         <p className="text-xs text-brand-ink/70">
-                            Vouchers used plus loyalty stamps. Hover a day for claims and sign-ups.
+                            Vouchers used plus stamps. Hover a day for claims and sign-ups.
                         </p>
                     </CardHeader>
                     <CardContent>

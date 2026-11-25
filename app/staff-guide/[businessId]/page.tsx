@@ -197,7 +197,7 @@ async function Guide({ params }: PageProps) {
 
                         <section aria-labelledby="loyalty-heading">
                             <h2 id="loyalty-heading" className="text-lg font-semibold">
-                                A loyalty card
+                                A stamp card
                             </h2>
                             <p className="mt-1 text-sm text-brand-ink/65">
                                 {reward

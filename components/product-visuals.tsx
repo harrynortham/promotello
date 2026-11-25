@@ -105,7 +105,7 @@ export function LoyaltyCardScreen({
 }) {
     return (
         <PhoneFrame
-            label="A customer's loyalty card on their phone"
+            label="A customer's stamp card on their phone"
             // A fixed width, not w-full: in a flex row beside a
             // dashboard mock it was being squeezed to 180px, and a card
             // that narrow stops reading as a card. max-w-full so a
@@ -157,7 +157,7 @@ export function StaffScanScreen() {
                 Scanned
             </div>
             <div className="mt-3 rounded-2xl bg-white p-4 shadow-sm">
-                <p className="text-xs text-brand-ink/70">Loyalty card</p>
+                <p className="text-xs text-brand-ink/70">Stamp card</p>
                 <p className="mt-0.5 font-semibold">Ellie · 7 of 10 stamps</p>
                 <div className="mt-3">
                     <LoyaltyStamps stamps={7} required={10} size="sm" />
@@ -269,7 +269,7 @@ export function DashboardScreen({ className = "" }: { className?: string }) {
         { icon: FiHome, label: "Overview", active: true },
         { icon: FiGift, label: "Offers" },
         { icon: FiGrid, label: "QR posters" },
-        { icon: FiHeart, label: "Loyalty card" },
+        { icon: FiHeart, label: "Stamp card" },
         { icon: FiBell, label: "Automations" },
         { icon: FiBarChart2, label: "Analytics" },
     ];

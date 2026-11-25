@@ -85,7 +85,7 @@ Favicons, app icons and the share image are in `Claude outputs/promotello-brand-
 
 ## Voice: "your mate who knows the street"
 
-This overrides `docs/VOICE.md` until that file is rewritten.
+`docs/VOICE.md` has been rewritten around this (phase 7) and is the rulebook; what is below is the summary and the before-and-after table.
 
 - **Short and spoken.** "Pop in before 11", not "Valid until 11:00".
 - **Local and specific.** Real things, British words: cuppa, pop in, on the house.

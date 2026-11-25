@@ -27,7 +27,7 @@ import { createClient } from "@/utils/supabase/server";
 // in the first screenful.
 
 export const metadata: Metadata = {
-    title: "Your loyalty card",
+    title: "Your stamp card",
     robots: { index: false, follow: false },
 };
 
@@ -98,7 +98,7 @@ async function Card({ params }: PageProps) {
                 code is what somebody at a counter is holding the phone
                 out to show. */}
             <h1 className="sr-only">
-                Your loyalty card at {business?.name ?? "this business"}
+                Your stamp card at {business?.name ?? "this business"}
             </h1>
 
             <div>
@@ -150,7 +150,7 @@ async function Card({ params }: PageProps) {
                 href="/dashboard/loyalty"
                 className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
             >
-                All my loyalty cards
+                All my stamp cards
                 <FiArrowRight aria-hidden="true" className="size-4" />
             </Link>
         </>

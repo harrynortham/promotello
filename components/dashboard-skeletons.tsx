@@ -64,7 +64,7 @@ function FieldsCard({ fields = 4, heading = true }: { fields?: number; heading?:
 }
 
 // One screen, one form: the profile's own pages, and the pages that make
-// a QR code or a loyalty card.
+// a QR code or a stamp card.
 export function FormPageLoading({
     back = false,
     eyebrow = true,
@@ -169,7 +169,7 @@ export function CardGridLoading({ cards = 2 }: { cards?: number }) {
     );
 }
 
-// A form with the thing it makes beside it: the loyalty card.
+// A form with the thing it makes beside it: the stamp card.
 export function FormAndPreviewLoading() {
     return (
         <div className="text-brand-ink">

@@ -55,7 +55,7 @@ function SetupScreen() {
 const customerSteps = [
     "Scan your poster or find you on Promotello",
     "Sign up with their email in seconds, with no app to download",
-    "Follow you, claim your offer or join your loyalty card",
+    "Follow you, claim your offer or join your stamp card",
     "Show their phone when they pay",
     "Get emails about your new offers (and can unsubscribe any time)",
 ];
@@ -75,7 +75,7 @@ const faqs = [
     },
     {
         question: "Do customers need an account?",
-        answer: "Yes, a free one. It's how their loyalty card and vouchers follow them between visits, and how we stop the same person claiming an offer twice.",
+        answer: "Yes, a free one. It's how their stamp card and vouchers follow them between visits, and how we stop the same person claiming an offer twice.",
     },
     {
         question: "How do my staff get access?",
@@ -83,7 +83,7 @@ const faqs = [
     },
     {
         question: "What if I don't want to give a discount?",
-        answer: "You don't have to. Lots of businesses offer an extra instead, like a free pastry with a coffee, or a loyalty reward after a number of visits.",
+        answer: "You don't have to. Lots of businesses offer an extra instead, like a free pastry with a coffee, or a stamp card reward after a number of visits.",
     },
     {
         question: "Can I try it before paying?",
@@ -125,7 +125,7 @@ export default async function HowItWorksPage() {
             <FeatureSection
                 reverse
                 eyebrow="Step 2"
-                title="Create an offer or a loyalty card."
+                title="Create an offer or a stamp card."
                 body="Pick a reward that suits your margins: a free pastry with a coffee, two for one on quiet afternoons, or a free coffee after nine stamps."
                 points={[
                     "Set claim limits and an end date",
@@ -155,7 +155,7 @@ export default async function HowItWorksPage() {
                 reverse
                 eyebrow="Step 4"
                 title="Customers claim and collect on their phones."
-                body="Vouchers and loyalty cards live in the customer's Promotello account, so they're always with them and never forgotten at home."
+                body="Vouchers and stamp cards live in the customer's Promotello account, so they're always with them and never forgotten at home."
                 points={["No app to download", "Each customer can claim an offer once"]}
                 visual={<VoucherScreen />}
             />

@@ -173,7 +173,7 @@ export async function generateMetadata({
         title: where
             ? unclaimed
                 ? `${business.name}, ${where}`
-                : `${business.name}, ${where}: offers and loyalty card`
+                : `${business.name}, ${where}: offers and stamp card`
             : business.name,
         description,
         alternates: { canonical: path },
@@ -194,7 +194,7 @@ export async function generateMetadata({
             description,
             // No images here: naming one overrides opengraph-image.tsx, and a
             // bare logo previews badly at 1200x630. The generated card shows
-            // the name and the loyalty card instead.
+            // the name and the stamp card instead.
         },
     };
 }
@@ -748,7 +748,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                     <div className="min-w-0 space-y-8">
                         {canEdit && loyaltyCards.length > 0 && (
                             <div className="flex justify-end">
-                                <OwnerEdit href={`${dashboard}/loyalty`} label="Edit your loyalty card" />
+                                <OwnerEdit href={`${dashboard}/loyalty`} label="Edit your stamp card" />
                             </div>
                         )}
 

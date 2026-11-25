@@ -61,7 +61,7 @@ async function shareImageFor(
 
     return shareImage(
         {
-            eyebrow: card ? "Loyalty card" : "On Promotello",
+            eyebrow: card ? "Stamp card" : "On Promotello",
             headline: card
                 ? `Collect ${card.stamps_required} stamps for ${rewardWording(card.reward)}`
                 : `Find ${business.name} on Promotello`,

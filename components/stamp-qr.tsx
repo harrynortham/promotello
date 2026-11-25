@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { brandQrSvg } from "@/lib/qr";
 
-// QR code for a loyalty card. Staff scan it to open /stamp/<code> and add
+// QR code for a stamp card. Staff scan it to open /stamp/<code> and add
 // a stamp. Rendered in the browser, so a preview can show one too.
 export function StampQr({ code }: { code: string }) {
     const [svg, setSvg] = useState("");

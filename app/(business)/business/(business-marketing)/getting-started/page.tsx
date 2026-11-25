@@ -25,7 +25,7 @@ import {
 export const metadata: Metadata = {
     title: { absolute: "Getting Started | Promotello for Business" },
     description:
-        "Get set up on Promotello: your business page, first offer, loyalty card and QR poster, and how your team scans a code on their phone.",
+        "Get set up on Promotello: your business page, first offer, stamp card and QR poster, and how your team scans a code on their phone.",
 };
 
 const preparationItems = [
@@ -73,7 +73,7 @@ const steps = [
     {
         number: "03",
         art: LoyaltySetUpArt,
-        title: "Start a loyalty card",
+        title: "Start a stamp card",
         description:
             "Turn a first visit into a habit with a digital stamp card customers keep on their phone.",
         tasks: [
@@ -81,7 +81,7 @@ const steps = [
             "Choose the reward",
             "Add any terms, like one stamp per visit",
         ],
-        tip: `Loyalty cards are part of Pro, which starts with ${freeFor(TRIAL_DAYS)} free — ${freeFor(FOUNDING_TRIAL_DAYS)} if you take a founding place.`,
+        tip: `Stamp cards are part of Pro, which starts with ${freeFor(TRIAL_DAYS)} free — ${freeFor(FOUNDING_TRIAL_DAYS)} if you take a founding place.`,
         href: "/business/dashboard",
         action: "Open your dashboard",
     },
@@ -109,7 +109,7 @@ const steps = [
         tasks: [
             "Invite staff from the Team page",
             "Show them how to scan a customer's QR code",
-            "Tap \"Mark as used\" for a voucher or \"Add a stamp\" for a loyalty card",
+            "Tap \"Mark as used\" for a voucher or \"Add a stamp\" for a stamp card",
         ],
         tip: "Working on your own? You can do everything yourself, and inviting a team is optional.",
         href: "/business/dashboard",
@@ -122,7 +122,7 @@ const steps = [
         description:
             "Customers show their phone when they pay, your team scans it, and that's it.",
         tasks: [
-            "Scan the voucher or loyalty card",
+            "Scan the voucher or stamp card",
             "Apply the offer or add the stamp",
             "If a voucher was already used or has ended, you'll see a warning",
             "Watch your results build up in Analytics",
@@ -177,7 +177,7 @@ export default function BusinessGettingStartedPage() {
 
                         <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
                             Six steps from signing up to welcoming your first
-                            customers: your page, an offer, a loyalty card,
+                            customers: your page, an offer, a stamp card,
                             a QR poster and a team that knows how to scan.
                         </p>
 

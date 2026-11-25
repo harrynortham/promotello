@@ -123,7 +123,7 @@ test("on a phone the close is in the corner, not beside the button", async ({ br
 });
 
 // It belongs to the dashboard, not to the customer area. The vouchers
-// page and a loyalty card are places somebody is in the middle of
+// page and a stamp card are places somebody is in the middle of
 // something, and a nudge about their birthday is the wrong thing to
 // meet there.
 test("the suggestion is on the dashboard and nowhere else", async ({ browser }) => {

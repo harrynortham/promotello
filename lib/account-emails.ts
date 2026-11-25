@@ -23,8 +23,8 @@ export function teamInvitationEmail({
         paragraphs: [
             `${inviterName} has invited you to join ${businessName} as ${role === "admin" ? "an admin" : "a team member"}.`,
             role === "admin"
-                ? "Admins can manage offers, redeem vouchers and stamp loyalty cards."
-                : "Team members can redeem vouchers and add stamps to loyalty cards, by scanning a customer's phone with their own.",
+                ? "Admins can manage offers, redeem vouchers and stamp stamp cards."
+                : "Team members can redeem vouchers and add stamps to stamp cards, by scanning a customer's phone with their own.",
             "Sign in or create an account with this email address to accept. The invitation lasts 7 days.",
         ],
         action: { label: "Accept invitation", url: absoluteUrl(`/invite/${token}`) },
@@ -48,7 +48,7 @@ export function handOverEmail({
         title: `${businessName} is set up on Promotello`,
         paragraphs: [
             `We've set up ${businessName} on Promotello for you. Accept to become its owner and take it from here.`,
-            "You'll manage offers, loyalty cards, QR posters and your team, and can start your free Pro trial whenever you're ready.",
+            "You'll manage offers, stamp cards, QR posters and your team, and can start your free Pro trial whenever you're ready.",
             "Sign in or create an account with this email address to accept. The link lasts 14 days.",
         ],
         action: { label: "Accept and take it over", url: absoluteUrl(`/invite/${token}`) },
@@ -134,8 +134,8 @@ export function accountWelcomeEmail({ to, firstName }: { to: string; firstName: 
         title: firstName ? `Welcome, ${firstName}` : "Welcome to Promotello",
         paragraphs: [
             "Your account is ready. Promotello is free for you: find offers from local places near you, claim them in a tap and show your voucher when you pay.",
-            "Follow the places you like to hear about their new offers first, and collect stamps on their loyalty cards every time you visit.",
-            "Everything you claim and collect is kept in your account, under My vouchers and Loyalty cards.",
+            "Follow the places you like to hear about their new offers first, and collect stamps on their stamp cards every time you visit.",
+            "Everything you claim and collect is kept in your account, under My vouchers and Stamp cards.",
         ],
         action: { label: "Find offers near you", url: absoluteUrl("/offers") },
         footer: "You're getting this because you created a Promotello account.",

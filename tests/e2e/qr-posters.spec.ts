@@ -67,7 +67,7 @@ test("business owner can create a QR code, print its poster and see scans", asyn
     // offer they are running — so match any of the three.
     await page.goto(`/business/${businessId}`);
     const item = page.getByText(
-        /^(Print a QR poster|Put your loyalty card in the window|Put your offer in the window)$/,
+        /^(Print a QR poster|Put your stamp card in the window|Put your offer in the window)$/,
     );
     await expect(item).toBeVisible({ timeout: 15_000 });
     await expect(item).toHaveClass(/line-through/);
@@ -627,7 +627,7 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
 // The card by the till. An offer poster sells one deal; this one sells
 // the reason to come back, and the scan lands on the card rather than
 // the top of the business page.
-test("a poster can be made for the loyalty card", async ({ page, request }) => {
+test("a poster can be made for the stamp card", async ({ page, request }) => {
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -680,7 +680,7 @@ test("a poster can be made for the loyalty card", async ({ page, request }) => {
 
         expect(made!.loyalty_program_id, "the code points at the card").toBe(card!.id);
         expect(made!.offer_id, "and at nothing else").toBeNull();
-        await expect(page.getByText("Opens your loyalty card")).toBeVisible();
+        await expect(page.getByText("Opens your stamp card")).toBeVisible();
 
         // The printed sheet says what the card takes and what it gives.
         await page.goto(`/poster/${codeId}?size=a4`);
@@ -924,7 +924,7 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
     }
 });
 
-// A poster for a loyalty card is an invitation to join it, so a scan
+// A poster for a stamp card is an invitation to join it, so a scan
 // ends with the card in somebody's phone rather than on a page
 // describing it.
 async function cardPoster() {
@@ -1173,7 +1173,7 @@ test("the poster's description is balanced across its lines", async ({ page }) =
     await expect(poster.getByText(/Every cocktail on the list/)).toHaveCSS("text-wrap-style", "balance");
 });
 
-// A poster that opens a loyalty card can draw the card. "Get a free
+// A poster that opens a stamp card can draw the card. "Get a free
 // coffee" on a window says nothing about how: a row of stamps does.
 test("a loyalty code is offered layouts that draw the card", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));

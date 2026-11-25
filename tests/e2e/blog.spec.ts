@@ -30,7 +30,7 @@ test("a post has its takeaways, contents, answers and structured data", async ({
 test("category pages show only their posts", async ({ page }) => {
     await page.goto("/blog/category/marketing");
     await expect(page.getByRole("link", { name: /How to fill quiet hours/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Digital loyalty cards vs paper/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Digital stamp cards vs paper/ })).toHaveCount(0);
 });
 
 test("AI tools get llms.txt, Markdown posts and an open robots.txt", async ({ request }) => {

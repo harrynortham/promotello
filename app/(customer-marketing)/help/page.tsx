@@ -115,29 +115,29 @@ const guides: HelpGuide[] = [
     },
     {
         id: "join-loyalty",
-        category: "Loyalty cards",
-        title: "Join a loyalty card",
+        category: "Stamp cards",
+        title: "Join a stamp card",
         description: "Start collecting stamps at a business you like.",
         steps: [
             "Open the business\u2019s page, or scan its QR poster with your phone camera.",
-            "Choose Join the loyalty card.",
+            "Choose Join the stamp card.",
             "Sign in, or create an account if you haven\u2019t got one yet.",
-            "Your card appears under My loyalty cards, ready for its first stamp.",
+            "Your card appears under My stamp cards, ready for its first stamp.",
         ],
         note:
             "The card lives in your Promotello account, so there's nothing to download and nothing to leave at home. Some cards aren't taking new members, and the business\u2019s page says so \u2014 the people already collecting on one carry on as normal.",
         link: {
-            label: "My loyalty cards",
+            label: "My stamp cards",
             href: "/dashboard/loyalty",
         },
     },
     {
         id: "collect-stamp",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Collect a stamp",
         description: "What to do when you pay.",
         steps: [
-            "Open My loyalty cards and pick the card for the business you're in.",
+            "Open My stamp cards and pick the card for the business you're in.",
             "Show the QR code on the card to a member of staff when you pay.",
             "They scan it with their own phone and the stamp appears on your card.",
             "If their camera will not scan it, they can type the code printed under the QR instead.",
@@ -145,13 +145,13 @@ const guides: HelpGuide[] = [
         note:
             "Only the business\u2019s team can add stamps, so nobody can stamp their own card.",
         link: {
-            label: "My loyalty cards",
+            label: "My stamp cards",
             href: "/dashboard/loyalty",
         },
     },
     {
         id: "loyalty-reward",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Claim your reward",
         description: "What happens when the card is full.",
         steps: [
@@ -161,16 +161,16 @@ const guides: HelpGuide[] = [
             "The card starts again, so you can work towards the next one.",
         ],
         note:
-            "Your card keeps a count of the rewards you have had from that business. If the business has stopped handing that card out, it finishes when you claim your reward instead of starting again — and the card they run now is already in My loyalty cards, with your next stamp going on it.",
+            "Your card keeps a count of the rewards you have had from that business. If the business has stopped handing that card out, it finishes when you claim your reward instead of starting again — and the card they run now is already in My stamp cards, with your next stamp going on it.",
     },
     {
         id: "loyalty-new-phone",
-        category: "Loyalty cards",
+        category: "Stamp cards",
         title: "Use your card on another phone",
         description: "Your stamps follow your account, not your handset.",
         steps: [
             "Sign in with the same email address you used to join the card.",
-            "Open My loyalty cards.",
+            "Open My stamp cards.",
             "Every card and every stamp is where you left it.",
         ],
         note:

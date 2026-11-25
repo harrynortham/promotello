@@ -55,7 +55,7 @@ test("the till sheet says what to do, in the business's own terms", async ({ bro
 
         // Both halves of the counter.
         await expect(staff.getByRole("heading", { name: "A voucher" })).toBeVisible({ timeout: 30_000 });
-        await expect(staff.getByRole("heading", { name: "A loyalty card" })).toBeVisible();
+        await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
 
         // Their card, so whoever reads it knows what they are promising.
         await expect(staff.getByText("Ours is 9 stamps for a free coffee.")).toBeVisible();
@@ -69,7 +69,7 @@ test("the till sheet says what to do, in the business's own terms", async ({ bro
         await expect(staff.getByRole("button", { name: /Print or save as PDF/ })).toBeVisible();
         await staff.emulateMedia({ media: "print" });
         await expect(staff.getByRole("button", { name: /Print or save as PDF/ })).toBeHidden();
-        await expect(staff.getByRole("heading", { name: "A loyalty card" })).toBeVisible();
+        await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
     } finally {
         await client.from("loyalty_programs").delete().eq("id", program!.id);
     }
@@ -82,7 +82,7 @@ test("a customer who doesn't work there cannot open it", async ({ browser }) => 
 
     await customer.goto(`/staff-guide/${businessId}`);
 
-    await expect(customer.getByRole("heading", { name: "A loyalty card" })).toHaveCount(0);
+    await expect(customer.getByRole("heading", { name: "A stamp card" })).toHaveCount(0);
     await expect(customer.getByText(/404|not be found|Page not found/i).first()).toBeVisible({
         timeout: 30_000,
     });

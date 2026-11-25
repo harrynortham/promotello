@@ -152,7 +152,7 @@ export function BusinessImageDialog({
                         </DialogTitle>
                         <DialogDescription>
                             {kind === "logo"
-                                ? `Shown on ${businessName}'s page, its offers and its loyalty card.`
+                                ? `Shown on ${businessName}'s page, its offers and its stamp card.`
                                 : `The big photo at the top of ${businessName}'s page and on its card in the directory.`}
                         </DialogDescription>
                     </DialogHeader>

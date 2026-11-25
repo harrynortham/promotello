@@ -40,7 +40,7 @@ type LoyaltyCalloutProps = {
     closedToNewMembers?: boolean;
 };
 
-// Loyalty card offer on a business profile: join, or see your progress.
+// Stamp card offer on a business profile: join, or see your progress.
 export function LoyaltyCallout({
     businessId,
     businessName,
@@ -53,7 +53,7 @@ export function LoyaltyCallout({
     closedToNewMembers,
 }: LoyaltyCalloutProps) {
     const problems: Record<string, string> = {
-        unavailable: "This loyalty card isn't available right now.",
+        unavailable: "This stamp card isn't available right now.",
         // Left from the guest form, which a card emailed to somebody can
         // still send them back here with.
         details: "We need your name and an email address to make your card.",
@@ -70,7 +70,7 @@ export function LoyaltyCallout({
             <div className="flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
-                        {program.name?.trim() || "Loyalty card"}
+                        {program.name?.trim() || "Stamp card"}
                     </p>
                     <h2
                         id={`loyalty-heading-${program.id}`}
@@ -131,7 +131,7 @@ export function LoyaltyCallout({
                         <input type="hidden" name="programId" value={program.id} />
                         <input type="hidden" name="businessId" value={businessId} />
                         <SubmitButton pendingLabel="Joining…" className="h-11 bg-brand-accent px-6 text-base text-brand-on-accent hover:bg-brand-accent/90">
-                            Join the loyalty card
+                            Join the stamp card
                         </SubmitButton>
                     </form>
                 ) : (

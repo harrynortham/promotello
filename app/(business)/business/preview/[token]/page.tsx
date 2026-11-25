@@ -195,7 +195,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                     {preview.contact_name ? `Hi ${preview.contact_name}, here's` : "Here's"} {preview.business_name} on Promotello.
                 </h1>
                 <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ink/70">
-                    We&apos;ve set up your page, a digital loyalty card and a QR poster for your window, to show how
+                    We&apos;ve set up your page, a digital stamp card and a QR poster for your window, to show how
                     Promotello turns first-time visitors into regulars.
                     {/* The section, not just the directory. "The Bristol
                         directory" is a place in general; "under Bakeries"
@@ -304,7 +304,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                     <div id="card" className="scroll-mt-24">
                         <h2 className="flex items-center gap-2 font-semibold">
                             <FiGift aria-hidden="true" className="text-brand-accent-text" />
-                            Your loyalty card
+                            Your stamp card
                         </h2>
                         <p className="mt-2 text-sm leading-6 text-brand-ink/65">
                             Customers keep it on their phone. Staff stamp it by scanning, so no paper cards to lose.
@@ -342,7 +342,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                         </h2>
                         <ul className="mt-4 space-y-2 text-brand-ink/70">
                             <li>Free plan: your page, one live offer and a QR poster for your window, for as long as you like.</li>
-                            <li>Pro: loyalty card, a poster for every spot with scan counts, followers and unlimited offers.</li>
+                            <li>Pro: stamp card, a poster for every spot with scan counts, followers and unlimited offers.</li>
                             {founding && (
                                 <li>
                                     The first {FOUNDING_MEMBER_LIMIT} businesses get{" "}

@@ -42,7 +42,7 @@ const icons: Record<StampIcon, typeof FiCheck> = {
     bag: FiShoppingBag,
 };
 
-// Choosing how a loyalty card looks: used when setting a card up, and
+// Choosing how a stamp card looks: used when setting a card up, and
 // again from Card design once it is live.
 export function LoyaltyDesignPicker({
     colour,
@@ -69,7 +69,7 @@ export function LoyaltyDesignPicker({
     colourLabel?: string;
     // A business's own two colours. Passing this adds a seventh swatch
     // that opens the picker; leaving it out keeps the six, which is what
-    // a loyalty card has.
+    // a stamp card has.
     custom?: { header: string; accent: string } | null;
     onCustom?: (value: { header: string; accent: string }) => void;
     // What the two colours are called where they are being chosen. A

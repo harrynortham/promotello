@@ -62,7 +62,7 @@ const tools: { icon: ReactNode; title: string; body: string }[] = [
 
 const steps = [
     { title: "Sign up free", body: "Add your business, opening hours and logo." },
-    { title: "Create an offer or loyalty card", body: "Pick from ideas or write your own." },
+    { title: "Create an offer or stamp card", body: "Pick from ideas or write your own." },
     { title: "Print your QR poster", body: "Put it up, and customers start following you." },
 ];
 
@@ -183,7 +183,7 @@ export default async function WhyPromotelloPage() {
                             price={plans.pro_monthly.price}
                             note={`a month · ${freeFor(TRIAL_DAYS)} free trial`}
                             highlight
-                            features={["Unlimited live offers", "Digital loyalty cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"]}
+                            features={["Unlimited live offers", "Digital stamp cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"]}
                         />
                         <Plan
                             name="Growth"

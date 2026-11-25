@@ -2,7 +2,7 @@
 //
 // Six named palettes cover most businesses, and a seventh — "custom" —
 // is the two colours out of their own logo. A name resolves through
-// lib/loyalty-design.ts, which the loyalty card shares; a custom palette
+// lib/loyalty-design.ts, which the stamp card shares; a custom palette
 // is two hex values stored on the code itself.
 //
 // Imports nothing from Next.js or Supabase, so it unit tests on its own

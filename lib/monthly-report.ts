@@ -36,7 +36,7 @@ type Report = {
 };
 
 const rows: { key: keyof Report["figures"]["metrics"]; label: string }[] = [
-    { key: "visits", label: "Customer visits (vouchers used and loyalty stamps)" },
+    { key: "visits", label: "Customer visits (vouchers used and stamps)" },
     { key: "claims", label: "Vouchers claimed" },
     { key: "views", label: "Views of your page and offers" },
     { key: "qr_scans", label: "QR poster scans" },

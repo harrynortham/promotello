@@ -148,7 +148,7 @@ test("a business with no preview still gets the plain offer step", async ({ brow
     await expect(page.getByRole("button", { name: "Create my first offer" })).toBeVisible();
 });
 
-test("a first loyalty card opens on the reward from the email", async ({ browser }) => {
+test("a first stamp card opens on the reward from the email", async ({ browser }) => {
     test.setTimeout(300_000);
     const { businessUserId } = state();
 

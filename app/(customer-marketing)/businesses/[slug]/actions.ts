@@ -87,7 +87,7 @@ export async function joinLoyaltyAsGuest(formData: FormData) {
         }),
     ]).catch((emailError) => {
         // The card exists either way; they are about to see it.
-        console.error("Guest loyalty card: could not email the link", emailError);
+        console.error("Guest stamp card: could not email the link", emailError);
     });
 
     // Somebody who joined without an account is still their first

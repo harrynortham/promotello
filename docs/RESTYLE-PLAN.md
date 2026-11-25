@@ -6,7 +6,7 @@ For Claude Code in the promotello repo. Read `docs/restyle/DESIGN.md` alongside 
 
 ## How to work
 
-- **The repo's own rules come first:** `CLAUDE.md`, `AGENTS.md` (this Next.js version differs from older ones; read its bundled docs), `docs/MULTI-CITY.md`, `docs/ENVIRONMENTS.md`, `docs/ROADMAP.md`. `docs/VOICE.md` is overridden; see "What is decided", item 5.
+- **The repo's own rules come first:** `CLAUDE.md`, `AGENTS.md` (this Next.js version differs from older ones; read its bundled docs), `docs/MULTI-CITY.md`, `docs/ENVIRONMENTS.md`, `docs/ROADMAP.md`. `docs/VOICE.md` was rewritten in phase 7 and is the rulebook again.
 - **Where a 25 Nov brief disagrees with the audit or the repo on what exists, the repo is right.** The audit lists the known disagreements.
 - **Extend what exists.** Handles, bio pages, accent colours, setup steps, suspension, email signature and generated social images are already built. Do not build parallel versions.
 - **One phase at a time, one branch and pull request per phase.**
@@ -40,7 +40,7 @@ Files added to the repo on 25 Nov, untracked: `public/brand/restyle/` (new logos
 2. **One page per business, at `/@handle`.** The business page at `/businesses/<slug>` is retired and redirects permanently to the handle. Handles are free on every plan.
 3. **New accent colours.** Shops choose from the eight bright colours: Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. They replace the six dark ones.
 4. **The directory stops being the first thing a visitor meets.**
-5. **The "mate" voice overrides `docs/VOICE.md`.** Its tone and its wording rules go, including: never "at the till", "local" not "independent", sentence-case headings and no place names for reasons of style. The Tone of voice section of `design-restyle-brief.md` is the guide until `docs/VOICE.md` is rewritten in Phase 7. Two things stay because they are how the code works, not how it sounds: numbers come from `lib/billing.ts` (a unit test fails otherwise), and copy does not claim the product does something it does not do. `docs/MULTI-CITY.md` still governs how pages are built per city.
+5. **The "mate" voice overrides `docs/VOICE.md`.** Its tone and its wording rules go, including: never "at the till", "local" not "independent", sentence-case headings and no place names for reasons of style. Done in phase 7: `docs/VOICE.md` now holds the mate voice. One change on the way through — "never at the till" survived as a rule about what is true rather than one about taste, because there is still no till integration and copy may not claim otherwise. Two things stay because they are how the code works, not how it sounds: numbers come from `lib/billing.ts` (a unit test fails otherwise), and copy does not claim the product does something it does not do. `docs/MULTI-CITY.md` still governs how pages are built per city.
 6. **"Stamp card", always.** Never "loyalty card". This reverses the rule in `design-restyle-brief.md` and renames the dashboard's "Loyalty card".
 7. **The home page becomes the business-led page.** The directory is retired from view but kept in the code for later: Explore, Offers, Businesses, Categories and Events listings.
 8. **The reserved handle list is extended** to the longer list.

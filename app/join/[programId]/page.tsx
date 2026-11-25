@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
         // Not "Barbers's": plenty of these names end in an s, and the
         // possessive reads as a typo on half of them.
-        title: { absolute: `Loyalty card at ${found.business.name} | ${siteName}` },
+        title: { absolute: `Stamp card at ${found.business.name} | ${siteName}` },
         description: `Collect ${found.program.stamps_required} stamps at ${found.business.name} and get ${reward}. Free to join, nothing to download.`,
         alternates: { canonical: absoluteUrl(businessPath(found.business)) },
         robots: { index: false, follow: true },

@@ -25,7 +25,7 @@ import { qrSvg } from "@/lib/qr";
 export const metadata: Metadata = {
     title: "Business Features",
     description:
-        "A page in the local directory, offers and scan-to-redeem vouchers, QR posters with scan counts, digital loyalty cards, follower emails, Google review prompts, automations and monthly reports.",
+        "A page in the local directory, offers and scan-to-redeem vouchers, QR posters with scan counts, digital stamp cards, follower emails, Google review prompts, automations and monthly reports.",
 };
 
 // Offers, then posters, then the card: how a customer arrives, then how
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 const sections = [
     { id: "offers", label: "Offers and vouchers" },
     { id: "posters", label: "QR posters" },
-    { id: "loyalty", label: "Loyalty cards" },
+    { id: "loyalty", label: "Stamp cards" },
     { id: "followers", label: "Followers" },
     { id: "reviews", label: "Google reviews" },
     { id: "automations", label: "Automations" },
@@ -62,7 +62,7 @@ export default async function FeaturesPage() {
                         </h1>
                         <p className="mt-6 max-w-xl text-lg leading-8 text-brand-ink/70">
                             Your page in the local directory, offers customers claim on their phone, QR
-                            posters, a loyalty card, follower emails and results. Customers use it in their
+                            posters, a stamp card, follower emails and results. Customers use it in their
                             phone&apos;s browser, and your staff scan it on their own phones.
                         </p>
                         <div className="mt-8">
@@ -123,7 +123,7 @@ export default async function FeaturesPage() {
             <FeatureSection
                 id="loyalty"
                 tinted
-                eyebrow="Loyalty cards · Pro"
+                eyebrow="Stamp cards · Pro"
                 title="A digital stamp card, stamped by your staff."
                 body="Choose how many stamps it takes and what the reward is. Customers keep the card on their phone; staff scan it and tap once to stamp. Rewards are tracked for you."
                 points={[
@@ -198,7 +198,7 @@ export default async function FeaturesPage() {
                 reverse
                 eyebrow="Results"
                 title="See exactly what Promotello brings in."
-                body="Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, loyalty stamps and review clicks. On Growth, a summary arrives by email on the 1st."
+                body="Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, stamps and review clicks. On Growth, a summary arrives by email on the 1st."
                 points={["A daily views chart", "Every offer's claims and redemptions", "A monthly summary by email, in full on Growth"]}
                 visual={<MonthlyReportEmail />}
             />

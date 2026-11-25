@@ -26,7 +26,7 @@ test("each neighbourhood has its own page", async ({ page }) => {
 
     await page.goto(`/explore/bristol/${area.slug}`);
     await expect(page.getByRole("heading", { name: `${area.name}, Bristol`, level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle(new RegExp(`^${area.name}, Bristol: offers, loyalty cards`));
+    await expect(page).toHaveTitle(new RegExp(`^${area.name}, Bristol: offers, stamp cards`));
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/explore/bristol/${area.slug}$`));
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { name: `Businesses in ${area.name}` })).toBeVisible();
@@ -60,7 +60,7 @@ test("areas with no businesses yet aren't indexed, and unknown ones are not foun
 test("subcategories have their own pages", async ({ page }) => {
     await page.goto("/categories/food-drink?sub=bakeries");
     await page.waitForURL("**/categories/bakeries");
-    await expect(page).toHaveTitle(/^Bakeries in .+: offers and loyalty cards/);
+    await expect(page).toHaveTitle(/^Bakeries in .+: offers and stamp cards/);
 
     await page.goto("/categories/bakeries/bristol");
     await expect(page.getByRole("heading", { name: "Bakeries in Bristol", level: 1 })).toBeVisible();
