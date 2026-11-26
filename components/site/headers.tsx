@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { DIRECTORY_ENABLED, EVENTS_ENABLED } from "@/lib/features";
 
 import { SiteHeader, type HeaderLink } from "./site-header";
@@ -39,10 +41,16 @@ const yourPages = {
 
 // Public customer pages: /, /offers, /explore and so on.
 export function CustomerHeader() {
+    // The home page is drawn on ink while the directory is hidden, and
+    // a paper strip above it reads as a different site. The other pages
+    // in this group -- help, about, legal -- are still light.
+    const onHome = usePathname() === "/";
+
     return (
         <SiteHeader
             homeHref="/"
             links={customerLinks}
+            variant={onHome && !DIRECTORY_ENABLED ? "dark" : undefined}
             collapseBelow="lg"
             signedOutActions={[
                 { label: "Sign up", href: "/signup" },

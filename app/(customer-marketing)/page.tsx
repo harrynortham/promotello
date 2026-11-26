@@ -409,7 +409,7 @@ export default function HomePage() {
     // below is kept exactly as it was for when it comes back.
     if (!DIRECTORY_ENABLED) {
         return (
-            <main className="bg-brand-paper text-brand-ink">
+            <main className="bg-brand-ink text-brand-paper">
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}

@@ -36,7 +36,10 @@ export type SiteHeaderProps = {
     // Where the inline nav collapses into the menu button.
     collapseBelow?: "md" | "lg";
     signOutRedirect?: string;
-    variant?: "marketing" | "app";
+    // "dark" is the marketing header on an ink page: the home page
+    // is drawn that way (docs/restyle/mockups/04-home-page.html), and a
+    // paper strip above it reads as a different site.
+    variant?: "marketing" | "app" | "dark";
     // Which account links the avatar menu shows.
     accountArea?: AccountArea;
     // A quiet line at the bottom of the mobile menu, for the audience this
@@ -116,12 +119,22 @@ function HeaderContent({
 
     return (
         <header
-            className={`sticky top-0 z-50 px-6 backdrop-blur-md print:hidden ${variant === "app" ? "border-b border-border bg-background/95" : "bg-background/95"}`}
+            className={`sticky top-0 z-50 px-6 backdrop-blur-md print:hidden ${
+                variant === "app"
+                    ? "border-b border-border bg-background/95"
+                    : variant === "dark"
+                      ? "bg-brand-ink/95 text-brand-paper"
+                      : "bg-background/95"
+            }`}
         >
             <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-4">
                 <Link href={homeHref} aria-label="Promotello home" className="shrink-0">
                     <Image
-                        src="/brand/promotello-horizontal-primary.svg"
+                        src={
+                            variant === "dark"
+                                ? "/brand/promotello-horizontal-white.svg"
+                                : "/brand/promotello-horizontal-primary.svg"
+                        }
                         alt="Promotello"
                         width={180}
                         height={48}
@@ -145,7 +158,15 @@ function HeaderContent({
                                     key={link.href}
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
-                                    className={`group relative flex items-center gap-2 px-3 py-2.5 text-sm font-medium transition-colors ${active ? "text-brand-ink" : "text-brand-ink/65 hover:text-brand-ink"}`}
+                                    className={`group relative flex items-center gap-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                                        variant === "dark"
+                                            ? active
+                                                ? "text-brand-paper"
+                                                : "text-brand-paper/65 hover:text-brand-paper"
+                                            : active
+                                              ? "text-brand-ink"
+                                              : "text-brand-ink/65 hover:text-brand-ink"
+                                    }`}
                                 >
                                     <Icon className="size-6 transition-transform duration-200 group-hover:scale-110" />
                                     {link.label}
@@ -184,6 +205,11 @@ function HeaderContent({
                                     nativeButton={false}
                                     variant={item.primary ? "default" : "ghost"}
                                     size={item.primary ? "lg" : "default"}
+                                    className={
+                                        variant === "dark" && !item.primary
+                                            ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            : undefined
+                                    }
                                 >
                                     {item.label}
                                 </Button>
@@ -202,6 +228,11 @@ function HeaderContent({
                                     nativeButton={false}
                                     variant={action.primary ? "default" : "ghost"}
                                     size={action.primary ? "lg" : "default"}
+                                    className={
+                                        variant === "dark" && !action.primary
+                                            ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            : undefined
+                                    }
                                 >
                                     {action.label}
                                 </Button>
