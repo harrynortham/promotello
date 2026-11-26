@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { FiArrowRight, FiCheckCircle, FiMapPin, FiSearch, FiSmartphone } from "react-icons/fi";
 
 import { DIRECTORY_ENABLED } from "@/lib/features";
-import { PrelaunchHome } from "./prelaunch-home";
+import { PrelaunchHome, PrelaunchLoading } from "./prelaunch-home";
 import { BusinessCard } from "@/components/business-card";
 import {
     CategoryTile,
@@ -415,7 +415,7 @@ export default function HomePage() {
                     dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}
                 />
 
-                <Suspense fallback={<HeroLoading />}>
+                <Suspense fallback={<PrelaunchLoading />}>
                     <PrelaunchHome />
                 </Suspense>
             </main>

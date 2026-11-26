@@ -213,3 +213,25 @@ export async function PrelaunchHome() {
         </>
     );
 }
+
+// What stands in while the founding count is read.
+//
+// Its own, rather than the directory's HeroLoading: that one loads the
+// default city's photo with priority, so refreshing this page flashed
+// a Bristol hero and told the browser to preload the biggest image on
+// a page that never shows it.
+export function PrelaunchLoading() {
+    return (
+        <div className="mx-auto max-w-5xl px-6 py-16 sm:px-10 sm:py-20">
+            <div className="h-7 w-56 rounded-full bg-brand-ink/10" />
+            <div className="mt-5 h-14 w-full max-w-2xl rounded-2xl bg-brand-ink/10" />
+            <div className="mt-3 h-14 w-2/3 max-w-xl rounded-2xl bg-brand-ink/10" />
+            <div className="mt-6 h-6 w-full max-w-xl rounded-full bg-brand-ink/[0.07]" />
+
+            <div className="mt-8 flex flex-wrap gap-3">
+                <div className="h-12 w-52 rounded-full bg-brand-ink/10" />
+                <div className="h-12 w-44 rounded-full bg-brand-ink/[0.07]" />
+            </div>
+        </div>
+    );
+}
