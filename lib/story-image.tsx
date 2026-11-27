@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
 import { ImageResponse } from "next/og";
 
@@ -18,6 +21,29 @@ type ShareImageContent = {
     url: string;
     imageUrl?: string | null;
 };
+
+// The display face, as a file, because next/font/google hands the
+// browser a stylesheet and hands next/og nothing. Satori needs the
+// bytes, so the one weight these images set is in the repo
+// (public/fonts/README.md says why it is not loaded like the rest).
+//
+// Not covered by a unit test: node --test cannot load a .tsx, and
+// these are .tsx because satori takes elements. They are checked by
+// rendering one -- /opengraph-image on the dev server is the quickest,
+// since the photo variants are blocked locally by next/og's SSRF
+// guard, the local Supabase host being a private address.
+//
+// Read once per process rather than per image: an og image is
+// rendered on a request, and three of these go out for every share.
+let displayFont: Promise<Buffer> | null = null;
+
+function bricolage() {
+    displayFont ??= readFile(
+        join(process.cwd(), "public/fonts/bricolage-grotesque-extrabold.ttf"),
+    );
+
+    return displayFont;
+}
 
 const sizes: Record<ShareImageFormat, { width: number; height: number }> = {
     story: { width: 1080, height: 1920 },
@@ -46,7 +72,7 @@ function Badge({ text, size }: { text: string; size: number }) {
 
 function Story({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: BRAND_INK, color: BRAND_PAPER }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={760} style={{ width: 1080, height: 760, objectFit: "cover" }} />
@@ -76,7 +102,7 @@ function Story({ content }: { content: ShareImageContent }) {
 
 function Post({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: BRAND_INK, color: BRAND_PAPER }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={1080} style={{ position: "absolute", top: 0, left: 0, width: 1080, height: 1080, objectFit: "cover" }} />
@@ -113,7 +139,7 @@ function Post({ content }: { content: ShareImageContent }) {
 
 function LinkPreview({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", background: BRAND_INK, color: BRAND_PAPER }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={520} height={630} style={{ width: 520, height: 630, objectFit: "cover" }} />
@@ -135,12 +161,20 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
     );
 }
 
-export function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
+export async function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
     const element =
         format === "post" ? <Post content={content} /> : format === "og" ? <LinkPreview content={content} /> : <Story content={content} />;
 
     return new ImageResponse(element, {
         ...sizes[format],
+        fonts: [
+            {
+                name: "Bricolage Grotesque",
+                data: await bricolage(),
+                weight: 800,
+                style: "normal",
+            },
+        ],
         headers: { "Content-Disposition": `inline; filename=${format}.png` },
     });
 }
