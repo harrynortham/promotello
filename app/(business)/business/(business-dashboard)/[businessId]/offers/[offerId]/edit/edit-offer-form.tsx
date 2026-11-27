@@ -283,14 +283,14 @@ export default function EditOfferForm({
         const row = offerRow(values);
 
         // What the offer promises: read by a person before customers see
-        // it. On a live offer those four fields are sent as a change and
-        // the published words stay up meanwhile; everything else saves
-        // straight away.
-        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item, ...rest } =
+        // it. Everything saves straight away now; these are read only
+        // to see whether the change is one worth a notice.
+        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item } =
             row;
         const isLive = offer.approval_status === "approved";
-        // The type is part of what is promised, so a change to it waits
-        // with the words it built.
+        // Still worth telling us about, and no longer worth holding
+        // back. The edit goes live with everything else
+        // (20270401090000); this decides whether a notice is sent.
         const rewritten =
             title !== offer.title ||
             discount !== offer.discount ||
@@ -300,11 +300,15 @@ export default function EditOfferForm({
             kind_value !== offer.kind_value ||
             kind_quantity !== offer.kind_quantity ||
             kind_item !== offer.kind_item;
-        const asChange = isLive && rewritten;
+        const tellUs = isLive && rewritten;
 
+        // Everything, every time. It used to withhold the rewritten
+        // words and leave the old ones in front of customers until
+        // somebody here answered, which could be a day with a
+        // shop's offer saying the wrong thing.
         const { error } = await supabase
             .from("offers")
-            .update(asChange ? { ...rest, image_url: imageUrl } : { ...row, image_url: imageUrl })
+            .update({ ...row, image_url: imageUrl })
             .eq("id", offerId)
             .eq("business_id", businessId);
 
@@ -313,25 +317,8 @@ export default function EditOfferForm({
             return;
         }
 
-        if (asChange) {
-            const { error: editError } = await supabase.rpc("submit_offer_edit", {
-                requested_offer_id: offerId,
-                new_title: title,
-                new_description: description,
-                new_discount: discount,
-                new_terms: terms,
-                new_kind: kind,
-                new_kind_value: kind_value,
-                new_kind_quantity: kind_quantity,
-                new_kind_item: kind_item,
-            });
-
-            if (editError) {
-                setErrorMessage(editError.message);
-                return;
-            }
-
-            await offerEditWaitingForReview(offerId).catch(() => undefined);
+        if (tellUs) {
+            await offerEditWaitingForReview(offerId);
         }
 
         router.push(`/business/${businessId}/offers`);

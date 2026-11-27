@@ -384,15 +384,17 @@ export function offerEditAlertEmail(
     submitter: string,
 ): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Change waiting",
+        eyebrow: "Changed",
         title: `${edit.business} rewrote “${edit.offer}”`,
         paragraphs: [
             `Was: ${edit.was}`,
             `Now: ${edit.now}`,
-            `The offer is still live with the old words until this is answered. From: ${submitter}`,
+            // It is already out there. The email is so somebody looks,
+            // not so somebody decides (20270401090000).
+            `The new words are live. Suspend the offer if they should not be. From: ${submitter}`,
         ],
-        action: { label: "Read the change", url: absoluteUrl("/admin/offers") },
-        footer: "Sent to the Promotello inbox for every change waiting for review.",
+        action: { label: "Look at the offer", url: absoluteUrl("/admin/offers") },
+        footer: "Sent to the Promotello inbox when a live offer is rewritten.",
     });
 
     return { to: contactInbox, subject: `Offer change: ${edit.business} — ${edit.offer}`, html, text };

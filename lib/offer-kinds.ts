@@ -103,8 +103,20 @@ export const OFFER_KINDS: OfferKindSpec[] = [
     },
 ];
 
-export const ITEM_MAX = 24;
-export const HEADLINE_MAX = 30;
+// How long "what do they get" can be.
+//
+// 24 was too short for the thing it describes: a freebie is usually a
+// thing plus the condition you get it on, and "flat white with any
+// breakfast" is 29. 34 fits that without a second field.
+export const ITEM_MAX = 34;
+// And how long the headline built from it can be.
+//
+// It has to be at least ITEM_MAX plus the longest prefix a kind adds
+// ("2 for 1 on " is 11), or raising the item achieves nothing because
+// this cuts first. The headline shows on the ticket and the dashboard
+// cards, both of which wrap; posters and share images use the offer's
+// title, which has its own length.
+export const HEADLINE_MAX = ITEM_MAX + 12;
 
 export function isOfferKind(value: string | null | undefined): value is OfferKind {
     return OFFER_KINDS.some((spec) => spec.kind === value);
@@ -146,7 +158,16 @@ function cleanItem(item: string | null | undefined) {
     const tidy = (item ?? "").replace(/\s+/g, " ").trim();
     const withoutArticle = tidy.replace(/^(?:an?|the)\s+(?=\S)/i, "");
 
-    return (withoutArticle || tidy).slice(0, ITEM_MAX);
+    // Cut on a word, not mid-word: "flat white with any brea" is
+    // worse than a shorter headline. The form keeps input inside
+    // ITEM_MAX, so this only catches a value that got past it.
+    const chosen = withoutArticle || tidy;
+    if (chosen.length <= ITEM_MAX) return chosen;
+
+    const cut = chosen.slice(0, ITEM_MAX);
+    const lastSpace = cut.lastIndexOf(" ");
+
+    return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd();
 }
 
 export type HeadlineParts = {

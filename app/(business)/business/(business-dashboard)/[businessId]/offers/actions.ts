@@ -31,8 +31,12 @@ export async function offerWaitingForReview(offerId: string) {
     return { alerted: sent > 0 };
 }
 
-// A change to a live offer is waiting. The offer itself is untouched, so
-// nothing else would say so.
+// A live offer's wording, discount or terms changed.
+//
+// It used to go back in the queue, which took it off the page while
+// it waited. It stays up now and this is the notice
+// (20270401090000): the eyes stay on it, and the shop is never
+// closed by an edit.
 export async function offerEditWaitingForReview(offerId: string) {
     const supabase = await createClient();
 

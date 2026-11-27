@@ -81,7 +81,7 @@ export default function NewOfferForm({
     // offers and more reach, not a way past review." So there is no
     // "live" branch to write here — it was unreachable from this form
     // for a year, and two of us edited it believing it was on screen.
-    const createdOffer = searchParams.get("created") === "pending";
+    const createdOffer = searchParams.get("created") === "live";
 
     // The Free plan includes one poster. Once it is spent, "put it on a
     // poster" is advice they cannot take, so the step says what they have
@@ -233,7 +233,10 @@ export default function NewOfferForm({
             slug: crypto.randomUUID(),
             redemption_count: 0,
             image_url: imageUrl,
-            approval_status: "pending",
+            // Live when they press publish (20270401090000). The
+            // insert policy pins it to approved, so this agrees with
+            // the database rather than deciding it.
+            approval_status: "approved",
         }).select("id").single();
 
         if (error || !inserted) {
@@ -251,7 +254,7 @@ export default function NewOfferForm({
         reset();
         setImageFile(null);
         setImagePreviewUrl(null);
-        router.replace(`${pathname}?created=pending`, { scroll: false });
+        router.replace(`${pathname}?created=live`, { scroll: false });
     }
 
     // Pressing a starter fills every field the form asks for, including
@@ -300,19 +303,18 @@ export default function NewOfferForm({
                         </div>
 
                         <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Offer submitted
+                            It&apos;s up
                         </p>
 
-                        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-brand-ink">
-                            Your offer is with us
+                        <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
+                            Your offer is live
                         </h1>
 
                         <p className="mt-4 leading-7 text-brand-ink/65">
-                            We check every offer before customers see it, usually the
-                            same day
+                            It&apos;s on your page now, and anybody with your link can grab it
                             {followers > 0
-                                ? ", and your followers hear about it the moment it's live."
-                                : ", and you get an email the moment it's live."}
+                                ? ". Your followers have been emailed."
+                                : "."}
                         </p>
 
                         {/* The waiting is two lines of reassurance, not a

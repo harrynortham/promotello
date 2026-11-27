@@ -58,6 +58,9 @@ export function whyNotLive(offer: GroupableOffer): string | null {
     if (offer.draft_at) return "Not finished";
     if (offer.plan_paused_at) return `Paused · Free plan keeps ${FREE_LIVE_OFFER_LIMIT} live`;
     if (offer.paused_at) return "Paused by you";
+    // Nothing creates a pending offer any more (20270401090000) and
+    // the migration approved the ones that were waiting. Kept so a row
+    // that somehow gets there is explained rather than looking live.
     if (offer.approval_status === "pending") return "Waiting on us";
     if (offer.approval_status === "rejected") return "Needs changes";
     if (offer.approval_status === "suspended") return "Suspended";
