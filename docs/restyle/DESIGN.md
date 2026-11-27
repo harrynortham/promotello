@@ -30,6 +30,19 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 7 | Email signature | `10-email-signature.html` |
 | 7 | Instagram posts, 1080 × 1350 | `11` to `16` |
 | Later | Calmer page style | `17-shop-page-classic-later.html` |
+| Pages | How it works, Features, Pricing | `21-how-it-works.html`, `22-features.html`, `23-pricing.html` |
+| Pages | Preview page, Demo, FAQ, Getting started | `24-preview-page.html`, `25-demo.html`, `26-faq.html`, `27-getting-started.html` |
+| Pages | About, Contact, Help centre, Help article, Legal | `28-about.html` to `32-legal-page.html` |
+| Pages | Sign in, Blog list, Blog post | `33-sign-in.html`, `34-blog.html`, `35-blog-post.html` |
+| Print | One-page A4 overview | `36-one-page-overview.html` |
+| Print | QR posters, A4 and A5 | `37` to `41` |
+| Share | Images a shop shares to its feed and story | `42` to `45` |
+| Counter | Customer voucher, staff scan results, stamp card screens, follow, tell a friend | `46` to `54` |
+| Dashboard | Offer editor and stamp card editor, phone | `55-dashboard-offer-editor.html`, `56-dashboard-stamp-card-editor.html` |
+| Dashboard | Offer editor and stamp card editor, desktop | `57-dashboard-offer-editor-desktop.html`, `58-dashboard-stamp-card-desktop.html` |
+| Dashboard | Your page (bio editor) and Business profile, desktop | `59-dashboard-your-page-editor.html`, `60-dashboard-business-profile.html` |
+
+Mockups 21 to 60 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## Known errors in the mockups
 
