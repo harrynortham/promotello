@@ -41,8 +41,18 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Dashboard | Offer editor and stamp card editor, phone | `55-dashboard-offer-editor.html`, `56-dashboard-stamp-card-editor.html` |
 | Dashboard | Offer editor and stamp card editor, desktop | `57-dashboard-offer-editor-desktop.html`, `58-dashboard-stamp-card-desktop.html` |
 | Dashboard | Your page (bio editor) and Business profile, desktop | `59-dashboard-your-page-editor.html`, `60-dashboard-business-profile.html` |
+| Pages | 404 (`app/not-found.tsx`) and error (`app/error.tsx`, `app/global-error.tsx`) | `61-404-page.html`, `62-error-page.html` |
+| Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
+| Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
+| Dashboard | Offers list, redemptions, customers, analytics, desktop | `66` to `69` |
+| Dashboard | Automations, photos, team, desktop | `70` to `72` |
+| Dashboard | Billing and settings, desktop | `73-dashboard-billing.html`, `74-dashboard-settings.html` |
+| Customer | The customer's own area on a phone: home, stamp cards, offers, shops, what's new, you | `75` to `80` |
+| Customer | Customer area home, desktop | `81-customer-area-home-desktop.html` |
+| Dashboard | Slim footer for signed-in screens (`AppFooter`): one line on desktop, inside the More tab on a phone | `82-dashboard-footer-desktop.html`, `83-dashboard-footer-phone.html` |
+| Dashboard | Account menu at the foot of the sidebar (desktop); top bar, bottom tab bar and account sheet (phone) | `84-dashboard-account-menu-desktop.html`, `85-dashboard-phone-navigation.html`, `86-dashboard-phone-account-menu.html` |
 
-Mockups 21 to 60 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 86 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## Known errors in the mockups
 
