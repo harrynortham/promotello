@@ -1,3 +1,5 @@
+import { MARKETING_MOVES } from "./lib/marketing-moves";
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -26,6 +28,19 @@ const nextConfig: NextConfig = {
     return [
       { source: "/forgot-password", destination: "/login", permanent: true },
       { source: "/reset-password", destination: "/login", permanent: true },
+
+      // The marketing pages moved out from under /business to the top
+      // level. These addresses are in outreach emails, a posted
+      // letter, printed posters and whatever anybody has bookmarked,
+      // so they keep working -- permanently, because the move is.
+      //
+      // Next checks redirects before the filesystem, so nothing here
+      // depends on the old folders being gone.
+      ...MARKETING_MOVES.map(([from, to]) => ({
+        source: from,
+        destination: to,
+        permanent: true,
+      })),
     ];
   },
   // Security headers on every page. Vercel already adds HSTS.

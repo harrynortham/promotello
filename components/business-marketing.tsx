@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { plans } from "@/lib/billing";
 import { RegisterLink } from "@/components/register-link";
 
-// Building blocks shared by /business, /business/how-it-works and
-// /business/features.
+// Building blocks shared by /business, /how-it-works and
+// /features.
 
 export function Eyebrow({ children }: { children: ReactNode }) {
     return <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">{children}</p>;
@@ -63,7 +63,7 @@ export function PrimaryActions({ dark = false }: { dark?: boolean }) {
                 <FiArrowRight aria-hidden="true" />
             </Button>
             <Button
-                render={<Link href="/business/demo" />}
+                render={<Link href="/demo" />}
                 nativeButton={false}
                 variant="outline"
                 size="lg"
@@ -84,7 +84,7 @@ export function FinalCta({ title = "Turn your next first-time visitor into a reg
                 <div className="relative max-w-2xl">
                     <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
                     <p className="mt-5 text-lg leading-8 text-white/70">
-                        Free to start, no card needed. Most businesses are set up in 15 minutes.
+                        Free to start, and free to stay. No card needed.
                     </p>
                     <div className="mt-8">
                         <PrimaryActions dark />

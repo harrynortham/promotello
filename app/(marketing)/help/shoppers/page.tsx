@@ -290,12 +290,12 @@ export default function CustomerHelpPage() {
     return (
         <HelpCentre
             audience="Customer help centre"
-            title="A little help along the way."
-            description="Find clear steps for discovering deals, using your codes and looking after your account."
+            title="Stuck? Start here."
+            description="Short guides for offers, codes and your stamp cards."
             searchPlaceholder="Search claims, sign-in codes, profile photos…"
             guides={guides}
             contactHref="/contact"
-            alternateHref="/business/help"
+            alternateHref="/help"
             alternateLabel="Looking for business support?"
         />
     );

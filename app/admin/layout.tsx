@@ -109,7 +109,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 </div>
             </div>
 
-            <AppFooter variant="admin" />
+            <AppFooter />
         </div>
     );
 }

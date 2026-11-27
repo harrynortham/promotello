@@ -21,7 +21,7 @@ const mark = (size, white = false) =>
         .replace(/viewBox="[^"]*"/, 'viewBox="26 10 306 346"')
         .replace(/ width="\d+" height="\d+"/, "")}</div>`;
 
-const qr = await QRCode.toString("https://www.promotello.com/business/demo", {
+const qr = await QRCode.toString("https://www.promotello.com/demo", {
     type: "svg",
     margin: 0,
     color: { dark: "#17233B", light: "#0000" },

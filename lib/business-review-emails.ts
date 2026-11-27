@@ -63,7 +63,7 @@ function declineParts(
         ],
         footerLinks: [
             { label: article, url: absoluteUrl(helpAnchor(of, action)) },
-            { label: "Email us", url: absoluteUrl("/business/contact") },
+            { label: "Email us", url: absoluteUrl("/contact") },
         ],
     };
 }
@@ -134,7 +134,7 @@ export function businessReviewedEmail(
             title: `${business.name} is off Promotello for now`,
             paragraphs: parts.paragraphs,
             details: parts.details,
-            action: { label: "Reply or contact us", url: absoluteUrl("/business/contact") },
+            action: { label: "Reply or contact us", url: absoluteUrl("/contact") },
             footer: "You're getting this because you run a business on Promotello.",
             footerLinks: parts.footerLinks,
         });

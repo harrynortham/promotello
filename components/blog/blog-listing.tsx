@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { FiArrowRight } from "react-icons/fi";
 
 import { Pagination } from "@/components/blog/pagination";
 import { PostCard } from "@/components/blog/post-card";
-import { Button } from "@/components/ui/button";
 import { blogCategories } from "@/keystatic.config";
 import type { PostSummary } from "@/lib/blog";
-import { RegisterLink } from "@/components/register-link";
 
-export const BLOG_TITLE = "Guides for local business owners";
+export const BLOG_TITLE = "Notes from the high street.";
 export const BLOG_INTRO =
-    "Practical ideas for getting more repeat customers, filling quiet hours and making loyalty work, written for cafés, salons, barbers and shops.";
+    "Practical ideas for getting people through the door, written for people who run shops.";
 
 // The blog home and category pages.
 export function BlogListing({
@@ -32,62 +29,75 @@ export function BlogListing({
     totalPages?: number;
 }) {
     return (
-        <main className="flex-1 pb-24">
-            <section className="mx-auto max-w-7xl px-6 pb-10 pt-14 sm:px-10 sm:pt-20">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">The Promotello blog</p>
-                <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-                <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ink/70">{intro}</p>
+        // docs/restyle/mockups/34-blog.html.
+        <main className="flex-1 bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <section className="py-10 sm:py-14">
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        Blog
+                    </span>
 
-                <nav aria-label="Blog categories" className="mt-8 flex flex-wrap gap-2">
-                    {[{ label: "All posts", value: null }, ...blogCategories].map((item) => {
-                        const active = item.value === category;
-                        return (
-                            <Link
-                                key={item.label}
-                                href={item.value ? `/blog/category/${item.value}` : "/blog"}
-                                aria-current={active ? "page" : undefined}
-                                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${active
-                                    ? "border-brand-ink bg-brand-ink text-white"
-                                    : "border-brand-ink/15 bg-white text-brand-ink/75 hover:border-brand-ink/40 hover:text-brand-ink"
+                    <h1 className="mt-6 max-w-3xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        {title}
+                    </h1>
+
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">{intro}</p>
+
+                    <nav aria-label="Blog categories" className="mt-8 flex flex-wrap gap-2">
+                        {[{ label: "All", value: null }, ...blogCategories].map((item) => {
+                            const active = item.value === category;
+
+                            return (
+                                <Link
+                                    key={item.label}
+                                    href={item.value ? `/blog/category/${item.value}` : "/blog"}
+                                    aria-current={active ? "page" : undefined}
+                                    className={`flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                                        active
+                                            ? "bg-brand-paper text-brand-ink"
+                                            : "bg-[#24221F] text-brand-paper hover:bg-[#2f2d29]"
                                     }`}
-                            >
-                                {item.label}
-                            </Link>
-                        );
-                    })}
-                </nav>
-            </section>
+                                >
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </section>
 
-            <section className="mx-auto max-w-7xl px-6 sm:px-10">
-                {posts.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-brand-ink/20 p-10 text-center text-brand-ink/70">
-                        No posts here yet. New guides are on their way.
-                    </p>
-                ) : (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {posts.map((post) => (
-                            <PostCard key={post.slug} post={post} />
-                        ))}
-                    </div>
-                )}
+                <section>
+                    <h2 className="font-heading text-4xl font-extrabold tracking-tight">Latest</h2>
 
-                <Pagination basePath={basePath} page={page} totalPages={totalPages} />
-            </section>
-
-            <section className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
-                <div className="flex flex-col items-start gap-6 rounded-3xl bg-brand-ink px-8 py-12 text-white sm:flex-row sm:items-center sm:justify-between sm:px-12">
-                    <div>
-                        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Turn first-time visitors into regulars</h2>
-                        <p className="mt-2 max-w-xl text-white/80">
-                            A local directory, offers, QR posters and stamp cards for local businesses. Free to start.
+                    {posts.length === 0 ? (
+                        <p className="mt-7 rounded-[22px] border border-dashed border-brand-paper/25 p-10 text-center text-[#D9D4C8]">
+                            No posts here yet. New guides are on their way.
                         </p>
+                    ) : (
+                        <div className="mt-7 flex flex-col gap-5">
+                            {posts.map((post) => (
+                                <PostCard key={post.slug} post={post} />
+                            ))}
+                        </div>
+                    )}
+
+                    <Pagination basePath={basePath} page={page} totalPages={totalPages} />
+                </section>
+
+                <section className="py-10 sm:py-14">
+                    <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10 lg:p-12">
+                        <h2 className="min-w-0 flex-[1_1_320px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                            Rather just try it?
+                        </h2>
+
+                        <Link
+                            href="/business/register"
+                            className="flex min-h-14 items-center rounded-full bg-brand-ink px-7 font-heading text-[17px] font-extrabold text-brand-accent"
+                        >
+                            Claim your free page
+                        </Link>
                     </div>
-                    <Button render={<RegisterLink />} nativeButton={false} size="lg" className="shrink-0">
-                        Start free
-                        <FiArrowRight aria-hidden="true" />
-                    </Button>
-                </div>
-            </section>
+                </section>
+            </div>
         </main>
     );
 }

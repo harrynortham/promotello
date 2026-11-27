@@ -1,247 +1,442 @@
 import type { Metadata } from "next";
-import { FOUNDING_TRIAL_DAYS, TRIAL_DAYS, foundingOffer, freeFor, plans } from "@/lib/billing";
-import { foundingPlacesLeft } from "@/lib/founding-places";
 import Link from "next/link";
 
-import { Eyebrow, FeatureSection, FinalCta, PrimaryActions } from "@/components/business-marketing";
-import { PlanComparison } from "@/components/plan-comparison";
-import {
-    BirthdayEmail,
-    DashboardScreen,
-    LoyaltyCardScreen,
-    MonthlyReportEmail,
-    NewOfferEmail,
-    PosterScansCard,
-    PosterVisual,
-    QuietHoursCard,
-    ReviewPromptScreen,
-    StaffScanScreen,
-    SquarePostPreview,
-    VoucherScreen,
-    WhatsAppShareScreen,
-} from "@/components/product-visuals";
-import { qrSvg } from "@/lib/qr";
+import { Pill, Sticker, TearLine, Ticket } from "@/components/brand-shapes";
+import { FREE_LIVE_OFFER_LIMIT, plans } from "@/lib/billing";
+
+// docs/restyle/mockups/22-features.html.
+//
+// Eight tools, each with a drawing of the thing it makes. The mockup
+// was drawn without the repo, so every claim in it was checked against
+// the code; three did not hold and are not here:
+//
+//   - "See who's close to a reward and who's gone quiet". The stamp
+//     card page counts cards issued and cards being collected. There
+//     is no per-customer view of who is near a reward or has lapsed.
+//   - The automations it lists. The welcome reward goes out on a
+//     follow, not a visit, and review prompts are a Pro feature rather
+//     than an automation (lib/automations.ts).
+//   - "A daily summary and a monthly report" for everybody. The daily
+//     summary is a notification setting; the monthly report is Growth,
+//     which claim_monthly_reports enforces.
+//
+// Plan labels come from app/llms.txt/route.ts, where the plans are
+// described once. The mockup marks only the stamp card.
 
 export const metadata: Metadata = {
     title: "Business Features",
     description:
-        "A page in the local directory, offers and scan-to-redeem vouchers, QR posters with scan counts, digital stamp cards, follower emails, Google review prompts, automations and monthly reports.",
+        "Your page, offers, QR posters and a stamp card, with followers, automations, team accounts and reports behind them. What each one does, and which plan it is on.",
 };
 
-// Offers, then posters, then the card: how a customer arrives, then how
-// they are brought back. Reminders follow the card.
-const sections = [
-    { id: "offers", label: "Offers and vouchers" },
-    { id: "posters", label: "QR posters" },
-    { id: "loyalty", label: "Stamp cards" },
-    { id: "followers", label: "Followers" },
-    { id: "reviews", label: "Google reviews" },
-    { id: "automations", label: "Automations" },
-    { id: "quiet-hours", label: "Quiet hours" },
-    { id: "results", label: "Results" },
-    { id: "sharing", label: "Sharing" },
-];
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return <section className={`py-10 sm:py-14 ${className}`}>{children}</section>;
+}
 
-export default async function FeaturesPage() {
-    const posterQr = await qrSvg("https://www.promotello.com/business/demo");
-    // Only while there are places. An offer that has gone is worse on a
-    // page than no offer at all: the business arrives at billing and
-    // finds the thing it came for sold.
-    const foundingLeft = await foundingPlacesLeft();
-    const founding = foundingLeft === null || foundingLeft > 0;
-
+// One tool: what it is, what it does, and a drawing of the thing.
+function Feature({
+    eyebrow,
+    plan,
+    title,
+    body,
+    points,
+    children,
+}: {
+    eyebrow: string;
+    plan?: string;
+    title: string;
+    body: string;
+    points: string[];
+    children: React.ReactNode;
+}) {
     return (
-        <main className="overflow-hidden bg-background text-brand-ink">
-            <section className="relative isolate">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand-accent/10 blur-3xl" />
-                <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-2">
-                    <div>
-                        <Eyebrow>Features</Eyebrow>
-                        <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-                            Everything you need to bring customers back.
-                        </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-8 text-brand-ink/70">
-                            Your page in the local directory, offers customers claim on their phone, QR
-                            posters, a stamp card, follower emails and results. Customers use it in their
-                            phone&apos;s browser, and your staff scan it on their own phones.
-                        </p>
-                        <div className="mt-8">
-                            <PrimaryActions />
-                        </div>
-                    </div>
-                    <DashboardScreen className="w-full max-w-xl justify-self-center" />
+        <article className="flex flex-wrap items-center gap-x-12 gap-y-9 rounded-[28px] bg-[#24221F] p-7 sm:p-10 lg:p-12">
+            <div className="min-w-0 flex-[3_1_340px]">
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
+                        {eyebrow}
+                    </p>
+
+                    {plan && (
+                        <span className="rounded-full border border-brand-accent/40 px-2.5 py-0.5 text-xs font-semibold text-brand-accent">
+                            {plan}
+                        </span>
+                    )}
                 </div>
 
-                <nav aria-label="Features on this page" className="mx-auto max-w-7xl px-6 pb-10 sm:px-10">
-                    <ul className="flex flex-wrap gap-2">
-                        {sections.map((section) => (
-                            <li key={section.id}>
-                                <Link
-                                    href={`#${section.id}`}
-                                    className="inline-flex rounded-full border border-brand-ink/10 bg-white px-4 py-1.5 text-sm hover:border-brand-accent-text/40 hover:text-brand-accent-text"
-                                >
-                                    {section.label}
-                                </Link>
+                <h2 className="mt-3 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight">
+                    {title}
+                </h2>
+
+                <p className="mt-4 max-w-xl text-[17px] leading-7 text-[#D9D4C8]">{body}</p>
+
+                <ul className="mt-6 flex flex-col gap-3">
+                    {points.map((point) => (
+                        <li key={point} className="flex items-start gap-3 leading-7">
+                            <span
+                                aria-hidden="true"
+                                className="mt-2.5 size-2 shrink-0 rounded-full bg-brand-accent"
+                            />
+                            {point}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
+            <div className="flex min-w-0 flex-[2_1_280px] justify-center">{children}</div>
+        </article>
+    );
+}
+
+// The paper card each drawing sits on, tilted like a thing put down.
+function Card({
+    tilt,
+    children,
+    className = "",
+}: {
+    tilt: number;
+    children: React.ReactNode;
+    className?: string;
+}) {
+    return (
+        <div
+            className={`w-full max-w-[310px] rounded-[22px] bg-brand-paper p-5 text-brand-ink shadow-xl ${className}`}
+            style={{ transform: `rotate(${tilt}deg)` }}
+        >
+            {children}
+        </div>
+    );
+}
+
+export default function FeaturesPage() {
+    return (
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <Section>
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        Features
+                    </span>
+
+                    <h1 className="mt-6 max-w-4xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        Everything a shop needs.{" "}
+                        <span className="text-brand-accent">Nothing it doesn&apos;t.</span>
+                    </h1>
+
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                        Eight tools that do one job between them: get people through your door, then
+                        get them back. Here&apos;s what each one does.
+                    </p>
+
+                    <ul className="mt-8 flex flex-wrap gap-2">
+                        {[
+                            "Your page",
+                            "Offers",
+                            "QR posters",
+                            "Stamp card",
+                            "Followers",
+                            "Automations",
+                            "Team",
+                            "Reports",
+                        ].map((label) => (
+                            <li
+                                key={label}
+                                className="rounded-full bg-[#24221F] px-4 py-2 text-sm font-semibold"
+                            >
+                                {label}
                             </li>
                         ))}
                     </ul>
-                </nav>
-            </section>
+                </Section>
 
-            <FeatureSection
-                id="offers"
-                tinted
-                eyebrow="Offers and vouchers"
-                title="Offers that are simple to claim and quick to redeem."
-                body="Pick the kind of offer — a percentage, money off, 2 for 1, a set price, something free — and we write the headline customers see. Set how many can be claimed and when it ends. Each customer gets their own voucher with a QR code; staff scan it and mark it used, and it can't be used twice."
-                points={[
-                    "Customers filter the directory by type, so freebies find the people looking for one",
-                    "Claim limits, expiry dates and clear terms",
-                    "One voucher per customer per offer",
-                    "Run several offers at once",
-                ]}
-                visual={<VoucherScreen />}
-            />
+                <div className="flex flex-col gap-5">
+                    <Feature
+                        eyebrow="Get found"
+                        title="Your page"
+                        body="One address that's yours, promotello.com/@yourshop. It's the link for your Instagram bio and the page behind every poster."
+                        points={[
+                            "Your offer on top, then menu, booking, call, WhatsApp, directions and socials",
+                            "Put the sections in the order you want and add your own links",
+                            "A notice for when things change, with a date it comes down",
+                            "Your colour, your logo, your photos",
+                            "See how many times each button gets tapped",
+                        ]}
+                    >
+                        <Card tilt={3}>
+                            <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
 
-            <FeatureSection
-                id="posters"
-                reverse
-                eyebrow="QR posters"
-                title="A poster for every spot, with scans counted."
-                body="Make a poster for your window, your till, your tables or a flyer. Each one has its own code, so you can see which spots bring people in."
-                points={["Print at A4 or A5", "Scans counted per poster, by device", "Free plan includes one poster"]}
-                visual={
-                    <div className="relative flex items-center">
-                        <PosterVisual qrSvg={posterQr} />
-                        <div className="relative z-10 -ml-12 mt-40 hidden sm:block">
-                            <PosterScansCard />
+                            <p className="mt-2 rounded-[10px] bg-[#E8E2D3] px-3 py-2 text-xs">
+                                Closed this Sunday for a wedding
+                            </p>
+
+                            <div className="mt-3 rounded-2xl bg-brand-ink p-3.5 text-brand-paper">
+                                <p className="font-heading text-sm font-extrabold">
+                                    Free flat white with any breakfast
+                                </p>
+
+                                <span className="mt-2 inline-flex rounded-full bg-brand-accent px-3 py-1 font-heading text-xs font-extrabold text-brand-on-accent">
+                                    Grab it
+                                </span>
+                            </div>
+
+                            <dl className="mt-3 flex flex-col gap-1.5 text-xs">
+                                {[
+                                    ["Menu", "41 taps"],
+                                    ["Book a table", "17 taps"],
+                                    ["Instagram", "12 taps"],
+                                ].map(([label, taps]) => (
+                                    <div
+                                        key={label}
+                                        className="flex items-center justify-between rounded-[10px] bg-[#E8E2D3] px-3 py-2"
+                                    >
+                                        <dt className="font-semibold">{label}</dt>
+                                        <dd className="text-brand-ink/60">{taps}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Card>
+                    </Feature>
+
+                    <Feature
+                        eyebrow="Get them in"
+                        title="Offers"
+                        body="A reason to walk in today. You make it in a minute, they grab it on their phone, and your staff scan it at the counter."
+                        points={[
+                            "A freebie, money off or two for one",
+                            "Pick the days and hours it can be used",
+                            "Cap how many can be grabbed and set the day it ends",
+                            "Each code works once, so nobody uses it twice",
+                            `${FREE_LIVE_OFFER_LIMIT === 1 ? "One live offer" : `${FREE_LIVE_OFFER_LIMIT} live offers`} on Free, as many as you like on Pro`,
+                        ]}
+                    >
+                        <div className="flex w-full max-w-[310px] flex-col gap-4">
+                            <Ticket className="bg-brand-paper text-brand-ink">
+                                <div className="p-5">
+                                    <p className="font-heading text-lg font-extrabold leading-tight">
+                                        Free flat white with any breakfast
+                                    </p>
+
+                                    <TearLine className="my-4" />
+
+                                    <Pill className="font-heading text-sm font-extrabold">
+                                        Grab it
+                                    </Pill>
+                                </div>
+                            </Ticket>
+
+                            <Card tilt={-3} className="text-center">
+                                <Sticker tilt={-3}>It&apos;s yours</Sticker>
+
+                                <p className="mt-3 font-heading text-xl font-extrabold tracking-[0.12em]">
+                                    ODD 4F7K
+                                </p>
+
+                                <p className="mt-1.5 text-xs text-brand-ink/60">
+                                    Staff scan it on their own phone
+                                </p>
+                            </Card>
                         </div>
-                    </div>
-                }
-            />
+                    </Feature>
 
-            <FeatureSection
-                id="loyalty"
-                tinted
-                eyebrow="Stamp cards · Pro"
-                title="A digital stamp card, stamped by your staff."
-                body="Choose how many stamps it takes and what the reward is. Customers keep the card on their phone; staff scan it and tap once to stamp. Rewards are tracked for you."
-                points={[
-                    "3 to 20 stamps, any reward you like",
-                    "Only your team can add stamps",
-                    "See members, stamps this week and rewards earned",
-                ]}
-                visual={
-                    <div className="flex items-end gap-4">
-                        <LoyaltyCardScreen />
-                        <div className="hidden translate-y-8 sm:block">
-                            <StaffScanScreen />
-                        </div>
-                    </div>
-                }
-            />
+                    <Feature
+                        eyebrow="Get found"
+                        plan="Scan counts on Pro"
+                        title="QR posters"
+                        body="Posters made for you, ready to print. Stick one in the window and the street can scan its way to your page."
+                        points={[
+                            "A kit for the window, the counter and the tables",
+                            "Every scan is counted, poster by poster",
+                            "Change where a poster points without reprinting it",
+                            "A poster that signs people up to your stamp card on the spot",
+                        ]}
+                    >
+                        <Card tilt={-2} className="text-center">
+                            <p className="font-heading text-sm font-extrabold uppercase tracking-[1px]">
+                                Scan for today&apos;s offer
+                            </p>
 
-            <FeatureSection
-                id="followers"
-                reverse
-                eyebrow="Followers · Pro"
-                title="Your own list of customers who want to hear from you."
-                body="Customers follow you from your page or your poster. Every new offer you post is emailed to them automatically, with your name as the sender."
-                points={[
-                    "Nothing to write: emails send themselves",
-                    "Every email has an unsubscribe link",
-                    "See your follower count grow in Analytics",
-                ]}
-                visual={<NewOfferEmail />}
-            />
+                            <div
+                                aria-hidden="true"
+                                className="mx-auto mt-4 grid size-28 grid-cols-6 gap-0.5 rounded-lg bg-white p-2"
+                            >
+                                {Array.from({ length: 36 }, (_, index) => (
+                                    <span
+                                        key={index}
+                                        className={
+                                            [0, 1, 2, 6, 8, 12, 14, 15, 19, 21, 25, 28, 30, 33, 35].includes(index)
+                                                ? "rounded-[1px] bg-brand-ink"
+                                                : ""
+                                        }
+                                    />
+                                ))}
+                            </div>
 
-            <FeatureSection
-                id="reviews"
-                tinted
-                eyebrow="Google reviews · Pro"
-                title="Ask for a review while the visit is fresh."
-                body="Add your Google review link. Customers who used a voucher or got a stamp in the last two weeks are asked to leave you a review, and won't be asked again for three months."
-                points={["Takes a minute to set up", "Clicks counted in your analytics"]}
-                visual={<ReviewPromptScreen />}
-            />
+                            <p className="mt-4 text-sm font-semibold">Odd Sock Coffee</p>
+                        </Card>
+                    </Feature>
 
-            <FeatureSection
-                id="automations"
-                reverse
-                eyebrow="Automations · Growth"
-                title="Welcome, birthday and win-back emails that run themselves."
-                body="Switch each one on once. Promotello sends it to the right followers at the right time, with a personal reward voucher your staff redeem like any other."
-                points={[
-                    "Welcome: a thank-you for every new follower",
-                    "Birthday: a treat on the day, every year",
-                    "Win-back: a nudge after a set number of days away",
-                ]}
-                visual={<BirthdayEmail />}
-            />
+                    <Feature
+                        eyebrow="Bring them back"
+                        plan="Pro"
+                        title="Stamp card"
+                        body="A stamp card that never gets lost in a coat pocket. It lives on their phone, and you decide what it earns."
+                        points={[
+                            "Choose the reward and how many stamps it takes",
+                            "Staff add a stamp with a scan when they pay",
+                            "Customers join from your page or a poster",
+                            "Cards still being collected are counted for you",
+                        ]}
+                    >
+                        <Card tilt={3}>
+                            <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
 
-            <FeatureSection
-                id="quiet-hours"
-                tinted
-                eyebrow="Quiet-hours offers · Growth"
-                title="Fill the hours that are usually quiet."
-                body="Every offer says when it can be used, on any plan. What Growth adds is holding people to it: scanned outside its window, the voucher shows “Not valid right now” and when to come back, with no button to mark it used. Without that, a Tuesday-afternoon offer quietly becomes a discount on your Saturday night, because nobody behind the counter wants the argument."
-                points={[
-                    "Any days of the week, any time window, on every plan",
-                    "Outside the window the voucher won't mark as used",
-                    "Your staff are never the ones saying no",
-                ]}
-                visual={<QuietHoursCard />}
-            />
+                            <p className="mt-2 text-sm">
+                                2 more and the next coffee&apos;s on the house
+                            </p>
 
-            <FeatureSection
-                id="results"
-                reverse
-                eyebrow="Results"
-                title="See exactly what Promotello brings in."
-                body="Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, stamps and review clicks. On Growth, a summary arrives by email on the 1st."
-                points={["A daily views chart", "Every offer's claims and redemptions", "A monthly summary by email, in full on Growth"]}
-                visual={<MonthlyReportEmail />}
-            />
-
-            <FeatureSection
-                id="sharing"
-                tinted
-                eyebrow="Sharing"
-                title="Share every offer in a tap."
-                body="Each offer has a share panel: send it to WhatsApp, Facebook or X with a link preview showing your photo and the deal, download images sized for Instagram stories and posts, and copy a suggested caption. Customers can share your offers with friends from the offer page too."
-                points={[
-                    "Link previews with your photo, deal and business name",
-                    "Story (9:16) and square post images",
-                    "Views from shared links counted separately",
-                ]}
-                visual={
-                    <div className="flex items-end gap-4">
-                        <WhatsAppShareScreen />
-                        <div className="hidden -translate-y-16 sm:block">
-                            <SquarePostPreview />
-                        </div>
-                    </div>
-                }
-            />
-
-            <section className="mx-auto max-w-5xl px-6 py-20 sm:px-10">
-                <Eyebrow>Plans</Eyebrow>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">What&apos;s in each plan</h2>
-                <p className="mt-3 text-lg text-brand-ink/70">
-                    Free to start. Pro is {plans.pro_monthly.price} a month and Growth is{" "}
-                    {plans.growth_monthly.price}, both with a {freeFor(TRIAL_DAYS)} free trial — {freeFor(FOUNDING_TRIAL_DAYS)} on a founding place — and
-                    no card to start one.{founding ? ` Right now ${foundingOffer()}.` : ""}{" "}
-                    <Link href="/business/pricing" className="font-medium text-brand-accent-text underline underline-offset-4">
-                        See pricing
-                    </Link>
-                </p>
-
-                <div className="mt-8 overflow-x-auto rounded-2xl border border-brand-ink/10 bg-white">
-                    <PlanComparison />
+                            <div className="mt-4 flex flex-wrap gap-2.5" aria-hidden="true">
+                                {Array.from({ length: 8 }, (_, index) => (
+                                    <span
+                                        key={index}
+                                        className={`size-7 rounded-full ${
+                                            index < 6
+                                                ? "bg-brand-ink"
+                                                : "border-2 border-dashed border-brand-ink/30"
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        </Card>
+                    </Feature>
                 </div>
-            </section>
 
-            <FinalCta />
+                <Section>
+                    <h2 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
+                        And the bits that keep it running.
+                    </h2>
+
+                    <ul className="mt-9 grid gap-5 sm:grid-cols-2">
+                        {[
+                            {
+                                title: "Followers",
+                                plan: "Pro",
+                                body: "Customers follow your shop and hear when a new offer goes live. It's your list, and nobody's algorithm decides who sees it.",
+                            },
+                            {
+                                title: "Automations",
+                                plan: "Growth",
+                                body: "A reward sent for you at the right moment: when somebody follows you, on their birthday, or when they have not been in for a while. Bring a friend is on Pro.",
+                            },
+                            {
+                                title: "Team",
+                                plan: "Pro",
+                                body: "Add your staff so anyone behind the counter can scan a code or add a stamp. There's a one-page staff guide to print.",
+                            },
+                            {
+                                title: "Reports",
+                                body: "Who found you, who came in and who came back, in plain words. A daily summary by email if you want one, and a monthly report on Growth.",
+                            },
+                        ].map((item) => (
+                            <li key={item.title} className="rounded-[22px] bg-[#24221F] p-7">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <h3 className="font-heading text-2xl font-extrabold tracking-tight">
+                                        {item.title}
+                                    </h3>
+
+                                    {item.plan && (
+                                        <span className="rounded-full border border-brand-accent/40 px-2.5 py-0.5 text-xs font-semibold text-brand-accent">
+                                            {item.plan}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <p className="mt-3 leading-7 text-[#D9D4C8]">{item.body}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <Section>
+                    <div className="rounded-[28px] bg-brand-paper p-7 text-brand-ink sm:p-10 lg:p-12">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <h2 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
+                                What&apos;s on which plan.
+                            </h2>
+
+                            <Link
+                                href="/pricing"
+                                className="flex min-h-12 items-center rounded-full bg-brand-ink px-6 font-heading font-extrabold text-brand-accent"
+                            >
+                                See pricing
+                            </Link>
+                        </div>
+
+                        <dl className="mt-9 grid gap-7 sm:grid-cols-3">
+                            {[
+                                {
+                                    name: "Free",
+                                    price: "£0",
+                                    items: [
+                                        "Your page at promotello.com/@yourshop",
+                                        `${FREE_LIVE_OFFER_LIMIT === 1 ? "One live offer" : `${FREE_LIVE_OFFER_LIMIT} live offers`} at a time`,
+                                        "A QR poster for your window",
+                                        "Vouchers your staff scan on a phone",
+                                    ],
+                                },
+                                {
+                                    name: "Pro",
+                                    price: plans.pro_monthly.price,
+                                    items: [
+                                        "Everything in Free",
+                                        "As many offers as you like",
+                                        "A stamp card that brings people back",
+                                        "Posters with scan counts, followers, review prompts, team accounts",
+                                    ],
+                                },
+                                {
+                                    name: "Growth",
+                                    price: plans.growth_monthly.price,
+                                    items: [
+                                        "Everything in Pro",
+                                        "Welcome, birthday and win-back rewards",
+                                        "Offers that only work in the hours you set",
+                                        "A monthly report in plain words",
+                                    ],
+                                },
+                            ].map((plan) => (
+                                <div key={plan.name}>
+                                    <dt className="font-heading text-2xl font-extrabold tracking-tight">
+                                        {plan.name}{" "}
+                                        <span className="text-brand-ink/50">{plan.price}</span>
+                                    </dt>
+
+                                    <dd>
+                                        <ul className="mt-3 flex flex-col gap-2 text-[15px] leading-6 text-brand-ink/75">
+                                            {plan.items.map((item) => (
+                                                <li key={item}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                </Section>
+
+                <Section>
+                    <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+                        <h2 className="min-w-0 flex-[1_1_340px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                            Start with the page. Add the rest when you&apos;re ready.
+                        </h2>
+
+                        <Link
+                            href="/business/register"
+                            className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
+                        >
+                            Claim your free page
+                        </Link>
+                    </div>
+                </Section>
+            </div>
         </main>
     );
 }

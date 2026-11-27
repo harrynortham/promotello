@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 
 const ctaLinks: Record<string, { href: string; label: string }> = {
     signup: { href: "/business/register", label: "Start free" },
-    pricing: { href: "/business/pricing", label: "See pricing" },
-    features: { href: "/business/features", label: "See all features" },
-    demo: { href: "/business/demo", label: "Try the demo" },
+    pricing: { href: "/pricing", label: "See pricing" },
+    features: { href: "/features", label: "See all features" },
+    demo: { href: "/demo", label: "Try the demo" },
 };
 
 function CallToAction({ heading, text, target = "signup" }: { heading?: string; text?: string; target?: string }) {

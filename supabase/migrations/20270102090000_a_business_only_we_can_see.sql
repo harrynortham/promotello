@@ -1,7 +1,7 @@
 -- A business only we can see.
 --
 -- Selling is an email and then a conversation on a doorstep, and there
--- is nothing to show. /business/demo is a hand-written dashboard with
+-- is nothing to show. /demo is a hand-written dashboard with
 -- made-up numbers and no database under it, so nobody can hold a real
 -- card, watch a stamp land on it, or see a report that was counted
 -- rather than typed.

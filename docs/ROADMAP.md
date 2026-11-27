@@ -238,7 +238,7 @@ See [docs/LAUNCH-FUNNEL.md](LAUNCH-FUNNEL.md).
 | --- | --- | --- | --- |
 | D1 | **Send the previews** | Nothing above is worth another commit until this happens | Not a build. [docs/OUTREACH.md](OUTREACH.md) is written and the tooling is finished |
 | D2 | **Record why they said no** | The only way the pitch improves. Today a "no thanks" leaves a status and nothing else | A reason on `business_previews` beside the status, the way a decline now carries one |
-| D3 | **Names on the wall** | `/business/testimonials` redirects because there is nothing real. The guarantee stands in for it meanwhile | Three live businesses, with permission, is enough to stop it redirecting |
+| D3 | **Names on the wall** | `/testimonials` redirects because there is nothing real. The guarantee stands in for it meanwhile | Three live businesses, with permission, is enough to stop it redirecting |
 
 **Gate:** 10 live businesses on one street, and one of them paying.
 

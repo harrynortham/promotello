@@ -132,7 +132,7 @@ Two things make this message different from a decline:
 
 The two notifications are keyed on the moment (`…:suspended:{updated_at}`),
 not on the thing, because one business can go down and come back more than
-once and must hear about each. `/business/help#suspended` is the article both
+once and must hear about each. `/help#suspended` is the article both
 messages link to: what a suspension does, what it doesn't, and the causes,
 built from the same lists the reviewer picks from.
 

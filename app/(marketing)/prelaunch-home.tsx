@@ -138,7 +138,7 @@ export async function PrelaunchHome() {
                             </Link>
 
                             <Link
-                                href="/business/demo"
+                                href="/demo"
                                 className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
                             >
                                 See a shop page
@@ -302,7 +302,7 @@ export async function PrelaunchHome() {
                             </ul>
 
                             <Link
-                                href="/business/pricing"
+                                href="/pricing"
                                 className="mt-7 flex min-h-[52px] items-center justify-center rounded-full bg-brand-ink px-6 font-heading font-extrabold text-brand-accent"
                             >
                                 Become a founding member

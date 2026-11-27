@@ -54,7 +54,7 @@ test("the bottom of the menu offers the pitch to businesses, or your dashboard",
 // across the top are the pitch, and the avatar is the only thing that
 // leads anywhere of yours. So the bottom of the menu says it.
 test("signed in, the business menu leads back to the dashboard", async ({ page, browser }) => {
-    await page.goto("/business/pricing");
+    await page.goto("/pricing");
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByRole("link", { name: "Go to your business dashboard" })).toHaveCount(0);
     // Base UI renders these as <a role="button">, so not getByRole("link").
@@ -64,7 +64,7 @@ test("signed in, the business menu leads back to the dashboard", async ({ page, 
         await browser.newContext({ storageState: BUSINESS_AUTH, viewport: { width: 390, height: 844 } })
     ).newPage();
 
-    await owner.goto("/business/pricing");
+    await owner.goto("/pricing");
     // Not /menu/i: signed in, that also matches "Open account menu for …".
     await owner.getByRole("button", { name: "Open menu" }).click();
 
@@ -75,7 +75,7 @@ test("signed in, the business menu leads back to the dashboard", async ({ page, 
     await dashboard.click();
     // One business goes straight to it, several to the chooser; either way
     // it leaves the sales pages behind.
-    await owner.waitForURL((url) => !url.pathname.startsWith("/business/pricing"), { timeout: 20_000 });
+    await owner.waitForURL((url) => !url.pathname.startsWith("/pricing"), { timeout: 20_000 });
     await expect(owner.getByRole("dialog")).toBeHidden();
 
     // A customer reading the same page has no dashboard behind that line,
@@ -85,7 +85,7 @@ test("signed in, the business menu leads back to the dashboard", async ({ page, 
         await browser.newContext({ storageState: CUSTOMER_AUTH, viewport: { width: 390, height: 844 } })
     ).newPage();
 
-    await customer.goto("/business/pricing");
+    await customer.goto("/pricing");
     await customer.getByRole("button", { name: "Open menu" }).click();
     // Given a moment, in case the check is still in flight.
     await customer.waitForTimeout(1_500);

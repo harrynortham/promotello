@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -8,8 +8,16 @@ import { RESERVED_HANDLES, REVIEW_HANDLES, checkHandle } from "@/lib/reserved-ha
 // where the list is written down, and the migration's arrays were
 // generated from it, so the one thing worth testing is that the two
 // have not drifted apart since.
-const MIGRATION = "supabase/migrations/20270326090000_the_longer_reserved_list.sql";
-const sql = readFileSync(MIGRATION, "utf8");
+// Every migration that writes the list, not just the one that first
+// wrote it: the names moved into reserved_handle_list() when the
+// marketing pages took their own (20270330090000), and a test pinned
+// to one file would have said the new ones were missing.
+const MIGRATIONS = readdirSync("supabase/migrations")
+    .filter((name) => /reserved_list|take_their_names/.test(name))
+    .map((name) => `supabase/migrations/${name}`);
+
+const MIGRATION = MIGRATIONS.join(", ");
+const sql = MIGRATIONS.map((path) => readFileSync(path, "utf8")).join("\n");
 
 // Squashed exactly as the comparison squashes a candidate. A hyphen in
 // the list can never match, because what arrives has had its hyphens

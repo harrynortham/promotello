@@ -61,7 +61,7 @@ export default function DashboardLayout({
                 </div>
             </div>
 
-            <AppFooter variant="customer" />
+            <AppFooter />
         </div>
     );
 }

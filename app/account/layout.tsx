@@ -78,7 +78,7 @@ export default function AccountLayout({
                 </div>
             </div>
 
-            <AppFooter variant="account" />
+            <AppFooter />
         </div>
     );
 }

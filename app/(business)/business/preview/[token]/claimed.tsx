@@ -119,7 +119,7 @@ export function PreviewClaimed({
                                 )}
 
                                 <Button
-                                    render={<Link href="/business/contact" />}
+                                    render={<Link href="/contact" />}
                                     nativeButton={false}
                                     variant={signedIn ? "default" : "outline"}
                                     size="lg"

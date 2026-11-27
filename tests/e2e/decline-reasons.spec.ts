@@ -209,7 +209,7 @@ test("the database refuses a decline with no reason, and clears one on approval"
 });
 
 test("the help article the email links to opens on arrival", async ({ page }) => {
-    await page.goto("/business/help#offer-declined", { timeout: 120_000 });
+    await page.goto("/help#offer-declined", { timeout: 120_000 });
 
     const article = page.locator("details#offer-declined");
     await expect(article).toHaveAttribute("open", "", { timeout: 60_000 });

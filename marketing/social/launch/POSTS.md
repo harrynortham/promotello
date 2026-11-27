@@ -16,7 +16,7 @@ Link everywhere: **promotello.com/business**. On Instagram and TikTok, put
 it in the bio and say "link in bio".
 
 Before posting the founding member post, check how many of the 50 places are
-left on /business/pricing, and that the photos' licence covers social use.
+left on /pricing, and that the photos' licence covers social use.
 
 ---
 

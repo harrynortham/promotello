@@ -250,7 +250,7 @@ async function Guide({ params }: PageProps) {
                         </p>
                         <p className="mt-2">
                             Stuck with a customer in front of you? Accept it, make a note of the
-                            code, and sort it out afterwards at promotello.co.uk/business/help.
+                            code, and sort it out afterwards at promotello.co.uk/help.
                         </p>
                     </footer>
                 </article>

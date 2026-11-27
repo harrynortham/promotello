@@ -672,7 +672,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             {business.approval_status === "suspended"
                                 ? "Nothing is deleted: your offers, your stamp cards and their stamps are all still here."
                                 : null}{" "}
-                            <Link href="/business/contact" className="underline underline-offset-4">
+                            <Link href="/contact" className="underline underline-offset-4">
                                 Contact us
                             </Link>{" "}
                             and we&apos;ll help sort it out.

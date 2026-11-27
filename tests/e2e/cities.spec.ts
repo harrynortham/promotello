@@ -42,7 +42,7 @@ test("cities that aren't live don't have pages", async ({ page }) => {
 });
 
 test("businesses outside a live city can join the waitlist", async ({ page }) => {
-    await page.goto("/business/waitlist");
+    await page.goto("/waitlist");
     await page.locator("#name").fill("E2E Waitlister");
     await page.locator("#email").fill(`e2e-waitlist-${Date.now()}@test.internal`);
     await page.locator("#town").fill("E2E Town");

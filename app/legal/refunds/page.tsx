@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
                 <p>
                     The only payments we take are subscriptions from businesses
                     for our paid plans (Pro and Growth), at the prices on our{" "}
-                    <Link href="/business/pricing">pricing page</Link>.
+                    <Link href="/pricing">pricing page</Link>.
                     Businesses can also stay on the Free plan for as long as
                     they like. Payments are taken securely by Stripe.
                 </p>

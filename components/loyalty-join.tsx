@@ -7,7 +7,7 @@ import { FiArrowRight } from "react-icons/fi";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { joinLoyaltyAsGuest } from "@/app/(customer-marketing)/businesses/[slug]/actions";
+import { joinLoyaltyAsGuest } from "@/app/(marketing)/businesses/[slug]/actions";
 
 const action =
     "h-11 w-full bg-brand-accent px-6 text-base font-medium text-brand-on-accent transition hover:bg-brand-accent/90 " +

@@ -170,7 +170,7 @@ export default function LoyaltyCardPage(props: PageProps) {
                 </div>
             </div>
 
-            <AppFooter variant="customer" />
+            <AppFooter />
         </div>
     );
 }

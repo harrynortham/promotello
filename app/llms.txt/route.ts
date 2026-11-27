@@ -28,12 +28,12 @@ Promotello is for local cafés, bakeries, restaurants, pubs, barbers, hair and b
 ## For businesses
 
 ${[
-        link("How it works", "/business/how-it-works", "how stamp cards, offers and QR posters work day to day"),
-        link("Features", "/business/features", "everything included"),
-        link("Pricing", "/business/pricing", "plans, the free trial and founding-member pricing"),
-        link("FAQs", "/business/faq", "common questions from business owners"),
-        link("Getting started", "/business/getting-started", "setting up in about 15 minutes"),
-        link("Demo", "/business/demo", "a sample business dashboard"),
+        link("How it works", "/how-it-works", "how stamp cards, offers and QR posters work day to day"),
+        link("Features", "/features", "everything included"),
+        link("Pricing", "/pricing", "plans, the free trial and founding-member pricing"),
+        link("FAQs", "/faq", "common questions from business owners"),
+        link("Getting started", "/getting-started", "the steps to get set up"),
+        link("Demo", "/demo", "a sample business dashboard"),
     ].join("\n")}
 
 ## Guides for business owners
@@ -53,9 +53,9 @@ ${[
 ## Optional
 
 ${[
-        link("About Promotello", "/business/about", "who runs it and why"),
+        link("About Promotello", "/about", "who runs it and why"),
         link("Privacy policy", "/legal/privacy", "how personal information is handled"),
-        link("Contact", "/business/contact", "questions from businesses"),
+        link("Contact", "/contact", "questions from businesses"),
     ].join("\n")}
 `;
 

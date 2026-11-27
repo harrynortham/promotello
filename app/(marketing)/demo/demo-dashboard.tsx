@@ -507,11 +507,11 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
                 <section className="mt-14 flex flex-col gap-4 rounded-3xl bg-brand-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-2xl font-semibold">Set this up for your business</h2>
-                        <p className="mt-1 text-white/70">Free to start. Most businesses are live in 15 minutes.</p>
+                        <p className="mt-1 text-white/70">Free to start, and free to stay. No card needed.</p>
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Button
-                            render={<Link href="/business/why-promotello" />}
+                            render={<Link href="/why-promotello" />}
                             nativeButton={false}
                             variant="outline"
                             className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"

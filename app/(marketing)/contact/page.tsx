@@ -1,160 +1,106 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import {
-    FiArrowRight,
-    FiMessageCircle,
-} from "react-icons/fi";
 
-import { Badge } from "@/components/ui/badge";
 import { ContactForm } from "@/components/contact-form";
-import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { company } from "@/lib/legal";
+import { company, companyDisclosure } from "@/lib/legal";
+import { socialProfiles } from "@/lib/site";
+
+// docs/restyle/mockups/29-contact.html.
+//
+// The form is untouched: its fields, its validation, its honeypot and
+// where it sends are all as they were. Only what is around it changed.
+//
+// Two things the mockup asks for are not here.
+//
+// Its "What's it about?" radio group -- a question, help with my page,
+// take my page down, something else -- is not in the form. The form
+// has a free-text subject instead, and swapping one for the other
+// changes what every message carries. Left for a decision.
+//
+// "[Your usual reply time]" has no answer in the code. Nothing
+// measures it and nothing promises it today, so there is no line here
+// saying one. The page says a person reads it, which is true.
 
 export default function BusinessContactPage() {
+    const instagram = socialProfiles.find((profile) => profile.network === "instagram");
+
     return (
-        <main className="overflow-hidden bg-background text-foreground">
-            <section className="relative isolate">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 -z-10 size-96 rounded-full bg-brand-accent/10 blur-3xl"
-                />
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <section className="py-10 sm:py-14">
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        Contact
+                    </span>
 
-                <div className="mx-auto max-w-7xl px-6 pb-12 pt-16 sm:px-10 sm:pt-24">
-                    <Badge variant="secondary">
-                        Let’s talk business
-                    </Badge>
-
-                    <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
-                        A good conversation is often the{" "}
-                        <span className="text-brand-accent-text">
-                            first step.
-                        </span>
+                    <h1 className="mt-6 max-w-3xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        Say hello.{" "}
+                        <span className="text-brand-accent">A person reads it.</span>
                     </h1>
 
-                    <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-                        Exploring Promotello? Planning your first offer?
-                        Tell us what you have in mind. We’ll help you
-                        understand whether it’s a good fit for your business.
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                        A question, a problem, or you&apos;d like the page we built you taken down.
+                        Whatever it is, this is the place.
                     </p>
-                </div>
-            </section>
+                </section>
 
-            <section className="mx-auto grid max-w-7xl gap-10 px-6 pb-20 sm:px-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-                <div className="space-y-8 lg:pt-6">
-                    <div>
-                        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent/10 text-brand-accent-text">
-                            <FiMessageCircle
-                                aria-hidden="true"
-                                className="size-6"
-                            />
-                        </span>
-
-                        <h2 className="mt-5 text-2xl font-semibold tracking-tight">
-                            Your questions are welcome.
-                        </h2>
-
-                        <p className="mt-4 leading-7 text-muted-foreground">
-                            You don’t need a finished offer or a perfect
-                            plan. Share a little about your business and what
-                            you would like to achieve.
-                        </p>
-                    </div>
-
-                    <div className="space-y-5">
-                        {[
-                            {
-                                title: "Thinking about joining?",
-                                text: "Ask about features, plans or getting your business set up. You can also try the demo first.",
-                            },
-                            {
-                                title: "Managing several businesses?",
-                                text: "Tell us about your locations and team so we can discuss your setup.",
-                            },
-                            {
-                                title: "Already using Promotello?",
-                                text: "Describe the issue and the page it happened on. Please never send passwords or payment details.",
-                            },
-                        ].map((item) => (
-                            <div key={item.title}>
-                                <h3 className="font-semibold">
-                                    {item.title}
-                                </h3>
-
-                                <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                                    {item.text}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="rounded-2xl border p-5">
-                        <p className="font-medium">Prefer email?</p>
-
-                        <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                            Write to us at{" "}
-                            <a href={`mailto:${company.email}`} className="font-medium text-foreground underline underline-offset-4">
-                                {company.email}
-                            </a>
-                            . For help with your account or billing, email{" "}
-                            <a href={`mailto:${company.supportEmail}`} className="font-medium text-foreground underline underline-offset-4">
-                                {company.supportEmail}
-                            </a>
-                            .
-                        </p>
-                    </div>
-
-                    <Card className="rounded-3xl bg-muted/30 shadow-none">
-                        <CardHeader>
-                            <CardTitle className="text-lg">
-                                Looking for a quick answer?
-                            </CardTitle>
-
-                            <CardDescription className="leading-6">
-                                Our FAQs cover offers, claims, team
-                                access, and joining.
-                            </CardDescription>
-                        </CardHeader>
-
-                        <CardContent>
-                            <Button
-                                render={<Link href="/business/faq" />}
-                                nativeButton={false}
-                                variant="outline"
-                            >
-                                Read the FAQs
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <Card className="rounded-3xl shadow-sm">
-                    <CardHeader className="p-6 sm:p-8">
-                        <CardTitle className="text-2xl">
-                            Tell us how we can help.
-                        </CardTitle>
-
-                        <CardDescription className="leading-7">
-                            Leave your details and a message. We’ll reply
-                            using the email address you provide.
-                        </CardDescription>
-                    </CardHeader>
-
-                    <CardContent className="px-6 pb-6 sm:px-8 sm:pb-8">
+                <div className="flex flex-wrap items-start gap-x-10 gap-y-8">
+                    <div className="min-w-0 flex-[3_1_380px] rounded-[28px] bg-brand-paper p-6 text-brand-ink sm:p-9 lg:p-11">
                         <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
                             <ContactForm audience="business" />
                         </Suspense>
-                    </CardContent>
-                </Card>
-            </section>
+                    </div>
+
+                    <dl className="flex min-w-0 flex-[2_1_260px] flex-col gap-5">
+                        <div className="rounded-[22px] bg-[#24221F] p-6">
+                            <dt className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
+                                Email
+                            </dt>
+                            <dd className="mt-2">
+                                <a
+                                    href={`mailto:${company.email}`}
+                                    className="font-heading text-xl font-extrabold tracking-tight underline underline-offset-4"
+                                >
+                                    {company.email}
+                                </a>
+                            </dd>
+                        </div>
+
+                        {instagram && (
+                            <div className="rounded-[22px] bg-[#24221F] p-6">
+                                <dt className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
+                                    Instagram
+                                </dt>
+                                <dd className="mt-2">
+                                    <a
+                                        href={instagram.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-heading text-xl font-extrabold tracking-tight underline underline-offset-4"
+                                    >
+                                        @promotello
+                                    </a>
+                                </dd>
+                            </div>
+                        )}
+
+                        <div className="rounded-[22px] bg-[#24221F] p-6">
+                            <dt className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
+                                By post
+                            </dt>
+                            <dd className="mt-2 leading-7 text-[#D9D4C8]">
+                                {company.name}
+                                <br />
+                                {company.address}
+                            </dd>
+                        </div>
+
+                        <p className="px-1 text-sm leading-6 text-brand-paper/55">
+                            {companyDisclosure()}
+                        </p>
+                    </dl>
+                </div>
+
+            </div>
         </main>
     );
 }

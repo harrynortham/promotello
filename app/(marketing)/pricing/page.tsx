@@ -1,557 +1,279 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import {
-    FiArrowRight,
-    FiCheck,
-    FiMessageCircle,
-    FiSliders,
-    FiUsers,
-} from "react-icons/fi";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { RegisterLink } from "@/components/register-link";
 import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
     FREE_LIVE_OFFER_LIMIT,
     TRIAL_DAYS,
+    foundingOffer,
     freeFor,
     plans,
 } from "@/lib/billing";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 
+import { PlanSwitch, type PlanCard } from "./plan-switch";
+
+// docs/restyle/mockups/23-pricing.html.
+//
+// Every number here comes from lib/billing.ts and
+// lib/founding-places.ts. The mockup has prices typed into it and
+// [square brackets] where it did not know the answer; what filled them
+// is what the code does:
+//
+//   - No card is taken to start a trial
+//     (payment_method_collection: "if_required"), and a trial that
+//     ends without one cancels back to Free rather than charging
+//     (missing_payment_method: "cancel").
+//   - What Free keeps and what it pauses is lib/plan-loss.ts, which is
+//     the same list the downgrade email sends.
+//
+// One line of the mockup is wrong rather than missing: "Everyone after
+// pays £24 and gets 30 days free" sits under the founding block and
+// reads as though founding members get 30 days too. They get 90.
+
+const offerWord = FREE_LIVE_OFFER_LIMIT === 1 ? "one live offer" : `${FREE_LIVE_OFFER_LIMIT} live offers`;
+
 export const metadata: Metadata = {
     title: "Business Pricing",
-    description: `Start free with ${FREE_LIVE_OFFER_LIMIT} live offer, go Pro for unlimited offers and stamp cards at ${plans.pro_monthly.price}/month, or Growth for automated marketing at ${plans.growth_monthly.price}/month, each with a ${TRIAL_DAYS}-day free trial. Founding members pay ${plans.pro_founding_monthly.price}/month and get ${freeFor(FOUNDING_TRIAL_DAYS)} free.`,
+    description: `Start free with ${offerWord}, go Pro for unlimited offers and stamp cards at ${plans.pro_monthly.price}/month, or Growth for automated marketing at ${plans.growth_monthly.price}/month, each with a ${TRIAL_DAYS}-day free trial. Founding members pay ${plans.pro_founding_monthly.price}/month and get ${freeFor(FOUNDING_TRIAL_DAYS)} free.`,
 };
 
-const freeFeatures = [
-    "Business profile with location, opening hours and contact details",
-    `${FREE_LIVE_OFFER_LIMIT} live offer at a time`,
-    "Offer images, claim limits and expiry dates",
-    "Customer redemption codes, scanned on your staff's phones",
-    "1 printable QR poster with scan tracking",
-    "Offer performance reporting",
-    "Team access for your colleagues",
-];
-
-const growthFeatures = [
-    "Everything in Pro",
-    "Welcome, birthday and win-back emails that run themselves",
-    "Quiet hours: outside an offer's times the voucher won't mark as used",
-    "A monthly value report in your inbox",
-];
-
-const proFeatures = [
-    "Everything in Free",
-    "Unlimited live offers",
-    "Digital loyalty stamp cards, stamped by your staff",
-    "A QR poster for every spot, with scans compared",
-    "Google review prompts after a visit",
-    "Followers emailed whenever you post a new offer",
-    "Paused offers come back as soon as you upgrade",
-];
-
-const principles = [
+// What each plan actually is, from app/llms.txt/route.ts, which is
+// where the plans are described once.
+const planCards: PlanCard[] = [
     {
-        icon: FiSliders,
-        title: "Control the commitment",
-        description:
-            "Set your own offer terms and claim limits. Choose offers that make sense for your margins and capacity.",
+        name: "Free",
+        monthly: "£0",
+        yearly: "£0",
+        note: "for good",
+        trial: "Stays free",
+        points: [
+            "Your page at promotello.com/@yourshop",
+            `${offerWord.charAt(0).toUpperCase()}${offerWord.slice(1)} at a time`,
+            "A QR poster for your window",
+            "Vouchers your staff scan on their own phone",
+        ],
+        cta: "Claim your free page",
     },
     {
-        icon: FiUsers,
-        title: "Bring your whole team",
-        description:
-            "Give colleagues access without having to choose who deserves a paid seat.",
+        name: "Pro",
+        monthly: plans.pro_monthly.price,
+        yearly: plans.pro_yearly.price,
+        trial: `${freeFor(TRIAL_DAYS)} free to try`,
+        points: [
+            "Everything in Free",
+            "As many offers as you like",
+            "A stamp card that brings people back",
+            "Posters with scan counts, followers, review prompts, team accounts",
+        ],
+        cta: "Start Pro free",
+        featured: true,
     },
     {
-        icon: FiMessageCircle,
-        title: "Try it before you pay",
-        description: `Pro starts with ${freeFor(TRIAL_DAYS)} free, or ${freeFor(FOUNDING_TRIAL_DAYS)} on a founding place, and starting one takes no card. Nothing is charged unless you add one.`,
+        name: "Growth",
+        monthly: plans.growth_monthly.price,
+        yearly: plans.growth_yearly.price,
+        trial: `${freeFor(TRIAL_DAYS)} free to try`,
+        points: [
+            "Everything in Pro",
+            "Welcome, birthday and win-back rewards",
+            "Offers that only work in the hours you set",
+            "A monthly report in plain words",
+        ],
+        cta: "Start Growth free",
     },
 ];
 
+// Each of these is true of the product, and the two the mockup left
+// blank are answered from the code rather than from what sounds right.
 const questions = [
     {
-        question: "How does the free trial work?",
-        answer: `Pro and Growth start with ${freeFor(TRIAL_DAYS)} free — ${freeFor(FOUNDING_TRIAL_DAYS)} on a founding place — and starting one takes no card. If you want to carry on, add a card before the trial ends; if you don't, it stops by itself and nothing is charged — there's nothing to remember to cancel. Each business can have one free trial.`,
+        question: "Is Free really free?",
+        answer: `Yes. Your page and ${offerWord} stay free, with no trial clock on them and nothing to cancel.`,
     },
     {
-        question: "What is the founding member price?",
-        answer: `The first ${FOUNDING_MEMBER_LIMIT} businesses to join Pro pay ${plans.pro_founding_monthly.price} a month instead of ${plans.pro_monthly.price}, locked in for life, and start with ${freeFor(FOUNDING_TRIAL_DAYS)} free rather than ${freeFor(TRIAL_DAYS)}. It includes everything in Pro, now and as Pro grows.`,
+        question: "What happens when a trial ends?",
+        answer: `Starting a trial takes no card. If you have not added one by the last day, the plan simply ends and you go back to Free — nothing is charged. Add a card any time before then and it carries on.`,
     },
     {
-        question: "What counts as a live offer?",
-        answer:
-            "An offer is live while it is waiting for approval or approved, and hasn't reached its expiry date. Expired offers don't count, so on the Free plan you can publish a new one as soon as your current one ends.",
+        question: "Can I cancel?",
+        answer: "Any time, from Billing in your dashboard, and your plan runs to the end of the period you have paid for. Dropping to Free keeps your newest offer live and pauses the rest rather than deleting them, and they come back the moment you do. Stamp cards already in people's phones keep working; you just cannot take on new members until you are back on Pro.",
     },
     {
-        question: "What happens if I cancel?",
-        answer:
-            "You keep your plan until the end of the period you've paid for, then move to the Free plan. Your newest live offer stays up and the rest are paused and hidden from customers. Nothing is deleted, and paused offers come back if you subscribe again.",
+        question: "What's a founding shop?",
+        answer: `One of ${foundingOffer()}.`,
     },
     {
-        question: "What counts as a business?",
-        answer:
-            "A business is a separate business profile managed in Promotello. You can access multiple profiles from one account. Contact us if you manage several brands or locations so we can discuss the right setup.",
+        question: "Do my customers pay, or need an app?",
+        answer: "No and no. They use their phone's browser, and it is free for them.",
     },
     {
-        question: "Do I pay for every offer or customer claim?",
-        answer:
-            "No. There are no per-offer or per-claim fees on any plan. The cost of fulfilling your offer remains your responsibility.",
-    },
-    {
-        question: "Does a subscription guarantee customers?",
-        answer:
-            "No. Results depend on your offer, location and customers. Promotello gives you the tools and shows you what they bring in, so you can judge whether it's worth it.",
-    },
-    {
-        question: "Can I limit an offer?",
-        answer:
-            "Yes. You can set an optional total claim limit, an expiry date, and clear terms explaining when and how customers can use the offer.",
-    },
-    {
-        question: "Will my offers appear immediately?",
-        answer:
-            "Our team checks every new business first, then reads each offer before it appears, on every plan. Reviews are usually done the same day.",
-    },
-    {
-        question: "What's the difference between Pro and Growth?",
-        answer:
-            "Pro has everything to bring customers back: unlimited offers, a stamp card, QR posters, follower emails and review prompts. Growth adds marketing that runs itself: welcome, birthday and win-back emails with reward vouchers, quiet-hours offers and a monthly value report. You can switch between them any time.",
-    },
-    {
-        question: "Is VAT included?",
-        answer:
-            "Promotello isn't currently VAT registered, so no VAT is added to these prices. All prices are in GBP.",
+        question: "Is there a contract?",
+        answer: "No. Monthly plans run month to month and yearly ones are paid up front; either way you can stop at the end of what you have paid for. Our refunds policy says where you stand if something goes wrong.",
     },
 ];
 
-async function FoundingPlacesLeft() {
-    const placesLeft = await foundingPlacesLeft();
-
-    if (placesLeft === null) {
-        return <>Limited to the first {FOUNDING_MEMBER_LIMIT} businesses.</>;
-    }
-
-    if (placesLeft === 0) {
-        return <>All founding places have been taken.</>;
-    }
-
-    return (
-        <>
-            <strong>{placesLeft}</strong> of {FOUNDING_MEMBER_LIMIT} founding{" "}
-            places left.
-        </>
-    );
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return <section className={`py-10 sm:py-14 ${className}`}>{children}</section>;
 }
 
-function FeatureList({ features }: { features: string[] }) {
+async function FoundingBanner() {
+    const left = await foundingPlacesLeft();
+
     return (
-        <ul className="mt-5 space-y-4">
-            {features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm">
-                    <FiCheck
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                    />
+        <div className="mt-9 flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10">
+            <div className="min-w-0 flex-[2_1_320px]">
+                <p className="text-sm font-semibold uppercase tracking-[1.5px]">Founding shops</p>
 
-                    <span>{feature}</span>
-                </li>
-            ))}
-        </ul>
-    );
-}
+                <h2 className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight">
+                    The first {FOUNDING_MEMBER_LIMIT} shops get Pro for{" "}
+                    {plans.pro_founding_monthly.price} a month, for life.
+                </h2>
 
-export default function BusinessPricingPage() {
-    return (
-        <main className="overflow-hidden bg-background text-foreground">
-            <section className="relative isolate">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-96 max-w-3xl rounded-full bg-brand-accent/10 blur-3xl"
-                />
+                <p className="mt-3 max-w-xl leading-7">
+                    And the first {freeFor(FOUNDING_TRIAL_DAYS)} are on us. Everyone after pays{" "}
+                    {plans.pro_monthly.price} with {freeFor(TRIAL_DAYS)} free.
+                </p>
+            </div>
 
-                <div className="mx-auto max-w-7xl px-6 pb-14 pt-16 sm:px-10 sm:pt-24">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <Badge variant="secondary">
-                            Simple pricing, no per-claim fees
-                        </Badge>
-
-                        <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">
-                            Start free.
-                            <br />
-                            Upgrade when you&apos;re ready.
-                        </h1>
-
-                        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-                            Put your business on the map with a free profile
-                            and your first offer. Go Pro to run as many
-                            offers as you like.
-                        </p>
-                    </div>
-
-                    <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-primary/30 bg-[#E8E2D3] p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
-                        <div>
-                            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-                                Founding member offer
-                            </p>
-
-                            <p className="mt-2 text-xl font-semibold text-brand-ink">
-                                Pro for {plans.pro_founding_monthly.price} a
-                                month, locked in for life, with{" "}
-                                {freeFor(FOUNDING_TRIAL_DAYS)} free instead of{" "}
-                                {freeFor(TRIAL_DAYS)}.
-                            </p>
-
-                            <p className="mt-2 text-sm text-brand-ink/70">
-                                <Suspense
-                                    fallback={
-                                        <>
-                                            Limited to the first{" "}
-                                            {FOUNDING_MEMBER_LIMIT} businesses.
-                                        </>
-                                    }
-                                >
-                                    <FoundingPlacesLeft />
-                                </Suspense>
-                            </p>
-                        </div>
-
-                        <Button
-                            render={<RegisterLink />}
-                            nativeButton={false}
-                            size="lg"
-                            className="mt-5 shrink-0 sm:mt-0"
-                        >
-                            Claim a founding place
-                            <FiArrowRight aria-hidden="true" />
-                        </Button>
-                    </div>
-
-                    <div className="mx-auto mt-6 grid max-w-6xl gap-6 lg:grid-cols-3">
-                        <Card className="rounded-3xl shadow-none">
-                            <CardHeader className="p-7 sm:p-9">
-                                <CardTitle className="text-2xl">Free</CardTitle>
-
-                                <CardDescription className="mt-2 text-base leading-7">
-                                    Everything you need to get your first
-                                    offer in front of local customers.
-                                </CardDescription>
-
-                                <div className="pt-7">
-                                    <div className="flex items-end gap-2">
-                                        <span className="text-6xl font-semibold tracking-tight">
-                                            £0
-                                        </span>
-
-                                        <span className="pb-2 text-muted-foreground">
-                                            / forever
-                                        </span>
-                                    </div>
-
-                                    <p className="mt-3 text-sm text-muted-foreground">
-                                        No card needed
-                                    </p>
-                                </div>
-                            </CardHeader>
-
-                            <CardContent className="px-7 pb-7 sm:px-9 sm:pb-9">
-                                <Button
-                                    render={<RegisterLink />}
-                                    nativeButton={false}
-                                    variant="outline"
-                                    size="lg"
-                                    className="w-full"
-                                >
-                                    Get started free
-                                </Button>
-
-                                <Separator className="my-7" />
-
-                                <p className="text-sm font-semibold">
-                                    Included
-                                </p>
-
-                                <FeatureList features={freeFeatures} />
-                            </CardContent>
-                        </Card>
-
-                        <Card className="overflow-hidden rounded-3xl border-primary/30 shadow-lg">
-                            <CardHeader className="p-7 sm:p-9">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <CardTitle className="text-2xl">Pro</CardTitle>
-
-                                    <Badge variant="secondary">
-                                        {TRIAL_DAYS}-day free trial
-                                    </Badge>
-                                </div>
-
-                                <CardDescription className="mt-2 text-base leading-7">
-                                    For businesses ready to keep customers
-                                    coming back with more than one offer.
-                                </CardDescription>
-
-                                <div className="pt-7">
-                                    <div className="flex items-end gap-2">
-                                        <span className="text-6xl font-semibold tracking-tight">
-                                            {plans.pro_monthly.price}
-                                        </span>
-
-                                        <span className="pb-2 text-muted-foreground">
-                                            / month
-                                        </span>
-                                    </div>
-
-                                    <p className="mt-3 text-sm text-muted-foreground">
-                                        Or {plans.pro_yearly.price} a year
-                                        ({plans.pro_yearly.note?.toLowerCase()})
-                                        · Cancel any time
-                                    </p>
-                                </div>
-                            </CardHeader>
-
-                            <CardContent className="px-7 pb-7 sm:px-9 sm:pb-9">
-                                <Button
-                                    render={<RegisterLink />}
-                                    nativeButton={false}
-                                    size="lg"
-                                    className="w-full"
-                                >
-                                    Start your free trial
-                                    <FiArrowRight aria-hidden="true" />
-                                </Button>
-
-                                <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-                                    No card needed. Nothing is charged
-                                    unless you add one before the trial ends.
-                                </p>
-
-                                <Separator className="my-7" />
-
-                                <p className="text-sm font-semibold">
-                                    Included
-                                </p>
-
-                                <FeatureList features={proFeatures} />
-                            </CardContent>
-                        </Card>
-
-                        <Card className="rounded-3xl shadow-none">
-                            <CardHeader className="p-7 sm:p-9">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <CardTitle className="text-2xl">Growth</CardTitle>
-
-                                    <Badge variant="secondary">
-                                        {TRIAL_DAYS}-day free trial
-                                    </Badge>
-                                </div>
-
-                                <CardDescription className="mt-2 text-base leading-7">
-                                    Marketing that runs without you: automatic
-                                    emails, quiet-hours offers and monthly reports.
-                                </CardDescription>
-
-                                <div className="pt-7">
-                                    <div className="flex items-end gap-2">
-                                        <span className="text-6xl font-semibold tracking-tight">
-                                            {plans.growth_monthly.price}
-                                        </span>
-
-                                        <span className="pb-2 text-muted-foreground">
-                                            / month
-                                        </span>
-                                    </div>
-
-                                    <p className="mt-3 text-sm text-muted-foreground">
-                                        Or {plans.growth_yearly.price} a year
-                                        ({plans.growth_yearly.note?.toLowerCase()})
-                                        · Cancel any time
-                                    </p>
-                                </div>
-                            </CardHeader>
-
-                            <CardContent className="px-7 pb-7 sm:px-9 sm:pb-9">
-                                <Button
-                                    render={<RegisterLink />}
-                                    nativeButton={false}
-                                    variant="outline"
-                                    size="lg"
-                                    className="w-full"
-                                >
-                                    Start your free trial
-                                </Button>
-
-                                <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-                                    No card needed. Nothing is charged
-                                    unless you add one before the trial ends.
-                                </p>
-
-                                <Separator className="my-7" />
-
-                                <p className="text-sm font-semibold">
-                                    Included
-                                </p>
-
-                                <FeatureList features={growthFeatures} />
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    <div className="mx-auto mt-6 max-w-5xl rounded-3xl border p-7 sm:flex sm:items-center sm:justify-between sm:gap-8">
-                        <div>
-                            <h2 className="text-xl font-semibold">
-                                More than one business?
-                            </h2>
-
-                            <p className="mt-2 leading-7 text-muted-foreground">
-                                Each business profile has its own plan, and
-                                you manage them all from one account. If you
-                                run several businesses or locations, talk to
-                                us about the right setup.
-                            </p>
-                        </div>
-
-                        <Button
-                            render={
-                                <Link href="/business/contact?subject=Multiple%20businesses" />
-                            }
-                            nativeButton={false}
-                            variant="outline"
-                            className="mt-5 shrink-0 sm:mt-0"
-                        >
-                            Discuss your businesses
-                        </Button>
-                    </div>
-
-                    <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-6 text-muted-foreground">
-                        Prices are per business, in GBP. Promotello isn&apos;t
-                        currently VAT registered, so no VAT is added.
+            {/* Only while there are some to count. "50 of 50" says
+                nobody has taken one. */}
+            {left !== null && left > 0 && left < FOUNDING_MEMBER_LIMIT && (
+                <div className="rounded-[22px] bg-brand-ink px-7 py-5 text-center text-brand-paper">
+                    <p className="font-heading text-5xl font-extrabold leading-none tracking-tight">
+                        {left}
+                    </p>
+                    <p className="mt-1.5 text-sm text-brand-paper/70">
+                        of {FOUNDING_MEMBER_LIMIT} places left
                     </p>
                 </div>
-            </section>
+            )}
+        </div>
+    );
+}
 
-            <section className="border-y bg-muted/30">
-                <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:px-10 md:grid-cols-3">
-                    {principles.map((principle) => {
-                        const Icon = principle.icon;
+export default function PricingPage() {
+    return (
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <Section>
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        Pricing
+                    </span>
 
-                        return (
-                            <div key={principle.title}>
-                                <Icon
-                                    aria-hidden="true"
-                                    className="size-6 text-primary"
-                                />
+                    <h1 className="mt-6 max-w-3xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        Free to be found.{" "}
+                        <span className="text-brand-accent">Pro when it pays.</span>
+                    </h1>
 
-                                <h2 className="mt-4 text-xl font-semibold">
-                                    {principle.title}
-                                </h2>
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                        Your page and {offerWord} cost nothing, for as long as you like. Pay when
+                        you want regulars, not before.
+                    </p>
 
-                                <p className="mt-3 leading-7 text-muted-foreground">
-                                    {principle.description}
-                                </p>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
+                    <Suspense fallback={<div className="mt-9 h-44 rounded-[28px] bg-brand-accent/20" />}>
+                        <FoundingBanner />
+                    </Suspense>
+                </Section>
 
-            <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
-                <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-                            Your questions, answered
-                        </p>
+                <Section>
+                    <PlanSwitch
+                        plans={planCards}
+                        yearlyLabel={`Yearly, ${plans.pro_yearly.note?.toLowerCase()}`}
+                    />
+                </Section>
 
-                        <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-                            Know what you’re signing up for.
-                        </h2>
+                <Section>
+                    <div className="flex flex-wrap items-center gap-x-12 gap-y-8 rounded-[28px] bg-brand-paper p-7 text-brand-ink sm:p-10 lg:p-12">
+                        <div className="min-w-0 flex-[3_1_340px]">
+                            <p className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-ink/60">
+                                The deal
+                            </p>
 
-                        <p className="mt-5 leading-7 text-muted-foreground">
-                            Clear expectations make for better partnerships.
-                            Here are the details to consider before joining.
-                        </p>
+                            <h2 className="mt-3 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight">
+                                If we sent you nobody, tell me.
+                            </h2>
 
-                        <Button
-                            render={<Link href="/business/contact" />}
-                            nativeButton={false}
-                            variant="outline"
-                            className="mt-6"
-                        >
-                            Ask us a question
-                        </Button>
-                    </div>
+                            <p className="mt-4 max-w-xl text-[17px] leading-7 text-brand-ink/70">
+                                Your dashboard shows how many customers Promotello sent you. If that
+                                number is zero after a month, tell me and we&apos;ll sort it out.
+                            </p>
 
-                    <div className="space-y-4">
-                        {questions.map((question) => (
-                            <Card
-                                key={question.question}
-                                className="rounded-2xl shadow-none"
-                            >
-                                <CardHeader>
-                                    <CardTitle className="text-lg leading-7">
-                                        {question.question}
-                                    </CardTitle>
-                                </CardHeader>
-
-                                <CardContent>
-                                    <p className="leading-7 text-muted-foreground">
-                                        {question.answer}
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-14 text-center sm:px-12 sm:py-20">
-                    <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-5xl">
-                            Let’s find your next reason to welcome someone in.
-                        </h2>
-
-                        <p className="mt-5 text-lg leading-8 text-brand-ink/70">
-                            Set up your business profile and your first
-                            offer in a few minutes. It&apos;s free to start.
-                        </p>
-
-                        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                            <Button
-                                render={<RegisterLink />}
-                                nativeButton={false}
-                                size="lg"
-                            >
-                                Get started free
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
-
-                            <Button
-                                render={
-                                    <Link href="/business/contact?subject=Business%20plan%20enquiry" />
-                                }
-                                nativeButton={false}
-                                variant="outline"
-                                size="lg"
-                            >
-                                Talk to Promotello
-                            </Button>
+                            <p className="mt-4 text-sm font-semibold">Harry, founder</p>
                         </div>
+
+                        <dl className="flex min-w-0 flex-[2_1_240px] gap-4">
+                            {[
+                                { value: 14, label: "walked in" },
+                                { value: 6, label: "came back" },
+                            ].map((tile) => (
+                                <div
+                                    key={tile.label}
+                                    className="flex-1 rounded-[18px] bg-[#E8E2D3] px-5 py-4"
+                                >
+                                    <dt className="sr-only">{tile.label}</dt>
+                                    <dd>
+                                        <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                            {tile.value}
+                                        </span>
+                                        <span className="mt-1 block text-sm text-brand-ink/65">
+                                            {tile.label}
+                                        </span>
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
-                </div>
-            </section>
+                </Section>
+
+                <Section>
+                    <h2 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
+                        Fair questions.
+                    </h2>
+
+                    <dl className="mt-9 grid gap-5 sm:grid-cols-2">
+                        {questions.map((item) => (
+                            <div key={item.question} className="rounded-[22px] bg-[#24221F] p-7">
+                                <dt className="font-heading text-xl font-extrabold tracking-tight">
+                                    {item.question}
+                                </dt>
+                                <dd className="mt-3 leading-7 text-[#D9D4C8]">
+                                    {item.answer}
+                                    {item.question === "Is there a contract?" && (
+                                        <>
+                                            {" "}
+                                            <Link
+                                                href="/legal/refunds"
+                                                className="font-semibold text-brand-accent underline underline-offset-4"
+                                            >
+                                                Refunds and cancellation
+                                            </Link>
+                                            .
+                                        </>
+                                    )}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </Section>
+
+                <Section>
+                    <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10 lg:p-12">
+                        <h2 className="min-w-0 flex-[1_1_320px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                            Start free. Decide later.
+                        </h2>
+
+                        <Link
+                            href="/business/register"
+                            className="flex min-h-[60px] items-center rounded-full bg-brand-ink px-8 font-heading text-lg font-extrabold text-brand-accent"
+                        >
+                            Claim your free page
+                        </Link>
+                    </div>
+                </Section>
+            </div>
         </main>
     );
 }

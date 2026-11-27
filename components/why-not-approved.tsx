@@ -79,7 +79,7 @@ export function WhyNotApproved({
                 </Link>
                 {" · "}
                 <Link
-                    href="/business/contact"
+                    href="/contact"
                     className="font-medium underline underline-offset-4"
                 >
                     Ask us

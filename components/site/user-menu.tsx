@@ -77,7 +77,9 @@ export type AccountArea = keyof typeof accountLinks;
 
 // Platform admins also get a link to /admin. The check runs once per menu
 // and only grants a link: /admin itself enforces access.
-function useIsPlatformAdmin() {
+// Shared with the dashboard's account menu, which offers the same
+// door. /admin enforces access either way.
+export function useIsPlatformAdmin() {
     const [isAdmin, setIsAdmin] = useState(false);
 
     useEffect(() => {
@@ -97,7 +99,9 @@ function useIsPlatformAdmin() {
     return isAdmin;
 }
 
-function useSignOut(redirectTo: string) {
+// Shared with the dashboard's own account menu, so there is one
+// sign-out and one place its errors are handled.
+export function useSignOut(redirectTo: string) {
     const router = useRouter();
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [error, setError] = useState("");

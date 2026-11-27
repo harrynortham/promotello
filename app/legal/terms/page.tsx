@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
                     &ldquo;us&rdquo;). These terms apply to everyone who uses
                     Promotello. Sections marked <strong>for businesses</strong>{" "}
                     also apply if you list a business, together with the plan
-                    details on our <Link href="/business/pricing">pricing page</Link>.
+                    details on our <Link href="/pricing">pricing page</Link>.
                 </p>
                 <p>
                     By creating an account or using Promotello you agree to these
@@ -151,7 +151,7 @@ const sections: LegalSection[] = [
                 <p>
                     The Free plan costs nothing. Paid plans (Pro and Growth) are
                     billed monthly or yearly in advance, at the prices on our{" "}
-                    <Link href="/business/pricing">pricing page</Link>. Payments
+                    <Link href="/pricing">pricing page</Link>. Payments
                     are taken by Stripe. Founding-member prices stay the same
                     for as long as the subscription continues without a break.
                 </p>

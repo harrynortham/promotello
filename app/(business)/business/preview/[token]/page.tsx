@@ -353,8 +353,8 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             )}
                         </ul>
                         <p className="mt-4 text-sm text-brand-ink/70">
-                            <Link href="/business/pricing" className="underline">See pricing</Link> ·{" "}
-                            <Link href="/business/how-it-works" className="underline">How it works</Link>
+                            <Link href="/pricing" className="underline">See pricing</Link> ·{" "}
+                            <Link href="/how-it-works" className="underline">How it works</Link>
                         </p>
 
                         {/* The offer that converts somebody who likes it
@@ -366,7 +366,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             Claim the page and email us a photo of your shop and your opening
                             hours, and we&apos;ll finish the rest for you — you look at it
                             before anybody else does.{" "}
-                            <Link href="/business/contact" className="font-medium underline underline-offset-4">
+                            <Link href="/contact" className="font-medium underline underline-offset-4">
                                 Ask us to set it up
                             </Link>
                         </p>

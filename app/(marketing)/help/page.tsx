@@ -133,7 +133,7 @@ const guides: HelpGuide[] = [
             "Approved does not always mean claimable. An offer that has expired or hit its claim limit is still approved, but closed.",
         link: {
             label: "Contact business support",
-            href: "/business/contact",
+            href: "/contact",
         },
     },
     {
@@ -217,7 +217,7 @@ const guides: HelpGuide[] = [
         ],
         note:
             "Most suspensions are a complaint we need your side of, or an offer that has run out of whatever it gave away. They are usually settled the same day. Reply to the email, or contact us, and we will tell you exactly what was reported.",
-        link: { label: "Contact business support", href: "/business/contact" },
+        link: { label: "Contact business support", href: "/contact" },
     },
     {
         id: "edit-promotion",
@@ -278,7 +278,7 @@ const guides: HelpGuide[] = [
             "Do not ask a customer to claim again from another account to get round a problem. Contact us and we will sort it properly.",
         link: {
             label: "Contact business support",
-            href: "/business/contact",
+            href: "/contact",
         },
     },
     {
@@ -503,7 +503,7 @@ const guides: HelpGuide[] = [
             "Use Manage billing to add or update your card, see invoices or cancel.",
         ],
         note: "Each business gets one free trial. A trial that ends without a card moves to Free on the day it ends; a paid plan you cancel keeps going until the end of the period you have paid for.",
-        link: { label: "See pricing", href: "/business/pricing" },
+        link: { label: "See pricing", href: "/pricing" },
     },
 ];
 
@@ -511,14 +511,14 @@ export default function BusinessHelpPage() {
     return (
         <HelpCentre
             audience="Business help centre"
-            title="Let’s keep your business moving."
-            description="Practical guides for offers, stamp cards, QR posters, scanning a code, automations and more."
-            searchPlaceholder="Search scanning, loyalty, posters, billing…"
+            title="Stuck? Start here."
+            description="Short guides for the things shops ask most."
+            searchPlaceholder="Search the help centre"
             guides={guides}
-            contactHref="/business/contact"
+            contactHref="/contact"
             alternateHref="/help"
             alternateLabel="Looking for customer support?"
-            gettingStartedHref="/business/getting-started"
+            gettingStartedHref="/getting-started"
         />
     );
 }

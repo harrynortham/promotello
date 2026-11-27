@@ -260,7 +260,7 @@ async function Pack({ params }: PageProps) {
     // instead of to a page they cannot see.
     const seeItWorking =
         business.demo_at || !business.slug
-            ? `${origin}/business/demo`
+            ? `${origin}/demo`
             : `${origin}/businesses/${business.slug}`;
 
     const qr = await qrSvg(seeItWorking);

@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
 // So until a page has been through that, it gets a paper surface and
 // reads as it always did. This is a bridge, not a design: a page that
 // still needs it is a page that has not been converted yet.
-const darkPages = [/^$/];
+const darkPages = [/^$/, /^\/offers$/];
 
 export function DashboardSurface({
     businessId,

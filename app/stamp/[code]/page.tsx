@@ -80,7 +80,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 <div className="mx-auto w-full max-w-md">{children}</div>
             </main>
 
-            <AppFooter variant="business" />
+            <AppFooter />
         </div>
     );
 }

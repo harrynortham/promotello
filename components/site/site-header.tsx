@@ -144,46 +144,38 @@ function HeaderContent({
                 </Link>
 
                 {!bare && links.length > 0 && (
+                    // Centred on the header rather than grouped with
+                    // the actions: the mockups put them beside the
+                    // button, but centred is what reads as the middle
+                    // of the page whatever the logo and the buttons
+                    // either side happen to measure.
+                    //
+                    // No icons. The marketing nav is three words, and
+                    // the mockups set them plain with a lime rule under
+                    // the page you are on.
                     <nav
                         aria-label="Primary navigation"
                         className={`absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 ${bp.show}`}
                     >
                         {links.map((link) => {
-                            const Icon = link.icon ? navIcons[link.icon] : null;
                             const active = isActive(link.href);
 
-                            return Icon ? (
-                                // Icon beside the label, with a bar under the current page.
+                            return (
                                 <Link
                                     key={link.href}
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
-                                    className={`group relative flex items-center gap-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    className={`flex min-h-11 items-center border-b-[3px] px-3.5 text-[15px] font-semibold transition-colors ${
+                                        active ? "border-brand-accent" : "border-transparent"
+                                    } ${
                                         variant === "dark"
                                             ? active
                                                 ? "text-brand-paper"
-                                                : "text-brand-paper/65 hover:text-brand-paper"
+                                                : "text-brand-paper/70 hover:text-brand-paper"
                                             : active
                                               ? "text-brand-ink"
-                                              : "text-brand-ink/65 hover:text-brand-ink"
+                                              : "text-brand-ink/70 hover:text-brand-ink"
                                     }`}
-                                >
-                                    <Icon className="size-6 transition-transform duration-200 group-hover:scale-110" />
-                                    {link.label}
-                                    <span
-                                        aria-hidden="true"
-                                        className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand-ink transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
-                                    />
-                                </Link>
-                            ) : (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    aria-current={active ? "page" : undefined}
-                                    className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${active
-                                        ? "bg-brand-accent/10 text-brand-ink"
-                                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                                        }`}
                                 >
                                     {link.label}
                                 </Link>

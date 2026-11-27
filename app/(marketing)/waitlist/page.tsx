@@ -32,7 +32,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
                 <AlertTitle>You&apos;re on the list</AlertTitle>
                 <AlertDescription>
                     We&apos;ll email you as soon as Promotello opens near you. In the meantime, take a look at{" "}
-                    <Link href="/business/demo" className="font-medium underline">the demo</Link>.
+                    <Link href="/demo" className="font-medium underline">the demo</Link>.
                 </AlertDescription>
             </Alert>
         );

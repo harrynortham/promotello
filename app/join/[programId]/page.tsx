@@ -13,7 +13,7 @@ import { storedImage } from "@/lib/images";
 import { absoluteUrl, siteName } from "@/lib/site";
 import { businessPath } from "@/lib/slugs";
 import { createClient } from "@/utils/supabase/server";
-import { joinLoyaltyProgram } from "@/app/(customer-marketing)/businesses/[slug]/actions";
+import { joinLoyaltyProgram } from "@/app/(marketing)/businesses/[slug]/actions";
 
 // The card on its own, before anybody holds it.
 //

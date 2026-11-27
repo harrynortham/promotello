@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
 import { FOUNDING_MEMBER_LIMIT, FOUNDING_TRIAL_DAYS, TRIAL_DAYS, freeFor } from "@/lib/billing";
 import Link from "next/link";
-import { FiArrowRight } from "react-icons/fi";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { RegisterLink } from "@/components/register-link";
 
 export const metadata: Metadata = {
     title: { absolute: "Frequently Asked Questions | Promotello for Business" },
     description:
-        "Answers about your directory page, offers and vouchers, stamp cards, QR posters, follower emails, automations, your team and pricing.",
+        "Answers about your page and handle, offers and vouchers, stamp cards, QR posters, follower emails, your team and what it costs.",
 };
 
 const sections = [
     {
         id: "getting-started",
-        title: "Getting started",
+        title: "The basics",
         description: "What Promotello is and who it's for.",
         questions: [
             {
                 question: "What is Promotello?",
                 answer:
-                    "Promotello helps local businesses turn first-time visitors into regulars. Your business gets a page in the Promotello directory, where customers browse by area, by category and by the kind of offer — freebies, 2 for 1, money off — to find somewhere to go. On top of that you get offers customers claim on their phone, a digital stamp card, QR posters, follower emails and monthly results, all in one place.",
+                    "One page for your shop that lives in your Instagram bio and behind a poster in your window. Customers grab an offer on it, show it at the counter, and collect stamps that bring them back. You see how many walked in — not just how many clicked.",
             },
             {
                 question: "Is it right for my business?",
@@ -38,7 +34,7 @@ const sections = [
             {
                 question: "How long does it take to set up?",
                 answer:
-                    "About 15 minutes. Add your business details, opening hours and logo, create an offer or stamp card, and print your QR poster. Our team checks each new business before it appears publicly.",
+                    "It's a handful of short steps: your handle and colour, your logo, what you're known for, where you are, when you're open, a photo and your first offer. Do them in one go or between customers. We check each new page before it goes public, usually the same day.",
             },
             {
                 question: "Do I or my customers need to download an app?",
@@ -54,7 +50,7 @@ const sections = [
     },
     {
         id: "promotions",
-        title: "Offers and vouchers",
+        title: "Offers",
         description: "Creating offers and redeeming them when a customer pays.",
         questions: [
             {
@@ -65,7 +61,7 @@ const sections = [
             {
                 question: "How do customers claim an offer?",
                 answer:
-                    "They find it on your page, in the Promotello directory — where they can filter by the kind of offer they are after — or by scanning your poster, then tap to claim it. They get their own voucher with a QR code and a short code, kept in their account. Each customer can claim each offer once.",
+                    "They find it on your page — from the link in your bio or by scanning your poster — then tap to claim it. They get their own voucher with a QR code and a short code, kept in their account. Each customer can claim each offer once, and each code works once.",
             },
             {
                 question: "How do my staff redeem a voucher?",
@@ -90,8 +86,30 @@ const sections = [
         ],
     },
     {
+        id: "your-page",
+        title: "Your page and posters",
+        description: "The address people land on, and the code that sends them there.",
+        questions: [
+            {
+                question: "What's the @ handle?",
+                answer:
+                    "Your page's address: promotello.com/@yourshop. It's short so it fits in an Instagram bio and on a sticker, and it's free on every plan.",
+            },
+            {
+                question: "Can I change my handle later?",
+                answer:
+                    "Yes, and the old one keeps working — it sends people to the new address, so anything you have already printed still lands on your page.",
+            },
+            {
+                question: "Do you make the posters?",
+                answer:
+                    "Yes. They come ready to print for the window, the counter and the tables, with your own QR code on them. On Pro every scan is counted poster by poster, and you can point a poster somewhere else without reprinting it.",
+            },
+        ],
+    },
+    {
         id: "loyalty",
-        title: "Stamp cards and QR posters",
+        title: "Stamp cards",
         description: "Bringing customers back and getting found.",
         questions: [
             {
@@ -113,7 +131,7 @@ const sections = [
     },
     {
         id: "followers",
-        title: "Followers and emails",
+        title: "Your customers",
         description: "Staying in touch without writing a thing.",
         questions: [
             {
@@ -125,6 +143,11 @@ const sections = [
                 question: "Can I see who follows me?",
                 answer:
                     "You see how many followers you have, but not who they are or their email addresses. That keeps customers' details private and the emails trustworthy.",
+            },
+            {
+                question: "What do customers have to give you?",
+                answer:
+                    "A name and an email address to join a stamp card, and an account to claim an offer so the voucher has somewhere to live. Nothing to grab a card at the counter beyond that — there is no app to download.",
             },
             {
                 question: "Can customers unsubscribe?",
@@ -172,7 +195,7 @@ const sections = [
     },
     {
         id: "pricing",
-        title: "Pricing and billing",
+        title: "Money",
         description: "Plans, trials and cancelling.",
         questions: [
             {
@@ -199,180 +222,126 @@ const sections = [
     },
 ];
 
+// docs/restyle/mockups/26-faq.html.
+//
+// The questions and the answers are the page's own; the mockup's are
+// drafts, and the four of its answers used here were checked against
+// the code first. Its layout and its grouping are what changed.
 export default function BusinessFaqPage() {
     return (
-        <main className="bg-background text-foreground">
-            <section className="relative isolate border-b">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-brand-accent/10 blur-3xl"
-                />
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <section className="py-10 sm:py-14">
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        Questions
+                    </span>
 
-                <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-24">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <Badge variant="secondary">
-                            Business FAQs
-                        </Badge>
+                    <h1 className="mt-6 max-w-3xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        Fair questions.{" "}
+                        <span className="text-brand-accent">Straight answers.</span>
+                    </h1>
 
-                        <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">
-                            Good questions.
-                            <br />
-                            Clear answers.
-                        </h1>
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                        The things shop owners ask before they sign up. If yours isn&apos;t here,
+                        ask and a person will answer.
+                    </p>
 
-                        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-                            Everything businesses ask before getting started:
-                            offers, stamp cards, emails, your team and
-                            pricing.
-                        </p>
-
-                        <Button
-                            render={<Link href="/business/contact" />}
-                            nativeButton={false}
-                            variant="outline"
-                            className="mt-7"
-                        >
-                            Ask us a question
-                        </Button>
-                    </div>
-                </div>
-            </section>
-
-            <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:px-10 sm:py-16 lg:grid-cols-[14rem_1fr] lg:gap-16">
-                <aside>
-                    <nav
-                        aria-label="FAQ topics"
-                        className="space-y-2 lg:sticky lg:top-28"
-                    >
-                        <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                            Find an answer
-                        </p>
-
+                    {/* The groups, as a row of jumps. Twenty-odd
+                        questions is a long page, and this is the only
+                        way to land on the one you came for. */}
+                    <ul className="mt-8 flex flex-wrap gap-2">
                         {sections.map((section) => (
-                            <Button
-                                key={section.id}
-                                render={
-                                    <Link href={`#${section.id}`} />
-                                }
-                                nativeButton={false}
-                                variant="ghost"
-                                className="w-full justify-start"
-                            >
-                                {section.title}
-                            </Button>
+                            <li key={section.id}>
+                                <Link
+                                    href={`#${section.id}`}
+                                    className="flex min-h-11 items-center rounded-full bg-[#24221F] px-4 text-sm font-semibold hover:bg-[#2f2d29]"
+                                >
+                                    {section.title}
+                                </Link>
+                            </li>
                         ))}
-                    </nav>
-                </aside>
+                    </ul>
+                </section>
 
-                <div className="space-y-14">
+                <div className="flex flex-col gap-12">
                     {sections.map((section) => (
                         <section
                             key={section.id}
                             id={section.id}
-                            aria-labelledby={`${section.id}-heading`}
-                            className="scroll-mt-28"
+                            className="scroll-mt-24 rounded-[28px] bg-brand-paper p-6 text-brand-ink sm:p-9 lg:p-11"
                         >
-                            <h2
-                                id={`${section.id}-heading`}
-                                className="text-2xl font-semibold tracking-tight sm:text-3xl"
-                            >
+                            <h2 className="font-heading text-4xl font-extrabold tracking-tight">
                                 {section.title}
                             </h2>
 
-                            <p className="mt-3 leading-7 text-muted-foreground">
-                                {section.description}
-                            </p>
+                            <p className="mt-3 text-brand-ink/65">{section.description}</p>
 
-                            <div className="mt-6 space-y-3">
+                            <div className="mt-7 flex flex-col">
                                 {section.questions.map((item) => (
                                     <details
                                         key={item.question}
-                                        className="group rounded-2xl border bg-card text-card-foreground"
+                                        className="group border-t-2 border-brand-ink py-4"
                                     >
-                                        <summary className="flex cursor-pointer list-none items-start justify-between gap-5 rounded-2xl p-5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6 [&::-webkit-details-marker]:hidden">
-                                            <span className="leading-7">
-                                                {item.question}
-                                            </span>
-
+                                        <summary className="flex cursor-pointer items-start gap-3 font-heading text-xl font-extrabold leading-tight tracking-tight">
                                             <span
                                                 aria-hidden="true"
-                                                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                                                className="mt-1.5 shrink-0 transition-transform group-open:rotate-90"
                                             >
-                                                <span className="group-open:hidden">
-                                                    +
-                                                </span>
-
-                                                <span className="hidden group-open:inline">
-                                                    −
-                                                </span>
+                                                ›
                                             </span>
+                                            {item.question}
                                         </summary>
 
-                                        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-                                            <p className="leading-7 text-muted-foreground">
-                                                {item.answer}
-                                            </p>
-
-                                            {"link" in item && item.link && (
-                                                <Link
-                                                    href={item.link.href}
-                                                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
-                                                >
-                                                    {item.link.label}
-                                                    <FiArrowRight aria-hidden="true" className="size-4" />
-                                                </Link>
-                                            )}
-                                        </div>
+                                        <p className="mt-2.5 max-w-3xl leading-7 text-[#2E2B26]">
+                                            {item.answer}
+                                        </p>
                                     </details>
                                 ))}
                             </div>
                         </section>
                     ))}
                 </div>
-            </div>
 
-            <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-                <div className="rounded-[2rem] bg-[#E8E2D3] px-6 py-12 text-center sm:px-12 sm:py-16">
-                    <div className="mx-auto max-w-2xl">
-                        <h2 className="text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">
-                            Ready for the next step?
+                {/* Two closings, as the mockup has them: the one
+                    for somebody whose question was not here, then the
+                    one for somebody who is convinced. Merging them
+                    made the ask louder than the help. */}
+                <section className="py-10 sm:py-14">
+                    <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+                        <div className="min-w-0 flex-[1_1_320px]">
+                            <h2 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                                Still stuck?
+                            </h2>
+
+                            <p className="mt-3 text-lg leading-8 text-[#D9D4C8]">
+                                Ask us. You&apos;ll get a person, not a bot.
+                            </p>
+                        </div>
+
+                        <Link
+                            href="/contact"
+                            className="flex min-h-14 items-center rounded-full border-2 border-brand-paper px-7 font-heading text-[17px] font-extrabold"
+                        >
+                            Get in touch
+                        </Link>
+                    </div>
+                </section>
+
+                <section className="pb-6">
+                    <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10 lg:p-14">
+                        <h2 className="min-w-0 flex-[1_1_320px] font-heading text-[clamp(34px,6vw,64px)] font-extrabold leading-[0.96] tracking-[-2px]">
+                            Ready when you are.
                         </h2>
 
-                        <p className="mt-4 text-lg leading-8 text-brand-ink/70">
-                            Start free, try the demo or talk to us about your
-                            business.
-                        </p>
-
-                        <div className="mt-7 flex flex-wrap justify-center gap-3">
-                            <Button
-                                render={<RegisterLink />}
-                                nativeButton={false}
-                                size="lg"
-                            >
-                                Start free
-                            </Button>
-
-                            <Button
-                                render={<Link href="/business/demo" />}
-                                nativeButton={false}
-                                variant="outline"
-                                size="lg"
-                            >
-                                Try the demo
-                            </Button>
-
-                            <Button
-                                render={<Link href="/business/contact" />}
-                                nativeButton={false}
-                                variant="ghost"
-                                size="lg"
-                            >
-                                Contact us
-                            </Button>
-                        </div>
+                        <Link
+                            href="/business/register"
+                            className="flex min-h-[60px] items-center rounded-full bg-brand-ink px-8 font-heading text-lg font-extrabold text-brand-accent"
+                        >
+                            Claim your free page
+                        </Link>
                     </div>
-                </div>
-            </section>
+                </section>
+            </div>
         </main>
     );
 }

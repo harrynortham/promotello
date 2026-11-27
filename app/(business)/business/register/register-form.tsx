@@ -3,12 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-    FiArrowRight,
-    FiCheck,
-    FiGift,
-    FiMapPin,
-} from "react-icons/fi";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { safeNextPath } from "@/lib/redirects";
@@ -57,7 +51,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
         : "/login?next=/business/dashboard";
 
     return (
-        <main className="min-h-dvh bg-background text-foreground">
+        <main className="min-h-dvh bg-brand-paper text-brand-ink">
             <div className="grid min-h-dvh lg:grid-cols-[3fr_2fr]">
                 {/* Form: 60% on desktop */}
                 <section className="flex flex-col px-6 py-7 sm:px-12 lg:px-16">
@@ -79,9 +73,9 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
 
                     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center py-12 lg:py-16">
                         <>
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                                    Promotello for business
-                                </p>
+                                <span className="inline-flex w-fit rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                                    Free to start
+                                </span>
 
                                 {/* Their name, not "your page". This is the
                                     first screen after they decide to claim,
@@ -94,18 +88,16 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                     cannot wrap runs off the side of a
                                     phone. */}
                                 <h1
-                                    className={`mt-4 text-3xl font-semibold tracking-tight sm:text-4xl ${
-                                        preview ? "text-balance" : "text-nowrap"
-                                    }`}
+                                    className="mt-4 font-heading text-4xl font-extrabold leading-[0.98] tracking-tight text-balance sm:text-5xl"
                                 >
                                     {preview
                                         ? `${preview.business_name}, claim your page.`
                                         : claiming
                                             ? "Claim your page."
-                                            : "Win your next customer."}
+                                            : "Get your shop on the street."}
                                 </h1>
 
-                                <p className="mt-4 leading-7 text-muted-foreground">
+                                <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
                                     {/* The offer in their own words, where we
                                         have it. "The offer from your email"
                                         asks them to remember; quoting it
@@ -121,7 +113,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                         ? `Your page is built, with “${preview.sample_offer}” on it. Make a login and it's yours.`
                                         : claiming
                                             ? "Your page is already built, with the offer from your email on it. Make a login and it's yours."
-                                            : "Create your personal login first. Then we’ll help you add your business and prepare your first offer."}
+                                            : "Make your login first. Then we’ll help you add your shop and drop your first offer."}
                                 </p>
 
                                 <SocialSignIn next={next} />
@@ -180,7 +172,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                 </section>
 
                 {/* Marketing visual: 40% on desktop */}
-                <aside className="relative hidden overflow-hidden bg-brand-ink text-white lg:flex lg:items-center">
+                <aside className="relative hidden overflow-hidden bg-brand-ink text-brand-paper lg:flex lg:items-center">
                     {preview ? (
                         /* The page we built, in the panel they are
                            looking at while they type. Somebody who
@@ -192,11 +184,11 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                            page and the setup shell, so it really is
                            the same page. */
                         <div className="relative w-full px-10 py-16 xl:px-14">
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8F53C]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">
                                 Claiming {preview.business_name}
                             </p>
 
-                            <p className="mt-4 text-lg leading-8 text-white/70">
+                            <p className="mt-4 text-lg leading-8 text-[#D9D4C8]">
                                 {preview.category && preview.city
                                     ? `Your page is built and waiting, in the ${preview.city} directory under ${preview.category}.`
                                     : "Your page is built and waiting."}
@@ -247,68 +239,65 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                             className="absolute -bottom-24 -left-28 size-96 rounded-full border-[48px] border-white/5"
                         />
 
+                        {/* docs/restyle/mockups/19-register-desktop.html.
+                            What was here sold "local discovery",
+                            which is the directory. What somebody gets
+                            on signing up is the page itself. */}
                         <div className="relative w-full px-10 py-16 xl:px-14">
-                            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-medium text-white/80">
-                                <FiMapPin
-                                    aria-hidden="true"
-                                    className="text-[#C8F53C]"
-                                />
-                                Built around local discovery
-                            </span>
-
-                            <p className="mt-7 text-lg leading-8 text-white/70">
-                                Give people a reason to discover your business,
-                                try something new, and walk through your door.
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">
+                                What you get
                             </p>
 
-                            <div className="relative my-10 rounded-3xl border border-white/15 bg-white/5 p-6">
-                                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent text-brand-ink">
-                                    <FiGift
-                                        aria-hidden="true"
-                                        className="size-6"
-                                    />
-                                </span>
+                            <h2 className="mt-4 font-heading text-4xl font-extrabold leading-[0.98] tracking-tight">
+                                One page. Every way in.
+                            </h2>
 
-                                <p className="mt-5 text-2xl font-semibold leading-tight">
-                                    One good offer.
-                                    <br />
-                                    A new introduction.
-                                </p>
+                            <p className="mt-5 max-w-md text-lg leading-8 text-[#D9D4C8]">
+                                The link in your bio, the poster in your window and the code on
+                                your tables all point at it. Change it once and it changes
+                                everywhere.
+                            </p>
 
-                                <p className="mt-3 text-sm leading-7 text-white/65">
-                                    From discovering your offer to enjoying
-                                    it in person.
-                                </p>
+                            <div
+                                aria-hidden="true"
+                                className="mt-10 w-full max-w-[320px] rounded-[26px] bg-brand-paper p-4 text-brand-ink"
+                                style={{ transform: "rotate(-3deg)" }}
+                            >
+                                <p className="font-heading text-lg font-extrabold">Your shop name</p>
 
-                                <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-white/80">
-                                    <span className="rounded-full bg-white/10 px-3 py-2">
-                                        Discover
-                                    </span>
-                                    <FiArrowRight aria-hidden="true" />
-                                    <span className="rounded-full bg-white/10 px-3 py-2">
-                                        Claim
-                                    </span>
-                                    <FiArrowRight aria-hidden="true" />
-                                    <span className="rounded-full bg-white/10 px-3 py-2">
-                                        Visit
+                                <div className="mt-3 rounded-2xl bg-brand-ink p-4 text-brand-paper">
+                                    <p className="font-heading text-base font-extrabold">
+                                        Your first offer
+                                    </p>
+
+                                    <span className="mt-2.5 inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 font-heading text-xs font-extrabold text-brand-on-accent">
+                                        Grab it
                                     </span>
                                 </div>
-                            </div>
 
-                            <ul className="space-y-4">
-                                {benefits.map((benefit) => (
-                                    <li
-                                        key={benefit}
-                                        className="flex items-start gap-3 text-sm leading-6 text-white/80"
-                                    >
-                                        <FiCheck
-                                            aria-hidden="true"
-                                            className="mt-1 size-4 shrink-0 text-[#C8F53C]"
-                                        />
-                                        {benefit}
-                                    </li>
-                                ))}
-                            </ul>
+                                <div className="mt-3 rounded-[14px] bg-[#E8E2D3] px-3.5 py-3">
+                                    <p className="font-heading text-[15px] font-extrabold">
+                                        Your stamp card
+                                    </p>
+
+                                    <div className="mt-2 grid grid-cols-8 gap-[5px]">
+                                        {Array.from({ length: 8 }, (_, index) => (
+                                            <span
+                                                key={index}
+                                                className={`aspect-square rounded-full ${
+                                                    index < 3
+                                                        ? "bg-brand-ink"
+                                                        : "border-2 border-dashed border-[#6B665D]"
+                                                }`}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <p className="mt-3 rounded-[10px] border-2 border-brand-ink px-3 py-2.5 text-sm font-semibold">
+                                    Your links
+                                </p>
+                            </div>
                         </div>
                         </>
                     )}
@@ -320,7 +309,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
 
 export function RegisterLoading() {
     return (
-        <main className="min-h-dvh bg-background">
+        <main className="min-h-dvh bg-brand-paper">
             <div className="grid min-h-dvh lg:grid-cols-[3fr_2fr]">
                 <div className="flex items-center justify-center px-6 py-12">
                     <div

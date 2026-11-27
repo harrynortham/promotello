@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiLock } from "react-icons/fi";
 
 import {
     Alert,
@@ -40,9 +39,9 @@ function LoginContent() {
     const hasSessionError = callbackError === "session";
 
     return (
-        <main className="min-h-dvh bg-background text-foreground">
-            <div className="grid min-h-dvh lg:grid-cols-[3fr_2fr]">
-                <section className="flex flex-col px-6 py-7 sm:px-12 lg:px-16">
+        <main className="min-h-dvh bg-brand-paper text-brand-ink">
+            <div className="flex min-h-dvh flex-col">
+                <section className="flex flex-1 flex-col px-6 py-7 sm:px-12 lg:px-16">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <Link
                             href="/"
@@ -60,9 +59,13 @@ function LoginContent() {
                     </div>
 
                     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12 lg:py-20">
-                        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-nowrap sm:text-4xl">
-                            Log in to Promotello.
+                        <h1 className="mt-6 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                            Welcome back.
                         </h1>
+
+                        <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
+                            Sign in to your shop, or to your offers and stamp cards.
+                        </p>
 
                         {hasLinkError && (
                             <Alert className="mt-6">
@@ -124,28 +127,6 @@ function LoginContent() {
                     </div>
                 </section>
 
-                <aside
-                    aria-hidden="true"
-                    className="relative hidden items-center justify-center overflow-hidden bg-brand-ink lg:flex"
-                >
-                    <div className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-brand-accent/20 blur-3xl" />
-
-                    <div className="absolute -bottom-32 -left-32 size-[32rem] rounded-full border-[60px] border-white/5" />
-
-                    <div className="absolute right-12 top-12 size-24 rounded-full border border-white/10" />
-
-                    <div className="relative flex aspect-square w-3/4 max-w-sm items-center justify-center rounded-full border border-white/10">
-                        <div className="absolute inset-8 rounded-full border border-dashed border-white/10" />
-
-                        <div className="flex size-36 items-center justify-center rounded-[2rem] border border-white/15 bg-white/5 shadow-2xl">
-                            <FiLock className="size-14 text-[#C8F53C]" />
-                        </div>
-
-                        <span className="absolute right-7 top-12 size-5 rounded-full bg-brand-accent" />
-
-                        <span className="absolute bottom-12 left-8 size-3 rounded-full bg-white/30" />
-                    </div>
-                </aside>
             </div>
         </main>
     );
@@ -153,28 +134,22 @@ function LoginContent() {
 
 function LoginLoading() {
     return (
-        <main className="grid min-h-dvh bg-background lg:grid-cols-[3fr_2fr]">
-            <div className="flex items-center justify-center px-6 py-12">
-                <div
-                    role="status"
-                    aria-label="Loading sign in"
-                    className="w-full max-w-md space-y-5"
-                >
-                    <Skeleton className="size-12 rounded-2xl" />
-                    <Skeleton className="w-3/4" />
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="w-full" />
-                    <Skeleton className="w-full" />
-                </div>
-            </div>
-
+        <main className="flex min-h-dvh items-center justify-center bg-brand-paper px-6 py-12">
             <div
-                aria-hidden="true"
-                className="hidden bg-brand-ink lg:block"
-            />
+                role="status"
+                aria-label="Loading sign in"
+                className="w-full max-w-md space-y-5"
+            >
+                <Skeleton className="size-12 rounded-2xl" />
+                <Skeleton className="w-3/4" />
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="w-full" />
+                <Skeleton className="w-full" />
+            </div>
         </main>
     );
 }
+
 
 export default function LoginPage() {
     return (

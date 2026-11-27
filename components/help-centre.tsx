@@ -123,61 +123,53 @@ export default function HelpCentre({
     }
 
     return (
-        <main className="bg-background text-foreground">
-            <section className="border-b bg-brand-paper">
-                <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-accent/10 text-brand-accent-text">
-                            <FiBookOpen
-                                aria-hidden="true"
-                                className="size-6"
-                            />
-                        </span>
+        // docs/restyle/mockups/30-help-centre.html. The topic list
+        // and the guides are the page's own; the mockup's are a
+        // sketch. The search box stays because the search is real --
+        // it filters the guides as you type.
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+                <section className="py-10 sm:py-14">
+                    <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        {audience}
+                    </span>
 
-                        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            {audience}
-                        </p>
+                    <h1 className="mt-6 max-w-3xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                        {title}
+                    </h1>
 
-                        <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
-                            {title}
-                        </h1>
+                    <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                        {description}
+                    </p>
 
-                        <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-                            {description}
-                        </p>
+                    <div className="relative mt-8 max-w-xl">
+                        <Label htmlFor="help-search" className="sr-only">
+                            Search help guides
+                        </Label>
 
-                        <div className="relative mx-auto mt-8 max-w-xl">
-                            <Label htmlFor="help-search" className="sr-only">
-                                Search help guides
-                            </Label>
+                        <FiSearch
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-brand-ink/50"
+                        />
 
-                            <FiSearch
-                                aria-hidden="true"
-                                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-                            />
-
-                            <Input
-                                id="help-search"
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                                placeholder={searchPlaceholder}
-                                className="bg-background pl-12"
-                            />
-                        </div>
+                        <Input
+                            id="help-search"
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={searchPlaceholder}
+                            className="h-14 rounded-full border-0 bg-brand-paper pl-13 text-brand-ink placeholder:text-brand-ink/50"
+                        />
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <div className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
+                <div className="pb-6">
                 {gettingStartedHref && !hasFilters && (
-                    <Card className="mb-8 rounded-2xl bg-muted/30 shadow-none">
+                    <Card className="mb-8 rounded-[22px] border-brand-paper/15 bg-[#24221F] text-brand-paper shadow-none">
                         <CardHeader>
                             <CardTitle>New to Promotello?</CardTitle>
 
-                            <CardDescription className="leading-7">
+                            <CardDescription className="leading-7 text-[#D9D4C8]">
                                 Follow our getting started guide to prepare
                                 your business and your first offer.
                             </CardDescription>
@@ -188,12 +180,53 @@ export default function HelpCentre({
                                 render={<Link href={gettingStartedHref} />}
                                 nativeButton={false}
                                 variant="outline"
+                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                             >
                                 Open the setup guide
                                 <FiArrowRight aria-hidden="true" />
                             </Button>
                         </CardContent>
                     </Card>
+                )}
+
+                {/* The mockup's topic grid, from the categories
+                    that exist rather than the seven it invents.
+                    Choosing one is the same as pressing its chip
+                    below, so there is one filter and two ways in. */}
+                {!hasFilters && (
+                    <section className="mb-10">
+                        <h2 className="font-heading text-4xl font-extrabold tracking-tight">
+                            Pick a topic.
+                        </h2>
+
+                        <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {categories
+                                .filter((item) => item !== "All topics")
+                                .map((item) => {
+                                    const count = guides.filter(
+                                        (guide) => guide.category === item,
+                                    ).length;
+
+                                    return (
+                                        <li key={item}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setCategory(item)}
+                                                className="flex h-full w-full flex-col rounded-[22px] bg-brand-paper p-6 text-left text-brand-ink transition-transform hover:-translate-y-0.5"
+                                            >
+                                                <span className="font-heading text-xl font-extrabold tracking-tight">
+                                                    {item}
+                                                </span>
+
+                                                <span className="mt-2 text-sm text-brand-ink/65">
+                                                    {count} {count === 1 ? "guide" : "guides"}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                        </ul>
+                    </section>
                 )}
 
                 <nav
@@ -208,6 +241,11 @@ export default function HelpCentre({
                             size="sm"
                             aria-pressed={category === item}
                             onClick={() => setCategory(item)}
+                            className={
+                                category === item
+                                    ? undefined
+                                    : "border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                            }
                         >
                             {item}
                         </Button>
@@ -217,7 +255,7 @@ export default function HelpCentre({
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                     <p
                         role="status"
-                        className="text-sm text-muted-foreground"
+                        className="text-sm text-brand-paper/60"
                     >
                         {filteredGuides.length} guide
                         {filteredGuides.length === 1 ? "" : "s"}
@@ -237,13 +275,13 @@ export default function HelpCentre({
                 </div>
 
                 {filteredGuides.length === 0 ? (
-                    <Card className="mt-8 rounded-2xl border-dashed shadow-none">
+                    <Card className="mt-8 rounded-[22px] border-dashed border-brand-paper/25 bg-transparent text-brand-paper shadow-none">
                         <CardContent className="px-6 py-12 text-center">
                             <h2 className="text-xl font-semibold">
                                 We couldn’t find a matching guide
                             </h2>
 
-                            <p className="mt-3 leading-7 text-muted-foreground">
+                            <p className="mt-3 leading-7 text-[#D9D4C8]">
                                 Try a shorter search, choose another topic,
                                 or contact us for help.
                             </p>
@@ -376,8 +414,8 @@ export default function HelpCentre({
                 )}
 
                 <section className="mt-14 rounded-3xl bg-[#E8E2D3] px-6 py-10 text-center sm:px-10">
-                    <h2 className="text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
-                        Still need a hand?
+                    <h2 className="font-heading text-4xl font-extrabold tracking-tight text-brand-ink">
+                        Can&apos;t find it?
                     </h2>
 
                     <p className="mx-auto mt-3 max-w-xl leading-7 text-brand-ink/70">
@@ -411,6 +449,7 @@ export default function HelpCentre({
                         </Link>
                     </p>
                 </section>
+                </div>
             </div>
         </main>
     );

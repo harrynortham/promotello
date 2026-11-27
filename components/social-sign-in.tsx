@@ -78,7 +78,11 @@ export function SocialSignIn({
                     size="lg"
                     disabled={pending !== null}
                     onClick={() => signIn(provider)}
-                    className={`h-12 w-full gap-3 text-base font-medium ${details[provider].className}`}
+                    // 54px with a 2px ink border and a pill, as the
+                    // register and sign-in mockups draw it, sitting
+                    // above the ink submit rather than competing with
+                    // it.
+                    className={`min-h-[54px] w-full gap-3 rounded-full border-2 border-brand-ink text-base font-semibold ${details[provider].className}`}
                 >
                     {details[provider].icon}
                     {pending === provider ? "Connecting…" : details[provider].label}

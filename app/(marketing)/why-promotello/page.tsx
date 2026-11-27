@@ -24,7 +24,7 @@ import { RegisterLink } from "@/components/register-link";
 export const metadata: Metadata = {
     title: "Why Promotello",
     description:
-        "Turn first-time visitors into regulars: a page in the local directory, offers, QR posters and a stamp card, all in one place. Free to start, set up in 15 minutes.",
+        "One page for your shop, in your bio and in your window: offers, QR posters and a stamp card, all in one place. Free to start.",
 };
 
 const tools: { icon: ReactNode; title: string; body: string }[] = [
@@ -117,11 +117,11 @@ export default async function WhyPromotelloPage() {
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Promotello for local businesses
                     </p>
-                    <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl print:text-3xl">
-                        Turn first-time visitors into regulars.
+                    <h1 className="mt-3 font-heading text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl print:text-3xl">
+                        Get the street through your door.
                     </h1>
                     <p className="mt-4 max-w-2xl text-lg leading-8 text-brand-ink/70 print:mt-2 print:text-sm print:leading-6">
-                        A local directory that sends you customers, and the offers, QR posters and stamp
+                        One page that holds your offer, your hours and every link you have, and the posters and stamp
                         cards that bring them back. It works from day one with your own customers. No
                         hardware, no contract, free to start.
                     </p>
@@ -131,7 +131,7 @@ export default async function WhyPromotelloPage() {
                     <span className="flex size-9 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text print:size-7">
                         <FiMapPin />
                     </span>
-                    <h2 className="mt-3 font-semibold print:mt-2 print:text-sm">Your page in the local directory</h2>
+                    <h2 className="mt-3 font-semibold print:mt-2 print:text-sm">Your page, at your own address</h2>
                     <p className="mt-1 max-w-3xl text-sm leading-6 text-brand-ink/65 print:text-xs print:leading-5">
                         This is the part a loyalty app can&apos;t give you. Customers browse Promotello by
                         area, by category and by the kind of offer they are after &mdash; freebies, 2 for
@@ -153,7 +153,7 @@ export default async function WhyPromotelloPage() {
                 </section>
 
                 <section className="mt-10 print:mt-4 print:break-inside-avoid">
-                    <h2 className="text-xl font-semibold">Up and running in 15 minutes</h2>
+                    <h2 className="font-heading text-xl font-extrabold">Up and running today</h2>
                     <ol className="mt-4 grid gap-4 sm:grid-cols-3 print:grid-cols-3">
                         {steps.map((step, index) => (
                             <li key={step.title} className="flex gap-3">
@@ -176,7 +176,7 @@ export default async function WhyPromotelloPage() {
                             name="Free"
                             price="£0"
                             note="forever"
-                            features={["Business profile in the Promotello directory", "1 live offer", "1 QR poster with scan counts", "Voucher codes, scan to redeem"]}
+                            features={["Your page at promotello.com/@yourshop", "1 live offer", "1 QR poster with scan counts", "Voucher codes, scan to redeem"]}
                         />
                         <Plan
                             name="Pro"
@@ -207,7 +207,7 @@ export default async function WhyPromotelloPage() {
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-3 print:hidden">
-                        <Button render={<Link href="/business/demo" />} nativeButton={false} variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
+                        <Button render={<Link href="/demo" />} nativeButton={false} variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
                             Try the demo
                         </Button>
                         <Button render={<RegisterLink />} nativeButton={false}>

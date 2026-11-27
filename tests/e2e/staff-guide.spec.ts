@@ -93,7 +93,7 @@ test("a customer who doesn't work there cannot open it", async ({ browser }) => 
 test("the help centre says how a card is stamped, and where the till sheet is", async ({ page }) => {
     test.setTimeout(120_000);
 
-    await page.goto("/business/help");
+    await page.goto("/help");
 
     // Each guide is a details/summary that opens on press.
     const till = page.locator("summary").filter({ hasText: "Print the guide for your till" });

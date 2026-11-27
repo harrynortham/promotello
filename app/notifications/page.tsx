@@ -120,7 +120,7 @@ export default function NotificationsPage() {
                 </div>
             </div>
 
-            <AppFooter variant="customer" />
+            <AppFooter />
         </div>
     );
 }

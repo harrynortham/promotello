@@ -164,7 +164,7 @@ event. Find the call site, don't invent a new one.
 
 | Type | Who is told | When | Goes to | Dedupe key |
 | --- | --- | --- | --- | --- |
-| `business_approved` / `business_rejected` | The business's owners and admins | An admin reviews the business (`emailBusinessReviewed`) | Approved: `/business/[id]`. Rejected: `/business/contact` | `business:{id}:{decision}` |
+| `business_approved` / `business_rejected` | The business's owners and admins | An admin reviews the business (`emailBusinessReviewed`) | Approved: `/business/[id]`. Rejected: `/contact` | `business:{id}:{decision}` |
 | `offer_approved` / `offer_rejected` | Owners and admins | An admin reviews an offer (`emailOfferReviewed`) | `/business/[id]/offers` | `offer:{id}:{decision}` |
 | `offer_edit_approved` / `offer_edit_rejected` | Owners and admins | An admin answers a change to a live offer (`emailOfferEditReviewed`) | `/business/[id]/offers` | `offer-edit:{editId}` |
 | `offer_fully_claimed` / `offer_low_stock` | Owners and admins | After a claim, when `claim_offer_stock_alert` says so (`sendOfferStockAlert`) | `/business/[id]/offers` | `offer:{id}:{kind}` |

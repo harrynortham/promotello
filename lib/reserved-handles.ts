@@ -13,7 +13,16 @@
 // after normalising: lower case, separators removed, common digit
 // swaps undone.
 
+// The marketing pages' own names, now that they are served at the top
+// level (20270330090000). Normalised, because that is what the
+// comparison uses: a hyphen here would never match.
+const MARKETING_PAGES = [
+  'features', 'gettingstarted', 'howitworks', 'product', 'testimonials',
+  'waitlist', 'whypromotello',
+];
+
 export const RESERVED_HANDLES: readonly string[] = [
+  ...MARKETING_PAGES,
   'promotello', 'promo', 'team', 'staff', 'official', 'founder', 'owner', 'support', 'help',
   'helpdesk', 'admin', 'administrator', 'root', 'system', 'sysadmin', 'moderator', 'mod',
   'security', 'verified', 'trust', 'safety', 'abuse', 'legal', 'press', 'media', 'careers',

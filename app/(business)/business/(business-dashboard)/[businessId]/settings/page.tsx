@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiArrowRight, FiBell } from "react-icons/fi";
 
+import { HelpAndLegalLinks } from "@/components/site/footers";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -181,6 +182,14 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                     </div>
                 </section>
             )}
+
+            {/* The footer's links, for a phone: there is no footer bar
+                in the dashboard, because one would sit on top of the
+                tab bar (docs/restyle/mockups/83). Sign out is not
+                here -- the account menu has it, and once is enough. */}
+            <div className="mt-10">
+                <HelpAndLegalLinks />
+            </div>
         </div>
     );
 }
