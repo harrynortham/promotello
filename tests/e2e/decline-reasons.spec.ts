@@ -63,6 +63,13 @@ test("an offer cannot be declined without a reason, and the reason reaches the b
         // Narrow the queue to this one offer, so "Reject" can only mean
         // ours however many others are waiting.
         await expect(page.getByRole("heading", { name: "Offers", level: 1 })).toBeVisible({ timeout: 90_000 });
+
+        // The queue opens on "Rewritten since going up", because an
+        // offer goes live when the shop presses publish (837c9cd) and
+        // what is left to read is the edits. A freshly made one is only
+        // under "All offers".
+        await page.getByRole("button", { name: "All offers" }).click();
+
         await page.getByRole("textbox", { name: "Search offers" }).fill(offer.title);
         await page.getByRole("button", { name: "Search", exact: true }).click();
 

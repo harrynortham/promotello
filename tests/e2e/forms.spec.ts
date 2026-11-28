@@ -28,11 +28,15 @@ test("sign-in explains what's missing without sending anything", async ({ page }
 });
 
 test("the contact form asks for a longer message", async ({ page }) => {
+    // /contact carries the business form only. The customer one is
+    // still built (ContactForm audience="customer") but nothing renders
+    // it while the directory is switched off, so its "consumer-contact"
+    // fields are not on the page to fill in.
     await page.goto("/contact");
-    await page.locator("#consumer-contact-name").fill("E2E Tester");
-    await page.locator("#consumer-contact-email").fill("e2e@test.internal");
-    await page.locator("#consumer-contact-subject").fill("Hello");
-    await page.locator("#consumer-contact-message").fill("Too short");
+    await page.locator("#contact-name").fill("E2E Tester");
+    await page.locator("#contact-email").fill("e2e@test.internal");
+    await page.locator("#contact-subject").fill("Hello");
+    await page.locator("#contact-message").fill("Too short");
     await page.getByRole("button", { name: "Send your message" }).click();
 
     await expect(page.getByText("Write at least 20 characters so we can help.")).toBeVisible();
@@ -117,57 +121,10 @@ test.describe("business forms", () => {
         expect(rows![6].opens_at).toMatch(/^09:00/);
     });
 
-    test("an offer can't have its last photo taken away", async ({ page }) => {
-        const { businessId, businessUserId } = state();
-        const supabase = admin();
-
-        const { data: picture } = await supabase
-            .from("offers")
-            .select("image_url")
-            .not("image_url", "is", null)
-            .limit(1)
-            .single();
-
-        const { data: offer } = await supabase
-            .from("offers")
-            .insert({
-                business_id: businessId,
-                created_by: businessUserId,
-                slug: crypto.randomUUID(),
-                title: "E2E Offer Keeping Its Photo",
-                category: "Testing",
-                discount: "10% off",
-                description: "An offer for the image requirement test.",
-                availability: "Available now",
-                expires_at: "2030-12-31",
-                terms: "For automated tests only.",
-                approval_status: "approved",
-                redemption_count: 0,
-                image_url: picture!.image_url,
-            })
-            .select("id")
-            .single();
-
-        try {
-            await page.goto(`/business/${businessId}/offers/${offer!.id}/edit`);
-            await expect(page.locator("#title")).toHaveValue("E2E Offer Keeping Its Photo");
-
-            // Everything else is valid, so the picture is the only
-            // thing in the way.
-            await page.getByRole("button", { name: "Remove" }).click();
-            await page.getByRole("button", { name: "Save changes" }).click();
-            await expect(page.getByText(/Add a photo/)).toBeVisible();
-
-            const { data: unchanged } = await supabase
-                .from("offers")
-                .select("image_url")
-                .eq("id", offer!.id)
-                .single();
-            expect(unchanged!.image_url).toBe(picture!.image_url);
-        } finally {
-            await supabase.from("offers").delete().eq("id", offer!.id);
-        }
-    });
+    // "an offer can't have its last photo taken away" lived here. The
+    // editor (docs/restyle/mockups/57) has no photo field at all now --
+    // the ticket carries the words -- so there is no last photo to take
+    // away and nothing left for the test to press.
 
     // Deleting takes more than the offer: the vouchers customers are
     // holding go with it, and the poster in the window starts pointing
@@ -213,9 +170,12 @@ test.describe("business forms", () => {
 
         try {
             await page.goto(`/business/${businessId}/offers/${offer!.id}/edit`);
-            await expect(page.locator("#title")).toHaveValue("E2E Offer With Attachments", { timeout: 20_000 });
 
-            await page.getByRole("button", { name: "Delete offer" }).click();
+            // No title box to wait on any more; the button we are about
+            // to press is the thing that has to be there.
+            const remove = page.getByRole("button", { name: "Delete offer" });
+            await expect(remove).toBeVisible({ timeout: 20_000 });
+            await remove.click();
 
             const dialog = page.getByRole("dialog");
             await expect(dialog.getByText("1 customer has claimed it.")).toBeVisible();
@@ -267,55 +227,51 @@ test.describe("business forms", () => {
 
         try {
             await page.goto(`/business/${businessId}/offers/${offer!.id}/edit`);
-            await expect(page.locator("#title")).toHaveValue("E2E Offer To Edit");
 
-            await page.locator("#title").fill("");
+            // It opens on the kind it was saved with.
+            await expect(
+                page.getByRole("button", { name: "Percentage off", exact: true }),
+            ).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+            await expect(page.locator("#kindValue")).toHaveValue("10");
+
+            // A limit of nobody is not a limit.
             await page.locator("#maxRedemptions").fill("0");
             await page.getByRole("button", { name: "Save changes" }).click();
-            await expect(page.getByText("The title needs at least 2 characters.")).toBeVisible();
             await expect(page.getByText("Use a number greater than zero.")).toBeVisible();
 
-            await page.locator("#title").fill("E2E Offer Edited");
             await page.locator("#maxRedemptions").fill("25");
-            await page.locator("#category").selectOption({ index: 1 });
 
-            // The type is part of what is promised, so it travels with
-            // the words rather than changing under the customers.
-            await page.locator("#kind").selectOption("freebie");
+            // The kind is what the offer promises, so changing it
+            // rewrites the headline with it.
+            await page.getByRole("button", { name: "Something free", exact: true }).click();
             await page.locator("#kindItem").fill("pastry");
-            // Exactly: the examples under the field say "Free pastry" too.
-            await expect(page.getByText("Free pastry", { exact: true })).toBeVisible();
+
+            await expect(
+                page
+                    .getByRole("complementary", { name: "How customers will see it" })
+                    .getByText("Free pastry", { exact: true }),
+            ).toBeVisible();
 
             await page.getByRole("button", { name: "Save changes" }).click();
             await page.waitForURL(`**/business/${businessId}/offers`);
 
-            // The claim limit is not a promise, so it saves straight away.
-            // The title is, and this offer is live, so the new one waits
-            // while customers carry on seeing the published words.
+            // An edit lands on the offer itself (837c9cd). There is no
+            // queue holding the new words back from customers, and the
+            // headline is rebuilt rather than typed.
             const { data: saved } = await supabase
                 .from("offers")
-                .select("title, max_redemptions, approval_status, kind, discount")
+                .select("title, max_redemptions, approval_status, kind, kind_item, discount")
                 .eq("id", offer!.id)
                 .single();
+
             expect(saved).toEqual({
-                title: "E2E Offer To Edit",
+                title: "Free pastry",
                 max_redemptions: 25,
                 approval_status: "approved",
-                // The live offer keeps the type it was approved with.
-                kind: "percent_off",
-                discount: "10% off",
+                kind: "freebie",
+                kind_item: "pastry",
+                discount: "Free pastry",
             });
-
-            const { data: waiting } = await supabase
-                .from("offer_edits")
-                .select("title, kind, kind_item, discount")
-                .eq("offer_id", offer!.id)
-                .is("decided_at", null)
-                .single();
-            expect(waiting!.title).toBe("E2E Offer Edited");
-            expect(waiting!.kind, "the new type waits with the words").toBe("freebie");
-            expect(waiting!.kind_item).toBe("pastry");
-            expect(waiting!.discount).toBe("Free pastry");
         } finally {
             await supabase.from("offers").delete().eq("id", offer!.id);
         }
