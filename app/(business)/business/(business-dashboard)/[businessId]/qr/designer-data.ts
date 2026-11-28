@@ -9,6 +9,8 @@ import { createClient } from "@/utils/supabase/server";
 // Everything the poster designer needs, loaded the same way wherever it
 // is shown: inline on the QR page for a business making its first code,
 // and on /qr/new for one that already has some.
+import { stillRunning } from "@/lib/offers";
+
 export async function loadDesigner(businessId: string) {
     const supabase = await createClient();
 
@@ -39,7 +41,7 @@ export async function loadDesigner(businessId: string) {
             .select("id, title, discount, description, approval_status")
             .eq("business_id", businessId)
             .in("approval_status", ["approved", "pending"])
-            .gte("expires_at", today)
+            .or(stillRunning(today))
             .is("plan_paused_at", null)
             .order("created_at", { ascending: false }),
         supabase

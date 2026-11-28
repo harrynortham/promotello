@@ -165,6 +165,8 @@ async function findByHandle(handle: string) {
     return { business: business as BioBusiness, movedTo: null };
 }
 
+import { stillRunning } from "@/lib/offers";
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     await connection();
 
@@ -701,7 +703,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             .select("id, slug, title, discount, availability")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
-            .gte("expires_at", today)
+            .or(stillRunning(today))
             .is("plan_paused_at", null)
             .order("created_at", { ascending: false })
             .limit(3),

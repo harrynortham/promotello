@@ -1,42 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
-import { OfferImageField } from "@/components/offer-image-field";
-import { OfferCard } from "@/components/offer-card";
-import { OffersHowItWorks } from "../how-it-works";
+import { OfferEditorShell } from "@/components/offer-editor-shell";
+import { OfferEditorFields } from "@/components/offer-editor-fields";
+import type { OfferKind } from "@/lib/offer-kinds";
 import {
-    OfferFields,
-    draftHeadline,
-    imageProblem,
     offerRow,
     offerSchema,
-    uploadOfferImage,
     type OfferInput,
     type OfferValues,
 } from "@/components/offer-fields";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { getCategoryGroups } from "@/lib/categories";
-import { availabilityLine, availabilityParts } from "@/lib/schedule";
+import { Card, CardContent } from "@/components/ui/card";
+import { availabilityParts } from "@/lib/schedule";
 import { createClient } from "@/utils/supabase/client";
 import { FiArrowRight } from "react-icons/fi";
 
 import { announceNewOffer } from "./actions";
-import { OfferStarters } from "@/components/offer-starters";
-import { DEFAULT_TERMS, templatesFor, type OfferTemplate } from "@/lib/offer-templates";
 
 type NewOfferFormProps = {
     businessId: string;
-    businessName: string;
     businessLogoUrl: string | null;
+    // False on Free with an offer already live.
+    canPutLive: boolean;
     defaultCategoryId: string | null;
     // The offer line from their preview email, when they came in by
     // "Use this offer" on the dashboard.
@@ -46,7 +38,6 @@ type NewOfferFormProps = {
     followers: number;
     // The business's top-level category, for picking offers to start
     // from. Null shows the ones that suit any trade.
-    categorySlug?: string | null;
     // Set only on Free, and only once the plan's one poster is spent:
     // which poster it is and what it currently opens. Telling somebody
     // here to put this offer on a poster would be telling them to do
@@ -59,28 +50,28 @@ const schema = offerSchema();
 
 export default function NewOfferForm({
     businessId,
-    businessName,
-    businessLogoUrl,
     defaultCategoryId,
     suggestedTitle = null,
     followers,
-    categorySlug = null,
     spentPoster,
-    canSchedule,
+    canPutLive,
 }: NewOfferFormProps) {
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    // The cropped image, shown in the preview before it's uploaded.
-    const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
-    const [categoryNames, setCategoryNames] = useState<Map<string, string>>(new Map());
+    // Free runs one live offer. The trigger refuses a second, so the
+    // button says so first rather than after they have written it;
+    // "Save for later" still works, because a draft is not live.
+    const canPublish = canPutLive;
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    // Every offer waits for a person, on every plan: 20261107090000
-    // dropped the auto-approve trigger, because "Plans now buy more
-    // offers and more reach, not a way past review." So there is no
-    // "live" branch to write here — it was unreachable from this form
-    // for a year, and two of us edited it believing it was on screen.
+    // An offer goes up when the shop presses publish (837c9cd). It is
+    // live the moment this is true, so everything below it is written
+    // in the past tense -- nobody is waiting for anybody.
+    //
+    // This comment used to say the opposite, and said so for long
+    // enough that the copy underneath drifted back to the review
+    // queue. If publishing ever goes behind review again, change the
+    // words here as well as the branch.
     const createdOffer = searchParams.get("created") === "live";
 
     // The Free plan includes one poster. Once it is spent, "put it on a
@@ -96,7 +87,7 @@ export default function NewOfferForm({
     // has ended" and points at what is on.
     const posterStep = spentPoster
         ? `The Free plan includes one poster, and yours ${spentPoster.pointsAt ? `points at ${spentPoster.pointsAt}` : "is already up"}. Pro gives you one for every spot, so each offer can have its own.`
-        : "A poster that opens your page works today, and shows this offer the moment it is live.";
+        : "A poster that opens your page is up today, and this offer is on it.";
 
     // The plans at the limit, where a second poster is the thing they
     // cannot have. Otherwise the designer — aimed at the business page,
@@ -108,20 +99,12 @@ export default function NewOfferForm({
         : `/business/${businessId}/qr/new`;
     const [errorMessage, setErrorMessage] = useState("");
 
-    // Offers to start from, chosen for their trade. Worked out once:
-    // the list cannot change while the form is open.
-    const [starters] = useState(() => templatesFor(categorySlug));
-    const [startedFrom, setStartedFrom] = useState<OfferTemplate | null>(null);
 
     const {
         register,
         handleSubmit,
         reset,
-        setError,
-        clearErrors,
         control,
-        setValue,
-        getValues,
         formState: { errors, isSubmitting },
     } = useForm<OfferInput, unknown, OfferValues>({
         resolver: zodResolver(schema),
@@ -138,9 +121,10 @@ export default function NewOfferForm({
             kindQuantity: "",
             kindItem: "",
             discount: "",
+            kindCondition: "",
             description: "",
             // Open on the answer most offers have: any time, everyone.
-            when: "any",
+
             availableDays: [],
             availableFrom: "",
             availableUntil: "",
@@ -153,52 +137,14 @@ export default function NewOfferForm({
     });
 
     // The category's name for the preview; the field itself stores its id.
-    useEffect(() => {
-        getCategoryGroups(createClient())
-            .then((groups) =>
-                setCategoryNames(
-                    new Map(
-                        groups.flatMap((group) => [
-                            [group.id, group.name] as const,
-                            ...group.subcategories.map(
-                                (sub) => [sub.id, sub.name] as const,
-                            ),
-                        ]),
-                    ),
-                ),
-            )
-            .catch(() => undefined);
-    }, []);
 
     const draft = useWatch({ control });
 
-    // Placeholders keep the card readable before the fields are filled in.
-    const preview = {
-        discount: draftHeadline(draft) || "Your offer",
-        title: draft.title?.trim() || "Your offer title",
-        description:
-            draft.description?.trim() ||
-            "Your description shows here, so customers know what they get.",
-        availability: availabilityLine(availabilityParts(draft)),
-        expiresAt: draft.expiresAt || undefined,
-        category: draft.category ? categoryNames.get(draft.category) : undefined,
-    };
-
-    async function onSubmit(values: OfferValues) {
+    // asDraft is "Save for later": the same offer, written down but
+    // not in front of anybody (20270331090000).
+    async function onSubmit(values: OfferValues, asDraft?: boolean | unknown) {
+        const saveAsDraft = asDraft === true;
         setErrorMessage("");
-
-        if (!imageFile) {
-            setError("root.image", {
-                message: "Add a photo. Offers with one are what people stop at in the listings.",
-            });
-            return;
-        }
-
-        const problem = imageProblem(imageFile);
-        if (problem) {
-            setError("root.image", { message: problem });
-            return;
-        }
 
         const supabase = createClient();
 
@@ -212,19 +158,6 @@ export default function NewOfferForm({
             return;
         }
 
-        let imageUrl: string | null = null;
-
-        if (imageFile) {
-            const upload = await uploadOfferImage(supabase, businessId, imageFile);
-
-            if ("error" in upload) {
-                setErrorMessage(upload.error ?? "The image couldn't be uploaded.");
-                return;
-            }
-
-            imageUrl = upload.url;
-        }
-
         // The database sets the slug from the business name and title.
         const { data: inserted, error } = await supabase.from("offers").insert({
             ...offerRow(values),
@@ -232,11 +165,11 @@ export default function NewOfferForm({
             created_by: user.id,
             slug: crypto.randomUUID(),
             redemption_count: 0,
-            image_url: imageUrl,
             // Live when they press publish (20270401090000). The
             // insert policy pins it to approved, so this agrees with
             // the database rather than deciding it.
             approval_status: "approved",
+            draft_at: saveAsDraft ? new Date().toISOString() : null,
         }).select("id").single();
 
         if (error || !inserted) {
@@ -252,45 +185,7 @@ export default function NewOfferForm({
         await announceNewOffer(inserted.id).catch(() => undefined);
 
         reset();
-        setImageFile(null);
-        setImagePreviewUrl(null);
         router.replace(`${pathname}?created=live`, { scroll: false });
-    }
-
-    // Pressing a starter fills every field the form asks for, including
-    // the ones a business forgets: an end date, and when it can be used.
-    // Nothing is saved — this is a draft to argue with.
-    function useStarter(template: OfferTemplate) {
-        const ends = new Date();
-        // Three months, which is long enough to be worth printing and
-        // short enough that a stale offer falls off the directory by
-        // itself.
-        ends.setMonth(ends.getMonth() + 3);
-
-        setValue("title", template.title, { shouldValidate: true });
-        setValue("kind", template.kind, { shouldValidate: true });
-        setValue("kindValue", template.value ? String(template.value) : "");
-        setValue("kindQuantity", template.quantity ? String(template.quantity) : "");
-        setValue("kindItem", template.item ?? "");
-        setValue("description", template.description, { shouldValidate: true });
-        setValue("terms", template.terms ?? DEFAULT_TERMS, { shouldValidate: true });
-        setValue("expiresAt", ends.toISOString().slice(0, 10), { shouldValidate: true });
-
-        // "Certain days and times" only where the timing is the offer.
-        const when = template.days?.length ? (template.from ? "times" : "days") : "any";
-
-        setValue("when", when);
-        setValue("availableDays", template.days ?? []);
-        setValue("availableFrom", template.from ?? "");
-        setValue("availableUntil", template.until ?? "");
-
-        setStartedFrom(template);
-        clearErrors();
-    }
-
-    function clearStarter() {
-        reset();
-        setStartedFrom(null);
     }
 
     if (createdOffer) {
@@ -323,7 +218,7 @@ export default function NewOfferForm({
                             it sat third behind two rows of "wait". */}
                         <div className="mt-7 rounded-xl bg-brand-paper p-5 text-left">
                             <p className="text-sm font-semibold text-brand-ink">
-                                {spentPoster ? "About your poster" : "While you wait: put a poster up"}
+                                {spentPoster ? "About your poster" : "Now put a poster up"}
                             </p>
 
                             <p className="mt-1.5 text-sm leading-6 text-brand-ink/75">
@@ -348,7 +243,7 @@ export default function NewOfferForm({
                                 nativeButton={false}
                                 variant="outline"
                             >
-                                View pending
+                                See your offers
                             </Button>
 
                             <Button
@@ -368,79 +263,57 @@ export default function NewOfferForm({
     }
 
     return (
-        <div className="text-brand-ink">
+        <div className="text-brand-paper">
             <div>
-                <BackButton href={`/business/${businessId}/offers`} />
+                <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
+                        // A field the editor no longer draws can still
+                        // fail the schema, and then the button did
+                        // nothing and said nothing. Say the first thing
+                        // that is wrong, wherever it lives.
+                        const first = Object.values(fieldErrors).find(
+                            (problem) => problem?.message,
+                        )?.message;
 
-                <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            New offer
-                        </p>
+                        setErrorMessage(
+                            typeof first === "string"
+                                ? first
+                                : "That didn't save. Have another look at the form.",
+                        );
+                    })} noValidate>
+                    <OfferEditorShell
+                        title="Drop an offer"
+                        intro="A reason to walk in today. It takes a minute."
+                        backHref={`/business/${businessId}/offers`}
+                        busy={isSubmitting}
+                        canPublish={canPublish}
+                        publishLabel="Put it live"
+                        onSaveDraft={() =>
+                            void handleSubmit((values) => onSubmit(values, true))()
+                        }
+                        preview={{
+                            kind: (draft.kind ?? "freebie") as OfferKind,
+                            kindValue: draft.kindValue,
+                            kindQuantity: draft.kindQuantity,
+                            kindItem: draft.kindItem,
+                            discount: draft.discount,
+                            ...availabilityParts(draft),
+                            condition: draft.kindCondition,
+                            description: draft.description,
+                            terms: draft.terms,
+                            expiresAt: draft.expiresAt,
+                        }}
+                    >
 
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                            Create an offer
-                        </h1>
+                        <OfferEditorFields
+                            register={register}
+                            // The form carries fields this component
+                            // never touches, so it takes them loosely.
+                            control={control as never}
+                            errors={errors}
+                            kind={(draft.kind ?? "freebie") as OfferKind}
+                        />
 
-                        <p className="mt-4 max-w-2xl leading-7 text-brand-ink/65">
-                            Our team checks every offer before customers see it,
-                            usually the same day. You will get an email when
-                            yours is approved. A few kinds of offer we
-                            can&apos;t publish:{" "}
-                            <Link
-                                href="/legal/restricted-businesses#offer-rules"
-                                className="font-medium text-brand-ink underline underline-offset-4"
-                            >
-                                see which
-                            </Link>
-                            .
-                        </p>
-                    </div>
-
-                    <div className="shrink-0">
-                        <OffersHowItWorks />
-                    </div>
-                </div>
-
-                <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <Card className="order-2 border-brand-ink/10 lg:order-1">
-                    <CardHeader>
-                        <CardTitle>Offer details</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-7">
-                            <OfferStarters
-                                templates={starters}
-                                chosen={startedFrom}
-                                onPick={useStarter}
-                                onClear={clearStarter}
-                            />
-
-                            <OfferImageField
-                                disabled={isSubmitting}
-                                error={errors.root?.image?.message}
-                                onChange={(file, previewUrl) => {
-                                    setImageFile(file);
-                                    setImagePreviewUrl(previewUrl);
-                                    if (file) clearErrors("root.image");
-                                }}
-                            />
-
-                            <Separator />
-
-                            <OfferFields
-                                register={register}
-                                errors={errors}
-                                control={control}
-                                setValue={setValue}
-                                getValues={getValues}
-                                businessId={businessId}
-                                canSchedule={canSchedule}
-                                defaultCategoryId={defaultCategoryId}
-                            />
-
-                            {errorMessage && (
+{errorMessage && (
                                 <Alert variant="destructive">
                                     <AlertTitle>Unable to create offer</AlertTitle>
 
@@ -449,52 +322,8 @@ export default function NewOfferForm({
                                     </AlertDescription>
                                 </Alert>
                             )}
-
-                            <Button
-                                type="submit"
-                                disabled={isSubmitting}
-                                variant="default"
-                                size="lg"
-                                className="w-full"
-                            >
-                                {isSubmitting
-                                    ? "Submitting offer…"
-                                    : "Submit offer"}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
-
-                <aside className="order-1 lg:order-2 lg:sticky lg:top-24">
-                    <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
-                            Preview
-                        </p>
-
-                        {/* Not a link: it's the real card customers see. */}
-                        <div className="mt-3 pointer-events-none">
-                            <OfferCard
-                                slug=""
-                                discount={preview.discount}
-                                title={preview.title}
-                                description={preview.description}
-                                availability={preview.availability}
-                                expiresAt={preview.expiresAt}
-                                category={preview.category}
-                                business={businessName}
-                                businessLogoUrl={businessLogoUrl}
-                                imageUrl={imagePreviewUrl}
-                                rawImage
-                            />
-                        </div>
-
-                        <p className="mt-3 text-xs leading-5 text-brand-ink/65">
-                            How your offer will look to customers as they
-                            browse. It updates as you type.
-                        </p>
-                    </div>
-                </aside>
-                </div>
+                    </OfferEditorShell>
+                </form>
             </div>
         </div>
     );

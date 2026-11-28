@@ -60,3 +60,17 @@ test("new customers only is carried into it", () => {
         /new customers only/i,
     );
 });
+
+// "Mon–Sat" is a name, not a word: lowering its first letter gave
+// "mon–Sat", which reads as a typo. "Weekdays" is a word and still
+// lowers.
+test("a shortened day keeps its capital in the sentence", () => {
+    const sentence = (days: number[]) =>
+        offerInOneSentence({
+            headline: { kind: "freebie", item: "a flat white" },
+            availability: { days, from: null, until: null, audience: "everyone" },
+        });
+
+    assert.match(sentence([1, 2, 3, 4, 5, 6]), /Mon–Sat/);
+    assert.match(sentence([1, 2, 3, 4, 5]), /weekdays/);
+});

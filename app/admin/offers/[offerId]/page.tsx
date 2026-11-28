@@ -45,7 +45,9 @@ function declineOf(action: string, metadata: unknown) {
 }
 
 const statusLabels: Record<string, string> = {
-    pending: "Waiting for review",
+    // Unreachable since offers publish on creation
+    // (20270401090000); kept so an old row reads as something.
+    pending: "Not published",
     approved: "Live",
     rejected: "Rejected",
     suspended: "Suspended",

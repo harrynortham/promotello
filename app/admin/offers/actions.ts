@@ -133,7 +133,9 @@ export async function correctOffer(
         kindQuantity: string;
         kindItem: string;
         discount: string;
-        when: string;
+        // Optional since the editor dropped the radio; the admin
+        // correction form still sends one.
+        when?: string;
         availableDays: number[];
         availableFrom: string;
         availableUntil: string;

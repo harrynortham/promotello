@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { stillRunning } from "@/lib/offers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -356,7 +357,7 @@ async function BusinessDashboardContent() {
                     .select("id", { count: "exact", head: true })
                     .eq("business_id", business.id)
                     .eq("approval_status", "approved")
-                    .gte("expires_at", today),
+                    .or(stillRunning(today)),
                 supabase
                     .from("offer_redemptions")
                     .select("id, offers!inner ( business_id )", { count: "exact", head: true })

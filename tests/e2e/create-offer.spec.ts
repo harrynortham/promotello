@@ -10,272 +10,226 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
-// The headline isn't typed any more: a type is chosen and the number it
-// needs is filled in, and we build "15% off" from those.
-async function fillOffer(page: import("@playwright/test").Page, title: string) {
-    await page.locator("#title").fill(title);
-    await page.locator("#category").selectOption({ label: "Cafés & coffee" });
-    await page.locator("#kind").selectOption("percent_off");
+// The editor (docs/restyle/mockups/57): a kind is chosen from pills and
+// the boxes that kind needs appear. Nothing here is typed as a headline
+// -- `title` and `discount` are both built by offerHeadline() on save,
+// which is why these tests look the offer up by the words it built.
+
+const describedAs = "An offer created by the automated E2E test suite.";
+const terms = "Valid during automated tests only. One per customer.";
+
+// 15% off <item>, which is also the headline it saves under.
+async function fillPercentOff(page: import("@playwright/test").Page, item: string) {
+    await page.getByRole("button", { name: "Percentage off", exact: true }).click();
     await page.locator("#kindValue").fill("15");
-    await page.locator("#description").fill("An offer created by the automated E2E test suite.");
+    await page.locator("#kindItem").fill(item);
+    await page.locator("#description").fill(describedAs);
     await page.locator("#expiresAt").fill("2030-12-31");
-    await page.locator("#terms").fill("Valid during automated tests only. One per customer.");
+    await page.locator("#terms").fill(terms);
 }
 
-// Weekdays until 10am, chosen rather than typed.
-async function fillWeekdayMornings(page: import("@playwright/test").Page) {
-    await page.getByLabel("Certain days and times").check();
-
-    for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri"]) {
+// Every day starts switched on, so weekdays means switching the weekend
+// off rather than switching five days on.
+async function weekdayMornings(page: import("@playwright/test").Page) {
+    for (const day of ["Sat", "Sun"]) {
         await page.getByRole("button", { name: day, exact: true }).click();
     }
 
     await page.locator("#availableUntil").fill("10:00");
 }
 
-test("business owner can create a new offer", async ({ page }) => {
-    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    const client = admin();
+const preview = (page: import("@playwright/test").Page) =>
+    page.getByRole("complementary", { name: "How customers will see it" });
 
-    await page.goto(`/business/${businessId}/offers/new`);
+const putItLive = (page: import("@playwright/test").Page) =>
+    page.getByRole("button", { name: "Put it live" });
 
-    // Without a picture it doesn't save at all.
-    await fillOffer(page, "E2E New Offer");
-    await fillWeekdayMornings(page);
-
-    // Said twice on purpose: under the pickers, and on the card beside
-    // the form, which is the one customers will read.
-    await expect(page.getByText("On your card: Weekdays, until 10am")).toBeVisible();
-    await expect(
-        page.locator("[data-slot=offer-card]").getByText("Weekdays, until 10am", { exact: true }),
-    ).toBeVisible();
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByText(/Add a photo/)).toBeVisible();
-
-    await page.locator("#image").setInputFiles("tests/fixtures/offer-photo.jpg");
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Use this image" }).click();
-    await expect(dialog).toBeHidden();
-
-    // The card beside the form is what they are making, so it shows the
-    // photo straight away — before it is uploaded, from the browser's own
-    // copy of it.
-    const inPreview = page.locator('[data-slot="offer-card"] img').first();
-    await expect(inPreview).toBeVisible();
-    await expect(inPreview).toHaveAttribute("src", /^blob:/);
-
-    await page.locator('button[type="submit"]').click();
-
-    // Every offer waits for review, whatever the business's plan.
-    // By role: Next's route announcer reads the same words out.
-    await expect(page.getByRole("heading", { name: "Your offer is with us" })).toBeVisible({
-        timeout: 20_000,
-    });
-
-    // And the one thing they can actually do while it is checked is the
-    // thing on offer. The poster used to be the third of three steps,
-    // two of which were "wait", and the only button was "Create another"
-    // — so the screen asked for another offer instead of a poster, at
-    // the one moment a new business is paying full attention.
-    await expect(page.getByText("While you wait: put a poster up")).toBeVisible();
-    await expect(
-        page.locator(`a[href="/business/${businessId}/qr/new"]`),
-    ).toBeVisible();
-
-    const { data: made } = await client
+// Finds what the form just built, since the business never typed a title.
+async function savedAs(businessId: string, headline: string) {
+    const { data } = await admin()
         .from("offers")
         .select(
-            "id, image_url, kind, kind_value, kind_item, discount, availability, available_days, available_from, available_until, audience, schedule_days",
+            "id, kind, kind_value, kind_item, kind_condition, title, discount, description, terms, availability, available_days, available_from, available_until, audience, schedule_days, expires_at",
         )
         .eq("business_id", businessId)
-        .eq("title", "E2E New Offer")
+        .eq("title", headline)
         .order("created_at", { ascending: false })
         .limit(1)
         .single();
 
-    try {
-        expect(made!.image_url, "the photo was uploaded with it").toMatch(/^https?:\/\//);
+    return data;
+}
 
-        // The type is saved beside the headline we wrote from it, so the
-        // offer can be filtered by type and the headline can't be mistyped.
+test("business owner can create a new offer", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const headline = "15% off E2E test coffee";
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    // No kind is chosen for anybody, so the form opens with pills and
+    // nothing under them.
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    await fillPercentOff(page, "E2E test coffee");
+    await weekdayMornings(page);
+
+    // The ticket beside the form is the thing customers will read, so
+    // it has to say the same as what saves.
+    // Exact: the ticket says the headline, and the sentence under it
+    // says the headline again inside a longer line.
+    await expect(preview(page).getByText(headline, { exact: true })).toBeVisible();
+    await expect(preview(page).getByText("Weekdays, until 10am", { exact: true })).toBeVisible();
+
+    await putItLive(page).click();
+
+    // An offer goes up when the shop presses publish: no queue, no wait.
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const made = await savedAs(businessId, headline);
+
+    try {
+        // The kind is saved beside the headline built from it, so an
+        // offer can be filtered by type and the headline cannot be
+        // mistyped.
         expect(made!.kind).toBe("percent_off");
         expect(Number(made!.kind_value)).toBe(15);
-        expect(made!.kind_item, "no item was given").toBeNull();
-        expect(made!.discount, "built from the type").toBe("15% off");
+        expect(made!.kind_item).toBe("E2E test coffee");
+        expect(made!.discount, "built from the kind").toBe(headline);
+        expect(made!.title, "and the title is the same words").toBe(headline);
 
-        // And when it can be used, in the columns and in the one line
+        // What the business actually wrote, kept as written.
+        expect(made!.description).toBe(describedAs);
+        expect(made!.terms).toBe(terms);
+        expect(made!.expires_at).toBe("2030-12-31");
+
+        // When it can be used, in the columns and in the one line
         // customers read.
         expect(made!.available_days).toEqual([1, 2, 3, 4, 5]);
         expect(made!.available_from, "an open start").toBeNull();
         expect(made!.available_until).toBe("10:00:00");
         expect(made!.audience).toBe("everyone");
-        expect(made!.availability, "built from the days and the time").toBe("Weekdays, until 10am");
+        expect(made!.availability).toBe("Weekdays, until 10am");
 
-        // Saying when it runs isn't asking the till to enforce it, and
-        // this business isn't on the plan that could.
+        // Saying when it runs isn't asking the till to enforce it.
         expect(made!.schedule_days, "nothing enforced").toBeNull();
     } finally {
-        await client.from("offers").delete().eq("id", made!.id);
-
-        const path = made!.image_url?.split("/offer-images/")[1];
-        if (path) await client.storage.from("offer-images").remove([path]);
+        await admin().from("offers").delete().eq("id", made!.id);
     }
 });
 
-// Choosing a photo used to swap the field for a cropper in the middle of
-// a long form, and people walked on without pressing Use this image. It
-// is a dialog now, which has to be answered one way or the other.
-test("a photo is cropped in a dialog, and only counts once it is confirmed", async ({ page }) => {
+// An offer with no end date is allowed, and expires_at carries the null
+// rather than a date far enough away to look like one.
+test("an offer can run until the shop stops it", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    const photo = "tests/fixtures/offer-photo.jpg";
+    const headline = "15% off E2E test forever";
 
     await page.goto(`/business/${businessId}/offers/new`);
-    await expect(page.locator("#title")).toBeVisible({ timeout: 15_000 });
+    // No kind is chosen for anybody, so the form opens with pills and
+    // nothing under them.
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
 
-    // Walking away from it leaves the form without a photo.
-    await page.locator("#image").setInputFiles(photo);
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("button", { name: "Use this image" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('img[src^="blob:"]')).toHaveCount(0);
+    await fillPercentOff(page, "E2E test forever");
 
-    await fillOffer(page, "E2E Cropped Offer");
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByText(/Add a photo/)).toBeVisible();
+    // Emptying the date is a real answer, said by its own pill.
+    await page.getByRole("button", { name: "Runs until I stop it" }).click();
+    await expect(page.locator("#expiresAt")).toHaveValue("");
 
-    // Confirming it fills the field, and the offer saves.
-    await page.locator("#image").setInputFiles(photo);
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Use this image" }).click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('img[src^="blob:"]').first()).toBeVisible();
+    // Nothing to count down to, so the ticket says nothing about an end.
+    await expect(preview(page).getByText(/^Ends /)).toHaveCount(0);
 
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByRole("heading", { name: "Your offer is with us" })).toBeVisible({
+    await putItLive(page).click();
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
         timeout: 20_000,
     });
 
-    const client = admin();
-    const { data: made } = await client
-        .from("offers")
-        .select("id, image_url")
-        .eq("business_id", businessId)
-        .eq("title", "E2E Cropped Offer")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
+    const made = await savedAs(businessId, headline);
 
     try {
-        expect(made!.image_url, "the cropped photo was uploaded").toMatch(/^https?:\/\//);
+        expect(made!.expires_at, "no end date at all").toBeNull();
     } finally {
-        await client.from("offers").delete().eq("id", made!.id);
-
-        // The upload itself, which deleting the row leaves behind.
-        const path = made!.image_url?.split("/offer-images/")[1];
-        if (path) await client.storage.from("offer-images").remove([path]);
+        await admin().from("offers").delete().eq("id", made!.id);
     }
 });
 
 // "Something else" is the only way to write a headline by hand, for the
-// offers none of the types fit.
+// offers none of the kinds fit.
 test("an offer that fits no type is written out in full", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    const client = admin();
+    const headline = "3rd half price E2E";
 
     await page.goto(`/business/${businessId}/offers/new`);
-    await expect(page.locator("#title")).toBeVisible({ timeout: 15_000 });
+    // No kind is chosen for anybody, so the form opens with pills and
+    // nothing under them.
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
 
-    await page.locator("#title").fill("E2E Something Else Offer");
-    await page.locator("#category").selectOption({ label: "Cafés & coffee" });
-    await page.locator("#kind").selectOption("other");
+    await page.getByRole("button", { name: "Something else", exact: true }).click();
 
-    // Only this type has a headline box at all.
-    await page.locator("#discount").fill("3rd half price");
+    // Only this kind has a headline box at all, and it has no number.
+    await page.locator("#discount").fill(headline);
     await expect(page.locator("#kindValue")).toHaveCount(0);
 
-    await page.locator("#description").fill("An offer created by the automated E2E test suite.");
+    await page.locator("#description").fill(describedAs);
     await page.locator("#expiresAt").fill("2030-12-31");
-    await page.locator("#terms").fill("Valid during automated tests only. One per customer.");
+    await page.locator("#terms").fill(terms);
 
-    await page.locator("#image").setInputFiles("tests/fixtures/offer-photo.jpg");
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Use this image" }).click();
-    await expect(dialog).toBeHidden();
-
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByRole("heading", { name: "Your offer is with us" })).toBeVisible({
+    await putItLive(page).click();
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
         timeout: 20_000,
     });
 
-    const { data: made } = await client
-        .from("offers")
-        .select("id, image_url, kind, kind_value, kind_quantity, kind_item, discount")
-        .eq("business_id", businessId)
-        .eq("title", "E2E Something Else Offer")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
+    const made = await savedAs(businessId, headline);
 
     try {
         expect(made!.kind).toBe("other");
-        expect(made!.discount, "exactly as it was written").toBe("3rd half price");
-        expect([made!.kind_value, made!.kind_quantity, made!.kind_item], "nothing else to save").toEqual([
-            null,
-            null,
-            null,
-        ]);
+        expect(made!.discount, "exactly as it was written").toBe(headline);
+        expect(
+            [made!.kind_value, made!.kind_item, made!.kind_condition],
+            "nothing else to save",
+        ).toEqual([null, null, null]);
     } finally {
-        await client.from("offers").delete().eq("id", made!.id);
-
-        const path = made!.image_url?.split("/offer-images/")[1];
-        if (path) await client.storage.from("offer-images").remove([path]);
+        await admin().from("offers").delete().eq("id", made!.id);
     }
 });
 
-// "Who is it for?" is the other half of the line, and the only thing on
+// "Who's it for?" is the other half of the line, and the only thing on
 // the form that says it.
 test("an offer for new customers only says so on its card", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    const client = admin();
+    const headline = "15% off E2E test newcomers";
 
     await page.goto(`/business/${businessId}/offers/new`);
-    await expect(page.locator("#title")).toBeVisible({ timeout: 15_000 });
+    // No kind is chosen for anybody, so the form opens with pills and
+    // nothing under them.
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
 
-    await fillOffer(page, "E2E New Customers Offer");
-    await page.getByLabel("New customers only").check();
-    await expect(page.getByText("On your card: Any time · New customers only")).toBeVisible();
-    await expect(
-        page.locator("[data-slot=offer-card]").getByText("Any time · New customers only", { exact: true }),
-    ).toBeVisible();
+    await fillPercentOff(page, "E2E test newcomers");
+    await page.getByRole("button", { name: "New customers only", exact: true }).click();
 
-    await page.locator("#image").setInputFiles("tests/fixtures/offer-photo.jpg");
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Use this image" }).click();
-    await expect(dialog).toBeHidden();
+    // Every day left switched on is the same as no days at all, so the
+    // line reads "Any time" rather than listing all seven.
+    await expect(preview(page).getByText("Any time · New customers only")).toBeVisible();
 
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByRole("heading", { name: "Your offer is with us" })).toBeVisible({
+    await putItLive(page).click();
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
         timeout: 20_000,
     });
 
-    const { data: made } = await client
-        .from("offers")
-        .select("id, image_url, availability, audience, available_days")
-        .eq("business_id", businessId)
-        .eq("title", "E2E New Customers Offer")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
+    const made = await savedAs(businessId, headline);
 
     try {
         expect(made!.audience).toBe("new_customers");
         expect(made!.available_days, "any time, so no days").toBeNull();
         expect(made!.availability).toBe("Any time · New customers only");
     } finally {
-        await client.from("offers").delete().eq("id", made!.id);
-
-        const path = made!.image_url?.split("/offer-images/")[1];
-        if (path) await client.storage.from("offer-images").remove([path]);
+        await admin().from("offers").delete().eq("id", made!.id);
     }
 });

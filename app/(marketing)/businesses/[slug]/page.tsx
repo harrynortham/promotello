@@ -116,6 +116,8 @@ function LoadingState() {
     );
 }
 
+import { stillRunning } from "@/lib/offers";
+
 export async function generateMetadata({
     params,
 }: BusinessPageProps): Promise<Metadata> {
@@ -403,7 +405,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
         .eq("business_id", businessId)
         // A preview also shows offers still waiting for approval.
         .in("approval_status", isPreview ? ["approved", "pending"] : ["approved"])
-        .gte("expires_at", today)
+        .or(stillRunning(today))
         .is("plan_paused_at", null)
         .order("created_at", { ascending: false });
 

@@ -1,0 +1,20 @@
+-- The offer's category, written down twice.
+--
+-- `offers.category` is a text column from the very first migration
+-- (20261012080000_offers_base.sql). `category_id` arrived with the
+-- category table (20261024100000_categories.sql) and is what every
+-- query since reads; nothing in the app selects the text column any
+-- more.
+--
+-- The editor (docs/restyle/mockups/57) stopped asking which category
+-- an offer is in. An offer belongs to a business and the business is
+-- already filed under one, so asking again only invited the two to
+-- disagree. With nothing left to write into it, a not null column
+-- meant no offer could be created at all -- and because the field was
+-- no longer on screen, the form simply did nothing when you pressed
+-- "Put it live".
+--
+-- Kept rather than dropped: the rows that have it are not wrong, and a
+-- column nobody reads costs nothing to leave sitting there. Dropping
+-- it is a separate decision, with a separate migration.
+alter table public.offers alter column category drop not null;

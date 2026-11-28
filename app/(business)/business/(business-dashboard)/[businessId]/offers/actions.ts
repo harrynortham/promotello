@@ -5,31 +5,6 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/utils/supabase/server";
 
-// Tells us an offer is waiting. Called when one is created, and when an
-// edit sends a live one back for review — an offer reaches nobody until
-// someone looks at it, and nothing else was saying so.
-export async function offerWaitingForReview(offerId: string) {
-    const supabase = await createClient();
-
-    const [{ data: { user } }, { data: offer }] = await Promise.all([
-        supabase.auth.getUser(),
-        supabase.from("offers").select("business_id").eq("id", offerId).maybeSingle(),
-    ]);
-
-    if (!user?.email || !offer) return { alerted: false };
-
-    // Only the business's own people can put an offer in the queue, so
-    // only they can make us an email about one.
-    const { data: canManage } = await supabase.rpc("is_business_member", {
-        requested_business_id: offer.business_id,
-        minimum_role: "admin",
-    });
-
-    if (!canManage) return { alerted: false };
-
-    const { sent } = await alertNewOffer(offerId, user.email);
-    return { alerted: sent > 0 };
-}
 
 // A live offer's wording, discount or terms changed.
 //
@@ -37,7 +12,7 @@ export async function offerWaitingForReview(offerId: string) {
 // it waited. It stays up now and this is the notice
 // (20270401090000): the eyes stay on it, and the shop is never
 // closed by an edit.
-export async function offerEditWaitingForReview(offerId: string) {
+export async function tellUsTheOfferChanged(offerId: string) {
     const supabase = await createClient();
 
     const [{ data: { user } }, { data: offer }] = await Promise.all([
@@ -137,4 +112,43 @@ export async function runOfferAgain(offerId: string) {
 
     revalidatePath(`/business/${business_id}/offers`);
     return { offerId: created.id as string };
+}
+
+// "Save for later": the offer exists but no customer can see it.
+//
+// draft_at is what hides it (20270331090000), and the plan limit
+// skips drafts, so a Free business with one live offer can still
+// write the next one.
+export async function saveOfferAsDraft(offerId: string) {
+    const { supabase, offer } = await offerForMember(offerId);
+    if (!offer) return { error: "We couldn't find that offer." };
+
+    const { error } = await supabase
+        .from("offers")
+        .update({ draft_at: new Date().toISOString() })
+        .eq("id", offerId);
+
+    if (error) return { error: error.message };
+
+    revalidatePath(`/business/${offer.business_id}/offers`);
+    return {};
+}
+
+// And out of the drawer: "Finish it" on a draft.
+export async function putOfferLive(offerId: string) {
+    const { supabase, offer } = await offerForMember(offerId);
+    if (!offer) return { error: "We couldn't find that offer." };
+
+    const { error } = await supabase
+        .from("offers")
+        .update({ draft_at: null })
+        .eq("id", offerId);
+
+    // The Free plan's one live offer is counted by a trigger, so a
+    // second one is refused there with its own message rather than
+    // being checked twice.
+    if (error) return { error: error.message };
+
+    revalidatePath(`/business/${offer.business_id}/offers`);
+    return {};
 }

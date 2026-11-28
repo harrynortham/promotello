@@ -299,7 +299,9 @@ export function isLiveOffer(offer: OfferForPlan) {
 
     return (
         ["pending", "approved"].includes(offer.approval_status) &&
-        offer.expires_at >= today &&
+        // Null runs until the shop stops it (20270404090000), and
+        // that still occupies the Free plan's one live slot.
+        (offer.expires_at === null || offer.expires_at >= today) &&
         offer.plan_paused_at === null
     );
 }

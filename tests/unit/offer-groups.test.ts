@@ -66,7 +66,10 @@ test("every offer lands in exactly one pile", () => {
 
 test("why it is not live, in the order it matters", () => {
     assert.equal(whyNotLive(base), null);
-    assert.equal(whyNotLive({ ...base, approval_status: "pending" }), "Waiting on us");
+    // Unreachable since offers publish on creation
+    // (20270401090000), and the label says that rather than implying
+    // a queue.
+    assert.equal(whyNotLive({ ...base, approval_status: "pending" }), "Not published");
     assert.equal(whyNotLive({ ...base, paused_at: "2026-11-01T00:00:00Z" }), "Paused by you");
     assert.match(whyNotLive({ ...base, plan_paused_at: "2026-11-01T00:00:00Z" })!, /Free plan/);
 

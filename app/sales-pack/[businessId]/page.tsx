@@ -44,6 +44,8 @@ import { PrintToolbar } from "./print-toolbar";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
+import { stillRunning } from "@/lib/offers";
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const robots = { index: false, follow: false };
 
@@ -231,7 +233,7 @@ async function Pack({ params }: PageProps) {
                 .select("title, description, discount, availability, terms")
                 .eq("business_id", businessId)
                 .eq("approval_status", "approved")
-                .gte("expires_at", today)
+                .or(stillRunning(today))
                 .is("plan_paused_at", null)
                 .order("created_at", { ascending: false })
                 .limit(2),

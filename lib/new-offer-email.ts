@@ -24,6 +24,8 @@ function expiryLabel(expiresAt: string | null) {
     });
 }
 
+import { stillRunning } from "@/lib/offers";
+
 export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken: string): Email {
     const business = offer.businesses?.name ?? "A business you follow";
     const offerUrl = absoluteUrl(`/offers/${offer.slug}`);
@@ -203,7 +205,7 @@ export async function retryOfferAnnouncements({ onlyOffer, limit = 20 }: { onlyO
         .select("id, business_id")
         .eq("approval_status", "approved")
         .is("plan_paused_at", null)
-        .gte("expires_at", today)
+        .or(stillRunning(today))
         .gte("updated_at", since)
         .limit(limit);
 

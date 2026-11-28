@@ -178,12 +178,19 @@ export function availabilityParts(values: {
 }) {
     const audience = values.audience === "new_customers" ? "new_customers" : "everyone";
 
-    if (values.when !== "days" && values.when !== "times") {
+    // The old form had a "When can it be used?" radio deciding whether
+    // the days and times counted. The editor (mockup 57) has no such
+    // radio -- the pills and the time fields are simply there -- so
+    // when nothing says otherwise, what was filled in is what counts.
+    const asked = values.when === "days" || values.when === "times";
+    const radioless = values.when === undefined || values.when === null || values.when === "";
+
+    if (!asked && !radioless) {
         return { days: null, from: null, until: null, audience } as const;
     }
 
     const days = weekdayOrder.filter((day) => values.availableDays?.includes(day)).sort((a, b) => a - b);
-    const timed = values.when === "times";
+    const timed = values.when === "times" || radioless;
 
     return {
         days: days.length > 0 ? days : null,

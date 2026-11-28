@@ -89,7 +89,7 @@ export function qrTarget(code: QrCodeRow, today: string, hasPro = true): QrTarge
             return { kind: "offer", live: false, name: offer.title, problem: "Waiting to be reviewed." };
         }
 
-        if (offer.expires_at < today) {
+        if (offer.expires_at !== null && offer.expires_at < today) {
             return { kind: "offer", live: false, name: offer.title, problem: "This offer has ended." };
         }
 

@@ -27,7 +27,8 @@ export function groupOf(offer: GroupableOffer, today: string): OfferGroup {
     // still a draft, not an ended offer.
     if (offer.draft_at) return "drafts";
 
-    if (offer.expires_at < today) return "ended";
+    // No end date: it has not ended, and never will on its own.
+    if (offer.expires_at !== null && offer.expires_at < today) return "ended";
 
     // Rejected and suspended sit with Live rather than disappearing.
     // They are the ones a business most wants to find, and the list
@@ -61,7 +62,7 @@ export function whyNotLive(offer: GroupableOffer): string | null {
     // Nothing creates a pending offer any more (20270401090000) and
     // the migration approved the ones that were waiting. Kept so a row
     // that somehow gets there is explained rather than looking live.
-    if (offer.approval_status === "pending") return "Waiting on us";
+    if (offer.approval_status === "pending") return "Not published";
     if (offer.approval_status === "rejected") return "Needs changes";
     if (offer.approval_status === "suspended") return "Suspended";
     return null;

@@ -39,12 +39,15 @@ test("the form agrees with the policy", () => {
 // The edit used to withhold the rewritten words and leave the old
 // ones in front of customers until somebody here answered.
 test("an edit saves every field rather than holding some back", () => {
-    assert.match(EDIT_FORM, /\.update\(\{ \.\.\.row, image_url: imageUrl \}\)/);
+    // One update with the whole row. The editor no longer carries a
+    // picture (mockup 57), so the row is all there is to save.
+    assert.match(EDIT_FORM, /\.update\(row\)/);
     assert.doesNotMatch(EDIT_FORM, /submit_offer_edit/);
+    assert.doesNotMatch(EDIT_FORM, /offer_edits/);
 });
 
 test("a rewrite still sends a notice", () => {
-    assert.match(EDIT_FORM, /offerEditWaitingForReview\(offerId\)/);
+    assert.match(EDIT_FORM, /tellUsTheOfferChanged\(offerId\)/);
 });
 
 // Suspension is a different path and has to survive: it is the only

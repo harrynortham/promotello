@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { stillRunning } from "@/lib/offers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
@@ -147,7 +148,7 @@ async function QrContent({ params, searchParams }: PageProps) {
             .select("id, title, discount, description, approval_status")
             .eq("business_id", businessId)
             .in("approval_status", ["approved", "pending"])
-            .gte("expires_at", today)
+            .or(stillRunning(today))
             .is("plan_paused_at", null)
             .order("created_at", { ascending: false }),
         supabase

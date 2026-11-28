@@ -261,6 +261,7 @@ async function OfferContent({ params }: OfferPageProps) {
 
     const isExpired =
         Boolean(offer.expires_at) &&
+        offer.expires_at !== null &&
         offer.expires_at.slice(0, 10) < today;
 
     const daysLeft = Math.round(

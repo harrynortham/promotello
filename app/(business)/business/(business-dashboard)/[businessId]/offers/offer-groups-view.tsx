@@ -69,7 +69,9 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
         <article className="rounded-3xl bg-brand-paper px-6 py-6 text-brand-ink sm:px-[34px] sm:py-[26px]">
             <div className="flex flex-wrap items-center gap-3">
                 <Status label={stopped ?? "Live now"} />
-                <span className="text-sm text-brand-ink/60">Ends {day(offer.expires_at)}</span>
+                {offer.expires_at && (
+                    <span className="text-sm text-brand-ink/60">Ends {day(offer.expires_at)}</span>
+                )}
             </div>
 
             <h3 className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight">

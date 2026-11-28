@@ -16,6 +16,12 @@ function lowerFirst(value: string) {
     // "Free flat white" is a headline; inside a sentence it is "a free
     // flat white". Only the first letter, so "2 for 1" and names keep
     // their shape.
+    //
+    // A shortened day is a name: "Mon-Sat" lowered reads "mon-Sat",
+    // which is worse than leaving it alone. Only the abbreviations,
+    // so "Weekdays" and "Mondays" still lower the way they read.
+    if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/.test(value)) return value;
+
     return value.charAt(0).toLowerCase() + value.slice(1);
 }
 

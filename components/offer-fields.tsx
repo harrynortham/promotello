@@ -15,6 +15,8 @@ import { useWatch } from "react-hook-form";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { OfferSection } from "@/components/offer-editor-shell";
+import { offerInOneSentence } from "@/lib/offer-sentence";
 import { CategorySelect, nativeSelectClassName } from "@/components/category-select";
 import { FieldError, invalidProps } from "@/components/field-error";
 import {
@@ -29,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/utils/supabase/client";
 import {
     HEADLINE_MAX,
+    CONDITION_MAX,
     ITEM_MAX,
     OFFER_KINDS,
     isOfferKind,
@@ -69,6 +72,8 @@ export const kindFields = {
     kindValue: z.string().trim(),
     kindQuantity: z.string().trim(),
     kindItem: z.string().trim(),
+    // What they have to buy to get it; empty when there is nothing.
+    kindCondition: z.string().trim().max(CONDITION_MAX, `Keep this under ${CONDITION_MAX} characters.`),
     // Only "Something else" writes the headline by hand.
     discount: z.string().trim(),
 };
@@ -83,7 +88,10 @@ export type KindInput = z.input<ReturnType<typeof offerKindSchema>>;
 // and times under it only mean anything for the two it names, and
 // offerRow() clears them when it doesn't.
 export const availabilityFields = {
-    when: z.enum(["any", "days", "times"]),
+    // The editor has no "When can it be used?" radio any more
+    // (mockup 57): the day pills and the time fields are the answer.
+    // Optional so the screens that still ask can keep asking.
+    when: z.enum(["any", "days", "times"]).optional(),
     availableDays: z.array(z.number()),
     availableFrom: z.string(),
     availableUntil: z.string(),
@@ -110,10 +118,20 @@ export function offerCorrectionSchema() {
 export type CorrectionInput = z.input<ReturnType<typeof offerCorrectionSchema>>;
 
 function checkAvailability(
-    values: { when: string; availableDays: number[]; availableFrom: string; availableUntil: string },
+    values: { when?: string; availableDays: number[]; availableFrom: string; availableUntil: string },
     ctx: z.RefinementCtx,
 ) {
     if (values.when === "any") return;
+
+    // The editor (mockup 57) dropped the "When can it be used?" radio,
+    // so `when` is simply absent there. Every day pill starts switched
+    // on and an empty list means "every day" -- availabilityParts()
+    // turns it into no days at all, which reads as "Any time".
+    //
+    // Without this the pills looked full, the form refused to save and
+    // the only explanation was an error on a field the editor does not
+    // draw, so "Put it live" did nothing and said nothing.
+    if (values.when === undefined || values.when === null || values.when === "") return;
 
     if (values.availableDays.length === 0) {
         ctx.addIssue({ code: "custom", path: ["availableDays"], message: "Pick at least one day." });
@@ -137,15 +155,31 @@ function checkAvailability(
 
 export function offerSchema({ minRedemptions = 1, allowPastExpiry = false } = {}) {
     return z.object({
-        title: requiredText("The title", { min: 2, max: 160 }),
-        category: z.string().min(1, "Choose a category."),
+        // Neither is asked for any more: the editor (mockup 57) has no
+        // title box and no category picker. The headline the business
+        // chooses becomes the title in offerRow below, and the category
+        // comes from the business itself.
+        //
+        // They have to stay optional rather than be deleted, because
+        // both still ride along in the form's values -- and while they
+        // were required, every publish failed validation on a field
+        // that was not on screen, so the button did nothing and said
+        // nothing.
+        title: z.string().max(160, "Keep the title under 160 characters.").optional(),
+        category: z.string().optional(),
         ...kindFields,
         ...availabilityFields,
-        description: requiredText("The description", { min: 2, max: 5000 }),
+        // Optional: the offer already says itself, and offerRow falls
+        // back to that sentence when this is left empty. The column
+        // is still not null, so something always lands in it.
+        description: z.string().trim().max(5000, "Keep the description under 5000 characters."),
+        // Empty runs until they stop it (20270404090000).
         expiresAt: z
             .string()
-            .min(1, "Choose when the offer ends.")
-            .refine((value) => allowPastExpiry || value >= todayInUk(), "Choose today or a later date."),
+            .refine(
+                (value) => value === "" || allowPastExpiry || value >= todayInUk(),
+                "Choose today or a later date.",
+            ),
         maxRedemptions: z
             .string()
             .trim()
@@ -168,7 +202,7 @@ export type OfferValues = z.output<ReturnType<typeof offerSchema>>;
 // for on a freebie. Messages land under their own field and say what to
 // do, the way lib/validation.ts writes them.
 function checkKind(
-    values: { kind: string; kindValue: string; kindQuantity: string; kindItem: string; discount: string },
+    values: { kind: string; kindValue: string; kindQuantity: string; kindItem: string; kindCondition?: string; discount: string },
     ctx: z.RefinementCtx,
 ) {
     const kind = values.kind;
@@ -237,6 +271,7 @@ type KindFields = {
     kindValue?: string | null;
     kindQuantity?: string | null;
     kindItem?: string | null;
+    kindCondition?: string | null;
     discount?: string | null;
 };
 
@@ -248,12 +283,14 @@ function kindParts(values: KindFields) {
     const amount = (values.kindValue ?? "").trim();
     const count = (values.kindQuantity ?? "").trim();
     const item = (values.kindItem ?? "").trim();
+    const condition = (values.kindCondition ?? "").trim();
 
     return {
         kind,
         value: kindTakes(kind, "value") && amount !== "" ? Number(amount) : null,
         quantity: kindTakes(kind, "quantity") && count !== "" ? Number(count) : null,
         item: (kindTakes(kind, "item") && item.slice(0, ITEM_MAX)) || null,
+        condition: (kindTakes(kind, "item") && condition.slice(0, CONDITION_MAX)) || null,
         text: values.discount ?? "",
     };
 }
@@ -275,6 +312,7 @@ export function kindRow(values: KindFields) {
         kind_value: parts.value,
         kind_quantity: parts.quantity,
         kind_item: parts.item,
+        kind_condition: parts.condition,
     };
 }
 
@@ -283,11 +321,30 @@ export function kindRow(values: KindFields) {
 export function offerRow(values: OfferValues) {
     const parts = availabilityParts(values);
 
+    const kind = kindRow(values);
+
+    // The editor asks what the offer is, not how to advertise it
+    // (mockup 57): there is no title, description or terms box any
+    // more. They are still columns every other surface reads, so they
+    // are written from the same parts the ticket is -- one wording,
+    // not two that can disagree.
     return {
-        title: values.title,
-        category_id: values.category,
-        ...kindRow(values),
-        description: values.description,
+        title: kind.discount,
+        // `|| null`, not `?? null`: the field holds "" when the
+        // business has no category, and "" is not a uuid -- Postgres
+        // refused the whole insert, so those businesses could not
+        // create an offer at all.
+        category_id: values.category || null,
+        ...kind,
+        // Theirs when they write one. Otherwise the offer says itself,
+        // which is better than an empty line on the card.
+        description:
+            values.description?.trim() ||
+            offerInOneSentence({
+                headline: kindParts(values),
+                availability: parts,
+                expiresAt: values.expiresAt,
+            }),
         // Built, never typed, so every card says it the same way.
         availability: availabilityLine(parts),
         available_days: parts.days,
@@ -297,8 +354,12 @@ export function offerRow(values: OfferValues) {
         // The same answer again, in the columns the till reads — only
         // when the business asked for it to be enforced.
         ...enforcedSchedule(parts, values.enforceSchedule),
-        expires_at: values.expiresAt,
-        terms: values.terms,
+        // Null, not "", or the date column refuses it.
+        expires_at: values.expiresAt || null,
+        // Theirs when they write one; otherwise the line the editor
+        // prints under the cap, which is what redeem_offer() has
+        // always enforced anyway.
+        terms: values.terms?.trim() || "Each customer can grab it once.",
         max_redemptions: values.maxRedemptions,
     };
 }
@@ -899,6 +960,7 @@ export function OfferFields({
 
     return (
         <>
+            <OfferSection title="The offer">
             <div className="space-y-2">
                 <Label htmlFor="title">
                     Offer title <Required />
@@ -959,6 +1021,9 @@ export function OfferFields({
 
             {/* Same invariance as the kind picker above: the names and
                 rules are the same object (availabilityFields). */}
+            </OfferSection>
+
+            <OfferSection title="When it works">
             <OfferAvailabilityFields
                 register={register as unknown as UseFormRegister<AvailabilityInput>}
                 errors={errors as FieldErrors<AvailabilityInput>}
@@ -969,7 +1034,9 @@ export function OfferFields({
                 canSchedule={canSchedule}
                 currentLine={currentLine}
             />
+            </OfferSection>
 
+            <OfferSection title="Limits">
             <div className="space-y-2">
                 <Label htmlFor="expiresAt">
                     Expiry date <Required />
@@ -1002,8 +1069,6 @@ export function OfferFields({
                 </p>
             </div>
 
-            <Separator />
-
             <div className="space-y-2">
                 <Label htmlFor="terms">
                     Terms and conditions <Required />
@@ -1018,6 +1083,7 @@ export function OfferFields({
                 />
                 <FieldError id="terms-error" message={errors.terms?.message} />
             </div>
+            </OfferSection>
         </>
     );
 }

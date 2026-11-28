@@ -26,18 +26,27 @@ export function Ticket({
     notch?: number;
     className?: string;
 }) {
-    const circle = (side: string) =>
-        `radial-gradient(circle ${notch}px at ${side} 50%, #0000 98%, #000) ${
-            side === "0" ? "left" : "right"
-        }/51% 100% no-repeat`;
+    // Position, size and repeat belong to the mask shorthand, not to
+    // mask-image: passing the whole thing as maskImage made the
+    // browser throw all of it away, so the notches never cut.
+    const image = [
+        `radial-gradient(circle ${notch}px at 0 50%, #0000 98%, #000)`,
+        `radial-gradient(circle ${notch}px at 100% 50%, #0000 98%, #000)`,
+    ].join(", ");
 
-    const mask = `${circle("0")}, ${circle("100%")}`;
+    const mask = {
+        maskImage: image,
+        maskPosition: "left, right",
+        maskSize: "51% 100%",
+        maskRepeat: "no-repeat",
+        WebkitMaskImage: image,
+        WebkitMaskPosition: "left, right",
+        WebkitMaskSize: "51% 100%",
+        WebkitMaskRepeat: "no-repeat",
+    };
 
     return (
-        <div
-            className={cn("rounded-[22px]", className)}
-            style={{ WebkitMaskImage: mask, maskImage: mask }}
-        >
+        <div className={cn("rounded-[22px]", className)} style={mask}>
             {children}
         </div>
     );

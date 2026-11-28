@@ -117,11 +117,36 @@ test("an item arrives tidy, however it was typed", () => {
         "trimmed to what a headline takes",
     );
 
+    // Two fields, one headline: "a flat white" and "any breakfast"
+    // read as one line (mockup 57).
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "a flat white", condition: "any breakfast" }),
+        "Free flat white with any breakfast",
+    );
+
+    // Typed into its own field, so it arrives with a capital and has
+    // to lose it after "with" -- but only where it is plainly not a
+    // name.
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "A flat white", condition: "Any breakfast" }),
+        "Free flat white with any breakfast",
+    );
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "A pastry", condition: "Costa coffee" }),
+        "Free pastry with Costa coffee",
+        "a name keeps its capital",
+    );
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "a flat white", condition: "" }),
+        "Free flat white",
+        "nothing to buy, nothing added",
+    );
+
     // On a word, not mid-word: "flat white with any brea" is worse
     // than a shorter headline.
     assert.equal(
-        offerHeadline({ kind: "freebie", item: "flat white with any breakfast and a pastry" }),
-        "Free flat white with any breakfast and",
+        offerHeadline({ kind: "freebie", item: "flat white and a pastry too please" }),
+        "Free flat white and a pastry",
     );
 });
 

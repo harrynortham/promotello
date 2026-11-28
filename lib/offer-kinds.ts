@@ -103,20 +103,21 @@ export const OFFER_KINDS: OfferKindSpec[] = [
     },
 ];
 
-// How long "what do they get" can be.
+// How long "what do they get" and "when they buy" can each be.
 //
-// 24 was too short for the thing it describes: a freebie is usually a
-// thing plus the condition you get it on, and "flat white with any
-// breakfast" is 29. 34 fits that without a second field.
-export const ITEM_MAX = 34;
-// And how long the headline built from it can be.
+// The editor asks them separately (mockup 57), so the item is a short
+// noun again -- "a flat white" -- and the thing you have to buy to
+// get it lives in its own field and its own column.
+export const ITEM_MAX = 24;
+export const CONDITION_MAX = 24;
+
+// And how long the headline built from them can be.
 //
-// It has to be at least ITEM_MAX plus the longest prefix a kind adds
-// ("2 for 1 on " is 11), or raising the item achieves nothing because
-// this cuts first. The headline shows on the ticket and the dashboard
-// cards, both of which wrap; posters and share images use the offer's
-// title, which has its own length.
-export const HEADLINE_MAX = ITEM_MAX + 12;
+// It has to hold the longest construction the templates make: a kind
+// prefix ("2 for 1 on " is 11), the item, " with ", and the
+// condition. Shorter than that and raising a field changes nothing,
+// because this cuts first.
+export const HEADLINE_MAX = 11 + ITEM_MAX + 6 + CONDITION_MAX;
 
 export function isOfferKind(value: string | null | undefined): value is OfferKind {
     return OFFER_KINDS.some((spec) => spec.kind === value);
@@ -170,11 +171,42 @@ function cleanItem(item: string | null | undefined) {
     return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd();
 }
 
+// A field filled in on its own line arrives capitalised -- "Any
+// breakfast" -- and then reads wrong after "with". Only a leading
+// word that is plainly not a name is lowered, so "Costa coffee" keeps
+// its C.
+const QUANTIFIERS = new Set([
+    "any",
+    "all",
+    "every",
+    "each",
+    "both",
+    "one",
+    "two",
+    "three",
+    "your",
+    "their",
+    "our",
+    "some",
+]);
+
+function midSentence(value: string) {
+    const [first, ...rest] = value.split(" ");
+
+    if (!first) return value;
+
+    return QUANTIFIERS.has(first.toLowerCase())
+        ? [first.toLowerCase(), ...rest].join(" ")
+        : value;
+}
+
 export type HeadlineParts = {
     kind: OfferKind;
     value?: number | string | null;
     quantity?: number | string | null;
     item?: string | null;
+    // What they have to buy to get it: "any breakfast".
+    condition?: string | null;
     // "Something else": the headline as written.
     text?: string | null;
 };
@@ -182,11 +214,18 @@ export type HeadlineParts = {
 // The one place a headline is assembled. An incomplete set of parts gives
 // an empty string rather than a half-written one — the form shows it as
 // they type, and "20% off" shouldn't flash past as "% off".
-export function offerHeadline({ kind, value, quantity, item, text }: HeadlineParts): string {
+export function offerHeadline({ kind, value, quantity, item, condition, text }: HeadlineParts): string {
     const amount = value === null || value === undefined || value === "" ? null : Number(value);
     const count = quantity === null || quantity === undefined || quantity === "" ? null : Number(quantity);
-    const about = cleanItem(item);
+    const bare = cleanItem(item);
     const hasAmount = amount !== null && Number.isFinite(amount) && amount > 0;
+
+    // "A flat white" + "Any breakfast" reads "flat white with any
+    // breakfast". The article is dropped from both, the same reason:
+    // people answer the question they were asked, and the condition
+    // lands mid-sentence so its capital goes too.
+    const buys = midSentence(cleanItem(condition));
+    const about = bare && buys ? `${bare} with ${buys}` : bare;
 
     switch (kind) {
         case "percent_off":
