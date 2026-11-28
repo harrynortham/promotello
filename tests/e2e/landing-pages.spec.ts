@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // Pages built for search: one per neighbourhood and one per subcategory,
 // with their own titles, canonical addresses and sitemap entries.
@@ -22,6 +23,8 @@ async function busyArea() {
 }
 
 test("each neighbourhood has its own page", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     const area = await busyArea();
 
     await page.goto(`/explore/bristol/${area.slug}`);
@@ -41,6 +44,8 @@ test("each neighbourhood has its own page", async ({ page }) => {
 });
 
 test("areas with no businesses yet aren't indexed, and unknown ones are not found", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     const [{ data: areas }, { data: used }] = await Promise.all([
         admin().from("areas").select("id, slug, cities!inner ( slug )").eq("cities.slug", "bristol").eq("is_active", true),
         admin().from("business_locations").select("area_id"),
@@ -58,6 +63,8 @@ test("areas with no businesses yet aren't indexed, and unknown ones are not foun
 });
 
 test("subcategories have their own pages", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.goto("/categories/food-drink?sub=bakeries");
     await page.waitForURL("**/categories/bakeries");
     await expect(page).toHaveTitle(/^Bakeries in .+: offers and stamp cards/);
@@ -72,6 +79,8 @@ test("subcategories have their own pages", async ({ page }) => {
 });
 
 test("the sitemap lists neighbourhood and subcategory pages with content", async ({ request }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     const area = await busyArea();
     const sitemap = await (await request.get("/sitemap.xml")).text();
 

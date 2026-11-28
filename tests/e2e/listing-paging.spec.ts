@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 import { BUSINESS_PAGE_SIZE, PAGE_SIZE } from "@/lib/listing-filters";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // A listing shows a screenful at a time, and each press of Show more adds
 // another below it. The URL carries how much is showing, so the server
@@ -17,6 +18,8 @@ function cardsOn(page: import("@playwright/test").Page, slot: "offer-card" | "bu
 }
 
 test("offers come a screenful at a time, and Show more adds to them", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto("/offers");
 
@@ -43,6 +46,8 @@ test("offers come a screenful at a time, and Show more adds to them", async ({ p
 });
 
 test("choosing a filter starts the list again", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.goto(`/offers?show=${PAGE_SIZE * 2}`);
     await page.getByText(/Showing \d+ of \d+ offers/).waitFor();
 
@@ -55,6 +60,8 @@ test("choosing a filter starts the list again", async ({ page }) => {
 });
 
 test("a nonsense ?show= still shows the first screenful", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.goto("/offers?show=all-of-them");
     await expect(page.getByText(/Showing \d+ of \d+ offers/)).toHaveText(
         new RegExp(`Showing ${PAGE_SIZE} of \\d+ offers`),
@@ -62,6 +69,8 @@ test("a nonsense ?show= still shows the first screenful", async ({ page }) => {
 });
 
 test("businesses come a screenful at a time too, a smaller one", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.goto("/businesses");
     await expect(page.locator('main [data-slot="business-card"]').first()).toBeVisible();
 

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // What has to stay true once Promotello is live in more than one place.
 //
@@ -41,12 +42,20 @@ test.describe("with more than one city live", () => {
     let cities: string[] = [];
 
     test.beforeAll(async ({ browser }) => {
+        // liveCities() reads the location picker, which went with the
+        // directory. Asking for it while that is off hangs the hook and
+        // takes every test in here down with it.
+        if (!DIRECTORY_ENABLED) return;
+
         const page = await browser.newPage();
         cities = await liveCities(page);
         await page.close();
     });
 
     test.beforeEach(() => {
+        // All of these read city listing pages, which only exist while
+        // the directory is the way in.
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
         test.skip(cities.length < 2, `only ${cities.length} city live; seed a second one to run these`);
     });
 

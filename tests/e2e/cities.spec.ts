@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 test("the home page stays at / and has a location search", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     expect(new URL(page.url()).pathname).toBe("/");
@@ -14,6 +17,8 @@ test("the home page stays at / and has a location search", async ({ page }) => {
 });
 
 test("listing pages show every city by default, and one city when added to the URL", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     for (const path of ["/offers", "/businesses", "/explore", "/categories/food-drink"]) {
         const response = await page.goto(path);
         expect(response?.status(), path).toBe(200);
@@ -37,6 +42,8 @@ test("listing pages show every city by default, and one city when added to the U
 });
 
 test("cities that aren't live don't have pages", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     await page.goto("/explore/atlantis");
     await expect(page.getByRole("heading", { name: /wasn.t the discovery you had in mind/ })).toBeVisible();
 });
@@ -62,6 +69,8 @@ test.describe("a visitor in Bristol", () => {
     test.use({ extraHTTPHeaders: bristol });
 
     test("sees Bristol, and can switch to every location", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/offers");
         await expect(page.getByRole("heading", { name: "Offers across Bristol" })).toBeVisible();
         await expect(page.getByRole("combobox", { name: "Location" })).toHaveAttribute("placeholder", "Bristol");
@@ -95,6 +104,8 @@ test.describe("a visitor somewhere we aren't", () => {
     });
 
     test("can pick a city for themselves, and it is remembered", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/explore");
 
         await page.getByRole("combobox", { name: "Location" }).fill("Bristol");
@@ -118,6 +129,8 @@ test.describe("picking a place on a phone", () => {
 
     for (const path of ["/", "/explore"]) {
         test(`the choices open in a panel on ${path}, clear of the keyboard`, async ({ page }) => {
+            test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
             await page.goto(path);
             await page.getByRole("button", { name: "Location" }).first().click();
             await expect(page.locator(panel)).toBeVisible();
@@ -142,6 +155,8 @@ test.describe("picking a place on a phone", () => {
     }
 
     test("opens without summoning the keyboard, and lists everywhere you can go", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/explore");
         await page.getByRole("button", { name: "Location" }).first().click();
         await expect(page.locator(panel)).toBeVisible();
@@ -166,6 +181,8 @@ test.describe("picking a place on a phone", () => {
     });
 
     test("typing narrows the list, and choosing goes there", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/explore");
         await page.getByRole("button", { name: "Location" }).first().click();
         await expect(page.locator(panel)).toBeVisible();

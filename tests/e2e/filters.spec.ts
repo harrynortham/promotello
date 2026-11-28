@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { CUSTOMER_AUTH } from "../global-setup";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // The filter choices live behind one pill rather than rows of them. Where
 // they open from depends on the room there is: up from the bottom on a
@@ -100,6 +101,8 @@ test.describe("filtering offers by type", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
     test("the types on offer are listed, filter, and survive a category change", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/offers");
         await (await filterTrigger(page)).click();
 
@@ -134,6 +137,8 @@ test.describe("filtering offers by type", () => {
     });
 
     test("a type nobody recognises shows the whole listing", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/offers?type=half-price");
 
         await expect(page.locator("main article").first()).toBeVisible();
@@ -145,6 +150,8 @@ test.describe("on a desktop", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
     test("the filter opens beside the results, not over them", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await openFilter(page);
 
         await settled(page);
@@ -161,6 +168,8 @@ test.describe("on a desktop", () => {
     });
 
     test("it can be closed, and choosing something filters and closes it", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await openFilter(page);
         await page.locator(panel).getByRole("button", { name: "Close" }).click();
         await expect(page.locator(panel)).toHaveCount(0);
@@ -183,6 +192,8 @@ test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
     test("the filter opens in the same panel as the search and the places", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/businesses/bristol");
         await page.getByRole("button", { name: "Filter" }).click();
 
@@ -200,6 +211,8 @@ test.describe("on a phone", () => {
     });
 
     test("choosing an area filters the list and closes it", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/businesses/bristol");
         await page.getByRole("button", { name: "Filter" }).click();
         await page.getByRole("dialog").getByRole("link", { name: "Clifton" }).click();
@@ -224,6 +237,8 @@ test.describe("searching a listing on a phone", () => {
 
     for (const [path, label] of [["/offers", "Search offers"], ["/businesses", "Search businesses"]] as const) {
         test(`${path} opens its fields in a panel clear of the keyboard`, async ({ page }) => {
+            test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
             await page.goto(path);
             await page.getByRole("button", { name: new RegExp(label) }).first().click();
 
@@ -241,6 +256,8 @@ test.describe("searching a listing on a phone", () => {
     }
 
     test("it closes every time, not just the first", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/businesses");
 
         // The first choice moves between pages; every one after that only
@@ -262,6 +279,8 @@ test.describe("searching a listing on a phone", () => {
     });
 
     test("the places open over it, and picking one filters the list", async ({ page }) => {
+        test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
         await page.goto("/businesses");
         await page.getByRole("button", { name: /Search businesses/ }).first().click();
         await page.getByRole("button", { name: "Location" }).click();
