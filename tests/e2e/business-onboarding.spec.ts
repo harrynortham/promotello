@@ -3,12 +3,16 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { signInWithCode } from "../sign-in";
+import { setupSteps } from "../../lib/setup-steps";
 
 const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { autoRefreshToken: false, persistSession: false } },
 );
+
+// However many the checklist has, read from the list itself.
+const SETUP_STEPS = setupSteps({}).length;
 
 test("a new owner goes from an empty dashboard to a set-up business", async ({ page }) => {
     test.setTimeout(120_000);
@@ -41,7 +45,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // redirect into this now.
         await page.waitForURL("**/business/setup/new");
         await expect(page.getByRole("heading", { name: /Let's get you set up, Jo/ })).toBeVisible();
-        await expect(page.getByText("0 of 6 done").first()).toBeVisible();
+        await expect(page.getByText(`0 of ${SETUP_STEPS} done`).first()).toBeVisible();
 
         await page.getByRole("button", { name: "Add my business" }).click();
         await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
@@ -65,12 +69,17 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // Straight into finishing the page, with the page itself beside it.
         await expect(page.getByRole("heading", { name: /Let's finish your page, Jo/ })).toBeVisible();
         await expect(page.getByText("Your page so far").first()).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Add your logo", level: 2 })).toBeVisible();
+        // The first step is the handle now -- "Your address on
+        // Promotello" -- which arrived with /@handle. The logo is
+        // third, so it is no longer what the page opens on.
+        await expect(
+            page.getByRole("heading", { name: setupSteps({})[0].title, level: 2 }),
+        ).toBeVisible();
 
         // Nothing is done yet — the address is a step like the rest now —
         // and a business that signs itself up is in exactly the state a
         // claimed page is.
-        await expect(page.getByText("0 of 6 done").first()).toBeVisible();
+        await expect(page.getByText(`0 of ${SETUP_STEPS} done`).first()).toBeVisible();
 
         // Six, not seven: sending is not a thing anybody does any more
         // (20270123090000_the_queue_fills_itself.sql), so the step that
@@ -181,6 +190,13 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
                 logo_url: picture!.logo_url ?? picture!.cover_image_url,
                 cover_image_url: picture!.cover_image_url,
                 google_review_url: "https://g.page/r/e2e/review",
+                // The checklist grew two steps with /@handle: picking
+                // the address and picking the colour. "Everything is
+                // done" has to mean all of them, or the checklist is
+                // right to still be on screen.
+                handle_chosen_at: new Date().toISOString(),
+                // The column takes a hex, not a palette name.
+                bio_accent: "#C8F53C",
             })
             .select("id")
             .single();
@@ -210,6 +226,13 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             region: area!.name,
             postal_code: "BS1 1AA",
             country_code: "GB",
+        });
+
+        // The checklist counts a photo of the place too, so a business
+        // with "nothing left to do" has one.
+        await admin.from("business_photos").insert({
+            business_id: businessId,
+            storage_path: `${businessId}/e2e-photo.jpg`,
         });
 
         await admin.from("business_hours").insert(
@@ -289,10 +312,13 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto(`/business/${businessId}`);
 
-        // The dashboard itself is there…
-        // The sidebar names it too, so ask for the page's own heading.
+        // The dashboard itself is there. Today's h1 is the week in a
+        // sentence now rather than the shop's name, so the rail is
+        // what says which business this is.
         await expect(
-            page.getByRole("heading", { level: 1, name: `E2E Finished Business ${run}` }),
+            page
+                .getByRole("navigation", { name: "Dashboard" })
+                .getByText(`E2E Finished Business ${run}`),
         ).toBeVisible({ timeout: 20_000 });
 
         // …and the checklist isn't, in any of its states.

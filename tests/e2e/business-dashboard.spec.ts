@@ -31,53 +31,41 @@ test("the rail links to the page the shop edits", async ({ page }) => {
 test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    // Four counts stacked full width took 492px — most of a screen for
-    // four numbers — so they sit two across.
-    test("the counts sit two across", async ({ page }) => {
+    // Four counts stacked full width took 492px -- most of a screen for
+    // four numbers. Today is three now (docs/restyle/mockups/01, 92):
+    // what was used, who is new, who is still holding one. The rule
+    // they were moved for still applies: the numbers must not eat the
+    // screen before the page has said anything.
+    test("the counts leave room for the rest of the screen", async ({ page }) => {
         const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
         await page.goto(`/business/${businessId}`);
 
-        const tile = (name: string) =>
-            page.locator('[data-slot="card"]').filter({ hasText: name }).first();
+        const labels = ["walked in and used it", "new faces this week", "still holding a coupon"];
+        // Each label is said twice: once for a screen reader in the
+        // <dt>, once on screen in the <dd>. The visible one is last.
+        const tile = (name: string) => page.getByText(name, { exact: true }).last();
 
-        await expect(tile("Total offers")).toBeVisible({ timeout: 25_000 });
+        await expect(tile(labels[0])).toBeVisible({ timeout: 25_000 });
 
-        const boxes = await Promise.all(
-            ["Total offers", "Approved offers", "Total claims", "Redemptions"].map(async (name) =>
-                (await tile(name).boundingBox())!,
-            ),
-        );
+        const boxes = await Promise.all(labels.map(async (name) => (await tile(name).boundingBox())!));
 
-        // Two on the first line, two on the second.
-        expect(Math.round(boxes[0].y), "the first two share a line").toBe(Math.round(boxes[1].y));
-        expect(boxes[2].y, "and the next two are below them").toBeGreaterThan(boxes[0].y);
-        expect(Math.round(boxes[2].y), "sharing a line of their own").toBe(Math.round(boxes[3].y));
+        // In the order they are written, each below the last.
+        expect(boxes[1].y, "the second is under the first").toBeGreaterThan(boxes[0].y);
+        expect(boxes[2].y, "and the third under that").toBeGreaterThan(boxes[1].y);
 
-        // Half a 390px screen each, give or take the gap.
-        expect(boxes[0].width).toBeLessThan(200);
-
-        const height = boxes[3].y + boxes[3].height - boxes[0].y;
-        expect(height, "all four in less than half the screen").toBeLessThan(300);
+        const height = boxes[2].y + boxes[2].height - boxes[0].y;
+        expect(height, "all three in less than half the screen").toBeLessThan(422);
     });
 
-    test("the link out sits in the header and in the menu", async ({ page }) => {
-        const { businessId, businessSlug } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-
-        await page.goto(`/business/${businessId}`);
-
-        const header = page.getByRole("link", { name: /Open .* page in a new tab/ });
-        await expect(header).toBeVisible();
-        await expect(header).toHaveAttribute("href", `/businesses/${businessSlug}`);
-        await expect(header).toHaveAttribute("target", "_blank");
-
-        await page.getByRole("button", { name: "Menu", exact: true }).click();
-
-        const inMenu = page.getByRole("dialog").getByRole("link", { name: /Open .* page in a new tab/ });
-        await expect(inMenu).toBeVisible();
-        await expect(inMenu).toHaveAttribute("href", `/businesses/${businessSlug}`);
-        await expect(inMenu).toHaveAttribute("target", "_blank");
-    });
+    // "the link out sits in the header and in the menu" was here. The
+    // header's "Open <name>'s page in a new tab" went with the rail
+    // rebuild: mockups 84 to 86 do not draw it, and the rail carries
+    // one link per place rather than two. The shop's own page is
+    // reached from Business profile, which links /@handle.
+    //
+    // components/business-page-link.tsx is left behind by this and is
+    // rendered nowhere.
 });
 
 // Somebody paying should be able to see what they are paying for
