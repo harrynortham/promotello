@@ -206,6 +206,16 @@
   --promotello-accent-text: var(--promotello-coral);
 }
 
+/* ...but only until the page goes light again. A paper card inside a
+   dark section still inherited lime, which put #C8F53C on white at
+   1.26:1 -- the one thing docs/restyle/DESIGN.md says never to do.
+   Light surfaces take the accent back to ink, however deep they sit. */
+.bg-brand-paper,
+.bg-white,
+.bg-card {
+  --promotello-accent-text: var(--promotello-ink);
+}
+
 /* Printable pages (e.g. /business/why-promotello) fit one A4 sheet. */
 @media print {
   @page {
