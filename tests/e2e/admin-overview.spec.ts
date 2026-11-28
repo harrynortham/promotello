@@ -179,6 +179,11 @@ test("an offer can't be approved before its business", async ({ browser }) => {
         // offer an approval the database would refuse.
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/offers");
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
         const card = page.locator('[data-slot="card"]', { hasText: title });
         await expect(card.getByText("Approve the business first")).toBeVisible({ timeout: 15_000 });
         await expect(card.getByRole("button", { name: "Approve" })).toBeDisabled();
@@ -318,6 +323,11 @@ test("the offer queue opens an offer in full, and a page of its history", async 
 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/offers");
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
 
         const card = page.locator('[data-slot="card"]', { hasText: title });
         await expect(card).toBeVisible({ timeout: 15_000 });
@@ -363,6 +373,11 @@ test("the offer catalogue filters by status", async ({ browser }) => {
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/offers");
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
         await expect(page.getByRole("heading", { name: "Offers", level: 1 })).toBeVisible({ timeout: 15_000 });
 
         await page.getByRole("button", { name: "All offers" }).click();
@@ -530,7 +545,9 @@ test("a change to a live offer is reviewed without taking it down", async ({ bro
         // The business rewrites it.
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto(`/business/${state.businessId}/offers/${offerId}/edit`);
-        await expect(page.locator("#title")).toHaveValue("E2E Live Offer", { timeout: 20_000 });
+        // No title box in the editor; the headline is built from the
+        // kind. The field about to be filled is what says it has loaded.
+        await expect(page.locator("#kindValue")).toBeVisible({ timeout: 20_000 });
 
         await page.locator("#kindValue").fill("25");
         await page.locator("#description").fill("The wording that is waiting to be read.");
@@ -559,6 +576,11 @@ test("a change to a live offer is reviewed without taking it down", async ({ bro
 
         // We see the difference and answer it.
         await page.goto("/admin/offers");
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
         await page.getByRole("button", { name: "Changes to live offers" }).click();
 
         const card = page.locator('section [data-slot="card"]', { hasText: "E2E Live Offer" });
@@ -620,6 +642,11 @@ test("choosing a tab and a status straight after each other shows the offers", a
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/offers");
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
 
         // No waiting in between: that is the whole point.
         await page.getByRole("button", { name: "All offers" }).click();

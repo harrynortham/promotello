@@ -4,6 +4,7 @@ import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { throwawayBusinesses } from "../throwaway";
+import { cardLine } from "../../lib/loyalty-state";
 
 // The offer we put in their preview email, handed back on the first
 // screen after claiming.
@@ -88,7 +89,9 @@ test("the dashboard hands back the offer and the card from the email", async ({ 
         await expect(panel).toBeVisible({ timeout: 90_000 });
 
         await expect(panel.getByText(SAMPLE_OFFER)).toBeVisible();
-        await expect(panel.getByText(`7 stamps, then ${SAMPLE_REWARD}`)).toBeVisible();
+        // Built by cardLine(), not written out: "7 stamps, then ..."
+        // left the number doing two jobs, so both verbs are said now.
+        await expect(panel.getByText(cardLine(7, SAMPLE_REWARD))).toBeVisible();
 
         // Nothing is live yet, which is the thing that must be true.
         const { data: offers } = await admin().from("offers").select("id").eq("business_id", businessId);
@@ -97,10 +100,15 @@ test("the dashboard hands back the offer and the card from the email", async ({ 
         // And the form opens with it in.
         // A Button rendering a Link still reports as a button.
         await panel.getByRole("button", { name: "Use this offer" }).click({ timeout: 30_000 });
-        await expect(page.locator("#title")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });
+        // The words we suggested, in the one box that promises only
+        // the words it is given. The editor has no title box any more.
+        await expect(page.locator("#discount")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });
 
         // The type is theirs: guessing it would put a promise on their
-        // page that they never made.
+        // page that they never made, so it opens on "Something else".
+        await expect(
+            page.getByRole("button", { name: "Something else", exact: true }),
+        ).toHaveAttribute("aria-pressed", "true");
         await expect(page.locator("#description")).toHaveValue("");
     } finally {
         await removeBusiness(businessId);
@@ -130,7 +138,7 @@ test("the setup checklist hands it back too, not just the dashboard", async ({ b
         await expect(page.getByText("a free side, 20% off")).toHaveCount(0);
 
         await page.getByRole("button", { name: "Use the offer from your email" }).click({ timeout: 30_000 });
-        await expect(page.locator("#title")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });
+        await expect(page.locator("#discount")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });
     } finally {
         await removeBusiness(businessId);
     }

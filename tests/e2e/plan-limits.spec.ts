@@ -250,15 +250,14 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
 
         await expect(customer.getByText(/on the house: a free flat white/)).toBeVisible();
 
-        // And no door that leads nowhere.
-        await expect(customer.getByRole("button", { name: "Join the stamp card" })).toHaveCount(0);
+        // Shut, and said so: the card keeps its holders and takes
+        // nobody new, which is the thing a scan has to explain.
+        await expect(customer.getByText(/Not taking new members/)).toBeVisible();
+        await expect(customer.getByText(/keep every stamp they have/)).toBeVisible();
 
-        // What is NOT asserted, on purpose: the card used to say "Not
-        // taking new members" when the business had dropped to Free.
-        // The restyled shop page has no closed state, so a customer who
-        // scans the poster in the window now sees a card with no way in
-        // and no reason given. That is a gap in the page, not in this
-        // test -- and it wants deciding rather than quietly asserting.
+        // And no door that leads nowhere.
+        await expect(customer.getByRole("link", { name: "Start collecting" })).toHaveCount(0);
+        await expect(customer.getByRole("button", { name: "Join the stamp card" })).toHaveCount(0);
     } finally {
         await admin.from("qr_codes").delete().eq("code", code);
         await admin.from("loyalty_programs").delete().eq("id", program!.id);

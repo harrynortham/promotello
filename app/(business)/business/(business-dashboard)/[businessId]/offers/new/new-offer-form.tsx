@@ -110,17 +110,26 @@ export default function NewOfferForm({
         resolver: zodResolver(schema),
         defaultValues: {
             // The line from their preview email, where they came in by
-            // "Use this offer". Everything else is theirs to write: an
-            // offer's type is what it promises, and we don't guess that.
+            // "Use this offer". It used to land in the title box; the
+            // editor has none, so it goes where a headline written out
+            // in full belongs -- "Something else", with the words we
+            // suggested already in it.
+            //
+            // Deliberately not guessed into a type. The type is what an
+            // offer promises, and reading one out of a sentence would
+            // put a promise on their page they never made
+            // (docs/LAUNCH-FUNNEL.md). "Something else" says exactly
+            // what we wrote and nothing more.
             title: suggestedTitle ?? "",
+            discount: suggestedTitle ?? "",
             category: defaultCategoryId ?? "",
-            // No type is chosen for them: the picker opens on "Choose a
-            // type", so nothing is promised by accident.
-            kind: "",
+            // No type is chosen for them, unless they arrived with a
+            // line from us -- then it is the one type that promises
+            // only the words it is given.
+            kind: suggestedTitle ? "other" : "",
             kindValue: "",
             kindQuantity: "",
             kindItem: "",
-            discount: "",
             kindCondition: "",
             description: "",
             // Open on the answer most offers have: any time, everyone.

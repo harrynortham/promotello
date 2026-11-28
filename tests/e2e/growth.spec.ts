@@ -74,7 +74,8 @@ test.describe.serial("Growth plan", () => {
         // saves to the live offer there and then.
         const form = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await form.goto(`/business/${businessId}/offers/${offer!.id}/edit`);
-        await expect(form.locator("#title")).toHaveValue("E2E Quiet Hours Offer", { timeout: 20_000 });
+        // The editor has no title box; it opens on the offer's kind.
+        await expect(form.locator("#kindValue")).toBeVisible({ timeout: 20_000 });
 
         // Seeded straight into the table, so it has a category name but
         // no category id for the picker to open on.
@@ -149,7 +150,7 @@ test.describe.serial("Growth plan", () => {
 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto(`/business/${freeBusinessId}/offers/${offer!.id}/edit`);
-        await expect(page.locator("#title")).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator("#kindValue")).toBeVisible({ timeout: 20_000 });
 
         await page.getByLabel("Certain days and times").check();
 

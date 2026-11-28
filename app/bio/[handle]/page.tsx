@@ -22,6 +22,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
+import { ScannedNote } from "@/components/scanned-note";
 import { ShopLogo } from "@/components/shop-logo";
 import { FollowButton } from "@/components/follow-button";
 import { Button } from "@/components/ui/button";
@@ -77,7 +78,7 @@ type PageProps = {
     // link -- this is the same secret on an address that reads as
     // theirs, because nobody opens a /business/preview/... URL from a
     // DM (20270315090000).
-    searchParams?: Promise<{ c?: string; error?: string }>;
+    searchParams?: Promise<{ c?: string; error?: string; ended?: string }>;
 };
 
 type BioBusiness = {
@@ -166,6 +167,7 @@ async function findByHandle(handle: string) {
 }
 
 import { stillRunning } from "@/lib/offers";
+import { businessHasPro } from "@/lib/billing";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     await connection();
@@ -260,6 +262,7 @@ function Block({
     business,
     offers,
     card,
+    cardClosedToNewMembers,
     links,
     directions,
     addressLine,
@@ -271,6 +274,7 @@ function Block({
     business: BioPage;
     offers: BioOffer[];
     card: BioCard | null;
+    cardClosedToNewMembers: boolean;
     links: BioLink[];
     directions: string | null;
     addressLine: string;
@@ -328,6 +332,7 @@ function Block({
                         href={onward(`/join/${card.id}`)}
                         accent={accent}
                         onAccentInk={inkOn(accent)}
+                        closedToNewMembers={cardClosedToNewMembers}
                     />
                 </BioTap>
             ) : null;
@@ -680,7 +685,7 @@ async function BioContent({ params, searchParams }: PageProps) {
     await connection();
 
     const { handle } = await params;
-    const { c: offeredToken, error: claimError } = (await searchParams) ?? {};
+    const { c: offeredToken, error: claimError, ended: endedReason } = (await searchParams) ?? {};
     const { business, movedTo } = await findByHandle(handle);
 
     if (!business) notFound();
@@ -764,6 +769,11 @@ async function BioContent({ params, searchParams }: PageProps) {
         .filter((part, index, parts) => part && parts.indexOf(part) === index)
         .join(", ");
     const card = cards?.[0] ?? null;
+    // On Free the card keeps its holders and takes nobody new. The
+    // poster for it is still in a window, so the page says so rather
+    // than showing a way in that would refuse them.
+    const cardClosedToNewMembers =
+        Boolean(card) && !(await businessHasPro(supabase, business.id).catch(() => true));
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
 
@@ -844,6 +854,18 @@ async function BioContent({ params, searchParams }: PageProps) {
             ))}
 
             <div className="mx-auto w-full max-w-lg px-5">
+                {/* Somebody scanned a poster for something that has
+                    gone. The reason rides in on the address from
+                    proxy.ts, and this is where it gets answered -- the
+                    shop page moved to /@handle and left the note behind
+                    on the old one, so a scan arrived and nothing said
+                    anything. They are standing in the shop. */}
+                {endedReason && (
+                    <div className="mt-5">
+                        <ScannedNote reason={endedReason} businessName={business.name} />
+                    </div>
+                )}
+
                 {cover && (
                     <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-2xl">
                         <Image src={cover} alt="" fill sizes="(min-width: 640px) 32rem, 100vw" className="object-cover" />
@@ -955,6 +977,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                                 business={page}
                                 offers={offers ?? []}
                                 card={card}
+                                cardClosedToNewMembers={cardClosedToNewMembers}
                                 links={links ?? []}
                                 directions={directions}
                                 addressLine={lines.join(", ")}

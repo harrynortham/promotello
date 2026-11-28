@@ -27,6 +27,7 @@ export function StampCardBlock({
     href,
     accent,
     onAccentInk,
+    closedToNewMembers = false,
 }: {
     required: number;
     collected?: number;
@@ -34,6 +35,11 @@ export function StampCardBlock({
     href: string;
     accent: string;
     onAccentInk: string;
+    // The business has dropped to Free, so the card keeps the people on
+    // it and takes nobody new. Said out loud: a card with no way in and
+    // no reason given is worse than one that explains itself, and the
+    // poster for it is still in the window.
+    closedToNewMembers?: boolean;
 }) {
     const left = Math.max(required - collected, 0);
     const lowerReward = reward.charAt(0).toLowerCase() + reward.slice(1);
@@ -43,6 +49,9 @@ export function StampCardBlock({
         left === 0
             ? `That's it — ${lowerReward} is yours.`
             : `${left} more and ${left === 1 ? "the next one" : "it"}'s on the house: ${lowerReward}.`;
+
+    // Nothing to join, so nothing that looks like a way in.
+    const shut = closedToNewMembers && collected === 0;
 
     // Fixed tilts rather than random ones, so the page does not change
     // between renders and the server and the browser agree.
@@ -76,14 +85,21 @@ export function StampCardBlock({
                 )}
             </div>
 
-            <Link href={href} className="mt-5 block">
-                <Pill
-                    className="w-full font-heading text-lg font-extrabold"
-                    style={{ backgroundColor: accent, color: onAccentInk }}
-                >
-                    {collected > 0 ? "See your card" : "Start collecting"}
-                </Pill>
-            </Link>
+            {shut ? (
+                <p className="mt-5 text-[15px] leading-6 text-brand-ink/70">
+                    Not taking new members. The people already collecting
+                    keep every stamp they have.
+                </p>
+            ) : (
+                <Link href={href} className="mt-5 block">
+                    <Pill
+                        className="w-full font-heading text-lg font-extrabold"
+                        style={{ backgroundColor: accent, color: onAccentInk }}
+                    >
+                        {collected > 0 ? "See your card" : "Start collecting"}
+                    </Pill>
+                </Link>
+            )}
         </Panel>
     );
 }

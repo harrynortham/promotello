@@ -747,17 +747,6 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
 // moment the business subscribes again. Being pulled back into review
 // said the same. Only one of the three has actually ended.
 test("a paused offer and one being checked do not claim to have ended", async ({ page, request }) => {
-    // FAILING ON PURPOSE -- a gap in the page, not in this test.
-    //
-    // The words a scan explains itself with live in
-    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
-    // the old shop page: /businesses/<slug> now redirects to /@handle,
-    // which app/bio draws, and app/bio has no scanned note. proxy.ts
-    // carries the ?ended= through the redirect, so the answer arrives
-    // and nothing renders it.
-    //
-    // It matters most here of anywhere: this is the poster in the
-    // window, and somebody standing in the shop holding their phone.
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -837,17 +826,6 @@ test("a paused offer and one being checked do not claim to have ended", async ({
 });
 
 test("a poster for a deleted offer still lands somewhere, and both sides are told", async ({ page, request }) => {
-    // FAILING ON PURPOSE -- a gap in the page, not in this test.
-    //
-    // The words a scan explains itself with live in
-    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
-    // the old shop page: /businesses/<slug> now redirects to /@handle,
-    // which app/bio draws, and app/bio has no scanned note. proxy.ts
-    // carries the ?ended= through the redirect, so the answer arrives
-    // and nothing renders it.
-    //
-    // It matters most here of anywhere: this is the poster in the
-    // window, and somebody standing in the shop holding their phone.
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -1041,17 +1019,6 @@ async function cardPoster() {
 // wrong way round: somebody at a till scanned, was asked to make an
 // account, made one, and the reward was being told no.
 test("scanning a closed card signed out explains it without asking for an account", async ({ page }) => {
-    // FAILING ON PURPOSE -- a gap in the page, not in this test.
-    //
-    // The words a scan explains itself with live in
-    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
-    // the old shop page: /businesses/<slug> now redirects to /@handle,
-    // which app/bio draws, and app/bio has no scanned note. proxy.ts
-    // carries the ?ended= through the redirect, so the answer arrives
-    // and nothing renders it.
-    //
-    // It matters most here of anywhere: this is the poster in the
-    // window, and somebody standing in the shop holding their phone.
     test.setTimeout(120_000);
     const { client, program, code, clearUp } = await cardPoster();
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
@@ -1080,8 +1047,9 @@ test("scanning a closed card signed out explains it without asking for an accoun
         await page.context().clearCookies();
         await page.goto(`/q/${code.code}`);
 
-        // The business page, at the card — not the sign-up form.
-        await page.waitForURL(new RegExp(`/businesses/[^?]+\\?ref=qr`), { timeout: 20_000 });
+        // The shop page, at the card — not the sign-up form. That page
+        // is /@handle now, and /businesses/<slug> redirects to it.
+        await page.waitForURL(/\/@[^?]+\?ref=qr/, { timeout: 20_000 });
         expect(page.url()).not.toContain("/signup");
         expect(page.url()).toContain(`#loyalty-${program.id}`);
 
