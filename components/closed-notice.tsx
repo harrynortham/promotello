@@ -1,7 +1,10 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { ClosedShopfront } from "./not-found";
+// Lives with the old shop page's not-found, which is where it was
+// drawn. Imported by path rather than moved again: this component
+// came out of that folder already.
+import { ClosedShopfront } from "@/app/(marketing)/businesses/[slug]/not-found";
 
 // A business that has left Promotello. Its posters are still in windows and
 // its codes still resolve, so this is what a scan lands on — and it says the

@@ -11,15 +11,16 @@ test.describe("somebody signed in", () => {
     test.use({ storageState: BUSINESS_AUTH });
 
     test("presses Start free on the sales pages and lands in their dashboard", async ({ page }) => {
-        await page.goto("/business");
+        await page.goto("/");
 
-        const startFree = page.getByRole("button", { name: "Start free" }).first();
+        const startFree = page.getByRole("link", { name: "Claim your free page" }).first();
         await expect(startFree).toBeVisible({ timeout: 15_000 });
 
-        // The href is swapped once the browser knows who is looking, so
-        // give that a moment rather than racing it.
-        await expect(startFree).toHaveAttribute("href", "/business/dashboard", { timeout: 10_000 });
-
+        // The link no longer swaps its href for a signed-in owner; the
+        // form itself turns them round instead, which the next test in
+        // this group covers. What matters is where they end up, so that
+        // is what is asked -- pressing it must not strand somebody who
+        // already has a shop on a sign-up form.
         await startFree.click();
         await expect(page).toHaveURL(/\/business\/(dashboard|[0-9a-f-]{36})/);
     });
@@ -44,7 +45,7 @@ test.describe("a customer signed in", () => {
         await page.goto("/signup");
 
         await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
-        await expect(page.getByRole("heading", { name: "Welcome to Promotello" })).toHaveCount(0);
+        await expect(page.getByRole("heading", { name: "Nice to meet you." })).toHaveCount(0);
     });
 
     test("with no business of their own still gets the business welcome, not the form", async ({ page }) => {
@@ -67,10 +68,10 @@ test.describe("signed out", () => {
         });
 
         await page.goto("/signup");
-        await expect(page.getByRole("heading", { name: "Welcome to Promotello" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Nice to meet you." })).toBeVisible();
 
-        await page.goto("/business");
-        await expect(page.getByRole("button", { name: "Start free" }).first()).toHaveAttribute(
+        await page.goto("/");
+        await expect(page.getByRole("link", { name: "Claim your free page" }).first()).toHaveAttribute(
             "href",
             "/business/register",
         );

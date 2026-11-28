@@ -156,7 +156,11 @@ test("a business on Free has nothing to cancel, and a stranger has no business a
     try {
         const staff = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await staff.goto(`/business/${businessId}/billing/cancel`, { timeout: 120_000 });
-        await expect(staff.getByText(/Error 404/)).toBeVisible({ timeout: 90_000 });
+        // app/not-found.tsx, drawn from mockup 61: it says what it
+        // means rather than quoting a status code.
+        await expect(
+            staff.getByRole("heading", { name: "Nothing here." }),
+        ).toBeVisible({ timeout: 90_000 });
     } finally {
         await admin
             .from("business_members")

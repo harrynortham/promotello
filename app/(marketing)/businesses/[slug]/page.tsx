@@ -46,7 +46,7 @@ import { PageViewTracker } from "@/components/page-view-tracker";
 import { EventCard, type EventSummary } from "@/components/event-card";
 import { EVENTS_ENABLED } from "@/lib/features";
 import { LoyaltyCallout } from "./loyalty-callout";
-import { BusinessClosedNotice } from "./closed-notice";
+import { BusinessClosedNotice } from "@/components/closed-notice";
 import { OwnerBar, OwnerEdit } from "./owner-edit";
 import { ScannedNote } from "@/components/scanned-note";
 import { BringAFriend } from "@/components/bring-a-friend";

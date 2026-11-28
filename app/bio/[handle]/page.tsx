@@ -22,6 +22,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
+import { BusinessClosedNotice } from "@/components/closed-notice";
 import { ScannedNote } from "@/components/scanned-note";
 import { ShopLogo } from "@/components/shop-logo";
 import { FollowButton } from "@/components/follow-button";
@@ -86,6 +87,7 @@ type BioBusiness = {
     slug: string;
     name: string;
     approval_status: string;
+    closed_at: string | null;
     is_sample: boolean | null;
     description: string | null;
     logo_url: string | null;
@@ -135,6 +137,7 @@ async function findByHandle(handle: string) {
         .select(
             `
                 id, slug, name, approval_status, is_sample, description, logo_url, cover_image_url, category,
+                closed_at,
                 contact_email,
                 website_url, menu_url, booking_url, phone,
                 whatsapp, bio_notice, bio_notice_until, bio_accent, google_review_url,
@@ -691,6 +694,14 @@ async function BioContent({ params, searchParams }: PageProps) {
     if (!business) notFound();
 
     if (movedTo) redirect(`/@${movedTo}`);
+
+    // The shop has gone, and its posters have not. The row is still
+    // readable so customers' cards and vouchers keep naming it, and the
+    // page says what happened instead of carrying on as though it is
+    // open. The old shop page did this; this one is that page now.
+    if (business.closed_at) {
+        return <BusinessClosedNotice name={business.name} />;
+    }
 
     const supabase = await createClient();
     const today = new Date().toISOString().slice(0, 10);

@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { BLOG_TITLE } from "../../components/blog/blog-listing";
 
 // The blog: listing, posts with their structured data, and the extras for
 // search engines and AI tools.
 
 test("the blog lists published posts and links to them", async ({ page }) => {
     await page.goto("/blog");
-    await expect(page.getByRole("heading", { name: "Guides for local business owners", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: BLOG_TITLE, level: 1 })).toBeVisible();
 
     await page.getByRole("link", { name: /How to fill quiet hours/ }).click();
     await page.waitForURL("**/blog/how-to-fill-quiet-hours");
