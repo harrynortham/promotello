@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { signInWithCode } from "../sign-in";
-import { setupSteps } from "../../lib/setup-steps";
+import { setupSteps, type SetupState } from "../../lib/setup-steps";
 
 const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -11,8 +11,23 @@ const admin = createClient(
     { auth: { autoRefreshToken: false, persistSession: false } },
 );
 
+// A business that has done none of it, which is what a brand new one
+// looks like. Spelled out rather than cast, so a step added to
+// SetupState has to be answered here too.
+const NOTHING_DONE: SetupState = {
+    hasLogo: false,
+    choseHandle: false,
+    choseColour: false,
+    hasDescription: false,
+    hasAddress: false,
+    hasHours: false,
+    hasCover: false,
+    sentForReview: false,
+    hasOffer: false,
+};
+
 // However many the checklist has, read from the list itself.
-const SETUP_STEPS = setupSteps({}).length;
+const SETUP_STEPS = setupSteps(NOTHING_DONE).length;
 
 test("a new owner goes from an empty dashboard to a set-up business", async ({ page }) => {
     test.setTimeout(120_000);
@@ -73,7 +88,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // Promotello" -- which arrived with /@handle. The logo is
         // third, so it is no longer what the page opens on.
         await expect(
-            page.getByRole("heading", { name: setupSteps({})[0].title, level: 2 }),
+            page.getByRole("heading", { name: setupSteps(NOTHING_DONE)[0].title, level: 2 }),
         ).toBeVisible();
 
         // Nothing is done yet — the address is a step like the rest now —

@@ -1,30 +1,13 @@
 "use client";
 
 import { DIRECTORY_ENABLED } from "@/lib/features";
-import Image from "next/image";
 import Link from "next/link";
-import { FiArrowRight, FiExternalLink } from "react-icons/fi";
+import { FiExternalLink } from "react-icons/fi";
 
-import { Button } from "@/components/ui/button";
 import { company, companyDisclosure } from "@/lib/legal";
 import { socialProfiles } from "@/lib/site";
 
 type FooterLink = { label: string; href: string; external?: boolean };
-
-const legalLinks: FooterLink[] = [
-    { label: "Privacy policy", href: "/legal/privacy" },
-    { label: "Terms of service", href: "/legal/terms" },
-    { label: "Cookie policy", href: "/legal/cookies" },
-];
-
-// Businesses are the ones who pay, and the ones this platform has rules
-// for, so their footer also has the refund policy and the restricted list.
-const businessLegalLinks: FooterLink[] = [
-    ...legalLinks.slice(0, 2),
-    { label: "Refunds and cancellation", href: "/legal/refunds" },
-    { label: "Restricted businesses", href: "/legal/restricted-businesses" },
-    { label: "Cookie policy", href: "/legal/cookies" },
-];
 
 const socialLinks = socialProfiles;
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { alertNewOffer, alertOfferEdit } from "@/lib/business-review-emails";
+import { alertOfferEdit } from "@/lib/business-review-emails";
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/utils/supabase/server";

@@ -10,12 +10,6 @@ import { EmailCodeForm } from "@/components/email-code-form";
 import { SocialSignIn } from "@/components/social-sign-in";
 import { BusinessPagePreview } from "@/components/business-page-preview";
 
-const benefits = [
-    "Create offers on your terms",
-    "Choose your claim limits and expiry dates",
-    "Manage customer codes with your team",
-];
-
 // The page we built for them, looked up from the token in ?next= by the
 // server component in page.tsx. Nothing here comes from the query string:
 // a name in the URL would let anybody put any business on our sign-up

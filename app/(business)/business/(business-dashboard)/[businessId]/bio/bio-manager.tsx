@@ -42,18 +42,6 @@ import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "
 // what is switched on, their own links and the notice -- is editable
 // right here.
 
-type Row = {
-    kind: BioKind;
-    label: string;
-    icon: typeof FiGift;
-    // What it will put on the page, in their words, or what is missing.
-    note: string;
-    // Where the content behind it actually lives.
-    edit?: string;
-    // Pro-only rows stay visible and say so rather than vanishing.
-    locked?: string;
-};
-
 export function BioManager({
     businessId,
     businessName,

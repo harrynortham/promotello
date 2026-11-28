@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
-import { lifecycleEmail, sendLifecycleEmails, sendTrialStartedEmail, trialStartedEmail, type LifecycleDue } from "../../lib/business-lifecycle";
+import { lifecycleEmail, sendLifecycleEmails, sendTrialStartedEmail, trialDaysOnOffer, trialStartedEmail, type LifecycleDue } from "../../lib/business-lifecycle";
 import { businessReviewedEmail, newBusinessAlertEmail, offerReviewedEmail } from "../../lib/business-review-emails";
 import { STATE_PATH } from "../global-setup";
 
@@ -215,7 +215,12 @@ test.describe("business setup and trial emails", () => {
             ({ ...welcome, kind, hasPro: false, approved: true, details: { ...welcome.details, ...details } });
 
         const pitch = lifecycleEmail(due("loyalty_pitch"), "a@b.c")!;
-        expect(pitch.subject).toMatch(/^A stamp card for E2E Lifecycle .*, free for 30 days$/);
+        // The trial length is never typed out: it comes from
+        // lib/billing.ts through the same function the email asks, and
+        // nothing here tells it how many founding places are left, so
+        // that is what the subject has to say.
+        const pitchDays = trialDaysOnOffer(null);
+        expect(pitch.subject).toMatch(new RegExp(`^A stamp card for E2E Lifecycle .*, free for ${pitchDays} days$`));
         expect(pitch.text).toContain(`/business/${businessId}/billing`);
         expect(pitch.text).toContain("Turn off setup tips");
 

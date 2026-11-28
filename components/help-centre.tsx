@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
     FiArrowRight,
-    FiBookOpen,
     FiSearch,
 } from "react-icons/fi";
 

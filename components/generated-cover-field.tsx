@@ -110,9 +110,9 @@ export function GeneratedCoverField({
     return (
         <div className="space-y-3">
             {url && (
-                // eslint-disable-next-line @next/next/no-img-element -- A blob
-                // that exists only in this tab; there is nothing for the image
-                // optimiser to fetch.
+                // A blob that exists only in this tab; there is nothing
+                // for the image optimiser to fetch.
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                     src={url}
                     alt={`A generated cover for ${name || "the business"}`}
