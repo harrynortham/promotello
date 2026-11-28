@@ -185,9 +185,15 @@ export function MarketingFooter() {
 
                     {/* The wordmark across the foot, as big as the page
                         is wide. Decoration: the real one is at the top
-                        of this footer and leads home. */}
+                        of this footer and leads home.
+
+                        Panel on ink on purpose -- a watermark you feel
+                        rather than read -- so data-decorative marks it
+                        for the contrast check to skip. It is 1.16:1 by
+                        design, and the name is said properly above. */}
                     <div
                         aria-hidden="true"
+                        data-decorative=""
                         className="-mx-1 overflow-hidden whitespace-nowrap font-heading font-extrabold leading-[0.8] tracking-[-0.05em] text-[#24221F]"
                         style={{ fontSize: "clamp(64px, 17.5vw, 212px)" }}
                     >
@@ -237,9 +243,16 @@ const helpAndLegal = [
 ];
 
 export function AppFooter() {
+    // Drawn for the dashboard (docs/restyle/mockups/82, 83), which is
+    // ink -- but it is also the footer of /dashboard, /admin, /loyalty
+    // and /stamp, and those are paper. Hard-coded dark-palette greys
+    // put it at 2.2:1 on every one of them, with a hover that turned
+    // paper on paper and a border nobody could see.
+    //
+    // brand-muted and currentColor flip with the surface instead.
     return (
-        <footer className="hidden flex-wrap items-center justify-between gap-x-5 border-t border-[#3A3731] pt-1.5 print:hidden lg:flex">
-            <span className="inline-flex min-h-11 items-center text-sm text-[#A8A39A]">
+        <footer className="hidden flex-wrap items-center justify-between gap-x-5 border-t border-current/15 pt-1.5 text-brand-muted print:hidden lg:flex">
+            <span className="inline-flex min-h-11 items-center text-sm">
                 {/* The year, worked out rather than typed: a footer
                     that says last year is the cheapest way to look
                     abandoned. */}
@@ -251,7 +264,7 @@ export function AppFooter() {
                     <Link
                         key={link.href}
                         href={link.href}
-                        className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-[#A8A39A] hover:text-brand-paper"
+                        className="inline-flex min-h-11 items-center px-1 text-sm font-medium hover:underline"
                     >
                         {link.label}
                     </Link>

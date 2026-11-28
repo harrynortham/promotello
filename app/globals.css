@@ -17,6 +17,7 @@
      accent used as text, a border or a ring. */
   --color-brand-on-accent: var(--promotello-on-accent);
   --color-brand-accent-text: var(--promotello-accent-text);
+  --color-brand-muted: var(--promotello-muted);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-bricolage);
@@ -122,6 +123,11 @@
      ink -- and inside a dark section it becomes lime again, where it
      reads. */
   --promotello-accent-text: var(--promotello-ink);
+  /* Quiet text: labels, footers, the line under a heading.
+     docs/restyle/DESIGN.md keeps two of these, because a grey that
+     reads on ink is 2.2:1 on paper. This is the light one, and it
+     turns into the dark one inside a dark section. */
+  --promotello-muted: #4f4a42;
 }
 
 .dark {
@@ -204,6 +210,7 @@
 .bg-brand-ink,
 .dark {
   --promotello-accent-text: var(--promotello-coral);
+  --promotello-muted: #a8a39a;
 }
 
 /* ...but only until the page goes light again. A paper card inside a
@@ -214,6 +221,7 @@
 .bg-white,
 .bg-card {
   --promotello-accent-text: var(--promotello-ink);
+  --promotello-muted: #4f4a42;
 }
 
 /* Printable pages (e.g. /business/why-promotello) fit one A4 sheet. */

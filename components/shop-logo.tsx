@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { storedImage } from "@/lib/images";
+import { readableInk } from "@/lib/loyalty-design";
 import { initialsOf } from "@/lib/shop-initials";
 import { cn } from "@/lib/utils";
 
@@ -36,11 +37,29 @@ export function ShopLogo({
     );
 
     if (!logo) {
+        // The shop's colour fills the tile and the initials take
+        // whichever of ink or white reads on it
+        // (docs/restyle/mockups/06-shop-logo-rules.html, where the
+        // badge is a filled circle).
+        //
+        // It was the other way round -- the colour as text on white --
+        // which for the lighter half of the palette is unreadable:
+        // lime initials on white come out at 1.26:1, and DESIGN.md
+        // says the accent is a fill, never text on a light background.
+        const fill = accent?.trim();
+
         return (
             <span
                 aria-hidden="true"
                 className={cn(shape, "font-heading font-extrabold tracking-tight")}
-                style={{ width: size, height: size, fontSize: size * 0.3, color: accent }}
+                style={{
+                    width: size,
+                    height: size,
+                    fontSize: size * 0.3,
+                    ...(fill
+                        ? { background: fill, color: readableInk(fill) }
+                        : { color: "#151412" }),
+                }}
             >
                 {initialsOf(name)}
             </span>

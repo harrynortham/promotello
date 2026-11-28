@@ -967,7 +967,7 @@ async function BioContent({ params, searchParams }: PageProps) {
 
                 {/* Ours, at the bottom, the size of a credit. Anything
                     louder and this stops being their page. */}
-                <p className="mt-10 text-center text-xs text-brand-ink/50">
+                <p className="mt-10 text-center text-xs text-brand-muted">
                     {/* Contact, not /report: Phase 8 builds the
                         reports list and the admin action behind it,
                         and until then this has to reach a person
