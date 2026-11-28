@@ -51,8 +51,13 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Customer | Customer area home, desktop | `81-customer-area-home-desktop.html` |
 | Dashboard | Slim footer for signed-in screens (`AppFooter`): one line on desktop, inside the More tab on a phone | `82-dashboard-footer-desktop.html`, `83-dashboard-footer-phone.html` |
 | Dashboard | Account menu at the foot of the sidebar (desktop); top bar, bottom tab bar and account sheet (phone) | `84-dashboard-account-menu-desktop.html`, `85-dashboard-phone-navigation.html`, `86-dashboard-phone-account-menu.html` |
+| Dashboard | Sub pages inside each tab: a row of pills under the title (desktop and phone), and a map of which screen lives under which tab | `87-dashboard-sub-pages-desktop.html`, `88-dashboard-navigation-map.html`, `89-dashboard-sub-pages-phone.html`, `90-dashboard-sub-pages-phone-my-page.html` |
+| Dashboard | Today for a new shop: setup checklist (desktop, finished state, phone) | `91` to `93` |
+| Dashboard | Stamp cards: one on offer with older ones finishing, swapping to a new card, and the three creation steps on a phone | `94-dashboard-stamp-card-home.html`, `95-dashboard-stamp-card-swap.html`, `96` to `98` |
+| Dashboard | QR posters, the whole flow: list, what it is for, make it yours, print, point it somewhere else, take it down. These replace `65-dashboard-qr-posters.html` | `99-posters-1-list.html`, `100` to `104` |
+| Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 
-Mockups 21 to 86 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 105 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## Known errors in the mockups
 
