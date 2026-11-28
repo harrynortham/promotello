@@ -68,7 +68,17 @@ test("a business set up for someone is handed over to its owner", async ({ brows
     }
 });
 
-test("every offer waits for review, whatever the business's plan", async () => {
+// An offer goes up when the shop presses publish (837c9cd, migration
+// 20270401090000). What a business still cannot do is decide its own
+// offer's standing: the insert policy pins approval_status to
+// approved, and nothing can move it afterwards. Those are the two
+// halves -- live at once, and never self-rejected or self-suspended.
+//
+// This used to read "every offer waits for review, whatever the
+// business's plan", which was the rule until that migration. A paid
+// plan still buys more offers and more reach rather than a way past
+// anything.
+test("a business cannot decide its own offer's standing", async () => {
     const { businessId, businessEmail, testPassword, businessUserId } = state();
 
     const owner = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
@@ -85,40 +95,43 @@ test("every offer waits for review, whatever the business's plan", async () => {
         availability: "Any time",
         expires_at: "2030-12-31",
         terms: "For automated tests only.",
-        approval_status: "pending",
+        approval_status: "approved",
     });
 
-    // A paid plan buys more offers and more reach, not a way past review.
-    const { data: pro, error: proError } = await owner.from("offers").insert(offer(businessId, "pro")).select("id").single();
-    expect(proError).toBeNull();
-    const { data: proRow } = await admin().from("offers").select("approval_status").eq("id", pro!.id).single();
-    expect(proRow!.approval_status).toBe("pending");
-
-    // A Free business with no offers yet: the same.
-    const { data: freeBusiness } = await admin()
-        .from("businesses")
-        .insert({ name: "E2E Review Free", category: "Testing", approval_status: "approved", created_by: businessUserId })
+    // Published by the shop, live from the moment it lands.
+    const { data: live, error: liveError } = await owner
+        .from("offers")
+        .insert(offer(businessId, "live"))
         .select("id")
         .single();
-    await admin().from("business_members").insert({ business_id: freeBusiness!.id, user_id: businessUserId, role: "owner" });
+    expect(liveError).toBeNull();
 
-    const { data: free, error: freeError } = await owner.from("offers").insert(offer(freeBusiness!.id, "free")).select("id").single();
-    expect(freeError).toBeNull();
-    const { data: freeRow } = await admin().from("offers").select("approval_status").eq("id", free!.id).single();
-    expect(freeRow!.approval_status).toBe("pending");
-
-    // Nor can an owner approve an offer: not by writing one in already
-    // approved, and not by updating one afterwards.
-    const { error: insertApproved } = await owner
+    const { data: liveRow } = await admin()
         .from("offers")
-        .insert({ ...offer(businessId, "approved"), approval_status: "approved" });
-    expect(insertApproved).not.toBeNull();
+        .select("approval_status")
+        .eq("id", live!.id)
+        .single();
+    expect(liveRow!.approval_status, "live when they press publish").toBe("approved");
 
-    const { error: selfApprove } = await owner.from("offers").update({ approval_status: "approved" }).eq("id", free!.id);
-    expect(selfApprove).not.toBeNull();
+    // Anything else is refused at the door: a business cannot park its
+    // own offer in the queue, or mark it rejected, to make the numbers
+    // or the limits read differently.
+    for (const standing of ["pending", "rejected", "suspended"]) {
+        const { error } = await owner
+            .from("offers")
+            .insert({ ...offer(businessId, standing), approval_status: standing });
 
-    await admin().from("offers").delete().eq("id", pro!.id);
-    await admin().from("businesses").delete().eq("id", freeBusiness!.id);
+        expect(error, `a business must not write ${standing}`).not.toBeNull();
+    }
+
+    // Nor afterwards.
+    const { error: moved } = await owner
+        .from("offers")
+        .update({ approval_status: "rejected" })
+        .eq("id", live!.id);
+    expect(moved, "nor change it once it is up").not.toBeNull();
+
+    await admin().from("offers").delete().eq("id", live!.id);
 });
 
 test("signed-in users skip the login and sign-up pages", async ({ browser }) => {

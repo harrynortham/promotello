@@ -116,6 +116,15 @@ export function OfferCorrections({
 
                 setSaved({ discount: result.discount!, availability: result.availability! });
                 router.refresh();
+            }, (fieldErrors) => {
+                // Without this the button did nothing and said nothing
+                // when the form would not validate. Say the first thing
+                // that is wrong, wherever it is.
+                const first = Object.values(fieldErrors).find((problem) => problem?.message)?.message;
+
+                setErrorMessage(
+                    typeof first === "string" ? first : "That didn't save. Have another look.",
+                );
             })}
         >
             {/* react-hook-form's generics are invariant, so this form's

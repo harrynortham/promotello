@@ -73,7 +73,17 @@ export const kindFields = {
     kindQuantity: z.string().trim(),
     kindItem: z.string().trim(),
     // What they have to buy to get it; empty when there is nothing.
-    kindCondition: z.string().trim().max(CONDITION_MAX, `Keep this under ${CONDITION_MAX} characters.`),
+    //
+    // Optional, because not every form that shares these fields asks
+    // for it: the admin correction form (20270403090000 added this
+    // column after that form was written) sends no kindCondition at
+    // all, and a required string turned that into "expected string,
+    // received undefined" on a field it does not draw.
+    kindCondition: z
+        .string()
+        .trim()
+        .max(CONDITION_MAX, `Keep this under ${CONDITION_MAX} characters.`)
+        .optional(),
     // Only "Something else" writes the headline by hand.
     discount: z.string().trim(),
 };

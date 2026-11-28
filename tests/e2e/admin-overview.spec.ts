@@ -554,14 +554,26 @@ test("a change to a live offer is reviewed without taking it down", async ({ bro
         await page.getByRole("button", { name: "Save changes" }).click();
         await page.waitForURL(`**/business/${state.businessId}/offers`, { timeout: 25_000 });
 
-        // The offer never left the site, and still says what it said.
+        // The offer never left the site, and the new words are on it.
+        // Until 20270401090000 an edit waited in offer_edits and
+        // customers kept reading the old headline; a live offer is not
+        // taken down to be read any more, so the change is simply live
+        // and we are told it happened.
         const { data: live } = await client
             .from("offers")
-            .select("approval_status, discount, description")
+            .select("approval_status, discount, description, materially_edited_at")
             .eq("id", offerId)
             .single();
+
         expect(live!.approval_status, "the offer stayed live").toBe("approved");
-        expect(live!.discount, "customers still see the old headline").toBe("10% off");
+        expect(live!.discount, "and says the new thing").toBe("25% off");
+        expect(live!.description).toBe("The wording that is waiting to be read.");
+        // Not flagged, and right not to be: this business's owner was
+        // made a platform admin at the top of the test, and
+        // require_review_of_edited_offer() skips its own. The flag is
+        // covered by "an edit only goes back for review when it changes
+        // what is promised", where the editor is just a shop.
+        expect(live!.materially_edited_at, "an admin's own edit is not news").toBeNull();
 
         const anon = createClient(
             process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -569,36 +581,14 @@ test("a change to a live offer is reviewed without taking it down", async ({ bro
             { auth: { persistSession: false } },
         );
         const { data: visible } = await anon.from("offers").select("discount").eq("id", offerId).single();
-        expect(visible!.discount, "and can still read it").toBe("10% off");
+        expect(visible!.discount, "which is what a customer reads").toBe("25% off");
 
-        // The business is told where its words are.
-        await expect(page.getByText("New wording waiting").first()).toBeVisible({ timeout: 15_000 });
-
-        // We see the difference and answer it.
-        await page.goto("/admin/offers");
-        // The queue opens on "Rewritten since going up": an offer goes
-        // live when the shop presses publish (837c9cd), so what is left
-        // to read is the edits. Anything newly made is under "All
-        // offers".
-        await page.getByRole("button", { name: "All offers" }).click();
-        await page.getByRole("button", { name: "Changes to live offers" }).click();
-
-        const card = page.locator('section [data-slot="card"]', { hasText: "E2E Live Offer" });
-        await expect(card).toBeVisible({ timeout: 15_000 });
-        await expect(card.getByText("10% off", { exact: true })).toBeVisible();
-        await expect(card.getByText("25% off", { exact: true })).toBeVisible();
-
-        await card.getByRole("button", { name: "Approve the change" }).click();
-        await expect(page.getByText("No changes waiting")).toBeVisible({ timeout: 20_000 });
-
-        const { data: after } = await client
-            .from("offers")
-            .select("approval_status, discount, description")
-            .eq("id", offerId)
-            .single();
-        expect(after!.discount, "the new words are on the offer").toBe("25% off");
-        expect(after!.description).toBe("The wording that is waiting to be read.");
-        expect(after!.approval_status, "and it never stopped being live").toBe("approved");
+        // And the admin sees it as it now stands. By its own address
+        // rather than by hunting the list for "E2E Live Offer": the
+        // title is built from the kind, so saving rewrote it to the
+        // headline as well.
+        await page.goto(`/admin/offers/${offerId}`);
+        await expect(page.getByText("25% off").first()).toBeVisible({ timeout: 15_000 });
     } finally {
         if (offerId) await client.from("offers").delete().eq("id", offerId);
         await client.from("platform_admins").delete().eq("user_id", state.businessUserId);
