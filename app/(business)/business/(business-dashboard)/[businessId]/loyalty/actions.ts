@@ -3,14 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { CARD_COLOURS, DEFAULT_CARD_COLOUR, STAMP_ICONS } from "@/lib/loyalty-design";
 import { createClient } from "@/utils/supabase/server";
 
-// Kept as plain lists so this server file does not pull in the palette's
-// React-facing helpers. "custom" is the business's own two colours,
-// which have to arrive with it.
-const CARD_COLOUR_NAMES = ["navy", "coral", "forest", "plum", "ocean", "charcoal"];
+// Read from the palette rather than written out again. They were
+// copied here "so this server file does not pull in the palette's
+// React-facing helpers" -- lib/loyalty-design.ts has no React in it,
+// and the copy went stale the moment the restyle changed the colours:
+// it still listed navy, forest, plum, ocean and charcoal, so every
+// card saved in one of the new eight was refused as invalid. Only
+// coral is in both lists, which is why anybody who picked it got
+// through and nobody else could make a stamp card at all.
+//
+// "custom" is the business's own two colours, which have to arrive
+// with it.
+const CARD_COLOUR_NAMES: string[] = Object.keys(CARD_COLOURS);
 const CUSTOM = "custom";
-const STAMP_ICON_NAMES = ["check", "star", "heart", "coffee", "gift", "scissors", "bag"];
+const STAMP_ICON_NAMES: string[] = [...STAMP_ICONS];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function readProgramFields(formData: FormData) {
@@ -18,7 +27,7 @@ function readProgramFields(formData: FormData) {
     const stampsRequired = Number(formData.get("stampsRequired"));
     const reward = String(formData.get("reward") ?? "").trim();
     const terms = String(formData.get("terms") ?? "").trim();
-    const cardColour = String(formData.get("cardColour") ?? "navy");
+    const cardColour = String(formData.get("cardColour") ?? DEFAULT_CARD_COLOUR);
     const stampIcon = String(formData.get("stampIcon") ?? "check");
     const cardHeader = String(formData.get("cardHeader") ?? "").toUpperCase();
     const cardAccent = String(formData.get("cardAccent") ?? "").toUpperCase();

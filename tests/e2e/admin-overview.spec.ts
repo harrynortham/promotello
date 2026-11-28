@@ -426,32 +426,48 @@ test("an edit only goes back for review when it changes what is promised", async
             password: state.testPassword,
         });
 
-        const statusNow = async () => {
+        const rowNow = async () => {
             const { data } = await client
                 .from("offers")
-                .select("approval_status")
+                .select("approval_status, materially_edited_at")
                 .eq("id", offer!.id)
                 .single();
-            return data!.approval_status;
+            return data!;
         };
 
         // A different photograph, a different availability line, a later
-        // expiry: none of them change the deal.
+        // expiry: none of them change the deal, so none of them are
+        // worth anybody's time.
         await owner.from("offers").update({ image_url: "https://example.com/new.jpg" }).eq("id", offer!.id);
         expect(
-            await statusNow(),
-            "supabase/migrations/20261206130000_review_what_changed.sql isn't applied",
-        ).toBe("approved");
+            await rowNow(),
+            "supabase/migrations/20270401090000_an_offer_goes_up_when_you_press_publish.sql isn't applied",
+        ).toMatchObject({ approval_status: "approved", materially_edited_at: null });
 
         await owner.from("offers").update({ availability: "Weekends only" }).eq("id", offer!.id);
-        expect(await statusNow(), "an availability line is not a promise").toBe("approved");
+        expect((await rowNow()).materially_edited_at, "an availability line is not a promise").toBeNull();
 
         await owner.from("offers").update({ expires_at: "2031-12-31" }).eq("id", offer!.id);
-        expect(await statusNow(), "a later expiry is not a promise").toBe("approved");
+        expect((await rowNow()).materially_edited_at, "a later expiry is not a promise").toBeNull();
 
-        // The headline is.
+        // The headline is -- and since 20270401090000 that is a notice
+        // rather than a block. The offer stays up and says when it last
+        // changed, which is what the admin queue reads; it does not go
+        // back to pending and vanish from the street mid-week.
         await owner.from("offers").update({ discount: "90% off" }).eq("id", offer!.id);
-        expect(await statusNow(), "a rewritten headline is read by a person").toBe("pending");
+
+        const rewritten = await rowNow();
+        expect(rewritten.approval_status, "it stays live").toBe("approved");
+        expect(rewritten.materially_edited_at, "and it is flagged for a person").not.toBeNull();
+
+        // The condition is half the headline: "Free pastry" and "Free
+        // pastry with any hot drink" are different deals.
+        await client.from("offers").update({ materially_edited_at: null }).eq("id", offer!.id);
+        await owner.from("offers").update({ kind_condition: "any hot drink" }).eq("id", offer!.id);
+        expect(
+            (await rowNow()).materially_edited_at,
+            "a changed condition is a changed promise",
+        ).not.toBeNull();
     } finally {
         await client.from("offers").delete().eq("id", offer!.id);
     }

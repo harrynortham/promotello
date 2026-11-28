@@ -25,10 +25,24 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     await business.getByRole("button", { name: "Start stamp card" }).click();
     await expect(business.getByText("Stamp card saved")).toBeVisible({ timeout: 10_000 });
 
-    // Customer joins from the business page and gets a card with a code.
+    // Customer joins from the shop page and gets a card with a code.
+    //
+    // The shop page is the handle page now (app/bio), and its stamp
+    // card block is itself the way in -- components/shop-blocks.tsx
+    // draws the card and links the whole thing at /join/<id>, rather
+    // than sitting a "Join the stamp card" button beside it. The words
+    // are the card's own: what is left and what it is worth.
     await customer.goto(`/businesses/${businessId}`);
-    await expect(customer.getByText("Collect 5 stamps, get a free coffee")).toBeVisible();
-    await customer.getByRole("button", { name: "Join the stamp card" }).click();
+    await expect(
+        customer.getByText("5 more and it's on the house: a free coffee."),
+    ).toBeVisible({ timeout: 15_000 });
+
+    await customer.getByRole("link", { name: "Start collecting" }).click();
+    // onward() tags the link with where it came from, so the address
+    // carries a ?ref= and is not matched to the end.
+    await customer.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 10_000 });
+    await customer.getByRole("button", { name: "Get my card" }).click();
+
     // Joining lands on that card's own page, with the code on it.
     await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 10_000 });
 
