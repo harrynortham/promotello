@@ -13,7 +13,7 @@ import { BioManager } from "./bio-manager";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
-export const metadata = { title: "Your bio link" };
+export const metadata = { title: "Your page" };
 
 // Arranging the page at /@theirhandle.
 //
@@ -217,7 +217,7 @@ async function BioContent({ params }: PageProps) {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        Bio link
+                        Your page
                     </p>
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                         One link for your Instagram bio

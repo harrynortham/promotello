@@ -245,7 +245,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Business analytics
+                            How it&apos;s going
                         </p>
 
                         <h1 className="mt-3 text-4xl font-semibold tracking-tight">

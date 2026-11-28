@@ -515,10 +515,18 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     {!isLive ? (
                         "Your page is nearly ready."
                     ) : weekRedemptions ? (
-                        <>
+                        // The number is the proof, so it is also the way
+                        // to the rest of it: straight to How it's going
+                        // (docs/restyle/mockups/88). The whole sentence
+                        // is the link, not the digits -- "2" on its own
+                        // is a poor thing to hear read out.
+                        <Link
+                            href={`/business/${businessId}/analytics`}
+                            className="underline decoration-brand-accent decoration-2 underline-offset-[6px] hover:decoration-brand-paper"
+                        >
                             {weekRedemptions} {weekRedemptions === 1 ? "person" : "people"} used
                             your offer.
-                        </>
+                        </Link>
                     ) : approvedOffers.length ? (
                         "Quiet week. Your offer is live and waiting."
                     ) : (

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { DashboardAccountMenu } from "@/components/dashboard-account-menu";
-import { sectionOf } from "@/components/business-tabs-nav";
-import { dashboardTabs, tabForPath, type DashboardTab } from "@/lib/dashboard-nav";
+import { dashboardTabs, sectionOf, tabForPath, type DashboardTab } from "@/lib/dashboard-nav";
 import { EVENTS_ENABLED } from "@/lib/features";
 
 // The dashboard's navigation on a wide screen: a 232px rail

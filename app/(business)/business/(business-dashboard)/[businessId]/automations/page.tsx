@@ -249,7 +249,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
             <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">Growth</p>
-                    <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Automations</h1>
+                    <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">On autopilot</h1>
                     <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Emails that go to your followers automatically, each with a personal reward they can use
                         once. Staff redeem them by scanning, like any voucher.

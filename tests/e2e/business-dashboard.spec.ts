@@ -9,27 +9,21 @@ import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 
 test.use({ storageState: BUSINESS_AUTH });
 
-test("the sidebar links out to the page customers see", async ({ page }) => {
-    const { businessId, businessSlug } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+test("the rail links to the page the shop edits", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    // Not only the overview, which already had a button of its own.
+    // "My page" in the rail is the link page they write, not the
+    // public listing (mockups 66, 84 to 86). The listing is linked
+    // from the QR screen and the business's own edit form; the rail
+    // deliberately carries one link per place, not two.
     for (const path of [`/business/${businessId}`, `/business/${businessId}/offers`, `/business/${businessId}/qr`]) {
         await page.goto(path);
 
-        const link = page.getByRole("link", { name: /Open .* page in a new tab/ });
-        await expect(link, path).toHaveAttribute("href", `/businesses/${businessSlug}`);
-        // A new tab: the dashboard is somewhere they are working.
-        await expect(link, path).toHaveAttribute("target", "_blank");
+        await expect(
+            page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "My page" }),
+            path,
+        ).toHaveAttribute("href", `/business/${businessId}/bio`);
     }
-
-    // It is beside the name, not in the navigation below it.
-    const beside = await page.evaluate(() => {
-        const link = document.querySelector('aside a[aria-label^="Open "]');
-        const heading = link?.closest("h2");
-        return Boolean(heading && heading.textContent?.trim());
-    });
-
-    expect(beside, "the link sits with the business name").toBe(true);
 });
 
 // The same link on a phone, where the sidebar isn't: once in the header
@@ -90,7 +84,7 @@ test.describe("on a phone", () => {
 // without opening Billing. Nothing is shown on Free: a badge saying so
 // would label most businesses with the one thing they have not done,
 // every time they open the dashboard.
-test("the sidebar says which plan this business is on, and says nothing on Free", async ({ page }) => {
+test("the rail says which plan this business is on, Free included", async ({ page }) => {
     test.setTimeout(120_000);
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
@@ -113,27 +107,29 @@ test("the sidebar says which plan this business is on, and says nothing on Free"
 
     // Scoped to the sidebar: the checklist puts its own "Pro" pills
     // beside the steps that need it, and those are a different thing.
-    const badge = page.locator("aside").getByText(/^(Pro|Growth)( · Trial)?$/);
+    const badge = page
+        .getByRole("navigation", { name: "Dashboard" })
+        .getByText(/^(Free|Pro|Growth) plan( · Trial)?$/);
 
     try {
         await asPlan({ tier: "pro", status: "active" });
         await page.goto(`/business/${state.businessId}`, { timeout: 120_000 });
-        await expect(badge, "Pro is named").toHaveText("Pro", { timeout: 60_000 });
+        await expect(badge, "Pro is named").toHaveText("Pro plan", { timeout: 60_000 });
 
         // The clock is running, and that is worth saying at a glance.
         await asPlan({ tier: "pro", status: "trialing" });
         await page.reload({ timeout: 120_000 });
-        await expect(badge, "and a trial says so").toHaveText("Pro · Trial", { timeout: 60_000 });
+        await expect(badge, "and a trial says so").toHaveText("Pro plan · Trial", { timeout: 60_000 });
 
         await asPlan({ tier: "growth", status: "active" });
         await page.reload({ timeout: 120_000 });
-        await expect(badge, "and so is Growth").toHaveText("Growth", { timeout: 60_000 });
+        await expect(badge, "and so is Growth").toHaveText("Growth plan", { timeout: 60_000 });
 
-        // The free business has no subscription at all, so there is
-        // nothing to say and nothing is said.
+        // The rail names Free too (mockups 66, 84 to 86): it is
+        // where the upgrade sits, so the plan has to be visible.
         await page.goto(`/business/${state.freeBusinessId}`, { timeout: 120_000 });
-        await expect(page.locator("aside").getByText("Overview")).toBeVisible({ timeout: 60_000 });
-        await expect(badge, "and Free is left alone").toHaveCount(0);
+        await expect(page.getByRole("navigation", { name: "Dashboard" }).getByText("Today")).toBeVisible({ timeout: 60_000 });
+        await expect(badge, "and Free is named").toHaveText("Free plan", { timeout: 60_000 });
     } finally {
         await asPlan({ tier: before!.tier, status: before!.status });
     }

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { sectionOf } from "@/components/business-tabs-nav";
-import { dashboardTabs, tabForPath, type DashboardTab } from "@/lib/dashboard-nav";
+import { dashboardTabs, sectionOf, tabForPath, type DashboardTab } from "@/lib/dashboard-nav";
 import { EVENTS_ENABLED } from "@/lib/features";
 
 // The same five destinations on a phone, as a bottom bar

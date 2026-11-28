@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BusinessSidebarNav } from "@/components/business-sidebar-nav";
 import { BusinessBottomNav } from "@/components/business-bottom-nav";
+import { DashboardSectionNav } from "@/components/dashboard-section-nav";
 import { AppFooter } from "@/components/site/footers";
 import { DashboardPhoneBar } from "@/components/dashboard-phone-bar";
 import { DashboardSurface } from "@/components/dashboard-surface";
@@ -129,15 +130,28 @@ async function BusinessLayoutContent({
                     shopCount={memberships?.length ?? 1}
                     role={membership.role}
                     plan={{
+                        // A trial says so: the clock is running and
+                        // the rail is the one thing on every screen.
                         label:
                             plan.tier === "free"
                                 ? "Free plan"
-                                : `${plan.tier === "growth" ? "Growth" : "Pro"} plan`,
+                                : `${plan.tier === "growth" ? "Growth" : "Pro"} plan${
+                                      plan.trialing ? " · Trial" : ""
+                                  }`,
                         showUpgrade: plan.tier === "free",
                     }}
                 />
 
-                <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6 pt-3 lg:min-h-[calc(100vh-2.5rem)]">
+                {/* A div, not a main: DashboardSurface renders the
+                    <main> itself, and two of them nested is one too
+                    many for a screen reader to make sense of. */}
+                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6 lg:min-h-[calc(100vh-2.5rem)]">
+                    {/* Above the page's own title, and outside the
+                        surface: the pills are paper-on-ink either way,
+                        and the surface may be a paper card
+                        (docs/restyle/mockups/87, 89, 90). */}
+                    <DashboardSectionNav businessId={businessId} canManage={canManage} />
+
                     <DashboardSurface businessId={businessId}>{children}</DashboardSurface>
 
                     {/* Beside the rail, never under it: it is inside
@@ -146,7 +160,7 @@ async function BusinessLayoutContent({
                     <div className="mt-auto pt-4">
                         <AppFooter />
                     </div>
-                </main>
+                </div>
             </div>
 
             <BusinessBottomNav businessId={businessId} canManage={canManage} />
