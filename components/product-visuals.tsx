@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { StampQr } from "@/components/stamp-qr";
-import { SAMPLE_CARD_CODE } from "@/lib/loyalty-design";
+import { DEFAULT_CARD_COLOUR, SAMPLE_CARD_CODE } from "@/lib/loyalty-design";
 import { DailyBars } from "@/components/daily-bars";
 import { LoyaltyStamps } from "@/components/loyalty-stamps";
 import { QrPoster } from "@/components/qr-poster";
@@ -182,7 +182,7 @@ export function PosterVisual({
     businessName = business,
     headline = "Get a free pastry with your coffee",
     eyebrow = "Scan for offers",
-    colour = "navy",
+    colour = DEFAULT_CARD_COLOUR,
     logoUrl = null,
     // 240 is the size of the little illustrations on the marketing
     // pages. A preview showing a business their own poster wants more.

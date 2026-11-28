@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/utils/supabase/server";
 import { POSTER_LAYOUTS } from "@/components/qr-poster";
+import { CARD_COLOURS, DEFAULT_CARD_COLOUR } from "@/lib/loyalty-design";
 import { CUSTOM_COLOUR, isHexColour } from "@/lib/poster-colour";
 
 async function requireUser() {
@@ -21,8 +22,14 @@ async function requireUser() {
     return { supabase, user };
 }
 
-// Kept here so this server file does not pull in the palette's React side.
-const POSTER_COLOURS = ["navy", "coral", "forest", "plum", "ocean", "charcoal"];
+// Read from the palette, not written out again. This was copied here
+// "so this server file does not pull in the palette's React side" --
+// lib/loyalty-design.ts has no React in it, and lib/poster-colour.ts
+// already resolves a poster's colour name through it. The copy still
+// listed navy, forest, plum, ocean and charcoal, so after the restyle
+// a poster in any of the eight shop accents was refused as invalid
+// and the screen said "error=create". Only coral was in both lists.
+const POSTER_COLOURS: string[] = Object.keys(CARD_COLOURS);
 
 // The targets that are not an offer. Everything else in the field is an
 // offer's id, so a new one has to be named here or it would be stored as
@@ -40,7 +47,7 @@ export async function createQrCode(formData: FormData) {
     const businessId = String(formData.get("businessId") ?? "");
     const label = String(formData.get("label") ?? "").trim();
     const target = String(formData.get("target") ?? "business");
-    const posterColour = String(formData.get("posterColour") ?? "navy");
+    const posterColour = String(formData.get("posterColour") ?? DEFAULT_CARD_COLOUR);
     const posterLayout = String(formData.get("posterLayout") ?? "classic");
     const posterHeader = String(formData.get("posterHeader") ?? "");
     const posterAccent = String(formData.get("posterAccent") ?? "");

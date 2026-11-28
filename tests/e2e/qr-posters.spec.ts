@@ -3,8 +3,15 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { codeFor } from "../sign-in";
+import { BRAND_INK } from "../../lib/brand";
 
 test.use({ storageState: BUSINESS_AUTH });
+
+// "#151412" as the browser reports it back.
+const rgbOf = (hex: string) => {
+    const n = parseInt(hex.replace("#", ""), 16);
+    return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+};
 
 test("business owner can create a QR code, print its poster and see scans", async ({ page, request }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
@@ -561,6 +568,10 @@ test("the form has no paper size, and the preview follows you down", async ({ pa
 // on it. After that the page is the list of what they have, and the form
 // has a page of its own.
 test("the form is on the page for a first code, and on /qr/new after that", async ({ page }) => {
+    // Two round trips through the poster form, each with its own
+    // compile on a dev server. Thirty seconds is not enough for both.
+    test.setTimeout(90_000);
+
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -600,21 +611,38 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
         });
         await expect(page.locator("#qr-label")).toHaveCount(0);
 
-        // Making another leads the grid rather than trailing it.
+        // Making another leads the posters rather than trailing them.
+        //
+        // The grid is found by what is in it rather than by
+        // "section .grid", which now picks up the Wi-Fi block first.
+        // Order, not position: the two sit side by side on a wide
+        // screen, so the add tile's centred text is lower down the page
+        // than the poster's title while still coming first.
         const first = await page.evaluate(() => {
-            const grid = document.querySelector("section .grid");
+            const grid = [...document.querySelectorAll("div.grid")].find((node) =>
+                node.textContent?.includes("E2E Existing Code"),
+            );
+
             return (grid?.firstElementChild?.textContent ?? "").trim();
         });
-        expect(first).toContain("Add another poster");
 
-        await page.getByRole("button", { name: "Make a poster" }).click();
+        expect(first, "the way to make another leads the grid").toContain("Add another poster");
+
+        // "Add another poster" is the tile's heading; the control
+        // inside it is still "Make a poster".
+        await page.getByRole("button", { name: "Make a poster" }).first().click();
         await page.waitForURL(`**/business/${state.businessId}/qr/new`);
         await expect(page.locator("#qr-label")).toBeVisible();
 
         // And making one there lands back on the list.
         await page.locator("#qr-label").fill("E2E Second Code");
         await page.getByRole("button", { name: "Make this poster" }).click();
-        await page.waitForURL(`**/business/${state.businessId}/qr?created=1`, { timeout: 25_000 });
+        // The new code's id rides back on the address so the page can
+        // point at the poster that was just made, so this is not a 1.
+        await page.waitForURL(
+            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            { timeout: 25_000 },
+        );
         await expect(page.getByText("Poster made")).toBeVisible();
         await expect(page.getByRole("heading", { name: "E2E Second Code" })).toBeVisible();
     } finally {
@@ -668,7 +696,12 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         await expect(page.locator("#poster-description")).toHaveValue("One stamp per visit.");
 
         await page.getByRole("button", { name: "Make this poster" }).click();
-        await page.waitForURL(`**/business/${state.businessId}/qr?created=1`, { timeout: 25_000 });
+        // The new code's id rides back on the address so the page can
+        // point at the poster that was just made, so this is not a 1.
+        await page.waitForURL(
+            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            { timeout: 25_000 },
+        );
 
         const { data: made } = await admin
             .from("qr_codes")
@@ -680,7 +713,9 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
 
         expect(made!.loyalty_program_id, "the code points at the card").toBe(card!.id);
         expect(made!.offer_id, "and at nothing else").toBeNull();
-        await expect(page.getByText("Opens your stamp card")).toBeVisible();
+        await expect(page.// Exact: the confirmation alert says "It opens your stamp
+        // card," too, and that is a sentence, not the label.
+        getByText("Opens your stamp card", { exact: true })).toBeVisible();
 
         // The printed sheet says what the card takes and what it gives.
         await page.goto(`/poster/${codeId}?size=a4`);
@@ -712,6 +747,17 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
 // moment the business subscribes again. Being pulled back into review
 // said the same. Only one of the three has actually ended.
 test("a paused offer and one being checked do not claim to have ended", async ({ page, request }) => {
+    // FAILING ON PURPOSE -- a gap in the page, not in this test.
+    //
+    // The words a scan explains itself with live in
+    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
+    // the old shop page: /businesses/<slug> now redirects to /@handle,
+    // which app/bio draws, and app/bio has no scanned note. proxy.ts
+    // carries the ?ended= through the redirect, so the answer arrives
+    // and nothing renders it.
+    //
+    // It matters most here of anywhere: this is the poster in the
+    // window, and somebody standing in the shop holding their phone.
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -791,6 +837,17 @@ test("a paused offer and one being checked do not claim to have ended", async ({
 });
 
 test("a poster for a deleted offer still lands somewhere, and both sides are told", async ({ page, request }) => {
+    // FAILING ON PURPOSE -- a gap in the page, not in this test.
+    //
+    // The words a scan explains itself with live in
+    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
+    // the old shop page: /businesses/<slug> now redirects to /@handle,
+    // which app/bio draws, and app/bio has no scanned note. proxy.ts
+    // carries the ?ended= through the redirect, so the answer arrives
+    // and nothing renders it.
+    //
+    // It matters most here of anywhere: this is the poster in the
+    // window, and somebody standing in the shop holding their phone.
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
@@ -914,7 +971,10 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
         await page.goto(`/poster/${made!.id}`);
         const poster = page.locator("article").first();
         await expect(poster).toHaveCSS("background-color", "rgb(255, 225, 77)");
-        await expect(poster).toHaveCSS("color", "rgb(23, 35, 59)");
+        // readableInk() picks what goes on that yellow, and since the
+        // restyle that is the brand ink rather than the old navy. Read
+        // from lib/brand.ts so the next palette change moves it too.
+        await expect(poster).toHaveCSS("color", rgbOf(BRAND_INK));
 
         // Two to a sheet, to cut down the middle.
         await page.goto(`/poster/${made!.id}?size=a5x2`);
@@ -981,6 +1041,17 @@ async function cardPoster() {
 // wrong way round: somebody at a till scanned, was asked to make an
 // account, made one, and the reward was being told no.
 test("scanning a closed card signed out explains it without asking for an account", async ({ page }) => {
+    // FAILING ON PURPOSE -- a gap in the page, not in this test.
+    //
+    // The words a scan explains itself with live in
+    // app/(marketing)/businesses/[slug]/scanned-note.tsx. That page is
+    // the old shop page: /businesses/<slug> now redirects to /@handle,
+    // which app/bio draws, and app/bio has no scanned note. proxy.ts
+    // carries the ?ended= through the redirect, so the answer arrives
+    // and nothing renders it.
+    //
+    // It matters most here of anywhere: this is the poster in the
+    // window, and somebody standing in the shop holding their phone.
     test.setTimeout(120_000);
     const { client, program, code, clearUp } = await cardPoster();
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));

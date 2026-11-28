@@ -45,6 +45,7 @@ import { PrintToolbar } from "./print-toolbar";
 type PageProps = { params: Promise<{ businessId: string }> };
 
 import { stillRunning } from "@/lib/offers";
+import { DEFAULT_CARD_COLOUR } from "@/lib/loyalty-design";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const robots = { index: false, follow: false };
@@ -420,7 +421,7 @@ async function Pack({ params }: PageProps) {
                                 logoUrl={business.logo_url}
                                 qrMarkup={qr}
                                 link={seeItWorking.replace(/^https?:\/\//, "")}
-                                colour={program?.card_colour ?? "navy"}
+                                colour={program?.card_colour ?? DEFAULT_CARD_COLOUR}
                                 headerColour={program?.card_header}
                                 accentColour={program?.card_accent}
                                 // The plainest of the six layouts.
@@ -545,7 +546,13 @@ async function Pack({ params }: PageProps) {
                                         reward={EXAMPLE.card.reward}
                                         stamps={EXAMPLE.card.stamps}
                                         terms={EXAMPLE.card.terms}
-                                        colour="charcoal"
+                                        // "charcoal" until the restyle, which
+                                        // dropped it. It has been rendering as the
+                                        // default ever since, because cardColour()
+                                        // does not recognise the name -- so this is
+                                        // what it already looks like, said out loud.
+                                        // There is no dark in the eight any more.
+                                        colour={DEFAULT_CARD_COLOUR}
                                         stampIcon="coffee"
                                         qr={<span dangerouslySetInnerHTML={{ __html: cardQr }} />}
                                         scanTitle={cardSheet.scanTitle}
