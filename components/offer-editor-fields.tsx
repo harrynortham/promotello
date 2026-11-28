@@ -44,6 +44,27 @@ const DAYS = [
     { value: 0, label: "Sun" },
 ];
 
+// Every field this component draws, each of which shows its own error
+// under itself. A schema field missing from here has nowhere on screen
+// to complain, so the form says it out loud instead -- see the
+// onInvalid handlers in the two offer forms.
+export const EDITOR_FIELDS = new Set([
+    "kind",
+    "kindValue",
+    "kindQuantity",
+    "kindItem",
+    "kindCondition",
+    "discount",
+    "description",
+    "availableDays",
+    "availableFrom",
+    "availableUntil",
+    "audience",
+    "maxRedemptions",
+    "expiresAt",
+    "terms",
+]);
+
 const AUDIENCES = [
     { value: "everyone", label: "Everyone" },
     { value: "new_customers", label: "New customers only" },

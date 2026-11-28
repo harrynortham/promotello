@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
 import { OfferEditorShell } from "@/components/offer-editor-shell";
-import { OfferEditorFields } from "@/components/offer-editor-fields";
+import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
 import type { OfferKind } from "@/lib/offer-kinds";
 import {
     offerRow,
@@ -266,19 +266,18 @@ export default function NewOfferForm({
         <div className="text-brand-paper">
             <div>
                 <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
-                        // A field the editor no longer draws can still
-                        // fail the schema, and then the button did
-                        // nothing and said nothing. Say the first thing
-                        // that is wrong, wherever it lives.
-                        const first = Object.values(fieldErrors).find(
-                            (problem) => problem?.message,
-                        )?.message;
-
-                        setErrorMessage(
-                            typeof first === "string"
-                                ? first
-                                : "That didn't save. Have another look at the form.",
+                        // Fields the editor draws complain under
+                        // themselves. One it does not draw has nowhere
+                        // to do that, and used to fail in silence -- so
+                        // only those are said out loud here, and only
+                        // when there is nothing else on screen to read.
+                        const unseen = Object.entries(fieldErrors).find(
+                            ([name, problem]) =>
+                                !EDITOR_FIELDS.has(name) && problem?.message,
                         );
+
+                        const message = unseen?.[1]?.message;
+                        setErrorMessage(typeof message === "string" ? message : "");
                     })} noValidate>
                     <OfferEditorShell
                         title="Drop an offer"

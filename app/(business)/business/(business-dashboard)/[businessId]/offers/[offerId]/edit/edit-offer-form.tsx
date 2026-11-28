@@ -17,7 +17,7 @@ import {
     type OfferValues,
 } from "@/components/offer-fields";
 import { OfferEditorShell } from "@/components/offer-editor-shell";
-import { OfferEditorFields } from "@/components/offer-editor-fields";
+import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
 import type { OfferKind } from "@/lib/offer-kinds";
 import { EditOfferLoading } from "@/components/dashboard-skeletons";
 import { Button } from "@/components/ui/button";
@@ -178,14 +178,13 @@ export default function EditOfferForm({
                     kindItem: kindOf.kind_item ?? "",
                     discount: kindOf.kind === "other" ? loaded.discount : "",
                     description: loaded.description,
-                    // An offer saved before the pickers has no columns to
-                    // open on, so it opens on "Any time" with its own line
-                    // shown above as a note.
-                    when: loaded.available_from || loaded.available_until
-                        ? "times"
-                        : loaded.available_days?.length
-                            ? "days"
-                            : "any",
+                    // No `when` at all. It answered the old "When can it
+                    // be used?" radio, which the editor (mockup 57) does
+                    // not have, and availabilityParts() throws the days
+                    // and the times away when it reads "any" -- so an
+                    // offer that had neither opened here, took a full
+                    // week of pills and a closing time, and saved as
+                    // "Any time" without a word.
                     availableDays: loaded.available_days ?? [],
                     availableFrom: (loaded.available_from ?? "").slice(0, 5),
                     availableUntil: (loaded.available_until ?? "").slice(0, 5),
@@ -316,19 +315,18 @@ export default function EditOfferForm({
         <div className="text-brand-paper">
             <div>
                 <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
-                        // A field the editor no longer draws can still
-                        // fail the schema, and then the button did
-                        // nothing and said nothing. Say the first thing
-                        // that is wrong, wherever it lives.
-                        const first = Object.values(fieldErrors).find(
-                            (problem) => problem?.message,
-                        )?.message;
-
-                        setErrorMessage(
-                            typeof first === "string"
-                                ? first
-                                : "That didn't save. Have another look at the form.",
+                        // Fields the editor draws complain under
+                        // themselves. One it does not draw has nowhere
+                        // to do that, and used to fail in silence -- so
+                        // only those are said out loud here, and only
+                        // when there is nothing else on screen to read.
+                        const unseen = Object.entries(fieldErrors).find(
+                            ([name, problem]) =>
+                                !EDITOR_FIELDS.has(name) && problem?.message,
                         );
+
+                        const message = unseen?.[1]?.message;
+                        setErrorMessage(typeof message === "string" ? message : "");
                     })} noValidate>
                     <OfferEditorShell
                         title="Edit offer"
