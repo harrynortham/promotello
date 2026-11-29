@@ -31,6 +31,30 @@ const schema = z.object({ name: requiredText("Your name", { max: 100 }) });
 
 type Values = z.infer<typeof schema>;
 
+// auth.updateUser() has been seen not to return at all. It is rare and
+// not yet explained -- in a full test run the name never reached the
+// database, where a passing run writes it in about a second -- but
+// awaiting it with nothing to fall back on is the worst of both: the
+// button says "Saving…" for ever and the name somebody typed is
+// quietly dropped. So the wait is bounded and the failure is said out
+// loud, which is all this screen can honestly do about it.
+const GIVE_UP_AFTER = 15_000;
+
+async function orGiveUp<T>(work: PromiseLike<T>): Promise<T | "gave up"> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    try {
+        return await Promise.race([
+            work,
+            new Promise<"gave up">((resolve) => {
+                timer = setTimeout(() => resolve("gave up"), GIVE_UP_AFTER);
+            }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export function TellUsYourName() {
     const router = useRouter();
     const [gone, setGone] = useState(false);
@@ -46,11 +70,11 @@ export function TellUsYourName() {
     async function save(values: Values) {
         setFailed(false);
 
-        const { error } = await createClient().auth.updateUser({
-            data: { full_name: values.name.trim() },
-        });
+        const result = await orGiveUp(
+            createClient().auth.updateUser({ data: { full_name: values.name.trim() } }),
+        );
 
-        if (error) {
+        if (result === "gave up" || result.error) {
             setFailed(true);
             return;
         }
@@ -68,9 +92,14 @@ export function TellUsYourName() {
         // who clicks and immediately goes somewhere else.
         setSkipping(true);
 
-        await createClient()
-            .auth.updateUser({ data: { name_asked_at: new Date().toISOString() } })
-            .catch(() => undefined);
+        // Best effort, and bounded for the same reason. If it does not
+        // land they are asked again next time, which is a smaller harm
+        // than a cross that does nothing.
+        await orGiveUp(
+            createClient()
+                .auth.updateUser({ data: { name_asked_at: new Date().toISOString() } })
+                .catch(() => undefined),
+        );
 
         setGone(true);
         router.refresh();
