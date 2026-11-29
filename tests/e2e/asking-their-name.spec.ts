@@ -33,16 +33,6 @@ async function nameless(label: string) {
     return { email, userId: data.user!.id };
 }
 
-// Both of these press a button that waits on auth.updateUser() before
-// it hides anything -- deliberately: hiding first and saving after
-// loses the answer for anybody who clicks and immediately goes
-// somewhere else (components/tell-us-your-name.tsx). That write is a
-// round trip to the auth server and then a server re-render, and on a
-// local stack with the whole suite competing for it the pair has been
-// seen to take most of a minute. Ninety seconds, like the waits either
-// side of them, rather than thirty.
-const WRITE = 90_000;
-
 test("the dashboard asks, and takes no for an answer on every device", async ({ page }) => {
     test.setTimeout(240_000);
     const { email, userId } = await nameless("name");
@@ -60,9 +50,9 @@ test("the dashboard asks, and takes no for an answer on every device", async ({ 
         await page.getByRole("button", { name: "Save" }).click();
 
         // Gone, and the page now knows who they are.
-        await expect(asking).toHaveCount(0, { timeout: WRITE });
+        await expect(asking).toHaveCount(0, { timeout: 30_000 });
         await expect(page.getByRole("heading", { name: "Hi Nel", level: 1 })).toBeVisible({
-            timeout: WRITE,
+            timeout: 30_000,
         });
 
         const { data: saved } = await admin.auth.admin.getUserById(userId);
@@ -91,7 +81,7 @@ test("skipping it is remembered on the account, not in the browser", async ({ br
         await expect(asking).toBeVisible({ timeout: 90_000 });
 
         await first.getByRole("button", { name: "Not now" }).click();
-        await expect(asking).toHaveCount(0, { timeout: WRITE });
+        await expect(asking).toHaveCount(0, { timeout: 30_000 });
 
         const { data: skipped } = await admin.auth.admin.getUserById(userId);
         expect(skipped.user?.user_metadata?.name_asked_at, "written on the account").toBeTruthy();
