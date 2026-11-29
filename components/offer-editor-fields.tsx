@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Controller, type Control, type UseFormRegister } from "react-hook-form";
 
 import { FieldError } from "@/components/field-error";
@@ -60,6 +61,7 @@ export const EDITOR_FIELDS = new Set([
     "availableFrom",
     "availableUntil",
     "audience",
+    "enforceSchedule",
     "maxRedemptions",
     "expiresAt",
     "terms",
@@ -117,6 +119,8 @@ export function OfferEditorFields({
     control,
     errors,
     kind,
+    businessId,
+    canSchedule,
 }: {
     // Loosely typed on purpose: the create and edit forms carry
     // different extra fields, and this component only touches the
@@ -125,6 +129,10 @@ export function OfferEditorFields({
     control: Control<EditorValues>;
     errors: EditorErrors;
     kind: OfferKind;
+    businessId: string;
+    // Whether the business is on Growth, which is what the till
+    // enforcement is sold as.
+    canSchedule: boolean;
 }) {
     const reg = register as unknown as UseFormRegister<Record<string, unknown>>;
     const ctl = control as unknown as Control<Record<string, unknown>>;
@@ -339,6 +347,62 @@ export function OfferEditorFields({
                         />
                     </Field>
                 </div>
+
+                {/* The times above are a request until this is on.
+                    Dropped by the restyle -- mockup 57 draws the days
+                    and the hours but neither this nor the pitch beside
+                    it -- which left Growth's quiet hours advertised on
+                    /business with no way to switch them on. */}
+                {canSchedule ? (
+                    <label
+                        htmlFor="enforceSchedule"
+                        className="flex cursor-pointer items-start gap-3 rounded-[14px] border-2 border-brand-paper/25 p-4 text-sm text-brand-paper"
+                    >
+                        <input
+                            id="enforceSchedule"
+                            type="checkbox"
+                            className="mt-0.5 size-4 shrink-0 accent-brand-accent"
+                            {...reg("enforceSchedule")}
+                        />
+
+                        <span>
+                            <span className="font-semibold">
+                                Only let staff redeem it at these times
+                            </span>
+
+                            <span className={cn("mt-1 block", HINT)}>
+                                Anyone can claim it whenever they see it. Outside these
+                                times their voucher won&apos;t mark as used, and the screen
+                                tells them when to come back — so your staff never have to.
+                                Times are UK time.
+                            </span>
+                        </span>
+                    </label>
+                ) : (
+                    <div className="rounded-[14px] border-2 border-dashed border-brand-paper/25 p-4 text-sm">
+                        <p className="font-semibold text-brand-paper">
+                            Want the voucher to say no for you?
+                        </p>
+
+                        <p className={cn("mt-1", HINT)}>
+                            As it stands these times are a request. Someone can turn up at
+                            six on a Saturday with this voucher, and it is your staff who
+                            have to decide whether to argue.
+                        </p>
+
+                        <p className={cn("mt-2", HINT)}>
+                            On Growth, scanning it outside these times shows &ldquo;Not
+                            valid right now&rdquo; and when to come back, with no button to
+                            mark it used.{" "}
+                            <Link
+                                href={`/business/${businessId}/billing`}
+                                className="font-semibold text-brand-accent underline"
+                            >
+                                See Growth
+                            </Link>
+                        </p>
+                    </div>
+                )}
 
                 <Controller
                     control={ctl}

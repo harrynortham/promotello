@@ -53,8 +53,13 @@ async function unreadInTheDatabase(userId: string) {
     return count ?? 0;
 }
 
-const trigger = (page: Page) => page.getByRole("button", { name: /Open account menu/ });
-const dot = (page: Page) => page.locator('[data-slot="unread-dot"]');
+// The business dashboard draws its account menu twice -- once in the
+// desktop rail and once in the phone top bar, each hidden at the other's
+// width -- so these ask for the one on screen rather than the one first
+// in the markup.
+const trigger = (page: Page) =>
+    page.getByRole("button", { name: /Open account menu/ }).filter({ visible: true });
+const dot = (page: Page) => page.locator('[data-slot="unread-dot"]').filter({ visible: true });
 const rows = (page: Page) => page.locator('[data-slot="notification"]');
 
 test.describe("the dot and the menu", () => {
@@ -245,6 +250,12 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/offers");
 
+        // The queue opens on "Rewritten since going up": an offer goes
+        // live when the shop presses publish (837c9cd), so what is left
+        // to read is the edits. Anything newly made is under "All
+        // offers".
+        await page.getByRole("button", { name: "All offers" }).click();
+
         const card = page.locator('[data-slot="card"]', { hasText: title });
         await expect(card).toBeVisible({ timeout: 15_000 });
         await card.getByRole("button", { name: "Approve", exact: true }).click();
@@ -254,7 +265,12 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
         // approval, and the queue only lets go once it has: leaving the
         // page before that cancels the server action mid-sentence.
         await expect(page.getByRole("dialog")).toBeHidden({ timeout: 20_000 });
-        await expect(card).toHaveCount(0);
+        // "All offers" keeps showing it once it is approved -- it is the
+        // whole list, not a queue -- so what proves the decision landed
+        // is that there is nothing left to decide on it.
+        await expect(card.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0, {
+            timeout: 20_000,
+        });
 
         await page.goto("/notifications");
         const row = rows(page).filter({ hasText: title });

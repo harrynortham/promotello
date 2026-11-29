@@ -75,6 +75,7 @@ const schema = offerSchema({ allowPastExpiry: true });
 export default function EditOfferForm({
     businessId,
     offerId,
+    canSchedule,
 }: EditOfferFormProps) {
     const router = useRouter();
 
@@ -353,6 +354,8 @@ export default function EditOfferForm({
                             control={control as never}
                             errors={errors}
                             kind={(draft.kind ?? "freebie") as OfferKind}
+                            businessId={businessId}
+                            canSchedule={canSchedule}
                         />
 
                             {errorMessage && (

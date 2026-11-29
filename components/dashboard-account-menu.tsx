@@ -167,20 +167,45 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={open}
+                // The same sentence the customer side says
+                // (components/site/user-menu.tsx). A business is told
+                // here when an offer is approved or declined, and until
+                // now the only sign of it was inside the menu -- so
+                // somebody who never opened the menu was never told.
+                aria-label={
+                    unread > 0
+                        ? `Open account menu for ${user.displayName}, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`
+                        : `Open account menu for ${user.displayName}`
+                }
                 onClick={() => setOpen((was) => !was)}
                 className={
                     variant === "rail"
                         ? "flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-brand-ink px-3 text-left"
-                        : "flex size-11 items-center justify-center rounded-full bg-brand-paper font-heading text-sm font-extrabold text-brand-ink"
+                        : "relative flex size-11 items-center justify-center rounded-full bg-brand-paper font-heading text-sm font-extrabold text-brand-ink"
                 }
             >
                 {variant === "rail" ? (
                     <>
-                        <span
-                            aria-hidden="true"
-                            className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-brand-paper font-heading text-[15px] font-extrabold text-brand-ink"
-                        >
-                            {user.initials}
+                        {/* The dot says there is something and the menu
+                            says how many. Nothing is drawn until the
+                            count arrives, so it never appears and then
+                            goes. The ring is the rail's own ink, so it
+                            reads against the initials tile. */}
+                        <span className="relative flex shrink-0">
+                            <span
+                                aria-hidden="true"
+                                className="flex size-[38px] items-center justify-center rounded-full bg-brand-paper font-heading text-[15px] font-extrabold text-brand-ink"
+                            >
+                                {user.initials}
+                            </span>
+
+                            {unread > 0 && (
+                                <span
+                                    aria-hidden="true"
+                                    data-slot="unread-dot"
+                                    className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-brand-accent ring-2 ring-brand-ink"
+                                />
+                            )}
                         </span>
 
                         <span className="flex min-w-0 flex-1 flex-col">
@@ -196,8 +221,15 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                     </>
                 ) : (
                     <>
-                        <span className="sr-only">Your account</span>
                         <span aria-hidden="true">{user.initials}</span>
+
+                        {unread > 0 && (
+                            <span
+                                aria-hidden="true"
+                                data-slot="unread-dot"
+                                className="absolute right-0 top-0 size-3 rounded-full bg-brand-accent ring-2 ring-brand-ink"
+                            />
+                        )}
                     </>
                 )}
             </button>

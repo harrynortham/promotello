@@ -85,11 +85,25 @@ test.describe.serial("Growth plan", () => {
             form.getByRole("button", { name: "2 for 1", exact: true }),
         ).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
 
-        await form.getByLabel("Certain days and times").check();
-        await form.getByRole("button", { name: dayChip, exact: true }).click();
+        // No "any time or certain times" radio any more: the days are
+        // always a row of pills, and they all start on. Narrowing to one
+        // means turning the other six off.
+        for (const label of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+            if (label === dayChip) continue;
+
+            const pill = form.getByRole("button", { name: label, exact: true });
+            if ((await pill.getAttribute("aria-pressed")) === "true") await pill.click();
+        }
+
+        await expect(
+            form.getByRole("button", { name: dayChip, exact: true }),
+            "the one day left on",
+        ).toHaveAttribute("aria-pressed", "true");
+
         await form.locator("#availableFrom").fill("14:00");
         await form.locator("#availableUntil").fill("16:00");
-        await form.getByLabel("Only let staff redeem it at these times").check();
+        // The times are a request until this is ticked.
+        await form.locator("#enforceSchedule").check();
         await form.getByRole("button", { name: "Save changes" }).click();
         await form.waitForURL(`**/business/${businessId}/offers`, { timeout: 25_000 });
 
@@ -104,8 +118,23 @@ test.describe.serial("Growth plan", () => {
         expect(windowed!.schedule_end).toBe("16:00:00");
         expect(windowed!.available_days, "and the same answer on the card").toEqual([otherDay]);
 
+        // Grabbing is now refused outside the window too
+        // (20270402090000): an offer that isn't running cannot be
+        // claimed, because that is the moment the promise is made. So
+        // the voucher is taken while the offer runs -- every day, all
+        // day -- and the window closes behind it, which is the case
+        // quiet hours are for: a promise already made, and a till that
+        // has to refuse it.
+        await admin()
+            .from("offers")
+            .update({ available_days: null, available_from: null, available_until: null })
+            .eq("id", offer!.id);
+
         const customer = await signedIn(customerEmail, testPassword);
-        const { data: claim } = await customer.rpc("redeem_offer", { requested_offer_id: offer!.id });
+        const { data: claim, error: claimError } = await customer.rpc("redeem_offer", {
+            requested_offer_id: offer!.id,
+        });
+        expect(claimError, "the voucher was taken while the offer was running").toBeNull();
         const code = (claim as { redemption_code: string }).redemption_code;
 
         const { error: useError } = await owner.rpc("mark_redemption_used", {
@@ -153,9 +182,11 @@ test.describe.serial("Growth plan", () => {
 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto(`/business/${freeBusinessId}/offers/${offer!.id}/edit`);
-        await expect(page.locator("#kindValue")).toBeVisible({ timeout: 20_000 });
-
-        await page.getByLabel("Certain days and times").check();
+        // No radio to turn the times on: the days are always a row of
+        // pills, so the section itself is what to wait for.
+        await expect(
+            page.getByRole("heading", { name: "When it works" }),
+        ).toBeVisible({ timeout: 20_000 });
 
         // The days and times are theirs.
         await expect(page.getByRole("button", { name: "Mon", exact: true })).toBeEnabled();
@@ -163,7 +194,7 @@ test.describe.serial("Growth plan", () => {
 
         // The tick-box isn't, and it says what it would do and where to
         // get it.
-        await expect(page.getByLabel("Only let staff redeem it at these times")).toHaveCount(0);
+        await expect(page.locator("#enforceSchedule")).toHaveCount(0);
         await expect(page.getByText("Want the voucher to say no for you?")).toBeVisible();
         await expect(page.getByRole("link", { name: "See Growth" })).toHaveAttribute(
             "href",

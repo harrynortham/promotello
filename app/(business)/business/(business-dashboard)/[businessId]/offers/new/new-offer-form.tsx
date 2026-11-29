@@ -55,6 +55,7 @@ export default function NewOfferForm({
     followers,
     spentPoster,
     canPutLive,
+    canSchedule,
 }: NewOfferFormProps) {
     // Free runs one live offer. The trigger refuses a second, so the
     // button says so first rather than after they have written it;
@@ -319,6 +320,8 @@ export default function NewOfferForm({
                             control={control as never}
                             errors={errors}
                             kind={(draft.kind ?? "freebie") as OfferKind}
+                            businessId={businessId}
+                            canSchedule={canSchedule}
                         />
 
 {errorMessage && (
