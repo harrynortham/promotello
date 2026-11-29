@@ -56,7 +56,7 @@ export function SetupShell({
     const progress = setupProgress(steps);
 
     return (
-        <main className="min-h-dvh bg-[#FFF8F0] text-[#17233B]">
+        <main className="min-h-dvh bg-brand-paper text-brand-ink">
             <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6">
                 <Link href="/business/dashboard" aria-label="Promotello home" className="inline-flex">
                     <Image
@@ -77,13 +77,13 @@ export function SetupShell({
 
             <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 pb-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-14 lg:gap-y-8">
                 <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">{eyebrow}</p>
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">{eyebrow}</p>
 
                     {/* The heading belongs to the journey, not the step:
                         it stays put while the card below changes. */}
                     <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{heading}</h1>
 
-                    <p className="mt-3 max-w-xl leading-7 text-[#17233B]/65">{blurb}</p>
+                    <p className="mt-3 max-w-xl leading-7 text-brand-ink/65">{blurb}</p>
 
                     <div className="mt-8">
                         <div className="flex items-center justify-between gap-4 text-sm">
@@ -91,7 +91,7 @@ export function SetupShell({
                                 {progress.done} of {progress.total} done
                             </p>
 
-                            {active && <p className="text-[#17233B]/60">{steps.find((step) => step.id === active)?.nav}</p>}
+                            {active && <p className="text-brand-ink/60">{steps.find((step) => step.id === active)?.nav}</p>}
                         </div>
 
                         <Progress
@@ -104,10 +104,10 @@ export function SetupShell({
                             {steps.map((item) => {
                                 const isActive = item.id === active;
                                 const className = `flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${isActive
-                                    ? "border-[#FF593F] bg-[#FF593F] text-white"
+                                    ? "border-brand-accent-text bg-brand-accent text-brand-on-accent"
                                     : item.done
                                         ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                        : "border-[#17233B]/15 bg-white text-[#17233B]/70"
+                                        : "border-brand-ink/15 bg-white text-brand-ink/70"
                                     }`;
 
                                 return (
@@ -117,7 +117,7 @@ export function SetupShell({
                                                 type="button"
                                                 onClick={() => onGo(item.id)}
                                                 aria-current={isActive ? "step" : undefined}
-                                                className={`${className} cursor-pointer hover:border-[#17233B]/30`}
+                                                className={`${className} cursor-pointer hover:border-brand-ink/30`}
                                             >
                                                 {item.done && <FiCheck aria-hidden="true" className="size-3.5" />}
                                                 {item.nav}
@@ -136,13 +136,13 @@ export function SetupShell({
                     so the page they are building is the first thing they
                     see and the step is what they scroll to. */}
                 <aside className="mx-auto w-full max-w-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:sticky lg:top-8 lg:self-start">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/50">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/50">
                         Your page so far
                     </p>
 
                     <BusinessPagePreview page={page} className="mt-4" />
 
-                    <p className="mt-4 text-xs leading-6 text-[#17233B]/60">
+                    <p className="mt-4 text-xs leading-6 text-brand-ink/60">
                         {isLive
                             ? "This is live. Everything you change here shows on it straight away."
                             : page.description && page.logoUrl && page.coverImageUrl
@@ -168,7 +168,7 @@ export function SetupShell({
                     {stepTitle && (
                         <div className="mb-5">
                             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{stepTitle}</h2>
-                            {stepBlurb && <p className="mt-2 max-w-xl leading-7 text-[#17233B]/65">{stepBlurb}</p>}
+                            {stepBlurb && <p className="mt-2 max-w-xl leading-7 text-brand-ink/65">{stepBlurb}</p>}
                         </div>
                     )}
 

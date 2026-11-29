@@ -2,7 +2,7 @@
 //
 // Six named palettes cover most businesses, and a seventh — "custom" —
 // is the two colours out of their own logo. A name resolves through
-// lib/loyalty-design.ts, which the loyalty card shares; a custom palette
+// lib/loyalty-design.ts, which the stamp card shares; a custom palette
 // is two hex values stored on the code itself.
 //
 // Imports nothing from Next.js or Supabase, so it unit tests on its own
@@ -59,9 +59,10 @@ export function posterTheme({
     return {
         header: named.header,
         accent: named.stamp,
-        // The six are all dark enough to carry white.
-        ink: "#FFFFFF",
-        accentInk: "#FFFFFF",
+        // Asked, not assumed: the palette used to be six dark bands
+        // and is now eight light ones.
+        ink: readableInk(named.header),
+        accentInk: readableInk(named.stamp),
     };
 }
 

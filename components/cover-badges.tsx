@@ -9,14 +9,14 @@ import { FiArrowLeft } from "react-icons/fi";
 // they read over a light photo as well as a dark one.
 const pill =
     "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium shadow-sm backdrop-blur " +
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]";
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text";
 
 export function CoverBackLink({ href, label, city }: { href: string; label: string; city: string }) {
     return (
         <Link
             href={href}
             aria-label={`Back to businesses in ${city}`}
-            className={`${pill} absolute left-3 top-3 z-10 bg-white/90 text-[#17233B] ring-1 ring-[#17233B]/10 hover:bg-white`}
+            className={`${pill} absolute left-3 top-3 z-10 bg-white/90 text-brand-ink ring-1 ring-brand-ink/10 hover:bg-white`}
         >
             <FiArrowLeft aria-hidden="true" className="size-4" />
             {label}
@@ -31,14 +31,14 @@ export function CoverExampleBadge({ what = "business" }: { what?: "business" | "
     return (
         <Popover.Root>
             <Popover.Trigger
-                className={`${pill} absolute right-3 top-3 z-10 bg-[#17233B]/90 font-semibold text-white ring-1 ring-white/30 hover:bg-[#17233B]`}
+                className={`${pill} absolute right-3 top-3 z-10 bg-brand-ink/90 font-semibold text-white ring-1 ring-white/30 hover:bg-brand-ink`}
             >
                 Example
             </Popover.Trigger>
 
             <Popover.Portal>
                 <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
-                    <Popover.Popup className="max-w-xs rounded-2xl border border-[#17233B]/10 bg-white p-4 text-sm leading-6 text-[#17233B] shadow-lg">
+                    <Popover.Popup className="max-w-xs rounded-2xl border border-brand-ink/10 bg-white p-4 text-sm leading-6 text-brand-ink shadow-lg">
                         {what === "business"
                             ? "This is an example business, to show how Promotello works. It isn't real, so its offers can't be claimed."
                             : "This is an example offer, to show how Promotello works. The business isn't real, so it can't be claimed."}

@@ -31,7 +31,7 @@ export function BusinessPlanBadge({
     return (
         <Badge
             variant="outline"
-            className={cn("border-[#FF593F]/40 bg-[#FF593F]/5 text-[#FF593F]", className)}
+            className={cn("border-brand-accent-text/40 bg-brand-accent/5 text-brand-accent-text", className)}
         >
             {trialing ? `${name} · Trial` : name}
         </Badge>

@@ -117,27 +117,34 @@ export default async function BlogPostPage({ params }: PageProps) {
     ].slice(0, 3);
 
     return (
-        <main className="flex-1 pb-24">
+        <main className="flex-1 bg-brand-ink pb-20 text-brand-paper">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(post)) }} />
 
             <article>
                 <header className="mx-auto max-w-3xl px-6 pt-10 sm:px-10 sm:pt-16">
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[#17233B]/70">
-                        <Link href="/blog" className="inline-flex items-center gap-1.5 hover:text-[#17233B]">
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-brand-paper/60">
+                        <Link href="/blog" className="inline-flex items-center gap-1.5 hover:text-brand-paper">
                             <FiArrowLeft aria-hidden="true" />
                             Blog
                         </Link>
                         <span aria-hidden="true">/</span>
-                        <Link href={`/blog/category/${post.category}`} className="hover:text-[#17233B]">
+                        <Link href={`/blog/category/${post.category}`} className="hover:text-brand-paper">
                             {post.categoryLabel}
                         </Link>
                     </nav>
 
-                    <h1 className="mt-6 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{post.title}</h1>
-                    <p className="mt-5 text-xl leading-8 text-[#17233B]/75">{post.summary}</p>
+                    <span className="mt-6 inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                        {post.categoryLabel}
+                    </span>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#17233B]/70">
-                        {post.author && <span className="font-medium text-[#17233B]">{post.author.name}</span>}
+                    <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl">
+                        {post.title}
+                    </h1>
+
+                    <p className="mt-5 text-xl leading-8 text-[#D9D4C8]">{post.summary}</p>
+
+                    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-brand-paper/60">
+                        {post.author && <span className="font-medium text-brand-paper">{post.author.name}</span>}
                         <span aria-hidden="true">·</span>
                         <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
                         {post.updatedAt && post.updatedAt !== post.publishedAt && (
@@ -161,16 +168,16 @@ export default async function BlogPostPage({ params }: PageProps) {
                     </div>
                 )}
 
-                <div className="mx-auto max-w-3xl px-6 sm:px-10">
+                <div className="mx-auto mt-10 max-w-[820px] rounded-[28px] bg-brand-paper px-6 py-8 text-brand-ink sm:px-10 sm:py-12">
                     {post.keyTakeaways.length > 0 && (
-                        <section aria-labelledby="takeaways" className="mt-10 rounded-3xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                        <section aria-labelledby="takeaways" className="mt-10 rounded-3xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                             <h2 id="takeaways" className="text-lg font-semibold">
                                 Key takeaways
                             </h2>
                             <ul className="mt-4 space-y-3">
                                 {post.keyTakeaways.map((takeaway) => (
-                                    <li key={takeaway} className="flex gap-3 leading-7 text-[#17233B]/85">
-                                        <FiCheckCircle aria-hidden="true" className="mt-1.5 shrink-0 text-[#FF593F]" />
+                                    <li key={takeaway} className="flex gap-3 leading-7 text-brand-ink/85">
+                                        <FiCheckCircle aria-hidden="true" className="mt-1.5 shrink-0 text-brand-accent-text" />
                                         {takeaway}
                                     </li>
                                 ))}
@@ -179,14 +186,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                     )}
 
                     {post.headings.length >= 3 && (
-                        <nav aria-labelledby="contents" className="mt-8 border-l-2 border-[#FF593F] pl-5">
-                            <h2 id="contents" className="text-sm font-semibold uppercase tracking-[0.14em] text-[#17233B]/70">
+                        <nav aria-labelledby="contents" className="mt-8 border-l-2 border-brand-accent-text pl-5">
+                            <h2 id="contents" className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-ink/70">
                                 In this guide
                             </h2>
-                            <ol className="mt-3 space-y-2 text-[#17233B]/85">
+                            <ol className="mt-3 space-y-2 text-brand-ink/85">
                                 {post.headings.map((heading) => (
                                     <li key={heading.id}>
-                                        <a href={`#${heading.id}`} className="hover:text-[#17233B] hover:underline">
+                                        <a href={`#${heading.id}`} className="hover:text-brand-ink hover:underline">
                                             {heading.text}
                                         </a>
                                     </li>
@@ -204,11 +211,11 @@ export default async function BlogPostPage({ params }: PageProps) {
                             <h2 id="faqs" className="text-2xl font-semibold tracking-tight">
                                 Questions and answers
                             </h2>
-                            <div className="mt-6 divide-y divide-[#17233B]/10 rounded-3xl border border-[#17233B]/10 bg-white">
+                            <div className="mt-6 divide-y divide-brand-ink/10 rounded-3xl border border-brand-ink/10 bg-white">
                                 {post.faqs.map((faq) => (
                                     <div key={faq.question} className="p-6">
                                         <h3 className="font-semibold">{faq.question}</h3>
-                                        <p className="mt-2 leading-7 text-[#17233B]/80">{faq.answer}</p>
+                                        <p className="mt-2 leading-7 text-brand-ink/80">{faq.answer}</p>
                                     </div>
                                 ))}
                             </div>
@@ -220,14 +227,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                             {post.author.avatar ? (
                                 <Image src={post.author.avatar} alt="" width={64} height={64} className="size-16 shrink-0 rounded-full object-cover" />
                             ) : (
-                                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#17233B] text-xl font-semibold text-white">
+                                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-ink text-xl font-semibold text-white">
                                     {post.author.name.charAt(0)}
                                 </span>
                             )}
                             <div>
                                 <p className="font-semibold">{post.author.name}</p>
-                                {post.author.role && <p className="text-sm text-[#17233B]/70">{post.author.role}</p>}
-                                {post.author.bio && <p className="mt-2 leading-7 text-[#17233B]/80">{post.author.bio}</p>}
+                                {post.author.role && <p className="text-sm text-brand-ink/70">{post.author.role}</p>}
+                                {post.author.bio && <p className="mt-2 leading-7 text-brand-ink/80">{post.author.bio}</p>}
                                 {post.author.linkedin && (
                                     <a href={post.author.linkedin} rel="noopener noreferrer" target="_blank" className="mt-2 inline-block text-sm font-medium underline">
                                         LinkedIn
@@ -239,12 +246,34 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </div>
             </article>
 
+            <section className="mx-auto mt-14 max-w-[1120px] px-5">
+                <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10">
+                    <h2 className="min-w-0 flex-[1_1_320px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight">
+                        Try it on your own shop.
+                    </h2>
+
+                    <Link
+                        href="/business/register"
+                        className="flex min-h-14 items-center rounded-full bg-brand-ink px-7 font-heading text-[17px] font-extrabold text-brand-accent"
+                    >
+                        Claim your free page
+                    </Link>
+                </div>
+            </section>
+
             {related.length > 0 && (
-                <section aria-labelledby="related" className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
-                    <h2 id="related" className="text-2xl font-semibold tracking-tight">
+                <section
+                    aria-labelledby="related"
+                    className="mx-auto mt-16 max-w-[1120px] px-5"
+                >
+                    <h2
+                        id="related"
+                        className="font-heading text-4xl font-extrabold tracking-tight"
+                    >
                         Keep reading
                     </h2>
-                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <div className="mt-7 flex flex-col gap-5">
                         {related.map((item) => (
                             <PostCard key={item.slug} post={item} />
                         ))}

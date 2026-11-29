@@ -79,9 +79,9 @@ export function OfferCard({
     return (
         <article
             data-slot="offer-card"
-            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
         >
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#FFF4E8]">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#E8E2D3]">
                 {raw ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -102,8 +102,8 @@ export function OfferCard({
                     // made before that. It says the business's name
                     // rather than repeating the discount that is already
                     // on the pill an inch above it.
-                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#FF593F]/20 via-[#FFF4E8] to-[#FFF8F0] px-6 text-center">
-                        <span className="line-clamp-2 text-xl font-semibold tracking-tight text-[#FF593F]/75">
+                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#E8E2D3] to-brand-paper px-6 text-center">
+                        <span className="line-clamp-2 text-xl font-semibold tracking-tight text-brand-accent-text/75">
                             {business ?? title}
                         </span>
                     </div>
@@ -113,14 +113,14 @@ export function OfferCard({
                     the offer says. */}
                 <span
                     data-slot="offer-headline"
-                    className="absolute left-3 top-3 max-w-[60%] truncate rounded-full bg-[#FF593F] px-3 py-1 text-sm font-semibold text-white shadow-sm"
+                    className="absolute left-3 top-3 max-w-[60%] truncate rounded-full bg-brand-accent px-3 py-1 text-sm font-semibold text-brand-on-accent shadow-sm"
                 >
                     {discount}
                 </span>
 
                 {expiresAt && (
                     <span
-                        className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm ${endingSoon ? "bg-[#17233B] text-white" : "bg-white/90 text-[#17233B]/75"}`}
+                        className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm ${endingSoon ? "bg-brand-ink text-white" : "bg-white/90 text-brand-ink/75"}`}
                     >
                         <FiClock aria-hidden="true" className="size-3" />
                         {endsLabel(expiresAt)}
@@ -142,18 +142,18 @@ export function OfferCard({
                                 className="size-8 rounded-lg object-cover"
                             />
                         ) : (
-                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF4E8] text-sm font-semibold text-[#FF593F]">
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#E8E2D3] text-sm font-semibold text-brand-accent-text">
                                 {business.charAt(0).toUpperCase()}
                             </span>
                         )}
 
                         <div className="min-w-0 text-sm leading-tight">
-                            <p className="truncate font-medium text-[#17233B]">
+                            <p className="truncate font-medium text-brand-ink">
                                 {business}
                             </p>
 
                             {(area || city || category) && (
-                                <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-[#17233B]/70">
+                                <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-brand-ink/70">
                                     {(area || city) && (
                                         <FiMapPin aria-hidden="true" className="size-3 shrink-0" />
                                     )}
@@ -164,7 +164,7 @@ export function OfferCard({
                     </div>
                 )}
 
-                <h3 className="mt-4 text-lg font-semibold leading-snug text-[#17233B]">
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-brand-ink">
                     {/* An offer that does not exist yet has nowhere to
                         go: the sample on a preview page is a picture of
                         a card, and a link to /offers/ would be a 404
@@ -181,11 +181,11 @@ export function OfferCard({
                     )}
                 </h3>
 
-                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[#17233B]/65">
+                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-brand-ink/65">
                     {description}
                 </p>
 
-                <p className="mt-4 border-t border-[#17233B]/10 pt-4 text-sm text-[#17233B]/70">
+                <p className="mt-4 border-t border-brand-ink/10 pt-4 text-sm text-brand-ink/70">
                     {availability}
                 </p>
             </div>

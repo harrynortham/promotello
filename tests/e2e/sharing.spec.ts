@@ -9,18 +9,33 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
+// Sharing an offer is one way out of the offers list now: "Share it"
+// opens the offer's own public page, which carries the sharing. The
+// business-side sheet that used to sit on the list -- with the link,
+// WhatsApp and a view count -- went with the restyle; Today has a
+// "Share your page" panel, which is the whole page rather than one
+// offer, and the per-offer figures are on its analytics.
 test("businesses can share an offer from their offers list", async ({ browser, request }) => {
     const { businessId, claimOfferSlug } = state();
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     await page.goto(`/business/${businessId}/offers`);
-    await page.getByRole("button", { name: "Share", exact: true }).first().click();
+    await page
+        .getByRole("article")
+        .filter({ hasText: "E2E Claim Test Offer" })
+        .first()
+        .getByRole("button", { name: "Share it" })
+        .click();
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading", { name: "Share this offer" })).toBeVisible();
-    await expect(dialog.locator("code").first()).toContainText("?ref=share");
-    await expect(dialog.locator("a[href^=\"https://wa.me/\"]")).toBeVisible();
-    await expect(dialog.getByText(/views of this offer/)).toBeVisible();
+    // The offer as a customer reads it, where the sharing lives.
+    await page.waitForURL(`**/offers/${claimOfferSlug}`, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Share with a friend" }).click();
+
+    // Every link somebody shares is tagged, so a view arriving from one
+    // can be told from a view that came off a search.
+    const whatsapp = page.locator('a[href^="https://wa.me/"]');
+    await expect(whatsapp).toBeVisible();
+    expect(decodeURIComponent((await whatsapp.getAttribute("href")) ?? "")).toContain("?ref=share");
 
     for (const image of ["story-image", "post-image"]) {
         const response = await request.get(`/offers/${claimOfferSlug}/${image}`);

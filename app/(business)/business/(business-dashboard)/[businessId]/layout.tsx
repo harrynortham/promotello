@@ -2,18 +2,15 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BusinessMobileNav } from "@/components/business-mobile-nav";
-import { BusinessPageLink } from "@/components/business-page-link";
 import { BusinessSidebarNav } from "@/components/business-sidebar-nav";
-import { BusinessSwitcher } from "@/components/business-switcher";
-import { BusinessPlanBadge } from "@/components/business-plan-badge";
-import { BusinessStatusBadge } from "@/components/business-status-badge";
-import { FeedbackDialog } from "@/components/feedback-dialog";
+import { BusinessBottomNav } from "@/components/business-bottom-nav";
+import { DashboardSectionNav } from "@/components/dashboard-section-nav";
+import { AppFooter } from "@/components/site/footers";
+import { DashboardPhoneBar } from "@/components/dashboard-phone-bar";
+import { DashboardSurface } from "@/components/dashboard-surface";
 import { businessPlan } from "@/lib/billing";
 import { createClient } from "@/utils/supabase/server";
-import { unclaimedPreview } from "@/lib/previews";
 
 type BusinessLayoutProps = {
     children: React.ReactNode;
@@ -22,46 +19,27 @@ type BusinessLayoutProps = {
     }>;
 };
 
-type Business = {
-    id: string;
-    // For the link out to the page customers see.
-    slug: string;
-    name: string;
-    // One object, not an array: business_id is the primary key of
-    // business_previews, so PostgREST embeds it to-one.
-    business_previews: { claimed_at: string | null } | { claimed_at: string | null }[] | null;
-    logo_url: string | null;
-    approval_status: string;
-    review_requested_at: string | null;
-};
 
 function BusinessLayoutLoading() {
     return (
-        <div className="bg-[#FFF8F0]">
-            <div className="mx-auto flex max-w-7xl gap-8 px-6 py-8">
-                <aside className="hidden w-64 shrink-0 lg:block">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-5">
-                        <Skeleton className="h-10 w-full rounded-lg" />
-                        <Skeleton className="mt-5 h-8 w-48 rounded-lg" />
-                        <Skeleton className="mt-3 h-6 w-24 rounded-full" />
-
-                        <Separator className="my-5" />
-
-                        <div className="space-y-3">
-                            {[1, 2, 3, 4, 5].map((item) => (
-                                <Skeleton
-                                    key={item}
-                                    className="h-9 w-full rounded-lg"
-                                />
-                            ))}
-                        </div>
+        <div className="min-h-screen bg-brand-ink text-brand-paper">
+            <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 pb-28 lg:pb-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <Skeleton className="h-8 w-56 rounded-lg bg-brand-paper/10" />
+                        <Skeleton className="mt-2 h-6 w-32 rounded-full bg-brand-paper/10" />
                     </div>
-                </aside>
 
-                <main className="min-w-0 flex-1">
-                    <Skeleton className="h-10 w-full rounded-lg" />
-                    <Skeleton className="mt-8 h-96 w-full rounded-xl" />
-                </main>
+                    <Skeleton className="h-11 w-32 rounded-full bg-brand-paper/10" />
+                </div>
+
+                <div className="hidden flex-wrap gap-2 lg:flex">
+                    {[1, 2, 3, 4, 5].map((item) => (
+                        <Skeleton key={item} className="h-11 w-28 rounded-full bg-brand-paper/10" />
+                    ))}
+                </div>
+
+                <Skeleton className="h-96 w-full rounded-[22px] bg-brand-paper/10" />
             </div>
         </div>
     );
@@ -125,104 +103,67 @@ async function BusinessLayoutContent({
         () => ({ tier: "free" as const, trialing: false }),
     );
 
-    const businesses: Business[] =
-        memberships
-            ?.map((item) => {
-                const business = Array.isArray(item.businesses)
-                    ? item.businesses[0]
-                    : item.businesses;
-
-                // PostgREST's inferred shape says business_previews is an
-                // array; business_id is its primary key, so it is really one
-                // object or nothing. Business says so, and this is where the
-                // two meet.
-                return business as unknown as Business | null;
-            })
-            .filter(
-                (business): business is Business =>
-                    Boolean(business?.id && business?.slug && business?.name),
-            )
-            // Previews nobody has claimed aren't businesses this person runs,
-            // but the one they are standing on stays, or the switcher would
-            // be missing the page it is on.
-            .filter((business) => business.id === businessId || !unclaimedPreview(business)) ?? [];
-
     const canManage =
         membership.role === "owner" || membership.role === "admin";
 
     return (
-        <div className="bg-[#FFF8F0]">
-            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:flex-row lg:items-start">
-                <div className="flex items-center justify-between lg:hidden">
-                    <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-semibold text-[#17233B]">
-                            <span className="truncate">{currentBusiness.name}</span>
-
-                            <BusinessPageLink business={currentBusiness} />
-                        </p>
-
-                        <p className="text-sm text-[#17233B]/70">
-                            Business management
-                        </p>
-                    </div>
-
-                    <BusinessMobileNav
-                        businessId={businessId}
-                        businessName={currentBusiness.name}
-                        businessSlug={currentBusiness.slug}
-                        businessLogoUrl={currentBusiness.logo_url}
-                        approvalStatus={currentBusiness.approval_status}
-                        reviewRequested={Boolean(currentBusiness.review_requested_at)}
-                        tier={plan.tier}
-                        trialing={plan.trialing}
-                        canManage={canManage}
-                        businesses={businesses}
-                    />
-                </div>
-
-                <aside className="hidden w-64 shrink-0 lg:sticky lg:top-24 lg:block">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-5 shadow-sm">
-                        <BusinessSwitcher
-                            currentBusinessId={businessId}
-                            businesses={businesses}
-                        />
-
-                        <Separator className="my-5" />
-
-                        {/* The page customers see, a click from every
-                            dashboard page rather than only the overview.
-                            A business still waiting for approval sees its
-                            own page as a preview. */}
-                        <h2 className="flex items-start gap-1.5 text-xl font-semibold text-[#17233B]">
-                            <span className="min-w-0">{currentBusiness.name}</span>
-
-                            <BusinessPageLink business={currentBusiness} className="mt-1" />
-                        </h2>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <BusinessStatusBadge
-                                status={currentBusiness.approval_status}
-                                reviewRequested={Boolean(currentBusiness.review_requested_at)}
-                            />
-
-                            <BusinessPlanBadge tier={plan.tier} trialing={plan.trialing} />
-                        </div>
-
-                        <Separator className="my-5" />
-
-                        <BusinessSidebarNav
-                            businessId={businessId}
-                            canManage={canManage}
-                        />
-
-                        <Separator className="my-5" />
-
-                        <FeedbackDialog businessId={businessId} />
-                    </div>
-                </aside>
-
-                <main className="min-w-0 flex-1">{children}</main>
+        // The rail and the page beside it, as every desktop
+        // dashboard mockup draws it (docs/restyle/mockups/57 to 69).
+        // This was a row of pills, taken from the earlier
+        // setup-and-dashboard-flow mockup; the dashboard screens drawn
+        // since all have the rail. A phone keeps the bottom bar, which
+        // is right -- 55 and 56 are the phone screens and have neither.
+        <div className="min-h-screen bg-brand-ink p-5 text-brand-paper">
+            <div className="mx-auto max-w-[1400px] lg:hidden">
+                <DashboardPhoneBar
+                    businessName={currentBusiness.name}
+                    shopCount={memberships?.length ?? 1}
+                    role={membership.role}
+                />
             </div>
+
+            <div className="mx-auto flex max-w-[1400px] flex-wrap items-start gap-6 pb-28 lg:pb-0">
+                <BusinessSidebarNav
+                    businessId={businessId}
+                    businessName={currentBusiness.name}
+                    canManage={canManage}
+                    shopCount={memberships?.length ?? 1}
+                    role={membership.role}
+                    plan={{
+                        // A trial says so: the clock is running and
+                        // the rail is the one thing on every screen.
+                        label:
+                            plan.tier === "free"
+                                ? "Free plan"
+                                : `${plan.tier === "growth" ? "Growth" : "Pro"} plan${
+                                      plan.trialing ? " · Trial" : ""
+                                  }`,
+                        showUpgrade: plan.tier === "free",
+                    }}
+                />
+
+                {/* A div, not a main: DashboardSurface renders the
+                    <main> itself, and two of them nested is one too
+                    many for a screen reader to make sense of. */}
+                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6 lg:min-h-[calc(100vh-2.5rem)]">
+                    {/* Above the page's own title, and outside the
+                        surface: the pills are paper-on-ink either way,
+                        and the surface may be a paper card
+                        (docs/restyle/mockups/87, 89, 90). */}
+                    <DashboardSectionNav businessId={businessId} canManage={canManage} />
+
+                    <DashboardSurface businessId={businessId}>{children}</DashboardSurface>
+
+                    {/* Beside the rail, never under it: it is inside
+                        the content column, and mt-auto puts it at the
+                        bottom of a short page rather than halfway up. */}
+                    <div className="mt-auto pt-4">
+                        <AppFooter />
+                    </div>
+                </div>
+            </div>
+
+            <BusinessBottomNav businessId={businessId} canManage={canManage} />
         </div>
     );
 }

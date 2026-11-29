@@ -1,11 +1,8 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
 import { NewOfferLoading } from "@/components/dashboard-skeletons";
-import { Card, CardContent } from "@/components/ui/card";
 import {
     FREE_LIVE_OFFER_LIMIT,
     businessHasPro,
@@ -60,47 +57,28 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
         redirect(`/business/${businessId}/offers`);
     }
 
+    // Whether this one can go live, rather than whether they may
+    // write it. A Free business with its one offer already running can
+    // still write the next and save it for later -- the form says so
+    // and the plan limit skips drafts (20270331090000).
+    let canPutLive = true;
+
     if (!created && !(await businessHasPro(supabase, businessId))) {
         const { data: offers } = await supabase
             .from("offers")
             .select("approval_status, expires_at, plan_paused_at")
             .eq("business_id", businessId);
 
-        const liveOffers = (offers ?? []).filter(isLiveOffer);
-
-        if (liveOffers.length >= FREE_LIVE_OFFER_LIMIT) {
-            // An offer waiting for approval already uses the slot, so say
-            // that rather than talking about live offers expiring.
-            const awaitingApproval = liveOffers.every(
-                (offer) => offer.approval_status === "pending",
-            );
-
-            return (
-                <OfferLimitReached
-                    businessId={businessId}
-                    awaitingApproval={awaitingApproval}
-                />
-            );
-        }
+        canPutLive = (offers ?? []).filter(isLiveOffer).length < FREE_LIVE_OFFER_LIMIT;
     }
 
     // New offers default to the business's own category; the name and logo
     // are for the live preview card.
     const { data: business } = await supabase
         .from("businesses")
-        .select("name, logo_url, category_id, categories ( slug, parent:parent_id ( slug ) )")
+        .select("name, logo_url, category_id")
         .eq("id", businessId)
         .maybeSingle();
-
-    // The trade the offers to start from are picked for. A business
-    // filed under a subcategory is still a food and drink business, so
-    // the parent's slug is the one that matches: templatesFor() lists by
-    // the six top-level trades.
-    const filedUnder = Array.isArray(business?.categories)
-        ? business?.categories[0]
-        : business?.categories;
-    const parent = Array.isArray(filedUnder?.parent) ? filedUnder?.parent[0] : filedUnder?.parent;
-    const categorySlug = parent?.slug ?? filedUnder?.slug ?? null;
 
     // The Free plan includes one poster. If it is already spent, the
     // screen after this offer must not tell them to put it on a poster —
@@ -176,69 +154,17 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     return (
         <NewOfferForm
             businessId={businessId}
-            businessName={business?.name ?? "Your business"}
             businessLogoUrl={business?.logo_url ?? null}
             defaultCategoryId={business?.category_id ?? null}
-            categorySlug={categorySlug}
             suggestedTitle={suggestedTitle}
             followers={followers ?? 0}
             spentPoster={spentPoster}
             canSchedule={(await businessTier(supabase, businessId).catch(() => "free")) === "growth"}
+            canPutLive={canPutLive}
         />
     );
 }
 
-function OfferLimitReached({
-    businessId,
-    awaitingApproval,
-}: {
-    businessId: string;
-    awaitingApproval: boolean;
-}) {
-    return (
-        <div className="flex items-center justify-center text-[#17233B]">
-            <Card className="w-full max-w-lg border-[#17233B]/10 text-center">
-                <CardContent className="p-8 sm:p-10">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                        Free plan
-                    </p>
-
-                    <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-                        {awaitingApproval
-                            ? "Your offer slot is in use"
-                            : "You've reached your live offer limit"}
-                    </h1>
-
-                    <p className="mt-4 leading-7 text-[#17233B]/65">
-                        {awaitingApproval
-                            ? `The Free plan covers ${FREE_LIVE_OFFER_LIMIT} offer at a time, and the one waiting for approval already counts. Upgrade to Pro for unlimited offers, or delete that offer to write a different one.`
-                            : `The Free plan includes ${FREE_LIVE_OFFER_LIMIT} live offer. Upgrade to Pro for unlimited offers, or wait for your current offer to expire.`}
-                    </p>
-
-                    <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                        <Button
-                            size="lg"
-                            render={<Link href={`/business/${businessId}/billing`} />}
-                            nativeButton={false}
-                            className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
-                        >
-                            Upgrade to Pro
-                        </Button>
-
-                        <Button
-                            size="lg"
-                            render={<Link href={`/business/${businessId}/offers`} />}
-                            nativeButton={false}
-                            variant="outline"
-                        >
-                            Back to offers
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    );
-}
 
 export default function NewOfferPage(props: PageProps) {
     return (

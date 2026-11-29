@@ -380,6 +380,7 @@ function BusinessForm({
     const preview: ListingBusiness = {
         id: businessId,
         slug: business.slug ?? "",
+        handle: null,
         name: draft.businessName?.trim() || business.name,
         description: draft.description?.trim() || null,
         logoUrl: business.logo_url,
@@ -509,11 +510,11 @@ function BusinessForm({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Business settings
                         </p>
 
@@ -521,7 +522,7 @@ function BusinessForm({
                             Business profile
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             This is where customers land from the directory, your
                             offers and your posters. What you put here is what they
                             read while they decide whether to come in &mdash; the
@@ -551,11 +552,11 @@ function BusinessForm({
                 </div>
 
                 <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardContent className="p-6 sm:p-8">
                             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
                                 <Tabs defaultValue="profile">
-                                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-full bg-[#17233B]/5 p-1">
+                                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-full bg-brand-ink/5 p-1">
                                         <TabsTrigger value="profile" className="flex-none rounded-full px-4 py-2 data-active:bg-white data-active:shadow-sm">
                                             Profile
                                             {tabHasError("profile") && (
@@ -582,7 +583,7 @@ function BusinessForm({
                                     </TabsList>
 
                                     <TabsContent value="photos" keepMounted className="mt-6 space-y-6">
-                                        <p className="text-sm leading-6 text-[#17233B]/70">
+                                        <p className="text-sm leading-6 text-brand-ink/70">
                                             Your logo and cover photo are cropped and
                                             saved on their own pages, so save any other
                                             changes here first.
@@ -596,10 +597,10 @@ function BusinessForm({
                                             alt={`${business.name} logo`}
                                             width={64}
                                             height={64}
-                                            className="size-16 rounded-xl border border-[#17233B]/10 object-cover"
+                                            className="size-16 rounded-xl border border-brand-ink/10 object-cover"
                                         />
                                     ) : (
-                                        <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-[#FFF8F0] text-2xl font-semibold text-[#17233B]/40">
+                                        <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-brand-paper text-2xl font-semibold text-brand-ink/40">
                                             {business.name.charAt(0).toUpperCase()}
                                         </span>
                                     )}
@@ -615,7 +616,7 @@ function BusinessForm({
                                             <FiUpload aria-hidden="true" />
                                             {business.logo_url ? "Change logo" : "Add logo"}
                                         </Button>
-                                        <p className="text-xs text-[#17233B]/65">
+                                        <p className="text-xs text-brand-ink/65">
                                             Saved on its own page, so save any other changes here first.
                                         </p>
                                     </div>
@@ -623,7 +624,7 @@ function BusinessForm({
 
                                 {/* So is the cover photo. */}
                                 <div className="flex items-center gap-4">
-                                    <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl border border-dashed border-[#17233B]/20 bg-[#FFF8F0]">
+                                    <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl border border-dashed border-brand-ink/20 bg-brand-paper">
                                         {storedImage(business.cover_image_url) && (
                                             <Image
                                                 src={storedImage(business.cover_image_url)!}
@@ -648,7 +649,7 @@ function BusinessForm({
                                                 ? "Change cover photo"
                                                 : "Add cover photo"}
                                         </Button>
-                                        <p className="text-xs text-[#17233B]/65">
+                                        <p className="text-xs text-brand-ink/65">
                                             The big photo at the top of your page. Without one, your newest offer photo is used.
                                         </p>
                                     </div>
@@ -705,7 +706,7 @@ function BusinessForm({
                                                 message={errors.otherCategory?.message}
                                             />
 
-                                            <p className="text-sm text-[#17233B]/65">
+                                            <p className="text-sm text-brand-ink/65">
                                                 Your page says this until we add a category for
                                                 you.
                                             </p>
@@ -733,7 +734,7 @@ function BusinessForm({
                                     <Label htmlFor="handle">Your link</Label>
 
                                     <div className="flex items-stretch">
-                                        <span className="inline-flex items-center rounded-l-lg border border-r-0 border-input bg-muted/40 px-3 text-sm text-[#17233B]/70">
+                                        <span className="inline-flex items-center rounded-l-lg border border-r-0 border-input bg-muted/40 px-3 text-sm text-brand-ink/70">
                                             promotello.com/@
                                         </span>
                                         <Input
@@ -748,7 +749,7 @@ function BusinessForm({
                                     </div>
                                     <FieldError id="handle-error" message={errors.handle?.message} />
 
-                                    <p className="text-xs leading-5 text-[#17233B]/70">
+                                    <p className="text-xs leading-5 text-brand-ink/70">
                                         Put it in your Instagram bio: your offers, your card, the
                                         menu and the way to you, on one page.{" "}
                                         {handle && (
@@ -756,7 +757,7 @@ function BusinessForm({
                                                 href={`/@${handle}`}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="underline underline-offset-4 hover:text-[#FF593F]"
+                                                className="underline underline-offset-4 hover:text-brand-accent-text"
                                             >
                                                 See yours
                                             </a>
@@ -820,7 +821,7 @@ function BusinessForm({
                                         {...invalidProps("phone-error", errors.phone)}
                                     />
                                     <FieldError id="phone-error" message={errors.phone?.message} />
-                                    <p className="text-xs leading-5 text-[#17233B]/70">
+                                    <p className="text-xs leading-5 text-brand-ink/70">
                                         A Call button on your link-in-bio page. Never put in an email.
                                     </p>
                                 </div>
@@ -849,7 +850,7 @@ function BusinessForm({
                                     />
                                     <FieldError id="googleReviewUrl-error" message={errors.googleReviewUrl?.message} />
 
-                                    <p className="text-xs leading-5 text-[#17233B]/70">
+                                    <p className="text-xs leading-5 text-brand-ink/70">
                                         In Google Business Profile, choose &ldquo;Ask for
                                         reviews&rdquo; and copy the link. On Pro, customers who
                                         recently visited are asked to leave you a review.
@@ -861,10 +862,10 @@ function BusinessForm({
                                     website, and somebody who has just
                                     found them wants to see the room
                                     before they go. */}
-                                <div className="space-y-3 border-t border-[#17233B]/10 pt-6">
+                                <div className="space-y-3 border-t border-brand-ink/10 pt-6">
                                     <div>
-                                        <h3 className="font-medium text-[#17233B]">Social media</h3>
-                                        <p className="mt-1 text-xs leading-5 text-[#17233B]/70">
+                                        <h3 className="font-medium text-brand-ink">Social media</h3>
+                                        <p className="mt-1 text-xs leading-5 text-brand-ink/70">
                                             Shown on your page so customers can see what
                                             you&apos;re up to. Your handle is enough — or paste
                                             the link.
@@ -902,7 +903,7 @@ function BusinessForm({
 
                                     {location && (
                                         <TabsContent value="location" keepMounted className="mt-6 space-y-5">
-                                            <p className="text-sm leading-6 text-[#17233B]/70">
+                                            <p className="text-sm leading-6 text-brand-ink/70">
                                                 This location appears on your public business profile.
                                             </p>
 
@@ -947,7 +948,7 @@ function BusinessForm({
                                     <TabsContent value="hours" keepMounted className="mt-6 space-y-5">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-sm leading-6 text-[#17233B]/65">
+                                        <p className="text-sm leading-6 text-brand-ink/65">
                                             Saved on their own page, so save any other changes here first.
                                         </p>
                                     </div>
@@ -969,7 +970,7 @@ function BusinessForm({
                                             return (
                                                 <div key={dayOfWeek} className="contents">
                                                     <dt className="font-medium">{name}</dt>
-                                                    <dd className="text-[#17233B]/70">
+                                                    <dd className="text-brand-ink/70">
                                                         {!day
                                                             ? "Not set"
                                                             : day.is_closed || !day.opens_at || !day.closes_at
@@ -981,7 +982,7 @@ function BusinessForm({
                                         })}
                                     </dl>
                                 ) : (
-                                    <p className="rounded-xl bg-[#FFF8F0] px-4 py-3 text-sm text-[#17233B]/70">
+                                    <p className="rounded-xl bg-brand-paper px-4 py-3 text-sm text-brand-ink/70">
                                         Not set yet.
                                     </p>
                                 )}
@@ -1022,7 +1023,7 @@ function BusinessForm({
                 </Card>
 
                     <aside className="lg:sticky lg:top-24">
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#17233B]/65">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
                             How customers see you
                         </p>
 
@@ -1031,7 +1032,7 @@ function BusinessForm({
                             <BusinessCard business={preview} />
                         </div>
 
-                        <p className="mt-3 text-xs leading-5 text-[#17233B]/65">
+                        <p className="mt-3 text-xs leading-5 text-brand-ink/65">
                             Your card in the Promotello directory. It updates as
                             you type; the logo and cover photo save on their own
                             pages.

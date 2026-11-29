@@ -49,9 +49,9 @@ export function StopHandingOut({
                         </DialogDescription>
                     </DialogHeader>
 
-                    <ul className="space-y-2 text-sm text-[#17233B]/75">
+                    <ul className="space-y-2 text-sm text-brand-ink/75">
                         <li>
-                            <strong className="font-semibold text-[#17233B]">
+                            <strong className="font-semibold text-brand-ink">
                                 Nobody new can join it.
                             </strong>{" "}
                             It comes off your business page, and a QR poster pointing at
@@ -59,7 +59,7 @@ export function StopHandingOut({
                         </li>
 
                         <li>
-                            <strong className="font-semibold text-[#17233B]">
+                            <strong className="font-semibold text-brand-ink">
                                 {holders === 0
                                     ? "Nobody is holding one yet."
                                     : holders === 1

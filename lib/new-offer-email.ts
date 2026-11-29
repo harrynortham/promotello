@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_INK, BRAND_MUTED } from "@/lib/brand";
 import { EMAIL_WIDTH, emailShell, escapeHtml, sendEmails, type Email } from "@/lib/email";
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -23,6 +24,8 @@ function expiryLabel(expiresAt: string | null) {
     });
 }
 
+import { stillRunning } from "@/lib/offers";
+
 export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken: string): Email {
     const business = offer.businesses?.name ?? "A business you follow";
     const offerUrl = absoluteUrl(`/offers/${offer.slug}`);
@@ -34,18 +37,18 @@ export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken
 
     const html = emailShell({
         rows: `<tr><td style="padding:16px 0 8px">
-<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FF593F">New from ${e(business)}</p>
+<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">New from ${e(business)}</p>
 <h1 style="margin:12px 0 0;font-size:24px;line-height:1.25">${e(offer.title)}</h1>
-<p style="margin:12px 0 0;display:inline-block;background:#FFF0EC;color:#C2341F;font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px">${e(offer.discount)}</p>
-<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#45506a">${e(offer.description)}</p>
-${until ? `<p style="margin:12px 0 0;font-size:13px;color:#6b7387">Available until ${e(until)}.</p>` : ""}
+<p style="margin:12px 0 0;display:inline-block;background:${BRAND_ACCENT};color:${BRAND_INK};font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px">${e(offer.discount)}</p>
+<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${e(offer.description)}</p>
+${until ? `<p style="margin:12px 0 0;font-size:13px;color:${BRAND_FAINT}">Available until ${e(until)}.</p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 0 8px">
-<a href="${offerUrl}" style="display:inline-block;background:#FF593F;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">Claim this offer</a>
+<a href="${offerUrl}" style="display:inline-block;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">Claim this offer</a>
 </td></tr>`,
-        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:#6b7387">
+        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">
 You're getting this because you follow ${e(business)} on Promotello.<br>
-<a href="${unsubscribeUrl}" style="color:#6b7387">Unsubscribe from ${e(business)}</a> · <a href="${settingsUrl}" style="color:#6b7387">Email settings</a>
+<a href="${unsubscribeUrl}" style="color:${BRAND_FAINT}">Unsubscribe from ${e(business)}</a> · <a href="${settingsUrl}" style="color:${BRAND_FAINT}">Email settings</a>
 </p>`,
     });
 
@@ -71,7 +74,15 @@ You're getting this because you follow ${e(business)} on Promotello.<br>
         // A business often titles an offer exactly what offer-kinds.ts
         // builds from it, and "Free late checkout: Free late checkout" is
         // what that reads as in an inbox.
-        subject: offer.discount === offer.title ? offer.title : `${offer.discount}: ${offer.title}`,
+        // The guard used to be exact equality, which let through
+        // "Free pastry: Free pastry with any hot drink" -- the headline
+        // and the offer built from the same words, which docs/VOICE.md
+        // names as the thing that is invisible in source and obvious in
+        // an inbox. A title that already contains the discount says it
+        // once.
+        subject: offer.title.toLowerCase().includes(offer.discount.toLowerCase())
+            ? offer.title
+            : `${offer.discount}: ${offer.title}`,
         senderName: offer.businesses?.name,
         html,
         text,
@@ -194,7 +205,7 @@ export async function retryOfferAnnouncements({ onlyOffer, limit = 20 }: { onlyO
         .select("id, business_id")
         .eq("approval_status", "approved")
         .is("plan_paused_at", null)
-        .gte("expires_at", today)
+        .or(stillRunning(today))
         .gte("updated_at", since)
         .limit(limit);
 

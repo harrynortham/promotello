@@ -152,7 +152,7 @@ makes it safe is in the database rather than in a page, and
 ## Cheaper, still worth it
 
 - ~~**No social proof, honestly handled.**~~ Done, except the part we
-  cannot do yet: `/business/testimonials` still redirects, because there
+  cannot do yet: `/testimonials` still redirects, because there
   is nothing real to show and inventing it is out. The substitute is in
   the outreach email — `ownNumbers()` in `preview-shared.ts`, which
   points at the one number they can check themselves rather than at a

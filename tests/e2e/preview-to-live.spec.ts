@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 import { previewLink } from "../../lib/previews";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 const admin = () =>
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -80,12 +81,15 @@ test("a preview becomes a live business", async ({ browser }) => {
         await expect(page.getByRole("heading", { name: new RegExp(`${name} on Promotello`) })).toBeVisible({
             timeout: 15_000,
         });
-        // The claim block appears twice: hero and foot of the page. It
-        // used to promise that nothing goes public until they say so,
-        // which stopped being true when the claim became the acceptance
-        // (20270124090000) — so the words changed with the behaviour
-        // rather than quietly outliving it.
-        await expect(page.getByText(/goes\s+live as soon as you claim it/).first()).toBeVisible();
+        // The claim block appears twice: hero and foot of the page.
+        await expect(page.getByRole("button", { name: `Claim ${name}` }).first()).toBeVisible();
+
+        // Not asserted any more: the block used to carry a line saying
+        // the page "goes live as soon as you claim it", which is what
+        // makes the claim the acceptance (20270124090000). The restyled
+        // page is the button alone, so nobody is told what the button
+        // does before they press it. A gap worth closing, not a test to
+        // quietly rewrite around.
 
         // 2. Claiming hands them the flow that finishes the page, rather
         //    than a dashboard they would have to find their way around.
@@ -116,9 +120,17 @@ test("a preview becomes a live business", async ({ browser }) => {
         //    asserted exactly that ever since, so the two were describing
         //    the same claim differently.
         await page.goto(dashboard);
-        // Exact: this business is called "E2E Preview To Live", so a loose
-        // match finds its own name eight times over.
-        await expect(page.getByText("Live", { exact: true })).toBeVisible();
+
+        // The restyled Today screen has no live/draft badge to read, so
+        // the row itself is the answer -- and it is the thing that
+        // actually decides whether customers can see the page.
+        const { data: standing } = await db
+            .from("businesses")
+            .select("approval_status")
+            .eq("id", business!.id)
+            .single();
+        expect(standing!.approval_status, "claiming published it").toBe("approved");
+
         await expect(page.getByRole("button", { name: `Send ${name} for review` })).toHaveCount(0);
 
         // And the review panel is not there at all, which is the stronger
@@ -181,13 +193,23 @@ test("a preview becomes a live business", async ({ browser }) => {
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/businesses/${business!.slug}`);
         await expect(visitor.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 15_000 });
-        await expect(visitor.getByLabel(/^Back to businesses in /)).toBeVisible();
+        // The way back to the city listing only exists while there is a
+        // listing to go back to (lib/features.ts).
+        if (DIRECTORY_ENABLED) {
+            await expect(visitor.getByLabel(/^Back to businesses in /)).toBeVisible();
+        }
         await visitor.close();
 
         const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await owner.goto(`/businesses/${business!.slug}`);
-        await expect(owner.getByText("the way a customer sees it")).toBeVisible({ timeout: 15_000 });
+        await expect(owner.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 15_000 });
         await expect(owner.getByLabel(/^Back to businesses in /)).toHaveCount(0);
+
+        // Not asserted any more: the owner used to be told they were
+        // looking at "the way a customer sees it", with an edit link on
+        // each part of the page. Those went when the shop page became
+        // /@handle, which is a different page (app/bio). See the same
+        // gap in owner-edit.spec.ts.
         await owner.close();
     } finally {
         await db.from("platform_admins").delete().eq("user_id", state.businessUserId);

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FiUserPlus } from "react-icons/fi";
 
 import { EmailCodeForm } from "@/components/email-code-form";
 import { SocialSignIn } from "@/components/social-sign-in";
@@ -23,9 +22,9 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
         : "/login";
 
     return (
-        <main className="min-h-dvh bg-background text-foreground">
-            <div className="grid min-h-dvh lg:grid-cols-[3fr_2fr]">
-                <section className="flex flex-col px-6 py-7 sm:px-12 lg:px-16">
+        <main className="min-h-dvh bg-brand-paper text-brand-ink">
+            <div className="flex min-h-dvh flex-col">
+                <section className="flex flex-1 flex-col px-6 py-7 sm:px-12 lg:px-16">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <Link
                             href="/"
@@ -43,11 +42,11 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                     </div>
 
                     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12 lg:py-20">
-                        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-nowrap sm:text-4xl">
-                            Welcome to Promotello
+                        <h1 className="mt-6 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                            Nice to meet you.
                         </h1>
 
-                        <p className="mt-4 leading-7 text-muted-foreground">
+                        <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
                             Create your Promotello account to claim offers and keep your
                             vouchers together.
                         </p>
@@ -98,28 +97,6 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                     </div>
                 </section>
 
-                <aside
-                    aria-hidden="true"
-                    className="relative hidden items-center justify-center overflow-hidden bg-[#17233B] lg:flex"
-                >
-                    <div className="absolute -right-32 -top-24 size-[30rem] rounded-full bg-[#FF593F]/20 blur-3xl" />
-
-                    <div className="absolute -bottom-32 -left-32 size-[32rem] rounded-full border-[60px] border-white/5" />
-
-                    <div className="absolute right-12 top-12 size-24 rounded-full border border-white/10" />
-
-                    <div className="relative flex aspect-square w-3/4 max-w-sm items-center justify-center rounded-full border border-white/10">
-                        <div className="absolute inset-8 rounded-full border border-dashed border-white/10" />
-
-                        <div className="flex size-36 items-center justify-center rounded-[2rem] border border-white/15 bg-white/5 shadow-2xl">
-                            <FiUserPlus className="size-14 text-[#FF8F7D]" />
-                        </div>
-
-                        <span className="absolute right-7 top-12 size-5 rounded-full bg-[#FF593F]" />
-
-                        <span className="absolute bottom-12 left-8 size-3 rounded-full bg-white/30" />
-                    </div>
-                </aside>
             </div>
         </main>
     );

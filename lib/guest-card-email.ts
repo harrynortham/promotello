@@ -18,20 +18,20 @@ export function guestCardEmail({
     const firstName = name.trim().split(/\s+/)[0];
 
     const { html, text } = brandedEmail({
-        eyebrow: "Your loyalty card",
+        eyebrow: "Your stamp card",
         title: `Your ${businessName} card`,
         paragraphs: [
-            `Hi ${firstName}, your loyalty card at ${businessName} is ready.`,
+            `Hi ${firstName}, your stamp card at ${businessName} is ready.`,
             "Open it on your phone when you pay and staff will scan it to add a stamp. Keep this email, or add the link to your home screen, so you can always find it.",
             "You can turn it into a Promotello account later with this same email address, and your stamps come with you.",
         ],
         action: { label: "Open my card", url },
-        footer: `You're getting this because you joined the loyalty card at ${businessName}.`,
+        footer: `You're getting this because you joined the stamp card at ${businessName}.`,
     });
 
     return {
         to,
-        subject: `Your loyalty card at ${businessName}`,
+        subject: `Your stamp card at ${businessName}`,
         html,
         text,
     };

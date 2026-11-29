@@ -6,7 +6,7 @@ import { createAdminClient } from "@/utils/supabase/admin";
 export const TRIAL_DAYS = 30;
 
 // A founding place is worth more than the £5 a month it saves, and a
-// month is not long enough to find out whether a loyalty card brings
+// month is not long enough to find out whether a stamp card brings
 // anybody back — the second visit is the whole thing being sold, and it
 // has not happened yet by day thirty. Three months is a season.
 //
@@ -211,7 +211,7 @@ export async function hasEverSubscribed(
 // for everybody else: the only select policy on that table is
 // is_business_member, so a customer browsing the directory was not
 // refused, they were handed nothing. No rows and no error, so this
-// returned false for every business, every loyalty card told every
+// returned false for every business, every stamp card told every
 // customer it was closed, and nobody could join one
 // (20270126090000_a_customer_can_see_the_card_is_open.sql).
 //
@@ -299,7 +299,9 @@ export function isLiveOffer(offer: OfferForPlan) {
 
     return (
         ["pending", "approved"].includes(offer.approval_status) &&
-        offer.expires_at >= today &&
+        // Null runs until the shop stops it (20270404090000), and
+        // that still occupies the Free plan's one live slot.
+        (offer.expires_at === null || offer.expires_at >= today) &&
         offer.plan_paused_at === null
     );
 }

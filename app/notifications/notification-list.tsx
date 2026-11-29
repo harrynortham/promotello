@@ -74,15 +74,15 @@ export function NotificationList({
 
     if (rows.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
+            <div className="rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
                 <span
                     aria-hidden="true"
-                    className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]"
+                    className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text"
                 >
                     <FiBell className="size-5" />
                 </span>
 
-                <p className="mx-auto mt-4 max-w-md leading-7 text-[#17233B]/65">
+                <p className="mx-auto mt-4 max-w-md leading-7 text-brand-ink/65">
                     Nothing yet. We&apos;ll tell you here when something happens with your
                     offers, vouchers and the businesses you follow.
                 </p>
@@ -122,7 +122,7 @@ export function NotificationList({
                             <span className="mt-1.5 flex size-2.5 shrink-0 items-center justify-center">
                                 {unreadRow && (
                                     <>
-                                        <span aria-hidden="true" className="size-2.5 rounded-full bg-[#FF593F]" />
+                                        <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-accent" />
                                         <span className="sr-only">Unread</span>
                                     </>
                                 )}
@@ -130,18 +130,18 @@ export function NotificationList({
 
                             <span className="min-w-0 flex-1">
                                 <span
-                                    className={`block ${unreadRow ? "font-semibold text-[#17233B]" : "text-[#17233B]/80"}`}
+                                    className={`block ${unreadRow ? "font-semibold text-brand-ink" : "text-brand-ink/80"}`}
                                 >
                                     {row.title}
                                 </span>
 
                                 {row.body && (
-                                    <span className="mt-1 block text-sm leading-6 text-[#17233B]/65">
+                                    <span className="mt-1 block text-sm leading-6 text-brand-ink/65">
                                         {row.body}
                                     </span>
                                 )}
 
-                                <span className="mt-1.5 block text-xs text-[#17233B]/65">
+                                <span className="mt-1.5 block text-xs text-brand-ink/65">
                                     {timeAgo(row.createdAt)}
                                     {showBusinessNames && row.businessName && ` · ${row.businessName}`}
                                 </span>
@@ -153,7 +153,7 @@ export function NotificationList({
                         <li
                             key={row.id}
                             data-slot="notification"
-                            className="flex items-start gap-3 rounded-xl border border-[#17233B]/10 bg-white p-4"
+                            className="flex items-start gap-3 rounded-xl border border-brand-ink/10 bg-white p-4"
                         >
                             {row.href ? (
                                 <Link

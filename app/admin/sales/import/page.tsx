@@ -83,14 +83,14 @@ async function Importer({ searchParams }: PageProps) {
     }));
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
                 ← The pipeline
             </Button>
 
             <h1 className="mt-6 text-3xl font-semibold tracking-tight">Import leads</h1>
 
-            <p className="mt-3 max-w-2xl leading-7 text-[#17233B]/65">
+            <p className="mt-3 max-w-2xl leading-7 text-brand-ink/65">
                 Pick a street and Google will say who is on it. Importing makes a lead
                 and then reads their own website for the address and the email, which
                 is the part worth keeping.
@@ -99,7 +99,7 @@ async function Importer({ searchParams }: PageProps) {
             {/* Said out loud because it decides the shape of all of
                 this, and because the next person to touch it will
                 wonder why the names are not simply stored. */}
-            <p className="mt-4 max-w-2xl rounded-lg border border-[#17233B]/10 bg-[#FFF8F0] px-4 py-3 text-xs leading-6 text-[#17233B]/70">
+            <p className="mt-4 max-w-2xl rounded-lg border border-brand-ink/10 bg-brand-paper px-4 py-3 text-xs leading-6 text-brand-ink/70">
                 Google&apos;s terms let us keep a place ID and little else — the policy
                 names saving business names and addresses as a prohibited use. So the
                 names and addresses below are borrowed: they are here to be read, they
@@ -140,7 +140,7 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.error === "none_picked" && (
-                <p className="mt-6 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     Nothing was ticked, so nothing was imported.
                 </p>
             )}
@@ -253,7 +253,7 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.error === "no_viewport" && (
-                <p className="mt-6 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     Google could not say where that area is, so it cannot be split. Ask a
                     narrower trade instead.
                 </p>
@@ -267,17 +267,17 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.skipped && (
-                <p className="mt-6 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     {params.skipped} set aside. They will not be offered again.
                 </p>
             )}
 
-            <Card className="mt-8 border-[#17233B]/10">
+            <Card className="mt-8 border-brand-ink/10">
                 <CardContent className="p-5">
                     <form action={sweepArea} className="space-y-4">
                         <div className="flex flex-wrap items-end gap-3">
                         <div className="min-w-56 flex-1 space-y-1">
-                            <label htmlFor="areaId" className="text-xs text-[#17233B]/65">
+                            <label htmlFor="areaId" className="text-xs text-brand-ink/65">
                                 Area
                             </label>
                             <NativeSelect id="areaId" name="areaId" defaultValue={params.area ?? ""}>
@@ -307,7 +307,7 @@ async function Importer({ searchParams }: PageProps) {
                         <TradePicker ours={tradeCategories} others={EXTRA_TRADES} />
                     </form>
 
-                    <p className="mt-3 text-xs leading-5 text-[#17233B]/55">
+                    <p className="mt-3 text-xs leading-5 text-brand-ink/55">
                         One search a trade, because Google gives at most sixty results a
                         query, and only results whose address is in the area are kept.
                         Each ticked trade is one to three billed searches, and only
@@ -319,7 +319,7 @@ async function Importer({ searchParams }: PageProps) {
             </Card>
 
             {params.area && candidates.length === 0 && (
-                <p className="mt-8 text-sm text-[#17233B]/65">
+                <p className="mt-8 text-sm text-brand-ink/65">
                     Nothing waiting for this area. Sweep it, or everything found is
                     already a lead.
                 </p>
@@ -330,8 +330,8 @@ async function Importer({ searchParams }: PageProps) {
                     <input type="hidden" name="areaId" value={params.area ?? ""} />
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-[#17233B]/70">
-                            <strong className="text-[#17233B]">{candidates.length}</strong>{" "}
+                        <p className="text-sm text-brand-ink/70">
+                            <strong className="text-brand-ink">{candidates.length}</strong>{" "}
                             waiting to be looked at.
                         </p>
 
@@ -360,7 +360,7 @@ async function Importer({ searchParams }: PageProps) {
                         </div>
                     </div>
 
-                    <div className="mt-4 divide-y divide-[#17233B]/8 overflow-hidden rounded-xl border border-[#17233B]/10 bg-white">
+                    <div className="mt-4 divide-y divide-brand-ink/8 overflow-hidden rounded-xl border border-brand-ink/10 bg-white">
                         {candidates.map((candidate) => {
                             const category = Array.isArray(candidate.categories)
                                 ? candidate.categories[0]
@@ -369,7 +369,7 @@ async function Importer({ searchParams }: PageProps) {
                             return (
                                 <div
                                     key={candidate.id}
-                                    className="flex items-start gap-3 px-4 py-3 transition hover:bg-[#FFF8F0]"
+                                    className="flex items-start gap-3 px-4 py-3 transition hover:bg-brand-paper"
                                 >
                                     {/* The link sits outside the label
                                         on purpose: inside it, opening
@@ -383,20 +383,20 @@ async function Importer({ searchParams }: PageProps) {
                                             name="candidateId"
                                             value={candidate.id}
                                             defaultChecked
-                                            className="mt-1 size-4 shrink-0 accent-[#FF593F]"
+                                            className="mt-1 size-4 shrink-0 accent-brand-accent"
                                         />
 
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-sm font-medium">
                                                 {candidate.cached_name}
                                             </span>
-                                            <span className="block text-xs leading-5 text-[#17233B]/55">
+                                            <span className="block text-xs leading-5 text-brand-ink/55">
                                                 {candidate.cached_address}
                                             </span>
                                         </span>
                                     </label>
 
-                                    <span className="hidden w-32 shrink-0 truncate pt-0.5 text-xs text-[#17233B]/55 sm:inline">
+                                    <span className="hidden w-32 shrink-0 truncate pt-0.5 text-xs text-brand-ink/55 sm:inline">
                                         {category?.name ?? "—"}
                                     </span>
 
@@ -410,13 +410,13 @@ async function Importer({ searchParams }: PageProps) {
                                                 href={candidate.website}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1 text-[#FF593F] underline underline-offset-2"
+                                                className="inline-flex items-center gap-1 text-brand-accent-text underline underline-offset-2"
                                             >
                                                 Site
                                                 <FiExternalLink aria-hidden="true" />
                                             </a>
                                         ) : (
-                                            <span className="text-[#17233B]/40">No site</span>
+                                            <span className="text-brand-ink/40">No site</span>
                                         )}
                                     </span>
                                 </div>

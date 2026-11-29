@@ -107,15 +107,15 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                                         }
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF593F] hover:underline"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent-text hover:underline"
                                     >
                                         Open it
                                         <FiExternalLink aria-hidden="true" className="size-3" />
                                     </a>
                                 </div>
-                                <p className="mt-0.5 text-xs text-[#17233B]/65">{match.note}</p>
+                                <p className="mt-0.5 text-xs text-brand-ink/65">{match.note}</p>
                                 {match.where && (
-                                    <p className="mt-0.5 text-xs text-[#17233B]/65">{match.where}</p>
+                                    <p className="mt-0.5 text-xs text-brand-ink/65">{match.where}</p>
                                 )}
                             </li>
                         ))}
@@ -134,7 +134,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                         <div className="space-y-2">
                             <Label htmlFor="website">Website</Label>
                             <Input id="website" name="website" type="url" placeholder="https://" />
-                            <p className="text-xs text-[#17233B]/60">
+                            <p className="text-xs text-brand-ink/60">
                                 What the crawler reads for an email and an address.
                             </p>
                         </div>
@@ -146,7 +146,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                     </div>
                 </div>
 
-                <div className="space-y-5 border-t border-[#17233B]/10 pt-6">
+                <div className="space-y-5 border-t border-brand-ink/10 pt-6">
                     <h2 className="font-semibold">Where they are</h2>
 
                     <div className="space-y-2">
@@ -167,7 +167,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                             maxLength={200}
                             placeholder="e.g. Horfield"
                         />
-                        <p className="text-xs text-[#17233B]/60">
+                        <p className="text-xs text-brand-ink/60">
                             The line between the street and the town on an envelope. Not the
                             area below, which is where they are listed on Promotello.
                         </p>
@@ -175,22 +175,22 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
 
                     <LocationFields cities={cities} waitlist={false} />
 
-                    <p className="text-xs text-[#17233B]/60">
+                    <p className="text-xs text-brand-ink/60">
                         The postcode fixes where they are — it is looked up for the
                         coordinates and the ward, and it goes on the envelope.
                     </p>
                 </div>
 
-                <div className="space-y-5 border-t border-[#17233B]/10 pt-6">
+                <div className="space-y-5 border-t border-brand-ink/10 pt-6">
                     <h2 className="font-semibold">How to reach them</h2>
-                    <p className="text-sm leading-6 text-[#17233B]/65">
+                    <p className="text-sm leading-6 text-brand-ink/65">
                         All optional. Leave the email out and the crawler looks for one.
                     </p>
 
                     <div className="space-y-2">
                         <Label htmlFor="contactName">Who to write to</Label>
                         <Input id="contactName" name="contactName" maxLength={80} placeholder="Sam" />
-                        <p className="text-xs text-[#17233B]/60">
+                        <p className="text-xs text-brand-ink/60">
                             Their first name is the first line of the email. Left blank it
                             says &ldquo;Hi there&rdquo;.
                         </p>
@@ -219,7 +219,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 border-t border-[#17233B]/10 pt-6">
+                <div className="flex items-center gap-3 border-t border-brand-ink/10 pt-6">
                     {/* Disabled while it saves. Without it there was
                         no sign anything was happening, so it was
                         pressed twice and the business went in twice
@@ -238,7 +238,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                     </Button>
                 </div>
 
-                <p className="text-xs leading-5 text-[#17233B]/60">
+                <p className="text-xs leading-5 text-brand-ink/60">
                     Nothing is sent to anybody by adding them. A lead can only be
                     emailed once Companies House says it is a limited company.
                 </p>

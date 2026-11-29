@@ -3,28 +3,25 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
     Alert,
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { OfferImageField } from "@/components/offer-image-field";
 import {
-    OfferFields,
-    imageProblem,
     offerRow,
     offerSchema,
-    uploadOfferImage,
     type OfferInput,
     type OfferValues,
 } from "@/components/offer-fields";
-import { BackButton } from "@/components/back-button";
+import { OfferEditorShell } from "@/components/offer-editor-shell";
+import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
+import type { OfferKind } from "@/lib/offer-kinds";
 import { EditOfferLoading } from "@/components/dashboard-skeletons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
     Dialog,
     DialogContent,
@@ -33,10 +30,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
-import { isLegacyAvailability } from "@/lib/schedule";
+import { availabilityParts } from "@/lib/schedule";
 import { createClient } from "@/utils/supabase/client";
-import { offerEditWaitingForReview } from "../../actions";
+import { tellUsTheOfferChanged } from "../../actions";
 
 type EditOfferFormProps = {
     businessId: string;
@@ -46,18 +42,6 @@ type EditOfferFormProps = {
 
 // What a person has to read before it reaches customers: the words, and
 // the type the headline was built from.
-type WaitingEdit = {
-    id: string;
-    title: string;
-    description: string;
-    discount: string;
-    terms: string;
-    kind: string;
-    kind_value: number | null;
-    kind_quantity: number | null;
-    kind_item: string | null;
-    submitted_at: string;
-};
 
 type Offer = {
     title: string;
@@ -98,12 +82,9 @@ export default function EditOfferForm({
     const [offer, setOffer] = useState<Offer | null>(null);
     // A change already sent for review. The offer below it is still the
     // one customers see; this is what it would become.
-    const [waitingEdit, setWaitingEdit] = useState<WaitingEdit | null>(null);
     // What else goes when the offer does: claimed vouchers are deleted
     // with it, and QR codes pointing at it fall back to the business page.
     const [attached, setAttached] = useState({ claims: 0, codes: 0 });
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [removeImage, setRemoveImage] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -114,12 +95,11 @@ export default function EditOfferForm({
         handleSubmit,
         reset,
         setError,
-        clearErrors,
         control,
-        setValue,
-        getValues,
         formState: { errors, isSubmitting: isSaving },
     } = useForm<OfferInput, unknown, OfferValues>({ resolver: zodResolver(schema) });
+
+    const draft = useWatch({ control });
 
     useEffect(() => {
         // Only the latest load fills the form (development runs effects
@@ -129,7 +109,7 @@ export default function EditOfferForm({
         async function loadOffer() {
             const supabase = createClient();
 
-            const [{ data, error }, { data: pending }, claims, codes] = await Promise.all([
+            const [{ data, error }, claims, codes] = await Promise.all([
                 supabase
                     .from("offers")
                 .select(
@@ -163,14 +143,6 @@ export default function EditOfferForm({
                     .eq("business_id", businessId)
                     .single(),
                 supabase
-                    .from("offer_edits")
-                    .select(
-                        "id, title, description, discount, terms, kind, kind_value, kind_quantity, kind_item, submitted_at",
-                    )
-                    .eq("offer_id", offerId)
-                    .is("decided_at", null)
-                    .maybeSingle(),
-                supabase
                     .from("offer_redemptions")
                     .select("id", { count: "exact", head: true })
                     .eq("offer_id", offerId),
@@ -187,10 +159,7 @@ export default function EditOfferForm({
                 setErrorMessage("We couldn't load this offer.");
             } else {
                 const loaded = data as Offer;
-                const sent = (pending ?? null) as WaitingEdit | null;
-
                 setOffer(loaded);
-                setWaitingEdit(sent);
                 setAttached({ claims: claims.count ?? 0, codes: codes.count ?? 0 });
 
                 // The form shows what they last wrote, even while it is
@@ -199,25 +168,24 @@ export default function EditOfferForm({
                 // An offer the backfill could not read opens on
                 // "Something else" with its headline in the box, and can
                 // be moved to a real type from there.
-                const kindOf = sent ?? loaded;
+                const kindOf = loaded;
 
                 reset({
-                    title: sent?.title ?? loaded.title,
+                    title: loaded.title,
                     category: loaded.category_id ?? "",
                     kind: kindOf.kind,
                     kindValue: kindOf.kind_value === null ? "" : String(kindOf.kind_value),
                     kindQuantity: kindOf.kind_quantity === null ? "" : String(kindOf.kind_quantity),
                     kindItem: kindOf.kind_item ?? "",
-                    discount: kindOf.kind === "other" ? (sent?.discount ?? loaded.discount) : "",
-                    description: sent?.description ?? loaded.description,
-                    // An offer saved before the pickers has no columns to
-                    // open on, so it opens on "Any time" with its own line
-                    // shown above as a note.
-                    when: loaded.available_from || loaded.available_until
-                        ? "times"
-                        : loaded.available_days?.length
-                            ? "days"
-                            : "any",
+                    discount: kindOf.kind === "other" ? loaded.discount : "",
+                    description: loaded.description,
+                    // No `when` at all. It answered the old "When can it
+                    // be used?" radio, which the editor (mockup 57) does
+                    // not have, and availabilityParts() throws the days
+                    // and the times away when it reads "any" -- so an
+                    // offer that had neither opened here, took a full
+                    // week of pills and a closing time, and saved as
+                    // "Any time" without a word.
                     availableDays: loaded.available_days ?? [],
                     availableFrom: (loaded.available_from ?? "").slice(0, 5),
                     availableUntil: (loaded.available_until ?? "").slice(0, 5),
@@ -225,7 +193,7 @@ export default function EditOfferForm({
                     enforceSchedule: loaded.schedule_days !== null,
                     expiresAt: loaded.expires_at,
                     maxRedemptions: loaded.max_redemptions === null ? "" : String(loaded.max_redemptions),
-                    terms: sent?.terms ?? loaded.terms,
+                    terms: loaded.terms,
                 });
             }
 
@@ -251,46 +219,19 @@ export default function EditOfferForm({
             return;
         }
 
-        // An offer keeps its picture: taking the last one away would put
-        // a flat tile back in the listings.
-        if (!imageFile && (removeImage || !offer.image_url)) {
-            setError("root.image", {
-                message: "Add a photo. Offers with one are what people stop at in the listings.",
-            });
-            return;
-        }
-
-        const problem = imageProblem(imageFile);
-        if (problem) {
-            setError("root.image", { message: problem });
-            return;
-        }
-
         const supabase = createClient();
-        let imageUrl = removeImage ? null : offer.image_url;
-
-        if (imageFile) {
-            const upload = await uploadOfferImage(supabase, businessId, imageFile);
-
-            if ("error" in upload) {
-                setErrorMessage(upload.error ?? "The image couldn't be uploaded.");
-                return;
-            }
-
-            imageUrl = upload.url;
-        }
 
         const row = offerRow(values);
 
         // What the offer promises: read by a person before customers see
-        // it. On a live offer those four fields are sent as a change and
-        // the published words stay up meanwhile; everything else saves
-        // straight away.
-        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item, ...rest } =
+        // it. Everything saves straight away now; these are read only
+        // to see whether the change is one worth a notice.
+        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item } =
             row;
         const isLive = offer.approval_status === "approved";
-        // The type is part of what is promised, so a change to it waits
-        // with the words it built.
+        // Still worth telling us about, and no longer worth holding
+        // back. The edit goes live with everything else
+        // (20270401090000); this decides whether a notice is sent.
         const rewritten =
             title !== offer.title ||
             discount !== offer.discount ||
@@ -300,11 +241,15 @@ export default function EditOfferForm({
             kind_value !== offer.kind_value ||
             kind_quantity !== offer.kind_quantity ||
             kind_item !== offer.kind_item;
-        const asChange = isLive && rewritten;
+        const tellUs = isLive && rewritten;
 
+        // Everything, every time. It used to withhold the rewritten
+        // words and leave the old ones in front of customers until
+        // somebody here answered, which could be a day with a
+        // shop's offer saying the wrong thing.
         const { error } = await supabase
             .from("offers")
-            .update(asChange ? { ...rest, image_url: imageUrl } : { ...row, image_url: imageUrl })
+            .update(row)
             .eq("id", offerId)
             .eq("business_id", businessId);
 
@@ -313,25 +258,8 @@ export default function EditOfferForm({
             return;
         }
 
-        if (asChange) {
-            const { error: editError } = await supabase.rpc("submit_offer_edit", {
-                requested_offer_id: offerId,
-                new_title: title,
-                new_description: description,
-                new_discount: discount,
-                new_terms: terms,
-                new_kind: kind,
-                new_kind_value: kind_value,
-                new_kind_quantity: kind_quantity,
-                new_kind_item: kind_item,
-            });
-
-            if (editError) {
-                setErrorMessage(editError.message);
-                return;
-            }
-
-            await offerEditWaitingForReview(offerId).catch(() => undefined);
+        if (tellUs) {
+            await tellUsTheOfferChanged(offerId);
         }
 
         router.push(`/business/${businessId}/offers`);
@@ -384,122 +312,51 @@ export default function EditOfferForm({
         );
     }
 
-    // An offer whose line isn't the one its columns would write was made
-    // before the pickers: "Weekdays before 10am", "First visit only". The
-    // note above the pickers says what customers see, because saving
-    // replaces it with the built line.
-    const legacyLine = isLegacyAvailability(offer.availability, {
-        days: offer.available_days,
-        from: offer.available_from,
-        until: offer.available_until,
-        audience: offer.audience,
-    })
-        ? offer.availability
-        : null;
-
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-paper">
             <div>
-                <BackButton href={`/business/${businessId}/offers`} />
+                <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
+                        // Fields the editor draws complain under
+                        // themselves. One it does not draw has nowhere
+                        // to do that, and used to fail in silence -- so
+                        // only those are said out loud here, and only
+                        // when there is nothing else on screen to read.
+                        const unseen = Object.entries(fieldErrors).find(
+                            ([name, problem]) =>
+                                !EDITOR_FIELDS.has(name) && problem?.message,
+                        );
 
-                <div className="mt-8">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                        Offer management
-                    </p>
-
-                    <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                        Edit offer
-                    </h1>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <p className="text-[#17233B]/65">Current status:</p>
-
-                        <Badge variant="outline" className="capitalize">
-                            {offer.approval_status}
-                        </Badge>
-                    </div>
-
-                    {offer.approval_status === "approved" && (
-                        <p className="mt-3 text-sm text-[#17233B]/70">
-                            Changing the type of offer, the headline, title, description
-                            or terms sends the new wording to us for a quick check. Your offer stays live
-                            with the words we approved until then, so nothing you have
-                            printed stops working. A new photo, availability line,
-                            expiry date or claim limit saves straight away.
-                        </p>
-                    )}
-
-                    {waitingEdit && (
-                        <Alert className="mt-4 border-amber-200 bg-amber-50">
-                            <AlertTitle>Your new wording is with us</AlertTitle>
-
-                            <AlertDescription>
-                                Sent{" "}
-                                {new Date(waitingEdit.submitted_at).toLocaleDateString("en-GB", {
-                                    day: "numeric",
-                                    month: "long",
-                                })}
-                                . Customers still see “{offer.discount} — {offer.title}”
-                                until we approve it. Saving again replaces what is
-                                waiting.
-                            </AlertDescription>
-                        </Alert>
-                    )}
-                </div>
-
-                <Card className="mt-8 border-[#17233B]/10">
-                    <CardHeader>
-                        <CardTitle>Redemption usage</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <p className="text-2xl font-semibold">
-                            {offer.redemption_count} claimed
-                        </p>
-
-                        <p className="mt-1 text-sm text-[#17233B]/70">
-                            {offer.max_redemptions === null
-                                ? "Unlimited total redemptions"
-                                : `${offer.max_redemptions} total redemptions allowed`}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card className="mt-6 border-[#17233B]/10">
-                    <CardHeader>
-                        <CardTitle>Offer details</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-7">
-                            <OfferImageField
-                                savedImageUrl={removeImage ? null : offer.image_url}
-                                disabled={isSaving || isDeleting}
-                                error={errors.root?.image?.message}
-                                onChange={(file) => {
-                                    setImageFile(file);
-                                    if (file) {
-                                        setRemoveImage(false);
-                                        clearErrors("root.image");
-                                    }
-                                }}
-                                onRemove={() => setRemoveImage(true)}
-                            />
-
-                            <Separator />
-
-                            <OfferFields
-                                register={register}
-                                errors={errors}
-                                control={control}
-                                setValue={setValue}
-                                getValues={getValues}
-                                businessId={businessId}
-                                canSchedule={canSchedule}
-                                currentLine={legacyLine}
-                                defaultCategoryId={offer.category_id}
-                                minRedemptions={offer.redemption_count}
-                            />
+                        const message = unseen?.[1]?.message;
+                        setErrorMessage(typeof message === "string" ? message : "");
+                    })} noValidate>
+                    <OfferEditorShell
+                        title="Edit offer"
+                        intro="Change it and the new words are live straight away."
+                        backHref={`/business/${businessId}/offers`}
+                        busy={isSaving || isDeleting}
+                        canPublish
+                        publishLabel="Save changes"
+                        preview={{
+                            kind: (draft.kind ?? "freebie") as OfferKind,
+                            kindValue: draft.kindValue,
+                            kindQuantity: draft.kindQuantity,
+                            kindItem: draft.kindItem,
+                            discount: draft.discount,
+                            condition: draft.kindCondition,
+                            description: draft.description,
+                            terms: draft.terms,
+                            ...availabilityParts(draft),
+                            expiresAt: draft.expiresAt,
+                        }}
+                    >
+                        <OfferEditorFields
+                            register={register}
+                            control={control as never}
+                            errors={errors}
+                            kind={(draft.kind ?? "freebie") as OfferKind}
+                            businessId={businessId}
+                            canSchedule={canSchedule}
+                        />
 
                             {errorMessage && (
                                 <Alert variant="destructive">
@@ -511,29 +368,21 @@ export default function EditOfferForm({
                                 </Alert>
                             )}
 
-                            <div className="flex flex-col gap-3 sm:flex-row">
-                                <Button
-                                    type="submit"
-                                    disabled={isSaving || isDeleting}
-                                    variant="default"
-                                    size="lg"
-                                >
-                                    {isSaving ? "Saving…" : "Save changes"}
-                                </Button>
-
+                            {/* The shell carries Save changes; this is
+                                the one action it has no place for. */}
+                            <div className="flex">
                                 <Button
                                     type="button"
                                     disabled={isSaving || isDeleting}
                                     onClick={() => setIsDeleteDialogOpen(true)}
                                     variant="destructive"
-                                    size="lg"
+                                    className="min-h-[46px] rounded-full px-[18px] text-[15px] font-semibold"
                                 >
                                     Delete offer
                                 </Button>
                             </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                    </OfferEditorShell>
+                </form>
 
                 <Dialog
                     open={isDeleteDialogOpen}
@@ -552,10 +401,10 @@ export default function EditOfferForm({
                         {/* The two things people don't think of: the
                             vouchers customers are holding, and the poster
                             already stuck in the window. */}
-                        <ul className="space-y-2 text-sm text-[#17233B]/75">
+                        <ul className="space-y-2 text-sm text-brand-ink/75">
                             {attached.claims > 0 && (
                                 <li>
-                                    <strong className="font-semibold text-[#17233B]">
+                                    <strong className="font-semibold text-brand-ink">
                                         {attached.claims === 1
                                             ? "1 customer has claimed it."
                                             : `${attached.claims} customers have claimed it.`}
@@ -567,7 +416,7 @@ export default function EditOfferForm({
 
                             {attached.codes > 0 && (
                                 <li>
-                                    <strong className="font-semibold text-[#17233B]">
+                                    <strong className="font-semibold text-brand-ink">
                                         {attached.codes === 1
                                             ? "1 QR code points at it."
                                             : `${attached.codes} QR codes point at it.`}

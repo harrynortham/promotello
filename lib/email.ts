@@ -1,3 +1,13 @@
+import {
+    BRAND_ACCENT,
+    BRAND_FAINT,
+    BRAND_FAINT_ON_INK,
+    BRAND_INK,
+    BRAND_LINE,
+    BRAND_MUTED,
+    BRAND_MUTED_ON_INK,
+    BRAND_PAPER,
+} from "@/lib/brand";
 import * as Sentry from "@sentry/nextjs";
 
 import { storedImage } from "@/lib/images";
@@ -168,13 +178,13 @@ export async function sendEmails(
 // don't show SVG), at twice its display size for sharp screens, with alt
 // text for apps that block images.
 export function emailLogoRow() {
-    // The wordmark is navy, and a client in dark mode paints the shell
-    // behind it dark too — on #17233B the letters disappear completely
-    // and only the coral symbol survives. The stroke version carries a
-    // thin light outline that is invisible on white and on the brand
-    // cream, so one file serves both and nothing has to switch on a
+    // A client in dark mode paints the shell behind the logo dark, and
+    // the wordmark disappears into it — this was written when the
+    // wordmark was navy, and it is as true of ink. The stroke version
+    // carries a thin light outline that is invisible on white and on
+    // paper, so one file serves both and nothing has to switch on a
     // media query an email client may not honour.
-    return `<tr><td style="padding:0 0 4px"><img src="${absoluteUrl("/brand/promotello-email-logo-stroke.png")}" width="150" height="40" alt="Promotello" style="display:block;width:150px;height:auto;border:0;outline:none;text-decoration:none;color:#FF593F;font-size:20px;font-weight:700"></td></tr>`;
+    return `<tr><td style="padding:0 0 4px"><img src="${absoluteUrl("/brand/promotello-email-logo-stroke.png")}" width="150" height="40" alt="Promotello" style="display:block;width:150px;height:auto;border:0;outline:none;text-decoration:none;color:${BRAND_ACCENT};font-size:20px;font-weight:700"></td></tr>`;
 }
 
 export function escapeHtml(value: string) {
@@ -186,9 +196,14 @@ export function escapeHtml(value: string) {
         .replace(/'/g, "&#39;");
 }
 
-// Where Promotello is, elsewhere. The same six accounts the website's
-// footer links to (socialProfiles), so the two never disagree, and the
+// Where Promotello is, elsewhere: all six of socialProfiles, and the
 // file names are the network keys — nothing to keep in step by hand.
+//
+// The website's footer shows only Instagram now, which the restyle's
+// mockup draws that way (docs/restyle/mockups/18-site-footer.html).
+// All six are still in the site's structured data, so nothing is lost
+// to search; this row is the full list because an email is where
+// somebody checks whether we are a real company.
 //
 // A business deciding whether to put its name next to ours looks for
 // signs we are a real company, and a row of accounts it can go and
@@ -217,7 +232,7 @@ export function emailSocialRow() {
 // The company's registered details, at the foot of every email: UK law
 // requires them in business emails.
 export function emailCompanyFooter(width = EMAIL_WIDTH) {
-    return `<p style="max-width:${width}px;margin:12px auto 0;font-size:11px;line-height:1.6;color:#8a91a3">${escapeHtml(companyDisclosure())}</p>`;
+    return `<p style="max-width:${width}px;margin:12px auto 0;font-size:11px;line-height:1.6;color:${BRAND_FAINT}">${escapeHtml(companyDisclosure())}</p>`;
 }
 
 // How wide an email's words are allowed to get. One number, shared,
@@ -253,7 +268,7 @@ export function emailShell({
     social?: boolean;
 }) {
     return `<!doctype html>
-<html><body style="margin:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#17233B">
+<html><body style="margin:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${width}px">
 ${emailLogoRow()}
@@ -283,13 +298,13 @@ export function emailBusinessRow(business: { name: string; logoUrl?: string | nu
     const logo = emailSafeImage(business.logoUrl);
 
     const mark = logo
-        ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:#FFF4EE">`
-        : `<table role="presentation" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:#FFF4EE;border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:#FF593F">${e(initialsFrom(business.name))}</td></tr></table>`;
+        ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:${BRAND_PAPER}">`
+        : `<table role="presentation" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:${BRAND_PAPER};border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
 
     return `<tr><td style="padding:4px 0 2px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:12px">${mark}</td>
-<td style="font-size:15px;font-weight:600;color:#17233B">${e(business.name)}</td>
+<td style="font-size:15px;font-weight:600;color:${BRAND_INK}">${e(business.name)}</td>
 </tr></table>
 </td></tr>`;
 }
@@ -382,39 +397,39 @@ export function brandedEmail({
 
     const html = emailShell({
         rows: `${business ? emailBusinessRow(business) : ""}<tr><td style="padding:16px 0 8px">
-<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FF593F">${e(eyebrow)}</p>
+<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">${e(eyebrow)}</p>
 <h1 style="margin:12px 0 0;font-size:26px;line-height:1.25">${e(title)}</h1>
-${paragraphs.map((text) => `<p style="margin:14px 0 0;font-size:16px;line-height:1.65;color:#45506a">${e(text)}</p>`).join("\n")}
+${paragraphs.map((text) => `<p style="margin:14px 0 0;font-size:16px;line-height:1.65;color:${BRAND_MUTED}">${e(text)}</p>`).join("\n")}
 </td></tr>
 ${picture ? emailPictureRow(picture) : ""}
 ${code ? `<tr><td style="padding:20px 0 4px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8F0;border-radius:12px"><tr><td align="center" style="padding:18px 16px">
-<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6b7387">Your code</p>
-<p style="margin:10px 0 0;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:.18em;text-indent:.18em;color:#17233B">${e(code)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_PAPER};border-radius:12px"><tr><td align="center" style="padding:18px 16px">
+<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_FAINT}">Your code</p>
+<p style="margin:10px 0 0;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:.18em;text-indent:.18em;color:${BRAND_INK}">${e(code)}</p>
 </td></tr></table>
 </td></tr>
 ` : ""}${voucher ? `<tr><td style="padding:20px 0 4px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#17233B;border-radius:16px"><tr><td align="center" style="padding:26px 20px">
-<span style="display:inline-block;padding:5px 12px;border:1px solid #3a4258;border-radius:999px;font-size:12px;font-weight:600;color:#c6cbd8">Your claimed voucher</span>
-<p style="margin:18px 0 0;font-size:13px;color:#aab1c2">Your redemption code</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_INK};border-radius:16px"><tr><td align="center" style="padding:26px 20px">
+<span style="display:inline-block;padding:5px 12px;border:1px solid ${BRAND_LINE};border-radius:999px;font-size:12px;font-weight:600;color:${BRAND_MUTED_ON_INK}">Your claimed voucher</span>
+<p style="margin:18px 0 0;font-size:13px;color:${BRAND_FAINT_ON_INK}">Your redemption code</p>
 <img src="${e(voucher.qrUrl)}" width="160" height="160" alt="QR code for your voucher" style="display:block;margin:14px auto 0;width:160px;height:160px;border:0;outline:none;border-radius:12px;background:#ffffff">
 <p style="margin:14px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:.2em;text-indent:.2em;color:#ffffff">${e(voucher.code)}</p>
-<p style="margin:14px auto 0;max-width:340px;font-size:13px;line-height:1.6;color:#aab1c2">Show this to staff when you pay. They can scan it or type the code.</p>
+<p style="margin:14px auto 0;max-width:340px;font-size:13px;line-height:1.6;color:${BRAND_FAINT_ON_INK}">Show this to staff when you pay. They can scan it or type the code.</p>
 </td></tr></table>
 </td></tr>
 ` : ""}${details?.length ? `<tr><td style="padding:18px 0 0">
 ${details
     .map(
-        (detail) => `<p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8a91a3">${e(detail.label)}</p>
-<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#45506a;white-space:pre-line">${e(detail.text)}</p>`,
+        (detail) => `<p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${BRAND_FAINT}">${e(detail.label)}</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${BRAND_MUTED};white-space:pre-line">${e(detail.text)}</p>`,
     )
     .join("\n")}
 </td></tr>
 ` : ""}${action ? `<tr><td style="padding:20px 0 8px">
-<a href="${e(action.url)}" style="display:inline-block;background:#FF593F;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:10px">${e(action.label)}</a>
-<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#6b7387;word-break:break-all">Or open this link: ${e(action.url)}</p>
+<a href="${e(action.url)}" style="display:inline-block;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:10px">${e(action.label)}</a>
+<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT};word-break:break-all">Or open this link: ${e(action.url)}</p>
 </td></tr>` : ""}`,
-        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:#6b7387">${e(footer)}${footerLinks.length ? "<br>" + footerLinks.map((link) => `<a href="${e(link.url)}" style="color:#6b7387">${e(link.label)}</a>`).join(" · ") : ""}</p>`,
+        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">${e(footer)}${footerLinks.length ? "<br>" + footerLinks.map((link) => `<a href="${e(link.url)}" style="color:${BRAND_FAINT}">${e(link.label)}</a>`).join(" · ") : ""}</p>`,
     });
 
     const text = [

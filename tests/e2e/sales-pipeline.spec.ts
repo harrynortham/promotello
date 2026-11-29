@@ -22,6 +22,12 @@ const asVisitor = () =>
     });
 
 test("leads are ours: nobody else can read, write or reach them", async ({ browser }) => {
+    // It opens /admin/sales three times over, and a dev server
+    // compiling that page cold can take most of the default budget on
+    // its own -- which is how this failed in a full run and passed on
+    // its own.
+    test.setTimeout(120_000);
+
     const client = admin();
     const stamp = Date.now();
 

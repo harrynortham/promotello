@@ -42,15 +42,15 @@ export function WifiForm({
     return (
         <section
             aria-labelledby="wifi-heading"
-            className="mt-8 rounded-2xl border border-[#17233B]/10 bg-white p-6"
+            className="mt-8 rounded-2xl border border-brand-ink/10 bg-white p-6"
         >
             <div className="flex items-start gap-3">
-                <FiWifi aria-hidden="true" className="mt-1 size-5 shrink-0 text-[#FF593F]" />
+                <FiWifi aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand-accent-text" />
                 <div className="min-w-0">
                     <h2 id="wifi-heading" className="font-semibold">
                         Your guest Wi-Fi
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/65">
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/65">
                         Fill this in and you can print a poster with two codes on it: one joins
                         people to your Wi-Fi, one opens your offers. They scan the first because
                         they want it, and read the second while the page loads.
@@ -89,7 +89,7 @@ export function WifiForm({
                             maxLength={SSID_MAX}
                             placeholder="Harbour Grind Guest"
                         />
-                        <p className="text-xs leading-5 text-[#17233B]/55">
+                        <p className="text-xs leading-5 text-brand-ink/55">
                             Exactly as it appears in the Wi-Fi list, capitals and all.
                         </p>
                     </div>
@@ -101,7 +101,7 @@ export function WifiForm({
                             name="security"
                             value={kind}
                             onChange={(event) => setKind(event.target.value)}
-                            className="h-9 w-full rounded-md border border-[#17233B]/15 bg-white px-3 text-sm"
+                            className="h-9 w-full rounded-md border border-brand-ink/15 bg-white px-3 text-sm"
                         >
                             {WIFI_SECURITIES.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -125,7 +125,7 @@ export function WifiForm({
                             maxLength={WIFI_PASSWORD_MAX}
                             placeholder="flatwhite2026"
                         />
-                        <p className="text-xs leading-5 text-[#17233B]/55">
+                        <p className="text-xs leading-5 text-brand-ink/55">
                             Shown as you typed it, so you can check it before printing.
                         </p>
                     </div>
@@ -136,7 +136,7 @@ export function WifiForm({
                         type="checkbox"
                         name="hidden"
                         defaultChecked={hidden}
-                        className="size-4 rounded border-[#17233B]/25"
+                        className="size-4 rounded border-brand-ink/25"
                     />
                     This network does not show up in the list
                 </label>
@@ -146,11 +146,11 @@ export function WifiForm({
                         {busy ? "Saving…" : "Save the network"}
                     </Button>
                     {saved && !busy && (
-                        <p className="text-sm text-[#17233B]/60">
+                        <p className="text-sm text-brand-ink/60">
                             Saved. &ldquo;Wi-Fi and offers&rdquo; is now one of the layouts.
                         </p>
                     )}
-                    <p className="text-xs text-[#17233B]/50">Clear both fields to remove it.</p>
+                    <p className="text-xs text-brand-ink/50">Clear both fields to remove it.</p>
                 </div>
             </form>
         </section>

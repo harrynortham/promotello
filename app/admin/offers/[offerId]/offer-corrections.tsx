@@ -116,6 +116,15 @@ export function OfferCorrections({
 
                 setSaved({ discount: result.discount!, availability: result.availability! });
                 router.refresh();
+            }, (fieldErrors) => {
+                // Without this the button did nothing and said nothing
+                // when the form would not validate. Say the first thing
+                // that is wrong, wherever it is.
+                const first = Object.values(fieldErrors).find((problem) => problem?.message)?.message;
+
+                setErrorMessage(
+                    typeof first === "string" ? first : "That didn't save. Have another look.",
+                );
             })}
         >
             {/* react-hook-form's generics are invariant, so this form's
@@ -144,7 +153,7 @@ export function OfferCorrections({
             />
 
             {enforcedAtTill && (
-                <p className="text-sm text-[#17233B]/65">
+                <p className="text-sm text-brand-ink/65">
                     This offer&apos;s voucher refuses to be marked used outside its
                     window. That window is separate and isn&apos;t changed here — if
                     these days and times no longer match it, the business needs to

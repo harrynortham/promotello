@@ -11,7 +11,6 @@ import {
     FiGift,
     FiGlobe,
     FiMapPin,
-    FiClock,
     FiLink,
     FiMessageCircle,
     FiPhone,
@@ -23,6 +22,13 @@ import { SubmitButton } from "@/components/submit-button";
 import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
+import { BusinessClosedNotice } from "@/components/closed-notice";
+import { ScannedNote } from "@/components/scanned-note";
+import { ShopLogo } from "@/components/shop-logo";
+import { FollowButton } from "@/components/follow-button";
+import { Button } from "@/components/ui/button";
+import { OfferTicket } from "@/components/offer-ticket";
+import { FindUsBlock, StampCardBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
@@ -32,10 +38,13 @@ import { cardLine } from "@/lib/loyalty-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
-import { businessPath, offerPath } from "@/lib/slugs";
+import { handlePath, offerPath } from "@/lib/slugs";
+import { worthIndexing } from "@/lib/indexing";
+import { businessJsonLd, breadcrumbJsonLd } from "@/lib/business-schema";
+import { getLiveCities } from "@/lib/cities";
 import { socialsOf } from "@/lib/social-links";
 import {
-    BIO_CORAL,
+    BIO_DEFAULT_ACCENT,
     arrangement,
     bioAccent,
     inkOn,
@@ -70,7 +79,7 @@ type PageProps = {
     // link -- this is the same secret on an address that reads as
     // theirs, because nobody opens a /business/preview/... URL from a
     // DM (20270315090000).
-    searchParams?: Promise<{ c?: string; error?: string }>;
+    searchParams?: Promise<{ c?: string; error?: string; ended?: string }>;
 };
 
 type BioBusiness = {
@@ -78,6 +87,8 @@ type BioBusiness = {
     slug: string;
     name: string;
     approval_status: string;
+    closed_at: string | null;
+    is_sample: boolean | null;
     description: string | null;
     logo_url: string | null;
     cover_image_url: string | null;
@@ -125,7 +136,9 @@ async function findByHandle(handle: string) {
         .from("businesses")
         .select(
             `
-                id, slug, name, approval_status, description, logo_url, cover_image_url, category,
+                id, slug, name, approval_status, is_sample, description, logo_url, cover_image_url, category,
+                closed_at,
+                contact_email,
                 website_url, menu_url, booking_url, phone,
                 whatsapp, bio_notice, bio_notice_until, bio_accent, google_review_url,
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
@@ -156,6 +169,9 @@ async function findByHandle(handle: string) {
     return { business: business as BioBusiness, movedTo: null };
 }
 
+import { stillRunning } from "@/lib/offers";
+import { businessHasPro } from "@/lib/billing";
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     await connection();
 
@@ -164,16 +180,57 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     if (!business) return { title: "Not found", robots: { index: false } };
 
+    const location = business.business_locations?.[0] ?? null;
+
+    // "Harbour Grind, Clifton, Bristol": the area and the city people
+    // search for. The address is not in the URL any more, so the title
+    // is where it has to be.
+    const where = [location?.region, location?.city]
+        .filter((part, index, parts) => part && parts.indexOf(part) === index)
+        .join(", ");
+    const place = location?.city ? ` in ${location.city}` : "";
+
+    // A page published before it was claimed has no offers and no card
+    // and cannot have, so neither the title nor the description may
+    // promise either (20270307090000).
+    const unclaimed = business.approval_status !== "approved";
+
+    const description = truncate(
+        business.description ||
+            (unclaimed
+                ? `${business.name} is a ${business.category.toLowerCase()} business${place}, on ${siteName}. Is it yours? Claim the page free.`
+                : `${business.name} is a ${business.category.toLowerCase()} business${place}. See their latest offers and opening hours on ${siteName}.`),
+    );
+
+    const path = handlePath(handle);
+
     return {
-        title: { absolute: `${business.name} on ${siteName}` },
-        description: truncate(
-            business.description || `${business.name}: what's on, and how to find us.`,
-        ),
-        // Their business page is the one search engines should rank.
-        // This is the same business said twice, and the bio link is for
-        // people arriving from a bio rather than from a search.
-        alternates: { canonical: absoluteUrl(businessPath(business)) },
-        robots: { index: false, follow: true },
+        title: where
+            ? unclaimed
+                ? `${business.name}, ${where}`
+                : `${business.name}, ${where}: offers and stamp card`
+            : business.name,
+        description,
+        // This page, not the old address. It is the business's one page
+        // now and the other one redirects here.
+        alternates: { canonical: absoluteUrl(path) },
+        // A demo listing never appears in search. Nor does a page we
+        // built that nobody has claimed: it works for anyone we send
+        // the link to and it is not ours to advertise (lib/indexing.ts).
+        // follow stays on either way, because the links off it are real.
+        robots: business.is_sample
+            ? { index: false, follow: false }
+            : worthIndexing({ unclaimed })
+                ? undefined
+                : { index: false, follow: true },
+        openGraph: {
+            type: "website",
+            url: path,
+            title: business.name,
+            description,
+            // No image named here: naming one overrides the
+            // opengraph-image route beside this file.
+        },
     };
 }
 
@@ -181,7 +238,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // written to by name and has already been asked -- the form beside this
 // one is for a stranger who found the page, and asking somebody twice
 // is how you lose them on a phone.
-type BioOffer = { id: string; slug: string; title: string; discount: string };
+type BioOffer = {
+    id: string;
+    slug: string;
+    title: string;
+    discount: string;
+    // The line availabilityLine() builds: when it can be used, and who
+    // for. The tilted label on the ticket.
+    availability: string | null;
+};
 type BioCard = { id: string; stamps_required: number; reward: string };
 type BioLink = { id: string; label: string; url: string };
 type BioPhoto = { id: string; storage_path: string; caption: string | null };
@@ -200,6 +265,7 @@ function Block({
     business,
     offers,
     card,
+    cardClosedToNewMembers,
     links,
     directions,
     addressLine,
@@ -211,6 +277,7 @@ function Block({
     business: BioPage;
     offers: BioOffer[];
     card: BioCard | null;
+    cardClosedToNewMembers: boolean;
     links: BioLink[];
     directions: string | null;
     addressLine: string;
@@ -230,41 +297,47 @@ function Block({
             ) : null;
 
         case "offers":
+            if (offers.length === 0) return null;
+
             return (
-                <>
+                <section className="flex flex-col gap-3">
+                    <h2 className="font-heading text-[22px] font-extrabold tracking-tight">
+                        On right now
+                    </h2>
+
                     {offers.map((offer, index) => (
-                        <Action
-                            key={offer.id}
-                            href={onward(offerPath(offer))}
-                            icon={FiGift}
-                            label={offer.discount}
-                            note={offer.title}
-                            // The first offer is the loudest thing on
-                            // the page: it is the only one somebody can
-                            // take away with them today.
-                            lead={index === 0}
-                            accent={accent}
-                            businessId={business.id}
-                            tap="offers"
-                        />
+                        <BioTap key={offer.id} businessId={business.id} kind="offers">
+                            <OfferTicket
+                                href={onward(offerPath(offer))}
+                                discount={offer.discount}
+                                title={offer.title}
+                                when={offer.availability}
+                                // One loud one. A shop with four offers
+                                // should have one thing to look at
+                                // rather than four things shouting.
+                                loud={index === 0}
+                                accent={accent}
+                                onAccentInk={inkOn(accent)}
+                            />
+                        </BioTap>
                     ))}
-                </>
+                </section>
             );
 
         case "loyalty":
             // Straight to the card rather than to the page it sits on.
             // Somebody who pressed this was promised stamps.
             return card ? (
-                <Action
-                    href={onward(`/join/${card.id}`)}
-                    icon={FiGift}
-                    label="Collect stamps with us"
-                    note={cardLine(card.stamps_required, card.reward)}
-                    lead={offers.length === 0}
-                    accent={accent}
-                    businessId={business.id}
-                    tap="loyalty"
-                />
+                <BioTap businessId={business.id} kind="loyalty">
+                    <StampCardBlock
+                        required={card.stamps_required}
+                        reward={card.reward}
+                        href={onward(`/join/${card.id}`)}
+                        accent={accent}
+                        onAccentInk={inkOn(accent)}
+                        closedToNewMembers={cardClosedToNewMembers}
+                    />
+                </BioTap>
             ) : null;
 
         case "links":
@@ -313,33 +386,23 @@ function Block({
             ) : null;
 
         case "hours":
-            // Open or shut right now, which is the thing most people
-            // are actually checking.
-            return business.hours ? (
-                <Action
-                    href={onward(`${businessPath(business)}#hours`)}
-                    icon={FiClock}
-                    label={openingLabel(business.hours)}
-                    note="See all our hours"
-                    accent={accent}
-                    businessId={business.id}
-                    tap="hours"
-                />
+            // The table the header's badge is the summary of, and the
+            // address with it: both answer "can I go, and where".
+            return business.hours.length > 0 || addressLine ? (
+                <BioTap businessId={business.id} kind="hours">
+                    <FindUsBlock
+                        address={addressLine || null}
+                        directions={directions}
+                        hours={business.hours}
+                    />
+                </BioTap>
             ) : null;
 
         case "find_us":
-            return directions ? (
-                <Action
-                    href={directions}
-                    icon={FiMapPin}
-                    label="Find us"
-                    note={addressLine}
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="find_us"
-                />
-            ) : null;
+            // Nothing of its own: the Find us block carries the address
+            // and the directions, and a row saying the same thing above
+            // it is the page telling you twice.
+            return null;
 
         case "call":
             return business.phone ? (
@@ -437,9 +500,9 @@ function Examples({
     if (!offer && !reward) return null;
 
     return (
-        <section className="rounded-2xl border border-[#17233B]/10 bg-white p-5">
+        <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
             <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#17233B]/55">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/55">
                     What your page could carry
                 </p>
                 <ExampleBadge />
@@ -459,13 +522,13 @@ function Examples({
                     <Action
                         href={`${customerView}#card`}
                         icon={FiGift}
-                        label="Your loyalty card"
+                        label="Your stamp card"
                         note={cardLine(stamps, reward)}
                     />
                 )}
             </div>
 
-            <p className="mt-4 text-sm leading-6 text-[#17233B]/65">
+            <p className="mt-4 text-sm leading-6 text-brand-ink/65">
                 Examples, not promises — we wrote them to show you the shape of it. Claim the page
                 and the words are yours.
             </p>
@@ -483,14 +546,14 @@ function OneTap({
     error: string | null;
 }) {
     return (
-        <section className="rounded-2xl border border-[#FF593F]/25 bg-[#FF593F]/[0.04] p-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF593F]">
+        <section className="rounded-2xl border border-brand-accent-text/25 bg-brand-accent/[0.04] p-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                 Your page
             </p>
             <h2 className="mt-2 text-xl font-semibold tracking-tight">
                 This one is yours, {businessName}
             </h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#17233B]/75">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-brand-ink/75">
                 We built it for you. Claim it and it&apos;s yours to change — your photos, your
                 words, an offer people claim on their phone. Free to claim and free to keep.
             </p>
@@ -508,7 +571,7 @@ function OneTap({
                 </SubmitButton>
             </form>
 
-            <p className="mt-3 text-xs text-[#17233B]/60">
+            <p className="mt-3 text-xs text-brand-ink/60">
                 Not your business? Nothing happens until you press it.
             </p>
         </section>
@@ -522,7 +585,7 @@ function Action({
     note,
     external = false,
     lead = false,
-    accent = BIO_CORAL,
+    accent = BIO_DEFAULT_ACCENT,
     businessId,
     tap,
     linkId,
@@ -541,7 +604,7 @@ function Action({
     accent?: string;
 }) {
     const className = `flex items-center gap-3 rounded-2xl border px-5 py-4 transition ${
-        lead ? "border-transparent" : "border-[#17233B]/12 bg-white hover:shadow-sm"
+        lead ? "border-transparent" : "border-brand-ink/12 bg-white hover:shadow-sm"
     }`;
 
     // Inline rather than a class, because it is a value from the
@@ -553,13 +616,19 @@ function Action({
             <Icon
                 aria-hidden="true"
                 className="size-5 shrink-0"
-                style={lead ? undefined : { color: accent }}
+                style={lead ? undefined : { color: "inherit" }}
             />
             <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-6">{label}</span>
                 {note && (
-                    <span className={`block text-sm leading-5 ${lead ? "text-white/85" : "text-[#17233B]/65"}`}>
-                        {note}
+                    <span
+                        className="block text-sm leading-5"
+                        style={lead ? { opacity: 0.75 } : undefined}
+                        // Not a tint of white: on lime that disappears.
+                        // Inheriting the row's ink and dropping the
+                        // opacity reads on every one of the eight.
+                    >
+                        <span className={lead ? "" : "text-brand-ink/65"}>{note}</span>
                     </span>
                 )}
             </span>
@@ -601,13 +670,13 @@ export default function BioPage({ params, searchParams }: PageProps) {
 
 function Loading() {
     return (
-        <main className="min-h-screen bg-[#FFF8F0]">
+        <main className="min-h-screen bg-brand-paper">
             <div className="mx-auto w-full max-w-lg px-5 py-10" role="status" aria-label="Loading">
-                <div className="mx-auto size-20 animate-pulse rounded-2xl bg-[#17233B]/10" />
-                <div className="mx-auto mt-4 h-7 w-48 animate-pulse rounded bg-[#17233B]/10" />
+                <div className="mx-auto size-20 animate-pulse rounded-2xl bg-brand-ink/10" />
+                <div className="mx-auto mt-4 h-7 w-48 animate-pulse rounded bg-brand-ink/10" />
                 <div className="mt-8 space-y-3">
                     {[0, 1, 2].map((row) => (
-                        <div key={row} className="h-16 animate-pulse rounded-2xl bg-[#17233B]/10" />
+                        <div key={row} className="h-16 animate-pulse rounded-2xl bg-brand-ink/10" />
                     ))}
                 </div>
             </div>
@@ -619,12 +688,20 @@ async function BioContent({ params, searchParams }: PageProps) {
     await connection();
 
     const { handle } = await params;
-    const { c: offeredToken, error: claimError } = (await searchParams) ?? {};
+    const { c: offeredToken, error: claimError, ended: endedReason } = (await searchParams) ?? {};
     const { business, movedTo } = await findByHandle(handle);
 
     if (!business) notFound();
 
     if (movedTo) redirect(`/@${movedTo}`);
+
+    // The shop has gone, and its posters have not. The row is still
+    // readable so customers' cards and vouchers keep naming it, and the
+    // page says what happened instead of carrying on as though it is
+    // open. The old shop page did this; this one is that page now.
+    if (business.closed_at) {
+        return <BusinessClosedNotice name={business.name} />;
+    }
 
     const supabase = await createClient();
     const today = new Date().toISOString().slice(0, 10);
@@ -639,10 +716,10 @@ async function BioContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("offers")
-            .select("id, slug, title, discount")
+            .select("id, slug, title, discount, availability")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
-            .gte("expires_at", today)
+            .or(stillRunning(today))
             .is("plan_paused_at", null)
             .order("created_at", { ascending: false })
             .limit(3),
@@ -679,6 +756,19 @@ async function BioContent({ params, searchParams }: PageProps) {
             .limit(6),
     ]);
 
+    const {
+        data: { user: viewer },
+    } = await supabase.auth.getUser();
+
+    const { data: follow } = viewer
+        ? await supabase
+              .from("business_followers")
+              .select("business_id")
+              .eq("business_id", business.id)
+              .eq("user_id", viewer.id)
+              .maybeSingle()
+        : { data: null };
+
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
     const notice = noticeShowing(business.bio_notice, business.bio_notice_until);
@@ -690,8 +780,45 @@ async function BioContent({ params, searchParams }: PageProps) {
         .filter((part, index, parts) => part && parts.indexOf(part) === index)
         .join(", ");
     const card = cards?.[0] ?? null;
+    // On Free the card keeps its holders and takes nobody new. The
+    // poster for it is still in a window, so the page says so rather
+    // than showing a way in that would refuse them.
+    const cardClosedToNewMembers =
+        Boolean(card) && !(await businessHasPro(supabase, business.id).catch(() => true));
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
+
+    // What a search engine reads. This page is the business's page
+    // now, so the LocalBusiness record belongs here rather than on the
+    // address that redirects to it. Never on a demo listing or an
+    // unclaimed page: both are noindex, and marking up a page we ask
+    // nobody to find is telling Google about a business that has not
+    // agreed to be told about.
+    const indexed =
+        !business.is_sample &&
+        worthIndexing({ unclaimed: business.approval_status !== "approved" });
+    const pageUrl = absoluteUrl(handlePath(handle));
+    const cityPage = location?.city
+        ? ((await getLiveCities()).find((city) => city.name === location.city) ?? null)
+        : null;
+
+    const schema = indexed
+        ? [
+              businessJsonLd({
+                  business,
+                  location,
+                  hours: hours ?? [],
+                  offers: (offers ?? []).map((offer) => ({
+                      title: offer.title,
+                      description: null,
+                      expires_at: null,
+                      path: offerPath(offer),
+                  })),
+                  pageUrl,
+              }),
+              breadcrumbJsonLd({ businessName: business.name, pageUrl, city: cityPage }),
+          ]
+        : [];
 
     // A page nobody has claimed, which is the one we send a business to
     // from an Instagram message. Everybody else arrives here from a bio
@@ -720,17 +847,36 @@ async function BioContent({ params, searchParams }: PageProps) {
     const tokenClaims = Boolean(
         exampleRows && (Array.isArray(exampleRows) ? exampleRows.length > 0 : true),
     );
-    const logo = storedImage(business.logo_url);
     const cover = storedImage(business.cover_image_url);
     // Every link out carries where it came from, so the business can be
     // told whether its bio is worth the slot it takes up.
     const onward = (path: string) => `${path}?ref=bio`;
 
     return (
-        <main className="min-h-screen bg-[#FFF8F0] pb-16 text-[#17233B]">
+        <main className="min-h-screen bg-brand-paper pb-16 text-brand-ink">
             <PageViewTracker businessId={business.id} source="bio" />
 
+            {schema.map((entry, index) => (
+                <script
+                    key={index}
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+                />
+            ))}
+
             <div className="mx-auto w-full max-w-lg px-5">
+                {/* Somebody scanned a poster for something that has
+                    gone. The reason rides in on the address from
+                    proxy.ts, and this is where it gets answered -- the
+                    shop page moved to /@handle and left the note behind
+                    on the old one, so a scan arrived and nothing said
+                    anything. They are standing in the shop. */}
+                {endedReason && (
+                    <div className="mt-5">
+                        <ScannedNote reason={endedReason} businessName={business.name} />
+                    </div>
+                )}
+
                 {cover && (
                     <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-2xl">
                         <Image src={cover} alt="" fill sizes="(min-width: 640px) 32rem, 100vw" className="object-cover" />
@@ -738,33 +884,68 @@ async function BioContent({ params, searchParams }: PageProps) {
                 )}
 
                 <header className={`relative text-center ${cover ? "-mt-10" : "mt-10"}`}>
-                    {logo ? (
-                        <Image
-                            src={logo}
-                            alt=""
-                            width={96}
-                            height={96}
-                            className="mx-auto size-20 rounded-2xl border-4 border-[#FFF8F0] object-cover shadow-sm"
-                        />
-                    ) : (
-                        <span
-                            className="mx-auto flex size-20 items-center justify-center rounded-2xl border-4 border-[#FFF8F0] bg-white text-2xl font-semibold shadow-sm"
-                            style={{ color: accent }}
-                        >
-                            {business.name.charAt(0).toUpperCase()}
-                        </span>
-                    )}
+                    {/* Fits, never crops, and falls back to initials
+                        (docs/restyle/mockups/06-shop-logo-rules.html).
+                        A wide logo used to lose its ends to a square
+                        crop, which for a shop whose logo is its name
+                        meant losing its name. */}
+                    <div className="flex justify-center">
+                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} />
+                    </div>
 
-                    <h1 className="mt-3 text-2xl font-semibold tracking-tight">{business.name}</h1>
-                    <p className="mt-1 text-sm text-[#17233B]/65">
-                        {business.category}
-                        {where ? ` · ${where}` : ""}
+                    <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">
+                        {business.name}
+                    </h1>
+
+                    {/* Open or shut, beside what they are. The thing
+                        most people are checking, said before anything
+                        else about them. */}
+                    <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-brand-ink/65">
+                        {(hours ?? []).length > 0 && (
+                            <span
+                                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                style={{ backgroundColor: accent, color: inkOn(accent) }}
+                            >
+                                {openingLabel(hours ?? [])}
+                            </span>
+                        )}
+                        <span>
+                            {business.category}
+                            {where ? ` · ${where}` : ""}
+                        </span>
                     </p>
 
                     {business.description && (
-                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-[#17233B]/75">
+                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-brand-ink/75">
                             {truncate(business.description, 160)}
                         </p>
+                    )}
+
+                    {/* Follow, and the way there. Not on an unclaimed
+                        page: there is nobody to follow yet, and the
+                        insert would be refused. */}
+                    {!unclaimed && (
+                        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                            <FollowButton
+                                businessId={business.id}
+                                initialFollowing={Boolean(follow)}
+                                isSignedIn={Boolean(viewer)}
+                                returnTo={handlePath(handle)}
+                            />
+
+                            {directions && (
+                                <Button
+                                    render={
+                                        <a href={directions} target="_blank" rel="noopener noreferrer" />
+                                    }
+                                    nativeButton={false}
+                                    variant="outline"
+                                >
+                                    <FiMapPin aria-hidden="true" />
+                                    Directions
+                                </Button>
+                            )}
+                        </div>
                     )}
                 </header>
 
@@ -807,6 +988,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                                 business={page}
                                 offers={offers ?? []}
                                 card={card}
+                                cardClosedToNewMembers={cardClosedToNewMembers}
                                 links={links ?? []}
                                 directions={directions}
                                 addressLine={lines.join(", ")}
@@ -819,8 +1001,21 @@ async function BioContent({ params, searchParams }: PageProps) {
 
                 {/* Ours, at the bottom, the size of a credit. Anything
                     louder and this stops being their page. */}
-                <p className="mt-10 text-center text-xs text-[#17233B]/50">
-                    <Link href={onward(businessPath(business))} className="hover:text-[#FF593F]">
+                <p className="mt-10 text-center text-xs text-brand-muted">
+                    {/* Contact, not /report: Phase 8 builds the
+                        reports list and the admin action behind it,
+                        and until then this has to reach a person
+                        rather than a page that does nothing. The
+                        handle rides along so the message says which
+                        page it is about. */}
+                    <Link
+                        href={`/contact?about=${encodeURIComponent(handle)}`}
+                        className="hover:text-brand-ink/80"
+                    >
+                        Report this page
+                    </Link>
+                    {" · "}
+                    <Link href={onward(handlePath(handle))} className="hover:text-brand-accent-text">
                         {business.name} on {siteName}
                     </Link>
                 </p>

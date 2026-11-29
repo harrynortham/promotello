@@ -3,23 +3,22 @@ import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // Automated accessibility checks (WCAG 2.1 A and AA) on the pages people use
 // most. Fails on serious or critical problems. Automated checks catch about
 // a third of issues, so this complements, not replaces, trying pages with
 // a keyboard and a screen reader.
 //
-// The brand coral (#FF593F) is kept on buttons and coral elements by
-// choice, even though small text on or in it is below AA contrast, so
-// contrast findings involving it are left out. Other contrast is checked.
-
-const BRAND_CORAL = "#ff593f";
+// Contrast is checked in full. There used to be an exemption for the
+// old brand coral (#FF593F), whose buttons carried text below AA --
+// that colour left the product with the restyle, and lime takes ink
+// text at a ratio that needs no excusing (docs/restyle/DESIGN.md).
+//
+// Only [data-decorative] is skipped: text that is there to be felt
+// rather than read, aria-hidden and said properly elsewhere.
 
 type ContrastData = { fgColor?: string; bgColor?: string; contrastRatio?: number };
-
-function involvesBrandCoral(data: ContrastData | undefined) {
-    return data?.fgColor?.toLowerCase() === BRAND_CORAL || data?.bgColor?.toLowerCase() === BRAND_CORAL;
-}
 
 const state = () => JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
@@ -29,14 +28,10 @@ async function expectAccessible(page: Page, path: string) {
 
     const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .exclude("[data-decorative]")
         .analyze();
 
     const problems = results.violations
-        .map((violation) =>
-            violation.id === "color-contrast"
-                ? { ...violation, nodes: violation.nodes.filter((node) => !involvesBrandCoral(node.any[0]?.data as ContrastData)) }
-                : violation,
-        )
         .filter((violation) => violation.nodes.length > 0)
         .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
         .map((violation) => ({
@@ -58,8 +53,19 @@ test.describe("signed out", () => {
     // /explore/bristol/clifton is here because a neighbourhood page draws its
     // own backdrop from a business in it, so the contrast behind the heading
     // depends on a photo nobody picked for that job.
-    for (const path of ["/", "/offers", "/explore/bristol", "/explore/bristol/clifton", "/login", "/signup", "/business", "/business/pricing", "/business/register", "/blog", "/blog/how-to-get-more-repeat-customers"]) {
-        test(`${path} is accessible`, async ({ page }) => expectAccessible(page, path));
+    const directoryPages = ["/offers", "/explore/bristol", "/explore/bristol/clifton"];
+
+    for (const path of ["/", ...directoryPages, "/login", "/signup", "/business", "/pricing", "/business/register", "/blog", "/blog/how-to-get-more-repeat-customers"]) {
+        test(`${path} is accessible`, async ({ page }) => {
+            // A page that redirects to the home page is only the home
+            // page checked twice (lib/features.ts).
+            test.skip(
+                !DIRECTORY_ENABLED && directoryPages.includes(path),
+                "The directory is switched off (lib/features.ts)",
+            );
+
+            await expectAccessible(page, path);
+        });
     }
 
     test("an offer page is accessible", async ({ page }) => expectAccessible(page, `/offers/${state().claimOfferSlug}`));

@@ -113,7 +113,7 @@ export function LoyaltyStamps({
                                 // No fill: an empty stamp is the dotted
                                 // outline of one, on a white card or on
                                 // a dark panel alike.
-                                : "border-dashed border-[#17233B]/20 text-transparent"
+                                : "border-dashed border-brand-ink/20 text-transparent"
                             }`}
                     >
                         {isReward ? (

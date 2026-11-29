@@ -68,7 +68,7 @@ test("a code made for the business page is live and has nothing to say", () => {
     assert.deepEqual(target, { kind: "business", live: true, name: null, problem: null });
 });
 
-test("a loyalty card closed to new joiners is not live", () => {
+test("a stamp card closed to new joiners is not live", () => {
     const open = { name: "Coffee card", is_active: true, closed_at: null };
 
     assert.equal(qrTarget({ loyalty_programs: open }, today).live, true);

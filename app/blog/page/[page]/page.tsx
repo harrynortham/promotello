@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
         title: `Blog: guides for local business owners (page ${page})`,
         description:
-            "Practical guides on loyalty cards, offers and getting more repeat customers, for local cafés, salons and shops.",
+            "Practical guides on stamp cards, offers and getting more repeat customers, for local cafés, salons and shops.",
         alternates: { canonical: `/blog/page/${page}` },
     };
 }

@@ -18,7 +18,7 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
         <div className="space-y-5">
             <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
                 <li>
-                    Your profile, vouchers, loyalty cards, follows and notifications are
+                    Your profile, vouchers, stamp cards, follows and notifications are
                     deleted straight away.
                 </li>
                 <li>Unused vouchers stop working and can&apos;t be recovered.</li>
@@ -60,7 +60,7 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
             {deleted.length > 0 && (
                 <p className="rounded-xl bg-destructive/5 p-4 text-sm leading-6">
                     These businesses only you run will be closed: they come off the
-                    directory, nobody new can join their loyalty cards, and the stamps
+                    directory, nobody new can join their stamp cards, and the stamps
                     and vouchers their customers hold stay intact.{" "}
                     <strong>{deleted.map((item) => item.business_name).join(", ")}</strong>.
                 </p>

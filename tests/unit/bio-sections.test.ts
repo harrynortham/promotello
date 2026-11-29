@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-    BIO_CORAL,
+    BIO_ACCENTS,
+    BIO_DEFAULT_ACCENT,
     BIO_KINDS,
     bioAccent,
     inkOn,
@@ -115,15 +116,25 @@ test("a uk mobile becomes an international whatsapp link", () => {
 });
 
 test("an accent falls back to coral rather than to nothing", () => {
-    assert.equal(bioAccent(null), BIO_CORAL);
-    assert.equal(bioAccent(""), BIO_CORAL);
-    assert.equal(bioAccent("rgb(1,2,3)"), BIO_CORAL);
+    assert.equal(bioAccent(null), BIO_DEFAULT_ACCENT);
+    assert.equal(bioAccent(""), BIO_DEFAULT_ACCENT);
+    assert.equal(bioAccent("rgb(1,2,3)"), BIO_DEFAULT_ACCENT);
     assert.equal(bioAccent("#1F4034"), "#1F4034");
 });
 
 // A row nobody can read is worse than one in the wrong colour.
-test("the ink is the one you can read", () => {
+// DESIGN.md: ink text on all eight shop accents. The quick luminance
+// this used to do got coral wrong -- bright in the green channel,
+// dark to the eye -- and chose white, which lands at 2.5:1. Ink on
+// that same coral is 6.6:1, so the arithmetic agrees with the design
+// rather than the rule being typed in beside it.
+test("every shop accent takes ink", () => {
+    for (const accent of BIO_ACCENTS) {
+        assert.equal(inkOn(accent.hex), "#151412", `${accent.label} ${accent.hex}`);
+    }
+});
+
+test("a dark colour still takes paper", () => {
+    assert.equal(inkOn("#151412"), "#FFFFFF");
     assert.equal(inkOn("#17233B"), "#FFFFFF");
-    assert.equal(inkOn("#FF593F"), "#FFFFFF");
-    assert.equal(inkOn("#FFF8F0"), "#17233B");
 });

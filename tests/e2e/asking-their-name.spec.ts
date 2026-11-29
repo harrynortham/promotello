@@ -74,7 +74,8 @@ test("skipping it is remembered on the account, not in the browser", async ({ br
     const { email, userId } = await nameless("skip");
 
     try {
-        const first = await (await browser.newContext()).newPage();
+        const firstBrowser = await browser.newContext();
+        const first = await firstBrowser.newPage();
         await signInWithCode(first, email, "/dashboard");
 
         const asking = first.getByRole("heading", { name: "What should we call you?" });
@@ -87,13 +88,28 @@ test("skipping it is remembered on the account, not in the browser", async ({ br
         expect(skipped.user?.user_metadata?.name_asked_at, "written on the account").toBeTruthy();
         expect(skipped.user?.user_metadata?.full_name, "and no name invented").toBeFalsy();
 
-        // Another browser, same person: not asked twice.
-        const second = await (await browser.newContext()).newPage();
+        // Another browser, same person: not asked twice. The first one
+        // is shut before this opens, because Supabase's auth client
+        // takes a Web Lock that is per origin and therefore shared by
+        // every context in one browser -- two signed-in clients on the
+        // same origin contend for it, and auth.updateUser() can sit on
+        // it rather than returning. A second browser in real life is a
+        // second lock namespace; here it is not.
+        await firstBrowser.close();
+
+        const secondBrowser = await browser.newContext();
+        const second = await secondBrowser.newPage();
         await signInWithCode(second, email, "/dashboard");
         await expect(second.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible({
             timeout: 90_000,
         });
         await expect(second.getByRole("heading", { name: "What should we call you?" })).toHaveCount(0);
+
+        // Shut too: a context made here outlives the test, because
+        // Playwright only closes it with the browser at the end of the
+        // worker, and a signed-in client left open goes on holding its
+        // share of that lock for everything that runs after.
+        await secondBrowser.close();
     } finally {
         await admin.auth.admin.deleteUser(userId);
     }

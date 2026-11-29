@@ -46,7 +46,7 @@ function PageHeading({
 // that saves them.
 function FieldsCard({ fields = 4, heading = true }: { fields?: number; heading?: boolean }) {
     return (
-        <div className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+        <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
             {heading && <Skeleton className="h-6 w-48 rounded-lg" />}
 
             <div className={`space-y-5 ${heading ? "mt-6" : ""}`}>
@@ -64,7 +64,7 @@ function FieldsCard({ fields = 4, heading = true }: { fields?: number; heading?:
 }
 
 // One screen, one form: the profile's own pages, and the pages that make
-// a QR code or a loyalty card.
+// a QR code or a stamp card.
 export function FormPageLoading({
     back = false,
     eyebrow = true,
@@ -75,7 +75,7 @@ export function FormPageLoading({
     fields?: number;
 }) {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading back={back} eyebrow={eyebrow} action={false} />
 
@@ -99,7 +99,7 @@ export function CardStackLoading({
     action?: boolean;
 }) {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading eyebrow={eyebrow} action={action} />
 
@@ -107,7 +107,7 @@ export function CardStackLoading({
                     {Array.from({ length: cards }, (_, card) => (
                         <div
                             key={card}
-                            className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8"
+                            className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8"
                         >
                             <Skeleton className="h-6 w-56 max-w-full rounded-lg" />
                             <Skeleton className="mt-3 h-4 w-full max-w-lg rounded-lg" />
@@ -124,12 +124,12 @@ export function CardStackLoading({
 // posters, laid out like the offers.
 export function CardGridLoading({ cards = 2 }: { cards?: number }) {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading />
 
                 <div className="mt-10 grid gap-5 md:grid-cols-2">
-                    <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-white p-8">
+                    <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8">
                         <Skeleton className="size-10 rounded-full" />
                         <Skeleton className="mt-4 h-6 w-40 rounded-lg" />
                         <Skeleton className="mt-3 h-4 w-56 max-w-full rounded-lg" />
@@ -139,7 +139,7 @@ export function CardGridLoading({ cards = 2 }: { cards?: number }) {
                     {Array.from({ length: cards }, (_, card) => (
                         <div
                             key={card}
-                            className="rounded-xl border border-[#17233B]/10 bg-white p-6"
+                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
                         >
                             <div className="flex gap-4">
                                 <Skeleton className="size-24 shrink-0 rounded-lg" />
@@ -169,10 +169,10 @@ export function CardGridLoading({ cards = 2 }: { cards?: number }) {
     );
 }
 
-// A form with the thing it makes beside it: the loyalty card.
+// A form with the thing it makes beside it: the stamp card.
 export function FormAndPreviewLoading() {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading />
 
@@ -193,7 +193,7 @@ export function FormAndPreviewLoading() {
 // One offer card: a picture across the top, then its words.
 function OfferCardSkeleton() {
     return (
-        <div className="overflow-hidden rounded-xl border border-[#17233B]/10 bg-white">
+        <div className="overflow-hidden rounded-xl border border-brand-ink/10 bg-white">
             <Skeleton className="aspect-[3/1] w-full rounded-none" />
 
             <div className="p-6">
@@ -209,7 +209,7 @@ function OfferCardSkeleton() {
 
                 <Skeleton className="mt-5 h-5 w-full rounded-lg" />
 
-                <div className="mt-6 grid gap-3 border-t border-[#17233B]/10 pt-5 sm:grid-cols-2">
+                <div className="mt-6 grid gap-3 border-t border-brand-ink/10 pt-5 sm:grid-cols-2">
                     <Skeleton className="h-4 w-32 rounded-lg" />
                     <Skeleton className="h-4 w-40 rounded-lg" />
                 </div>
@@ -227,13 +227,13 @@ function OfferCardSkeleton() {
 // The list: the tile that makes another offer, then the offers.
 export function OffersLoading() {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading />
 
                 <section className="mt-10">
                     <div className="grid gap-5 xl:grid-cols-2">
-                        <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-white p-8">
+                        <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8">
                             <Skeleton className="size-10 rounded-full" />
                             <Skeleton className="mt-4 h-6 w-40 rounded-lg" />
                             <Skeleton className="mt-3 h-4 w-64 max-w-full rounded-lg" />
@@ -252,7 +252,7 @@ export function OffersLoading() {
 // same things in the same order.
 function OfferFormSkeleton() {
     return (
-        <div className="rounded-xl border border-[#17233B]/10 bg-white">
+        <div className="rounded-xl border border-brand-ink/10 bg-white">
             <div className="p-6">
                 <Skeleton className="h-6 w-32 rounded-lg" />
             </div>
@@ -317,7 +317,7 @@ function OfferFormSkeleton() {
 // Creating one: the form, and the card it will become.
 export function NewOfferLoading() {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <PageHeading back />
 
@@ -327,7 +327,7 @@ export function NewOfferLoading() {
                     </div>
 
                     <aside className="order-1 lg:order-2">
-                        <div className="rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] p-4">
+                        <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4">
                             <Skeleton className="h-4 w-16 rounded-lg" />
                             <Skeleton className="mt-3 aspect-[3/4] w-full rounded-2xl" />
                             <Skeleton className="mt-3 h-4 w-48 max-w-full rounded-lg" />
@@ -342,7 +342,7 @@ export function NewOfferLoading() {
 // Editing one: how it has done so far, then the same form.
 export function EditOfferLoading() {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <Skeleton className="h-9 w-24 rounded-lg" />
 
@@ -352,7 +352,7 @@ export function EditOfferLoading() {
                     <Skeleton className="mt-4 h-6 w-48 rounded-lg" />
                 </div>
 
-                <div className="mt-8 rounded-xl border border-[#17233B]/10 bg-white p-6">
+                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
                     <Skeleton className="h-6 w-44 rounded-lg" />
                     <Skeleton className="mt-4 h-8 w-32 rounded-lg" />
                     <Skeleton className="mt-2 h-4 w-56 rounded-lg" />
@@ -370,7 +370,7 @@ export function EditOfferLoading() {
 // directory shows beside it.
 export function BusinessProfileLoading() {
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="w-full">
@@ -383,12 +383,12 @@ export function BusinessProfileLoading() {
                 </div>
 
                 <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                    <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                         {/* Profile, Photos, Location, Hours. Only the
                             chosen one is a pill on the loaded page, and
                             four skeletons on this track would just read
                             as one long bar. */}
-                        <div className="flex w-full flex-wrap gap-1 rounded-full bg-[#17233B]/5 p-1">
+                        <div className="flex w-full flex-wrap gap-1 rounded-full bg-brand-ink/5 p-1">
                             <div className="h-9 w-20 rounded-full bg-white shadow-sm" />
                         </div>
 

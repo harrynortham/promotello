@@ -1,30 +1,19 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { FiArrowRight, FiPlus } from "react-icons/fi";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import {
     FREE_LIVE_OFFER_LIMIT,
     businessHasPro,
     isLiveOffer,
 } from "@/lib/billing";
-import {
-    OfferListedArt,
-    OfferWriteArt,
-    RedeemMarkArt,
-} from "@/components/step-art";
-import { OffersHowItWorks } from "./how-it-works";
-import { SharePanel } from "@/components/share-panel";
-import { WhyNotApproved } from "@/components/why-not-approved";
-import { offerShareCaption, shareLink } from "@/lib/share";
-import { storedImage } from "@/lib/images";
+import { FiPlus } from "react-icons/fi";
+
+import { OfferGroups } from "./offer-groups-view";
+import { bestOffer, groupOffers } from "./offer-groups";
 import { createClient } from "@/utils/supabase/server";
 import { OffersLoading } from "@/components/dashboard-skeletons";
 
@@ -53,6 +42,11 @@ type Offer = {
     max_redemptions: number | null;
     redemption_count: number;
     plan_paused_at: string | null;
+    // 20270331090000: waiting to start, unfinished, and paused by the
+    // owner (which plan_paused_at is not).
+    starts_at: string | null;
+    draft_at: string | null;
+    paused_at: string | null;
 };
 
 type BusinessSummary = {
@@ -68,62 +62,6 @@ type Membership = {
 
 // What happens once an offer exists, for the empty state. Deliberately
 // not sample offer cards: those read as offers the business already has.
-const offerJourney = [
-    {
-        art: <OfferWriteArt />,
-        title: "You write it",
-        body: "A title, the discount and when it ends. The preview beside the form shows how it will look as you type.",
-    },
-    {
-        art: <OfferListedArt />,
-        title: "Customers find it",
-        body: "Once approved it appears on your business page and in the Promotello directory, where people nearby are browsing.",
-    },
-    {
-        art: <RedeemMarkArt />,
-        title: "You redeem it",
-        body: "Claiming saves a voucher to their phone. Scan it on your phone and it is marked used, so it can't be claimed twice.",
-    },
-];
-
-const statusLabels: Record<OfferStatus, string> = {
-    pending: "Pending approval",
-    approved: "Approved",
-    rejected: "Rejected",
-    suspended: "Suspended",
-};
-
-const statusClasses: Record<OfferStatus, string> = {
-    pending: "border-amber-200 bg-amber-100 text-amber-800",
-    approved: "border-emerald-200 bg-emerald-100 text-emerald-800",
-    rejected: "border-red-200 bg-red-100 text-red-800",
-    suspended: "border-slate-200 bg-slate-100 text-slate-700",
-};
-
-function formatExpiry(date: string) {
-    return new Intl.DateTimeFormat("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    }).format(new Date(date));
-}
-
-function getUsagePercentage(offer: Offer) {
-    if (
-        offer.max_redemptions === null ||
-        offer.max_redemptions <= 0
-    ) {
-        return 0;
-    }
-
-    return Math.min(
-        Math.round(
-            (offer.redemption_count / offer.max_redemptions) * 100,
-        ),
-        100,
-    );
-}
-
 async function OffersContent({ params }: PageProps) {
     await connection();
 
@@ -154,10 +92,6 @@ async function OffersContent({ params }: PageProps) {
     const canManageOffers =
         membership.role === "owner" || membership.role === "admin";
 
-    const business = Array.isArray(membership.businesses)
-        ? membership.businesses[0]
-        : membership.businesses;
-
     const { data: offers, error } = await supabase
         .from("offers")
         .select(
@@ -177,32 +111,24 @@ async function OffersContent({ params }: PageProps) {
         review_note,
         max_redemptions,
         redemption_count,
-        plan_paused_at
+        plan_paused_at,
+        starts_at,
+        draft_at,
+        paused_at
       `,
         )
         .eq("business_id", businessId)
         .order("created_at", { ascending: false });
 
+    if (error) {
+        throw new Error(`Could not read this business's offers: ${error.message}`);
+    }
+
     const typedOffers = (offers ?? []) as Offer[];
 
     // Changes waiting to be read. The offer itself is still live with the
     // wording we approved, which is the part a business needs told.
-    const { data: waitingEdits } = await supabase
-        .from("offer_edits")
-        .select("offer_id")
-        .is("decided_at", null)
-        .in("offer_id", typedOffers.map((offer) => offer.id));
 
-    const editWaiting = new Set((waitingEdits ?? []).map((edit) => edit.offer_id as string));
-
-    // Views per offer for the share panel (last 30 days).
-    const { data: viewRows } = await supabase.rpc("offer_view_counts", { requested_business_id: businessId });
-    const viewsByOffer = new Map(
-        ((viewRows ?? []) as { offer_id: string; views: number; shared_views: number }[]).map((row) => [
-            row.offer_id,
-            { views: Number(row.views), sharedViews: Number(row.shared_views) },
-        ]),
-    );
     // How many vouchers each offer has, and how many were used. Counted
     // rather than read off offers.redemption_count: that column is the
     // limit's counter, kept by redeem_offer(), and what this panel is
@@ -239,375 +165,128 @@ async function OffersContent({ params }: PageProps) {
         (offer) => offer.plan_paused_at !== null,
     ).length;
 
+    const base = `/business/${businessId}`;
+
+    // Each offer with its two real counts: grabbed is a claim
+    // (redeem_offer writes the row), used is the scan at the counter.
+    const withCounts = typedOffers.map((offer) => ({
+        ...offer,
+        grabbed: vouchersByOffer.get(offer.id)?.claimed ?? 0,
+        used: vouchersByOffer.get(offer.id)?.used ?? 0,
+    }));
+
+    const today = new Date().toISOString().slice(0, 10);
+    const groups = groupOffers(withCounts, today);
+
+
+    const best = bestOffer(
+        groups.ended.map((offer) => ({ title: offer.title, used: offer.used })),
+    );
+
     return (
-        <div className="text-[#17233B]">
-            <div>
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                            Offers
-                        </p>
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <header className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="font-heading text-4xl font-extrabold tracking-tight">
+                        Offers
+                    </h1>
 
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                            {business?.name ?? "Business offers"}
-                        </h1>
+                    <p className="mt-2 text-lg text-[#A8A39A]">
+                        One good offer beats five nobody remembers.
+                    </p>
+                </div>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
-                            An offer gives somebody a reason to come in today. We
-                            check every one before it goes live, usually the same
-                            day, and each card below shows what it has done since.
-                        </p>
-                    </div>
-
-                    <div className="shrink-0">
-                        <OffersHowItWorks />
-                    </div>
-                </header>
-
-                {!hasPro && canManageOffers && (
-                    <Alert className="mt-8 border-[#FF593F]/30 bg-[#FF593F]/5">
-                        <AlertTitle>
-                            Free plan · {liveOfferCount} of{" "}
-                            {FREE_LIVE_OFFER_LIMIT} live offer used
-                        </AlertTitle>
-
-                        <AlertDescription>
-                            {pausedOfferCount > 0
-                                ? `${pausedOfferCount} paused ${pausedOfferCount === 1 ? "offer is" : "offers are"} hidden from customers. Show them again, and run as many offers as you like.`
-                                : "Run as many offers as you like at once."}{" "}
-                            <Link
-                                href={`/business/${businessId}/billing`}
-                                className="font-medium text-[#FF593F]"
-                            >
-                                Upgrade to Pro
-                            </Link>
-                        </AlertDescription>
-                    </Alert>
+                {canCreateOffer ? (
+                    <Button
+                        render={<Link href={`${base}/offers/new`} />}
+                        nativeButton={false}
+                        className="min-h-[52px] shrink-0 rounded-full px-[26px] font-heading text-base font-extrabold"
+                    >
+                        <FiPlus aria-hidden="true" />
+                        Drop an offer
+                    </Button>
+                ) : (
+                    // Free is already running its one. Saying so here
+                    // beats a form that the plan-limit trigger
+                    // refuses after they have written it.
+                    canManageOffers && (
+                        <Button
+                            render={<Link href="/pricing" />}
+                            nativeButton={false}
+                            variant="outline"
+                            className="shrink-0 font-heading font-extrabold"
+                        >
+                            Go Pro for more offers
+                        </Button>
+                    )
                 )}
+            </header>
 
-                {error ? (
-                    <Alert variant="destructive" className="mt-10">
-                        <AlertTitle>Unable to load offers</AlertTitle>
+            {pausedOfferCount > 0 && (
+                <Alert className="mt-6">
+                    <AlertTitle>
+                        {pausedOfferCount === 1
+                            ? "An offer is paused"
+                            : `${pausedOfferCount} offers are paused`}
+                    </AlertTitle>
 
-                        <AlertDescription>
-                            We couldn’t load your offers. Please refresh and try again.
-                        </AlertDescription>
-                    </Alert>
-                ) : typedOffers.length === 0 ? (
-                    <>
-                        <div className="mt-10 rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
-                            <h2 className="text-xl font-semibold">No offers yet</h2>
+                    <AlertDescription>
+                        Free keeps your newest offer live and pauses the rest. They go back up
+                        the moment you are on a paid plan again — nothing is deleted.
+                    </AlertDescription>
+                </Alert>
+            )}
 
-                            <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">
-                                {canManageOffers
-                                    ? "Create your first offer and submit it for approval."
-                                    : "This business has not created any offers yet."}
+            <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-8">
+                <div className="min-w-0 flex-[3_1_460px]">
+                    <OfferGroups base={base} groups={groups} />
+                </div>
+
+                <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-5">
+                    {!hasPro && (
+                        <div className="rounded-3xl bg-[#24221F] p-6">
+                            <p className="text-xs font-semibold uppercase tracking-[1.4px] text-[#A8A39A]">
+                                Worth knowing
                             </p>
 
-                            {canManageOffers && (
-                                <Button
-                                    render={
-                                        <Link href={`/business/${businessId}/offers/new`} />
-                                    }
-                                    nativeButton={false}
-                                    variant="default"
-                                    size="lg"
-                                    className="mt-7"
-                                >
-                                    Create offer
-                                </Button>
-                            )}
+                            <h2 className="mt-2 font-heading text-xl font-extrabold tracking-tight">
+                                {FREE_LIVE_OFFER_LIMIT === 1
+                                    ? "One live offer on Free."
+                                    : `${FREE_LIVE_OFFER_LIMIT} live offers on Free.`}
+                            </h2>
+
+                            <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
+                                Your Free plan runs{" "}
+                                {FREE_LIVE_OFFER_LIMIT === 1 ? "one offer" : "these"} at a time.
+                                Pro runs as many as you like.
+                            </p>
+
+                            <Link
+                                href="/pricing"
+                                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-on-accent"
+                            >
+                                See Pro
+                            </Link>
                         </div>
+                    )}
 
-                        {canManageOffers && (
-                            <section className="mt-10 rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
-                                <h3 className="text-lg font-semibold">
-                                    What happens after you create one
-                                </h3>
+                    {/* Only when the numbers say something. Three
+                        ended offers with uses, and a clear winner --
+                        otherwise this is a card telling a shop to
+                        repeat a coincidence (offer-groups.ts). */}
+                    {best && (
+                        <div className="rounded-3xl bg-[#24221F] p-6">
+                            <h2 className="font-heading text-xl font-extrabold tracking-tight">
+                                What worked best
+                            </h2>
 
-                                <ol className="mt-6 grid gap-8 sm:grid-cols-3">
-                                    {offerJourney.map((step, index) => (
-                                        <li key={step.title}>
-                                            {step.art}
-
-                                            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                                                Step {index + 1}
-                                            </p>
-
-                                            <p className="mt-1 font-semibold">{step.title}</p>
-
-                                            <p className="mt-1 text-sm leading-6 text-[#17233B]/65">
-                                                {step.body}
-                                            </p>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </section>
-                        )}
-                    </>
-                ) : (
-                    <section className="mt-10">
-                        <div className="grid gap-5 xl:grid-cols-2">
-                        {canManageOffers && (
-                            <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-white p-8 text-center">
-                                <span className="flex size-12 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
-                                    <FiPlus aria-hidden="true" className="size-5" />
-                                </span>
-
-                                {canCreateOffer ? (
-                                    <>
-                                        <h2 className="mt-4 text-lg font-semibold">
-                                            Add another offer
-                                        </h2>
-
-                                        <p className="mt-2 max-w-sm text-sm leading-6 text-[#17233B]/65">
-                                            Run as many as you like at once. A
-                                            second offer gives people another
-                                            reason to choose you.
-                                        </p>
-
-                                        <Button
-                                            render={
-                                                <Link href={`/business/${businessId}/offers/new`} />
-                                            }
-                                            nativeButton={false}
-                                            size="lg"
-                                            className="mt-5"
-                                        >
-                                            Create offer
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <h2 className="mt-4 text-lg font-semibold">
-                                            Add another offer
-                                        </h2>
-
-                                        <p className="mt-2 max-w-sm text-sm leading-6 text-[#17233B]/65">
-                                            The Free plan covers {FREE_LIVE_OFFER_LIMIT}{" "}
-                                            offer at a time. Pro lets you run
-                                            several together, so you can test
-                                            which one brings people in.
-                                        </p>
-
-                                        <Button
-                                            render={
-                                                <Link href={`/business/${businessId}/billing`} />
-                                            }
-                                            nativeButton={false}
-                                            size="lg"
-                                            className="mt-5 bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
-                                        >
-                                            Upgrade to Pro
-                                        </Button>
-                                    </>
-                                )}
-                            </div>
-                        )}
-                        {typedOffers.map((offer) => {
-                            const remainingRedemptions =
-                                offer.max_redemptions === null
-                                    ? null
-                                    : Math.max(
-                                        offer.max_redemptions - offer.redemption_count,
-                                        0,
-                                    );
-
-                            const isFullyClaimed = remainingRedemptions === 0;
-                            const usagePercentage = getUsagePercentage(offer);
-
-                            return (
-                                <Card
-                                    key={offer.id}
-                                    // The card pads its top for text. A
-                                    // picture runs to the edge instead.
-                                    className={`overflow-hidden border-[#17233B]/10 ${storedImage(offer.image_url) ? "pt-0" : ""}`}
-                                >
-                                    {storedImage(offer.image_url) && (
-                                        <div className="relative aspect-[3/1] w-full overflow-hidden bg-[#FFF8F0]">
-                                            <Image
-                                                src={storedImage(offer.image_url)!}
-                                                alt={offer.title}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                    )}
-
-                                    <CardHeader>
-                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                                            <div>
-                                                <p className="text-sm font-medium text-[#FF593F]">
-                                                    {offer.discount}
-                                                </p>
-
-                                                <h2 className="mt-1 text-2xl font-semibold">
-                                                    {offer.title}
-                                                </h2>
-
-                                                <p className="mt-2 text-sm text-[#17233B]/70">
-                                                    {offer.category}
-                                                </p>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-2">
-                                                <Badge
-                                                    variant="outline"
-                                                    className={`w-fit ${statusClasses[offer.approval_status]}`}
-                                                >
-                                                    {statusLabels[offer.approval_status]}
-                                                </Badge>
-
-                                                {editWaiting.has(offer.id) && (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="w-fit border-amber-200 bg-amber-50 text-amber-800"
-                                                    >
-                                                        New wording waiting
-                                                    </Badge>
-                                                )}
-
-                                                {offer.plan_paused_at && (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="w-fit border-slate-200 bg-slate-100 text-slate-700"
-                                                    >
-                                                        Paused · Free plan limit
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </CardHeader>
-
-                                    <CardContent>
-                                        {/* A red chip told them it had been
-                                            turned down and nothing else. The
-                                            reason goes above the offer, where
-                                            the Edit button is — editing sends
-                                            it straight back to us. */}
-                                        {(offer.approval_status === "rejected"
-                                            || offer.approval_status === "suspended") && (
-                                            <WhyNotApproved
-                                                of="offer"
-                                                action={offer.approval_status === "suspended" ? "suspended" : "rejected"}
-                                                reason={offer.review_reason}
-                                                note={offer.review_note}
-                                                className="mb-5"
-                                            />
-                                        )}
-
-                                        <p className="leading-7 text-[#17233B]/65">
-                                            {offer.description}
-                                        </p>
-
-                                        <div className="mt-6 grid gap-3 border-t border-[#17233B]/10 pt-5 text-sm text-[#17233B]/70 sm:grid-cols-2">
-                                            <p>{offer.availability}</p>
-
-                                            <p>
-                                                Expires {formatExpiry(offer.expires_at)}
-                                            </p>
-                                        </div>
-
-                                        <div className="mt-6 rounded-xl bg-[#FFF8F0] p-4">
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                                <div>
-                                                    <p className="font-semibold">
-                                                        {vouchersByOffer.get(offer.id)?.claimed ?? 0} claimed
-                                                        <span className="text-[#17233B]/55"> · </span>
-                                                        {vouchersByOffer.get(offer.id)?.used ?? 0} used
-                                                    </p>
-
-                                                    <p className="mt-1 text-sm text-[#17233B]/65">
-                                                        {offer.max_redemptions === null
-                                                            ? "No limit on how many can be claimed"
-                                                            : isFullyClaimed
-                                                                ? `Fully claimed — ${offer.max_redemptions} was the limit`
-                                                                : `${remainingRedemptions} of ${offer.max_redemptions} left to claim`}
-                                                    </p>
-                                                </div>
-
-                                                {/* The vouchers themselves, on the page that
-                                                    marks them used. */}
-                                                {(vouchersByOffer.get(offer.id)?.claimed ?? 0) > 0 && (
-                                                    <Button
-                                                        render={
-                                                            <Link
-                                                                href={`/business/${businessId}/redemptions?show=all&offer=${offer.id}`}
-                                                            />
-                                                        }
-                                                        nativeButton={false}
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="shrink-0"
-                                                    >
-                                                        See vouchers
-                                                        <FiArrowRight aria-hidden="true" />
-                                                    </Button>
-                                                )}
-                                            </div>
-
-                                            {offer.max_redemptions !== null && (
-                                                <Progress
-                                                    value={usagePercentage}
-                                                    className="mt-3 h-2"
-                                                />
-                                            )}
-                                        </div>
-
-                                        <div className="mt-6 flex flex-wrap gap-3">
-                                            <Button
-                                                render={
-                                                    <Link
-                                                        href={`/offers/${offer.slug}`}
-                                                    />
-                                                }
-                                                nativeButton={false}
-                                                variant="outline"
-                                                size="sm"
-                                            >
-                                                View offer
-                                            </Button>
-
-                                            {offer.approval_status === "approved" && (
-                                                <SharePanel
-                                                    title={offer.title}
-                                                    url={shareLink(`/offers/${offer.slug}`)}
-                                                    caption={offerShareCaption({
-                                                        title: offer.title,
-                                                        discount: offer.discount,
-                                                        businessName: business?.name ?? "",
-                                                    })}
-                                                    images={[
-                                                        { label: "Story", href: `/offers/${offer.slug}/story-image`, filename: `${offer.slug}-story.png`, aspect: "aspect-[9/16]" },
-                                                        { label: "Square post", href: `/offers/${offer.slug}/post-image`, filename: `${offer.slug}-post.png`, aspect: "aspect-square" },
-                                                    ]}
-                                                    stats={viewsByOffer.get(offer.id) ?? { views: 0, sharedViews: 0 }}
-                                                />
-                                            )}
-
-                                            {canManageOffers && (
-                                                <Button
-                                                    render={
-                                                        <Link
-                                                            href={`/business/${businessId}/offers/${offer.id}/edit`}
-                                                        />
-                                                    }
-                                                    nativeButton={false}
-                                                    variant="default"
-                                                    size="sm"
-                                                >
-                                                    Edit offer
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            );
-                        })}
-
+                            <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
+                                “{best.title}” brought in the most people: {best.used} came to
+                                the counter.
+                            </p>
                         </div>
-                    </section>
-                )}
+                    )}
+                </aside>
             </div>
         </div>
     );

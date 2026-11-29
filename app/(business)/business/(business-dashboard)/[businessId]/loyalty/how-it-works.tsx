@@ -106,7 +106,7 @@ const steps = [
 export function LoyaltyHowItWorks() {
     return (
         <HowItWorksDialog
-            title="How loyalty cards work"
+            title="How stamp cards work"
             description="From setting up a stamp card to handing over the reward."
             steps={steps}
         />

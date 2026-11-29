@@ -382,6 +382,14 @@ test("a sign-up link with no readable preview still renders", async ({ page }) =
         "/business/register?next=%2Fbusiness%2Fpreview%2Fgone-00000000-0000-0000-0000-000000000000",
     );
 
-    await expect(page.getByText("Built around local discovery")).toBeVisible({ timeout: 20_000 });
+    // The ?next= still says they came to claim something, so the page
+    // offers that -- but with no readable preview behind the token it
+    // cannot name a business, and says so generically instead of
+    // breaking. ("Built around local discovery" used to be the marker
+    // here; that panel sold the directory and was rewritten when the
+    // directory was hidden.)
+    await expect(
+        page.getByRole("heading", { name: "Claim your page.", level: 1 }),
+    ).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText("Claiming", { exact: false })).toHaveCount(0);
 });

@@ -32,7 +32,7 @@ const sections: LegalSection[] = [
                 <p>
                     This applies to every business listed on Promotello, to
                     everyone who acts for one, and to everything a business
-                    publishes here: its page, its offers, its loyalty card, and
+                    publishes here: its page, its offers, its stamp card, and
                     the words and photos in them.
                 </p>
                 <p>
@@ -267,7 +267,7 @@ const sections: LegalSection[] = [
                     </li>
                 </ul>
                 <p>
-                    Loyalty cards follow the same rules: a stamp can&apos;t be
+                    Stamp cards follow the same rules: a stamp can&apos;t be
                     given for something we wouldn&apos;t let you offer, and a
                     reward can&apos;t be something we wouldn&apos;t publish.
                 </p>

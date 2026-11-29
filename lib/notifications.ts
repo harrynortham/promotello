@@ -17,6 +17,7 @@
 // Imports nothing from Next.js or Supabase, so it unit tests on its own
 // (tests/unit/notifications.test.ts).
 
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import { declineSummary, type ReviewAction, type ReviewOf } from "@/lib/review-reasons";
 
 export type NotificationType =
@@ -195,7 +196,11 @@ export function offerRestored(offer: Offer, at: string): NotificationContent {
     return {
         type: "offer_restored",
         title: `“${offer.title}” is back`,
-        body: "It's on your page and in the directory again, and anything printed with its QR code works again too.",
+        // The directory is hidden (lib/features.ts), so saying an
+        // offer is back in it is saying something that is not true.
+        body: DIRECTORY_ENABLED
+            ? "It's on your page and in the directory again, and anything printed with its QR code works again too."
+            : "It's back on your page, and anything printed with its QR code works again too.",
         href: `/business/${offer.businessId}/offers`,
         businessId: offer.businessId,
         dedupeKey: `offer:${offer.id}:restored:${at}`,
@@ -250,7 +255,7 @@ export function firstCustomer(
         title: `Your first customer at ${business.name}`,
         body: customer.kind === "voucher"
             ? `Somebody claimed “${customer.what}”. They'll show a code on their phone — scan it when they're in.`
-            : `Somebody joined your loyalty card for “${customer.what}”. Scan their phone to add a stamp when they're in.`,
+            : `Somebody joined your stamp card for “${customer.what}”. Scan their phone to add a stamp when they're in.`,
         href: customer.kind === "voucher"
             ? `/business/${business.id}/redemptions`
             : `/business/${business.id}/loyalty`,
@@ -347,10 +352,13 @@ export function offersPaused(plan: {
 }): NotificationContent {
     return {
         type: "offers_paused",
-        title:
-            plan.paused === 1
+        title: DIRECTORY_ENABLED
+            ? plan.paused === 1
                 ? "An offer has come off the directory"
-                : `${plan.paused} offers have come off the directory`,
+                : `${plan.paused} offers have come off the directory`
+            : plan.paused === 1
+              ? "An offer has come off your page"
+              : `${plan.paused} offers have come off your page`,
         body: "Free keeps your newest offer live and pauses the rest. They go back up the moment you're on a paid plan again — nothing is deleted.",
         href: `/business/${plan.businessId}/billing`,
         businessId: plan.businessId,
@@ -593,7 +601,7 @@ export function newLoyaltyCard(card: {
         title: `${card.businessName} has a new card: ${card.stampsRequired} stamps for ${
             reward.charAt(0).toLowerCase() + reward.slice(1)
         }`,
-        body: "It's in your loyalty cards, with your next stamp waiting to go on it.",
+        body: "It's in your stamp cards, with your next stamp waiting to go on it.",
         href: `/loyalty/${card.programId}`,
         dedupeKey: `loyalty-card:${card.id}`,
     };

@@ -124,7 +124,7 @@ export function BusinessImageDialog({
     return (
         <div className="flex items-center gap-4">
             <div
-                className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#17233B]/10 bg-[#FFF8F0] ${
+                className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-ink/10 bg-brand-paper ${
                     kind === "cover" ? "h-16 w-28" : "size-16"
                 }`}
             >
@@ -132,12 +132,12 @@ export function BusinessImageDialog({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt={`${businessName} ${config.name}`} className="size-full object-cover" />
                 ) : (
-                    <FiImage aria-hidden="true" className="size-6 text-[#17233B]/30" />
+                    <FiImage aria-hidden="true" className="size-6 text-brand-ink/30" />
                 )}
             </div>
 
             <div className="min-w-0">
-                <p className="text-sm font-medium text-[#17233B]">{config.label}</p>
+                <p className="text-sm font-medium text-brand-ink">{config.label}</p>
                 <Button type="button" variant="outline" size="sm" className="mt-1.5" onClick={() => setIsOpen(true)}>
                     <FiUpload aria-hidden="true" />
                     {imageUrl ? "Change" : "Add"}
@@ -152,7 +152,7 @@ export function BusinessImageDialog({
                         </DialogTitle>
                         <DialogDescription>
                             {kind === "logo"
-                                ? `Shown on ${businessName}'s page, its offers and its loyalty card.`
+                                ? `Shown on ${businessName}'s page, its offers and its stamp card.`
                                 : `The big photo at the top of ${businessName}'s page and on its card in the directory.`}
                         </DialogDescription>
                     </DialogHeader>

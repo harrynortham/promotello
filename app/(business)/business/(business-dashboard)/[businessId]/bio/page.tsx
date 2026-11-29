@@ -13,7 +13,7 @@ import { BioManager } from "./bio-manager";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
-export const metadata = { title: "Your bio link" };
+export const metadata = { title: "Your page" };
 
 // Arranging the page at /@theirhandle.
 //
@@ -140,7 +140,7 @@ async function BioContent({ params }: PageProps) {
         loyalty: {
             note: card ? `${card.stamps_required} stamps for ${card.reward.toLowerCase()}` : nothing,
             edit: `${dashboard}/loyalty`,
-            locked: hasPro ? undefined : "A loyalty card comes with Pro",
+            locked: hasPro ? undefined : "A stamp card comes with Pro",
             empty: !card,
         },
         links: {
@@ -213,22 +213,22 @@ async function BioContent({ params }: PageProps) {
         // No container of its own: the dashboard layout already sets
         // the width and the padding, and wrapping it again made this
         // page narrower than every other one.
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                        Bio link
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+                        Your page
                     </p>
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                         One link for your Instagram bio
                     </h1>
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Instagram gives you one link. This is the one to use: your offers, your
                         stamp card, your hours, your menu and anything else worth a row, all on a
                         page you arrange yourself. Change it here and it changes everywhere you
                         have put the link.
                     </p>
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Every row counts what people tap, so you can see what they actually came
                         for — and move it to the top.
                     </p>

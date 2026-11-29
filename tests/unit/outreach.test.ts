@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { FOUNDING_MEMBER_LIMIT, FOUNDING_TRIAL_DAYS, TRIAL_DAYS, freeFor, plans } from "@/lib/billing";
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import {
     DEFAULT_SENDER,
     followUpSubject,
@@ -12,6 +13,7 @@ import {
     ownNumbers,
     personalOpening,
     signOff,
+    outreachLetter,
 } from "@/lib/preview-email";
 
 const preview = {
@@ -75,7 +77,11 @@ test("with no name it greets them anyway", () => {
     assert.match(email({ contactName: null }), /^Hi there,/);
 });
 
-test("the directory is named by its town, not by Bristol", () => {
+// Outreach stopped mentioning the directory when the directory
+// stopped being reachable (lib/features.ts). These tests check the
+// sentence that is sent now; the directory wording comes back with the
+// flag, and these come back with it.
+test("the directory is named by its town, not by Bristol", { skip: !DIRECTORY_ENABLED }, () => {
     // Nothing in the product is Bristol-only (docs/MULTI-CITY.md), and a
     // hardcoded town is wrong the day a second one opens.
     assert.match(email(), /our Bristol directory/);
@@ -90,7 +96,7 @@ test("the directory is named by its town, not by Bristol", () => {
 
 // One name per thing (VOICE.md), and the name is the one VOICE.md uses
 // in its own example: "a stamp card that never gets lost in a coat
-// pocket". The email used to insist on "loyalty card" while the DM said
+// pocket". The email used to insist on "stamp card" while the DM said
 // "stamp card", which is the thing that rule exists to stop.
 test("the email and the DM call the card the same thing", () => {
     const body = email();
@@ -202,11 +208,16 @@ test("the full DM carries the link and the offer", () => {
     assert.match(dm, /business\/preview\//);
     // The bio link leads now: this goes to a business on Instagram,
     // where the one link they are allowed is a problem they already
-    // have. The directory is what they get for claiming it.
+    // have.
     assert.match(dm, /a free link for your Instagram bio/);
     assert.match(dm, /stamp card/);
     assert.match(dm, /It tells you what people tapped/);
-    assert.match(dm, /the Bristol directory too, with a QR poster/);
+    assert.match(
+        dm,
+        DIRECTORY_ENABLED
+            ? /the Bristol directory too, with a QR poster/
+            : /Claim it and you get a QR poster for your window/,
+    );
     assert.match(dm, new RegExp(`first ${FOUNDING_MEMBER_LIMIT} businesses get Pro free for ${freeFor(FOUNDING_TRIAL_DAYS)}`));
     assert.match(dm, /Not for you\? Just say and I'll delete it\./);
 });
@@ -239,7 +250,7 @@ test("a DM with no sender name still says who it is from", () => {
     assert.match(outreachDm({ ...dmArgs, sender: DEFAULT_SENDER }), /^Hi Sam, I'm from Promotello\./);
 });
 
-test("the DM names the town it is actually in", () => {
+test("the DM names the town it is actually in", { skip: !DIRECTORY_ENABLED }, () => {
     const bath = {
         ...preview,
         businesses: { ...preview.businesses, business_locations: [{ city: "Bath", cities: { name: "Bath" } }] },
@@ -308,7 +319,7 @@ test("the follow-up does not say nobody has joined", () => {
 // "The Bristol directory" is a place in general. "The Gloucester Road
 // page" is the one they are standing on — and it exists, at
 // /explore/[city]/[area], so this is not a filter described generously.
-test("it names their street, not just their city", () => {
+test("it names their street, not just their city", { skip: !DIRECTORY_ENABLED }, () => {
     const body = email();
 
     assert.match(body, /on the Gloucester Road page of our Bristol directory/);
@@ -317,7 +328,7 @@ test("it names their street, not just their city", () => {
 
 // An area we could not resolve falls back rather than writing "the
 // undefined page", which is the failure this shape invites.
-test("a lead with no area still reads correctly", () => {
+test("a lead with no area still reads correctly", { skip: !DIRECTORY_ENABLED }, () => {
     const nowhere = {
         ...preview,
         businesses: {
@@ -393,14 +404,39 @@ test("it says nobody can find it yet, and never that it is live", () => {
     const body = builtEmail();
 
     assert.match(body, /Nobody else can find it yet/);
-    assert.match(body, /not in the directory or on Google until you claim it/);
+    assert.match(body, /not on Google until you claim it/);
     assert.doesNotMatch(body, /already live/);
     assert.doesNotMatch(body, /already on the Gloucester Road page/);
     assert.doesNotMatch(body, /public whether or not you claim it/);
 });
 
-test("claiming is still what gets them the directory", () => {
-    assert.match(builtEmail(), /Claim it and you're on the Gloucester Road page of our Bristol directory/);
+test("claiming is still what it asks for", () => {
+    // What claiming gets them changed when the directory went dark: it
+    // is being findable at all, rather than being on a street page.
+    assert.match(
+        builtEmail(),
+        DIRECTORY_ENABLED
+            ? /Claim it and you're on the Gloucester Road page of our Bristol directory/
+            : /Claim it and Google can find you on it too/,
+    );
+});
+
+// The thing this phase was really checking for. Outreach is going out
+// now, and a letter promising a directory that redirects home is the
+// one rule docs/VOICE.md keeps whatever the tone.
+test("outreach never promises the directory while it is switched off", { skip: DIRECTORY_ENABLED }, () => {
+    const letter = outreachLetter({ preview: builtPreview, contactName: "Sam", personalLine: null });
+
+    for (const body of [
+        email(),
+        builtEmail(),
+        letter,
+        outreachDm(dmArgs),
+        outreachDm({ ...dmArgs, variant: "opener" }),
+    ]) {
+        const hit = body.split("\n").find((line) => /directory/i.test(line));
+        assert.equal(hit, undefined, `still promises the directory: ${hit}`);
+    }
 });
 
 test("an unbuilt lead still gets the preview wording, every word of it", () => {

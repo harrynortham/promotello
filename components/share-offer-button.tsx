@@ -45,16 +45,16 @@ export function ShareOfferButton({ url, text }: { url: string; text: string }) {
 
             {open && (
                 <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                    <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-[#FF593F]/40">
+                    <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-brand-accent-text/40">
                         WhatsApp
                     </a>
-                    <a href={links.facebook} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-[#FF593F]/40">
+                    <a href={links.facebook} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-brand-accent-text/40">
                         Facebook
                     </a>
-                    <a href={links.x} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-[#FF593F]/40">
+                    <a href={links.x} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-center hover:border-brand-accent-text/40">
                         X
                     </a>
-                    <button type="button" onClick={copyLink} className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 hover:border-[#FF593F]/40">
+                    <button type="button" onClick={copyLink} className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 hover:border-brand-accent-text/40">
                         {copied ? <FiCheck aria-hidden="true" /> : <FiLink aria-hidden="true" />}
                         {copied ? "Copied" : "Copy link"}
                     </button>

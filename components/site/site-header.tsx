@@ -36,7 +36,10 @@ export type SiteHeaderProps = {
     // Where the inline nav collapses into the menu button.
     collapseBelow?: "md" | "lg";
     signOutRedirect?: string;
-    variant?: "marketing" | "app";
+    // "dark" is the marketing header on an ink page: the home page
+    // is drawn that way (docs/restyle/mockups/04-home-page.html), and a
+    // paper strip above it reads as a different site.
+    variant?: "marketing" | "app" | "dark";
     // Which account links the avatar menu shows.
     accountArea?: AccountArea;
     // A quiet line at the bottom of the mobile menu, for the audience this
@@ -116,12 +119,22 @@ function HeaderContent({
 
     return (
         <header
-            className={`sticky top-0 z-50 px-6 backdrop-blur-md print:hidden ${variant === "app" ? "border-b border-border bg-background/95" : "bg-background/95"}`}
+            className={`sticky top-0 z-50 px-6 backdrop-blur-md print:hidden ${
+                variant === "app"
+                    ? "border-b border-border bg-background/95"
+                    : variant === "dark"
+                      ? "bg-brand-ink/95 text-brand-paper"
+                      : "bg-background/95"
+            }`}
         >
             <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-4">
                 <Link href={homeHref} aria-label="Promotello home" className="shrink-0">
                     <Image
-                        src="/brand/promotello-horizontal-primary.svg"
+                        src={
+                            variant === "dark"
+                                ? "/brand/promotello-horizontal-white.svg"
+                                : "/brand/promotello-horizontal-primary.svg"
+                        }
                         alt="Promotello"
                         width={180}
                         height={48}
@@ -131,38 +144,38 @@ function HeaderContent({
                 </Link>
 
                 {!bare && links.length > 0 && (
+                    // Centred on the header rather than grouped with
+                    // the actions: the mockups put them beside the
+                    // button, but centred is what reads as the middle
+                    // of the page whatever the logo and the buttons
+                    // either side happen to measure.
+                    //
+                    // No icons. The marketing nav is three words, and
+                    // the mockups set them plain with a lime rule under
+                    // the page you are on.
                     <nav
                         aria-label="Primary navigation"
                         className={`absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 ${bp.show}`}
                     >
                         {links.map((link) => {
-                            const Icon = link.icon ? navIcons[link.icon] : null;
                             const active = isActive(link.href);
 
-                            return Icon ? (
-                                // Icon beside the label, with a bar under the current page.
+                            return (
                                 <Link
                                     key={link.href}
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
-                                    className={`group relative flex items-center gap-2 px-3 py-2.5 text-sm font-medium transition-colors ${active ? "text-[#17233B]" : "text-[#17233B]/65 hover:text-[#17233B]"}`}
-                                >
-                                    <Icon className="size-6 transition-transform duration-200 group-hover:scale-110" />
-                                    {link.label}
-                                    <span
-                                        aria-hidden="true"
-                                        className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#17233B] transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
-                                    />
-                                </Link>
-                            ) : (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    aria-current={active ? "page" : undefined}
-                                    className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${active
-                                        ? "bg-[#FF593F]/10 text-[#17233B]"
-                                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                                        }`}
+                                    className={`flex min-h-11 items-center border-b-[3px] px-3.5 text-[15px] font-semibold transition-colors ${
+                                        active ? "border-brand-accent" : "border-transparent"
+                                    } ${
+                                        variant === "dark"
+                                            ? active
+                                                ? "text-brand-paper"
+                                                : "text-brand-paper/70 hover:text-brand-paper"
+                                            : active
+                                              ? "text-brand-ink"
+                                              : "text-brand-ink/70 hover:text-brand-ink"
+                                    }`}
                                 >
                                     {link.label}
                                 </Link>
@@ -184,6 +197,11 @@ function HeaderContent({
                                     nativeButton={false}
                                     variant={item.primary ? "default" : "ghost"}
                                     size={item.primary ? "lg" : "default"}
+                                    className={
+                                        variant === "dark" && !item.primary
+                                            ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            : undefined
+                                    }
                                 >
                                     {item.label}
                                 </Button>
@@ -202,6 +220,11 @@ function HeaderContent({
                                     nativeButton={false}
                                     variant={action.primary ? "default" : "ghost"}
                                     size={action.primary ? "lg" : "default"}
+                                    className={
+                                        variant === "dark" && !action.primary
+                                            ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            : undefined
+                                    }
                                 >
                                     {action.label}
                                 </Button>
@@ -241,7 +264,7 @@ function HeaderContent({
 
                                     <SheetClose
                                         aria-label="Close menu"
-                                        className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-[#17233B]/65 transition hover:bg-[#17233B]/5 hover:text-[#17233B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                                        className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-brand-ink/65 transition hover:bg-brand-ink/5 hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                                     >
                                         <FiX aria-hidden="true" className="size-6" />
                                     </SheetClose>
@@ -258,7 +281,7 @@ function HeaderContent({
                                                 aria-current={isActive(link.href) ? "page" : undefined}
                                                 onClick={() => setIsMenuOpen(false)}
                                                 className={`flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium ${isActive(link.href)
-                                                    ? "bg-[#FF593F]/10 text-[#17233B]"
+                                                    ? "bg-brand-accent/10 text-brand-ink"
                                                     : "text-slate-700 hover:bg-slate-50"
                                                     }`}
                                             >
@@ -298,7 +321,7 @@ function HeaderContent({
                                             <Link
                                                 href={footer.href}
                                                 onClick={() => setIsMenuOpen(false)}
-                                                className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-[#FF593F] hover:underline"
+                                                className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text hover:underline"
                                             >
                                                 {footer.label}
                                                 <FiArrowRight aria-hidden="true" className="size-4" />

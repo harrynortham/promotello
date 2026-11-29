@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
 import { useState, type ReactNode } from "react";
 import { FiHelpCircle } from "react-icons/fi";
 
@@ -12,15 +13,15 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-export const INK = "#17233B";
-export const CORAL = "#FF593F";
+export const INK = BRAND_INK;
+export const CORAL = BRAND_ACCENT;
 
 // The cream tile each step's illustration sits on, so every set of steps
 // looks like the same family.
 export function StepFrame({ children }: { children: ReactNode }) {
     return (
         <svg viewBox="0 0 72 72" aria-hidden="true" className="size-16 shrink-0">
-            <rect width="72" height="72" rx="16" fill="#FFF8F0" />
+            <rect width="72" height="72" rx="16" fill={BRAND_PAPER} />
             {children}
         </svg>
     );
@@ -104,16 +105,16 @@ export function HowItWorksDialog({
 
                                 <div className="min-w-0">
                                     {numbered && (
-                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                                             Step {index + 1}
                                         </p>
                                     )}
 
-                                    <p className="mt-1 font-semibold text-[#17233B]">
+                                    <p className="mt-1 font-semibold text-brand-ink">
                                         {step.title}
                                     </p>
 
-                                    <p className="mt-1 text-sm leading-6 text-[#17233B]/65">
+                                    <p className="mt-1 text-sm leading-6 text-brand-ink/65">
                                         {step.body}
                                     </p>
                                 </div>
@@ -126,7 +127,7 @@ export function HowItWorksDialog({
                     <Button
                         type="button"
                         size="lg"
-                        className="w-full bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                        className="w-full bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         onClick={() => setIsOpen(false)}
                     >
                         Got it

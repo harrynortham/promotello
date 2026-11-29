@@ -73,7 +73,7 @@ export function AdminSidebarNav({ counts }: { counts: AdminNavCounts }) {
                                     {link.label}
                                     {count > 0 && (
                                         <span
-                                            className="ml-auto rounded-full bg-[#FF593F] px-1.5 text-xs font-semibold leading-5 text-white"
+                                            className="ml-auto rounded-full bg-brand-accent px-1.5 text-xs font-semibold leading-5 text-brand-on-accent"
                                             aria-label={`${count} waiting`}
                                         >
                                             {count}

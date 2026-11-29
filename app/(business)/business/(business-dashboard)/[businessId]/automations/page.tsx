@@ -70,20 +70,20 @@ function AutomationCard({
     const enabled = automation?.enabled ?? false;
 
     return (
-        <Card id={kind} className="scroll-mt-28 border-[#17233B]/10">
+        <Card id={kind} className="scroll-mt-28 border-brand-ink/10">
             <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                             <Icon aria-hidden="true" />
                         </span>
                         <div>
                             <CardTitle>{details.title}</CardTitle>
-                            <p className="mt-1 text-sm text-[#17233B]/65">{details.description}</p>
+                            <p className="mt-1 text-sm text-brand-ink/65">{details.description}</p>
                         </div>
                     </div>
                     <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${enabled ? "bg-emerald-100 text-emerald-800" : "bg-[#17233B]/5 text-[#17233B]/70"}`}
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${enabled ? "bg-emerald-100 text-emerald-800" : "bg-brand-ink/5 text-brand-ink/70"}`}
                     >
                         {enabled ? "On" : "Off"}
                     </span>
@@ -153,7 +153,7 @@ function AutomationCard({
                             defaultValue={automation?.terms ?? ""}
                             disabled={!canUse}
                         />
-                        <p className="text-xs text-[#17233B]/60">
+                        <p className="text-xs text-brand-ink/60">
                             Shown in the email and on the screen your staff see when they scan it.
                         </p>
                     </div>
@@ -171,13 +171,13 @@ function AutomationCard({
                             name="enabled"
                             defaultChecked={enabled}
                             disabled={!canUse}
-                            className="size-4 accent-[#FF593F]"
+                            className="size-4 accent-brand-accent"
                         />
                         Send this automatically
                     </label>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-[#17233B]/70">
+                        <p className="text-sm text-brand-ink/70">
                             Last 30 days: {stats.issued} sent · {stats.used} used
                         </p>
                         <SubmitButton size="lg" pendingLabel="Saving…" variant="outline">
@@ -245,12 +245,12 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
     };
 
     return (
-        <div className="space-y-8 text-[#17233B]">
+        <div className="space-y-8 text-brand-ink">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">Growth</p>
-                    <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Automations</h1>
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">Growth</p>
+                    <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">On autopilot</h1>
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Emails that go to your followers automatically, each with a personal reward they can use
                         once. Staff redeem them by scanning, like any voucher.
                     </p>
@@ -262,7 +262,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
             </header>
 
             {tier !== "growth" && (
-                <Alert className="border-[#FF593F]/30 bg-[#FF593F]/5">
+                <Alert className="border-brand-accent-text/30 bg-brand-accent/5">
                     <AlertTitle>
                         {tier === "pro"
                             ? "Welcome, birthday and win-back are part of Growth"
@@ -273,7 +273,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
                         lifting a finger.{" "}
                         <Link
                             href={`/business/${businessId}/billing`}
-                            className="font-medium text-[#FF593F]"
+                            className="font-medium text-brand-accent-text"
                         >
                             See Growth
                         </Link>
@@ -302,7 +302,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
                 ))}
             </div>
 
-            <p className="text-sm text-[#17233B]/70">
+            <p className="text-sm text-brand-ink/70">
                 Only followers who&apos;ve agreed to your emails get these, and every email has an unsubscribe
                 link. Rewards are checked once a day, in the morning.
             </p>

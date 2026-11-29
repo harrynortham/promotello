@@ -48,7 +48,7 @@ export function SocialLinks({
                         // an answer to "whose".
                         aria-label={`${businessName} on ${network.label}`}
                         title={network.label}
-                        className="flex size-10 items-center justify-center rounded-full border border-[#17233B]/12 text-[#17233B]/70 transition hover:border-[#FF593F]/40 hover:bg-[#FF593F]/5 hover:text-[#FF593F]"
+                        className="flex size-10 items-center justify-center rounded-full border border-brand-ink/12 text-brand-ink/70 transition hover:border-brand-accent-text/40 hover:bg-brand-accent/5 hover:text-brand-accent-text"
                     >
                         <Icon aria-hidden className="size-4" />
                     </a>

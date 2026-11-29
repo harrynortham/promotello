@@ -65,7 +65,7 @@ export function Redemption({
     const detail = offer?.description || offer?.terms;
 
     return (
-        <li className="rounded-2xl border border-[#17233B]/10 bg-white">
+        <li className="rounded-2xl border border-brand-ink/10 bg-white">
             <div className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -81,13 +81,13 @@ export function Redemption({
                     </div>
 
                     {offer?.discount && (
-                        <p className="mt-1 text-sm font-medium text-[#FF593F]">{offer.discount}</p>
+                        <p className="mt-1 text-sm font-medium text-brand-accent-text">{offer.discount}</p>
                     )}
 
-                    <p className="mt-2 text-sm text-[#17233B]/60">
+                    <p className="mt-2 text-sm text-brand-ink/60">
                         {redemption.customerName && (
                             <>
-                                <span className="font-medium text-[#17233B]/80">
+                                <span className="font-medium text-brand-ink/80">
                                     {redemption.customerName}
                                 </span>
                                 {" · "}
@@ -103,7 +103,7 @@ export function Redemption({
                         the QR and the whole of it live. */}
                     <Link
                         href={`/redeem/${redemption.code}`}
-                        className="rounded-lg bg-[#17233B] px-3 py-1.5 text-center font-mono text-sm font-semibold tracking-[0.18em] text-white hover:bg-[#17233B]/90"
+                        className="rounded-lg bg-brand-ink px-3 py-1.5 text-center font-mono text-sm font-semibold tracking-[0.18em] text-white hover:bg-brand-ink/90"
                     >
                         {redemption.code}
                     </Link>
@@ -117,7 +117,7 @@ export function Redemption({
             </div>
 
             {detail && (
-                <div className="border-t border-[#17233B]/5 px-4 pb-4 sm:px-5">
+                <div className="border-t border-brand-ink/5 px-4 pb-4 sm:px-5">
                     {/* Folded away, because a list of twelve of these is
                         unreadable with every one open — but here, because
                         "what was this offer again?" is asked at the till. */}
@@ -125,7 +125,7 @@ export function Redemption({
                         type="button"
                         onClick={() => setShowingDetail((open) => !open)}
                         aria-expanded={showingDetail}
-                        className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#17233B]/70 hover:text-[#17233B]"
+                        className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
                     >
                         <FiChevronDown
                             aria-hidden="true"
@@ -135,13 +135,13 @@ export function Redemption({
                     </button>
 
                     {showingDetail && (
-                        <div className="mt-3 space-y-3 rounded-xl bg-[#FFF8F0] p-4">
+                        <div className="mt-3 space-y-3 rounded-xl bg-brand-paper p-4">
                             {offer?.description && (
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                                         What they get
                                     </p>
-                                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                                         {offer.description}
                                     </p>
                                 </div>
@@ -149,10 +149,10 @@ export function Redemption({
 
                             {offer?.terms && (
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                                         Terms
                                     </p>
-                                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                                         {offer.terms}
                                     </p>
                                 </div>
@@ -174,24 +174,24 @@ export function Redemption({
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="rounded-xl bg-[#FFF8F0] p-4 text-sm">
+                    <div className="rounded-xl bg-brand-paper p-4 text-sm">
                         {redemption.customerName && (
-                            <p className="mb-1 text-[#17233B]/65">{redemption.customerName}&apos;s voucher</p>
+                            <p className="mb-1 text-brand-ink/65">{redemption.customerName}&apos;s voucher</p>
                         )}
-                        <p className="font-semibold text-[#17233B]">{offer?.title ?? "Offer"}</p>
-                        <p className="mt-1 font-medium text-[#FF593F]">{offer?.discount}</p>
-                        <p className="mt-2 font-mono text-sm tracking-[0.18em] text-[#17233B]/70">
+                        <p className="font-semibold text-brand-ink">{offer?.title ?? "Offer"}</p>
+                        <p className="mt-1 font-medium text-brand-accent-text">{offer?.discount}</p>
+                        <p className="mt-2 font-mono text-sm tracking-[0.18em] text-brand-ink/70">
                             {redemption.code}
                         </p>
 
                         {offer?.description && (
-                            <p className="mt-3 whitespace-pre-line leading-6 text-[#17233B]/75">
+                            <p className="mt-3 whitespace-pre-line leading-6 text-brand-ink/75">
                                 {offer.description}
                             </p>
                         )}
 
                         {offer?.terms && (
-                            <p className="mt-2 whitespace-pre-line leading-6 text-[#17233B]/60">
+                            <p className="mt-2 whitespace-pre-line leading-6 text-brand-ink/60">
                                 {offer.terms}
                             </p>
                         )}

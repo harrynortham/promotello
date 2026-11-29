@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+    ITEM_MAX,
     OFFER_KINDS,
     correctedHeadline,
     guessKind,
@@ -111,9 +112,41 @@ test("an item arrives tidy, however it was typed", () => {
     assert.equal(offerHeadline({ kind: "freebie", item: "a" }), "Free a");
     assert.equal(offerHeadline({ kind: "freebie", item: "side\n order" }), "Free side order");
     assert.equal(
-        offerHeadline({ kind: "percent_off", value: 10, item: "x".repeat(40) }),
-        `10% off ${"x".repeat(24)}`,
-        "trimmed to what the database takes",
+        offerHeadline({ kind: "percent_off", value: 10, item: "x".repeat(60) }),
+        `10% off ${"x".repeat(ITEM_MAX)}`,
+        "trimmed to what a headline takes",
+    );
+
+    // Two fields, one headline: "a flat white" and "any breakfast"
+    // read as one line (mockup 57).
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "a flat white", condition: "any breakfast" }),
+        "Free flat white with any breakfast",
+    );
+
+    // Typed into its own field, so it arrives with a capital and has
+    // to lose it after "with" -- but only where it is plainly not a
+    // name.
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "A flat white", condition: "Any breakfast" }),
+        "Free flat white with any breakfast",
+    );
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "A pastry", condition: "Costa coffee" }),
+        "Free pastry with Costa coffee",
+        "a name keeps its capital",
+    );
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "a flat white", condition: "" }),
+        "Free flat white",
+        "nothing to buy, nothing added",
+    );
+
+    // On a word, not mid-word: "flat white with any brea" is worse
+    // than a shorter headline.
+    assert.equal(
+        offerHeadline({ kind: "freebie", item: "flat white and a pastry too please" }),
+        "Free flat white and a pastry",
     );
 });
 
@@ -161,7 +194,7 @@ test("what the rules can't read stays other, rather than guessing", () => {
 
     // Shapes the database would refuse.
     assert.equal(guessKind("120% off").kind, "other", "over 100");
-    assert.equal(guessKind(`20% off ${"x".repeat(40)}`).kind, "other", "item too long");
+    assert.equal(guessKind(`20% off ${"x".repeat(ITEM_MAX + 10)}`).kind, "other", "item too long");
     assert.equal(guessKind("£8").kind, "other", "a price of nothing");
     assert.equal(guessKind("Free").kind, "other", "free what?");
     assert.equal(guessKind("11 for £5").kind, "other", "more than a multi-buy");

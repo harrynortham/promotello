@@ -8,25 +8,25 @@ import type { CustomerLoyaltyCard } from "./cards";
 import { storedImage } from "@/lib/images";
 import { cardLine } from "@/lib/loyalty-state";
 
-// A loyalty card in brief, the same shape as a compact voucher. Opens the
-// card on the loyalty cards page, where its QR code is.
+// A stamp card in brief, the same shape as a compact voucher. Opens the
+// card on the stamp cards page, where its QR code is.
 export function LoyaltyCardTile({ card }: { card: CustomerLoyaltyCard }) {
 
     return (
         <Link
             href={`/dashboard/loyalty#${card.programId}`}
-            className="group flex overflow-hidden rounded-xl border border-[#17233B]/10 bg-white transition hover:shadow-md"
+            className="group flex overflow-hidden rounded-xl border border-brand-ink/10 bg-white transition hover:shadow-md"
         >
-            <div className="relative flex w-24 shrink-0 items-center justify-center bg-[#FFF4E8] sm:w-28">
+            <div className="relative flex w-24 shrink-0 items-center justify-center bg-[#E8E2D3] sm:w-28">
                 {storedImage(card.business?.logo_url) ? (
                     <Image src={storedImage(card.business?.logo_url)!} alt="" fill sizes="112px" className="object-cover" />
                 ) : (
-                    <FiStar aria-hidden="true" className="size-7 text-[#FF593F]" />
+                    <FiStar aria-hidden="true" className="size-7 text-brand-accent-text" />
                 )}
             </div>
 
             <div className="min-w-0 flex-1 p-4">
-                <p className="truncate text-sm text-[#17233B]/70">{card.business?.name ?? "Business"}</p>
+                <p className="truncate text-sm text-brand-ink/70">{card.business?.name ?? "Business"}</p>
                 <p className="mt-0.5 line-clamp-2 font-semibold leading-snug">
                     {cardLine(card.stampsRequired, card.reward)}
                 </p>
@@ -45,16 +45,16 @@ export function LoyaltyCardTile({ card }: { card: CustomerLoyaltyCard }) {
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                     {card.rewardReady ? (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#FF593F]/10 px-2.5 py-1 text-sm font-semibold text-[#FF593F]">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-brand-accent/10 px-2.5 py-1 text-sm font-semibold text-brand-accent-text">
                             <FiGift aria-hidden="true" />
                             Reward ready
                         </span>
                     ) : (
-                        <span className="text-sm text-[#17233B]/70">
+                        <span className="text-sm text-brand-ink/70">
                             {card.stamps} of {card.stampsRequired} stamps{!card.active && " · paused"}
                         </span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-sm font-medium text-[#FF593F] group-hover:underline">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent-text group-hover:underline">
                         Show card
                         <FiArrowRight aria-hidden="true" />
                     </span>

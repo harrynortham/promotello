@@ -63,7 +63,7 @@ function declineParts(
         ],
         footerLinks: [
             { label: article, url: absoluteUrl(helpAnchor(of, action)) },
-            { label: "Email us", url: absoluteUrl("/business/contact") },
+            { label: "Email us", url: absoluteUrl("/contact") },
         ],
     };
 }
@@ -93,7 +93,7 @@ export function businessReviewedEmail(
                 title: `${business.name} is back on Promotello`,
                 paragraphs: [
                     `${hello}Thanks for sorting that out. ${business.name} is visible to customers again, along with every offer that was live before.`,
-                    "Nothing was lost while it was down: your loyalty cards kept their stamps, your posters still point at the same places, and your followers are still following.",
+                    "Nothing was lost while it was down: your stamp cards kept their stamps, your posters still point at the same places, and your followers are still following.",
                 ],
                 action: { label: "See your page", url: absoluteUrl(`/businesses/${business.slug}`) },
                 footer: "You're getting this because you run a business on Promotello.",
@@ -108,7 +108,7 @@ export function businessReviewedEmail(
             title: `${business.name} is live on Promotello`,
             paragraphs: [
                 `${hello}Customers can now find ${business.name} on Promotello, along with your offers once each one is approved.`,
-                "Next, print your QR poster from your dashboard and put it in your window or by the counter. It's how passers-by find your offers and loyalty card.",
+                "Next, print your QR poster from your dashboard and put it in your window or by the counter. It's how passers-by find your offers and stamp card.",
             ],
             action: { label: "See your page", url: absoluteUrl(`/businesses/${business.slug}`) },
             footer: "You're getting this because you run a business on Promotello.",
@@ -125,7 +125,7 @@ export function businessReviewedEmail(
             "suspended",
             review,
             `${hello}We've taken ${business.name} off Promotello for now, and this is why.`,
-            "Nothing is deleted: your profile, your offers, your loyalty cards and their stamps are all exactly as you left them, and they come back the moment this is settled. Reply to this email and we'll deal with it today.",
+            "Nothing is deleted: your profile, your offers, your stamp cards and their stamps are all exactly as you left them, and they come back the moment this is settled. Reply to this email and we'll deal with it today.",
         );
 
         const { html, text } = brandedEmail({
@@ -134,7 +134,7 @@ export function businessReviewedEmail(
             title: `${business.name} is off Promotello for now`,
             paragraphs: parts.paragraphs,
             details: parts.details,
-            action: { label: "Reply or contact us", url: absoluteUrl("/business/contact") },
+            action: { label: "Reply or contact us", url: absoluteUrl("/contact") },
             footer: "You're getting this because you run a business on Promotello.",
             footerLinks: parts.footerLinks,
         });
@@ -384,15 +384,17 @@ export function offerEditAlertEmail(
     submitter: string,
 ): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Change waiting",
+        eyebrow: "Changed",
         title: `${edit.business} rewrote “${edit.offer}”`,
         paragraphs: [
             `Was: ${edit.was}`,
             `Now: ${edit.now}`,
-            `The offer is still live with the old words until this is answered. From: ${submitter}`,
+            // It is already out there. The email is so somebody looks,
+            // not so somebody decides (20270401090000).
+            `The new words are live. Suspend the offer if they should not be. From: ${submitter}`,
         ],
-        action: { label: "Read the change", url: absoluteUrl("/admin/offers") },
-        footer: "Sent to the Promotello inbox for every change waiting for review.",
+        action: { label: "Look at the offer", url: absoluteUrl("/admin/offers") },
+        footer: "Sent to the Promotello inbox when a live offer is rewritten.",
     });
 
     return { to: contactInbox, subject: `Offer change: ${edit.business} — ${edit.offer}`, html, text };

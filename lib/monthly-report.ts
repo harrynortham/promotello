@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_MUTED } from "@/lib/brand";
 import { EMAIL_WIDTH, emailShell, escapeHtml, sendEmails, type Email } from "@/lib/email";
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -35,7 +36,7 @@ type Report = {
 };
 
 const rows: { key: keyof Report["figures"]["metrics"]; label: string }[] = [
-    { key: "visits", label: "Customer visits (vouchers used and loyalty stamps)" },
+    { key: "visits", label: "Customer visits (vouchers used and stamps)" },
     { key: "claims", label: "Vouchers claimed" },
     { key: "views", label: "Views of your page and offers" },
     { key: "qr_scans", label: "QR poster scans" },
@@ -92,7 +93,7 @@ export function monthlyReportEmail(
     const tableRows = rows
         .map(({ key, label }) => {
             const metric = report.figures.metrics[key] ?? empty;
-            return `<tr><td style="padding:10px 0;border-bottom:1px solid #f0ebe4;font-size:14px;color:#45506a">${e(label)}</td><td style="padding:10px 0;border-bottom:1px solid #f0ebe4;font-size:16px;font-weight:600;text-align:right">${metric.current}</td><td style="padding:10px 0 10px 12px;border-bottom:1px solid #f0ebe4;font-size:12px;color:#6b7387;text-align:right;white-space:nowrap">${e(changeText(metric))}</td></tr>`;
+            return `<tr><td style="padding:10px 0;border-bottom:1px solid #f0ebe4;font-size:14px;color:${BRAND_MUTED}">${e(label)}</td><td style="padding:10px 0;border-bottom:1px solid #f0ebe4;font-size:16px;font-weight:600;text-align:right">${metric.current}</td><td style="padding:10px 0 10px 12px;border-bottom:1px solid #f0ebe4;font-size:12px;color:${BRAND_FAINT};text-align:right;white-space:nowrap">${e(changeText(metric))}</td></tr>`;
         })
         .join("");
 
@@ -135,9 +136,9 @@ export function monthlyReportEmail(
 
     const html = emailShell({
         rows: `<tr><td style="padding:16px 0 8px">
-<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FF593F">${e(report.business_name)} · ${e(monthName)}</p>
+<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">${e(report.business_name)} · ${e(monthName)}</p>
 <h1 style="margin:12px 0 0;font-size:24px;line-height:1.3">${e(headline)}</h1>
-<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#45506a">${
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${
         strength === "nothing"
             ? e(nudge ?? "")
             : full
@@ -145,12 +146,12 @@ export function monthlyReportEmail(
                 : `You now have ${report.figures.followers} ${report.figures.followers === 1 ? "follower" : "followers"}.`
     }</p>
 ${strength === "nothing" || !full ? "" : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px">${tableRows}</table>`}
-${nudge && strength !== "nothing" ? `<p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:#45506a">${e(nudge)}</p>` : ""}
-${full ? "" : `<p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:#6b7387">Every number behind this — scans, claims, views and where they came from — is on your analytics page, and Growth puts the whole month in this email with last month beside it.</p>`}
-${firstTimers ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:#FFF4EE;border-radius:12px"><tr><td style="padding:18px 20px"><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FF593F">First-timers, and who came back</p><p style="margin:8px 0 0;font-size:15px;line-height:1.6">${e(firstTimers)}</p></td></tr></table>` : ""}
-<a href="${analyticsUrl}" style="display:inline-block;margin-top:24px;background:#FF593F;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See full analytics</a>
+${nudge && strength !== "nothing" ? `<p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${e(nudge)}</p>` : ""}
+${full ? "" : `<p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:${BRAND_FAINT}">Every number behind this — scans, claims, views and where they came from — is on your analytics page, and Growth puts the whole month in this email with last month beside it.</p>`}
+${firstTimers ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:#F4F0E6;border-radius:12px"><tr><td style="padding:18px 20px"><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">First-timers, and who came back</p><p style="margin:8px 0 0;font-size:15px;line-height:1.6">${e(firstTimers)}</p></td></tr></table>` : ""}
+<a href="${analyticsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See full analytics</a>
 </td></tr>`,
-        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:#6b7387">Your monthly report from Promotello, sent to business owners once a month.</p>`,
+        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">Your monthly report from Promotello, sent to business owners once a month.</p>`,
     });
 
     const text = [

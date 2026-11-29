@@ -25,7 +25,7 @@ function LoadingState() {
                 </div>
 
                 <div className="mt-10 space-y-8">
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                    <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                         <Skeleton className="h-7 w-56 rounded-lg" />
 
                         <div className="mt-6 space-y-5">
@@ -35,14 +35,14 @@ function LoadingState() {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-8">
+                    <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
                         <Skeleton className="h-7 w-48 rounded-lg" />
 
                         <div className="mt-6 space-y-4">
                             {[1, 2, 3].map((item) => (
                                 <div
                                     key={item}
-                                    className="flex items-center justify-between gap-4 border-b border-[#17233B]/10 pb-4"
+                                    className="flex items-center justify-between gap-4 border-b border-brand-ink/10 pb-4"
                                 >
                                     <div className="flex items-center gap-3">
                                         <Skeleton className="size-9 shrink-0 rounded-full" />

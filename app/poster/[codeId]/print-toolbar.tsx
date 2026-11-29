@@ -36,7 +36,7 @@ export function PrintToolbar({
     }, [printed]);
 
     return (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#17233B]/10 bg-white/95 px-6 py-3 backdrop-blur print:hidden">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-brand-ink/10 bg-white/95 px-6 py-3 backdrop-blur print:hidden">
             <Button render={<Link href={backHref} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Back to QR posters
@@ -55,7 +55,12 @@ export function PrintToolbar({
                         <span className="text-sm leading-5">{option.label}</span>
                         <span
                             className={`text-[11px] leading-4 ${
-                                size === option.value ? "text-white/80" : "text-[#17233B]/55"
+                                // Ink either way: the selected pill is
+                                // the accent now, and white on it is
+                                // not a faint label, it is no label.
+                                size === option.value
+                                    ? "text-brand-on-accent/75"
+                                    : "text-brand-ink/55"
                             }`}
                         >
                             {option.where}
@@ -70,7 +75,7 @@ export function PrintToolbar({
                         printed();
                         window.print();
                     }}
-                    className="bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                    className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                 >
                     <FiPrinter aria-hidden="true" />
                     Print or save as PDF

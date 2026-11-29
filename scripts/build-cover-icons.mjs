@@ -76,9 +76,11 @@ for (const file of readdirSync(ICONS).sort()) {
             continue;
         }
 
-        // The key is React's, and nothing here renders through React.
         shapes[name] = node.map(([tag, attributes]) => {
-            const { key, ...rest } = attributes ?? {};
+            // The key is React's, and nothing here renders through
+            // React, so it is dropped rather than written to the file.
+            const rest = { ...(attributes ?? {}) };
+            delete rest.key;
 
             return [tag, rest];
         });

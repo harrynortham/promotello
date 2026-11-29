@@ -115,6 +115,7 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
             `
                 id, slug, name, description, logo_url, cover_image_url, category, category_id, created_at, is_sample,
                 closed_at, approval_status,
+                business_handles ( handle, is_current ),
                 business_locations ( region, city, city_id, area_id ),
                 offers ( slug, title, discount, image_url, created_at )
             `,
@@ -152,6 +153,7 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
         return {
             id: row.id,
             slug: row.slug,
+            handle: row.business_handles?.find((entry) => entry.is_current)?.handle ?? null,
             name: row.name,
             description: row.description,
             logoUrl: row.logo_url,

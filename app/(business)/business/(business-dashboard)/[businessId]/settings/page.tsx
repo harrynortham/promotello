@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiArrowRight, FiBell } from "react-icons/fi";
 
+import { HelpAndLegalLinks } from "@/components/site/footers";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -113,7 +114,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
         <div>
             <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
 
-            <p className="mt-3 max-w-2xl text-[#17233B]/65">
+            <p className="mt-3 max-w-2xl text-brand-ink/65">
                 Who hears from us when a customer claims something, and what happens to
                 {" "}{business.name} if you ever stop. Worth a minute now, so the right
                 person is the one being told.
@@ -126,16 +127,16 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                 </Alert>
             )}
 
-            <Card className="mt-8 rounded-xl border-[#17233B]/10">
+            <Card className="mt-8 rounded-xl border-brand-ink/10">
                 <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex gap-4">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                             <FiBell aria-hidden="true" className="size-5" />
                         </span>
 
                         <div>
                             <h2 className="font-semibold">Notifications</h2>
-                            <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                            <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                                 Your daily summary, and alerts when an offer is fully claimed
                                 or running low.
                             </p>
@@ -157,12 +158,12 @@ async function SettingsContent({ params, searchParams }: PageProps) {
             {/* Only an owner, and only for this one business: running several
                 means closing one must never read as closing the account. */}
             {isOwner && !business.closed_at && (
-                <section className="mt-10 rounded-xl border border-[#FF593F]/30 bg-white p-6">
+                <section className="mt-10 rounded-xl border border-brand-accent-text/30 bg-white p-6">
                     <h2 className="text-lg font-semibold">Close this business</h2>
 
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#17233B]/70">
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/70">
                         Takes {business.name} off Promotello: it leaves the directory, its
-                        offers stop showing and nobody new can join its loyalty card.
+                        offers stop showing and nobody new can join its stamp card.
                         Nothing is deleted, customers keep what they have collected, and
                         you can reopen it whenever you like. Anything else you run is
                         untouched.
@@ -181,6 +182,14 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                     </div>
                 </section>
             )}
+
+            {/* The footer's links, for a phone: there is no footer bar
+                in the dashboard, because one would sit on top of the
+                tab bar (docs/restyle/mockups/83). Sign out is not
+                here -- the account menu has it, and once is enough. */}
+            <div className="mt-10">
+                <HelpAndLegalLinks />
+            </div>
         </div>
     );
 }

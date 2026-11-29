@@ -54,13 +54,20 @@ test("a colour nobody could read is taken down until it can be", () => {
 // The band and the filled stamps keep white, which is the brand: white
 // on coral is 3.1 to one and deliberate. A gold at 2.2 is not a mark on
 // the stamp at all, so that one gets the navy.
-test("white stays on the brand's colours, and goes where it cannot be seen", () => {
-    assert.equal(readableInk("#17233B"), "#FFFFFF", "navy band");
-    assert.equal(readableInk("#FF593F"), "#FFFFFF", "coral, the brand");
-    assert.equal(readableInk("#1F4034"), "#FFFFFF", "forest band");
-    assert.equal(readableInk("#2FA3A3"), "#FFFFFF", "ocean's teal stamp");
-    assert.equal(readableInk("#E0A33E"), "#17233B", "charcoal's gold stamp");
-    assert.equal(readableInk("#FFEE00"), "#17233B", "a yellow of somebody's own");
+// It used to start from white and give way only where white stopped
+// being a mark at all, because every band in the palette was dark. It
+// now asks which of the two reads better, which is the same answer on
+// a dark band and the opposite one on a mid-tone: ink on the old coral
+// measures 5.7:1 where white measured 3.3:1.
+test("the ink is whichever can be read on it", () => {
+    assert.equal(readableInk("#17233B"), "#FFFFFF", "a dark navy still takes white");
+    assert.equal(readableInk("#1F4034"), "#FFFFFF", "so does a dark forest");
+    assert.equal(readableInk("#000000"), "#FFFFFF");
+
+    assert.equal(readableInk("#FF593F"), "#151412", "a mid coral reads better in ink");
+    assert.equal(readableInk("#2FA3A3"), "#151412", "and a teal");
+    assert.equal(readableInk("#E0A33E"), "#151412", "a gold always did");
+    assert.equal(readableInk("#FFEE00"), "#151412", "a yellow of somebody's own");
 });
 
 test("the ink on a stamp is always something you can see", () => {

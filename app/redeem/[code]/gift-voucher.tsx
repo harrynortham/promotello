@@ -44,8 +44,8 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
     const expired = gift.expires_at < now;
 
     return (
-        <div className="rounded-3xl border border-[#17233B]/10 bg-white p-7 shadow-sm">
-            <p className="text-sm font-medium text-[#17233B]/70">
+        <div className="rounded-3xl border border-brand-ink/10 bg-white p-7 shadow-sm">
+            <p className="text-sm font-medium text-brand-ink/70">
                 {gift.business_name} · {kindLabels[gift.kind]}
             </p>
             <h1 className="mt-1 text-2xl font-semibold leading-tight">{gift.reward}</h1>
@@ -55,7 +55,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
                 // not configured for, and the boundary would take the
                 // whole page with it -- leaving staff mid-redemption with
                 // nothing on screen to press (lib/images.ts).
-                <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#FFF4E8]">
+                <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#E8E2D3]">
                     <Image
                         src={storedImage(gift.image_url)!}
                         alt=""
@@ -66,27 +66,27 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
                 </div>
             )}
 
-            <dl className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-[#FFF8F0] p-4 text-sm">
+            <dl className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-brand-paper p-4 text-sm">
                 <div>
-                    <dt className="text-[#17233B]/70">Customer</dt>
+                    <dt className="text-brand-ink/70">Customer</dt>
                     <dd className="mt-0.5 font-semibold">{gift.customer_name ?? "Customer"}</dd>
                 </div>
                 <div>
-                    <dt className="text-[#17233B]/70">Code</dt>
+                    <dt className="text-brand-ink/70">Code</dt>
                     <dd className="mt-0.5 font-mono font-semibold tracking-widest">{gift.code}</dd>
                 </div>
                 <div>
-                    <dt className="text-[#17233B]/70">Valid until</dt>
+                    <dt className="text-brand-ink/70">Valid until</dt>
                     <dd className={`mt-0.5 font-medium ${expired ? "text-red-700" : ""}`}>{formatDateTime(gift.expires_at)}</dd>
                 </div>
             </dl>
 
             {gift.terms && (
-                <div className="mt-5 rounded-2xl border border-[#17233B]/10 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                <div className="mt-5 rounded-2xl border border-brand-ink/10 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                         Terms
                     </p>
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                         {gift.terms}
                     </p>
                 </div>
@@ -122,7 +122,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
                 <form action={markGiftUsed} className="mt-6">
                     <input type="hidden" name="code" value={gift.code} />
                     <input type="hidden" name="voucherId" value={gift.voucher_id} />
-                    <SubmitButton pendingLabel="Marking as used…" className="h-12 w-full bg-[#FF593F] text-base text-white hover:bg-[#FF593F]/90">
+                    <SubmitButton pendingLabel="Marking as used…" className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90">
                         Mark as used
                     </SubmitButton>
                 </form>

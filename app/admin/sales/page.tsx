@@ -115,10 +115,10 @@ function PublishStreet({
     if (ready.length === 0 && notReady.length === 0) return null;
 
     return (
-        <Card className="mt-8 border-[#FF593F]/30 bg-[#FF593F]/[0.04]">
+        <Card className="mt-8 border-brand-accent-text/30 bg-brand-accent/[0.04]">
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
-                    <FiGlobe aria-hidden="true" className="size-4 text-[#FF593F]" />
+                    <FiGlobe aria-hidden="true" className="size-4 text-brand-accent-text" />
                     {ready.length > 0
                         ? `${ready.length} ${ready.length === 1 ? "page" : "pages"} ready to build`
                         : "Nothing ready to build"}
@@ -128,7 +128,7 @@ function PublishStreet({
             <CardContent className="space-y-4 text-sm">
                 {ready.length > 0 && !confirming && (
                     <>
-                        <p className="leading-6 text-[#17233B]/70">
+                        <p className="leading-6 text-brand-ink/70">
                             Each becomes a real page at the address it will keep, with its name,
                             category, address and a map, and a button asking its owner to claim
                             it. Nobody can find one until they do: no listing, no search, no
@@ -147,19 +147,19 @@ function PublishStreet({
 
                 {ready.length > 0 && confirming && (
                     <>
-                        <p className="leading-6 text-[#17233B]/70">
+                        <p className="leading-6 text-brand-ink/70">
                             {ready.length === 1 ? "This page" : "These pages"} will exist at{" "}
                             {ready.length === 1 ? "its" : "their"} own address, for whoever we send
                             the link to:
                         </p>
 
-                        <ul className="list-disc space-y-0.5 pl-5 text-[#17233B]/80">
+                        <ul className="list-disc space-y-0.5 pl-5 text-brand-ink/80">
                             {ready.map((row) => (
                                 <li key={row.lead_name}>{row.lead_name}</li>
                             ))}
                         </ul>
 
-                        <p className="text-xs leading-6 text-[#17233B]/60">
+                        <p className="text-xs leading-6 text-brand-ink/60">
                             Nothing is listed or indexed. Each can be taken down again from its
                             own lead, one at a time.
                         </p>
@@ -184,11 +184,11 @@ function PublishStreet({
                 )}
 
                 {notReady.length > 0 && (
-                    <div className={ready.length > 0 ? "border-t border-[#17233B]/10 pt-4" : undefined}>
-                        <p className="text-xs uppercase tracking-wide text-[#17233B]/55">
+                    <div className={ready.length > 0 ? "border-t border-brand-ink/10 pt-4" : undefined}>
+                        <p className="text-xs uppercase tracking-wide text-brand-ink/55">
                             Skipped, until somebody fills {notReady.length === 1 ? "it" : "them"} in
                         </p>
-                        <ul className="mt-2 space-y-0.5 text-[#17233B]/70">
+                        <ul className="mt-2 space-y-0.5 text-brand-ink/70">
                             {notReady.map((row) => (
                                 <li key={row.lead_name}>
                                     {row.lead_name} — {row.reason?.toLowerCase() ?? "not ready"}
@@ -208,10 +208,10 @@ function DueList({ due }: { due: { followUp: DueLead[]; letter: DueLead[] } }) {
     if (total === 0) return null;
 
     return (
-        <Card className="mt-8 border-[#FF593F]/30 bg-[#FF593F]/[0.04]">
+        <Card className="mt-8 border-brand-accent-text/30 bg-brand-accent/[0.04]">
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
-                    <FiSend aria-hidden="true" className="text-[#FF593F]" />
+                    <FiSend aria-hidden="true" className="text-brand-accent-text" />
                     Needs doing today
                 </CardTitle>
             </CardHeader>
@@ -235,22 +235,22 @@ function DueList({ due }: { due: { followUp: DueLead[]; letter: DueLead[] } }) {
 function DueGroup({ title, note, leads }: { title: string; note: string; leads: DueLead[] }) {
     return (
         <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                 {title} · {leads.length}
             </p>
 
             {leads.length === 0 ? (
-                <p className="mt-2 text-sm text-[#17233B]/60">Nobody.</p>
+                <p className="mt-2 text-sm text-brand-ink/60">Nobody.</p>
             ) : (
                 <>
-                    <p className="mt-1 text-xs text-[#17233B]/55">{note}</p>
+                    <p className="mt-1 text-xs text-brand-ink/55">{note}</p>
 
                     <ul className="mt-2 space-y-1">
                         {leads.map((lead) => (
                             <li key={lead.id} className="flex items-center gap-2">
                                 <Link
                                     href={`/admin/sales/${lead.id}`}
-                                    className="text-sm font-medium text-[#FF593F] hover:underline"
+                                    className="text-sm font-medium text-brand-accent-text hover:underline"
                                 >
                                     {lead.name}
                                 </Link>
@@ -262,11 +262,11 @@ function DueGroup({ title, note, leads }: { title: string; note: string; leads: 
                                     text={lead.name}
                                     label={`Copy ${lead.name}`}
                                     iconOnly
-                                    className="shrink-0 cursor-pointer text-[#17233B]/35 transition hover:text-[#FF593F]"
+                                    className="shrink-0 cursor-pointer text-brand-ink/35 transition hover:text-brand-accent-text"
                                 />
 
                                 {!lead.can_email && (
-                                    <span className="text-xs text-[#17233B]/55">post only</span>
+                                    <span className="text-xs text-brand-ink/55">post only</span>
                                 )}
                             </li>
                         ))}
@@ -308,13 +308,13 @@ function Pipeline({ counts, params }: { counts: Record<string, number>; params: 
                     // The one being shown is marked, which matters most
                     // on the first load: the board opens on New, and a
                     // strip of unmarked counts would not say so.
-                    className={`shrink-0 rounded-xl border bg-white px-4 py-3 hover:border-[#FF593F]/40 sm:shrink ${
+                    className={`shrink-0 rounded-xl border bg-white px-4 py-3 hover:border-brand-accent-text/40 sm:shrink ${
                         (params.stage ?? "new") === stage.key
-                            ? "border-[#FF593F]"
-                            : "border-[#17233B]/10"
+                            ? "border-brand-accent-text"
+                            : "border-brand-ink/10"
                     }`}
                 >
-                    <p className="text-xs text-[#17233B]/60">{stage.label}</p>
+                    <p className="text-xs text-brand-ink/60">{stage.label}</p>
                     <p className="mt-1 text-xl font-semibold">{counts[stage.key] ?? 0}</p>
                 </Link>
             ))}
@@ -439,14 +439,14 @@ async function Board({ searchParams }: PageProps) {
     const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Sales
                     </p>
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">The pipeline</h1>
-                    <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                    <p className="mt-3 max-w-2xl text-brand-ink/65">
                         Every business we have found, and how far it has got. A lead
                         becomes a preview when it is worth writing to.
                     </p>
@@ -567,7 +567,7 @@ async function Board({ searchParams }: PageProps) {
                     means new. */}
                 <Link
                     href={withParams(params, { stage: "all", post: null, due: null, page: null })}
-                    className={`rounded-full px-3 py-1.5 ${showingAll && params.post !== "1" && !params.due ? "bg-[#17233B] text-white" : "border border-[#17233B]/15"}`}
+                    className={`rounded-full px-3 py-1.5 ${showingAll && params.post !== "1" && !params.due ? "bg-brand-ink text-white" : "border border-brand-ink/15"}`}
                 >
                     Everyone
                 </Link>
@@ -577,7 +577,7 @@ async function Board({ searchParams }: PageProps) {
                     still gets a letter. */}
                 <Link
                     href={withParams(params, { post: params.post === "1" ? null : "1", page: null })}
-                    className={`rounded-full px-3 py-1.5 ${params.post === "1" ? "bg-[#17233B] text-white" : "border border-[#17233B]/15"}`}
+                    className={`rounded-full px-3 py-1.5 ${params.post === "1" ? "bg-brand-ink text-white" : "border border-brand-ink/15"}`}
                 >
                     Post only · {postOnly}
                 </Link>
@@ -585,7 +585,7 @@ async function Board({ searchParams }: PageProps) {
                 {due.followUp.length > 0 && (
                     <Link
                         href={withParams(params, { due: params.due === "followup" ? null : "followup", page: null })}
-                        className={`rounded-full px-3 py-1.5 ${params.due === "followup" ? "bg-[#FF593F] text-white" : "border border-[#FF593F]/40 text-[#FF593F]"}`}
+                        className={`rounded-full px-3 py-1.5 ${params.due === "followup" ? "bg-brand-accent text-brand-on-accent" : "border border-brand-accent-text/40 text-brand-accent-text"}`}
                     >
                         Due a follow-up · {due.followUp.length}
                     </Link>
@@ -594,7 +594,7 @@ async function Board({ searchParams }: PageProps) {
                 {due.letter.length > 0 && (
                     <Link
                         href={withParams(params, { due: params.due === "letter" ? null : "letter", page: null })}
-                        className={`rounded-full px-3 py-1.5 ${params.due === "letter" ? "bg-[#FF593F] text-white" : "border border-[#FF593F]/40 text-[#FF593F]"}`}
+                        className={`rounded-full px-3 py-1.5 ${params.due === "letter" ? "bg-brand-accent text-brand-on-accent" : "border border-brand-accent-text/40 text-brand-accent-text"}`}
                     >
                         Due a letter · {due.letter.length}
                     </Link>
@@ -603,7 +603,7 @@ async function Board({ searchParams }: PageProps) {
                 {params.stage && !showingAll && (
                     <Link
                         href={withParams(params, { stage: null, page: null })}
-                        className="rounded-full border border-[#17233B]/15 px-3 py-1.5"
+                        className="rounded-full border border-brand-ink/15 px-3 py-1.5"
                     >
                         {STAGE_LABELS[params.stage] ?? params.stage} ✕
                     </Link>
@@ -611,10 +611,10 @@ async function Board({ searchParams }: PageProps) {
             </div>
 
             {leads.length === 0 ? (
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardContent className="p-10 text-center">
                         <h2 className="text-lg font-semibold">Nothing here yet</h2>
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#17233B]/65">
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/65">
                             Add a business and it becomes a lead. Give it a website and the
                             crawler finds their email and the address they publish. Nothing is
                             written to anybody until you say so.
@@ -636,7 +636,7 @@ async function Board({ searchParams }: PageProps) {
                         same destination. */}
                     {leads.map((lead) => (
                         <div key={lead.id} className="relative">
-                            <Card className="border-[#17233B]/10 transition hover:border-[#FF593F]/40 hover:shadow-sm">
+                            <Card className="border-brand-ink/10 transition hover:border-brand-accent-text/40 hover:shadow-sm">
                             {/* The link covers the card rather than
                                 wrapping it, so the copy button beside
                                 the name is a button next to a link
@@ -648,7 +648,7 @@ async function Board({ searchParams }: PageProps) {
                                 aria-label={lead.name}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF593F]"
+                                className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
                             />
                             <CardHeader className="pb-3">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -660,11 +660,11 @@ async function Board({ searchParams }: PageProps) {
                                                 text={lead.name}
                                                 label={`Copy ${lead.name}`}
                                                 iconOnly
-                                                className="relative shrink-0 cursor-pointer text-[#17233B]/35 transition hover:text-[#FF593F]"
+                                                className="relative shrink-0 cursor-pointer text-brand-ink/35 transition hover:text-brand-accent-text"
                                             />
                                         </div>
 
-                                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#17233B]/60">
+                                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-ink/60">
                                             {lead.areas?.name && (
                                                 <span className="inline-flex items-center gap-1">
                                                     <FiMapPin aria-hidden="true" />
@@ -697,7 +697,7 @@ async function Board({ searchParams }: PageProps) {
                                         {lead.can_email ? (
                                             <Badge variant="secondary">Emailable</Badge>
                                         ) : (
-                                            <Badge variant="outline" className="border-[#FF593F]/30 text-[#FF593F]">
+                                            <Badge variant="outline" className="border-brand-accent-text/30 text-brand-accent-text">
                                                 Post only
                                             </Badge>
                                         )}
@@ -715,7 +715,7 @@ async function Board({ searchParams }: PageProps) {
                 a list of six is furniture. */}
             {lastPage > 1 && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <p className="text-[#17233B]/60">
+                    <p className="text-brand-ink/60">
                         {from + 1}–{Math.min(from + PER_PAGE, total)} of {total}
                     </p>
 
@@ -723,29 +723,29 @@ async function Board({ searchParams }: PageProps) {
                         {page > 1 ? (
                             <Link
                                 href={withParams(params, { page: page === 2 ? null : String(page - 1) })}
-                                className="rounded-full border border-[#17233B]/15 px-3 py-1.5"
+                                className="rounded-full border border-brand-ink/15 px-3 py-1.5"
                             >
                                 Previous
                             </Link>
                         ) : (
-                            <span className="rounded-full border border-[#17233B]/10 px-3 py-1.5 text-[#17233B]/35">
+                            <span className="rounded-full border border-brand-ink/10 px-3 py-1.5 text-brand-ink/35">
                                 Previous
                             </span>
                         )}
 
-                        <span className="text-[#17233B]/60">
+                        <span className="text-brand-ink/60">
                             Page {page} of {lastPage}
                         </span>
 
                         {page < lastPage ? (
                             <Link
                                 href={withParams(params, { page: String(page + 1) })}
-                                className="rounded-full border border-[#17233B]/15 px-3 py-1.5"
+                                className="rounded-full border border-brand-ink/15 px-3 py-1.5"
                             >
                                 Next
                             </Link>
                         ) : (
-                            <span className="rounded-full border border-[#17233B]/10 px-3 py-1.5 text-[#17233B]/35">
+                            <span className="rounded-full border border-brand-ink/10 px-3 py-1.5 text-brand-ink/35">
                                 Next
                             </span>
                         )}
@@ -757,28 +757,28 @@ async function Board({ searchParams }: PageProps) {
                 somebody is about to be sold to, which is this page's whole
                 business — on the overview it sat under a column of numbers
                 that are nobody's next move. */}
-            <section className="mt-10 border-t border-[#17233B]/10 pt-8">
+            <section className="mt-10 border-t border-brand-ink/10 pt-8">
                 <h2 className="text-lg font-semibold">Selling</h2>
-                <p className="mt-1 text-sm text-[#17233B]/65">
+                <p className="mt-1 text-sm text-brand-ink/65">
                     A business of our own to show, and a pack to leave behind.
                 </p>
 
                 <Link
                     href="/admin/demo"
-                    className="group mt-4 flex items-center gap-4 rounded-xl border border-[#17233B]/10 bg-white p-4 transition-colors hover:border-[#FF593F]/40 sm:max-w-md"
+                    className="group mt-4 flex items-center gap-4 rounded-xl border border-brand-ink/10 bg-white p-4 transition-colors hover:border-brand-accent-text/40 sm:max-w-md"
                 >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#17233B]/5 text-[#17233B]/65">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-ink/5 text-brand-ink/65">
                         <FiBriefcase />
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-semibold">The demo business</span>
-                        <span className="block text-sm text-[#17233B]/70">
+                        <span className="block text-sm text-brand-ink/70">
                             Real offers, a real card, and a report — invisible to everybody else.
                         </span>
                     </span>
                     <FiArrowRight
                         aria-hidden="true"
-                        className="text-[#17233B]/30 transition-colors group-hover:text-[#FF593F]"
+                        className="text-brand-ink/30 transition-colors group-hover:text-brand-accent-text"
                     />
                 </Link>
             </section>

@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_INK } from "@/lib/brand";
 import QRCode from "qrcode";
 
 // The short link printed on a poster. Scans go through /q/<code> so they
@@ -29,7 +30,7 @@ export function brandQrSvg(svg: string) {
         `<rect x="${tileAt}" y="${tileAt}" width="${tile}" height="${tile}" rx="${tile * 0.22}" fill="#FFFFFF"/>` +
         `<svg x="${logoAt}" y="${logoAt}" width="${logo}" height="${logo}" viewBox="0 0 340 370" overflow="visible">` +
         `<g transform="translate(20 20)">` +
-        `<path transform="translate(-108 -118)" fill="#FF593F" fill-rule="evenodd" d="${SYMBOL_PATH}"/>` +
+        `<path transform="translate(-108 -118)" fill="${BRAND_ACCENT}" fill-rule="evenodd" d="${SYMBOL_PATH}"/>` +
         `</g></svg>`;
 
     return svg.replace("</svg>", `${badge}</svg>`);
@@ -42,7 +43,7 @@ export function brandQrSvg(svg: string) {
 // poster, where the code sits on white with room around it. A code someone
 // downloads is going somewhere we can't see — a menu, a sticker, a leaflet
 // — so it carries the four the spec asks for.
-export async function qrSvg(url: string, color = "#17233B", margin = 1) {
+export async function qrSvg(url: string, color = BRAND_INK, margin = 1) {
     const svg = await QRCode.toString(url, {
         type: "svg",
         errorCorrectionLevel: "H",

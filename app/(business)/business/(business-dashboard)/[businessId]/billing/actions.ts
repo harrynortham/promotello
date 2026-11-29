@@ -62,7 +62,7 @@ export async function startCheckout(formData: FormData) {
 
     // A trial takes no card (docs/LAUNCH-FUNNEL.md).
     //
-    // The loyalty card is the half of the pitch that sells the product,
+    // The stamp card is the half of the pitch that sells the product,
     // and it is behind Pro — so a card form stood between a business and
     // the only thing that would convince it. Card-up-front converts
     // better per trial started and worse per business emailed, and on

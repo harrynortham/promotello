@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { plans } from "@/lib/billing";
 import { RegisterLink } from "@/components/register-link";
 
-// Building blocks shared by /business, /business/how-it-works and
-// /business/features.
+// Building blocks shared by /business, /how-it-works and
+// /features.
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-    return <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#FF593F]">{children}</p>;
+    return <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">{children}</p>;
 }
 
 // Text on one side, a product visual on the other; alternate with `reverse`.
@@ -34,16 +34,16 @@ export function FeatureSection({
     tinted?: boolean;
 }) {
     return (
-        <section id={id} className={`scroll-mt-24 ${tinted ? "border-y border-[#17233B]/5 bg-white" : ""}`}>
+        <section id={id} className={`scroll-mt-24 ${tinted ? "border-y border-brand-ink/5 bg-white" : ""}`}>
             <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:py-24">
                 <div className={reverse ? "lg:order-2" : ""}>
                     <Eyebrow>{eyebrow}</Eyebrow>
-                    <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#17233B] sm:text-4xl">{title}</h2>
-                    <p className="mt-5 text-lg leading-8 text-[#17233B]/70">{body}</p>
+                    <h2 className="mt-4 text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">{title}</h2>
+                    <p className="mt-5 text-lg leading-8 text-brand-ink/70">{body}</p>
                     <ul className="mt-6 space-y-3">
                         {points.map((point) => (
-                            <li key={point} className="flex gap-3 text-[#17233B]/80">
-                                <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-[#FF593F]" />
+                            <li key={point} className="flex gap-3 text-brand-ink/80">
+                                <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-brand-accent-text" />
                                 {point}
                             </li>
                         ))}
@@ -63,7 +63,7 @@ export function PrimaryActions({ dark = false }: { dark?: boolean }) {
                 <FiArrowRight aria-hidden="true" />
             </Button>
             <Button
-                render={<Link href="/business/demo" />}
+                render={<Link href="/demo" />}
                 nativeButton={false}
                 variant="outline"
                 size="lg"
@@ -78,13 +78,13 @@ export function PrimaryActions({ dark = false }: { dark?: boolean }) {
 export function FinalCta({ title = "Turn your next first-time visitor into a regular." }: { title?: string }) {
     return (
         <section className="mx-auto max-w-7xl px-6 pb-20 sm:px-10">
-            <div className="relative overflow-hidden rounded-[2rem] bg-[#17233B] px-6 py-14 text-white sm:px-12 sm:py-20">
-                <div aria-hidden="true" className="absolute -right-16 -top-16 hidden size-64 rounded-full bg-[#FF593F]/25 sm:block" />
+            <div className="relative overflow-hidden rounded-[2rem] bg-brand-ink px-6 py-14 text-white sm:px-12 sm:py-20">
+                <div aria-hidden="true" className="absolute -right-16 -top-16 hidden size-64 rounded-full bg-brand-accent/25 sm:block" />
                 <div aria-hidden="true" className="absolute -bottom-24 -left-10 size-72 rounded-full border-[28px] border-white/5" />
                 <div className="relative max-w-2xl">
                     <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
                     <p className="mt-5 text-lg leading-8 text-white/70">
-                        Free to start, no card needed. Most businesses are set up in 15 minutes.
+                        Free to start, and free to stay. No card needed.
                     </p>
                     <div className="mt-8">
                         <PrimaryActions dark />
@@ -108,7 +108,7 @@ export const planSummaries = [
         price: plans.pro_monthly.price,
         note: "a month",
         description: "Everything to bring customers back.",
-        features: ["Unlimited live offers", "Digital loyalty cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"],
+        features: ["Unlimited live offers", "Digital stamp cards", "QR posters for every spot", "Followers emailed every new offer", "Google review prompts"],
         highlight: true,
     },
     {
@@ -126,18 +126,18 @@ export function PlansSummary() {
             {planSummaries.map((plan) => (
                 <div
                     key={plan.name}
-                    className={`flex flex-col rounded-3xl border bg-white p-7 text-[#17233B] ${plan.highlight ? "border-[#FF593F]/40 shadow-lg" : "border-[#17233B]/10"}`}
+                    className={`flex flex-col rounded-3xl border bg-white p-7 text-brand-ink ${plan.highlight ? "border-brand-accent-text/40 shadow-lg" : "border-brand-ink/10"}`}
                 >
                     <p className="font-semibold">{plan.name}</p>
                     <p className="mt-2">
                         <span className="text-4xl font-semibold tracking-tight">{plan.price}</span>{" "}
-                        <span className="text-sm text-[#17233B]/70">{plan.note}</span>
+                        <span className="text-sm text-brand-ink/70">{plan.note}</span>
                     </p>
-                    <p className="mt-2 text-sm text-[#17233B]/65">{plan.description}</p>
+                    <p className="mt-2 text-sm text-brand-ink/65">{plan.description}</p>
                     <ul className="mt-5 space-y-2 text-sm">
                         {plan.features.map((feature) => (
                             <li key={feature} className="flex gap-2">
-                                <FiCheck aria-hidden="true" className="mt-0.5 shrink-0 text-[#FF593F]" />
+                                <FiCheck aria-hidden="true" className="mt-0.5 shrink-0 text-brand-accent-text" />
                                 {feature}
                             </li>
                         ))}

@@ -10,6 +10,8 @@ import type { Standing } from "@/lib/plan-loss";
 // that goes out when the cancellation lands, reading with the service
 // role. Counted the same way both times, or the email contradicts the
 // page they just read.
+import { stillRunning } from "@/lib/offers";
+
 export async function loadStanding(
     supabase: SupabaseClient,
     businessId: string,
@@ -26,7 +28,7 @@ export async function loadStanding(
                 .select("id", { count: "exact", head: true })
                 .eq("business_id", businessId)
                 .eq("approval_status", "approved")
-                .gte("expires_at", today)
+                .or(stillRunning(today))
                 .is("plan_paused_at", null),
             supabase
                 .from("qr_codes")

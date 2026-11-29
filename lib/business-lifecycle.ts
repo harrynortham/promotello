@@ -1,3 +1,4 @@
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_INK } from "@/lib/brand";
 import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
@@ -114,7 +115,7 @@ type Step = { key: StepKey; label: string; why: string; path: string; action: st
 // isn't there, and a dashboard step no email mentions is one nobody is
 // ever chased about.
 //
-// A loyalty card is part of Pro, so it is only a step for a business
+// A stamp card is part of Pro, so it is only a step for a business
 // that can actually start one. On Free it is not an unfinished page,
 // it is a thing to buy — which has an email of its own to make that
 // case ('loyalty_pitch') rather than being dressed up as setup.
@@ -168,10 +169,10 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
             ? [
                 {
                     key: "loyalty" as const,
-                    label: "Set up your loyalty card",
+                    label: "Set up your stamp card",
                     why: "A digital stamp card turns first-time visitors into regulars. Customers join from your page in the directory or by scanning your poster — so people who have never been in can join too — and your staff add a stamp by scanning the customer's phone with your own.",
                     path: `${base}/loyalty`,
-                    action: "Set up a loyalty card",
+                    action: "Set up a stamp card",
                 },
             ]
             : []),
@@ -182,7 +183,7 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
         hasPro && hasLoyalty
             ? {
                 key: "poster" as const,
-                label: "Put your loyalty card in the window",
+                label: "Put your stamp card in the window",
                 why: "A poster by the till puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
                 path: `${base}/qr/new?for=loyalty`,
                 action: "Get your poster",
@@ -271,7 +272,7 @@ export function resultsStrength(d: LifecycleDue["details"]) {
 // The interest, for the email that has no visits to talk about.
 function interestList(d: LifecycleDue["details"]) {
     return [
-        d.loyalty_members > 0 && plural(d.loyalty_members, "person is", "people are") + " carrying your loyalty card",
+        d.loyalty_members > 0 && plural(d.loyalty_members, "person is", "people are") + " carrying your stamp card",
         d.followers > 0 && plural(d.followers, "person follows", "people follow") + " you for new offers",
         d.claims > 0 && plural(d.claims, "voucher has", "vouchers have") + " been claimed",
     ].filter(Boolean) as string[];
@@ -281,7 +282,7 @@ function interestList(d: LifecycleDue["details"]) {
 function resultsList(d: LifecycleDue["details"]) {
     return [
         d.visits > 0 && plural(d.visits, "customer visit", "customer visits"),
-        d.loyalty_members > 0 && plural(d.loyalty_members, "loyalty card member", "loyalty card members"),
+        d.loyalty_members > 0 && plural(d.loyalty_members, "stamp card member", "stamp card members"),
         d.followers > 0 && plural(d.followers, "follower", "followers"),
         d.claims > 0 && plural(d.claims, "voucher claimed", "vouchers claimed"),
         d.qr_scans > 0 && plural(d.qr_scans, "poster scan", "poster scans"),
@@ -395,7 +396,7 @@ export function lifecycleEmail(
         const waiting = [
             theirs.offer && `your offer, “${theirs.offer}”`,
             theirs.card &&
-                `your loyalty card (${cardLine(theirs.card.stamps, theirs.card.reward).toLowerCase()})`,
+                `your stamp card (${cardLine(theirs.card.stamps, theirs.card.reward).toLowerCase()})`,
         ].filter(Boolean) as string[];
 
         // Joined, then capitalised: the pieces are written lowercase so
@@ -591,7 +592,7 @@ export function lifecycleEmail(
                     ? `Since ${formatDate(d.since)}, ${name} has had ${results.join(", ")} through Promotello.`
                     : resultsStrength(d) === "interest"
                         ? `${interestList(d).join(", and ")} since ${formatDate(d.since)}. Nobody has been in and used one yet — the next stamp or voucher is the one that starts it.`
-                        : `${name} hasn't had customers through Promotello yet. ${missing.length > 0 ? `${missing[0].label} to get started: ${missing[0].why}` : "Mention your loyalty card when you serve somebody — that is where the first sign-ups come from."}`,
+                        : `${name} hasn't had customers through Promotello yet. ${missing.length > 0 ? `${missing[0].label} to get started: ${missing[0].why}` : "Mention your stamp card when you serve somebody — that is where the first sign-ups come from."}`,
                 hasCard
                     ? "Your plan carries on automatically when the trial ends, so you don't need to do anything. You can change or cancel your plan in Billing before then."
                     : "You started this without a card, so nothing is charged and nothing will be: it simply stops on that date unless you add one.",
@@ -624,22 +625,22 @@ export function lifecycleEmail(
     if (due.kind === "loyalty_pitch") {
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Loyalty cards",
+            eyebrow: "Stamp cards",
             title: `Turn ${name}'s first-time visitors into regulars`,
             paragraphs: [
-                "Paper stamp cards get lost, forgotten and put through the wash. A Promotello loyalty card lives on your customers' phones, so they always have it with them.",
+                "Paper stamp cards get lost, forgotten and put through the wash. A Promotello stamp card lives on your customers' phones, so they always have it with them.",
                 "You choose the reward, like a free coffee after nine stamps. Customers join from your page in the Promotello directory or by scanning your poster — so somebody who has never been in can join before their first visit — and your staff add a stamp by scanning the customer's phone with your own. When the card is full they show it to you and you hand the reward over.",
-                `Loyalty cards are part of Pro, ${plans.pro_monthly.price} a month. ${terms.pitch}`,
+                `Stamp cards are part of Pro, ${plans.pro_monthly.price} a month. ${terms.pitch}`,
             ],
             action: tryPro,
             ...tipsFooter(optOutToken),
         });
 
-        return { to, subject: `A loyalty card for ${name}, free for ${trialDaysOnOffer(foundingPlacesLeft)} days`, html, text, headers: unsubscribeHeaders(optOutToken) };
+        return { to, subject: `A stamp card for ${name}, free for ${trialDaysOnOffer(foundingPlacesLeft)} days`, html, text, headers: unsubscribeHeaders(optOutToken) };
     }
 
     if (due.kind === "founding_places") {
-        const proAdds = `Pro adds a digital loyalty card, as many live offers as you like, Google review requests after each visit, and an email to your followers whenever a new offer of yours goes live. It's ${plans.pro_monthly.price} a month.`;
+        const proAdds = `Pro adds a digital stamp card, as many live offers as you like, Google review requests after each visit, and an email to your followers whenever a new offer of yours goes live. It's ${plans.pro_monthly.price} a month.`;
         const proAddsWithoutPrice = proAdds.replace(` It's ${plans.pro_monthly.price} a month.`, "");
         const founding = plans.pro_founding_monthly.price;
 
@@ -688,7 +689,7 @@ export function lifecycleEmail(
                 title: `How ${name} is doing on Promotello`,
                 paragraphs: [
                     `Since ${formatDate(d.since)}, ${name} has had ${resultsList(d).join(", ")} through Promotello.`,
-                    `Pro helps bring those customers back: they join your loyalty card and return for their next stamp, and your followers hear about every new offer. It's ${plans.pro_monthly.price} a month.`,
+                    `Pro helps bring those customers back: they join your stamp card and return for their next stamp, and your followers hear about every new offer. It's ${plans.pro_monthly.price} a month.`,
                     terms.results,
                 ],
                 action: tryPro,
@@ -767,14 +768,14 @@ function personalEmail({ to, subject, paragraphs, unsubscribeToken }: { to: stri
     const e = escapeHtml;
     const signature = [FOUNDER.name, FOUNDER.title];
     const settings = optOutUrl(unsubscribeToken);
-    const linked = (text: string) => e(text).replace(/(https:\/\/[^\s]+)/g, '<a href="$1" style="color:#FF593F">$1</a>');
+    const linked = (text: string) => e(text).replace(/(https:\/\/[^\s]+)/g, `<a href="$1" style="color:${BRAND_ACCENT}">$1</a>`);
 
     const html = `<!doctype html>
-<html><body style="margin:0;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#17233B;font-size:15px;line-height:1.6">
+<html><body style="margin:0;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK};font-size:15px;line-height:1.6">
 <div style="max-width:520px">
 ${paragraphs.map((text) => `<p style="margin:0 0 14px">${linked(text)}</p>`).join("\n")}
 <p style="margin:0 0 14px">${signature.map(e).join("<br>")}</p>
-<p style="margin:24px 0 0;font-size:12px;color:#6b7387">You're getting this because you run a business on Promotello. <a href="${e(settings)}" style="color:#6b7387">Turn off setup tips</a></p>
+<p style="margin:24px 0 0;font-size:12px;color:${BRAND_FAINT}">You're getting this because you run a business on Promotello. <a href="${e(settings)}" style="color:${BRAND_FAINT}">Turn off setup tips</a></p>
 </div>
 ${emailCompanyFooter()}
 </body></html>`;
@@ -927,7 +928,7 @@ export function trialStartedEmail(
     const plan = tier === "growth" ? "Growth" : "Pro";
     const base = `/business/${business.id}`;
     const unlocked = [
-        "Unlocked: a digital loyalty card, as many live offers as you like, Google review requests after each visit, and an email to your followers whenever a new offer of yours goes live.",
+        "Unlocked: a digital stamp card, as many live offers as you like, Google review requests after each visit, and an email to your followers whenever a new offer of yours goes live.",
         ...(tier === "growth"
             ? ["With Growth you also get welcome, birthday and win-back emails that run themselves, quiet-hours offers and a monthly value report."]
             : []),
@@ -942,12 +943,12 @@ export function trialStartedEmail(
                 : `Your ${plan} trial runs until ${formatDate(trialEnd)}. There's no card on it and nothing to cancel: on that date it stops unless you decide to keep it.`,
             ...unlocked,
             hasLoyalty
-                ? "Your loyalty card is ready. Put your QR poster by the counter so customers can join, and add a stamp each visit by scanning their phone with yours."
-                : "Start with your loyalty card: choose a reward, like a free coffee after nine, then put your QR poster by the counter so customers can join.",
+                ? "Your stamp card is ready. Put your QR poster by the counter so customers can join, and add a stamp each visit by scanning their phone with yours."
+                : "Start with your stamp card: choose a reward, like a free coffee after nine, then put your QR poster by the counter so customers can join.",
         ],
         action: hasLoyalty
             ? { label: "Get your poster", url: absoluteUrl(`${base}/qr`) }
-            : { label: "Set up your loyalty card", url: absoluteUrl(`${base}/loyalty`) },
+            : { label: "Set up your stamp card", url: absoluteUrl(`${base}/loyalty`) },
         footer: `You're getting this because ${business.name} started a Promotello free trial.`,
     });
 

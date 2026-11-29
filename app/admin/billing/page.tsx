@@ -119,7 +119,7 @@ async function BillingAlertsContent() {
                     Billing alerts
                 </h1>
 
-                <p className="mt-3 text-[#17233B]/65">
+                <p className="mt-3 text-brand-ink/65">
                     Refunds, disputes and fraud warnings on subscription
                     payments. {openCount} open.
                 </p>
@@ -134,7 +134,7 @@ async function BillingAlertsContent() {
                     </AlertDescription>
                 </Alert>
             ) : alerts.length === 0 ? (
-                <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                <Alert className="mt-10 border-brand-ink/10 bg-white">
                     <AlertTitle>No billing alerts</AlertTitle>
 
                     <AlertDescription>
@@ -151,7 +151,7 @@ async function BillingAlertsContent() {
                         return (
                             <Card
                                 key={alert.id}
-                                className={`border-[#17233B]/10 ${alert.resolved_at ? "opacity-60" : ""}`}
+                                className={`border-brand-ink/10 ${alert.resolved_at ? "opacity-60" : ""}`}
                             >
                                 <CardHeader>
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -184,20 +184,20 @@ async function BillingAlertsContent() {
                                             </CardTitle>
 
                                             {alert.reason && (
-                                                <p className="mt-1 text-sm capitalize text-[#17233B]/70">
+                                                <p className="mt-1 text-sm capitalize text-brand-ink/70">
                                                     Reason: {alert.reason.replaceAll("_", " ")}
                                                 </p>
                                             )}
                                         </div>
 
-                                        <p className="text-sm text-[#17233B]/70">
+                                        <p className="text-sm text-brand-ink/70">
                                             {formatDate(alert.created_at)}
                                         </p>
                                     </div>
                                 </CardHeader>
 
                                 <CardContent>
-                                    <p className="text-sm leading-6 text-[#17233B]/70">
+                                    <p className="text-sm leading-6 text-brand-ink/70">
                                         {typeGuidance[alert.type]}
                                     </p>
 

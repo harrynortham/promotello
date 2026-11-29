@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+// The monthly/yearly switch the mockup draws, and the cards under it.
+//
+// The cards live here rather than on the page because a server
+// component cannot hand a client one a render function -- only data
+// crosses that line. So the page works out every price from
+// lib/billing.ts and passes the result, and this decides which of the
+// two to show.
+
+export type PlanCard = {
+    name: string;
+    monthly: string;
+    yearly: string;
+    // Free costs nothing either way, so it says so instead of "a month".
+    note?: string;
+    trial: string;
+    points: string[];
+    cta: string;
+    featured?: boolean;
+};
+
+export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLabel: string }) {
+    const [interval, setInterval] = useState<"monthly" | "yearly">("monthly");
+
+    return (
+        <>
+            <div
+                role="group"
+                aria-label="Billing period"
+                className="inline-flex gap-1 rounded-full bg-[#24221F] p-1"
+            >
+                {(
+                    [
+                        ["monthly", "Monthly"],
+                        ["yearly", yearlyLabel],
+                    ] as const
+                ).map(([value, label]) => (
+                    <button
+                        key={value}
+                        type="button"
+                        aria-pressed={interval === value}
+                        onClick={() => setInterval(value)}
+                        className={`flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors ${
+                            interval === value
+                                ? "bg-brand-paper text-brand-ink"
+                                : "text-brand-paper/70 hover:text-brand-paper"
+                        }`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-5">
+                {plans.map((plan) => (
+                    <div
+                        key={plan.name}
+                        className={`flex min-w-0 flex-[1_1_300px] flex-col rounded-[22px] p-8 ${
+                            plan.featured
+                                ? "bg-brand-paper text-brand-ink"
+                                : "bg-[#24221F] text-brand-paper"
+                        }`}
+                    >
+                        <h2 className="font-heading text-xl font-extrabold">{plan.name}</h2>
+
+                        <p className="mt-2 font-heading text-5xl font-extrabold tracking-tight">
+                            {interval === "yearly" ? plan.yearly : plan.monthly}
+                        </p>
+
+                        <p
+                            className={`mt-1.5 text-sm ${
+                                plan.featured ? "text-brand-ink/60" : "text-brand-paper/60"
+                            }`}
+                        >
+                            {plan.note ?? (interval === "yearly" ? "a year" : "a month")}
+                        </p>
+
+                        <p className="mt-4 text-sm font-semibold">{plan.trial}</p>
+
+                        <ul
+                            className={`mt-6 flex flex-col gap-2.5 text-[15px] leading-6 ${
+                                plan.featured ? "text-brand-ink/75" : "text-[#D9D4C8]"
+                            }`}
+                        >
+                            {plan.points.map((point) => (
+                                <li key={point}>{point}</li>
+                            ))}
+                        </ul>
+
+                        <Link
+                            href="/business/register"
+                            className={`mt-7 flex min-h-[52px] items-center justify-center rounded-full px-6 font-heading font-extrabold ${
+                                plan.featured
+                                    ? "bg-brand-ink text-brand-accent"
+                                    : "bg-brand-paper text-brand-ink"
+                            }`}
+                        >
+                            {plan.cta}
+                        </Link>
+                    </div>
+                ))}
+            </div>
+        </>
+    );
+}

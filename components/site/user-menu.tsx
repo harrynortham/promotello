@@ -51,7 +51,7 @@ const accountLinks = {
         [
             { label: "Dashboard", href: "/dashboard", icon: FiGrid },
             { label: "My vouchers", href: "/dashboard/redemptions", icon: FiTag },
-            { label: "Loyalty cards", href: "/dashboard/loyalty", icon: FiAward },
+            { label: "Stamp cards", href: "/dashboard/loyalty", icon: FiAward },
         ],
         [{ label: "Business dashboard", href: "/business/dashboard", icon: FiBriefcase, needsBusiness: true }],
         [
@@ -77,7 +77,9 @@ export type AccountArea = keyof typeof accountLinks;
 
 // Platform admins also get a link to /admin. The check runs once per menu
 // and only grants a link: /admin itself enforces access.
-function useIsPlatformAdmin() {
+// Shared with the dashboard's account menu, which offers the same
+// door. /admin enforces access either way.
+export function useIsPlatformAdmin() {
     const [isAdmin, setIsAdmin] = useState(false);
 
     useEffect(() => {
@@ -97,7 +99,9 @@ function useIsPlatformAdmin() {
     return isAdmin;
 }
 
-function useSignOut(redirectTo: string) {
+// Shared with the dashboard's own account menu, so there is one
+// sign-out and one place its errors are handled.
+export function useSignOut(redirectTo: string) {
     const router = useRouter();
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [error, setError] = useState("");
@@ -130,7 +134,7 @@ function MenuIcon({ icon: Icon }: { icon: IconType }) {
     return (
         <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#17233B]/[0.06] text-[#17233B]/70 transition-colors group-focus/dropdown-menu-item:bg-[#FF593F]/10 group-focus/dropdown-menu-item:text-[#FF593F]"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-ink/[0.06] text-brand-ink/70 transition-colors group-focus/dropdown-menu-item:bg-brand-accent/10 group-focus/dropdown-menu-item:text-brand-accent-text"
         >
             <Icon className="size-4" />
         </span>
@@ -170,17 +174,17 @@ export function UserMenu({
                                 ? `Open account menu for ${user.displayName}, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`
                                 : `Open account menu for ${user.displayName}`
                         }
-                        className="h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-[#17233B]/[0.06]"
+                        className="h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-brand-ink/[0.06]"
                     />
                 }
             >
                 {/* Only where there is room beside the navigation, which is
                     centred: at narrower widths the avatar stands alone. */}
                 <span className="hidden min-w-0 text-right xl:block">
-                    <span className="block max-w-40 truncate text-sm font-semibold text-[#17233B]">
+                    <span className="block max-w-40 truncate text-sm font-semibold text-brand-ink">
                         {user.displayName}
                     </span>
-                    <span className="block max-w-40 truncate text-xs text-[#17233B]/65">
+                    <span className="block max-w-40 truncate text-xs text-brand-ink/65">
                         {user.email}
                     </span>
                 </span>
@@ -197,7 +201,7 @@ export function UserMenu({
                         <span
                             aria-hidden="true"
                             data-slot="unread-dot"
-                            className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-[#FF593F] ring-2 ring-background"
+                            className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-brand-accent ring-2 ring-background"
                         />
                     )}
                 </span>
@@ -206,14 +210,14 @@ export function UserMenu({
             <DropdownMenuContent align="end" sideOffset={8} className="w-72 max-w-[calc(100vw-2rem)]">
                 {/* Who you're signed in as, on the brand's cream so the links
                     below it read as the list rather than more of the same. */}
-                <div className="mb-1 flex min-w-0 items-center gap-3 rounded-xl bg-[#FFF8F0] px-3 py-3">
+                <div className="mb-1 flex min-w-0 items-center gap-3 rounded-xl bg-brand-paper px-3 py-3">
                     <UserAvatar src={user.avatarUrl} initials={user.initials} size={40} />
 
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#17233B]">
+                        <p className="truncate text-sm font-semibold text-brand-ink">
                             {user.displayName}
                         </p>
-                        <p className="truncate text-xs text-[#17233B]/60">{user.email}</p>
+                        <p className="truncate text-xs text-brand-ink/60">{user.email}</p>
                     </div>
                 </div>
 
@@ -230,7 +234,7 @@ export function UserMenu({
                                     {link.unread && unread > 0 && (
                                         <span
                                             data-slot="unread-count"
-                                            className="ml-auto rounded-full bg-[#FF593F] px-2 py-0.5 text-xs font-semibold text-white"
+                                            className="ml-auto rounded-full bg-brand-accent px-2 py-0.5 text-xs font-semibold text-brand-on-accent"
                                         >
                                             {unread > 9 ? "9+" : unread}
                                         </span>

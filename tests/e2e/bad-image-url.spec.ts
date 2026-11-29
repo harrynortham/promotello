@@ -45,10 +45,12 @@ test("an image URL from another host leaves the page standing", async ({ browser
 
     try {
         // The owner's dashboard, where the logo is drawn beside the name.
+        // Today's h1 is the week in a sentence now, not the shop's name,
+        // so the rail is what says the page stood up.
         await page.goto(`/business/${state.businessId}`);
-        await expect(page.getByRole("heading", { name: "E2E Test Business", level: 1 })).toBeVisible({
-            timeout: 15_000,
-        });
+        await expect(
+            page.getByRole("navigation", { name: "Dashboard" }).getByText("E2E Test Business"),
+        ).toBeVisible({ timeout: 15_000 });
 
         // The public page: cover, logo, and the offer card under them.
         await page.goto(`/businesses/${state.businessSlug}`);

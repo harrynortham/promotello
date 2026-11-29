@@ -102,7 +102,7 @@ export function FeedbackDialog({ businessId }: { businessId: string }) {
                             </DialogHeader>
 
                             <fieldset className="mt-5">
-                                <legend className="text-sm font-medium text-[#17233B]">
+                                <legend className="text-sm font-medium text-brand-ink">
                                     What kind of thing is it?
                                 </legend>
 
@@ -112,8 +112,8 @@ export function FeedbackDialog({ businessId }: { businessId: string }) {
                                             key={option.value}
                                             className={`cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium ${
                                                 kind === option.value
-                                                    ? "bg-[#FF593F] text-white"
-                                                    : "bg-[#17233B]/5 text-[#17233B]/70 hover:bg-[#17233B]/10"
+                                                    ? "bg-brand-accent text-brand-on-accent"
+                                                    : "bg-brand-ink/5 text-brand-ink/70 hover:bg-brand-ink/10"
                                             }`}
                                         >
                                             <input

@@ -6,6 +6,7 @@ type SharedBusiness = {
     name: string;
     cover_image_url: string | null;
     logo_url: string | null;
+    business_handles: { handle: string; is_current: boolean }[] | null;
     loyalty_programs: {
         stamps_required: number;
         reward: string;
@@ -19,10 +20,33 @@ type SharedBusiness = {
 // than something that expires; otherwise it invites people to the page.
 // Returns a 404 for a business customers can't see yet.
 export async function businessShareImage(slug: string, format: ShareImageFormat) {
+    return shareImageFor({ column: "slug", value: slug }, format);
+}
+
+// The same picture, asked for by handle. /@handle is the business's
+// page now, and its share image has to come from somewhere.
+export async function handleShareImage(handle: string, format: ShareImageFormat) {
+    const { data: row } = await createPublicClient()
+        .from("business_handles")
+        .select("business_id")
+        .eq("handle", handle.toLowerCase())
+        .maybeSingle();
+
+    return row
+        ? shareImageFor({ column: "id", value: row.business_id }, format)
+        : new Response("Not found", { status: 404 });
+}
+
+async function shareImageFor(
+    by: { column: "slug" | "id"; value: string },
+    format: ShareImageFormat,
+) {
     const { data: business } = await createPublicClient()
         .from("businesses")
-        .select("name, cover_image_url, logo_url, loyalty_programs ( stamps_required, reward, is_active, closed_at )")
-        .eq("slug", slug)
+        .select(
+            "name, cover_image_url, logo_url, business_handles ( handle, is_current ), loyalty_programs ( stamps_required, reward, is_active, closed_at )",
+        )
+        .eq(by.column, by.value)
         .eq("approval_status", "approved")
         .maybeSingle<SharedBusiness>();
 
@@ -37,14 +61,16 @@ export async function businessShareImage(slug: string, format: ShareImageFormat)
 
     return shareImage(
         {
-            eyebrow: card ? "Loyalty card" : "On Promotello",
+            eyebrow: card ? "Stamp card" : "On Promotello",
             headline: card
                 ? `Collect ${card.stamps_required} stamps for ${rewardWording(card.reward)}`
                 : `Find ${business.name} on Promotello`,
             badge: card ? "Free to join" : undefined,
             detail: card ? "Join by scanning in store, then show your card when you pay." : undefined,
             business: business.name,
-            url: `promotello.com/businesses/${slug}`,
+            url: `promotello.com/@${
+                business.business_handles?.find((row) => row.is_current)?.handle ?? ""
+            }`,
             imageUrl: business.cover_image_url ?? business.logo_url,
         },
         format,

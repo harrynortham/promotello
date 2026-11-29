@@ -18,7 +18,7 @@ export function businessShareCaption(business: { businessName: string }) {
 }
 
 export function loyaltyShareCaption(card: { stampsRequired: number; reward: string; businessName: string }) {
-    return `Our loyalty card is live: collect ${card.stampsRequired} stamps at ${card.businessName} and get ${rewardWording(card.reward)}. Join it free, nothing to download 👇`;
+    return `Our stamp card is live: collect ${card.stampsRequired} stamps at ${card.businessName} and get ${rewardWording(card.reward)}. Join it free, nothing to download 👇`;
 }
 
 export type ShareTarget = {

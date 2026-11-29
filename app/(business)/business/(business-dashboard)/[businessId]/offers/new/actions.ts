@@ -2,10 +2,9 @@
 
 import { emailFollowersAboutOffer } from "@/lib/new-offer-email";
 import { createClient } from "@/utils/supabase/server";
-import { offerWaitingForReview } from "../actions";
 
-// After creating an offer. Every offer waits for an admin to approve it,
-// which is when followers are emailed, so this only reports the status.
+// After creating an offer. It is live already (20270401090000), so
+// this is where its followers hear about it.
 export async function announceNewOffer(offerId: string) {
     const supabase = await createClient();
 
@@ -15,9 +14,9 @@ export async function announceNewOffer(offerId: string) {
         .eq("id", offerId)
         .maybeSingle();
 
+    // A draft, or something an admin has suspended: nobody is
+    // emailed about an offer customers cannot see.
     if (offer?.approval_status !== "approved") {
-        // Waiting for review, which nobody was being told about.
-        await offerWaitingForReview(offerId);
         return { live: false, emailed: 0 };
     }
 

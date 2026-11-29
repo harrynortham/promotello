@@ -1,8 +1,10 @@
+import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
+
 // A phone scanning the QR code on a customer's voucher, for the
 // redemptions page. Decorative: the QR pattern isn't a real code.
 export function ScanVoucherIllustration({ className = "" }: { className?: string }) {
-    const ink = "#17233B";
-    const coral = "#FF593F";
+    const ink = BRAND_INK;
+    const coral = BRAND_ACCENT;
 
     return (
         <svg
@@ -13,7 +15,7 @@ export function ScanVoucherIllustration({ className = "" }: { className?: string
         >
             {/* The customer's voucher, held behind the phone. */}
             <g transform="rotate(-8 44 74)">
-                <rect x="10" y="30" width="72" height="92" rx="10" fill="#FFF8F0" stroke={ink} strokeOpacity="0.15" />
+                <rect x="10" y="30" width="72" height="92" rx="10" fill={BRAND_PAPER} stroke={ink} strokeOpacity="0.15" />
                 <rect x="22" y="42" width="34" height="5" rx="2.5" fill={ink} fillOpacity="0.25" />
                 <rect x="22" y="53" width="22" height="5" rx="2.5" fill={coral} fillOpacity="0.45" />
 

@@ -24,7 +24,7 @@ function LoadingState() {
                     <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-lg" />
                 </div>
 
-                <div className="mt-10 rounded-xl border border-[#17233B]/10 bg-white p-6 sm:p-10">
+                <div className="mt-10 rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-10">
                     <Skeleton className="h-7 w-56 rounded-lg" />
 
                     <div className="mt-8 space-y-7">

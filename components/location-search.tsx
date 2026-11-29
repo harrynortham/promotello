@@ -223,16 +223,16 @@ function Suggestions({
                 onChoose(suggestion);
             }}
             onMouseEnter={() => setActive(index)}
-            className={`flex cursor-pointer items-center gap-3 px-4 ${big ? "min-h-14 py-3" : "py-2.5"} ${index === active ? "bg-[#FF593F]/10" : ""}`}
+            className={`flex cursor-pointer items-center gap-3 px-4 ${big ? "min-h-14 py-3" : "py-2.5"} ${index === active ? "bg-brand-accent/10" : ""}`}
         >
             {suggestion.locate ? (
-                <FiNavigation aria-hidden="true" className="shrink-0 text-[#FF593F]" />
+                <FiNavigation aria-hidden="true" className="shrink-0 text-brand-accent-text" />
             ) : (
-                <FiMapPin aria-hidden="true" className="shrink-0 text-[#17233B]/65" />
+                <FiMapPin aria-hidden="true" className="shrink-0 text-brand-ink/65" />
             )}
             <span className="min-w-0">
                 <span className={`block truncate font-medium ${big ? "text-base" : "text-sm"}`}>{suggestion.label}</span>
-                <span className="block truncate text-xs text-[#17233B]/70">{suggestion.detail}</span>
+                <span className="block truncate text-xs text-brand-ink/70">{suggestion.detail}</span>
             </span>
         </li>
     ));
@@ -248,7 +248,7 @@ function Suggestions({
 // shorter than the one next to it. Sharing the recipe means they stay
 // level if either part ever changes.
 function fieldClasses(tall: boolean) {
-    return `flex items-center gap-2 rounded-2xl border border-[#17233B]/10 bg-white px-4 py-1.5 shadow-sm ${tall ? "sm:py-2" : ""}`;
+    return `flex items-center gap-2 rounded-2xl border border-brand-ink/10 bg-white px-4 py-1.5 shadow-sm ${tall ? "sm:py-2" : ""}`;
 }
 
 // The height the control inside a field takes, matching the input in
@@ -265,7 +265,7 @@ function ClearButton({ onClear }: { onClear: () => void }) {
             type="button"
             aria-label="Show all locations"
             onClick={onClear}
-            className="shrink-0 rounded-full p-1 text-[#17233B]/65 hover:bg-[#17233B]/5 hover:text-[#17233B]"
+            className="shrink-0 rounded-full p-1 text-brand-ink/65 hover:bg-brand-ink/5 hover:text-brand-ink"
         >
             <FiX aria-hidden="true" />
         </button>
@@ -341,8 +341,8 @@ function AnchoredPicker({ places, basePath, current = null, placeholder, size = 
 
     return (
         <div className="relative">
-            <div ref={fieldRef} className={`${fieldClasses(tall)} focus-within:border-[#FF593F]/50`}>
-                <FiMapPin aria-hidden="true" className="shrink-0 text-[#FF593F]" />
+            <div ref={fieldRef} className={`${fieldClasses(tall)} focus-within:border-brand-accent-text/50`}>
+                <FiMapPin aria-hidden="true" className="shrink-0 text-brand-accent-text" />
                 <input
                     type="text"
                     role="combobox"
@@ -361,7 +361,7 @@ function AnchoredPicker({ places, basePath, current = null, placeholder, size = 
                     onFocus={() => setOpen(true)}
                     onBlur={() => setTimeout(() => setOpen(false), 120)}
                     onKeyDown={onKeyDown}
-                    className={`min-w-0 flex-1 bg-transparent text-[#17233B] outline-none placeholder:text-[#17233B]/70 ${fieldControlClasses(tall)}`}
+                    className={`min-w-0 flex-1 bg-transparent text-brand-ink outline-none placeholder:text-brand-ink/70 ${fieldControlClasses(tall)}`}
                 />
                 {current && <ClearButton onClear={() => choose({ label: "All locations", detail: "", href: basePath, remember: ALL_LOCATIONS }, close)} />}
             </div>
@@ -379,7 +379,7 @@ function AnchoredPicker({ places, basePath, current = null, placeholder, size = 
                         bottom: anchor.bottom,
                         maxHeight: anchor.maxHeight,
                     }}
-                    className="z-50 overflow-y-auto overscroll-contain rounded-2xl border border-[#17233B]/10 bg-white py-1 text-[#17233B] shadow-xl"
+                    className="z-50 overflow-y-auto overscroll-contain rounded-2xl border border-brand-ink/10 bg-white py-1 text-brand-ink shadow-xl"
                 >
                     <Suggestions
                         listId={listId}
@@ -393,7 +393,7 @@ function AnchoredPicker({ places, basePath, current = null, placeholder, size = 
             )}
 
             {message && (
-                <p role="status" className="mt-2 text-xs text-[#17233B]/70">
+                <p role="status" className="mt-2 text-xs text-brand-ink/70">
                     {message}
                 </p>
             )}
@@ -413,12 +413,12 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
     return (
         <div>
             <div className={fieldClasses(tall)}>
-                <FiMapPin aria-hidden="true" className="shrink-0 text-[#FF593F]" />
+                <FiMapPin aria-hidden="true" className="shrink-0 text-brand-accent-text" />
 
                 <Dialog open={open} onOpenChange={setOpen}>
                     <DialogTrigger
                         aria-label="Location"
-                        className={`flex min-w-0 flex-1 cursor-pointer items-center truncate bg-transparent text-left outline-none focus-visible:underline ${fieldControlClasses(tall)} ${current ? "text-[#17233B]" : "text-[#17233B]/70"}`}
+                        className={`flex min-w-0 flex-1 cursor-pointer items-center truncate bg-transparent text-left outline-none focus-visible:underline ${fieldControlClasses(tall)} ${current ? "text-brand-ink" : "text-brand-ink/70"}`}
                     >
                         {current ? current.name : (placeholder ?? examplePlaceholder(places))}
                     </DialogTrigger>
@@ -435,8 +435,8 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
                         <div ref={panelRef} tabIndex={-1} className="flex min-h-0 flex-col p-4 outline-none">
                             <DialogTitle className="text-lg font-semibold">Where?</DialogTitle>
 
-                            <div className="mt-3 flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-[#17233B]/10 bg-white px-4 focus-within:border-[#FF593F]/50">
-                                <FiMapPin aria-hidden="true" className="shrink-0 text-[#FF593F]" />
+                            <div className="mt-3 flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-brand-ink/10 bg-white px-4 focus-within:border-brand-accent-text/50">
+                                <FiMapPin aria-hidden="true" className="shrink-0 text-brand-accent-text" />
                                 <input
                                     type="text"
                                     role="combobox"
@@ -450,7 +450,7 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
                                         setQuery(event.target.value);
                                         setActive(0);
                                     }}
-                                    className="min-w-0 flex-1 bg-transparent text-base text-[#17233B] outline-none placeholder:text-[#17233B]/70"
+                                    className="min-w-0 flex-1 bg-transparent text-base text-brand-ink outline-none placeholder:text-brand-ink/70"
                                 />
                             </div>
 
@@ -459,7 +459,7 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
                                     id={listId}
                                     role="listbox"
                                     aria-label="Locations"
-                                    className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-[#17233B]"
+                                    className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-brand-ink"
                                 >
                                     <Suggestions
                                         listId={listId}
@@ -471,7 +471,7 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
                                     />
                                 </ul>
                             ) : (
-                                <p className="px-4 py-8 text-center text-sm text-[#17233B]/70">
+                                <p className="px-4 py-8 text-center text-sm text-brand-ink/70">
                                     Nowhere by that name.
                                 </p>
                             )}
@@ -483,7 +483,7 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
             </div>
 
             {message && (
-                <p role="status" className="mt-2 text-xs text-[#17233B]/70">
+                <p role="status" className="mt-2 text-xs text-brand-ink/70">
                     {message}
                 </p>
             )}

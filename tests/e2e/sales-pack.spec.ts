@@ -2,6 +2,16 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
+import { DIRECTORY_ENABLED } from "../../lib/features";
+import {
+    SHEETS,
+    cardSheet,
+    directorySheet,
+    offerSheet,
+    posterSheet,
+    priceSheet,
+    reportSheet,
+} from "../../lib/sales-pack";
 import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
 
 // A business only we can see, and the six sheets printed off it
@@ -103,12 +113,15 @@ test("a business with demo_at set is ours alone, in the API and on the page", as
         const anon = await (await browser.newContext()).newPage();
         await anon.goto(`/businesses/${business.slug}`, { timeout: 90_000 });
         await expect(
-            anon.getByRole("heading", { level: 1, name: /couldn.t find/i }),
+            anon.getByRole("heading", { level: 1, name: "Nothing here." }),
         ).toBeVisible({ timeout: 60_000 });
+        await expect(anon.locator("body")).not.toContainText(business.name);
 
-        // Nor is it in the directory.
-        await anon.goto("/businesses", { timeout: 90_000 });
-        await expect(anon.getByText(business.name)).toHaveCount(0);
+        // Nor is it in the directory, while there is one.
+        if (DIRECTORY_ENABLED) {
+            await anon.goto("/businesses", { timeout: 90_000 });
+            await expect(anon.getByText(business.name)).toHaveCount(0);
+        }
 
         // We can see all of it.
         await admin.from("platform_admins").insert({ user_id: businessUserId });
@@ -137,46 +150,46 @@ test("the pack prints seven sheets off a business's own card, offer and report",
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        // The link is ours: a business owner is not shown a page of our
-        // prices inside their own dashboard.
-        await page.goto(`/business/${businessId}`, { timeout: 120_000 });
-        await expect(page.getByRole("button", { name: "Sales pack" })).toBeVisible({
-            timeout: 90_000,
-        });
+        // The way to it is "The sales pack" on /admin/demo, beside the
+        // other things to show somebody -- not a button in a business's
+        // own dashboard, where it used to be. That it is not there is
+        // guarded by "the link is not for owners" below; this test is
+        // the sheets.
 
         await page.emulateMedia({ media: "print" });
         await page.goto(`/sales-pack/${businessId}`, { timeout: 120_000 });
 
         await expect(page).toHaveTitle(/Promotello$/, { timeout: 60_000 });
 
-        for (const heading of [
-            "A poster in your window, and who scanned it",
-            "The card they keep on their phone",
-            "An offer that puts somebody through the door this week",
-            "Where people find you",
-            "What you get, and what it costs",
-            "The number nobody else can print",
+        // The sheets and their words are lib/sales-pack.ts, so the test
+        // reads them from there rather than keeping a second copy that
+        // drifts. The directory sheet became "Your bio page" when the
+        // directory stopped being reachable.
+        for (const sheet of [
+            directorySheet,
+            posterSheet,
+            offerSheet,
+            cardSheet,
+            priceSheet,
+            reportSheet,
         ]) {
-            await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+            await expect(
+                page.getByRole("heading", { name: sheet.heading }),
+                sheet.heading,
+            ).toBeVisible();
         }
 
         // Seven sheets, each with its own footer, in the order the
         // README sells in: an offer puts somebody through the door, the
         // card brings them back.
-        await expect(page.getByText("of 7 · promotello.com")).toHaveCount(7);
+        await expect(page.getByText(`of ${SHEETS.length} · promotello.com`)).toHaveCount(
+            SHEETS.length,
+        );
 
         const sheets = await page.locator("main > section").evaluateAll((all) =>
             all.map((sheet) => sheet.getAttribute("aria-label")),
         );
-        expect(sheets).toEqual([
-            "What this does",
-            "The directory",
-            "The poster",
-            "The offers",
-            "The card",
-            "What you get",
-            "The numbers",
-        ]);
+        expect(sheets).toEqual([...SHEETS]);
 
         // It is a leave-behind, so it has to come off a printer
         // looking like the thing it is selling. Browsers drop every
@@ -192,7 +205,16 @@ test("the pack prints seven sheets off a business's own card, offer and report",
             };
         });
 
-        expect(printed.background, "the navy block is still navy on paper").toBe("rgb(23, 35, 59)");
+        // Not a particular colour -- it is ink rather than the old navy
+        // since the restyle, and it may change again. What has to hold
+        // is that the block still has a colour on paper and that the
+        // browser is told to print it.
+        expect(printed.background, "the block still has a fill on paper").not.toBe(
+            "rgba(0, 0, 0, 0)",
+        );
+        expect(printed.background, "and it is a dark one, with white text on it").toMatch(
+            /^rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)$/,
+        );
         expect(printed.adjust, "and the browser is told to print it").toBe("exact");
 
         // The features and the prices are read from the product, not
@@ -200,7 +222,7 @@ test("the pack prints seven sheets off a business's own card, offer and report",
         await expect(page.getByText("Monthly report by email")).toBeVisible();
         await expect(page.getByText("£39/mo")).toBeVisible();
 
-        // The seeded business has no loyalty card, so that sheet says
+        // The seeded business has no stamp card, so that sheet says
         // so rather than printing an empty box.
         await expect(page.getByText("An example, until yours has one").first()).toBeVisible();
     } finally {
@@ -215,9 +237,11 @@ test("the pack is not for strangers, and the link is not for owners", async ({ b
     // A customer with no business of their own.
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
     await customer.goto(`/sales-pack/${businessId}`, { timeout: 120_000 });
-    // The site-wide not-found, which is a different page from the one
-    // the directory shows for a business (and worded differently).
-    await expect(customer.getByText(/Error 404/)).toBeVisible({ timeout: 90_000 });
+    // The site-wide not-found (docs/restyle/mockups/61), which is a
+    // different page from the one a business address shows.
+    await expect(
+        customer.getByRole("heading", { level: 1, name: "Nothing here." }),
+    ).toBeVisible({ timeout: 90_000 });
 
     // The owner, with nobody's admin hat on: no link to it.
     const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();

@@ -97,16 +97,16 @@ async function BuildPreview({ params }: PageProps) {
                     Build {lead.name} a page
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     Everything else comes from the lead. These are the parts it can&rsquo;t know.
                 </p>
             </div>
 
-            <Card className="border-[#17233B]/10">
+            <Card className="border-brand-ink/10">
                 <CardContent className="p-6 sm:p-8">
                     {missing.length > 0 ? (
                         <div className="space-y-4 text-sm">
-                            <p className="leading-6 text-[#17233B]/70">
+                            <p className="leading-6 text-brand-ink/70">
                                 The lead still needs <strong>{missing.join(", ")}</strong> before a
                                 page can be built from it.
                             </p>

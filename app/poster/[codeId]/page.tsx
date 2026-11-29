@@ -16,6 +16,8 @@ import { posterSize, sheetSize } from "@/lib/poster-sizes";
 // title gave every poster a business ever printed the same name and a
 // dialog asking to overwrite the last one. The title says which poster
 // this is: the business, the spot it is for, and the paper.
+import { stillRunning } from "@/lib/offers";
+
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
     const robots = { index: false, follow: false };
     const [{ codeId }, { size: sizeParam }] = await Promise.all([params, searchParams]);
@@ -117,7 +119,7 @@ async function Poster({ params, searchParams }: PageProps) {
             .eq("id", qr.offer_id)
             .eq("business_id", qr.business_id)
             .eq("approval_status", "approved")
-            .gte("expires_at", todayIso())
+            .or(stillRunning(todayIso()))
             .is("plan_paused_at", null)
             .limit(1)
         : Promise.resolve({ data: [] as { title: string; discount: string; description: string }[] });
@@ -234,13 +236,13 @@ async function Poster({ params, searchParams }: PageProps) {
                             // horizontal one.
                             dims.copies === 4
                                 ? copy % 2 === 1
-                                    ? "border-l border-dashed border-[#17233B]/30"
+                                    ? "border-l border-dashed border-brand-ink/30"
                                     : ""
                                 : copy > 0
-                                    ? "border-l border-dashed border-[#17233B]/30"
+                                    ? "border-l border-dashed border-brand-ink/30"
                                     : "",
                             dims.copies === 4 && copy >= 2
-                                ? "border-t border-dashed border-[#17233B]/30"
+                                ? "border-t border-dashed border-brand-ink/30"
                                 : "",
                         ]
                             .filter(Boolean)

@@ -3,6 +3,25 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
+import { setupSteps, type SetupState } from "../../lib/setup-steps";
+
+// A business that has done none of it. Spelled out rather than cast, so
+// a step added to SetupState has to be answered here too.
+const NOTHING_DONE: SetupState = {
+    hasLogo: false,
+    choseHandle: false,
+    choseColour: false,
+    hasDescription: false,
+    hasAddress: false,
+    hasHours: false,
+    hasCover: false,
+    sentForReview: false,
+    hasOffer: false,
+};
+
+// However many the flow has, read from the list itself.
+const STEPS = setupSteps(NOTHING_DONE);
+const done = (finished: number) => `${finished} of ${STEPS.length} done`;
 
 const admin = () =>
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -47,10 +66,22 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // It opens on the first thing that is missing, and shows the page
         // being built beside it.
         await expect(page.getByRole("heading", { name: /Let's finish your page/ })).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByRole("heading", { name: "Add your logo", level: 2 })).toBeVisible();
-        await expect(page.getByText("0 of 6 done").first()).toBeVisible();
+        // The flow opens on the handle now, not the logo: /@handle made
+        // the address the first thing asked, because it is the one thing
+        // here that is hard to change once it is in a bio.
+        await expect(page.getByRole("heading", { name: STEPS[0].title, level: 2 })).toBeVisible();
+        await expect(page.getByText(done(0)).first()).toBeVisible();
         await expect(page.getByText("Your page so far").first()).toBeVisible();
         await expect(page.getByText(name).first()).toBeVisible();
+
+        // One is suggested from their name, and keeping it is the answer
+        // most will give.
+        await page.getByRole("button", { name: /^(Keep|Use) this one$/ }).click();
+
+        await expect(page.getByRole("heading", { name: "Pick your colour", level: 2 })).toBeVisible();
+        await page.getByRole("button", { name: "Use this colour" }).click();
+
+        await expect(page.getByRole("heading", { name: "Add your logo", level: 2 })).toBeVisible();
 
         // A picture can wait; the words can't.
         await page.getByRole("button", { name: "I'll add it later" }).click();
@@ -62,7 +93,8 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         await page.getByRole("button", { name: "Save and continue" }).click();
 
         await expect(page.getByRole("heading", { name: "Where to find you", level: 2 })).toBeVisible();
-        await expect(page.getByText("1 of 6 done").first()).toBeVisible();
+        // The handle, the colour and the description.
+        await expect(page.getByText(done(3)).first()).toBeVisible();
         await page.locator("#setup-address-1").fill("12 Cotham Hill");
         await page.locator("#region").selectOption("Cotham");
         await page.locator("#postalCode").fill("BS6 6DF");
@@ -86,7 +118,10 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // logo to hand could otherwise never go live.
         await expect(page.getByRole("heading", { name: "Send your page to us", level: 2 })).toHaveCount(0);
         await expect(page.getByRole("button", { name: `Send ${name} for review` })).toHaveCount(0);
-        await expect(page.getByText("3 of 6 done")).toBeVisible({ timeout: 15_000 });
+        // And now the address and the hours on top of those three. Both
+        // pictures were left for later and the first offer is not part
+        // of this flow.
+        await expect(page.getByText(done(5))).toBeVisible({ timeout: 15_000 });
 
         // A hand-off nobody is told about would be worse than the button
         // it replaced, so the flow says it as it happens.

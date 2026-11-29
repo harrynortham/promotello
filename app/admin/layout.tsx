@@ -88,7 +88,7 @@ async function AdminContent({ children }: { children: ReactNode }) {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <AdminAppHeader />
 
             <div className="flex-1 px-6 py-8 sm:px-10 lg:py-12">
@@ -109,7 +109,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 </div>
             </div>
 
-            <AppFooter variant="admin" />
+            <AppFooter />
         </div>
     );
 }

@@ -65,8 +65,8 @@ type Program = {
 
 const errorMessages: Record<string, string> = {
     invalid: "Choose between 3 and 20 stamps and describe the reward in 2 to 80 characters.",
-    pro: "Loyalty cards are part of Pro. Upgrade to start a stamp card.",
-    save: "We couldn't save the loyalty card. Please try again.",
+    pro: "Stamp cards are part of Pro. Upgrade to start a stamp card.",
+    save: "We couldn't save the stamp card. Please try again.",
     name: "You have had a card with that name before, so this one needs a different name — even a closed card keeps hold of its own.",
     frozen: "Customers are collecting that card, so its stamps and reward stay as they are. Start a new card to change the deal.",
     code: "That doesn't look like a card code. Codes are 10 letters and numbers.",
@@ -122,7 +122,7 @@ function Pager({
                 <span />
             )}
 
-            <span className="text-sm text-[#17233B]/65">
+            <span className="text-sm text-brand-ink/65">
                 Page {page} of {totalPages}
             </span>
 
@@ -256,17 +256,17 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
     const basePath = `/business/${businessId}/loyalty`;
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                            Loyalty card
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+                            Stamp card
                         </p>
                         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                             Reward your regulars
                         </h1>
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             A digital stamp card customers keep on their phone.
                             Staff scan the customer&apos;s card to add a stamp,
                             so nobody can stamp their own.
@@ -303,7 +303,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
 
                 {saved && !error && (
                     <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
-                        <AlertTitle>Loyalty card saved</AlertTitle>
+                        <AlertTitle>Stamp card saved</AlertTitle>
                         {/* The business page is the quiet half of this: it
                             reaches people already looking us up. A poster
                             by the till reaches the ones standing in front
@@ -321,7 +321,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 render={<Link href={`/business/${businessId}/qr/new?for=loyalty`} />}
                                 nativeButton={false}
                                 size="sm"
-                                className="mt-4 bg-[#17233B] text-white hover:bg-[#17233B]/90"
+                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
                             >
                                 Make a poster for this card
                                 <FiArrowRight aria-hidden="true" />
@@ -360,13 +360,13 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                             businessLogoUrl={business?.logo_url ?? null}
                             suggested={fromEmail.card}
                             program={null}
-                            submitLabel="Start loyalty card"
+                            submitLabel="Start stamp card"
                             locked={!hasPro}
                             trialLength={freeFor(await trialOnOffer())}
                 trialSpent={trialSpent}
                         />
                     ) : (
-                        <p className="mt-8 text-[#17233B]/65">Ask a business owner or admin to set up the loyalty card.</p>
+                        <p className="mt-8 text-brand-ink/65">Ask a business owner or admin to set up the stamp card.</p>
                     )
                 ) : (
                     <>
@@ -385,8 +385,8 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                         <AlertTitle>Your card is closed to new customers</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-[#17233B]/75">
-                                A loyalty card is part of Pro. Everyone already collecting
+                            <p className="text-brand-ink/75">
+                                A stamp card is part of Pro. Everyone already collecting
                                 keeps their stamps and you can carry on stamping them —
                                 but nobody new can join until you are back on Pro.
                             </p>
@@ -395,7 +395,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 render={<Link href={`/business/${businessId}/billing`} />}
                                 nativeButton={false}
                                 size="sm"
-                                className="mt-4 bg-[#17233B] text-white hover:bg-[#17233B]/90"
+                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
                             >
                                 See the plans
                                 <FiArrowRight aria-hidden="true" />
@@ -415,11 +415,11 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     so it goes the moment they make one; the dashboard
                     checklist carries it from there to the printer. */}
                 {program && hasPro && !pointedAtCard && !saved && canManage && (
-                    <Alert className="mt-8 border-[#FF593F]/30 bg-[#FFF4E8]">
+                    <Alert className="mt-8 border-brand-accent-text/30 bg-[#E8E2D3]">
                         <AlertTitle>No poster opens this card yet</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-[#17233B]/75">
+                            <p className="text-brand-ink/75">
                                 A poster aimed at the card puts it straight on a
                                 customer&rsquo;s phone while they are standing at the
                                 counter. Without one they have to find your page first,
@@ -430,7 +430,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 render={<Link href={`/business/${businessId}/qr/new?for=loyalty`} />}
                                 nativeButton={false}
                                 size="sm"
-                                className="mt-4 bg-[#17233B] text-white hover:bg-[#17233B]/90"
+                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
                             >
                                 Make a poster for this card
                                 <FiArrowRight aria-hidden="true" />
@@ -451,20 +451,20 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 to a second is a decision rather than a build.
                                 The slot is better spent on the thing staff do
                                 every day. */}
-                            <Card className="border-[#17233B]/10">
+                            <Card className="border-brand-ink/10">
                                 <CardHeader>
                                     <CardTitle>Stamp a card</CardTitle>
                                 </CardHeader>
 
                                 <CardContent>
-                                    <p className="text-sm leading-6 text-[#17233B]/65">
+                                    <p className="text-sm leading-6 text-brand-ink/65">
                                         Scan the QR code on the customer&apos;s card, or
                                         type the code shown under it.
                                     </p>
 
                                     <ScanQrButton className="mt-5 w-full sm:w-auto" />
 
-                                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                                         Or type the code
                                     </p>
 
@@ -505,13 +505,13 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                             accent={card.card_accent}
                                             stampIcon={card.stamp_icon}
                                             active={card.is_active}
-                                            className="border-[#17233B]/10"
+                                            className="border-brand-ink/10"
                                         />
 
                                         <div className="mt-3 flex flex-wrap items-center gap-2">
                                             <p className="mr-auto text-sm font-medium">
                                                 {card.name}
-                                                <span className="ml-2 text-xs font-normal text-[#17233B]/65">
+                                                <span className="ml-2 text-xs font-normal text-brand-ink/65">
                                                     {/* "On offer" was said whatever the plan, so
                                                         the one screen named after the card was the
                                                         one screen that did not know it was shut. */}
@@ -560,8 +560,8 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 ["Stamps this week", stats.stampsThisWeek],
                                 ["Rewards given", stats.rewards],
                             ].map(([label, value]) => (
-                                <div key={label} className="rounded-xl border border-[#17233B]/10 bg-white px-5 py-4">
-                                    <dt className="text-sm text-[#17233B]/70">{label}</dt>
+                                <div key={label} className="rounded-xl border border-brand-ink/10 bg-white px-5 py-4">
+                                    <dt className="text-sm text-brand-ink/70">{label}</dt>
                                     <dd className="mt-1 text-3xl font-semibold">{value}</dd>
                                 </div>
                             ))}
@@ -571,7 +571,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                             <div id="collecting" className="mt-8 scroll-mt-24">
                                 <h3 className="text-lg font-semibold">Still being collected</h3>
 
-                                <p className="mt-1 max-w-2xl text-sm text-[#17233B]/65">
+                                <p className="mt-1 max-w-2xl text-sm text-brand-ink/65">
                                     Cards you no longer hand out. The customers holding one
                                     fill it and claim what they were promised, once — then
                                     it&rsquo;s finished
@@ -592,11 +592,11 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                         return (
                                             <li
                                                 key={card.id}
-                                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#17233B]/10 bg-white px-5 py-4"
+                                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-ink/10 bg-white px-5 py-4"
                                             >
                                                 <div>
                                                     <p className="font-medium">{card.name}</p>
-                                                    <p className="text-sm text-[#17233B]/65">
+                                                    <p className="text-sm text-brand-ink/65">
                                                         {card.stamps_required} stamps for{" "}
                                                         {card.reward.charAt(0).toLowerCase() + card.reward.slice(1)} ·{" "}
                                                         {holders.length}{" "}
@@ -640,23 +640,23 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     <section id="issued" className="mt-10 scroll-mt-24">
                         <div className="flex flex-wrap items-end justify-between gap-3">
                             <div>
-                                <h3 className="text-lg font-semibold">Loyalty cards issued</h3>
+                                <h3 className="text-lg font-semibold">Stamp cards issued</h3>
 
-                                <p className="mt-1 max-w-2xl text-sm text-[#17233B]/65">
+                                <p className="mt-1 max-w-2xl text-sm text-brand-ink/65">
                                     Every card a customer is carrying, on any of your
                                     cards, with how far along it is. The code is what
                                     they show you to be stamped.
                                 </p>
                             </div>
 
-                            <p className="text-sm text-[#17233B]/65">
+                            <p className="text-sm text-brand-ink/65">
                                 {cardList.length} {cardList.length === 1 ? "card" : "cards"}
                             </p>
                         </div>
 
-                        <Card className="mt-4 border-[#17233B]/10">
+                        <Card className="mt-4 border-brand-ink/10">
                             <CardContent>
-                            <ul className="divide-y divide-[#17233B]/10">
+                            <ul className="divide-y divide-brand-ink/10">
                                 {issuedPage.rows.map((card) => {
                                     // The card it is on, which is not
                                     // always the one being handed out:
@@ -677,13 +677,13 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                                 </span>
 
                                                 {complete && (
-                                                    <span className="rounded-full bg-[#FF593F]/10 px-2.5 py-0.5 text-xs font-semibold text-[#FF593F]">
+                                                    <span className="rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-semibold text-brand-accent-text">
                                                         Reward ready
                                                     </span>
                                                 )}
 
                                                 {finished && (
-                                                    <span className="rounded-full bg-[#17233B]/5 px-2.5 py-0.5 text-xs font-semibold text-[#17233B]/70">
+                                                    <span className="rounded-full bg-brand-ink/5 px-2.5 py-0.5 text-xs font-semibold text-brand-ink/70">
                                                         Finished
                                                     </span>
                                                 )}
@@ -691,18 +691,18 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                                 {/* Which of them it is on, once there is
                                                     more than one to be on. */}
                                                 {allCards.length > 1 && its && (
-                                                    <span className="text-xs text-[#17233B]/65">{its.name}</span>
+                                                    <span className="text-xs text-brand-ink/65">{its.name}</span>
                                                 )}
 
                                                 {card.rewards_redeemed > 0 && (
-                                                    <span className="text-xs text-[#17233B]/65">
+                                                    <span className="text-xs text-brand-ink/65">
                                                         {card.rewards_redeemed} redeemed
                                                     </span>
                                                 )}
                                             </div>
 
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#17233B]/65">
-                                                <span className="font-medium text-[#17233B]">
+                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-ink/65">
+                                                <span className="font-medium text-brand-ink">
                                                     {card.stamps} of {its?.stamps_required ?? "?"} stamps
                                                 </span>
 
@@ -727,7 +727,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                                 </ul>
 
                                 <Pager
-                                    label="Loyalty cards issued"
+                                    label="Stamp cards issued"
                                     basePath={basePath}
                                     param="issued"
                                     page={issuedPage.page}

@@ -109,7 +109,7 @@ const steps = [
     {
         art: <CompareArt />,
         title: "Where people come from",
-        body: "Page views, QR poster scans, loyalty stamps and Google review clicks are tracked separately, so you can tell print from online.",
+        body: "Page views, QR poster scans, stamps and Google review clicks are tracked separately, so you can tell print from online.",
     },
     {
         art: <OfferRowsArt />,

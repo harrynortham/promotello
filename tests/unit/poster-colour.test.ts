@@ -20,30 +20,31 @@ test("only a six-digit hex is a colour", () => {
 });
 
 test("what can be read on a colour is worked out, not assumed", () => {
-    // The brand's own two, and the extremes.
-    assert.equal(readableInk("#17233B"), "#FFFFFF", "navy");
-    assert.equal(readableInk("#FF593F"), "#FFFFFF", "coral");
+    // The extremes, and the new accent.
+    assert.equal(readableInk("#17233B"), "#FFFFFF", "a dark navy");
     assert.equal(readableInk("#000000"), "#FFFFFF");
-    assert.equal(readableInk("#FFFFFF"), "#17233B");
+    assert.equal(readableInk("#FFFFFF"), "#151412");
+    assert.equal(readableInk("#C8F53C"), "#151412", "lime");
 
     // The case this exists for: a pale brand colour, where white type
     // would disappear.
-    assert.equal(readableInk("#FFE14D"), "#17233B", "yellow");
-    assert.equal(readableInk("#BFE3C6"), "#17233B", "mint");
+    assert.equal(readableInk("#FFE14D"), "#151412", "yellow");
+    assert.equal(readableInk("#BFE3C6"), "#151412", "mint");
 
-    assert.ok(lightnessOf("#FFFFFF") > lightnessOf("#17233B"));
+    assert.ok(lightnessOf("#FFFFFF") > lightnessOf("#151412"));
 });
 
 test("a named palette is still a named palette", () => {
-    const navy = posterTheme({ colour: "navy" });
+    const lime = posterTheme({ colour: "lime" });
 
-    assert.equal(navy.header, "#17233B");
-    assert.equal(navy.accent, "#FF593F");
-    assert.equal(navy.ink, "#FFFFFF");
+    assert.equal(lime.header, "#C8F53C");
+    assert.equal(lime.ink, "#151412", "ink on every one of the eight");
 
-    // Nothing stored, or a name we have since retired.
-    assert.deepEqual(posterTheme({}), navy);
-    assert.deepEqual(posterTheme({ colour: "sunset" }), navy);
+    // Nothing stored, or a name we have since retired -- which now
+    // includes the six dark ones the restyle replaced.
+    assert.deepEqual(posterTheme({}), lime);
+    assert.deepEqual(posterTheme({ colour: "navy" }), lime);
+    assert.deepEqual(posterTheme({ colour: "sunset" }), lime);
 });
 
 test("a custom palette is theirs, with readable type on it", () => {
@@ -51,7 +52,7 @@ test("a custom palette is theirs, with readable type on it", () => {
 
     assert.equal(theme.header, "#FFE14D");
     assert.equal(theme.accent, "#2B2B2B");
-    assert.equal(theme.ink, "#17233B", "dark type on a yellow band");
+    assert.equal(theme.ink, "#151412", "dark type on a yellow band");
     assert.equal(theme.accentInk, "#FFFFFF");
 });
 
@@ -66,15 +67,15 @@ test("half a custom palette is not one", () => {
 });
 
 test("the picker opens on whatever they were looking at", () => {
-    assert.deepEqual(startingCustom("ocean"), { header: "#13404F", accent: "#2FA3A3" });
-    assert.deepEqual(startingCustom(null), { header: "#17233B", accent: "#FF593F" });
+    assert.deepEqual(startingCustom("mint"), { header: "#7CE0D3", accent: "#151412" });
+    assert.deepEqual(startingCustom(null), { header: "#C8F53C", accent: "#151412" });
 });
 
-test("a card is drawn in the business's own colours, or one of the six", () => {
-    assert.deepEqual(cardTheme({ colour: "navy" }), {
-        header: "#17233B",
-        stamp: "#FF593F",
-        ink: "#FFFFFF",
+test("a card is drawn in the business's own colours, or one of the eight", () => {
+    assert.deepEqual(cardTheme({ colour: "lime" }), {
+        header: "#C8F53C",
+        stamp: "#151412",
+        ink: "#151412",
     });
 
     // Their own pair, with ink that can be read on it.
@@ -85,17 +86,20 @@ test("a card is drawn in the business's own colours, or one of the six", () => {
     });
 
     // A pale band takes dark type.
-    assert.equal(cardTheme({ colour: "custom", header: "#FFD400", accent: "#111111" }).ink, "#17233B");
+    assert.equal(cardTheme({ colour: "custom", header: "#FFD400", accent: "#111111" }).ink, "#151412");
 
     // Half a palette is no palette: back to the name it was saved under.
     assert.deepEqual(cardTheme({ colour: "custom", header: "#0B5FFF", accent: null }), {
-        header: "#17233B",
-        stamp: "#FF593F",
-        ink: "#FFFFFF",
+        header: "#C8F53C",
+        stamp: "#151412",
+        ink: "#151412",
     });
 
     // And a card saved as custom still reads as custom in the picker.
     assert.equal(cardColourChoice("custom"), "custom");
-    assert.equal(cardColourChoice("forest"), "forest");
-    assert.equal(cardColourChoice("nonsense"), "navy");
+    assert.equal(cardColourChoice("mint"), "mint");
+    // A retired name, which now includes the six dark ones, falls back
+    // to the house colour rather than to nothing.
+    assert.equal(cardColourChoice("forest"), "lime");
+    assert.equal(cardColourChoice("nonsense"), "lime");
 });

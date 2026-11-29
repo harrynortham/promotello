@@ -89,7 +89,7 @@ export function CategoryImageField({
             />
 
             {uploading && (
-                <p className="text-sm text-[#17233B]/65" role="status">
+                <p className="text-sm text-brand-ink/65" role="status">
                     Uploading…
                 </p>
             )}

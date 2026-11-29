@@ -10,7 +10,11 @@ import { createClient } from "@/utils/supabase/server";
 // which step and what went wrong; who they are and whether the business is
 // theirs is settled here, where it can't be made up.
 
-const funnelStep: Record<SetupStepId, FunnelStepId> = {
+// Partial on purpose. The handle and colour steps are not funnel
+// milestones: adding two would change the shape of the chart and stop
+// it comparing with everything recorded before today, for two steps
+// that cannot be failed and that nothing waits on.
+const funnelStep: Partial<Record<SetupStepId, FunnelStepId>> = {
     logo: "logo_added",
     description: "description_added",
     address: "address_added",
@@ -57,7 +61,15 @@ export async function recordSetupStep(
         return;
     }
 
-    await trackOnboarding(funnelStep[step], {
+    const funnel = funnelStep[step];
+
+    // A step with no funnel milestone behind it is not an error: see
+    // the map above.
+    if (!funnel) {
+        return;
+    }
+
+    await trackOnboarding(funnel, {
         businessId,
         userId: user.id,
         event,

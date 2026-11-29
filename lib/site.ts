@@ -1,3 +1,5 @@
+import { DIRECTORY_ENABLED } from "@/lib/features";
+
 export const siteName = "Promotello";
 
 // Canonical origin for metadata, the sitemap and structured data.
@@ -5,8 +7,18 @@ export const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.promotello.com"
 ).replace(/\/$/, "");
 
-export const siteDescription =
-    "Discover discounts and offers from local shops, cafés and businesses near you.";
+// What the site says it is, in search results and link previews.
+//
+// Two answers, because there are two sites: while the directory is
+// hidden there is nothing for a customer to browse, and promising
+// them offers near them is promising a page that redirects home.
+export const siteDescription = DIRECTORY_ENABLED
+    ? "Discover discounts and offers from local shops, cafés and businesses near you."
+    : "One link for your Instagram bio, with your offers, your stamp card and your hours on it. Free for local businesses.";
+
+export const siteTagline = DIRECTORY_ENABLED
+    ? "Local offers from businesses near you"
+    : "Get the street through your door";
 
 export function absoluteUrl(path: string) {
     return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;

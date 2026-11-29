@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
     availabilityLine,
+    availabilityParts,
     enforcedSchedule,
     formatSchedule,
     isAudience,
@@ -143,4 +144,32 @@ test("a line that isn't the one the columns would write is legacy", () => {
     assert.equal(isLegacyAvailability("Weekdays", { days: weekdays }), false);
     // Whitespace is not a difference worth asking a business about.
     assert.equal(isLegacyAvailability("  Any time  ", {}), false);
+});
+
+// The editor (mockup 57) has no "When can it be used?" radio: the day
+// pills and the time fields are the whole answer. Without `when` set,
+// what was filled in has to count, or Monday and Tuesday read as
+// "Any time".
+test("without the radio, the days and times still count", () => {
+    const line = (values: Parameters<typeof availabilityParts>[0]) =>
+        availabilityLine(availabilityParts(values));
+
+    assert.equal(line({ availableDays: [1, 2], availableFrom: "", availableUntil: "" }), "Mon, Tue");
+    assert.equal(
+        line({ availableDays: [1, 2, 3, 4, 5], availableFrom: "", availableUntil: "" }),
+        "Weekdays",
+    );
+    assert.equal(line({ availableDays: [6, 0], availableFrom: "", availableUntil: "" }), "Weekends");
+    assert.equal(line({ availableDays: [1], availableFrom: "", availableUntil: "" }), "Mondays");
+    assert.equal(
+        line({ availableDays: [], availableFrom: "09:00", availableUntil: "11:00" }),
+        "Every day, 9am–11am",
+    );
+    assert.equal(line({ availableDays: [], availableFrom: "", availableUntil: "" }), "Any time");
+
+    // The screens that still ask keep their old behaviour.
+    assert.equal(
+        line({ when: "any", availableDays: [1, 2], availableFrom: "", availableUntil: "" }),
+        "Any time",
+    );
 });

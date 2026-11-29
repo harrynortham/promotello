@@ -1,165 +1,104 @@
 import Link from "next/link";
-import {
-    FiArrowRight,
-    FiCompass,
-    FiGift,
-    FiMapPin,
-} from "react-icons/fi";
 
-import { Button } from "@/components/ui/button";
+import { TearLine } from "@/components/brand-shapes";
+import { HandleLookup } from "@/components/handle-lookup";
+import { Wordmark } from "@/components/wordmark";
 
-const destinations = [
-    {
-        title: "Explore local deals",
-        description: "Find your next favourite place.",
-        href: "/explore",
-        icon: FiCompass,
-    },
-    {
-        title: "Browse offers",
-        description: "Discover something worth making plans for.",
-        href: "/offers",
-        icon: FiGift,
-    },
-    {
-        title: "Meet local businesses",
-        description: "See what’s around the corner.",
-        href: "/businesses",
-        icon: FiMapPin,
-    },
-];
-
+// docs/restyle/mockups/61-404-page.html.
+//
+// What was here sent people to Explore, Browse offers and Meet local
+// businesses -- three addresses that redirect home since the
+// directory went dark. A 404 whose own suggestions are dead ends is
+// worse than the 404.
+//
+// The handle box is the mockup's, and it earns its place: most of the
+// 404s we will get are a mistyped or out-of-date shop address, and
+// that is the one thing somebody standing in a shop doorway can fix
+// themselves.
 export default function NotFound() {
     return (
-        <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#FFF8F0] text-[#17233B]">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-32 -top-32 -z-10 size-[30rem] rounded-full bg-[#FF593F]/10 blur-3xl"
-            />
+        <main className="flex min-h-dvh flex-col bg-brand-ink px-5 py-6 text-brand-paper">
+            <header className="mx-auto w-full max-w-[1120px]">
+                <Wordmark />
+            </header>
 
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-32 -left-32 -z-10 size-96 rounded-full bg-[#17233B]/5 blur-3xl"
-            />
+            <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-wrap items-center gap-x-12 gap-y-12 py-10">
+              <div className="min-w-0 flex-[3_1_380px]">
+                <span className="inline-flex w-fit rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
+                    Wrong door
+                </span>
 
-            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-10 sm:px-10 sm:py-16">
-                <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                            A little off the beaten track
-                        </p>
+                <h1 className="mt-6 font-heading text-6xl font-extrabold leading-[0.9] tracking-tight sm:text-7xl">
+                    Nothing here.
+                </h1>
 
-                        <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                            This wasn’t the discovery you had in mind.
-                        </h1>
+                <p className="mt-5 max-w-xl text-lg leading-8 text-[#D9D4C8]">
+                    We can&apos;t find that page. The link might be old, or there&apos;s a typo in
+                    the address.
+                </p>
 
-                        <p className="mt-5 max-w-lg text-lg leading-8 text-[#17233B]/65">
-                            We couldn’t find this page. The link may have
-                            changed, or the page may no longer be available.
-                            Let’s find you somewhere worth visiting.
-                        </p>
-
-                        <div className="mt-8 flex flex-wrap gap-3">
-                            <Button
-                                render={<Link href="/explore" />}
-                                nativeButton={false}
-                                size="lg"
-                            >
-                                Find a local favourite
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
-
-                            <Button
-                                render={<Link href="/" />}
-                                nativeButton={false}
-                                variant="outline"
-                                size="lg"
-                            >
-                                Return home
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div
-                        aria-hidden="true"
-                        className="relative flex min-h-72 items-center justify-center rounded-[2rem] border border-[#17233B]/10 bg-white/70 px-6 py-12 sm:min-h-96"
+                <div className="mt-8 flex flex-wrap gap-3">
+                    <Link
+                        href="/"
+                        className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
                     >
-                        <div className="absolute left-8 top-8 size-12 rounded-full border-2 border-dashed border-[#FF593F]/30" />
+                        Back to the start
+                    </Link>
 
-                        <div className="absolute bottom-8 right-8 size-20 rounded-full bg-[#FFF4E8]" />
-
-                        <div className="relative text-center">
-                            <div className="flex items-center justify-center gap-2 text-[7rem] font-semibold leading-none tracking-tighter sm:text-[10rem]">
-                                <span>4</span>
-
-                                <span className="relative flex size-24 items-center justify-center rounded-full bg-[#FF593F] sm:size-36">
-                                    <FiCompass className="size-14 text-white sm:size-20" />
-                                </span>
-
-                                <span>4</span>
-                            </div>
-
-                            <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#17233B] px-4 py-2 text-xs font-medium text-white">
-                                <FiMapPin className="size-3.5" />
-                                Good discoveries are still nearby
-                            </span>
-                        </div>
-                    </div>
+                    <Link
+                        href="/help"
+                        className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
+                    >
+                        Get help
+                    </Link>
                 </div>
 
-                <nav
-                    aria-label="Suggested destinations"
-                    className="mt-14 grid gap-4 sm:mt-20 md:grid-cols-3"
-                >
-                    {destinations.map((destination) => {
-                        const Icon = destination.icon;
+                <HandleLookup />
+              </div>
 
-                        return (
-                            <Link
-                                key={destination.href}
-                                href={destination.href}
-                                className="group flex items-start gap-4 rounded-2xl border border-[#17233B]/10 bg-white p-5 transition-colors hover:border-[#FF593F]/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                            >
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FF593F]/10 text-[#FF593F]">
-                                    <Icon
-                                        aria-hidden="true"
-                                        className="size-5"
-                                    />
-                                </span>
+              {/* The mockup's ticket: admit none. Built from the same
+                  shapes as a real offer, which is the joke. */}
+              <div aria-hidden="true" className="flex min-w-0 flex-[1_1_340px] justify-center">
+                  <div
+                      className="w-full max-w-[420px] rounded-[26px] bg-brand-accent px-10 pb-7 pt-8 text-brand-ink"
+                      style={{ transform: "rotate(4deg)" }}
+                  >
+                      <span className="text-[13px] font-semibold uppercase tracking-[1.4px]">
+                          Admit none
+                      </span>
 
-                                <div className="flex-1">
-                                    <p className="font-semibold">
-                                        {destination.title}
-                                    </p>
+                      <p className="mt-3 font-heading text-[clamp(96px,13vw,168px)] font-extrabold leading-[0.82] tracking-[-6px]">
+                          404
+                      </p>
 
-                                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
-                                        {destination.description}
-                                    </p>
-                                </div>
+                      <TearLine className="mt-3.5 border-t-[3px] border-brand-ink/80" />
 
-                                <FiArrowRight
-                                    aria-hidden="true"
-                                    className="mt-1 size-4 shrink-0 text-[#17233B]/65 transition-transform group-hover:translate-x-1"
-                                />
-                            </Link>
-                        );
-                    })}
-                </nav>
+                      <span className="mt-3.5 flex justify-between gap-2.5 text-sm font-semibold">
+                          <span>Page not found</span>
+                          <span>No such address</span>
+                      </span>
+                  </div>
+              </div>
+            </div>
 
-                <p className="mt-8 text-center text-sm text-[#17233B]/70">
-                    Looking for the business side?{" "}
+            <nav
+                aria-label="Other places to go"
+                className="mx-auto flex w-full max-w-[1120px] flex-wrap gap-x-7 gap-y-1.5 border-t border-[#3A3731] pt-3.5"
+            >
+                {[
+                    ["How it works", "/how-it-works"],
+                    ["Features", "/features"],
+                    ["Pricing", "/pricing"],
+                ].map(([label, href]) => (
                     <Link
-                        href="/business"
-                        className="font-medium text-[#17233B] underline underline-offset-4"
+                        key={href}
+                        href={href}
+                        className="flex min-h-11 items-center text-[15px] font-semibold text-brand-paper/70 hover:text-brand-paper"
                     >
-                        Visit Promotello for business
+                        {label}
                     </Link>
-                </p>
-            </div>
-
-            <div className="px-6 py-6 text-center text-xs text-[#17233B]/65">
-                Error 404 · Page not found
-            </div>
+                ))}
+            </nav>
         </main>
     );
 }

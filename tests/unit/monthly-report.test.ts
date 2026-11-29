@@ -118,7 +118,7 @@ test("a payload with no flag is the full report", () => {
         "October",
     );
 
-    assert.match(email.text, /Customer visits \(vouchers used and loyalty stamps\): 2/);
+    assert.match(email.text, /Customer visits \(vouchers used and stamps\): 2/);
 });
 
 // A month of nothing is a sentence and a nudge on either plan: a grid
@@ -138,5 +138,19 @@ test("a month of nothing reads the same on both", () => {
 
         assert.match(email.text, /Nothing came through Promotello in October/);
         assert.ok(!email.text.includes("Views of your page and offers"));
+    }
+});
+
+// The email palette is pasted into style attributes inside template
+// literals (lib/brand.ts). A hex moved into a plain string would send
+// the characters "${BRAND_FAINT}" to an inbox, and tsc would not
+// notice, because it is valid text.
+test("no colour constant reaches an inbox as its own name", () => {
+    const email = monthlyReportEmail(report({ visits: some(61, 44), claims: some(23) }, 38), "sam@example.com", "October");
+
+    assert.doesNotMatch(email.html, /\$\{[A-Za-z_]+\}/);
+
+    for (const stale of ["#17233B", "#45506a", "#6b7387", "#aab1c2"]) {
+        assert.ok(!email.html.includes(stale), `${stale} is still in the report email`);
     }
 });

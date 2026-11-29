@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { stillRunning } from "@/lib/offers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
@@ -86,7 +87,7 @@ function describeTarget(target: ReturnType<typeof qrTarget>) {
     }
 
     if (target.kind === "card") {
-        return "your loyalty card, ready to join";
+        return "your stamp card, ready to join";
     }
 
     if (target.kind === "follow") {
@@ -147,7 +148,7 @@ async function QrContent({ params, searchParams }: PageProps) {
             .select("id, title, discount, description, approval_status")
             .eq("business_id", businessId)
             .in("approval_status", ["approved", "pending"])
-            .gte("expires_at", today)
+            .or(stillRunning(today))
             .is("plan_paused_at", null)
             .order("created_at", { ascending: false }),
         supabase
@@ -225,28 +226,28 @@ async function QrContent({ params, searchParams }: PageProps) {
     const previewSvg = await qrSvg(previewLink);
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             QR posters
                         </p>
                         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                             Turn passers-by into customers
                         </h1>
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             Put a QR poster in your window, by the till or on
                             tables. A scan opens whatever you point it at —
                             your business profile page, one offer, or your
-                            loyalty card — and you see how many scans each
+                            stamp card — and you see how many scans each
                             spot gets.
                         </p>
                         {/* The sheets have existed for weeks and were
                             never presented as a set. A business that
                             knows it is printing a kit prints all of it;
                             one choosing between A4 and A6 prints one. */}
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-sm leading-6 text-brand-ink/65">
                             Every poster prints as a kit: <strong className="font-semibold">A4</strong>{" "}
                             for the window, <strong className="font-semibold">A5</strong> for the
                             counter, and <strong className="font-semibold">four to a sheet</strong>{" "}
@@ -318,7 +319,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {!hasPro && (
-                    <Alert className="mt-8 border-[#FF593F]/30 bg-[#FF593F]/5">
+                    <Alert className="mt-8 border-brand-accent-text/30 bg-brand-accent/5">
                         {/* Posters made on Pro are kept after a downgrade,
                             because they are printed and in a window. So
                             this counter could say "3 of 1 poster used",
@@ -335,7 +336,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                 : "Get a poster in every spot, and compare which placements bring people in."}{" "}
                             <Link
                                 href={`/business/${businessId}/billing`}
-                                className="font-medium text-[#FF593F]"
+                                className="font-medium text-brand-accent-text"
                             >
                                 Upgrade to Pro
                             </Link>
@@ -344,7 +345,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {canManage && !isLive && (
-                    <Alert className="mt-8 border-[#17233B]/15 bg-white">
+                    <Alert className="mt-8 border-brand-ink/15 bg-white">
                         <AlertTitle>Make it now, put it up when your page is live</AlertTitle>
                         <AlertDescription>
                             A scan opens your page, and we are still reading that — usually
@@ -362,7 +363,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                     else on the page to look at. After that the page is the
                     list, and the form has /qr/new to itself. */}
                 {canManage && !atFreeLimit && qrCodes.length === 0 && (
-                    <Card id="create-qr" className="mt-8 overflow-visible scroll-mt-8 border-[#17233B]/10">
+                    <Card id="create-qr" className="mt-8 overflow-visible scroll-mt-8 border-brand-ink/10">
                         <CardHeader>
                             <CardTitle>Make a poster</CardTitle>
                         </CardHeader>
@@ -396,9 +397,9 @@ async function QrContent({ params, searchParams }: PageProps) {
 
                 <section className="mt-10">
                     {qrCodes.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#17233B]/20 bg-white px-6 py-14 text-center">
+                        <div className="rounded-xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
                             <h2 className="text-xl font-semibold">No posters yet</h2>
-                            <p className="mx-auto mt-2 max-w-md text-[#17233B]/65">
+                            <p className="mx-auto mt-2 max-w-md text-brand-ink/65">
                                 {isLive
                                     ? "Make your first one above, print it and put it in your window."
                                     : "Make yours above. It starts working the moment your page is live."}
@@ -407,8 +408,8 @@ async function QrContent({ params, searchParams }: PageProps) {
                     ) : (
                         <div className="grid gap-5 md:grid-cols-2">
                             {canManage && isLive && (
-                                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#17233B]/20 bg-white p-8 text-center">
-                                    <span className="flex size-12 items-center justify-center rounded-full bg-[#FF593F]/10 text-[#FF593F]">
+                                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8 text-center">
+                                    <span className="flex size-12 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
                                         <FiPlus aria-hidden="true" className="size-5" />
                                     </span>
 
@@ -418,7 +419,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                 Add another poster
                                             </h2>
 
-                                            <p className="mt-2 max-w-xs text-sm leading-6 text-[#17233B]/65">
+                                            <p className="mt-2 max-w-xs text-sm leading-6 text-brand-ink/65">
                                                 The Free plan includes one poster. Pro gives
                                                 you one for every spot, so you can see which
                                                 placement brings people in.
@@ -428,7 +429,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                 render={<Link href={`/business/${businessId}/billing`} />}
                                                 nativeButton={false}
                                                 size="lg"
-                                                className="mt-5 bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                                                className="mt-5 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                                             >
                                                 Upgrade to Pro
                                             </Button>
@@ -439,7 +440,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                 Add another poster
                                             </h2>
 
-                                            <p className="mt-2 max-w-xs text-sm leading-6 text-[#17233B]/65">
+                                            <p className="mt-2 max-w-xs text-sm leading-6 text-brand-ink/65">
                                                 One per spot: your window, the till, the
                                                 tables. Each one counts its own scans.
                                             </p>
@@ -448,7 +449,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                 render={<Link href={`/business/${businessId}/qr/new`} />}
                                                 nativeButton={false}
                                                 size="lg"
-                                                className="mt-5 bg-[#FF593F] text-white hover:bg-[#FF593F]/90"
+                                                className="mt-5 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                                             >
                                                 Make a poster
                                             </Button>
@@ -472,21 +473,21 @@ async function QrContent({ params, searchParams }: PageProps) {
                                 const link = qrLink(origin, code.code);
 
                                 return (
-                                    <Card key={code.id} className="border-[#17233B]/10">
+                                    <Card key={code.id} className="border-brand-ink/10">
                                         <CardContent className="flex flex-col gap-5 p-6 sm:flex-row">
                                             <div
-                                                className="size-32 shrink-0 rounded-xl border border-[#17233B]/10 bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
+                                                className="size-32 shrink-0 rounded-xl border border-brand-ink/10 bg-white p-2 [&>svg]:h-full [&>svg]:w-full"
                                                 dangerouslySetInnerHTML={{ __html: svgs[index] }}
                                             />
 
                                             <div className="min-w-0 flex-1">
                                                 <h2 className="text-lg font-semibold">{code.label}</h2>
-                                                <p className="mt-1 text-sm text-[#17233B]/70">
+                                                <p className="mt-1 text-sm text-brand-ink/70">
                                                     Opens{" "}
                                                     {target.kind === "offer" && target.name
                                                         ? `“${target.name}” offer`
                                                         : target.kind === "card"
-                                                            ? "your loyalty card"
+                                                            ? "your stamp card"
                                                             : target.kind === "follow"
                                                                 ? "a follow: one scan and they're on your list"
                                                                 : target.kind === "review"
@@ -498,7 +499,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     href={link}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="mt-1 inline-flex items-center gap-1 text-xs text-[#17233B]/65 hover:text-[#FF593F]"
+                                                    className="mt-1 inline-flex items-center gap-1 text-xs text-brand-ink/65 hover:text-brand-accent-text"
                                                 >
                                                     {link.replace(/^https?:\/\//, "")}
                                                     <FiExternalLink aria-hidden="true" className="size-3" />
@@ -509,8 +510,8 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     printed for. Only who can join at the other end
                                                     has changed, and the way back is the plan. */}
                                                 {target.limited && (
-                                                    <div className="mt-3 rounded-lg border border-[#17233B]/15 bg-[#FFF8F0] p-3">
-                                                        <p className="text-sm leading-6 text-[#17233B]/80">
+                                                    <div className="mt-3 rounded-lg border border-brand-ink/15 bg-brand-paper p-3">
+                                                        <p className="text-sm leading-6 text-brand-ink/80">
                                                             {target.limited}
                                                         </p>
 
@@ -529,11 +530,11 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     can't be fixed by changing the poster, so it is
                                                     fixed by changing what the code opens. */}
                                                 {!target.live && (
-                                                    <div className="mt-3 rounded-lg border border-[#FF593F]/30 bg-[#FFF4E8] p-3">
-                                                        <p className="text-sm font-medium text-[#17233B]">
+                                                    <div className="mt-3 rounded-lg border border-brand-accent-text/30 bg-[#E8E2D3] p-3">
+                                                        <p className="text-sm font-medium text-brand-ink">
                                                             {target.problem}
                                                         </p>
-                                                        <p className="mt-1 text-xs leading-5 text-[#17233B]/70">
+                                                        <p className="mt-1 text-xs leading-5 text-brand-ink/70">
                                                             Nobody hits a dead end: a scan lands on your
                                                             business page with a note that the poster is out
                                                             of date.{" "}
@@ -561,8 +562,8 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                         ["30 days", scans.length],
                                                         ["All time", totalById[code.id] ?? 0],
                                                     ].map(([label, value]) => (
-                                                        <div key={label} className="rounded-lg bg-[#FFF8F0] px-2 py-2">
-                                                            <dt className="text-[11px] text-[#17233B]/70">{label}</dt>
+                                                        <div key={label} className="rounded-lg bg-brand-paper px-2 py-2">
+                                                            <dt className="text-[11px] text-brand-ink/70">{label}</dt>
                                                             <dd className="text-lg font-semibold">{value}</dd>
                                                         </div>
                                                     ))}
@@ -633,7 +634,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                             <h2 className="text-xl font-semibold tracking-tight">
                                 Retired posters still being scanned
                             </h2>
-                            <p className="mt-1 max-w-2xl text-sm leading-6 text-[#17233B]/70">
+                            <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-ink/70">
                                 You retired {retiredInUse.length === 1 ? "this code" : "these codes"}, but
                                 {retiredInUse.length === 1 ? " someone is" : " people are"} still scanning
                                 {retiredInUse.length === 1 ? " it" : " them"}, so the poster is still
@@ -648,11 +649,11 @@ async function QrContent({ params, searchParams }: PageProps) {
                                     );
 
                                     return (
-                                        <Card key={code.id} className="border-[#17233B]/10">
+                                        <Card key={code.id} className="border-brand-ink/10">
                                             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                                                 <div className="min-w-0">
                                                     <h3 className="font-semibold">{code.label}</h3>
-                                                    <p className="mt-1 text-sm text-[#17233B]/70">
+                                                    <p className="mt-1 text-sm text-brand-ink/70">
                                                         {scans.length} {scans.length === 1 ? "scan" : "scans"} in the
                                                         last 30 days
                                                         {code.former_target ? ` · printed for “${code.former_target}”` : ""}

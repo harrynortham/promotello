@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
+import { FREE_LIVE_OFFER_LIMIT } from "../../lib/billing";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -21,9 +22,13 @@ test("business owner can start a founding member trial and open the billing port
         fs.readFileSync(STATE_PATH, "utf8"),
     );
 
-    // On Free, the second offer is paused.
+    // On Free, the second offer is paused. The limit is never typed
+    // out: offer-groups.ts builds the line from lib/billing.ts, so the
+    // test reads it from there too.
     await page.goto(`/business/${businessId}/offers`);
-    await expect(page.getByText("Paused · Free plan limit")).toHaveCount(1);
+    await expect(
+        page.getByText(`Paused · Free plan keeps ${FREE_LIVE_OFFER_LIMIT} live`),
+    ).toHaveCount(1);
 
     await page.goto(`/business/${businessId}/billing`);
     await expect(page.getByRole("heading", { name: "Choose a plan" })).toBeVisible();
@@ -362,9 +367,12 @@ test("the founding price says there are only ever fifty", async ({ page }) => {
 
     await page.goto(`/business/${freeBusinessId}/billing`, { timeout: 120_000 });
 
-    await expect(page.getByText("Founding price"), "the price is offered").toBeVisible({
-        timeout: 60_000,
-    });
+    // The badge on the plan, not the sentence below it that names the
+    // same price while explaining the yearly one.
+    await expect(
+        page.getByText("Founding price", { exact: true }),
+        "the price is offered",
+    ).toBeVisible({ timeout: 60_000 });
     await expect(
         page.getByText(/Only the first \d+ businesses get it/),
         "and says how few there are",

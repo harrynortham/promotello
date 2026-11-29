@@ -55,7 +55,7 @@ function LoadingState() {
                     {[1, 2, 3].map((item) => (
                         <div
                             key={item}
-                            className="rounded-xl border border-[#17233B]/10 bg-white p-6"
+                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
                         >
                             <Skeleton className="h-4 w-32 rounded-lg" />
                             <Skeleton className="mt-4 h-12 w-20 rounded-lg" />
@@ -63,13 +63,13 @@ function LoadingState() {
                     ))}
                 </div>
 
-                <div className="mt-8 rounded-xl border border-[#17233B]/10 bg-white p-6">
+                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
                     <Skeleton className="h-6 w-48 rounded-lg" />
                     <Skeleton className="mt-5 h-2 w-full rounded-full" />
                     <Skeleton className="mt-3 h-4 w-72 rounded-lg" />
                 </div>
 
-                <div className="mt-8 rounded-xl border border-[#17233B]/10 bg-white p-6">
+                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
                     <Skeleton className="h-6 w-64 rounded-lg" />
 
                     <div className="mt-6 space-y-5">
@@ -240,19 +240,19 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
     });
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
-                            Business analytics
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+                            How it&apos;s going
                         </p>
 
                         <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                             {business.name}
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                        <p className="mt-3 max-w-2xl text-brand-ink/65">
                             Who found you, what they claimed and what they came back for.
                             It is how you tell which offer is worth repeating and which
                             poster spot has earned its place.
@@ -269,9 +269,9 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                 <h2 className="mt-12 text-xl font-semibold">All time</h2>
 
                 <section className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                            <CardTitle className="text-sm font-medium text-brand-ink/70">
                                 Active offers
                             </CardTitle>
                         </CardHeader>
@@ -283,9 +283,9 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                            <CardTitle className="text-sm font-medium text-brand-ink/70">
                                 Total claims
                             </CardTitle>
                         </CardHeader>
@@ -297,9 +297,9 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                            <CardTitle className="text-sm font-medium text-brand-ink/70">
                                 Used claims
                             </CardTitle>
                         </CardHeader>
@@ -309,15 +309,15 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                                 {usedRedemptions}
                             </p>
 
-                            <p className="mt-2 text-sm text-[#17233B]/70">
+                            <p className="mt-2 text-sm text-brand-ink/70">
                                 {unusedRedemptions} awaiting use
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-[#17233B]/10">
+                    <Card className="border-brand-ink/10">
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium text-[#17233B]/70">
+                            <CardTitle className="text-sm font-medium text-brand-ink/70">
                                 Followers
                             </CardTitle>
                         </CardHeader>
@@ -327,11 +327,11 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                                 {followerCount ?? 0}
                             </p>
 
-                            <p className="mt-2 text-sm text-[#17233B]/70">
+                            <p className="mt-2 text-sm text-brand-ink/70">
                                 {hasPro ? (
                                     "Emailed when a new offer goes live"
                                 ) : (
-                                    <Link href={`/business/${businessId}/billing`} className="font-medium text-[#FF593F] hover:underline">
+                                    <Link href={`/business/${businessId}/billing`} className="font-medium text-brand-accent-text hover:underline">
                                         Email them new offers on Pro
                                     </Link>
                                 )}
@@ -346,14 +346,14 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                     detailed={tier === "growth"}
                 />
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Redemption completion</CardTitle>
                     </CardHeader>
 
                     <CardContent>
                         <div className="flex items-center justify-between text-sm">
-                            <span className="text-[#17233B]/70">
+                            <span className="text-brand-ink/70">
                                 Used claims
                             </span>
 
@@ -364,16 +364,16 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
 
                         <Progress value={usageRate} className="mt-3 h-2" />
 
-                        <p className="mt-3 text-sm text-[#17233B]/70">
+                        <p className="mt-3 text-sm text-brand-ink/70">
                             {usedRedemptions} of {totalRedemptions} claims have been
                             marked as used.
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
-                        <p className="text-sm font-medium text-[#FF593F]">
+                        <p className="text-sm font-medium text-brand-accent-text">
                             Offer performance
                         </p>
 
@@ -409,7 +409,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                                                 </Badge>
                                             </div>
 
-                                            <p className="font-semibold text-[#FF593F]">
+                                            <p className="font-semibold text-brand-accent-text">
                                                 {offer.totalRedemptions}{" "}
                                                 {offer.totalRedemptions === 1
                                                     ? "claim"
@@ -419,14 +419,14 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
 
                                         <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
                                             <div>
-                                                <p className="text-[#17233B]/70">Used</p>
+                                                <p className="text-brand-ink/70">Used</p>
                                                 <p className="mt-1 font-semibold">
                                                     {offer.usedCount}
                                                 </p>
                                             </div>
 
                                             <div>
-                                                <p className="text-[#17233B]/70">
+                                                <p className="text-brand-ink/70">
                                                     Awaiting use
                                                 </p>
                                                 <p className="mt-1 font-semibold">
@@ -435,7 +435,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                                             </div>
 
                                             <div>
-                                                <p className="text-[#17233B]/70">
+                                                <p className="text-brand-ink/70">
                                                     Remaining
                                                 </p>
                                                 <p className="mt-1 font-semibold">
@@ -448,7 +448,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
 
                                         {offer.max_redemptions !== null && (
                                             <div className="mt-4">
-                                                <div className="flex justify-between text-xs text-[#17233B]/70">
+                                                <div className="flex justify-between text-xs text-brand-ink/70">
                                                     <span>Usage limit</span>
                                                     <span>
                                                         {offer.redemption_count} of{" "}
@@ -471,7 +471,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <CardTitle>Quick actions</CardTitle>
                     </CardHeader>

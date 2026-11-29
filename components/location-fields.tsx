@@ -150,9 +150,9 @@ export function LocationFields({
             </div>
 
             {waitlist && (
-                <p className="text-xs text-[#17233B]/70">
+                <p className="text-xs text-brand-ink/70">
                     Promotello is in {cities.map((option) => option.name).join(", ")} for now.{" "}
-                    <Link href="/business/waitlist" className="font-medium text-[#FF593F] underline underline-offset-2">
+                    <Link href="/waitlist" className="font-medium text-brand-accent-text underline underline-offset-2">
                         Somewhere else? Join the waitlist
                     </Link>
                 </p>

@@ -69,13 +69,13 @@ function OfferDetail({ description, terms }: { description: string | null; terms
     }
 
     return (
-        <div className="mt-5 space-y-4 rounded-2xl border border-[#17233B]/10 p-4">
+        <div className="mt-5 space-y-4 rounded-2xl border border-brand-ink/10 p-4">
             {description && (
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                         What they get
                     </p>
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                         {description}
                     </p>
                 </div>
@@ -83,10 +83,10 @@ function OfferDetail({ description, terms }: { description: string | null; terms
 
             {terms && (
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                         Terms
                     </p>
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                         {terms}
                     </p>
                 </div>
@@ -97,7 +97,7 @@ function OfferDetail({ description, terms }: { description: string | null; terms
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <main className="flex min-h-dvh items-start justify-center bg-[#FFF8F0] px-5 py-10 text-[#17233B] sm:items-center">
+        <main className="flex min-h-dvh items-start justify-center bg-brand-paper px-5 py-10 text-brand-ink sm:items-center">
             <div className="w-full max-w-md">{children}</div>
         </main>
     );
@@ -138,9 +138,9 @@ async function RedeemContent({ params, searchParams }: PageProps) {
     if (!voucher) {
         return (
             <Shell>
-                <div className="rounded-3xl border border-[#17233B]/10 bg-white p-8 text-center">
+                <div className="rounded-3xl border border-brand-ink/10 bg-white p-8 text-center">
                     <h1 className="text-2xl font-semibold">Voucher not found</h1>
-                    <p className="mt-3 text-[#17233B]/65">
+                    <p className="mt-3 text-brand-ink/65">
                         This voucher isn&apos;t for a business you work at, or the
                         code is wrong. Check you&apos;re signed in with your
                         business account.
@@ -198,42 +198,42 @@ async function RedeemContent({ params, searchParams }: PageProps) {
 
     return (
         <Shell>
-            <div className="overflow-hidden rounded-3xl border border-[#17233B]/10 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-sm">
                 {/* What they are holding up, at the size it is read across
                     a counter: the discount first, because that is the
                     thing about to be given away. */}
-                <div className="bg-[#FFF4E8] px-7 pb-6 pt-7 text-center">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                <div className="bg-[#E8E2D3] px-7 pb-6 pt-7 text-center">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         {voucher.business_name} voucher
                     </p>
 
-                    <p className="mt-3 text-4xl font-semibold leading-none tracking-tight text-[#17233B]">
+                    <p className="mt-3 text-4xl font-semibold leading-none tracking-tight text-brand-ink">
                         {voucher.offer_discount}
                     </p>
 
-                    <h1 className="mx-auto mt-3 max-w-xs text-base leading-6 text-[#17233B]/75">
+                    <h1 className="mx-auto mt-3 max-w-xs text-base leading-6 text-brand-ink/75">
                         {voucher.offer_title}
                     </h1>
                 </div>
 
                 <div className="p-7 pt-6">
-                <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-[#FFF8F0] p-4 text-sm">
+                <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-brand-paper p-4 text-sm">
                     <div>
-                        <dt className="text-[#17233B]/70">Customer</dt>
+                        <dt className="text-brand-ink/70">Customer</dt>
                         <dd className="mt-0.5 font-semibold">{voucher.customer_name ?? "Customer"}</dd>
                     </div>
                     <div>
-                        <dt className="text-[#17233B]/70">Code</dt>
+                        <dt className="text-brand-ink/70">Code</dt>
                         <dd className="mt-0.5 font-mono font-semibold tracking-widest">{voucher.redemption_code}</dd>
                     </div>
                     {voucher.redeemed_at && (
                         <div>
-                            <dt className="text-[#17233B]/70">Claimed</dt>
+                            <dt className="text-brand-ink/70">Claimed</dt>
                             <dd className="mt-0.5 font-medium">{formatDateTime(voucher.redeemed_at)}</dd>
                         </div>
                     )}
                     <div>
-                        <dt className="text-[#17233B]/70">Offer ends</dt>
+                        <dt className="text-brand-ink/70">Offer ends</dt>
                         <dd className={`mt-0.5 font-medium ${expired ? "text-red-700" : ""}`}>
                             {new Date(voucher.offer_expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                         </dd>
@@ -280,7 +280,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                             <form action={markVoucherUsed} className="mt-6">
                                 <input type="hidden" name="code" value={voucher.redemption_code} />
                                 <input type="hidden" name="redemptionId" value={voucher.redemption_id} />
-                                <SubmitButton pendingLabel="Marking as used…" className="h-14 w-full bg-[#FF593F] text-base font-semibold text-white hover:bg-[#FF593F]/90">
+                                <SubmitButton pendingLabel="Marking as used…" className="h-14 w-full bg-brand-accent text-base font-semibold text-brand-on-accent hover:bg-brand-accent/90">
                                     Mark as used
                                 </SubmitButton>
                             </form>

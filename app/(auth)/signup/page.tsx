@@ -10,7 +10,7 @@ type PageProps = {
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Somebody arriving from a guest loyalty card, to make the account it
+// Somebody arriving from a guest stamp card, to make the account it
 // will move into. The match is on the email, so the field is filled
 // with the address the card was issued to rather than left to memory —
 // get it wrong and the card never appears in the account, and nothing

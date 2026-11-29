@@ -31,7 +31,7 @@ export type ReviewOf = "business" | "offer";
 // that was working yesterday — so they are never the same list.
 export type ReviewAction = "rejected" | "suspended";
 
-// The anchors in /business/help. The help article and the email say the
+// The anchors in /help. The help article and the email say the
 // same thing, so the link has somewhere to land. Suspension is one
 // article for both sides: what it means and how to get back.
 export const HELP_ANCHORS = {
@@ -319,5 +319,5 @@ export function fixOnAPage(fix: string) {
 }
 
 export function helpAnchor(of: ReviewOf, action: ReviewAction) {
-    return `/business/help#${action === "suspended" ? HELP_ANCHORS.suspended : HELP_ANCHORS[of]}`;
+    return `/help#${action === "suspended" ? HELP_ANCHORS.suspended : HELP_ANCHORS[of]}`;
 }

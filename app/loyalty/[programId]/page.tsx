@@ -27,7 +27,7 @@ import { createClient } from "@/utils/supabase/server";
 // in the first screenful.
 
 export const metadata: Metadata = {
-    title: "Your loyalty card",
+    title: "Your stamp card",
     robots: { index: false, follow: false },
 };
 
@@ -98,7 +98,7 @@ async function Card({ params }: PageProps) {
                 code is what somebody at a counter is holding the phone
                 out to show. */}
             <h1 className="sr-only">
-                Your loyalty card at {business?.name ?? "this business"}
+                Your stamp card at {business?.name ?? "this business"}
             </h1>
 
             <div>
@@ -128,11 +128,11 @@ async function Card({ params }: PageProps) {
                     // A shade smaller than the list's, so the whole
                     // card lands inside the shortest phone's screen.
                     qrSize="size-44 sm:size-32"
-                    className="border-[#17233B]/10"
+                    className="border-brand-ink/10"
                 />
             </div>
 
-            <p className="mt-5 text-sm leading-6 text-[#17233B]/70">
+            <p className="mt-5 text-sm leading-6 text-brand-ink/70">
                 {card.finished
                     ? "This card is done: the reward on it has been claimed, and it stays here as part of your history."
                     : "Show this when you pay and staff scan the code to add a stamp. Add the page to your home screen and it is one tap away when you pay."}
@@ -148,9 +148,9 @@ async function Card({ params }: PageProps) {
 
             <Link
                 href="/dashboard/loyalty"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#FF593F] underline-offset-4 hover:underline"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
             >
-                All my loyalty cards
+                All my stamp cards
                 <FiArrowRight aria-hidden="true" className="size-4" />
             </Link>
         </>
@@ -159,7 +159,7 @@ async function Card({ params }: PageProps) {
 
 export default function LoyaltyCardPage(props: PageProps) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#FFF8F0] text-[#17233B]">
+        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
             <CustomerAppHeader />
 
             <div className="flex-1 px-6 py-4 sm:px-10 sm:py-8">
@@ -170,7 +170,7 @@ export default function LoyaltyCardPage(props: PageProps) {
                 </div>
             </div>
 
-            <AppFooter variant="customer" />
+            <AppFooter />
         </div>
     );
 }

@@ -34,7 +34,7 @@ export async function foundingPlacesLeft() {
 //
 // Three months while founding places remain, one month after they are
 // gone. Asked once, here, because the answer was being guessed in
-// several places at once: the loyalty card said "30 days" to everybody
+// several places at once: the stamp card said "30 days" to everybody
 // including the businesses being offered three months, and billing then
 // said something different one click later.
 //

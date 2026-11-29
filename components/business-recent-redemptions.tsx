@@ -74,12 +74,12 @@ export function BusinessRecentRedemptions({
 
             <CardContent>
                 {redemptions.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#17233B]/15 p-6 text-center">
+                    <div className="rounded-xl border border-dashed border-brand-ink/15 p-6 text-center">
                         <p className="font-medium">
                             No redemptions yet
                         </p>
 
-                        <p className="mt-2 text-sm text-[#17233B]/70">
+                        <p className="mt-2 text-sm text-brand-ink/70">
                             Customer activity will appear here when someone
                             redeems an offer.
                         </p>
@@ -95,13 +95,13 @@ export function BusinessRecentRedemptions({
                                                 "Offer"}
                                         </p>
 
-                                        <p className="mt-1 text-sm text-[#17233B]/70">
+                                        <p className="mt-1 text-sm text-brand-ink/70">
                                             {formatDate(
                                                 redemption.redeemed_at,
                                             )}
                                         </p>
 
-                                        <p className="mt-2 font-mono text-sm tracking-wider text-[#17233B]/70">
+                                        <p className="mt-2 font-mono text-sm tracking-wider text-brand-ink/70">
                                             {redemption.redemption_code}
                                         </p>
                                     </div>

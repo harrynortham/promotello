@@ -129,7 +129,7 @@ export function LoyaltyCard({
             {href && (
                 <Link
                     href={href}
-                    className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#FF593F]"
+                    className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-accent-text"
                 >
                     <span className="sr-only">Open your {businessName} card</span>
                 </Link>
@@ -198,7 +198,7 @@ export function LoyaltyCard({
 
             <div className={narrow ? "p-4" : "p-6"}>
                 {finished && (
-                    <p className="mb-4 flex items-center gap-2 rounded-xl bg-[#17233B]/5 px-3 py-2 text-sm font-semibold text-[#17233B]/70">
+                    <p className="mb-4 flex items-center gap-2 rounded-xl bg-brand-ink/5 px-3 py-2 text-sm font-semibold text-brand-ink/70">
                         <FiCheck aria-hidden="true" />
                         Finished: you claimed the reward on this one
                     </p>
@@ -240,7 +240,7 @@ export function LoyaltyCard({
                         narrow ? "mt-2" : "mt-3",
                     )}
                 >
-                    <p className={cn("text-[#17233B]/70", narrow ? "text-xs" : "text-sm")}>
+                    <p className={cn("text-brand-ink/70", narrow ? "text-xs" : "text-sm")}>
                         {stamps} of {stampsRequired} stamps
                         {rewardsRedeemed > 0 && ` · ${rewardsRedeemed} redeemed`}
                         {!active && " · paused by the business"}
@@ -251,7 +251,7 @@ export function LoyaltyCard({
                 {/* The ending, said while there is still something to
                     collect rather than sprung at the till. */}
                 {lastOne && (
-                    <p className="mt-2 text-xs text-[#17233B]/55">
+                    <p className="mt-2 text-xs text-brand-ink/55">
                         Last one: this card won&apos;t restart.
                     </p>
                 )}
@@ -261,7 +261,7 @@ export function LoyaltyCard({
                     as what it is, something they finished. */}
                 {!finished && (
                 <div className={cn(
-                    "flex flex-col items-center rounded-xl bg-[#FFF8F0] text-center",
+                    "flex flex-col items-center rounded-xl bg-brand-paper text-center",
                     narrow ? "mt-4 gap-2 p-3" : "mt-6 gap-4 p-5",
                     // Side by side once there is room for it. On a card
                     // in a phone frame there is not, and the panel used
@@ -294,7 +294,7 @@ export function LoyaltyCard({
                         )}
                         <p
                             className={cn(
-                                "text-[#17233B]/70",
+                                "text-brand-ink/70",
                                 narrow ? "text-[11px]" : "text-xs",
                                 code ? "mt-1" : "mt-2",
                             )}
@@ -310,7 +310,7 @@ export function LoyaltyCard({
                 {newCardHref && (
                     <Link
                         href={newCardHref}
-                        className="relative z-20 mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FF593F] underline-offset-4 hover:underline"
+                        className="relative z-20 mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
                     >
                         Your new card here
                         <FiArrowRight aria-hidden="true" className="size-4" />
@@ -318,7 +318,7 @@ export function LoyaltyCard({
                 )}
 
                 {terms?.trim() && (
-                    <p className="mt-4 text-xs leading-5 text-[#17233B]/65">{terms.trim()}</p>
+                    <p className="mt-4 text-xs leading-5 text-brand-ink/65">{terms.trim()}</p>
                 )}
             </div>
         </article>

@@ -42,7 +42,7 @@ const icons: Record<StampIcon, typeof FiCheck> = {
     bag: FiShoppingBag,
 };
 
-// Choosing how a loyalty card looks: used when setting a card up, and
+// Choosing how a stamp card looks: used when setting a card up, and
 // again from Card design once it is live.
 export function LoyaltyDesignPicker({
     colour,
@@ -69,7 +69,7 @@ export function LoyaltyDesignPicker({
     colourLabel?: string;
     // A business's own two colours. Passing this adds a seventh swatch
     // that opens the picker; leaving it out keeps the six, which is what
-    // a loyalty card has.
+    // a stamp card has.
     custom?: { header: string; accent: string } | null;
     onCustom?: (value: { header: string; accent: string }) => void;
     // What the two colours are called where they are being chosen. A
@@ -110,8 +110,8 @@ export function LoyaltyDesignPicker({
                                     aria-pressed={isChosen}
                                     title={option.label}
                                     className={`flex size-12 cursor-pointer items-center justify-center rounded-full transition ${isChosen
-                                        ? "ring-2 ring-[#17233B] ring-offset-2"
-                                        : "ring-1 ring-[#17233B]/10 hover:ring-[#17233B]/30"
+                                        ? "ring-2 ring-brand-ink ring-offset-2"
+                                        : "ring-1 ring-brand-ink/10 hover:ring-brand-ink/30"
                                         }`}
                                     style={{ backgroundColor: option.header }}
                                 >
@@ -133,8 +133,8 @@ export function LoyaltyDesignPicker({
                                 title="Your own colours"
                                 className={`flex size-12 cursor-pointer items-center justify-center rounded-full transition ${
                                     colour === CUSTOM_COLOUR
-                                        ? "ring-2 ring-[#17233B] ring-offset-2"
-                                        : "ring-1 ring-[#17233B]/10 hover:ring-[#17233B]/30"
+                                        ? "ring-2 ring-brand-ink ring-offset-2"
+                                        : "ring-1 ring-brand-ink/10 hover:ring-brand-ink/30"
                                 }`}
                                 style={{
                                     backgroundColor:
@@ -171,7 +171,7 @@ export function LoyaltyDesignPicker({
                         <button
                             type="button"
                             onClick={openPicker}
-                            className="cursor-pointer text-xs font-medium text-[#FF593F] underline underline-offset-4"
+                            className="cursor-pointer text-xs font-medium text-brand-accent-text underline underline-offset-4"
                         >
                             Change your colours
                         </button>
@@ -195,7 +195,7 @@ export function LoyaltyDesignPicker({
                                         aria-pressed={isChosen}
                                         title={STAMP_ICON_LABELS[key]}
                                         className={`flex size-12 cursor-pointer items-center justify-center rounded-full border-2 transition ${isChosen
-                                            ? "ring-2 ring-[#17233B] ring-offset-2"
+                                            ? "ring-2 ring-brand-ink ring-offset-2"
                                             : "opacity-70 hover:opacity-100"
                                             }`}
                                         // The icon has to be visible on
@@ -245,7 +245,7 @@ export function LoyaltyDesignPicker({
                                                 onChange={(event) =>
                                                     setDraft({ ...draft, [key]: event.target.value.toUpperCase() })
                                                 }
-                                                className="size-12 cursor-pointer rounded-lg border border-[#17233B]/15 bg-white p-1"
+                                                className="size-12 cursor-pointer rounded-lg border border-brand-ink/15 bg-white p-1"
                                             />
 
                                             <Input
@@ -260,7 +260,7 @@ export function LoyaltyDesignPicker({
                                             />
                                         </div>
 
-                                        <p className="text-xs leading-5 text-[#17233B]/65">{hint}</p>
+                                        <p className="text-xs leading-5 text-brand-ink/65">{hint}</p>
                                     </div>
                                 ))}
 

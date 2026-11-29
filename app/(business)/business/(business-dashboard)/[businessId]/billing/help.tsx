@@ -109,16 +109,16 @@ export function BillingHelp() {
             numbered={false}
             steps={steps}
             footer={
-                <div className="rounded-xl border border-[#FF593F]/30 bg-[#FF593F]/5 p-4">
-                    <p className="font-semibold text-[#17233B]">
+                <div className="rounded-xl border border-brand-accent-text/30 bg-brand-accent/5 p-4">
+                    <p className="font-semibold text-brand-ink">
                         Still stuck?
                     </p>
 
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                         Email{" "}
                         <a
                             href={`mailto:${company.supportEmail}?subject=Billing%20help`}
-                            className="font-medium text-[#FF593F] underline underline-offset-4"
+                            className="font-medium text-brand-accent-text underline underline-offset-4"
                         >
                             {company.supportEmail}
                         </a>{" "}

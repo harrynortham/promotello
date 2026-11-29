@@ -34,7 +34,7 @@ export function firstCustomerEmail(
 
     const what = customer.kind === "voucher"
         ? `Somebody just claimed “${customer.what}”. They'll show a code on their phone when they're in — scan it with yours, or type it into your dashboard, and that's it.`
-        : `Somebody just joined your loyalty card for “${customer.what}”. When they're in, scan their phone with yours to add a stamp.`;
+        : `Somebody just joined your stamp card for “${customer.what}”. When they're in, scan their phone with yours to add a stamp.`;
 
     // The one honest place for the Pro line: they are holding proof that
     // the thing works, and the card is what turns this one visit into
@@ -51,7 +51,7 @@ export function firstCustomerEmail(
         title: `${business.name} has its first customer on Promotello`,
         paragraphs: [`${greeting(name)}${what}`, next],
         action: {
-            label: customer.kind === "voucher" ? "See your vouchers" : "See your loyalty card",
+            label: customer.kind === "voucher" ? "See your vouchers" : "See your stamp card",
             url: absoluteUrl(customer.kind === "voucher" ? `${base}/redemptions` : `${base}/loyalty`),
         },
         footer: `You're getting this because you run ${business.name} on Promotello. We only send it once.`,
@@ -118,7 +118,7 @@ export async function firstCustomerFromVoucher(offerId: string) {
     }
 }
 
-// A loyalty card joined, which is a customer by any reading: they have
+// A stamp card joined, which is a customer by any reading: they have
 // given their name to come back.
 export async function firstCustomerFromCard(programId: string) {
     try {

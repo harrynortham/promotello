@@ -32,7 +32,7 @@ const emailNames: Record<string, string> = {
     welcome: "Welcome",
     setup_nudge_1: "Setup nudge",
     setup_nudge_2: "Second setup nudge",
-    loyalty_pitch: "Loyalty card pitch",
+    loyalty_pitch: "Stamp card pitch",
     founding_places: "Founding places",
     results: "First two weeks",
     check_in: "Personal check-in",
@@ -71,7 +71,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
         <dl className="space-y-3 text-sm">
             {rows.map(([label, value]) => (
                 <div key={label} className="flex flex-wrap items-baseline justify-between gap-3">
-                    <dt className="text-[#17233B]/65">{label}</dt>
+                    <dt className="text-brand-ink/65">{label}</dt>
                     <dd className="text-right font-medium">
                         {value === null || value === undefined || value === "" ? "—" : value}
                     </dd>
@@ -170,7 +170,7 @@ async function Overview({ params }: PageProps) {
 
             <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-sm font-medium text-[#FF593F]">{row.category}</p>
+                    <p className="text-sm font-medium text-brand-accent-text">{row.category}</p>
 
                     <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{row.name}</h1>
 
@@ -180,7 +180,7 @@ async function Overview({ params }: PageProps) {
                         {/* Ours, for selling with, so it is never read
                             as a customer who signed up. */}
                         {row.demo_at && <Badge variant="outline">Demo</Badge>}
-                        <span className="text-sm text-[#17233B]/65">Joined {when(row.created_at)}</span>
+                        <span className="text-sm text-brand-ink/65">Joined {when(row.created_at)}</span>
                     </div>
                 </div>
 
@@ -204,10 +204,10 @@ async function Overview({ params }: PageProps) {
                 state — they were approved before they went live — but
                 somewhere to take one down if it needs taking down. */}
             {photos.length > 0 && (
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardHeader>
                         <h2 className="text-lg font-semibold">
-                            Photos <span className="text-sm font-normal text-[#17233B]/55">({photos.length})</span>
+                            Photos <span className="text-sm font-normal text-brand-ink/55">({photos.length})</span>
                         </h2>
                     </CardHeader>
 
@@ -215,7 +215,7 @@ async function Overview({ params }: PageProps) {
                         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                             {photos.map((photo, at) => (
                                 <div key={photo.id} className="space-y-1">
-                                    <div className="relative aspect-square overflow-hidden rounded-lg bg-[#FFF8F0]">
+                                    <div className="relative aspect-square overflow-hidden rounded-lg bg-brand-paper">
                                         <Image
                                             src={photoUrl(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", photo.storage_path)}
                                             alt={photoAlt(photo, row.name, at)}
@@ -232,7 +232,7 @@ async function Overview({ params }: PageProps) {
                                             pendingLabel="Removing…"
                                             size="sm"
                                             variant="outline"
-                                            className="h-7 w-full text-xs text-[#17233B]/60 hover:text-red-700"
+                                            className="h-7 w-full text-xs text-brand-ink/60 hover:text-red-700"
                                         >
                                             Remove
                                         </SubmitButton>
@@ -245,7 +245,7 @@ async function Overview({ params }: PageProps) {
             )}
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">Contact</h2></CardHeader>
                     <CardContent>
                         <Facts
@@ -264,7 +264,7 @@ async function Overview({ params }: PageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">Billing</h2></CardHeader>
                     <CardContent>
                         {subscription.data ? (
@@ -278,14 +278,14 @@ async function Overview({ params }: PageProps) {
                                 ]}
                             />
                         ) : (
-                            <p className="text-sm text-[#17233B]/65">
+                            <p className="text-sm text-brand-ink/65">
                                 On the Free plan. No subscription has ever been started.
                             </p>
                         )}
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10">
+                <Card className="border-brand-ink/10">
                     <CardHeader><h2 className="text-lg font-semibold">Activity</h2></CardHeader>
                     <CardContent>
                         <Facts
@@ -299,23 +299,23 @@ async function Overview({ params }: PageProps) {
                     </CardContent>
                 </Card>
 
-                <Card className="border-[#17233B]/10 lg:row-span-2">
+                <Card className="border-brand-ink/10 lg:row-span-2">
                     <CardHeader>
                         <h2 className="text-lg font-semibold">Emails we have sent</h2>
                     </CardHeader>
 
                     <CardContent>
                         {history.length === 0 ? (
-                            <p className="text-sm text-[#17233B]/65">
+                            <p className="text-sm text-brand-ink/65">
                                 Nothing yet. Setup and conversion emails appear here as the
                                 daily job sends them.
                             </p>
                         ) : (
                             <ol className="space-y-3 text-sm">
                                 {history.map((sent, index) => (
-                                    <li key={`${sent.name}-${sent.at}-${index}`} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#17233B]/10 pb-3 last:border-0 last:pb-0">
+                                    <li key={`${sent.name}-${sent.at}-${index}`} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-brand-ink/10 pb-3 last:border-0 last:pb-0">
                                         <span className="font-medium">{sent.name}</span>
-                                        <span className="text-right text-[#17233B]/65">
+                                        <span className="text-right text-brand-ink/65">
                                             {when(sent.at)}
                                             {sent.to && <span className="block text-xs">{sent.to}</span>}
                                         </span>

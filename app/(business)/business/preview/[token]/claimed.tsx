@@ -1,3 +1,4 @@
+import { BRAND_ACCENT } from "@/lib/brand";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -9,40 +10,40 @@ import { Button } from "@/components/ui/button";
 function SignedShopfront({ name }: { name: string }) {
     return (
         <div aria-hidden="true" className="relative mx-auto w-full max-w-sm lg:max-w-none">
-            <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[#FF593F]/10 blur-3xl" />
+            <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-brand-accent/10 blur-3xl" />
 
             {/* The one underneath, for depth. */}
-            <div className="absolute inset-x-6 top-6 h-full -rotate-3 rounded-[1.75rem] border border-[#17233B]/10 bg-white/60" />
+            <div className="absolute inset-x-6 top-6 h-full -rotate-3 rounded-[1.75rem] border border-brand-ink/10 bg-white/60" />
 
-            <div className="relative rotate-2 overflow-hidden rounded-[1.75rem] border border-[#17233B]/10 bg-white shadow-[0_1rem_3rem_rgba(23,35,59,0.08)]">
+            <div className="relative rotate-2 overflow-hidden rounded-[1.75rem] border border-brand-ink/10 bg-white shadow-[0_1rem_3rem_rgba(21, 20, 18,0.08)]">
                 {/* The awning, lit rather than shuttered. */}
                 <div
                     className="h-12"
                     style={{
                         backgroundImage:
-                            "repeating-linear-gradient(90deg, #FF593F 0 1.25rem, #FFD9D1 1.25rem 2.5rem)",
+                            `repeating-linear-gradient(90deg, ${BRAND_ACCENT} 0 1.25rem, #E8E2D3 1.25rem 2.5rem)`,
                     }}
                 />
 
                 <div className="px-7 pb-8 pt-7">
                     {/* The name over the door, which is the whole point. */}
-                    <p className="truncate text-lg font-semibold tracking-tight text-[#17233B]">{name}</p>
-                    <div className="mt-2.5 h-3 w-2/5 rounded-full bg-[#17233B]/10" />
+                    <p className="truncate text-lg font-semibold tracking-tight text-brand-ink">{name}</p>
+                    <div className="mt-2.5 h-3 w-2/5 rounded-full bg-brand-ink/10" />
 
                     <div className="mt-7 flex items-end gap-4">
-                        <div className="relative h-24 flex-1 rounded-xl bg-[#FFF4E8]">
-                            <span className="absolute left-1/2 top-6 -translate-x-1/2 rotate-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF593F] shadow-sm">
+                        <div className="relative h-24 flex-1 rounded-xl bg-[#E8E2D3]">
+                            <span className="absolute left-1/2 top-6 -translate-x-1/2 rotate-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text shadow-sm">
                                 Open
                             </span>
                         </div>
 
                         {/* The door, with the key still in it. */}
-                        <div className="relative h-28 w-20 rounded-t-2xl bg-[#17233B]/[0.06]">
+                        <div className="relative h-28 w-20 rounded-t-2xl bg-brand-ink/[0.06]">
                             <span className="absolute bottom-11 right-3 size-9 rounded-full bg-white/80 shadow-sm" />
 
                             <svg
                                 viewBox="0 0 24 24"
-                                className="absolute bottom-10 right-1.5 size-10 -rotate-45 text-[#FF593F]"
+                                className="absolute bottom-10 right-1.5 size-10 -rotate-45 text-brand-accent-text"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="1.9"
@@ -82,7 +83,7 @@ export function PreviewClaimed({
         <div className="px-6 py-14 sm:py-20">
             <div className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#FF593F]">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         {yours ? "Already yours" : "Already claimed"}
                     </p>
 
@@ -90,7 +91,7 @@ export function PreviewClaimed({
                         {yours ? `${name} is yours.` : `${name} has an owner now.`}
                     </h1>
 
-                    <p className="mt-5 max-w-md text-lg leading-8 text-[#17233B]/70">
+                    <p className="mt-5 max-w-md text-lg leading-8 text-brand-ink/70">
                         {yours
                             ? `You've claimed this page, so the link has done its job. Everything about ${name} is in your dashboard now.`
                             : signedIn
@@ -118,7 +119,7 @@ export function PreviewClaimed({
                                 )}
 
                                 <Button
-                                    render={<Link href="/business/contact" />}
+                                    render={<Link href="/contact" />}
                                     nativeButton={false}
                                     variant={signedIn ? "default" : "outline"}
                                     size="lg"

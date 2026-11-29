@@ -22,7 +22,7 @@ function Initials({ name }: { name: string }) {
     const letters = name.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
 
     return (
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFF4E8] text-xl font-semibold text-[#17233B]">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E8E2D3] text-xl font-semibold text-brand-ink">
             {letters}
         </span>
     );
@@ -59,11 +59,11 @@ export function BusinessPagePreview({
 
     return (
         <BrowserFrame url="promotello.com/businesses/…" label={`${page.name}'s page on Promotello`} className={className}>
-            <div className="bg-[#FFF8F0] p-5 text-[#17233B]">
+            <div className="bg-brand-paper p-5 text-brand-ink">
                 {cover ? (
                     <Image src={cover} alt="" width={480} height={160} className="h-20 w-full rounded-xl object-cover" />
                 ) : (
-                    <div className="h-20 rounded-xl bg-[#17233B]" />
+                    <div className="h-20 rounded-xl bg-brand-ink" />
                 )}
 
                 {/* Logo left, trade on the right under the cover —
@@ -94,17 +94,17 @@ export function BusinessPagePreview({
 
                 <p className="mt-3 text-lg font-semibold">{page.name}</p>
 
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-[#17233B]/70">
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-brand-ink/70">
                     <FiMapPin aria-hidden="true" />
                     {where || "Your area"}
                 </p>
 
                 {page.description ? (
-                    <p className="mt-2 line-clamp-2 text-sm text-[#17233B]/70">{page.description}</p>
+                    <p className="mt-2 line-clamp-2 text-sm text-brand-ink/70">{page.description}</p>
                 ) : (
                     <div className="mt-3 space-y-1.5" aria-hidden="true">
-                        <div className="h-2 w-5/6 rounded-full bg-[#17233B]/10" />
-                        <div className="h-2 w-2/3 rounded-full bg-[#17233B]/10" />
+                        <div className="h-2 w-5/6 rounded-full bg-brand-ink/10" />
+                        <div className="h-2 w-2/3 rounded-full bg-brand-ink/10" />
                     </div>
                 )}
 
@@ -117,13 +117,13 @@ export function BusinessPagePreview({
                         {/* "Current offers" is what the real page calls
                             the section this points at. */}
                         {offers !== undefined && offers > 0 && (
-                            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#17233B]/10 bg-white p-2.5">
+                            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-brand-ink/10 bg-white p-2.5">
                                 <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                                    <FiGift aria-hidden="true" className="size-3.5 text-[#FF593F]" />
+                                    <FiGift aria-hidden="true" className="size-3.5 text-brand-accent-text" />
                                     {offers} current offer{offers === 1 ? "" : "s"}
                                 </span>
 
-                                <span className="rounded-lg bg-[#FF593F] px-2.5 py-1 text-[11px] font-semibold text-white">
+                                <span className="rounded-lg bg-brand-accent px-2.5 py-1 text-[11px] font-semibold text-brand-on-accent">
                                     View offers
                                 </span>
                             </div>
@@ -131,12 +131,12 @@ export function BusinessPagePreview({
                     </>
                 ) : (
                     page.offer && (
-                        <div className="mt-4 rounded-xl border border-[#17233B]/10 bg-white p-3">
-                            <span className="inline-flex rounded-full bg-[#FF593F] px-2.5 py-0.5 text-xs font-semibold text-white">
+                        <div className="mt-4 rounded-xl border border-brand-ink/10 bg-white p-3">
+                            <span className="inline-flex rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-semibold text-brand-on-accent">
                                 Offer
                             </span>
                             <p className="mt-1.5 text-sm font-semibold">{page.offer}</p>
-                            <div className="mt-2 rounded-lg bg-[#FF593F] py-1.5 text-center text-xs font-semibold text-white">
+                            <div className="mt-2 rounded-lg bg-brand-accent py-1.5 text-center text-xs font-semibold text-brand-on-accent">
                                 Claim offer
                             </div>
                         </div>

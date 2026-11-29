@@ -35,7 +35,6 @@ import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/utils/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { storedImage } from "@/lib/images";
-import { isOfferKind, offerKind } from "@/lib/offer-kinds";
 
 import {
     notifyBusinessOfOfferEditReview,
@@ -86,37 +85,13 @@ type EditAction = {
 
 // A change to a live offer, waiting to be read. The offer beside it is
 // what customers are seeing meanwhile.
-type OfferEdit = {
-    id: string;
-    title: string;
-    description: string;
-    discount: string;
-    terms: string;
-    kind: string;
-    submitted_at: string;
-    offers:
-    | {
-        id: string;
-        title: string;
-        description: string;
-        discount: string;
-        terms: string;
-        kind: string;
-        slug: string;
-        businesses: Business | Business[] | null;
-    }
-    | null;
-};
 
-type Tab = "pending" | "edits" | "all";
+type Tab = "changed" | "all";
 
-// The type in the words the picker uses, so the diff reads the way the
-// business chose it rather than as a column value.
-function kindLabel(kind: string) {
-    return isOfferKind(kind) ? offerKind(kind).label : kind;
-}
 
 const statusLabels: Record<Status, string> = {
+    // Nothing enters "Waiting" any more: an offer is live when the
+    // shop presses publish. Kept so an old row reads correctly.
     pending: "Waiting",
     approved: "Live",
     rejected: "Rejected",
@@ -154,8 +129,7 @@ export default function AdminOffersPage() {
     const [offers, setOffers] = useState<Offer[]>([]);
     // Waiting is the queue, in the order they arrived. Everything else is
     // the catalogue, newest first, for looking an offer up.
-    const [tab, setTab] = useState<Tab>("pending");
-    const [edits, setEdits] = useState<OfferEdit[]>([]);
+    const [tab, setTab] = useState<Tab>("changed");
     const [activeEditId, setActiveEditId] = useState("");
     const [status, setStatus] = useState<Status | "all">("all");
     // What is typed, and what the list is actually filtered by. They are
@@ -185,43 +159,6 @@ export default function AdminOffersPage() {
     // under a filter with plenty behind it.
     const latestRequest = useRef(0);
 
-    const loadEdits = useCallback(async (requestId: number) => {
-        setIsLoading(true);
-        setErrorMessage("");
-
-        const { data, error } = await createClient()
-            .from("offer_edits")
-            .select(
-                `
-          id,
-          title,
-          description,
-          discount,
-          terms,
-          kind,
-          submitted_at,
-          offers (
-            id, title, description, discount, terms, kind, slug,
-            businesses ( id, name, approval_status )
-          )
-        `,
-            )
-            .is("decided_at", null)
-            .order("submitted_at", { ascending: true });
-
-        if (requestId !== latestRequest.current) {
-            return;
-        }
-
-        if (error) {
-            setErrorMessage(error.message);
-        } else {
-            setEdits((data ?? []) as unknown as OfferEdit[]);
-            setTotalPages(1);
-        }
-
-        setIsLoading(false);
-    }, []);
 
     // No arguments: every caller used to pass what it believed the filters
     // were, and the page's own first load believed "pending" for as long as
@@ -234,11 +171,6 @@ export default function AdminOffersPage() {
         requestedStatus: Status | "all",
     ) => {
         const requestId = ++latestRequest.current;
-
-        if (requestedTab === "edits") {
-            await loadEdits(requestId);
-            return;
-        }
 
         setIsLoading(true);
         setErrorMessage("");
@@ -274,11 +206,14 @@ export default function AdminOffersPage() {
         `,
                 { count: "exact" },
             )
-            .order("created_at", { ascending: requestedTab === "pending" })
+            .order(requestedTab === "changed" ? "materially_edited_at" : "created_at", {
+                ascending: false,
+                nullsFirst: false,
+            })
             .range(from, to);
 
-        if (requestedTab === "pending") {
-            query = query.eq("approval_status", "pending");
+        if (requestedTab === "changed") {
+            query = query.not("materially_edited_at", "is", null);
         } else if (requestedStatus !== "all") {
             query = query.eq("approval_status", requestedStatus);
         }
@@ -306,7 +241,7 @@ export default function AdminOffersPage() {
         }
 
         setIsLoading(false);
-    }, [loadEdits]);
+    }, []);
 
     useEffect(() => {
         async function checkAccess() {
@@ -435,19 +370,16 @@ export default function AdminOffersPage() {
                         Offers
                     </h1>
 
-                    <p className="mt-3 text-[#17233B]/65">
-                        {tab === "pending"
-                            ? "Offers waiting for review, oldest first."
-                            : tab === "edits"
-                                ? "Changes to offers that are live now. The old wording stays on the site until you answer."
-                                : "Every offer on Promotello, newest first."}
+                    <p className="mt-3 text-brand-ink/65">
+                        {tab === "changed"
+                            ? "Live offers rewritten after they went up, newest first. They are out there now — suspend one if it should not be."
+                            : "Every offer on Promotello, newest first."}
                     </p>
                 </header>
 
                 <div className="mt-8 flex flex-wrap gap-2">
                     {([
-                        ["pending", "Waiting for review"],
-                        ["edits", "Changes to live offers"],
+                        ["changed", "Rewritten since going up"],
                         ["all", "All offers"],
                     ] as const).map(([key, label]) => (
                         <Button
@@ -464,8 +396,8 @@ export default function AdminOffersPage() {
                     ))}
                 </div>
 
-                {tab !== "edits" && (
-                <Card className="mt-4 border-[#17233B]/10">
+                {(
+                <Card className="mt-4 border-brand-ink/10">
                     <CardContent className="p-6">
                         <form
                             onSubmit={(event: FormEvent<HTMLFormElement>) => {
@@ -527,129 +459,11 @@ export default function AdminOffersPage() {
                 {/* The changes queue: what the offer says now against what
                     it would say, so the job is reading four fields rather
                     than rereading a whole offer to find what moved. */}
-                {tab === "edits" && !isLoading && (
-                    edits.length === 0 ? (
-                        <Alert className="mt-10 border-[#17233B]/10 bg-white">
-                            <AlertTitle>No changes waiting</AlertTitle>
 
-                            <AlertDescription>
-                                Nothing has been rewritten since you last looked.
-                            </AlertDescription>
-                        </Alert>
-                    ) : (
-                        <section className="mt-10 space-y-4">
-                            {edits.map((edit) => {
-                                const live = edit.offers;
-                                const business = live
-                                    ? (Array.isArray(live.businesses) ? live.businesses[0] : live.businesses)
-                                    : null;
-
-                                const fields: [string, string, string][] = live
-                                    ? [
-                                        ["Type", kindLabel(live.kind), kindLabel(edit.kind)],
-                                        ["Headline", live.discount, edit.discount],
-                                        ["Title", live.title, edit.title],
-                                        ["Description", live.description, edit.description],
-                                        ["Terms", live.terms, edit.terms],
-                                    ]
-                                    : [];
-
-                                return (
-                                    <Card key={edit.id} className="border-[#17233B]/10 shadow-sm">
-                                        <CardHeader>
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                                <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-[#FF593F]">
-                                                        {business?.name ?? "Unknown business"}
-                                                    </p>
-
-                                                    <CardTitle className="mt-1 text-xl">
-                                                        {live?.title ?? "Offer"}
-                                                    </CardTitle>
-
-                                                    <p className="mt-2 text-sm text-[#17233B]/70">
-                                                        Sent {when(edit.submitted_at)} · still live with the old wording
-                                                    </p>
-                                                </div>
-
-                                                <Badge className="w-fit bg-emerald-100 text-emerald-800 hover:bg-emerald-100">
-                                                    Live
-                                                </Badge>
-                                            </div>
-                                        </CardHeader>
-
-                                        <CardContent>
-                                            <dl className="space-y-4">
-                                                {fields.map(([label, before, after]) => (
-                                                    <div key={label}>
-                                                        <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
-                                                            {label}
-                                                        </dt>
-
-                                                        <dd className="mt-1 grid gap-2 sm:grid-cols-2">
-                                                            <p
-                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-[#17233B]/[0.03] text-[#17233B]/55" : "bg-red-50 text-[#17233B]/75 line-through decoration-red-300"}`}
-                                                            >
-                                                                {before}
-                                                            </p>
-
-                                                            <p
-                                                                className={`rounded-lg px-3 py-2 text-sm ${before === after ? "bg-[#17233B]/[0.03] text-[#17233B]/55" : "bg-emerald-50 font-medium"}`}
-                                                            >
-                                                                {after}
-                                                            </p>
-                                                        </dd>
-                                                    </div>
-                                                ))}
-                                            </dl>
-
-                                            <Separator className="my-6" />
-
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                                                <Button
-                                                    type="button"
-                                                    disabled={activeEditId === edit.id}
-                                                    onClick={() => reviewEdit(edit.id, "approved")}
-                                                >
-                                                    {activeEditId === edit.id ? "Saving…" : "Approve the change"}
-                                                </Button>
-
-                                                <Button
-                                                    type="button"
-                                                    variant="destructive"
-                                                    disabled={activeEditId === edit.id}
-                                                    onClick={() =>
-                                                        setEditAction({
-                                                            editId: edit.id,
-                                                            decision: "rejected",
-                                                        })
-                                                    }
-                                                >
-                                                    Keep the old wording
-                                                </Button>
-
-                                                {live && (
-                                                    <Button
-                                                        render={<Link href={`/admin/offers/${live.id}`} />}
-                                                        nativeButton={false}
-                                                        variant="outline"
-                                                    >
-                                                        Open
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                );
-                            })}
-                        </section>
-                    )
-                )}
-
-                {tab !== "edits" && (isLoading ? (
+                {(isLoading ? (
                     <div className="mt-10 space-y-4">
                         {[1, 2, 3].map((item) => (
-                            <div key={item} className="rounded-xl border border-[#17233B]/10 bg-white p-6">
+                            <div key={item} className="rounded-xl border border-brand-ink/10 bg-white p-6">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="space-y-3">
                                         <Skeleton className="h-4 w-32 rounded-md" />
@@ -668,14 +482,14 @@ export default function AdminOffersPage() {
                         ))}
                     </div>
                 ) : offers.length === 0 ? (
-                    <Alert className="mt-10 border-[#17233B]/10 bg-white">
+                    <Alert className="mt-10 border-brand-ink/10 bg-white">
                         <AlertTitle>
-                            {tab === "pending" ? "No offers need review" : "No offers found"}
+                            {tab === "changed" ? "Nothing has been rewritten" : "No offers found"}
                         </AlertTitle>
 
                         <AlertDescription>
-                            {tab === "pending"
-                                ? "Nothing is waiting. Try All offers to look one up."
+                            {tab === "changed"
+                                ? "No live offer has had its words changed since it went up. Try All offers to look one up."
                                 : "Nothing matched that search and status."}
                         </AlertDescription>
                     </Alert>
@@ -690,11 +504,11 @@ export default function AdminOffersPage() {
                                 const businessLive = business?.approval_status === "approved";
 
                                 return (
-                                    <Card key={offer.id} className="border-[#17233B]/10 shadow-sm">
+                                    <Card key={offer.id} className="border-brand-ink/10 shadow-sm">
                                         <CardHeader>
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-[#FF593F]">
+                                                    <p className="text-sm font-medium text-brand-accent-text">
                                                         {getBusinessName(offer)}
                                                     </p>
 
@@ -702,7 +516,7 @@ export default function AdminOffersPage() {
                                                         {offer.title}
                                                     </CardTitle>
 
-                                                    <p className="mt-2 text-sm text-[#17233B]/70">
+                                                    <p className="mt-2 text-sm text-brand-ink/70">
                                                         {offer.discount} · {offer.category} · submitted{" "}
                                                         {when(offer.created_at)}
                                                     </p>
@@ -728,7 +542,7 @@ export default function AdminOffersPage() {
                                                         {business && (
                                                             <Link
                                                                 href={`/admin/businesses/${business.id}`}
-                                                                className="font-medium text-[#FF593F]"
+                                                                className="font-medium text-brand-accent-text"
                                                             >
                                                                 Open the business
                                                             </Link>
@@ -847,7 +661,7 @@ export default function AdminOffersPage() {
                                 <span />
                             )}
 
-                            <span className="text-sm text-[#17233B]/70">
+                            <span className="text-sm text-brand-ink/70">
                                 Page {page} of {totalPages}
                             </span>
 
@@ -884,7 +698,7 @@ export default function AdminOffersPage() {
                             </DialogHeader>
 
                             {storedImage(reading.image_url) && (
-                                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#FFF4E8]">
+                                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#E8E2D3]">
                                     <Image
                                         src={storedImage(reading.image_url)!}
                                         alt=""
@@ -895,7 +709,7 @@ export default function AdminOffersPage() {
                                 </div>
                             )}
 
-                            <p className="leading-7 text-[#17233B]/70">{reading.description}</p>
+                            <p className="leading-7 text-brand-ink/70">{reading.description}</p>
 
                             <dl className="space-y-2 text-sm">
                                 {[
@@ -910,7 +724,7 @@ export default function AdminOffersPage() {
                                     ["Terms", reading.terms],
                                 ].map(([label, value]) => (
                                     <div key={label} className="flex flex-wrap gap-x-3">
-                                        <dt className="text-[#17233B]/65">{label}</dt>
+                                        <dt className="text-brand-ink/65">{label}</dt>
                                         <dd className="flex-1 text-right font-medium">{value}</dd>
                                     </div>
                                 ))}

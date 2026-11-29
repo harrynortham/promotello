@@ -5,7 +5,7 @@ import { deviceFromUserAgent } from "@/lib/qr";
 import { createClient } from "@/utils/supabase/server";
 import { createPublicClient } from "@/utils/supabase/public";
 
-// A poster for a loyalty card is an invitation to join it, so a scan
+// A poster for a stamp card is an invitation to join it, so a scan
 // should end with the card in somebody's phone rather than on a page
 // describing it. record_qr_scan answers with the business and the card
 // it is still handing out, in that shape.

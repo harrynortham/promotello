@@ -121,7 +121,7 @@ export async function afterSignIn(
         const { joined, programId, error } = await joinLoyaltyCard(supabase, business, user);
 
         if (error) {
-            console.error("After sign-in: joining the loyalty card failed", error);
+            console.error("After sign-in: joining the stamp card failed", error);
         }
 
         // The card on its own page: somebody who has just scanned a

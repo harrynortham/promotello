@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { email, optionalText, requiredText } from "@/lib/validation";
 import { sendContactMessage } from "./contact-actions";
 
-// The contact form on /contact (customers) and /business/contact. Messages
+// The contact form on /contact (customers) and /contact. Messages
 // are sent by a server action (contact-actions.ts), which rate-limits.
 
 const schema = z.object({
@@ -87,7 +87,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
             name: "",
             email: "",
             business: "",
-            // e.g. /business/contact?subject=Multiple%20businesses
+            // e.g. /contact?subject=Multiple%20businesses
             subject: (searchParams.get("subject") ?? "").slice(0, 150),
             message: "",
             website: "",
@@ -220,7 +220,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                 .
             </p>
 
-            <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
+            <Button type="submit" variant="submit" size="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Sending message…" : "Send your message"}
                 <FiArrowRight aria-hidden="true" />
             </Button>

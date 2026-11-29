@@ -21,7 +21,7 @@ async function StatusVouchers({ status }: { status: StatusFilter }) {
     const items = groups[status];
 
     return (
-        <section className="mx-auto max-w-6xl space-y-8 text-[#17233B]">
+        <section className="mx-auto max-w-6xl space-y-8 text-brand-ink">
             <WalletHeader
                 title={page.label}
                 description={descriptions[status]}

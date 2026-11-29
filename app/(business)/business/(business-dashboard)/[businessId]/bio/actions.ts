@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
-    BIO_CORAL,
+    BIO_DEFAULT_ACCENT,
     BIO_KINDS,
     renumbered,
     tidyUrl,
@@ -139,7 +139,7 @@ export async function saveBioDetails(businessId: string, formData: FormData): Pr
     // Coral is stored as nothing: a business that never chose gets it,
     // and one that chose it is in the same state, which is the truth.
     const accentField = String(formData.get("accent") ?? "").trim();
-    const accent = accentField && accentField !== BIO_CORAL ? accentField : null;
+    const accent = accentField && accentField !== BIO_DEFAULT_ACCENT ? accentField : null;
 
     if (accent && !/^#[0-9a-fA-F]{6}$/.test(accent)) {
         return { error: "That is not a colour we know." };

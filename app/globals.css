@@ -7,9 +7,20 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  /* The three brand colours, by what they are for. Classes use these names
+     (bg-brand-ink, text-brand-accent/70) so the palette changes in one place. */
+  --color-brand-ink: var(--promotello-ink);
+  --color-brand-accent: var(--promotello-coral);
+  --color-brand-paper: var(--promotello-cream);
+  /* Two more, for the day the accent is not a colour white text can sit on:
+     brand-on-accent is text on a solid accent fill, brand-accent-text is the
+     accent used as text, a border or a ring. */
+  --color-brand-on-accent: var(--promotello-on-accent);
+  --color-brand-accent-text: var(--promotello-accent-text);
+  --color-brand-muted: var(--promotello-muted);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-bricolage);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -54,8 +65,8 @@
 }
 
 :root {
-  --background: #fff8f0;
-  --foreground: #17233b;
+  --background: var(--promotello-cream);
+  --foreground: var(--promotello-ink);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -63,8 +74,8 @@
   --popover-foreground: oklch(0.145 0 0);
 
   /* The brand coral. Always this colour for buttons and coral elements. */
-  --primary: #ff593f;
-  --primary-foreground: #ffffff;
+  --primary: var(--promotello-coral);
+  --primary-foreground: var(--promotello-on-accent);
 
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -98,9 +109,25 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  --promotello-coral: #ff593f;
-  --promotello-ink: #17233b;
-  --promotello-cream: #fff8f0;
+  /* The new palette (docs/restyle/DESIGN.md). The variable names keep
+     their old spellings on purpose: 2,500 class names across the repo
+     resolve through them, and renaming the variables as well as their
+     values would make one change into two. */
+  --promotello-coral: #c8f53c;
+  --promotello-ink: #151412;
+  --promotello-cream: #f4f0e6;
+  /* Lime never carries white text. Ink on accent, everywhere. */
+  --promotello-on-accent: #151412;
+  /* The accent used as text, a border or a ring. Lime is a fill and a
+     highlight, never text on a light background, so on paper this is
+     ink -- and inside a dark section it becomes lime again, where it
+     reads. */
+  --promotello-accent-text: var(--promotello-ink);
+  /* Quiet text: labels, footers, the line under a heading.
+     docs/restyle/DESIGN.md keeps two of these, because a grey that
+     reads on ink is 2.2:1 on paper. This is the light one, and it
+     turns into the dark one inside a dark section. */
+  --promotello-muted: #4f4a42;
 }
 
 .dark {
@@ -152,13 +179,49 @@
   }
 
   html {
-    font-family: var(--font-jakarta), Arial, sans-serif;
+    font-family: var(--font-inter), Arial, sans-serif;
   }
 
   body {
-    font-family: var(--font-jakarta), Arial, sans-serif;
+    font-family: var(--font-inter), Arial, sans-serif;
     @apply bg-background text-foreground;
   }
+
+  /* Display type: Bricolage at 800, set tight. Headings only -- the
+     body stays Inter, which is what makes the headlines read as
+     headlines. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-bricolage), var(--font-inter), Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* Only the large ones get the near-solid line height; a two-line h3
+     set at 0.95 collides with itself. */
+  h1 {
+    line-height: 0.95;
+  }
+}
+
+/* On ink, the accent can be itself again. Anything inside a dark
+   section gets lime back for text, borders and rings. */
+.bg-brand-ink,
+.dark {
+  --promotello-accent-text: var(--promotello-coral);
+  --promotello-muted: #a8a39a;
+}
+
+/* ...but only until the page goes light again. A paper card inside a
+   dark section still inherited lime, which put #C8F53C on white at
+   1.26:1 -- the one thing docs/restyle/DESIGN.md says never to do.
+   Light surfaces take the accent back to ink, however deep they sit. */
+.bg-brand-paper,
+.bg-white,
+.bg-card {
+  --promotello-accent-text: var(--promotello-ink);
+  --promotello-muted: #4f4a42;
 }
 
 /* Printable pages (e.g. /business/why-promotello) fit one A4 sheet. */
@@ -179,7 +242,7 @@
    design. */
 @layer components {
   .blog-prose {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-size: 1.0625rem;
     line-height: 1.8;
   }
@@ -220,21 +283,21 @@
     margin-top: 0.5rem;
   }
   .blog-prose li::marker {
-    color: #ff593f;
+    color: var(--promotello-coral);
   }
   .blog-prose a {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: #ff593f;
+    text-decoration-color: var(--promotello-coral);
     text-underline-offset: 3px;
   }
   .blog-prose strong {
-    color: #17233b;
+    color: var(--promotello-ink);
     font-weight: 600;
   }
   .blog-prose > blockquote {
-    border-left: 3px solid #ff593f;
+    border-left: 3px solid var(--promotello-coral);
     padding-left: 1.25rem;
     font-style: italic;
   }

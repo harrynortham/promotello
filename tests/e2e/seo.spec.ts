@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 
 import { STATE_PATH } from "../global-setup";
+import { DIRECTORY_ENABLED } from "../../lib/features";
 
 // What a crawler gets from the pages we want found: one canonical, a title
 // and description of its own, a link preview that exists, and structured
@@ -33,6 +34,8 @@ async function headOf(page: import("@playwright/test").Page, path: string): Prom
 }
 
 test("every page we want found says what it is", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     const { businessSlug, claimOfferSlug } = state();
 
     const pages: [string, string[]][] = [
@@ -75,6 +78,8 @@ test("the link preview for a city listing is a real image", async ({ page, reque
 });
 
 test("a city's listing is canonical to itself, however it was reached", async ({ page }) => {
+    test.skip(!DIRECTORY_ENABLED, "The directory is switched off (lib/features.ts)");
+
     // Filters and screenfuls are the same page, so they point back at it
     // rather than competing with it.
     for (const path of ["/offers/bristol?area=Clifton", "/offers/bristol?show=48", "/businesses/bristol?show=36"]) {

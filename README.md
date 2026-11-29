@@ -595,7 +595,7 @@ Kept, not forgotten. Nothing here stops a business paying.
 - Printed QR stickers posted to businesses — find a supplier and work out costs.
 - Design the post page in Stannp.
 - Reword the sales pack title and description on the Sales page.
-- Three real names on `/business/testimonials`, which redirects until they
+- Three real names on `/testimonials`, which redirects until they
   exist. The guarantee in the outreach email stands in for them meanwhile.
 
 **Product**

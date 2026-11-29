@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promotello business dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#151412}
+a{color:#F4F0E6}a:hover{color:#C8F53C}
+.ticket{-webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #151412; color: #F4F0E6; font-family: Inter, system-ui, sans-serif; box-sizing: border-box; padding: 24px 20px 56px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.5px">promotello<span style="color: #C8F53C">.</span></span>
+<span style="font-size: 13px; font-weight: 600; padding: 6px 12px; border: 1.5px solid #4A463F; border-radius: 999px; color: #D9D4C8">[Your shop name]</span>
+</div>
+<button style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #C8F53C; color: #151412; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 17px; cursor: pointer; display: flex; align-items: center; gap: 8px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+New offer
+</button>
+</header>
+
+<nav aria-label="Dashboard sections" style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#today" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #F4F0E6; color: #151412; font-weight: 600; font-size: 15px; text-decoration: none">Today</a>
+<a href="#offer" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #24221F; font-weight: 600; font-size: 15px; text-decoration: none">Offers</a>
+<a href="#feed" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #24221F; font-weight: 600; font-size: 15px; text-decoration: none">Customers</a>
+<a href="#loyalty" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #24221F; font-weight: 600; font-size: 15px; text-decoration: none">Loyalty</a>
+<a href="#week" style="min-height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 999px; background: #24221F; font-weight: 600; font-size: 15px; text-decoration: none">My shop</a>
+</nav>
+
+<section id="today" style="display: flex; flex-direction: column; gap: 12px; padding: 12px 0 4px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #A8A39A">This week on your street</p>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 7vw, 84px); line-height: 0.98; letter-spacing: -2px"><span style="color: #C8F53C">12 people</span> grabbed your offer.</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #D9D4C8; max-width: 620px">That's 5 more than last week, and 8 of them have already been in. Saturday was your busiest day.</p>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+
+<section id="offer" style="flex: 3 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px">Live right now</h2>
+<span style="font-size: 13px; color: #A8A39A">Exactly what customers see</span>
+</div>
+<div class="ticket" style="background: #F4F0E6; color: #151412; border-radius: 22px; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; position: relative">
+<span style="align-self: flex-start; transform: rotate(-4deg); background: #151412; color: #C8F53C; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; padding: 6px 12px; border-radius: 6px">Ends in 3 days</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 4.5vw, 46px); line-height: 1; letter-spacing: -1px">Free flat white with any breakfast</h3>
+<p style="margin: 0; font-size: 15px; color: #4F4A42">Show this in the shop before 11am. One per person.</p>
+<div style="border-top: 2px dashed #151412; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 10px">
+<button style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #151412; color: #F4F0E6; font-weight: 600; font-size: 15px; cursor: pointer">Edit offer</button>
+<button style="min-height: 46px; padding: 0 20px; border: 2px solid #151412; border-radius: 999px; background: transparent; color: #151412; font-weight: 600; font-size: 15px; cursor: pointer">Pause</button>
+<button style="min-height: 46px; padding: 0 20px; border: 2px solid #151412; border-radius: 999px; background: transparent; color: #151412; font-weight: 600; font-size: 15px; cursor: pointer">Run it again</button>
+</div>
+</div>
+</section>
+
+<section aria-label="This week in numbers" style="flex: 2 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: 1; background: #C8F53C; color: #151412; border-radius: 22px; padding: 22px 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1">8</span>
+<span style="font-weight: 600; font-size: 16px; text-align: right">walked in and<br>used it</span>
+</div>
+<div style="flex: 1; background: #24221F; border-radius: 22px; padding: 22px 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1">3</span>
+<span style="font-weight: 600; font-size: 16px; text-align: right; color: #D9D4C8">new faces<br>this week</span>
+</div>
+<div style="flex: 1; background: #24221F; border-radius: 22px; padding: 22px 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1">4</span>
+<span style="font-weight: 600; font-size: 16px; text-align: right; color: #D9D4C8">still holding<br>a coupon</span>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+
+<section id="loyalty" style="flex: 1 1 320px; min-width: 0; background: #24221F; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px">2 more to your first badge</h2>
+<p style="margin: 0; font-size: 15px; color: #A8A39A">10 redemptions earns you "Street regular" on your profile.</p>
+</div>
+<div role="img" aria-label="8 of 10 stamps collected" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(-8deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(5deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(-3deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(9deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(-6deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(4deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(-10deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; background: #C8F53C; transform: rotate(7deg)"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #6B665D; box-sizing: border-box"></span>
+<span style="aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #6B665D; box-sizing: border-box"></span>
+</div>
+</section>
+
+<section id="feed" style="flex: 1 1 320px; min-width: 0; background: #24221F; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px">Just happened</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 16px"><strong style="font-weight: 600">Someone used</strong> Free flat white</span>
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #C8F53C; border: 2px solid #C8F53C; border-radius: 6px; padding: 3px 8px; transform: rotate(-3deg); white-space: nowrap">2 min ago</span>
+</li>
+<li style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #3A3731; padding-top: 14px">
+<span style="font-size: 16px"><strong style="font-weight: 600">New follower</strong> saved your shop</span>
+<span style="font-size: 14px; color: #A8A39A; white-space: nowrap">1 hr ago</span>
+</li>
+<li style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #3A3731; padding-top: 14px">
+<span style="font-size: 16px"><strong style="font-weight: 600">2 people grabbed</strong> Free flat white</span>
+<span style="font-size: 14px; color: #A8A39A; white-space: nowrap">This morning</span>
+</li>
+<li style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #3A3731; padding-top: 14px">
+<span style="font-size: 16px"><strong style="font-weight: 600">A regular came back</strong> for a 3rd visit</span>
+<span style="font-size: 14px; color: #A8A39A; white-space: nowrap">Yesterday</span>
+</li>
+</ul>
+</section>
+</div>
+
+<section id="week" style="background: #24221F; border-radius: 22px; padding: 26px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px">Saturday is your day</h2>
+<p style="margin: 0; font-size: 15px; color: #A8A39A">Half of this week's visits came in on Saturday. Worth launching your next offer on a Friday night.</p>
+</div>
+<div role="img" aria-label="Visits by day: Saturday highest, then Friday and Sunday" style="flex: 1 1 300px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px">
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 14px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">M</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 8px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">T</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 22px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">W</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 14px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">T</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 40px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">F</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 94px; background: #C8F53C; border-radius: 8px"></span><span style="font-size: 12px; font-weight: 600; color: #F4F0E6">S</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: flex-end; height: 100%"><span style="width: 100%; height: 30px; background: #4A463F; border-radius: 8px"></span><span style="font-size: 12px; color: #A8A39A">S</span></div>
+</div>
+</section>
+
+</div>
+</div>
+</body>
+</html>

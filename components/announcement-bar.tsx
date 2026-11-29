@@ -78,7 +78,7 @@ function BirthdayDialog({
             <DialogContent className="sm:max-w-md">
                 <DialogTitle className="text-xl font-semibold">When&apos;s your birthday?</DialogTitle>
 
-                <p className="text-sm leading-6 text-[#17233B]/70">
+                <p className="text-sm leading-6 text-brand-ink/70">
                     The day and the month. We never ask for the year, and
                     businesses only see it when they send you something.
                 </p>
@@ -136,7 +136,7 @@ function BirthdayDialog({
                     </Button>
                 </div>
 
-                <p className="text-xs leading-6 text-[#17233B]/60">
+                <p className="text-xs leading-6 text-brand-ink/60">
                     You can change or remove it any time in{" "}
                     <Link href="/account/profile" className="underline underline-offset-4">
                         your profile
@@ -177,18 +177,18 @@ export function AnnouncementBar({ announcement }: { announcement: Announcement }
     return (
         <aside
             aria-label="Suggestion"
-            className="relative mb-8 flex flex-col gap-4 rounded-2xl border border-[#FF593F]/20 bg-[#FFF4E8] p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+            className="relative mb-8 flex flex-col gap-4 rounded-2xl border border-brand-accent-text/20 bg-[#E8E2D3] p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
         >
             <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF593F]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-accent-text"
             >
                 <FiGift className="size-5" />
             </span>
 
             <div className="min-w-0 flex-1">
-                <p className="font-semibold text-[#17233B]">{announcement.title}</p>
-                <p className="mt-1 text-sm leading-6 text-[#17233B]/70">{announcement.body}</p>
+                <p className="font-semibold text-brand-ink">{announcement.title}</p>
+                <p className="mt-1 text-sm leading-6 text-brand-ink/70">{announcement.body}</p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">

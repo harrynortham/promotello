@@ -55,7 +55,7 @@ export async function tellThemAboutTheNewCard(cardId: string | null | undefined)
             }),
         );
     } catch (error) {
-        console.error("Could not tell a customer about their new loyalty card", error);
+        console.error("Could not tell a customer about their new stamp card", error);
     }
 }
 

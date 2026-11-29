@@ -10,10 +10,10 @@ import { cohort, monthsLabel, repeatVisitSentence, returnRate, type RepeatVisits
 
 function Figure({ value, label, hint }: { value: number | string; label: string; hint?: string }) {
     return (
-        <div className="rounded-xl border border-[#17233B]/10 bg-white px-5 py-4">
-            <p className="text-sm text-[#17233B]/70">{label}</p>
+        <div className="rounded-xl border border-brand-ink/10 bg-white px-5 py-4">
+            <p className="text-sm text-brand-ink/70">{label}</p>
             <p className="mt-1 text-3xl font-semibold">{value}</p>
-            {hint && <p className="mt-1 text-xs leading-5 text-[#17233B]/55">{hint}</p>}
+            {hint && <p className="mt-1 text-xs leading-5 text-brand-ink/55">{hint}</p>}
         </div>
     );
 }
@@ -36,10 +36,10 @@ export function RepeatVisitsPanel({
     const these = report ? cohort(report) : null;
 
     return (
-        <Card className="mt-8 border-[#17233B]/10">
+        <Card className="mt-8 border-brand-ink/10">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <FiUsers aria-hidden="true" className="size-5 text-[#FF593F]" />
+                    <FiUsers aria-hidden="true" className="size-5 text-brand-accent-text" />
                     First-timers, and who came back
                 </CardTitle>
             </CardHeader>
@@ -47,14 +47,14 @@ export function RepeatVisitsPanel({
             <CardContent>
                 {!report || !these ? (
                     <>
-                        <p className="max-w-2xl leading-7 text-[#17233B]/70">
+                        <p className="max-w-2xl leading-7 text-brand-ink/70">
                             How many people came to you for the first time, how many of
                             them found you on Promotello before they walked in, and how
                             many came back. It is the one thing a loyalty app can&apos;t
                             tell you: it was never there for the first visit.
                         </p>
 
-                        <p className="mt-3 max-w-2xl leading-7 text-[#17233B]/55">
+                        <p className="mt-3 max-w-2xl leading-7 text-brand-ink/55">
                             Nobody has had a first visit through Promotello yet, so there
                             is nothing to count. It fills in on its own.
                         </p>
@@ -90,7 +90,7 @@ export function RepeatVisitsPanel({
                         {detailed && report.byMonth.length > 1 && (
                             <table className="mt-6 w-full text-sm">
                                 <thead>
-                                    <tr className="text-left text-[#17233B]/55">
+                                    <tr className="text-left text-brand-ink/55">
                                         <th scope="col" className="pb-2 font-medium">Month</th>
                                         <th scope="col" className="pb-2 text-right font-medium">First visits</th>
                                         <th scope="col" className="pb-2 text-right font-medium">Sent by us</th>
@@ -100,7 +100,7 @@ export function RepeatVisitsPanel({
 
                                 <tbody>
                                     {report.byMonth.map((month) => (
-                                        <tr key={month.month} className="border-t border-[#17233B]/10">
+                                        <tr key={month.month} className="border-t border-brand-ink/10">
                                             <td className="py-2">
                                                 {new Date(month.month).toLocaleDateString("en-GB", {
                                                     month: "long",
@@ -120,14 +120,14 @@ export function RepeatVisitsPanel({
                         {!detailed && report.byMonth.length > 1 && (
                             <Link
                                 href={`/business/${businessId}/billing`}
-                                className="mt-6 inline-flex items-center gap-1.5 font-medium text-[#FF593F] hover:underline"
+                                className="mt-6 inline-flex items-center gap-1.5 font-medium text-brand-accent-text hover:underline"
                             >
                                 See it month by month on Growth
                                 <FiArrowRight aria-hidden="true" className="size-4" />
                             </Link>
                         )}
 
-                        <p className="mt-5 text-xs leading-5 text-[#17233B]/55">
+                        <p className="mt-5 text-xs leading-5 text-brand-ink/55">
                             A visit is a voucher marked used or a loyalty stamp. &ldquo;Sent
                             by Promotello&rdquo; means they claimed an offer or joined your
                             card at least an hour before their first visit — somebody

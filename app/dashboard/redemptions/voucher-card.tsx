@@ -130,7 +130,7 @@ export function VoucherCard({
             <CardContent>
                 <div
                     className={`rounded-xl border border-dashed p-5 text-center sm:p-7 ${isReady
-                            ? "border-[#17233B]/20 bg-[#17233B] text-white"
+                            ? "border-brand-ink/20 bg-brand-ink text-white"
                             : "border-border bg-muted/40"
                         }`}
                 >
@@ -230,11 +230,11 @@ export function VoucherCard({
                     title is a name for it; this is the thing itself, and
                     it settles what to ask for at the counter. */}
                 {offer?.description && (
-                    <div className="mt-5 rounded-xl bg-[#FFF8F0] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#17233B]/55">
+                    <div className="mt-5 rounded-xl bg-brand-paper p-4">
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                             What you get
                         </p>
-                        <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-[#17233B]/80">
+                        <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
                             {offer.description}
                         </p>
                     </div>

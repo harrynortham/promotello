@@ -1,3 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
 import { ImageResponse } from "next/og";
 
 // Share images for an offer or event, in brand colours, using the offer's
@@ -18,6 +22,29 @@ type ShareImageContent = {
     imageUrl?: string | null;
 };
 
+// The display face, as a file, because next/font/google hands the
+// browser a stylesheet and hands next/og nothing. Satori needs the
+// bytes, so the one weight these images set is in the repo
+// (public/fonts/README.md says why it is not loaded like the rest).
+//
+// Not covered by a unit test: node --test cannot load a .tsx, and
+// these are .tsx because satori takes elements. They are checked by
+// rendering one -- /opengraph-image on the dev server is the quickest,
+// since the photo variants are blocked locally by next/og's SSRF
+// guard, the local Supabase host being a private address.
+//
+// Read once per process rather than per image: an og image is
+// rendered on a request, and three of these go out for every share.
+let displayFont: Promise<Buffer> | null = null;
+
+function bricolage() {
+    displayFont ??= readFile(
+        join(process.cwd(), "public/fonts/bricolage-grotesque-extrabold.ttf"),
+    );
+
+    return displayFont;
+}
+
 const sizes: Record<ShareImageFormat, { width: number; height: number }> = {
     story: { width: 1080, height: 1920 },
     post: { width: 1080, height: 1080 },
@@ -30,8 +57,8 @@ function Badge({ text, size }: { text: string; size: number }) {
             style={{
                 display: "flex",
                 alignSelf: "flex-start",
-                background: "#FF593F",
-                color: "white",
+                background: BRAND_ACCENT,
+                color: BRAND_INK,
                 fontSize: size,
                 fontWeight: 700,
                 padding: `${size * 0.28}px ${size * 0.62}px`,
@@ -45,7 +72,7 @@ function Badge({ text, size }: { text: string; size: number }) {
 
 function Story({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={760} style={{ width: 1080, height: 760, objectFit: "cover" }} />
@@ -54,7 +81,7 @@ function Story({ content }: { content: ShareImageContent }) {
             )}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "70px 90px 110px" }}>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                    <div style={{ fontSize: 40, letterSpacing: 6, textTransform: "uppercase", color: "#FF8F7D" }}>{`${content.eyebrow} · ${content.business}`}</div>
+                    <div style={{ fontSize: 40, letterSpacing: 6, textTransform: "uppercase", color: BRAND_ACCENT }}>{`${content.eyebrow} · ${content.business}`}</div>
                     {content.badge && (
                         <div style={{ display: "flex", marginTop: 44 }}>
                             <Badge text={content.badge} size={58} />
@@ -65,7 +92,7 @@ function Story({ content }: { content: ShareImageContent }) {
                 </div>
                 <div style={{ display: "flex", flexDirection: "column" }}>
                     <div style={{ fontSize: 42, opacity: 0.7 }}>Claim it free on</div>
-                    <div style={{ fontSize: 72, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                    <div style={{ fontSize: 72, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
                     <div style={{ fontSize: 34, opacity: 0.6, marginTop: 8 }}>{content.url}</div>
                 </div>
             </div>
@@ -75,7 +102,7 @@ function Story({ content }: { content: ShareImageContent }) {
 
 function Post({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={1080} height={1080} style={{ position: "absolute", top: 0, left: 0, width: 1080, height: 1080, objectFit: "cover" }} />
@@ -91,10 +118,10 @@ function Post({ content }: { content: ShareImageContent }) {
                     flexDirection: "column",
                     justifyContent: "flex-end",
                     padding: 80,
-                    backgroundImage: "linear-gradient(to bottom, rgba(23,35,59,0.05) 25%, rgba(23,35,59,0.95) 72%)",
+                    backgroundImage: "linear-gradient(to bottom, rgba(21, 20, 18,0.05) 25%, rgba(21, 20, 18,0.95) 72%)",
                 }}
             >
-                <div style={{ fontSize: 34, letterSpacing: 5, textTransform: "uppercase", color: "#FF8F7D" }}>{content.business}</div>
+                <div style={{ fontSize: 34, letterSpacing: 5, textTransform: "uppercase", color: BRAND_ACCENT }}>{content.business}</div>
                 {content.badge && (
                     <div style={{ display: "flex", marginTop: 28 }}>
                         <Badge text={content.badge} size={46} />
@@ -103,7 +130,7 @@ function Post({ content }: { content: ShareImageContent }) {
                 <div style={{ display: "flex", width: 920, fontSize: content.headline.length > 40 ? 62 : 76, fontWeight: 700, lineHeight: 1.08, marginTop: 24 }}>{content.headline}</div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 36 }}>
                     <div style={{ fontSize: 34, opacity: 0.8 }}>{content.detail ?? ""}</div>
-                    <div style={{ fontSize: 46, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                    <div style={{ fontSize: 46, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
                 </div>
             </div>
         </div>
@@ -112,14 +139,14 @@ function Post({ content }: { content: ShareImageContent }) {
 
 function LinkPreview({ content }: { content: ShareImageContent }) {
     return (
-        <div style={{ width: "100%", height: "100%", display: "flex", background: "#17233B", color: "#FFF8F0" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
             {content.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={content.imageUrl} alt="" width={520} height={630} style={{ width: 520, height: 630, objectFit: "cover" }} />
             )}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 60px" }}>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                    <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#FF8F7D" }}>{content.business}</div>
+                    <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: BRAND_ACCENT }}>{content.business}</div>
                     {content.badge && (
                         <div style={{ display: "flex", marginTop: 26 }}>
                             <Badge text={content.badge} size={34} />
@@ -128,18 +155,26 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
                     <div style={{ display: "flex", width: 560, fontSize: content.headline.length > 50 ? 46 : 56, fontWeight: 700, lineHeight: 1.1, marginTop: 22 }}>{content.headline}</div>
                     {content.detail && <div style={{ fontSize: 28, marginTop: 18, opacity: 0.8 }}>{content.detail}</div>}
                 </div>
-                <div style={{ fontSize: 36, fontWeight: 700, color: "#FF593F" }}>promotello</div>
+                <div style={{ fontSize: 36, fontWeight: 700, color: BRAND_ACCENT }}>promotello</div>
             </div>
         </div>
     );
 }
 
-export function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
+export async function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
     const element =
         format === "post" ? <Post content={content} /> : format === "og" ? <LinkPreview content={content} /> : <Story content={content} />;
 
     return new ImageResponse(element, {
         ...sizes[format],
+        fonts: [
+            {
+                name: "Bricolage Grotesque",
+                data: await bricolage(),
+                weight: 800,
+                style: "normal",
+            },
+        ],
         headers: { "Content-Disposition": `inline; filename=${format}.png` },
     });
 }

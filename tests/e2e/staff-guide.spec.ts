@@ -17,7 +17,7 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
-test("the till sheet says what to do, in the business's own terms", async ({ browser }) => {
+test("the staff sheet says what to do, in the business's own terms", async ({ browser }) => {
     test.setTimeout(180_000);
     const { businessId } = state();
     const client = admin();
@@ -50,12 +50,12 @@ test("the till sheet says what to do, in the business's own terms", async ({ bro
         // The way in is from where staff already are, whether or not a
         // card is on offer: it sits in the header, not inside a card.
         await staff.goto(`/business/${businessId}/loyalty`);
-        await staff.getByRole("button", { name: "Print the till guide" }).click();
+        await staff.getByRole("button", { name: "Print the staff guide" }).click();
         await staff.waitForURL(new RegExp(`/staff-guide/${businessId}$`), { timeout: 60_000 });
 
         // Both halves of the counter.
         await expect(staff.getByRole("heading", { name: "A voucher" })).toBeVisible({ timeout: 30_000 });
-        await expect(staff.getByRole("heading", { name: "A loyalty card" })).toBeVisible();
+        await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
 
         // Their card, so whoever reads it knows what they are promising.
         await expect(staff.getByText("Ours is 9 stamps for a free coffee.")).toBeVisible();
@@ -69,7 +69,7 @@ test("the till sheet says what to do, in the business's own terms", async ({ bro
         await expect(staff.getByRole("button", { name: /Print or save as PDF/ })).toBeVisible();
         await staff.emulateMedia({ media: "print" });
         await expect(staff.getByRole("button", { name: /Print or save as PDF/ })).toBeHidden();
-        await expect(staff.getByRole("heading", { name: "A loyalty card" })).toBeVisible();
+        await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
     } finally {
         await client.from("loyalty_programs").delete().eq("id", program!.id);
     }
@@ -82,7 +82,7 @@ test("a customer who doesn't work there cannot open it", async ({ browser }) => 
 
     await customer.goto(`/staff-guide/${businessId}`);
 
-    await expect(customer.getByRole("heading", { name: "A loyalty card" })).toHaveCount(0);
+    await expect(customer.getByRole("heading", { name: "A stamp card" })).toHaveCount(0);
     await expect(customer.getByText(/404|not be found|Page not found/i).first()).toBeVisible({
         timeout: 30_000,
     });
@@ -90,16 +90,18 @@ test("a customer who doesn't work there cannot open it", async ({ browser }) => 
 
 // The help centre is where somebody looks when they are not at the
 // till, so it has to say the same things.
-test("the help centre says how a card is stamped, and where the till sheet is", async ({ page }) => {
+test("the help centre says how a card is stamped, and where the staff guide is", async ({ page }) => {
     test.setTimeout(120_000);
 
-    await page.goto("/business/help");
+    await page.goto("/help");
 
     // Each guide is a details/summary that opens on press.
-    const till = page.locator("summary").filter({ hasText: "Print the guide for your till" });
-    await expect(till).toBeVisible({ timeout: 60_000 });
-    await till.click();
-    await expect(page.getByText("Choose Print the till guide.")).toBeVisible();
+    // "Staff", not "till": the words settled on staff scanning on a
+    // phone rather than anything behind a counter (docs/VOICE.md).
+    const guide = page.locator("summary").filter({ hasText: "Print the guide for your staff" });
+    await expect(guide).toBeVisible({ timeout: 60_000 });
+    await guide.click();
+    await expect(page.getByText("Choose Print the staff guide.")).toBeVisible();
 
     const stamping = page.locator("summary").filter({ hasText: "Stamp a customer\u2019s card" });
     await stamping.click();

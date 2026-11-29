@@ -32,7 +32,7 @@ export function PointQrCode({
             {loyalty && <input type="hidden" name="loyaltyProgramId" value={loyalty.id} />}
 
             <div className="min-w-0 flex-1 space-y-1.5">
-                <label htmlFor={selectId} className="text-xs font-medium text-[#17233B]/70">
+                <label htmlFor={selectId} className="text-xs font-medium text-brand-ink/70">
                     Point this poster at
                 </label>
 
@@ -43,7 +43,7 @@ export function PointQrCode({
                     className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
                 >
                     <option value="business">Your business profile page</option>
-                    {loyalty && <option value="loyalty">Loyalty card: {loyalty.name}</option>}
+                    {loyalty && <option value="loyalty">Stamp card: {loyalty.name}</option>}
                     {offers.map((offer) => {
                         const waiting = offer.approval_status === "pending";
 

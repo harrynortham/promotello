@@ -55,10 +55,12 @@ test("the restricted businesses page is reachable from where it applies", async 
 
     // And from the FAQ a business reads first, where the answer is folded
     // away until it is asked for.
-    await page.goto("/business/faq");
+    await page.goto("/faq");
     await page.getByText("Is there any business you can't list?").click();
     await expect(
-        page.getByRole("link", { name: /Restricted and prohibited businesses/ }),
+        // The FAQ calls it "Restricted businesses"; the page it opens
+        // is still the restricted and prohibited one.
+        page.getByRole("link", { name: /Restricted businesses/ }),
     ).toHaveAttribute("href", "/legal/restricted-businesses");
 });
 

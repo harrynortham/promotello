@@ -17,7 +17,7 @@ export const planComparison: ComparisonRow[] = [
     { feature: "Scan-to-redeem vouchers", free: true, pro: true, growth: true },
     { feature: "QR posters with scan counts", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
     { feature: "Team members for your staff", free: true, pro: true, growth: true },
-    { feature: "Digital loyalty card", free: false, pro: true, growth: true, plus: "A digital loyalty card, stamped by your staff" },
+    { feature: "Digital stamp card", free: false, pro: true, growth: true, plus: "A digital stamp card, stamped by your staff" },
     { feature: "Followers emailed every new offer", free: false, pro: true, growth: true },
     { feature: "Google review prompts", free: false, pro: true, growth: true, plus: "Google review prompts after a visit" },
     { feature: "Share links, Instagram images and captions", free: true, pro: true, growth: true },

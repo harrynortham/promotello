@@ -64,10 +64,14 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         await adminPage.goto(previewPath);
         await expect(adminPage.getByRole("heading", { name: `Hi Sam, here's ${name} on Promotello.` })).toBeVisible();
 
-        // 2. Customers can't see it.
+        // 2. Customers can't see it. A shop's address is its handle now
+        // (20270327090000), so /businesses/<slug> sends them there — and
+        // an unapproved shop is not readable, so the handle is a dead
+        // address and they get the site's own 404 (app/not-found.tsx).
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/businesses/${business.slug}`);
-        await expect(visitor.getByRole("heading", { name: /couldn.t find that place/ })).toBeVisible();
+        await expect(visitor.getByRole("heading", { name: "Nothing here.", level: 1 })).toBeVisible();
+        await expect(visitor.locator("body")).not.toContainText(name);
 
         // 3. The owner opens the link, signed out.
         await visitor.goto(previewPath);
@@ -169,13 +173,13 @@ test("claiming a preview asks for a login to claim, not to start from nothing", 
         timeout: 30_000,
     });
     await expect(page.getByText("Your page is already built")).toBeVisible();
-    await expect(page.getByText("prepare your first offer")).toHaveCount(0);
+    await expect(page.getByText("drop your first offer")).toHaveCount(0);
 
     // A business arriving cold has nothing built, so it still gets told
     // what is about to happen.
     await page.goto("/business/register");
-    await expect(page.getByRole("heading", { name: "Win your next customer.", level: 1 })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Get your shop on the street.", level: 1 })).toBeVisible({
         timeout: 30_000,
     });
-    await expect(page.getByText("prepare your first offer")).toBeVisible();
+    await expect(page.getByText("drop your first offer")).toBeVisible();
 });

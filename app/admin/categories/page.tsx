@@ -120,22 +120,22 @@ function EditCategory({
     const inUse = usage.businesses + usage.offers > 0 || hasSubcategories;
 
     return (
-        <details className="group rounded-xl border border-[#17233B]/10 bg-white">
+        <details className="group rounded-xl border border-brand-ink/10 bg-white">
             <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{category.name}</span>
-                    <span className="text-sm text-[#17233B]/65">/{category.slug}</span>
+                    <span className="text-sm text-brand-ink/65">/{category.slug}</span>
                     {!category.is_active && (
                         <Badge variant="outline">Hidden</Badge>
                     )}
                 </div>
 
-                <span className="text-sm text-[#17233B]/70">
+                <span className="text-sm text-brand-ink/70">
                     {usage.businesses} businesses · {usage.offers} offers
                 </span>
             </summary>
 
-            <div className="border-t border-[#17233B]/10 p-4">
+            <div className="border-t border-brand-ink/10 p-4">
                 <form action={updateCategory} className="space-y-4">
                     <input type="hidden" name="id" value={category.id} />
                     <CategoryFields category={category} idPrefix={category.id} />
@@ -166,7 +166,7 @@ function EditCategory({
                         Delete
                     </Button>
                     {inUse && (
-                        <p className="mt-2 text-xs text-[#17233B]/70">
+                        <p className="mt-2 text-xs text-brand-ink/70">
                             {hasSubcategories
                                 ? "Has subcategories, so it can't be deleted."
                                 : "In use, so it can't be deleted."}{" "}
@@ -212,7 +212,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                     Categories
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-[#17233B]/65">
+                <p className="mt-3 max-w-2xl text-brand-ink/65">
                     Businesses and offers choose one of these subcategories.
                     Top-level categories group them on the site. Renaming a
                     category updates every business and offer that uses it.
@@ -227,7 +227,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
             )}
 
             {saved && !errorMessage && (
-                <Alert className="mt-8 border-[#17233B]/10 bg-white">
+                <Alert className="mt-8 border-brand-ink/10 bg-white">
                     <AlertTitle>Saved</AlertTitle>
                     <AlertDescription>Your category changes are live.</AlertDescription>
                 </Alert>
@@ -247,13 +247,13 @@ async function CategoriesContent({ searchParams }: PageProps) {
                         );
 
                         return (
-                            <Card key={group.id} className="border-[#17233B]/10">
+                            <Card key={group.id} className="border-brand-ink/10">
                                 <CardHeader>
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <CardTitle className="text-2xl">
                                             {group.name}
                                         </CardTitle>
-                                        <span className="text-sm text-[#17233B]/70">
+                                        <span className="text-sm text-brand-ink/70">
                                             {group.subcategories.length} subcategories ·{" "}
                                             {groupUsage} businesses
                                         </span>
@@ -267,7 +267,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                                         hasSubcategories={group.subcategories.length > 0}
                                     />
 
-                                    <div className="space-y-3 border-l-2 border-[#FF593F]/20 pl-4">
+                                    <div className="space-y-3 border-l-2 border-brand-accent-text/20 pl-4">
                                         {group.subcategories.map((sub) => (
                                             <EditCategory
                                                 key={sub.id}
@@ -276,13 +276,13 @@ async function CategoriesContent({ searchParams }: PageProps) {
                                             />
                                         ))}
 
-                                        <details className="rounded-xl border border-dashed border-[#17233B]/20">
-                                            <summary className="cursor-pointer list-none p-4 text-sm font-medium text-[#FF593F]">
+                                        <details className="rounded-xl border border-dashed border-brand-ink/20">
+                                            <summary className="cursor-pointer list-none p-4 text-sm font-medium text-brand-accent-text">
                                                 + Add a subcategory to {group.name}
                                             </summary>
                                             <form
                                                 action={createCategory}
-                                                className="space-y-4 border-t border-[#17233B]/10 p-4"
+                                                className="space-y-4 border-t border-brand-ink/10 p-4"
                                             >
                                                 <input
                                                     type="hidden"
@@ -301,7 +301,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                         );
                     })}
 
-                    <Card className="border-dashed border-[#17233B]/20">
+                    <Card className="border-dashed border-brand-ink/20">
                         <CardHeader>
                             <CardTitle className="text-xl">
                                 Add a top-level category

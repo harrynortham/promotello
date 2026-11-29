@@ -43,6 +43,9 @@ export type ListingOffer = {
 export type ListingBusiness = ListingPlace & {
     id: string;
     slug: string;
+    // Their page is /@handle; the slug is kept so an old link still
+    // resolves and so businessPath() has a fallback.
+    handle: string | null;
     name: string;
     description: string | null;
     logoUrl: string | null;

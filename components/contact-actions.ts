@@ -7,7 +7,7 @@ import { brandedEmail, contactInbox, sendEmails } from "@/lib/email";
 import { email, optionalText, requiredText } from "@/lib/validation";
 import { createAdminClient } from "@/utils/supabase/admin";
 
-// Messages from the contact forms (/contact and /business/contact), sent
+// Messages from the contact forms (/contact and /contact), sent
 // to the support inbox with the sender as reply-to, so you can just hit
 // Reply. Limited to 3 per email address per 30 minutes.
 

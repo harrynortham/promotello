@@ -1,4 +1,5 @@
 import { FOUNDING_MEMBER_LIMIT, FOUNDING_TRIAL_DAYS, TRIAL_DAYS, freeFor, plans } from "@/lib/billing";
+import { DIRECTORY_ENABLED } from "@/lib/features";
 import { neighboursLine, type Neighbours } from "@/lib/neighbours";
 import { absoluteUrl } from "@/lib/site";
 import { businessPath } from "@/lib/slugs";
@@ -222,7 +223,7 @@ export function instagramDmUrl(handle: string) {
 // their own business, because a cold email is read or deleted on this line
 // alone.
 //
-// Not "your loyalty card is waiting": that is the line every stamp-card app
+// Not "your stamp card is waiting": that is the line every stamp-card app
 // sends, and it invites the comparison we lose. A page is the thing they
 // don't already have an email about.
 //
@@ -359,17 +360,21 @@ export function outreachMessage({
         // what puts it in front of anybody.
         ...(built && builtPage(preview)
             ? [
-                  `Your page is already at ${builtPage(preview)}. Nobody else can find it yet — it's not in the directory or on Google until you claim it.`,
+                  `Your page is already at ${builtPage(preview)}. Nobody else can find it yet — it's not on Google until you claim it.`,
                   "",
               ]
             : []),
         // Last, and one line. A business on a high street has been
         // pitched three directories this year and is bored of them;
         // leading with ours invites the comparison we lose.
-        area
-            ? `Claim it and you're on the ${area} page of our ${town} directory too.`
-            : `Claim it and you're in our ${town} directory too.`,
-        "",
+        ...(DIRECTORY_ENABLED
+            ? [
+                  area
+                      ? `Claim it and you're on the ${area} page of our ${town} directory too.`
+                      : `Claim it and you're in our ${town} directory too.`,
+                  "",
+              ]
+            : [`Claim it and Google can find you on it too.`, ""]),
         // Named neighbours beat any argument we could make about the
         // directory, so they go directly under it -- and only when
         // there are enough of them to read as a street rather than as
@@ -428,7 +433,9 @@ export function outreachLetter({
         "",
         url.replace(/^https?:\/\//, ""),
         "",
-        "Your page lists your offers and a loyalty card, and it is free to claim and free to keep. Customers find you in the directory, claim an offer on their phone and show it when they pay. Nothing to install, and no card reader.",
+        DIRECTORY_ENABLED
+            ? "Your page lists your offers and a stamp card, and it is free to claim and free to keep. Customers find you in the directory, claim an offer on their phone and show it when they pay. Nothing to install, and no card reader."
+            : "Your page lists your offers and a stamp card, and it is free to claim and free to keep. Customers find it from your bio or the code in your window, claim an offer on their phone and show it when they pay. Nothing to install, and no card reader.",
         "",
         "If it is not for you, nothing else will arrive.",
     ].join("\n");
@@ -554,8 +561,8 @@ export function outreachDm({
             // tried to solve. A directory page is a thing we want; a
             // tidier bio link is a thing they want.
             isBuilt(preview)
-                ? `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page — and a listing in our ${town} directory. Nobody can see it but you.`
-                : `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page — and a listing in our ${town} directory.`,
+                ? `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${DIRECTORY_ENABLED ? ` — and a listing in our ${town} directory` : ""}. Nobody can see it but you.`
+                : `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${DIRECTORY_ENABLED ? ` — and a listing in our ${town} directory` : ""}.`,
             "Want me to send it?",
         ]
             .filter(Boolean)
@@ -589,7 +596,9 @@ export function outreachDm({
         // read later, which means never.
         "Your offers, a stamp card and your hours on one link, arranged how you like. It tells you what people tapped.",
         "",
-        `Claim it and you're in the ${town} directory too, with a QR poster for your window.`,
+        DIRECTORY_ENABLED
+            ? `Claim it and you're in the ${town} directory too, with a QR poster for your window.`
+            : "Claim it and you get a QR poster for your window.",
         "",
         founding,
         "",

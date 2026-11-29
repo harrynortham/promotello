@@ -1,40 +1,46 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatPostDate, type PostSummary } from "@/lib/blog";
+import type { PostSummary } from "@/lib/blog";
 
+// docs/restyle/mockups/34-blog.html: a row, not a tile. Category,
+// title, a line of summary and the way in, with the photo beside it
+// when there is one.
 export function PostCard({ post }: { post: PostSummary }) {
     return (
-        <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#17233B]/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-            <div className="relative aspect-[16/9] overflow-hidden bg-[#17233B]">
-                {post.coverImage ? (
-                    <Image
-                        src={post.coverImage}
-                        alt={post.coverAlt}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                ) : (
-                    <div className="flex h-full items-end bg-gradient-to-br from-[#17233B] to-[#2a3a5c] p-5">
-                        <span className="rounded-full bg-[#FF593F] px-3 py-1 text-xs font-semibold text-white">
-                            {post.categoryLabel}
-                        </span>
-                    </div>
-                )}
-            </div>
-            <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF593F]">{post.categoryLabel}</p>
-                <h3 className="mt-2 text-xl font-semibold leading-snug">
+        <article className="group relative flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[26px] bg-[#24221F] p-6 transition-transform hover:-translate-y-0.5 sm:p-8">
+            <div className="min-w-0 flex-[3_1_320px]">
+                <p className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
+                    {post.categoryLabel}
+                </p>
+
+                <h3 className="mt-3 font-heading text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                     <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
                         {post.title}
                     </Link>
                 </h3>
-                <p className="mt-3 flex-1 leading-7 text-[#17233B]/70">{post.summary}</p>
-                <p className="mt-5 text-sm text-[#17233B]/70">
-                    {formatPostDate(post.publishedAt)} · {post.readingMinutes} min read
+
+                <p className="mt-3 max-w-2xl leading-7 text-[#D9D4C8]">{post.summary}</p>
+
+                <p className="mt-5 flex items-center gap-2 font-heading font-extrabold text-brand-accent">
+                    Read it
+                    <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                        →
+                    </span>
                 </p>
             </div>
+
+            {post.coverImage && (
+                <div className="min-w-0 flex-[1_1_200px]">
+                    <Image
+                        src={post.coverImage}
+                        alt={post.coverAlt}
+                        width={400}
+                        height={260}
+                        className="h-40 w-full rounded-[18px] object-cover"
+                    />
+                </div>
+            )}
         </article>
     );
 }

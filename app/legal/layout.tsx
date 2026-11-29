@@ -1,99 +1,62 @@
-import Image from "next/image";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { MarketingFooter } from "@/components/site/footers";
+import { MarketingHeader } from "@/components/site/headers";
 
+// docs/restyle/mockups/32-legal-page.html.
+//
+// It had a header and footer of its own, which is how it came to be
+// pointing at /business after that became a redirect. The site has
+// one header and one footer now, and this uses them.
 const policyLinks = [
-    { label: "Privacy policy", href: "/legal/privacy" },
-    { label: "Terms of service", href: "/legal/terms" },
-    { label: "Cookie policy", href: "/legal/cookies" },
-    { label: "Refunds and cancellation", href: "/legal/refunds" },
+    { label: "Privacy", href: "/legal/privacy" },
+    { label: "Terms", href: "/legal/terms" },
+    { label: "Cookies", href: "/legal/cookies" },
+    { label: "Refunds", href: "/legal/refunds" },
     { label: "Restricted businesses", href: "/legal/restricted-businesses" },
 ];
 
-export default function LegalLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+export default function LegalLayout({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex min-h-dvh flex-col bg-background text-foreground">
-            <header className="border-b">
-                <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10">
-                    <Link
-                        href="/"
-                        aria-label="Promotello home"
-                        className="shrink-0"
-                    >
-                        <Image
-                            src="/brand/promotello-horizontal-primary.svg"
-                            alt="Promotello"
-                            width={160}
-                            height={43}
-                            priority
-                        />
+        <div className="flex min-h-dvh flex-col bg-brand-ink text-brand-paper">
+            <MarketingHeader />
+
+            <div className="mx-auto w-full max-w-[1120px] flex-1 px-5 pb-16 pt-8">
+                <nav
+                    aria-label="Breadcrumb"
+                    className="flex flex-wrap items-center gap-2 text-sm text-brand-paper/60"
+                >
+                    <Link href="/" className="hover:text-brand-paper">
+                        Promotello
                     </Link>
+                    <span aria-hidden="true">/</span>
+                    <span>Legal</span>
+                </nav>
 
-                    <div className="flex items-center gap-2">
-                        <Button
-                            render={<Link href="/" />}
-                            nativeButton={false}
-                            variant="ghost"
-                            size="sm"
-                        >
-                            For customers
-                        </Button>
-
-                        <Button
-                            render={<Link href="/business" />}
-                            nativeButton={false}
-                            variant="outline"
-                            size="sm"
-                        >
-                            For businesses
-                        </Button>
-                    </div>
+                {/* The policy itself, on paper. Long prose on ink is a
+                    wall, and these are read in a hurry by somebody
+                    checking one clause. */}
+                <div className="mt-6 rounded-[28px] bg-brand-paper text-brand-ink">
+                    {children}
                 </div>
-            </header>
 
-            <div className="flex-1">{children}</div>
-
-            <footer className="border-t bg-muted/30">
-                <div className="mx-auto max-w-7xl px-6 py-10 sm:px-10">
-                    <div className="flex flex-col justify-between gap-8 sm:flex-row">
-                        <div>
-                            <p className="font-semibold">Promotello</p>
-
-                            <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                                Information about using our platform and how
-                                we handle your data.
-                            </p>
-                        </div>
-
-                        <nav
-                            aria-label="Legal footer navigation"
-                            className="flex flex-wrap items-start gap-x-6 gap-y-3 text-sm"
+                <nav
+                    aria-label="Other policies"
+                    className="mt-8 flex flex-wrap gap-x-7 gap-y-1.5 border-t border-[#3A3731] pt-4"
+                >
+                    {[...policyLinks, { label: "Contact", href: "/contact" }].map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className="flex min-h-11 items-center text-[15px] font-semibold text-brand-paper/70 hover:text-brand-paper"
                         >
-                            {policyLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                                >
-                                    {link.label}
-                                </Link>
-                            ))}
+                            {link.label}
+                        </Link>
+                    ))}
+                </nav>
+            </div>
 
-                            <Link
-                                href="/contact"
-                                className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                            >
-                                Contact
-                            </Link>
-                        </nav>
-                    </div>
-                </div>
-            </footer>
+            <MarketingFooter />
         </div>
     );
 }

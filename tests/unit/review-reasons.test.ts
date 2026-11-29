@@ -124,13 +124,13 @@ test("each side has its own list and its own article", () => {
     assert.equal(reasonsFor("business", "suspended"), BUSINESS_SUSPENSIONS);
     assert.equal(reasonsFor("offer", "suspended"), OFFER_SUSPENSIONS);
 
-    assert.equal(helpAnchor("business", "rejected"), "/business/help#business-declined");
-    assert.equal(helpAnchor("offer", "rejected"), "/business/help#offer-declined");
+    assert.equal(helpAnchor("business", "rejected"), "/help#business-declined");
+    assert.equal(helpAnchor("offer", "rejected"), "/help#offer-declined");
 
     // One article for a suspension, whichever it was: it is the same
     // thing happening, and the same question about getting back.
-    assert.equal(helpAnchor("business", "suspended"), "/business/help#suspended");
-    assert.equal(helpAnchor("offer", "suspended"), "/business/help#suspended");
+    assert.equal(helpAnchor("business", "suspended"), "/help#suspended");
+    assert.equal(helpAnchor("offer", "suspended"), "/help#suspended");
 });
 
 // Claims that would be false. A decline is read by somebody who has just

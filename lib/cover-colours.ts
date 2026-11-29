@@ -120,7 +120,7 @@ function shift(hex: string, by: number) {
 // the ink.
 //
 // readableInk picks white or navy at a 3:1 threshold, which is the bar
-// for a loyalty card's large heading and below the 4.5:1 one for
+// for a stamp card's large heading and below the 4.5:1 one for
 // ordinary text. On a mid-tone — a bakery's #C68B59 darkened, say — it
 // chose navy and the result failed at 3.4:1. The ink is one of two
 // colours and the mark's shape is fixed, so the background is the only

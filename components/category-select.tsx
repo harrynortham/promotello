@@ -123,12 +123,12 @@ export function CategorySelect({
             {/* Only when it has actually failed. While it is loading
                 there is nothing to try again. */}
             {failed && (
-                <p className="text-xs leading-5 text-[#17233B]/70">
+                <p className="text-xs leading-5 text-brand-ink/70">
                     Categories didn&apos;t load.{" "}
                     <button
                         type="button"
                         onClick={() => setAttempt((count) => count + 1)}
-                        className="font-medium text-[#FF593F] underline underline-offset-2"
+                        className="font-medium text-brand-accent-text underline underline-offset-2"
                     >
                         Try again
                     </button>

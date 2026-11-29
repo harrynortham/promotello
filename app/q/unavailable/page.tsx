@@ -26,13 +26,13 @@ type Fallback = { business_name: string; reason: string };
 function Words({ eyebrow, heading, body }: { eyebrow: string; heading: string; body: string }) {
     return (
         <>
-            <p className="text-sm font-medium text-[#FF593F]">{eyebrow}</p>
+            <p className="text-sm font-medium text-brand-accent-text">{eyebrow}</p>
 
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#17233B]">
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-brand-ink">
                 {heading}
             </h1>
 
-            <p className="mt-3 leading-7 text-[#17233B]/65">{body}</p>
+            <p className="mt-3 leading-7 text-brand-ink/65">{body}</p>
         </>
     );
 }
@@ -86,7 +86,7 @@ export default function ScanUnavailablePage({
     searchParams: Promise<{ code?: string }>;
 }) {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-6">
+        <main className="flex min-h-screen items-center justify-center bg-brand-paper px-6">
             <section className="w-full max-w-md text-center">
                 <Suspense fallback={<Generic />}>
                     <WhoScanned searchParams={searchParams} />

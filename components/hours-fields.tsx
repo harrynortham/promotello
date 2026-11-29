@@ -31,8 +31,8 @@ function StatusButton({
             aria-pressed={pressed}
             onClick={onClick}
             className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition ${pressed
-                ? "bg-[#17233B] text-white"
-                : "text-[#17233B]/70 hover:bg-[#17233B]/5 hover:text-[#17233B]"
+                ? "bg-brand-ink text-white"
+                : "text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink"
                 }`}
         >
             {children}
@@ -76,15 +76,15 @@ function DayRow({
 
     return (
         // Open days are white, closed days grey, and unset days cream.
-        <li className={`rounded-xl border p-4 transition sm:p-5 ${error ? "border-destructive/50" : "border-[#17233B]/10"} ${status === "open" ? "bg-white" : status === "closed" ? "bg-[#17233B]/[0.06]" : "bg-[#FFF8F0]"}`}>
+        <li className={`rounded-xl border p-4 transition sm:p-5 ${error ? "border-destructive/50" : "border-brand-ink/10"} ${status === "open" ? "bg-white" : status === "closed" ? "bg-brand-ink/[0.06]" : "bg-brand-paper"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p className={`font-semibold ${status === "closed" ? "text-[#17233B]/65" : ""}`}>{name}</p>
-                    {!status && <p className="text-xs text-[#17233B]/65">Not set yet</p>}
-                    {status === "closed" && <p className="text-xs text-[#17233B]/65">Closed all day</p>}
+                    <p className={`font-semibold ${status === "closed" ? "text-brand-ink/65" : ""}`}>{name}</p>
+                    {!status && <p className="text-xs text-brand-ink/65">Not set yet</p>}
+                    {status === "closed" && <p className="text-xs text-brand-ink/65">Closed all day</p>}
                 </div>
 
-                <div role="group" aria-label={`${name} open or closed`} className="inline-flex rounded-full border border-[#17233B]/15 bg-white p-1">
+                <div role="group" aria-label={`${name} open or closed`} className="inline-flex rounded-full border border-brand-ink/15 bg-white p-1">
                     <StatusButton pressed={status === "open"} onClick={() => choose("open")}>
                         Open
                     </StatusButton>
@@ -102,7 +102,7 @@ function DayRow({
                         className="w-auto"
                         {...register(`days.${index}.opensAt`)}
                     />
-                    <span className="text-sm text-[#17233B]/65">to</span>
+                    <span className="text-sm text-brand-ink/65">to</span>
                     <Input
                         type="time"
                         aria-label={`${name} closes`}

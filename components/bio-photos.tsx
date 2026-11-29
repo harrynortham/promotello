@@ -33,7 +33,7 @@ export function BioPhotos({
                         alt={photo.caption ?? ""}
                         width={320}
                         height={240}
-                        className="h-36 w-52 rounded-2xl border border-[#17233B]/10 object-cover"
+                        className="h-36 w-52 rounded-2xl border border-brand-ink/10 object-cover"
                     />
                 </li>
             ))}

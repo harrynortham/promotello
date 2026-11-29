@@ -41,6 +41,7 @@ function business(place: ListingPlace, over: Partial<ListingBusiness> = {}): Lis
         ...place,
         id: over.id ?? `b-${place.areaId ?? place.area}`,
         slug: "a-business",
+        handle: null,
         name: "A Business",
         description: null,
         logoUrl: null,

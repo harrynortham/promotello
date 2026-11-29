@@ -107,7 +107,7 @@ export async function LoyaltyCardGrid({
                         // thing on screen.
                         href={`/loyalty/${card.programId}`}
                         qr={<span className="block size-full" dangerouslySetInnerHTML={{ __html: svgs[index] }} />}
-                        className={joined === card.programId ? "border-[#FF593F] ring-2 ring-[#FF593F]/20" : "border-[#17233B]/10"}
+                        className={joined === card.programId ? "border-brand-accent-text ring-2 ring-brand-accent-text/20" : "border-brand-ink/10"}
                     />
                 );
             })}

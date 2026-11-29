@@ -1,7 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- satori, which next/og
-   renders through, draws plain <img> and knows nothing about
-   next/image. These are inline SVG data URIs besides: there is nothing
-   to fetch and nothing to optimise. */
 import { createElement } from "react";
 import { ImageResponse } from "next/og";
 

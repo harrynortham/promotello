@@ -26,7 +26,7 @@ function BackLink() {
     return (
         <Link
             href="/dashboard/redemptions"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#17233B]/70 hover:text-[#17233B]"
+            className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
         >
             <FiArrowLeft aria-hidden="true" />
             My vouchers

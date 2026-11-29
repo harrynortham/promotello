@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_INK } from "@/lib/brand";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
@@ -15,7 +16,7 @@ export function VoucherQr({ code, className = "" }: { code: string; className?: 
             type: "svg",
             errorCorrectionLevel: "H",
             margin: 1,
-            color: { dark: "#17233B", light: "#FFFFFF" },
+            color: { dark: BRAND_INK, light: "#FFFFFF" },
         })
             .then((markup) => setSvg(brandQrSvg(markup)))
             .catch(() => setSvg(""));

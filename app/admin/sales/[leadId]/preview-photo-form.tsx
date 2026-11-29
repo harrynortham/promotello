@@ -74,7 +74,7 @@ export function PreviewPhotoForm({
 
     return (
         <div className="space-y-3 border-t pt-4">
-            <p className="text-xs uppercase tracking-wide text-[#17233B]/55">The photo on it</p>
+            <p className="text-xs uppercase tracking-wide text-brand-ink/55">The photo on it</p>
 
             {shown && (
                 <div className="flex items-start gap-3">
@@ -83,9 +83,9 @@ export function PreviewPhotoForm({
                         alt=""
                         width={160}
                         height={90}
-                        className="w-28 rounded-lg border border-[#17233B]/10 object-cover"
+                        className="w-28 rounded-lg border border-brand-ink/10 object-cover"
                     />
-                    <p className="text-xs leading-5 text-[#17233B]/55">
+                    <p className="text-xs leading-5 text-brand-ink/55">
                         {drawn
                             ? "Drawn from their colours. It works as a page header and reads oddly as an offer card, which uses the same picture."
                             : "A real photo, so the offer card has something to show."}
@@ -105,7 +105,7 @@ export function PreviewPhotoForm({
                 onChange={choose}
             />
 
-            {saving && <p className="text-xs text-[#17233B]/55">Saving the photo…</p>}
+            {saving && <p className="text-xs text-brand-ink/55">Saving the photo…</p>}
 
             {failed && (
                 <p role="alert" className="text-xs text-red-700">

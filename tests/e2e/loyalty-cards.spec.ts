@@ -1,10 +1,27 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { enterSignInCode } from "../sign-in";
 
-test("business sets up a loyalty card, customer joins, staff stamp it", async ({ browser }) => {
+// A signed-in customer joining the card on offer, from the shop's page.
+//
+// The shop page is the handle page now (app/bio), and the card on it is
+// the way in: components/shop-blocks.tsx draws the card and links the
+// whole block at /join/<id>, where one press finishes it. There is no
+// "Join the stamp card" button on a listing any more, because there is
+// no listing.
+async function joinFromShopPage(page: Page, address: string) {
+    await page.goto(`/businesses/${address}`);
+    await page.getByRole("link", { name: "Start collecting" }).click();
+    // onward() tags the link with where it came from, so the address
+    // carries a ?ref= and is not matched to the end.
+    await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Get my card" }).click();
+    await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+}
+
+test("business sets up a stamp card, customer joins, staff stamp it", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { autoRefreshToken: false, persistSession: false },
@@ -22,13 +39,27 @@ test("business sets up a loyalty card, customer joins, staff stamp it", async ({
     await business.locator("#card-name:visible").fill(cardName);
     await business.locator("#stamps-required:visible").selectOption("5");
     await business.locator("#reward:visible").fill("A free coffee");
-    await business.getByRole("button", { name: "Start loyalty card" }).click();
-    await expect(business.getByText("Loyalty card saved")).toBeVisible({ timeout: 10_000 });
+    await business.getByRole("button", { name: "Start stamp card" }).click();
+    await expect(business.getByText("Stamp card saved")).toBeVisible({ timeout: 10_000 });
 
-    // Customer joins from the business page and gets a card with a code.
+    // Customer joins from the shop page and gets a card with a code.
+    //
+    // The shop page is the handle page now (app/bio), and its stamp
+    // card block is itself the way in -- components/shop-blocks.tsx
+    // draws the card and links the whole thing at /join/<id>, rather
+    // than sitting a "Join the stamp card" button beside it. The words
+    // are the card's own: what is left and what it is worth.
     await customer.goto(`/businesses/${businessId}`);
-    await expect(customer.getByText("Collect 5 stamps, get a free coffee")).toBeVisible();
-    await customer.getByRole("button", { name: "Join the loyalty card" }).click();
+    await expect(
+        customer.getByText("5 more and it's on the house: a free coffee."),
+    ).toBeVisible({ timeout: 15_000 });
+
+    await customer.getByRole("link", { name: "Start collecting" }).click();
+    // onward() tags the link with where it came from, so the address
+    // carries a ?ref= and is not matched to the end.
+    await customer.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 10_000 });
+    await customer.getByRole("button", { name: "Get my card" }).click();
+
     // Joining lands on that card's own page, with the code on it.
     await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 10_000 });
 
@@ -52,7 +83,7 @@ test("business sets up a loyalty card, customer joins, staff stamp it", async ({
     await admin.from("loyalty_programs").delete().eq("business_id", businessId).eq("name", cardName);
 });
 
-test("a Free business can build a loyalty card, but publishing it needs Pro", async ({ browser }) => {
+test("a Free business can build a stamp card, but publishing it needs Pro", async ({ browser }) => {
     const { freeBusinessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
@@ -99,26 +130,31 @@ test("a visitor who isn't signed in is offered the two doors, not a form", async
         .single();
 
     try {
+        // The shop's page is its handle now, and the card on it is one
+        // tap: /join/<id> is where the card is full size and the way in
+        // lives (app/join/[programId]/page.tsx).
         await page.goto(`/businesses/${businessId}`);
-        const loyalty = page.locator('[id^="loyalty-"]').first();
-        await expect(loyalty).toBeVisible();
+        await expect(page).toHaveURL(/\/@[a-z0-9-]+$/);
 
-        // The same two doors as claiming an offer, and no form: nobody
-        // has to type a name and an email before they have said yes.
-        await expect(loyalty.locator("input[name=name], input[name=email]")).toHaveCount(0);
+        // Nothing to type on the page itself.
+        await expect(page.locator("input[name=name], input[name=email]")).toHaveCount(0);
+        await page.getByRole("link", { name: "Start collecting" }).click();
+        await page.waitForURL(new RegExp(`/join/${seeded!.id}`));
 
-        const login = loyalty.getByRole("button", { name: "Log in to get your card" });
-        const signUp = loyalty.getByRole("link", { name: "Create a free account" });
-        await expect(login).toBeVisible();
-        await expect(signUp).toBeVisible();
+        // And nothing to type here either, until they have said yes.
+        await expect(page.locator("input[name=name], input[name=email]")).toHaveCount(0);
+        await page.getByRole("button", { name: "Get my card" }).click();
 
-        // Both carry what was pressed, so it can be finished afterwards.
-        for (const door of [login, signUp]) {
-            const href = await door.getAttribute("href");
-            expect(decodeURIComponent(href ?? ""), "carries ?join=1 back to this page").toMatch(
-                /next=\/businesses\/[a-z0-9-]+\?join=1$/,
-            );
-        }
+        // Then the two doors: a name and an email, no account needed,
+        // or a login for anybody who already has one.
+        await expect(page.locator("input[name=name]")).toBeVisible();
+        await expect(page.locator("input[name=email]")).toBeVisible();
+
+        const login = page.getByRole("link", { name: "Log in" });
+        expect(
+            decodeURIComponent((await login.getAttribute("href")) ?? ""),
+            "carries ?join=1, so signing in finishes the join",
+        ).toMatch(/next=\/businesses\/[a-z0-9-]+\?join=1$/);
     } finally {
         await admin.from("loyalty_programs").delete().eq("id", seeded!.id);
     }
@@ -146,7 +182,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
             stamps_required: 8,
             reward: "a free coffee",
             terms: "One stamp per visit.",
-            card_colour: "navy",
+            card_colour: "sky",
             stamp_icon: "coffee",
             is_active: true,
         })
@@ -180,7 +216,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
 
         // Nothing else on the page to read past.
         await expect(page.getByText("Get a birthday treat")).toHaveCount(0);
-        await expect(page.getByRole("link", { name: "All my loyalty cards" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "All my stamp cards" })).toBeVisible();
     } finally {
         await client.from("qr_codes").delete().eq("code", code!.code);
         await client.from("loyalty_programs").delete().eq("id", program!.id);
@@ -315,9 +351,7 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
 
     // A customer holding one.
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-    await customer.goto(`/businesses/${businessId}`);
-    await customer.getByRole("button", { name: "Join the loyalty card" }).click();
-    await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+    await joinFromShopPage(customer, businessId);
     const code = (await customer.locator("p.font-mono").first().textContent())?.trim() ?? "";
 
     const staff = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
@@ -339,8 +373,12 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         await expect(card.locator("div").first()).toHaveCSS("background-color", "rgb(11, 95, 255)");
         await expect(staff.getByRole("button", { name: "Add a stamp" })).toBeVisible();
 
-        // The business's own header and footer, not the customer's.
-        await expect(staff.getByRole("contentinfo").getByRole("button", { name: "Customer area" })).toBeVisible();
+        // The business's own chrome, not the customer's. The way across
+        // to the customer side is one link in the account menu now
+        // (components/site/user-menu.tsx), not a button in the footer.
+        await staff.getByRole("banner").getByRole("button", { name: /^Open account menu/ }).click();
+        await expect(staff.getByRole("menuitem", { name: "Customer area" })).toBeVisible();
+        await expect(staff.getByRole("menuitem", { name: "Business dashboard" })).toBeVisible();
     } finally {
         await client.from("loyalty_programs").delete().eq("id", program!.id);
     }
@@ -381,13 +419,12 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
     const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     try {
-        await page.goto(`/businesses/${businessId}`);
-        await page.getByRole("button", { name: "Join the loyalty card" }).click();
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+        await joinFromShopPage(page, businessId);
 
-        // The same press again, from a page that hasn't caught up.
+        // The same press again, from a page that hasn't caught up: back
+        // to /join/<id>, which still has the button on it.
         await page.goBack();
-        await page.getByRole("button", { name: "Join the loyalty card" }).click();
+        await page.getByRole("button", { name: "Get my card" }).click();
         await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
         await expect(page.getByText(/isn't available right now/)).toHaveCount(0);
 
@@ -402,9 +439,9 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
     }
 });
 
-// Pressing "Log in to get your card" is one thing asked for, not two:
-// the card is theirs by the time they land on it.
-test("logging in from the card panel joins the card and lands on it", async ({ page }) => {
+// Logging in to get a card is one thing asked for, not two: the card is
+// theirs by the time they land on it.
+test("logging in from the join page joins the card and lands on it", async ({ page }) => {
     test.setTimeout(120_000);
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -442,9 +479,13 @@ test("logging in from the card panel joins the card and lands on it", async ({ p
     expect(error).toBeNull();
 
     try {
+        // The way in is /join/<id> now, and the login door is inside
+        // the form the "Get my card" press opens.
         await page.goto(`/businesses/${businessId}`);
-        const loyalty = page.locator('[id^="loyalty-"]').first();
-        await loyalty.getByRole("button", { name: "Log in to get your card" }).click();
+        await page.getByRole("link", { name: "Start collecting" }).click();
+        await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
+        await page.getByRole("button", { name: "Get my card" }).click();
+        await page.locator("form").getByRole("link", { name: "Log in" }).click();
 
         await page.waitForURL(/\/login\?next=/, { timeout: 20_000 });
         await enterSignInCode(page, email);
@@ -468,7 +509,7 @@ test("logging in from the card panel joins the card and lands on it", async ({ p
 
 // One card each, for now. The table and the screens can carry more, so
 // this is a decision waiting to be taken rather than a wall.
-test("a business runs one loyalty card, and stamps from the same page", async ({ browser }) => {
+test("a business runs one stamp card, and stamps from the same page", async ({ browser }) => {
     test.setTimeout(120_000);
 
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
@@ -494,7 +535,7 @@ test("a business runs one loyalty card, and stamps from the same page", async ({
 
     // Where another card used to be offered, staff stamp one. The panel
     // is the first thing under the page's own heading now: "Your
-    // loyalty cards" above a single card said nothing twice.
+    // stamp cards" above a single card said nothing twice.
     await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({
         timeout: 20_000,
     });
@@ -572,9 +613,7 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         const business = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
-        await customer.goto(`/businesses/${businessSlug}`);
-        await customer.getByRole("button", { name: "Join the loyalty card" }).click();
-        await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+        await joinFromShopPage(customer, businessSlug);
 
         const code = (await customer.locator("p.font-mono").first().textContent())?.trim() ?? "";
         expect(code).toMatch(/^[A-Z0-9]{10}$/);
@@ -613,7 +652,7 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         // The dashboard says which is which.
         await expect(business.getByText("Still being collected")).toBeVisible({ timeout: 20_000 });
         // In the list of closed cards. The name is also on each card
-        // somebody holds, under "Loyalty cards issued", now that a
+        // somebody holds, under "Stamp cards issued", now that a
         // business can be seeing more than one out at a time.
         await expect(
             business.locator("#collecting li").filter({ hasText: firstName }),
@@ -632,12 +671,14 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         await expect(business.getByText("2 of 5 stamps")).toBeVisible();
 
         // A customer arriving now is offered the new deal, and only it.
+        // The shop page says a card in its own words -- what is left and
+        // what it is worth (components/shop-blocks.tsx).
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/businesses/${businessSlug}`);
-        await expect(visitor.getByText("Collect 8 stamps, get a free lunch")).toBeVisible({
+        await expect(visitor.getByText("8 more and it's on the house: a free lunch.")).toBeVisible({
             timeout: 20_000,
         });
-        await expect(visitor.getByText("Collect 5 stamps, get a free coffee")).toHaveCount(0);
+        await expect(visitor.getByText("5 more and it's on the house: a free coffee.")).toHaveCount(0);
 
         // And the old card's terms can't be rewritten under its holder.
         const owner = createClient(
@@ -691,7 +732,7 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
             name: `E2E Live preview ${Date.now()}`,
             stamps_required: 9,
             reward: "A free coffee",
-            card_colour: "navy",
+            card_colour: "sky",
             stamp_icon: "coffee",
             is_active: true,
         })
@@ -831,7 +872,7 @@ test("a card can be saved in the business's own colours, with any stamp", async 
             name: `E2E Own colours ${Date.now()}`,
             stamps_required: 9,
             reward: "A free trim",
-            card_colour: "navy",
+            card_colour: "sky",
             stamp_icon: "check",
             is_active: true,
         })
@@ -850,7 +891,7 @@ test("a card can be saved in the business's own colours, with any stamp", async 
         await dialog.getByRole("button", { name: "Use these colours" }).click();
         await expect(dialog).toBeHidden();
 
-        // A stamp for a barber, which the six icons never had.
+        // A stamp for a barber, which the first icons never had.
         await page.getByRole("button", { name: "Scissors" }).click();
 
         const preview = page.locator("aside").filter({ hasText: "The card customers carry" });
@@ -883,10 +924,10 @@ test("a card can be saved in the business's own colours, with any stamp", async 
         await expect(card).toContainText("4F8A2C91D0");
         await expect(card.locator("svg").last()).toBeVisible();
 
-        // Back on one of the six, the hexes are cleared rather than left
-        // behind for a card that is no longer custom.
+        // Back on one of the eight, the hexes are cleared rather than
+        // left behind for a card that is no longer custom.
         await page.goto(`/business/${businessId}/loyalty/${program!.id}/edit`);
-        await page.getByRole("button", { name: "Forest" }).click();
+        await page.getByRole("button", { name: "Mint" }).click();
         await page.getByRole("button", { name: "Save changes" }).click();
         await page.waitForURL(`**/business/${businessId}/loyalty?saved=1`, { timeout: 20_000 });
 
@@ -895,7 +936,7 @@ test("a card can be saved in the business's own colours, with any stamp", async 
             .select("card_colour, card_header, card_accent")
             .eq("id", program!.id)
             .single();
-        expect(named).toEqual({ card_colour: "forest", card_header: null, card_accent: null });
+        expect(named).toEqual({ card_colour: "mint", card_header: null, card_accent: null });
     } finally {
         await admin.from("loyalty_programs").delete().eq("id", program!.id);
     }
@@ -1015,7 +1056,8 @@ test("the card in the list opens its own page, and the name still opens the busi
 
         await page.goBack();
         await page.getByRole("link", { name: "E2E Test Business", exact: true }).click();
-        await expect(page).toHaveURL(/\/businesses\//, { timeout: 20_000 });
+        // A shop's page is its handle now (20270327090000).
+        await expect(page).toHaveURL(/\/@[a-z0-9-]+$/, { timeout: 20_000 });
     } finally {
         await admin.from("loyalty_programs").delete().eq("id", program!.id);
     }

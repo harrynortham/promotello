@@ -47,7 +47,7 @@ export function LetterCard({
 
     if (!destination) {
         return (
-            <p className="text-sm leading-6 text-[#17233B]/65">
+            <p className="text-sm leading-6 text-brand-ink/65">
                 A letter needs a street address, a town and a postcode. Add them above and
                 it can go.
             </p>
@@ -57,7 +57,7 @@ export function LetterCard({
     return (
         <div className="space-y-4 text-sm">
             <div>
-                <p className="text-xs uppercase tracking-wide text-[#17233B]/55">It would go to</p>
+                <p className="text-xs uppercase tracking-wide text-brand-ink/55">It would go to</p>
                 <p className="mt-1 leading-6">{destination}</p>
             </div>
 
@@ -77,7 +77,7 @@ export function LetterCard({
                         href={pdf}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF593F] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent-text hover:underline"
                     >
                         Open the sample
                         <FiExternalLink aria-hidden="true" className="size-3" />
@@ -85,7 +85,7 @@ export function LetterCard({
                 )}
             </div>
 
-            <p className="text-[11px] leading-5 text-[#17233B]/55">
+            <p className="text-[11px] leading-5 text-brand-ink/55">
                 A preview is made at Stannp and costs nothing. Nothing is printed or posted
                 until you post it below.
             </p>
@@ -96,7 +96,7 @@ export function LetterCard({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="px-0 text-[#FF593F]"
+                        className="px-0 text-brand-accent-text"
                         onClick={() => setConfirming(true)}
                     >
                         Post this letter
@@ -105,7 +105,7 @@ export function LetterCard({
                     <form action={postLetter} className="space-y-3">
                         <input type="hidden" name="leadId" value={leadId} />
 
-                        <p className="leading-6 text-[#17233B]/70">
+                        <p className="leading-6 text-brand-ink/70">
                             This prints and posts a letter to <strong>{destination}</strong> and
                             charges <strong>£{cost}</strong>. It cannot be cancelled once Stannp
                             starts printing.

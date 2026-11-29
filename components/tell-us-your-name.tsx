@@ -31,6 +31,30 @@ const schema = z.object({ name: requiredText("Your name", { max: 100 }) });
 
 type Values = z.infer<typeof schema>;
 
+// auth.updateUser() has been seen not to return at all. It is rare and
+// not yet explained -- in a full test run the name never reached the
+// database, where a passing run writes it in about a second -- but
+// awaiting it with nothing to fall back on is the worst of both: the
+// button says "Saving…" for ever and the name somebody typed is
+// quietly dropped. So the wait is bounded and the failure is said out
+// loud, which is all this screen can honestly do about it.
+const GIVE_UP_AFTER = 15_000;
+
+async function orGiveUp<T>(work: PromiseLike<T>): Promise<T | "gave up"> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    try {
+        return await Promise.race([
+            work,
+            new Promise<"gave up">((resolve) => {
+                timer = setTimeout(() => resolve("gave up"), GIVE_UP_AFTER);
+            }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export function TellUsYourName() {
     const router = useRouter();
     const [gone, setGone] = useState(false);
@@ -46,11 +70,11 @@ export function TellUsYourName() {
     async function save(values: Values) {
         setFailed(false);
 
-        const { error } = await createClient().auth.updateUser({
-            data: { full_name: values.name.trim() },
-        });
+        const result = await orGiveUp(
+            createClient().auth.updateUser({ data: { full_name: values.name.trim() } }),
+        );
 
-        if (error) {
+        if (result === "gave up" || result.error) {
             setFailed(true);
             return;
         }
@@ -68,9 +92,14 @@ export function TellUsYourName() {
         // who clicks and immediately goes somewhere else.
         setSkipping(true);
 
-        await createClient()
-            .auth.updateUser({ data: { name_asked_at: new Date().toISOString() } })
-            .catch(() => undefined);
+        // Best effort, and bounded for the same reason. If it does not
+        // land they are asked again next time, which is a smaller harm
+        // than a cross that does nothing.
+        await orGiveUp(
+            createClient()
+                .auth.updateUser({ data: { name_asked_at: new Date().toISOString() } })
+                .catch(() => undefined),
+        );
 
         setGone(true);
         router.refresh();
@@ -81,14 +110,14 @@ export function TellUsYourName() {
     return (
         <section
             aria-labelledby="tell-us-your-name"
-            className="mt-8 rounded-2xl border border-[#17233B]/10 bg-white p-5 sm:p-6"
+            className="mt-8 rounded-2xl border border-brand-ink/10 bg-white p-5 sm:p-6"
         >
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <h2 id="tell-us-your-name" className="font-semibold">
                         What should we call you?
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-[#17233B]/70">
+                    <p className="mt-1 text-sm leading-6 text-brand-ink/70">
                         So an email from us opens with your name rather than nothing. It is
                         only ever seen by you and the businesses you visit.
                     </p>
@@ -135,7 +164,7 @@ export function TellUsYourName() {
                 </p>
             )}
 
-            <p className="mt-3 text-sm text-[#17233B]/65">
+            <p className="mt-3 text-sm text-brand-ink/65">
                 Want a photo on it too?{" "}
                 <Link href="/account/profile" className="font-medium underline underline-offset-4">
                     Add one in your profile

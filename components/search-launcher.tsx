@@ -47,11 +47,11 @@ export function SearchLauncher({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger className="flex w-full cursor-pointer items-center gap-3 rounded-full border border-[#17233B]/10 bg-white px-5 py-3 text-left shadow-[0_6px_20px_rgba(23,35,59,0.08)] transition active:scale-[0.99]">
-                <FiSearch aria-hidden="true" className="size-5 shrink-0 text-[#17233B]" />
+            <DialogTrigger className="flex w-full cursor-pointer items-center gap-3 rounded-full border border-brand-ink/10 bg-white px-5 py-3 text-left shadow-[0_6px_20px_rgba(21, 20, 18,0.08)] transition active:scale-[0.99]">
+                <FiSearch aria-hidden="true" className="size-5 shrink-0 text-brand-ink" />
                 <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-[#17233B]">{title}</span>
-                    <span className="block truncate text-xs text-[#17233B]/65">{summary}</span>
+                    <span className="block truncate text-sm font-semibold text-brand-ink">{title}</span>
+                    <span className="block truncate text-xs text-brand-ink/65">{summary}</span>
                 </span>
             </DialogTrigger>
 

@@ -42,14 +42,14 @@ async function Outbox({ searchParams }: PageProps) {
         .limit(10);
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
                 ← The pipeline
             </Button>
 
             <h1 className="mt-6 text-3xl font-semibold tracking-tight">The outbox</h1>
 
-            <p className="mt-3 max-w-2xl leading-7 text-[#17233B]/65">
+            <p className="mt-3 max-w-2xl leading-7 text-brand-ink/65">
                 Every one of these was drafted from a preview and is waiting for you
                 to read it. Nothing goes until you press send.
             </p>
@@ -61,12 +61,12 @@ async function Outbox({ searchParams }: PageProps) {
                 name from the part before the @, which is how "Harry
                 Northam" arrived as "harry". */}
             {sender && (
-                <p className="mt-6 text-sm text-[#17233B]/65">
-                    Sending as <strong className="text-[#17233B]">{sender}</strong>.
+                <p className="mt-6 text-sm text-brand-ink/65">
+                    Sending as <strong className="text-brand-ink">{sender}</strong>.
                     {!/</.test(sender) && (
                         <>
                             {" "}
-                            <span className="text-[#FF593F]">
+                            <span className="text-brand-accent-text">
                                 No name on it, so inboxes will make one up from the
                                 address. Set {OUTREACH_FROM} to{" "}
                                 <code>Your Name &lt;{sender}&gt;</code>.
@@ -102,7 +102,7 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.error === "gone" && (
-                <p className="mt-6 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     That one was no longer waiting — sent or discarded somewhere else.
                 </p>
             )}
@@ -126,16 +126,16 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.discarded && (
-                <p className="mt-6 rounded-lg border border-[#17233B]/15 bg-white px-4 py-3 text-sm text-[#17233B]/75">
+                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
                     Discarded. Nothing was sent, and the lead can be queued again.
                 </p>
             )}
 
             {(queued ?? []).length === 0 ? (
-                <Card className="mt-8 border-[#17233B]/10">
+                <Card className="mt-8 border-brand-ink/10">
                     <CardContent className="p-10 text-center">
                         <h2 className="text-lg font-semibold">Nothing waiting</h2>
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#17233B]/65">
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-ink/65">
                             Queue an email from a lead once it has an address, a preview,
                             and a company number.
                         </p>
@@ -147,17 +147,17 @@ async function Outbox({ searchParams }: PageProps) {
                         const lead = Array.isArray(message.leads) ? message.leads[0] : message.leads;
 
                         return (
-                            <Card key={message.id} className="border-[#17233B]/10">
+                            <Card key={message.id} className="border-brand-ink/10">
                                 <CardHeader className="pb-3">
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div>
                                             <CardTitle className="text-base">
                                                 {lead?.name ?? "A lead"}
-                                                <span className="ml-2 text-xs font-normal text-[#17233B]/55">
+                                                <span className="ml-2 text-xs font-normal text-brand-ink/55">
                                                     {message.kind === "first" ? "first email" : "follow-up"}
                                                 </span>
                                             </CardTitle>
-                                            <p className="mt-1 text-xs text-[#17233B]/60">to {message.to_email}</p>
+                                            <p className="mt-1 text-xs text-brand-ink/60">to {message.to_email}</p>
                                         </div>
                                     </div>
                                 </CardHeader>
@@ -167,7 +167,7 @@ async function Outbox({ searchParams }: PageProps) {
 
                                     {/* The whole thing, not a preview of it: the point
                                         of the queue is that somebody read what went. */}
-                                    <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-[#FFF8F0] p-4 text-xs leading-6 text-[#17233B]/80">
+                                    <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-brand-paper p-4 text-xs leading-6 text-brand-ink/80">
                                         {message.body}
                                     </pre>
 
@@ -193,7 +193,7 @@ async function Outbox({ searchParams }: PageProps) {
                                         {lead && (
                                             <Link
                                                 href={`/admin/sales/${lead.id}`}
-                                                className="text-sm text-[#17233B]/65 underline underline-offset-4"
+                                                className="text-sm text-brand-ink/65 underline underline-offset-4"
                                             >
                                                 Open the lead
                                             </Link>
@@ -215,7 +215,7 @@ async function Outbox({ searchParams }: PageProps) {
                             const lead = Array.isArray(message.leads) ? message.leads[0] : message.leads;
 
                             return (
-                                <p key={message.id} className="text-[#17233B]/70">
+                                <p key={message.id} className="text-brand-ink/70">
                                     {lead?.name ?? "A lead"} · {message.kind === "first" ? "first email" : "follow-up"} · {message.to_email}
                                 </p>
                             );

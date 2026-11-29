@@ -16,7 +16,16 @@ type FollowButtonProps = {
 };
 
 // Follow a business to get an email when it posts a new offer.
-export function FollowButton({ businessId, initialFollowing, isSignedIn, size = "default" }: FollowButtonProps) {
+export function FollowButton({
+    businessId,
+    initialFollowing,
+    isSignedIn,
+    size = "default",
+    // Where to come back to after signing in. The shop's page, where
+    // one is known: /businesses/<id> still works and still redirects,
+    // but it spends a hop on somebody who is already mid-task.
+    returnTo,
+}: FollowButtonProps & { returnTo?: string }) {
     const [following, setFollowing] = useState(initialFollowing);
     const [pending, setPending] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -24,7 +33,7 @@ export function FollowButton({ businessId, initialFollowing, isSignedIn, size = 
     if (!isSignedIn) {
         return (
             <Button
-                render={<Link href={`/login?next=${encodeURIComponent(`/businesses/${businessId}`)}`} />}
+                render={<Link href={`/login?next=${encodeURIComponent(returnTo ?? `/businesses/${businessId}`)}`} />}
                 nativeButton={false}
                 variant="outline"
                 size={size}
@@ -72,7 +81,7 @@ export function FollowButton({ businessId, initialFollowing, isSignedIn, size = 
             size={size}
             aria-pressed={following}
             title={following ? "You'll get an email when they post a new offer. Click to unfollow." : "Get an email when they post a new offer"}
-            className={following ? "border-[#FF593F]/40 bg-[#FF593F]/10 text-[#C2341F] hover:bg-[#FF593F]/15" : undefined}
+            className={following ? "border-brand-accent-text/40 bg-brand-accent/10 text-[#C2341F] hover:bg-brand-accent/15" : undefined}
         >
             {following ? <FiCheck aria-hidden="true" /> : <FiPlus aria-hidden="true" />}
             {failed ? "Try again" : following ? "Following" : "Follow"}

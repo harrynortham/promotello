@@ -67,7 +67,7 @@ export default function HoursForm({
     }
 
     return (
-        <div className="text-[#17233B]">
+        <div className="text-brand-ink">
             <div>
                 <BackButton href={back} />
 
@@ -76,13 +76,13 @@ export default function HoursForm({
                         {isFirstTime ? "Set your opening hours" : "Opening hours"}
                     </h1>
 
-                    <p className="mt-3 text-[#17233B]/65">
+                    <p className="mt-3 text-brand-ink/65">
                         Shown on {businessName}&apos;s page so nobody turns up to a closed door. Choose open
                         or closed for each day.
                     </p>
                 </div>
 
-                <Card className="mt-10 border-[#17233B]/10">
+                <Card className="mt-10 border-brand-ink/10">
                     <CardContent className="p-4 sm:p-8">
                         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
                             <HoursFields

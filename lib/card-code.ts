@@ -1,6 +1,6 @@
 // The code out of whatever a QR carried.
 //
-// A loyalty card's QR holds the link staff land on when they scan it
+// A stamp card's QR holds the link staff land on when they scan it
 // with a phone camera (/stamp/<code>); a voucher's holds /redeem/<code>.
 // Both codes are ten characters, so a code typed or read by hand is
 // taken at face value and the page it opens decides what it is.
@@ -19,7 +19,7 @@ export function scannedCodeFrom(kind: ScannedKind, text: string) {
     return null;
 }
 
-// A loyalty card, which is where this started.
+// A stamp card, which is where this started.
 export function cardCodeFrom(text: string) {
     return scannedCodeFrom("stamp", text);
 }

@@ -24,7 +24,7 @@ type PageProps = {
 
 function LoadingState() {
     return (
-        <main className="min-h-dvh bg-[#FFF8F0] px-6 py-10">
+        <main className="min-h-dvh bg-brand-paper px-6 py-10">
             <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="space-y-6">
                     <Skeleton className="h-4 w-40 rounded-full" />
@@ -66,7 +66,7 @@ async function SetupContent({ params, searchParams }: PageProps) {
         supabase
             .from("businesses")
             .select(
-                "name, slug, category, description, logo_url, cover_image_url, approval_status, review_requested_at, closed_at, created_by",
+                "name, slug, category, description, logo_url, cover_image_url, approval_status, review_requested_at, closed_at, created_by, handle_chosen_at, bio_accent, business_handles ( handle, is_current )",
             )
             .eq("id", businessId)
             .single(),
@@ -135,6 +135,10 @@ async function SetupContent({ params, searchParams }: PageProps) {
         hasCover: Boolean(uploadedCover(business.cover_image_url)),
         sentForReview: Boolean(business.review_requested_at) || business.approval_status === "approved",
         hasOffer: Boolean(offerCount),
+        // Both have an answer already, so what is recorded is whether
+        // they have been asked (20270329090000).
+        choseHandle: Boolean(business.handle_chosen_at),
+        choseColour: Boolean(business.bio_accent),
     };
 
     // Platform admins build pages in cities that aren't live yet.
@@ -168,6 +172,8 @@ async function SetupContent({ params, searchParams }: PageProps) {
             isLive={business.approval_status === "approved"}
             ours={ours}
             starterOffer={offerCount ? null : starter.offer}
+            handle={business.business_handles?.find((row) => row.is_current)?.handle ?? ""}
+            accent={business.bio_accent}
         />
     );
 }

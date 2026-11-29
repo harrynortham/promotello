@@ -989,7 +989,7 @@ export async function createPreviewFromLead(
     const stamps = Number(formData.get("sampleStamps"));
 
     if (sampleOffer.length < 3 || sampleReward.length < 3) {
-        return { error: "Add a sample offer and a loyalty reward." };
+        return { error: "Add a sample offer and a stamp card reward." };
     }
 
     const { data: businessId, error } = await supabase.rpc("create_business_with_owner", {
