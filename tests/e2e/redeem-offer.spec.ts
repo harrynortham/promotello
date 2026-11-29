@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
+
+const admin = () =>
+    createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+    });
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -63,19 +69,29 @@ test("an offer counts its vouchers and leads to them", async ({ page }) => {
 
     await page.goto(`/business/${businessId}/offers`);
 
-    const counts = page.getByText(/^\d+ claimed · \d+ used$/);
-    await expect(counts.first()).toBeVisible({ timeout: 25_000 });
-
-    // The offer with a voucher on it is the one that offers to show it.
-    const withVouchers = page
-        .locator('[data-slot="card"]')
+    // The live offer counts in words rather than in a ratio: how many
+    // grabbed it, and how many of those turned up
+    // (docs/restyle/mockups/66).
+    const ticket = page
+        .getByRole("article")
         .filter({ hasText: "E2E Redeem Test Offer" })
         .first();
+    await expect(ticket.getByText("grabbed it")).toBeVisible({ timeout: 25_000 });
+    await expect(ticket.getByText("used it at the counter")).toBeVisible();
 
-    await expect(withVouchers.getByText(/^[1-9]\d* claimed/)).toBeVisible();
-    await withVouchers.getByRole("button", { name: "See vouchers" }).click();
+    // And the list behind the count is this same till page, narrowed to
+    // one offer. Nothing on the offers list links to it any anymore --
+    // mockup 66 draws Edit, Share it, Make a poster and Pause, and the
+    // vouchers are reached from At the counter -- but the narrowing
+    // itself still works and is still what the page is built for.
+    const { data: offer } = await admin()
+        .from("offers")
+        .select("id")
+        .eq("business_id", businessId)
+        .eq("title", "E2E Redeem Test Offer")
+        .single();
 
-    await page.waitForURL(/\/redemptions\?show=all&offer=[0-9a-f-]{36}/, { timeout: 20_000 });
+    await page.goto(`/business/${businessId}/redemptions?show=all&offer=${offer!.id}`);
     await expect(page.getByText("Vouchers for")).toBeVisible();
     await expect(page.getByText("E2E Redeem Test Offer").first()).toBeVisible();
     await expect(page.getByText(preClaimedCode).first()).toBeVisible();
