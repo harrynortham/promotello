@@ -17,7 +17,22 @@
 -- rest.
 
 -- ---------------------------------------------------------------------------
--- The data first, because the new constraints would refuse the old names
+-- The old constraints go first
+-- ---------------------------------------------------------------------------
+--
+-- This said "the data first, because the new constraints would refuse
+-- the old names", which has it the wrong way round: it is the OLD
+-- constraints that refuse the NEW names, so an update to 'lime' with
+-- them still in place is rejected. On an empty database nothing is
+-- updated and nothing notices -- which is every local db:reset, where
+-- the seed is loaded after the migrations run -- so this only shows on
+-- a database that already has cards and posters in it.
+
+alter table public.loyalty_programs drop constraint if exists loyalty_programs_card_colour_check;
+alter table public.qr_codes drop constraint if exists qr_codes_poster_colour_check;
+
+-- ---------------------------------------------------------------------------
+-- Then the data, with nothing refusing it
 -- ---------------------------------------------------------------------------
 
 update public.loyalty_programs
@@ -49,16 +64,14 @@ where bio_accent is not null
   and upper(bio_accent) in ('#17233B', '#1F4034', '#3C2342', '#13404F', '#2B2B2B', '#FF593F');
 
 -- ---------------------------------------------------------------------------
--- Then the constraints
+-- And the new constraints, once every row can satisfy them
 -- ---------------------------------------------------------------------------
 
-alter table public.loyalty_programs drop constraint if exists loyalty_programs_card_colour_check;
 alter table public.loyalty_programs add constraint loyalty_programs_card_colour_check
   check (card_colour in (
     'lime', 'coral', 'sunshine', 'mint', 'bubblegum', 'sky', 'lilac', 'tangerine', 'custom'
   ));
 
-alter table public.qr_codes drop constraint if exists qr_codes_poster_colour_check;
 alter table public.qr_codes add constraint qr_codes_poster_colour_check
   check (poster_colour in (
     'lime', 'coral', 'sunshine', 'mint', 'bubblegum', 'sky', 'lilac', 'tangerine', 'custom'
