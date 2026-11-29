@@ -51,6 +51,16 @@ test("what a business changes after approval is written down, and read in admin"
     // other admin tests do it.
     await client.from("platform_admins").insert({ user_id: businessUserId });
 
+    // The queue is read to the bottom here -- one edit in it, marked as
+    // read, and then "Nothing to read" -- so anything an earlier run
+    // left behind would be a second row and a second "Mark as read".
+    // Marked rather than deleted: that is what admin would have done
+    // with it, and it leaves the trace intact.
+    await client
+        .from("business_edits")
+        .update({ reviewed_at: new Date().toISOString() })
+        .is("reviewed_at", null);
+
     const { data: before } = await client
         .from("businesses")
         .select("name, description, website_url")

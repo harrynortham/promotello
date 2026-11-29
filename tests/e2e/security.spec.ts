@@ -57,7 +57,12 @@ test("logo uploads must be images", async () => {
     expect(error).not.toBeNull();
 });
 
-test("editing an approved offer sends it back for review", async () => {
+// An edit used to send an offer back to pending, which took it off the
+// street while somebody read it. Since 20270401090000 an offer goes up
+// when the business presses publish and stays up: the edit is stamped
+// with materially_edited_at instead, which is what puts it in front of
+// us (app/admin/offers, the "Rewritten since going up" queue).
+test("editing an approved offer leaves it up, and flags it to be read", async () => {
     const { businessUserId } = state();
     const supabase = admin();
 
@@ -92,8 +97,14 @@ test("editing an approved offer sends it back for review", async () => {
         const { error } = await client.from("offers").update({ title: "Something else entirely" }).eq("id", offer!.id);
         expect(error).toBeNull();
 
-        const { data: edited } = await supabase.from("offers").select("approval_status").eq("id", offer!.id).single();
-        expect(edited!.approval_status).toBe("pending");
+        const { data: edited } = await supabase
+            .from("offers")
+            .select("approval_status, materially_edited_at")
+            .eq("id", offer!.id)
+            .single();
+
+        expect(edited!.approval_status, "still on the street").toBe("approved");
+        expect(edited!.materially_edited_at, "and waiting to be read").not.toBeNull();
     } finally {
         await supabase.from("businesses").delete().eq("id", business!.id);
     }

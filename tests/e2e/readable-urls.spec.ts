@@ -8,24 +8,44 @@ const admin = () =>
         auth: { persistSession: false },
     });
 
-test("business pages live at their name and id, and old links redirect permanently", async ({ page, request }) => {
+// A shop's page is its handle now (20270327090000). Every other address
+// it has ever had -- the uuid a printed QR code carries, a name it has
+// since changed, its own slug -- is a permanent redirect to that one
+// page, because two addresses for the same shop is the thing the handle
+// was brought in to stop.
+test("a business page lives at its handle, and every old link redirects permanently", async ({ page, request }) => {
     const { businessId, businessSlug } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     expect(businessSlug).toMatch(/^e2e-test-business(-[a-z0-9-]+)?-[a-z0-9]{6}$/);
     const id = businessSlug.slice(-6);
 
-    // The old /businesses/<uuid> links (QR codes use these too).
+    // Read rather than built: a trigger issues it, and a reserved name
+    // falls back to shop-<id>, so the test must not guess it.
+    const { data: current } = await admin()
+        .from("business_handles")
+        .select("handle")
+        .eq("business_id", businessId)
+        .eq("is_current", true)
+        .single();
+    const home = `/@${current!.handle}`;
+
+    // The old /businesses/<uuid> links (printed QR codes use these).
     const old = await request.get(`/businesses/${businessId}?ref=qr`, { maxRedirects: 0 });
     expect(old.status()).toBe(308);
-    expect(old.headers()["location"]).toBe(`/businesses/${businessSlug}?ref=qr`);
+    expect(old.headers()["location"], "the query survives the redirect").toBe(`${home}?ref=qr`);
 
     // An outdated name or area with the right id, e.g. after a rename.
     const renamed = await request.get(`/businesses/old-name-somewhere-${id}`, { maxRedirects: 0 });
     expect(renamed.status()).toBe(308);
-    expect(renamed.headers()["location"]).toBe(`/businesses/${businessSlug}`);
+    expect(renamed.headers()["location"]).toBe(home);
 
-    await page.goto(`/businesses/${businessSlug}`);
+    // And its own slug, which is an old address like all the others.
+    const named = await request.get(`/businesses/${businessSlug}`, { maxRedirects: 0 });
+    expect(named.status()).toBe(308);
+    expect(named.headers()["location"]).toBe(home);
+
+    await page.goto(home);
     await expect(page.getByRole("heading", { name: "E2E Test Business" })).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/businesses/${businessSlug}$`));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${home}$`));
 });
 
 test("offer addresses include the business name, and old ones redirect", async ({ page, request }) => {

@@ -56,6 +56,10 @@ test.describe.serial("Growth plan", () => {
                 slug: `e2e-quiet-${Date.now()}`,
                 title: "E2E Quiet Hours Offer",
                 category: "Testing",
+                // The kind as well as the headline it builds: the editor
+                // opens on the kind it is given, and an offer with none
+                // opens on nothing.
+                kind: "two_for_one",
                 discount: "2 for 1",
                 description: "Quiet hours test.",
                 availability: "Any time",
@@ -74,13 +78,12 @@ test.describe.serial("Growth plan", () => {
         // saves to the live offer there and then.
         const form = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await form.goto(`/business/${businessId}/offers/${offer!.id}/edit`);
-        // The editor has no title box; it opens on the offer's kind.
-        await expect(form.locator("#kindValue")).toBeVisible({ timeout: 20_000 });
-
-        // Seeded straight into the table, so it has a category name but
-        // no category id for the picker to open on.
-        await form.locator("#category option").nth(1).waitFor({ state: "attached" });
-        await form.locator("#category").selectOption({ index: 1 });
+        // The editor has no title box and no category picker any more
+        // (20270405090000). It opens on the offer's kind, as a row of
+        // pills with the offer's own pressed.
+        await expect(
+            form.getByRole("button", { name: "2 for 1", exact: true }),
+        ).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
 
         await form.getByLabel("Certain days and times").check();
         await form.getByRole("button", { name: dayChip, exact: true }).click();
