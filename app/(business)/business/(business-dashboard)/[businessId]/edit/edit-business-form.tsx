@@ -17,7 +17,7 @@ import { SOCIAL_NETWORKS, socialHandle, socialUrl } from "@/lib/social-links";
 import { CategorySelect, OTHER_CATEGORY } from "@/components/category-select";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { FiExternalLink, FiUpload } from "react-icons/fi";
+import { FiExternalLink, FiImage, FiUpload } from "react-icons/fi";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,6 @@ import {
 } from "@/lib/validation";
 import { getCategoryGroups } from "@/lib/categories";
 import type { ListingBusiness } from "@/lib/listings";
-import { uploadedCover } from "@/lib/business-images";
 import { createClient } from "@/utils/supabase/client";
 
 type EditBusinessFormProps = {
@@ -622,37 +621,29 @@ function BusinessForm({
                                     </div>
                                 </div>
 
-                                {/* So is the cover photo. */}
-                                <div className="flex items-center gap-4">
-                                    <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl border border-dashed border-brand-ink/20 bg-brand-paper">
-                                        {storedImage(business.cover_image_url) && (
-                                            <Image
-                                                src={storedImage(business.cover_image_url)!}
-                                                alt={`${business.name} cover photo`}
-                                                fill
-                                                sizes="112px"
-                                                className="object-cover"
-                                            />
-                                        )}
-                                    </div>
+                                {/* The cover is not uploaded here, or
+                                    anywhere of its own: it is the
+                                    first photo (20270415090000). This
+                                    points at the one screen that
+                                    decides it rather than offering a
+                                    second way to set it. */}
+                                <div className="min-w-0 space-y-1.5">
+                                    <p className="text-sm font-medium">Cover photo</p>
 
-                                    <div className="min-w-0 space-y-1.5">
-                                        <p className="text-sm font-medium">Cover photo</p>
-                                        <Button
-                                            render={<Link href={`/business/${businessId}/cover?from=edit`} />}
-                                            nativeButton={false}
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            <FiUpload aria-hidden="true" />
-                                            {uploadedCover(business.cover_image_url)
-                                                ? "Change cover photo"
-                                                : "Add cover photo"}
-                                        </Button>
-                                        <p className="text-xs text-brand-ink/65">
-                                            The big photo at the top of your page. Without one, your newest offer photo is used.
-                                        </p>
-                                    </div>
+                                    <Button
+                                        render={<Link href={`/business/${businessId}/photos`} />}
+                                        nativeButton={false}
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        <FiImage aria-hidden="true" />
+                                        Go to Photos
+                                    </Button>
+
+                                    <p className="text-xs text-brand-ink/65">
+                                        Your cover is your first photo. Change the order on Photos
+                                        and the top of your page changes with it.
+                                    </p>
                                 </div>
 
                                     </TabsContent>

@@ -34,6 +34,7 @@ export function ImagePicker({
     imageUrl = null,
     modal = false,
     disabled = false,
+    bare = false,
     error,
     onChange,
     onRemove,
@@ -61,6 +62,8 @@ export function ImagePicker({
     // answered. Not for a picker that is already inside a dialog.
     modal?: boolean;
     disabled?: boolean;
+    // Render the button alone, with no label, preview tile or hint.
+    bare?: boolean;
     error?: string;
     onChange: (file: File | null, previewUrl: string | null) => void;
     // Given when a saved image can be cleared, not just replaced.
@@ -208,6 +211,42 @@ export function ImagePicker({
     }
 
     const preview = croppedUrl ?? (isRemoved ? null : imageUrl);
+
+    // Just the button. For a page that has already said what it wants
+    // and where it wants it -- a drop zone with its own heading and
+    // its own hint -- the label, the empty preview tile and a second
+    // copy of the hint are three things in the way of one action.
+    if (bare) {
+        return (
+            <>
+                <Button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => inputRef.current?.click()}
+                    aria-describedby={`${id}-hint`}
+                    className="min-h-11 rounded-full px-4 font-sans text-sm font-semibold"
+                >
+                    {label}
+                </Button>
+
+                <span id={`${id}-hint`} className="sr-only">
+                    {hint}
+                </span>
+
+                <FieldError id={`${id}-error`} message={fileError || error} />
+
+                <input
+                    ref={inputRef}
+                    id={id}
+                    type="file"
+                    accept={IMAGE_ACCEPT}
+                    className="sr-only"
+                    disabled={disabled}
+                    onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
+                />
+            </>
+        );
+    }
 
     return (
         <div className="space-y-2">

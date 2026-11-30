@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 
+import { PhotosLoading } from "@/components/dashboard-skeletons";
 import { PhotosManager } from "@/components/photos-manager";
-import { PhotosHowItWorks } from "./how-it-works";
 import { businessHasPro } from "@/lib/billing";
 import { photoLimit, type BusinessPhoto } from "@/lib/business-photos";
 import { createClient } from "@/utils/supabase/server";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Photos", robots: { index: false } };
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
-export default async function PhotosPage({ params }: PageProps) {
+async function PhotosContent({ params }: PageProps) {
     await connection();
 
     const { businessId } = await params;
@@ -20,7 +21,7 @@ export default async function PhotosPage({ params }: PageProps) {
 
     const { data: business } = await supabase
         .from("businesses")
-        .select("id, name")
+        .select("id, name, business_handles ( handle, is_current )")
         .eq("id", businessId)
         .maybeSingle();
 
@@ -37,6 +38,12 @@ export default async function PhotosPage({ params }: PageProps) {
 
     const hasPro = await businessHasPro(supabase, businessId).catch(() => false);
 
+    // Their page, for "View my page". No handle means there is not one
+    // to open yet.
+    const handle = (business.business_handles ?? []).find(
+        (row: { is_current: boolean }) => row.is_current,
+    )?.handle;
+
     return (
         <PhotosManager
             businessId={businessId}
@@ -44,7 +51,15 @@ export default async function PhotosPage({ params }: PageProps) {
             photos={(photos ?? []) as BusinessPhoto[]}
             limit={photoLimit(hasPro)}
             hasPro={hasPro}
-            howItWorks={<PhotosHowItWorks />}
+            pagePath={handle ? `/@${handle}` : null}
         />
+    );
+}
+
+export default function PhotosPage({ params }: PageProps) {
+    return (
+        <Suspense fallback={<PhotosLoading />}>
+            <PhotosContent params={params} />
+        </Suspense>
     );
 }

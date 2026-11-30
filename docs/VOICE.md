@@ -83,6 +83,8 @@ One name per thing. Copy that appears twice is copy that will disagree.
 | staff guide | till guide |
 | Add a stamp | Add stamp |
 | staff scan it on their phone | scan it at the till |
+| by the counter | by the till |
+| No new hardware | No new till |
 
 **"Stamp card", always** (`docs/RESTYLE-PLAN.md`, item 6). Never "loyalty
 card", anywhere a person reads it. Table names, routes, columns and the
@@ -197,11 +199,23 @@ business that was not, "VAT included" when we are not VAT registered, and
 "Only you can add stamps" when any team member can. Each had been read many
 times.
 
-A till is a place, not our mechanism. A poster can go by the till; a
-voucher is never redeemed "at the till", because staff scan a QR code on
-their own phone and `llms.txt` says in as many words that there is no till
-integration. This used to be a wording rule and is now a truth one, which
-is why it survived the rewrite.
+Never "till", anywhere a person reads it. A voucher is never redeemed
+"at the till", because staff scan a QR code on their own phone and
+`llms.txt` says in as many words that there is no till integration. That
+much was always a truth rule rather than a wording one, which is why it
+survived the rewrite.
+
+The rule used to stop there and allow a poster to go "by the till",
+a till being a place rather than our mechanism. It no longer does: the
+word kept coming back through that gap, in posters, help, the FAQ and
+the legal page, and a rule with an exception in it is a rule nobody can
+apply from memory. **A poster goes by the counter.** One word, no
+judgement call.
+
+The one place "till" survives is `llms.txt` saying there is no till
+integration, where naming the thing is the whole point of the sentence.
+Code comments use it too, as shorthand for the screen staff scan on;
+nobody reads those but us.
 
 ## One place decides each sentence
 

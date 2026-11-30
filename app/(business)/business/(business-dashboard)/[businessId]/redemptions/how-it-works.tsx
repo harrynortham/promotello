@@ -73,7 +73,7 @@ const steps = [
     {
         art: <OnceArt />,
         title: "It can't be used twice",
-        body: "A used voucher is closed for good, and every redemption is listed here with the date, so your records match the till.",
+        body: "A used voucher is closed for good, and every redemption is listed here with the date, so your records match your own.",
     },
 ];
 

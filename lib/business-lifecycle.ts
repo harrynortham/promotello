@@ -152,11 +152,16 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
             action: "Add your hours",
         },
         {
+            // Still keyed "cover" so a business that ticked this off
+            // does not have it come back. What it asks has changed:
+            // the cover is the first photo now (20270415090000), so
+            // the step is whether they have given us a picture of the
+            // place at all.
             key: "cover",
-            label: "Add a cover photo",
-            why: "The picture across the top of your page, and the one customers see on your card in the directory. It is the first thing they look at.",
-            path: `${base}/cover`,
-            action: "Add a cover photo",
+            label: "Add a photo",
+            why: "The first one goes across the top of your page, and it is the first thing they look at. The rest fill the gallery underneath.",
+            path: `${base}/photos`,
+            action: "Add a photo",
         },
         {
             key: "offer",
@@ -184,7 +189,7 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
             ? {
                 key: "poster" as const,
                 label: "Put your stamp card in the window",
-                why: "A poster by the till puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
+                why: "A poster by the counter puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
                 path: `${base}/qr/new?for=loyalty`,
                 action: "Get your poster",
             }

@@ -5,7 +5,7 @@
 // disabled before anybody tries, and the database enforces them,
 // because a limit that only exists in a React component is a limit
 // anybody can step round with a fetch.
-export const FREE_PHOTO_LIMIT = 5;
+export const FREE_PHOTO_LIMIT = 6;
 export const PRO_PHOTO_LIMIT = 25;
 
 export function photoLimit(hasPro: boolean) {
@@ -62,4 +62,37 @@ export const PHOTO_BUCKET = "business-logos";
 
 export function photoUrl(supabaseUrl: string, path: string) {
     return `${supabaseUrl}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
+}
+
+// The cover of a business is its first photo.
+//
+// One helper, and every place that draws a cover calls it: the public
+// page, the listing card, the share image, the preview email, Today,
+// the my-page editor, admin. There is no second answer to find and no
+// cover to keep in step with the photos -- changing the first photo
+// changes the cover everywhere, because there is nowhere else to look.
+//
+// businesses.cover_image_url still exists and still holds the colour
+// cover we draw for a business with no photos. It no longer holds one
+// they uploaded: 20270415090000 turned those into first photos.
+//
+// A paused photo is not a cover. It is not on the page at all -- a
+// plan change put it away -- and a cover nobody can open is worse
+// than the drawn one.
+export function coverFor(
+    photos: Pick<BusinessPhoto, "storage_path" | "sort_order" | "plan_paused_at">[] | null | undefined,
+    business: { cover_image_url?: string | null } | null | undefined,
+    supabaseUrl: string,
+) {
+    const first = (photos ?? [])
+        .filter((photo) => !photo.plan_paused_at)
+        .sort((a, b) => a.sort_order - b.sort_order)[0];
+
+    if (first) {
+        return photoUrl(supabaseUrl, first.storage_path);
+    }
+
+    // Nothing of theirs, so the one we drew -- which is what
+    // cover_image_url is for now.
+    return business?.cover_image_url ?? null;
 }

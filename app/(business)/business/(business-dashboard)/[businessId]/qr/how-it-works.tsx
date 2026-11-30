@@ -78,7 +78,7 @@ const steps = [
     {
         art: <DisplayArt />,
         title: "Put it where people look",
-        body: "Your window, by the till, on tables. One poster per spot tells you which places actually bring people in.",
+        body: "Your window, by the counter, on tables. One poster per spot tells you which places actually bring people in.",
     },
     {
         art: <ScanArt />,

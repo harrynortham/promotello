@@ -327,7 +327,7 @@ export default function HowItWorksPage() {
 
     const without = [
         { title: "No app", body: "Customers tap or scan and it opens in their browser." },
-        { title: "No new till", body: "Staff scan with the phone they already have." },
+        { title: "No new hardware", body: "Staff scan with the phone they already have." },
         { title: "No designer", body: "Your page and posters are made in your colour." },
         {
             title: "No spare afternoon",

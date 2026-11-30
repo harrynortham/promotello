@@ -20,26 +20,38 @@ type BusinessLayoutProps = {
 };
 
 
+// The shell, while the layout works out who is looking.
+//
+// This is the first thing on screen for every dashboard page, and it
+// was still drawing the layout that was replaced: a centred
+// max-w-7xl column with a row of five pills across the top, from the
+// setup-and-dashboard-flow mockup. The rail went in instead
+// (mockups 57 to 69) and this was not changed with it, so the shell
+// appeared as a centred column and then jumped 256px right when the
+// real one arrived, on every page, every cold load.
+//
+// So it is the rail and the column beside it, at the same widths:
+// w-[232px] sticky at top-5, gap-6, flex-[999_1_640px], and the
+// section pills at the 46px they render. The page's own skeleton
+// takes over inside this one, which is why the body is left as a
+// plain block -- it is replaced by something that knows what page it
+// is, and both are shimmer, so there is nothing to jump.
 function BusinessLayoutLoading() {
     return (
-        <div className="min-h-screen bg-brand-ink text-brand-paper">
-            <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 pb-28 lg:pb-8">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <Skeleton className="h-8 w-56 rounded-lg bg-brand-paper/10" />
-                        <Skeleton className="mt-2 h-6 w-32 rounded-full bg-brand-paper/10" />
+        <div className="min-h-screen bg-brand-ink p-5 text-brand-paper">
+            <div className="mx-auto flex max-w-[1400px] flex-wrap items-start gap-6 pb-28 lg:pb-0">
+                <Skeleton className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-[232px] shrink-0 rounded-3xl bg-brand-paper/10 lg:block" />
+
+                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6">
+                    {/* The section pills, which are the same two or
+                        three words on every page in a section. */}
+                    <div className="flex flex-nowrap gap-2">
+                        <Skeleton className="h-[46px] w-[85px] shrink-0 rounded-full bg-brand-paper/10" />
+                        <Skeleton className="h-[46px] w-[176px] shrink-0 rounded-full bg-brand-paper/10" />
                     </div>
 
-                    <Skeleton className="h-11 w-32 rounded-full bg-brand-paper/10" />
+                    <Skeleton className="h-[560px] w-full rounded-3xl bg-brand-paper/10" />
                 </div>
-
-                <div className="hidden flex-wrap gap-2 lg:flex">
-                    {[1, 2, 3, 4, 5].map((item) => (
-                        <Skeleton key={item} className="h-11 w-28 rounded-full bg-brand-paper/10" />
-                    ))}
-                </div>
-
-                <Skeleton className="h-96 w-full rounded-[22px] bg-brand-paper/10" />
             </div>
         </div>
     );

@@ -1,3 +1,4 @@
+import { coverFor } from "@/lib/business-photos";
 import { rewardWording } from "@/lib/loyalty-design";
 import { shareImage, type ShareImageFormat } from "@/lib/story-image";
 import { createPublicClient } from "@/utils/supabase/public";
@@ -13,6 +14,7 @@ type SharedBusiness = {
         is_active: boolean;
         closed_at: string | null;
     }[] | null;
+    business_photos: { storage_path: string; sort_order: number; plan_paused_at: string | null }[] | null;
 };
 
 // A share image for a business's page. When the business runs a loyalty
@@ -44,7 +46,7 @@ async function shareImageFor(
     const { data: business } = await createPublicClient()
         .from("businesses")
         .select(
-            "name, cover_image_url, logo_url, business_handles ( handle, is_current ), loyalty_programs ( stamps_required, reward, is_active, closed_at )",
+            "name, cover_image_url, logo_url, business_handles ( handle, is_current ), loyalty_programs ( stamps_required, reward, is_active, closed_at ), business_photos ( storage_path, sort_order, plan_paused_at )",
         )
         .eq(by.column, by.value)
         .eq("approval_status", "approved")
@@ -71,7 +73,16 @@ async function shareImageFor(
             url: `promotello.com/@${
                 business.business_handles?.find((row) => row.is_current)?.handle ?? ""
             }`,
-            imageUrl: business.cover_image_url ?? business.logo_url,
+            // Their first photo, the drawn cover, then the logo.
+            // coverFor() is the only thing that answers this, so a
+            // share image cannot show a different picture from the
+            // page it links to.
+            imageUrl:
+                coverFor(
+                    business.business_photos,
+                    business,
+                    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+                ) ?? business.logo_url,
         },
         format,
     );

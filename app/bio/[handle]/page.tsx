@@ -34,6 +34,7 @@ import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
 import { addressParts, directionsUrl } from "@/lib/address";
 import { storedImage } from "@/lib/images";
+import { coverFor } from "@/lib/business-photos";
 import { cardLine } from "@/lib/loyalty-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
@@ -749,7 +750,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             .eq("business_id", business.id),
         supabase
             .from("business_photos")
-            .select("id, storage_path, caption")
+            .select("id, storage_path, caption, sort_order")
             .eq("business_id", business.id)
             .is("plan_paused_at", null)
             .order("sort_order")
@@ -847,7 +848,12 @@ async function BioContent({ params, searchParams }: PageProps) {
     const tokenClaims = Boolean(
         exampleRows && (Array.isArray(exampleRows) ? exampleRows.length > 0 : true),
     );
-    const cover = storedImage(business.cover_image_url);
+    // The first photo, or the colour cover we drew if there are none
+    // (lib/business-photos.ts). The query above has already dropped
+    // the paused ones and ordered by sort_order.
+    const cover = storedImage(
+        coverFor(photos ?? [], business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
+    );
     // Every link out carries where it came from, so the business can be
     // told whether its bio is worth the slot it takes up.
     const onward = (path: string) => `${path}?ref=bio`;
