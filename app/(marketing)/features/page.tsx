@@ -3,6 +3,9 @@ import Link from "next/link";
 
 import { Pill, Sticker, TearLine, Ticket } from "@/components/brand-shapes";
 import { FREE_LIVE_OFFER_LIMIT, plans } from "@/lib/billing";
+import { planColumns } from "@/lib/plan-features";
+import { foundingPlacesLeft } from "@/lib/founding-places";
+import { FOUNDING_MEMBER_LIMIT } from "@/lib/billing";
 
 // docs/restyle/mockups/22-features.html.
 //
@@ -91,10 +94,15 @@ function Feature({
 // The paper card each drawing sits on, tilted like a thing put down.
 function Card({
     tilt,
+    label,
     children,
     className = "",
 }: {
     tilt: number;
+    // What the drawing shows. Without one the card is hidden from a
+    // screen reader entirely, because a pile of divs read aloud is
+    // worse than silence.
+    label?: string;
     children: React.ReactNode;
     className?: string;
 }) {
@@ -102,13 +110,16 @@ function Card({
         <div
             className={`w-full max-w-[310px] rounded-[22px] bg-brand-paper p-5 text-brand-ink shadow-xl ${className}`}
             style={{ transform: `rotate(${tilt}deg)` }}
+            {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
         >
             {children}
         </div>
     );
 }
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+    const foundingLeft = await foundingPlacesLeft();
+
     return (
         <main className="bg-brand-ink text-brand-paper">
             <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
@@ -118,12 +129,12 @@ export default function FeaturesPage() {
                     </span>
 
                     <h1 className="mt-6 max-w-4xl font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
-                        Everything a shop needs.{" "}
+                        Everything your place needs.{" "}
                         <span className="text-brand-accent">Nothing it doesn&apos;t.</span>
                     </h1>
 
                     <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
-                        Eight tools that do one job between them: get people through your door, then
+                        Ten tools that do one job between them: get people through your door, then
                         get them back. Here&apos;s what each one does.
                     </p>
 
@@ -136,6 +147,8 @@ export default function FeaturesPage() {
                             "Followers",
                             "Automations",
                             "Team",
+                            "Google reviews",
+                            "Sharing",
                             "Reports",
                         ].map((label) => (
                             <li
@@ -152,7 +165,7 @@ export default function FeaturesPage() {
                     <Feature
                         eyebrow="Get found"
                         title="Your page"
-                        body="One address that's yours, promotello.com/@yourshop. It's the link for your Instagram bio and the page behind every poster."
+                        body="One address that's yours, promotello.com/@yourplace. It's the link for your Instagram bio and the page behind every poster."
                         points={[
                             "Your offer on top, then menu, booking, call, WhatsApp, directions and socials",
                             "Put the sections in the order you want and add your own links",
@@ -161,7 +174,7 @@ export default function FeaturesPage() {
                             "See how many times each button gets tapped",
                         ]}
                     >
-                        <Card tilt={3}>
+                        <Card tilt={3} label="A drawing of a Promotello page: the shop's name, its offer and its opening times.">
                             <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
 
                             <p className="mt-2 rounded-[10px] bg-[#E8E2D3] px-3 py-2 text-xs">
@@ -223,7 +236,7 @@ export default function FeaturesPage() {
                                 </div>
                             </Ticket>
 
-                            <Card tilt={-3} className="text-center">
+                            <Card tilt={-3} className="text-center" label="A drawing of an offer as a ticket, with the code a customer shows.">
                                 <Sticker tilt={-3}>It&apos;s yours</Sticker>
 
                                 <p className="mt-3 font-heading text-xl font-extrabold tracking-[0.12em]">
@@ -249,7 +262,7 @@ export default function FeaturesPage() {
                             "A poster that signs people up to your stamp card on the spot",
                         ]}
                     >
-                        <Card tilt={-2} className="text-center">
+                        <Card tilt={-2} className="text-center" label="A drawing of a QR poster for a window, with the number of scans under it.">
                             <p className="font-heading text-sm font-extrabold uppercase tracking-[1px]">
                                 Scan for today&apos;s offer
                             </p>
@@ -286,7 +299,7 @@ export default function FeaturesPage() {
                             "Cards still being collected are counted for you",
                         ]}
                     >
-                        <Card tilt={3}>
+                        <Card tilt={3} label="A drawing of a stamp card, part filled, with the reward at the end.">
                             <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
 
                             <p className="mt-2 text-sm">
@@ -328,12 +341,20 @@ export default function FeaturesPage() {
                             },
                             {
                                 title: "Team",
+                                body: "Add your staff so anyone on your team can scan a code or add a stamp. There's a one-page staff guide to print.",
+                            },
+                            {
+                                title: "Google review prompts",
                                 plan: "Pro",
-                                body: "Add your staff so anyone behind the counter can scan a code or add a stamp. There's a one-page staff guide to print.",
+                                body: "A nudge to leave a Google review after somebody has been in, when the visit is still fresh and they are holding their phone anyway.",
+                            },
+                            {
+                                title: "Sharing",
+                                body: "Share links, Instagram images and captions made from your own offers, and templates to start an offer from. Free on every plan, because every one of them points back at your page.",
                             },
                             {
                                 title: "Reports",
-                                body: "Who found you, who came in and who came back, in plain words. A daily summary by email if you want one, and a monthly report on Growth.",
+                                body: "Who found you, who came in and who came back, in plain words, for the last 30 days. A daily summary by email if you want one, and a monthly report every month -- the whole month's numbers on Growth.",
                             },
                         ].map((item) => (
                             <li key={item.title} className="rounded-[22px] bg-[#24221F] p-7">
@@ -370,39 +391,37 @@ export default function FeaturesPage() {
                             </Link>
                         </div>
 
+                        {/* Built from planComparison, not written out
+                            beside it. The hand-kept version sold Team
+                            as Pro when every plan has had it, and
+                            offered Free "a QR poster for your window"
+                            when what Free gets is a poster that counts
+                            its scans. */}
+                        {(foundingLeft === null || foundingLeft > 0) && (
+                            <p className="mt-6 rounded-[18px] bg-brand-accent px-5 py-4 text-[15px] font-semibold leading-6 text-brand-on-accent">
+                                The first {FOUNDING_MEMBER_LIMIT} businesses get Pro for{" "}
+                                {plans.pro_founding_monthly.price} a month, for life.
+                            </p>
+                        )}
+
                         <dl className="mt-9 grid gap-7 sm:grid-cols-3">
-                            {[
-                                {
-                                    name: "Free",
-                                    price: "£0",
-                                    items: [
-                                        "Your page at promotello.com/@yourshop",
-                                        `${FREE_LIVE_OFFER_LIMIT === 1 ? "One live offer" : `${FREE_LIVE_OFFER_LIMIT} live offers`} at a time`,
-                                        "A QR poster for your window",
-                                        "Vouchers your staff scan on a phone",
-                                    ],
-                                },
-                                {
-                                    name: "Pro",
-                                    price: plans.pro_monthly.price,
-                                    items: [
-                                        "Everything in Free",
-                                        "As many offers as you like",
-                                        "A stamp card that brings people back",
-                                        "Posters with scan counts, followers, review prompts, team accounts",
-                                    ],
-                                },
-                                {
-                                    name: "Growth",
-                                    price: plans.growth_monthly.price,
-                                    items: [
-                                        "Everything in Pro",
-                                        "Welcome, birthday and win-back rewards",
-                                        "Offers that only work in the hours you set",
-                                        "A monthly report in plain words",
-                                    ],
-                                },
-                            ].map((plan) => (
+                            {planColumns().map((column) => ({
+                                name: column.name,
+                                price:
+                                    column.tier === "free"
+                                        ? "£0"
+                                        : `${
+                                              plans[
+                                                  column.tier === "pro"
+                                                      ? "pro_monthly"
+                                                      : "growth_monthly"
+                                              ].price
+                                          } a month`,
+                                items:
+                                    column.tier === "free"
+                                        ? column.items
+                                        : [`Everything in ${column.tier === "pro" ? "Free" : "Pro"}`, ...column.items],
+                            })).map((plan) => (
                                 <div key={plan.name}>
                                     <dt className="font-heading text-2xl font-extrabold tracking-tight">
                                         {plan.name}{" "}

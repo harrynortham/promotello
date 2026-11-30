@@ -75,3 +75,31 @@ export function freeIncludes() {
                 : row.feature,
         );
 }
+
+// The three columns of "What's on which plan", built from the table
+// above rather than written out beside it. The features page used to
+// keep its own list and drifted: it sold Team as Pro when every plan
+// has had it, and offered Free "a QR poster for your window" when
+// what Free gets is a poster that counts its scans.
+//
+// Free lists what it has. Pro and Growth list what they add, which
+// is what planAdds() already answers.
+export function planColumns() {
+    const say = (row: ComparisonRow, tier: PlanTier) => {
+        const value = row[tier];
+
+        return typeof value === "string" && value !== "true"
+            ? `${row.feature}: ${value}`
+            : row.feature;
+    };
+
+    return [
+        {
+            tier: "free" as const,
+            name: "Free",
+            items: planComparison.filter((row) => row.free !== false).map((row) => say(row, "free")),
+        },
+        { tier: "pro" as const, name: "Pro", items: planAdds("pro") },
+        { tier: "growth" as const, name: "Growth", items: planAdds("growth") },
+    ];
+}
