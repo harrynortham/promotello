@@ -257,7 +257,7 @@ async function OffersContent({ params }: PageProps) {
             </header>
 
             {pausedOfferCount > 0 && (
-                <Alert kind="plan" className="mt-6">
+                <Alert kind="plan">
                     <AlertTitle>
                         {pausedOfferCount === 1
                             ? "An offer is paused"
@@ -275,7 +275,7 @@ async function OffersContent({ params }: PageProps) {
                 </Alert>
             )}
 
-            <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-8">
+            <div className="flex flex-wrap items-start gap-x-8 gap-y-8">
                 <div className="min-w-0 flex-[3_1_460px]">
                     <OfferGroups base={base} groups={groups} />
                 </div>
