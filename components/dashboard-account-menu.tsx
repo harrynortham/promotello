@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
     FiBell,
-    FiCompass,
+    FiAward,
     FiLogOut,
     FiRepeat,
     FiSettings,
@@ -64,9 +64,14 @@ function MenuLinks({
             )}
 
             <li>
-                <Link href="/" role="menuitem" className={item} onClick={onNavigate}>
-                    <FiCompass aria-hidden="true" className="size-5" />
-                    Customer area
+                {/* Their own side of Promotello. Named for what is
+                    on it rather than as an "area", and named the same
+                    as the row that opens it from the marketing header
+                    (lib/account-menu.ts) -- one destination, one
+                    wording, which is the rule in docs/VOICE.md. */}
+                <Link href="/dashboard" role="menuitem" className={item} onClick={onNavigate}>
+                    <FiAward aria-hidden="true" className="size-5" />
+                    My stamp cards and offers
                 </Link>
             </li>
 

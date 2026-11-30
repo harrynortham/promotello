@@ -8,7 +8,6 @@ import {
     FiBell,
     FiBriefcase,
     FiCamera,
-    FiCompass,
     FiExternalLink,
     FiGrid,
     FiLogOut,
@@ -69,7 +68,7 @@ const accountLinks = {
     // what their customers see.
     business: [
         [{ label: "Business dashboard", href: "/business/dashboard", icon: FiBriefcase }],
-        [{ label: "Customer area", href: "/", icon: FiCompass }],
+        [{ label: "My stamp cards and offers", href: "/dashboard", icon: FiAward }],
         [
             { label: "Notifications", href: "/notifications", icon: FiBell, unread: true },
             { label: "Account settings", href: "/account", icon: FiSettings },
