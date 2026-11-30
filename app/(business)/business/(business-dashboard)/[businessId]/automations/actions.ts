@@ -21,7 +21,26 @@ export async function saveAutomation(formData: FormData) {
 
     const shape = automationDetails[kind as AutomationKind];
 
-    const reward = String(formData.get("reward") ?? "").trim();
+    const supabase = await createClient();
+
+    // What is already there. A toggle carries only the switch, so
+    // everything else has to come from the row it is toggling.
+    const { data: saved } = await supabase
+        .from("business_automations")
+        .select("reward, message, valid_days, inactive_days, terms, image_url")
+        .eq("business_id", businessId)
+        .eq("kind", kind)
+        .maybeSingle<{
+            reward: string | null;
+            message: string | null;
+            valid_days: number;
+            inactive_days: number;
+            terms: string | null;
+            image_url: string | null;
+        }>();
+
+    const rewardField = formData.get("reward");
+    const reward = String(rewardField ?? "").trim();
     const validDays = Number(formData.get("validDays"));
     const inactiveDays = Number(formData.get("inactiveDays") ?? 60);
     // Optional, both of them: a gift worked without either until now, and
@@ -40,6 +59,7 @@ export async function saveAutomation(formData: FormData) {
 
     if (
         shape.reward &&
+        rewardField !== null &&
         (reward.length < 3 ||
             reward.length > 120 ||
             !(validDays >= 7 && validDays <= 90) ||
@@ -60,19 +80,19 @@ export async function saveAutomation(formData: FormData) {
     // -- one that was, and dropped -- and nothing will go out. Those
     // settings are kept on purpose, so coming back turns them on again
     // exactly as they were.
-    const { error } = await (await createClient()).from("business_automations").upsert({
+    const { error } = await supabase.from("business_automations").upsert({
         business_id: businessId,
         kind,
         enabled: formData.get("enabled") === "on",
         // Null for the kinds that give nothing away: the column is
         // nullable now, and a made-up reward on a stamp card message
         // would show up in the page's own preview.
-        reward: shape.reward ? reward : null,
-        message: message || null,
-        valid_days: shape.reward ? validDays : 30,
-        inactive_days: shape.reward ? inactiveDays : 60,
-        terms: terms || null,
-        image_url: imageUrl || null,
+        reward: shape.reward ? reward || saved?.reward || shape.defaultReward : null,
+        message: message || saved?.message || null,
+        valid_days: shape.reward ? validDays || saved?.valid_days || 30 : 30,
+        inactive_days: shape.reward ? inactiveDays || saved?.inactive_days || 60 : 60,
+        terms: terms || saved?.terms || null,
+        image_url: imageUrl || saved?.image_url || null,
         updated_at: new Date().toISOString(),
     });
 

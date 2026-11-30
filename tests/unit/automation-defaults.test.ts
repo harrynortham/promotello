@@ -122,3 +122,22 @@ test("the defaults read properly with a real reward", () => {
         assert.doesNotMatch(line, /\w\s+A free coffee/, `${kind}: ${line}`);
     }
 });
+
+// The switch is its own small form and sends only the switch. A
+// reward kind toggled on for the first time has no saved reward and
+// no reward field, and the save used to reject it as invalid -- so
+// none of the four could be turned on from the switch at all.
+//
+// The rule that fixes it: a reward kind always has a reward to fall
+// back on.
+test("every reward kind has a default to fall back on", () => {
+    for (const kind of kinds) {
+        const shape = automationDetails[kind];
+
+        if (!shape.reward) continue;
+
+        assert.ok(shape.defaultReward, kind);
+        assert.ok(shape.defaultReward!.trim().length >= 3, kind);
+        assert.ok(shape.defaultReward!.trim().length <= 120, kind);
+    }
+});
