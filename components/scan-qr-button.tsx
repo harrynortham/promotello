@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FiCamera } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
-import { scannedCodeFrom, type ScannedKind } from "@/lib/card-code";
+import { readScannedCode, scannedCodeFrom, type ScanResult, type ScannedKind } from "@/lib/card-code";
 import {
     Dialog,
     DialogContent,
@@ -32,6 +32,10 @@ export function ScanQrButton({
     title = "Scan the customer's card",
     description = "Point the camera at the QR code on their card. It opens the same page as scanning it with your phone's camera.",
     className = "",
+    onScan,
+    open: openProp,
+    onOpenChange,
+    trigger = true,
 }: {
     // What the code is: a stamp card to stamp, or a voucher to mark used.
     kind?: ScannedKind;
@@ -39,13 +43,34 @@ export function ScanQrButton({
     title?: string;
     description?: string;
     className?: string;
+    // Given one, the scan is handed back instead of navigating, so a
+    // dialog can show the result without leaving the page. Without
+    // one it goes to /<kind>/<code> as it always has, which is what
+    // Redemptions and the stamp card page still want.
+    onScan?: (result: ScanResult) => void;
+    // Driven from outside, so "Scan another" can put the camera back
+    // without a second button on the screen to press.
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    // False hides the button and leaves only the dialog.
+    trigger?: boolean;
 }) {
     const router = useRouter();
     const videoRef = useRef<HTMLVideoElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const frameRef = useRef<number | null>(null);
 
-    const [open, setOpen] = useState(false);
+    const [ownOpen, setOwnOpen] = useState(false);
+
+    // Controlled when it is given an open prop, its own otherwise.
+    const open = openProp ?? ownOpen;
+    const setOpen = useCallback(
+        (next: boolean) => {
+            setOwnOpen(next);
+            onOpenChange?.(next);
+        },
+        [onOpenChange],
+    );
     const [problem, setProblem] = useState("");
 
     const stop = useCallback(() => {
@@ -122,12 +147,25 @@ export function ScanQrButton({
                         text = jsQR(pixels.data, pixels.width, pixels.height)?.data ?? null;
                     }
 
-                    const code = text ? scannedCodeFrom(kind, text) : null;
+                    if (text && onScan) {
+                        // Reading both kinds: a link says which it is,
+                        // and a bare code cannot (lib/card-code.ts).
+                        const result = readScannedCode(text);
 
-                    if (code) {
-                        stop();
-                        router.push(`/${kind}/${code}`);
-                        return;
+                        if (result) {
+                            stop();
+                            setOpen(false);
+                            onScan(result);
+                            return;
+                        }
+                    } else if (text) {
+                        const code = scannedCodeFrom(kind, text);
+
+                        if (code) {
+                            stop();
+                            router.push(`/${kind}/${code}`);
+                            return;
+                        }
                     }
 
                     frameRef.current = requestAnimationFrame(read);
@@ -147,20 +185,22 @@ export function ScanQrButton({
             cancelled = true;
             stop();
         };
-    }, [open, router, stop, kind]);
+    }, [open, router, stop, kind, onScan, setOpen]);
 
     return (
         <>
-            <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className={className}
-                onClick={() => setOpen(true)}
-            >
-                <FiCamera aria-hidden="true" />
-                {label}
-            </Button>
+            {trigger && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className={className}
+                    onClick={() => setOpen(true)}
+                >
+                    <FiCamera aria-hidden="true" />
+                    {label}
+                </Button>
+            )}
 
             <Dialog
                 open={open}

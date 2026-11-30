@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+
+import { ScanAndLookUp } from "./scan-and-look-up";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -158,6 +160,8 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     }
 
     const weekAgo = daysAgo(7);
+    // Midnight this morning, for "Just now".
+    const startOfToday = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
 
     const [
         { data: offerRows },
@@ -171,6 +175,8 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { count: pageViews },
         { count: stampsGiven },
         hasPro,
+        { data: usedToday },
+        { data: stampedToday },
         starter,
         { data: trial },
     ] = await Promise.all([
@@ -265,6 +271,29 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .eq("kind", "stamp")
             .eq("loyalty_cards.loyalty_programs.business_id", businessId),
         businessHasPro(supabase, businessId),
+
+        // "Just now": the last few vouchers used and stamps given
+        // today. Three of each is plenty -- the panel shows three in
+        // all and links to the full list.
+        supabase
+            .from("offer_redemptions")
+            .select("id, used_at, redemption_code, offers!inner ( title, business_id ), profiles ( full_name )")
+            .eq("offers.business_id", businessId)
+            .not("used_at", "is", null)
+            .gte("used_at", startOfToday)
+            .order("used_at", { ascending: false })
+            .limit(3),
+
+        supabase
+            .from("loyalty_events")
+            .select(
+                "id, created_at, kind, loyalty_cards!inner ( card_code, stamps, customer_name, loyalty_programs!inner ( business_id, stamps_required ) )",
+            )
+            .eq("kind", "stamp")
+            .eq("loyalty_cards.loyalty_programs.business_id", businessId)
+            .gte("created_at", startOfToday)
+            .order("created_at", { ascending: false })
+            .limit(3),
 
         // The offer and the reward we put in their preview email, so
         // the first screen after claiming is the thing they said yes to
@@ -449,6 +478,47 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // Beside the checklist for an owner, and on its own for somebody
     // on the team, who gets no checklist -- it used to be nested
     // inside it, so hiding one hid both.
+    type JustNow = { id: string; kind: "offer" | "stamp"; what: string; who: string; at: string };
+
+    const justNow: JustNow[] = [
+        ...((usedToday ?? []) as unknown as {
+            id: string;
+            used_at: string;
+            offers: { title: string } | null;
+            profiles: { full_name: string | null } | null;
+        }[]).map((row) => ({
+            id: row.id,
+            kind: "offer" as const,
+            what: row.offers?.title ?? "An offer",
+            who: row.profiles?.full_name?.trim() || "A customer",
+            at: row.used_at,
+        })),
+        ...((stampedToday ?? []) as unknown as {
+            id: string;
+            created_at: string;
+            loyalty_cards: {
+                card_code: string;
+                stamps: number;
+                customer_name: string | null;
+                loyalty_programs: { stamps_required: number } | null;
+            } | null;
+        }[]).map((row) => ({
+            id: row.id,
+            kind: "stamp" as const,
+            what: `Stamp ${row.loyalty_cards?.stamps ?? 0} of ${
+                row.loyalty_cards?.loyalty_programs?.stamps_required ?? 0
+            }`,
+            // No name on a guest card, so the code's tail, which is
+            // what is printed on the card they are holding.
+            who:
+                row.loyalty_cards?.customer_name?.trim() ||
+                `Card ending ${(row.loyalty_cards?.card_code ?? "").slice(-4)}`,
+            at: row.created_at,
+        })),
+    ]
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .slice(0, 3);
+
     const soFar = (
                     <section
             aria-labelledby="so-far"
@@ -541,6 +611,74 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         )}
                     </div>
                 </div>
+
+                {isLive && !stillSettingUp && (posterOffer || loyaltyCount) ? (
+                    <div className="mt-8">
+                        <ScanAndLookUp
+                            businessId={businessId}
+                            hasStampCard={Boolean(loyaltyCount) && hasPro}
+                        />
+                    </div>
+                ) : null}
+
+                {/* Just now: the last three things that happened,
+                    so somebody behind the phone can see a scan landed
+                    without opening another page. Hidden until there is
+                    something, because an empty list of today's work
+                    says less than no list. */}
+                {isLive && !stillSettingUp && justNow.length > 0 && (
+                    <section className="mt-6 flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
+                        <h2 className="font-heading text-[22px] font-extrabold tracking-normal">
+                            Just now
+                        </h2>
+
+                        <ul className="m-0 flex list-none flex-col p-0">
+                            {justNow.map((row) => (
+                                <li
+                                    key={row.id}
+                                    className="flex min-h-[56px] items-center gap-3 border-t border-[#3A3731] py-1.5"
+                                >
+                                    <span
+                                        className={`min-w-16 flex-none rounded-[6px] border-2 px-1.5 py-[3px] text-center text-[11px] font-semibold uppercase tracking-[1px] ${
+                                            row.kind === "offer"
+                                                ? "border-brand-paper text-brand-paper"
+                                                : "border-brand-accent text-brand-accent"
+                                        }`}
+                                    >
+                                        {row.kind === "offer" ? "Offer" : "Stamp"}
+                                    </span>
+
+                                    <span className="flex min-w-0 flex-1 flex-col">
+                                        <span className="truncate text-[16px] font-semibold">
+                                            {row.what}
+                                        </span>
+                                        <span className="truncate text-[13px] text-[#A8A39A]">
+                                            {row.who}
+                                        </span>
+                                    </span>
+
+                                    <span className="text-[14px] text-[#A8A39A]">
+                                        {new Date(row.at)
+                                            .toLocaleTimeString("en-GB", {
+                                                hour: "numeric",
+                                                minute: "2-digit",
+                                                hour12: true,
+                                            })
+                                            .replace(/\s/g, "")
+                                            .toLowerCase()}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <Link
+                            href={`${base}/redemptions`}
+                            className="inline-flex min-h-[44px] items-center self-start text-[15px] font-semibold"
+                        >
+                            See everything used and stamped
+                        </Link>
+                    </section>
+                )}
 
                 {isLive && !stillSettingUp && (
                     <dl className="mt-8 grid gap-4 sm:grid-cols-3">
