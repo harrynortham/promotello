@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Sticker } from "@/components/brand-shapes";
 import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
@@ -10,373 +9,590 @@ import {
 } from "@/lib/billing";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 
-// The home page while the directory is hidden
-// (docs/restyle/mockups/04-home-page.html).
+// The home page (docs/restyle/mockups/124 desktop, 125 phone, which
+// carry the same words and differ only in how they stack).
 //
-// Dark, and drawn rather than written out: the mockup carries its
-// argument in a tilted offer ticket and a phone with the page on it,
-// because what is being sold is what the thing looks like in somebody's
-// bio. There are no photographs in it -- every picture here is built
-// from the same shapes as the rest of the site.
+// v2 sells the whole product rather than the bio page alone: the page,
+// the poster and the stamp card, in that order, because that is the
+// order a business meets them.
 //
-// Numbers come from lib/billing.ts. The mockup has "First month free"
-// and "[X] live offers" written into it, and docs/restyle/DESIGN.md
-// already flags the first as wrong.
+// The three drawings below are the argument. They are built from the
+// same shapes as the rest of the site rather than photographed: a
+// stock photo of somebody else's place would be the one dishonest
+// thing on the page. Each appears twice -- once in the hero pile and
+// once in the card for the thing it is -- so they are components.
+//
+// Every price and limit comes from lib/billing.ts. Where the drawing
+// and the code disagree the code wins; the places that happened are
+// noted where they are.
 
-function Panel({
-    children,
-    className = "",
-}: {
-    children: React.ReactNode;
-    className?: string;
-}) {
+// The striped awning over a page's name. A repeating gradient, which
+// Tailwind cannot express, so it is the one inline style here.
+const AWNING = {
+    background: "repeating-linear-gradient(90deg,#151412 0 12px,#F4F0E6 12px 24px)",
+};
+
+// A real QR, lifted from the mockup rather than drawn as a grid of
+// squares: a fake one reads as a fake at any size.
+const QR_PATH = "M0 0h7v1h-7zM8 0h5v1h-5zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h3v1h-3zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h2v1h-2zM8 8h1v1h-1zM10 8h5v1h-5zM17 8h1v1h-1zM0 9h5v1h-5zM8 9h1v1h-1zM11 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM1 10h2v1h-2zM5 10h3v1h-3zM10 10h1v1h-1zM14 10h1v1h-1zM16 10h2v1h-2zM1 11h1v1h-1zM4 11h4v1h-4zM9 11h3v1h-3zM13 11h2v1h-2zM17 11h1v1h-1zM1 12h4v1h-4zM6 12h2v1h-2zM10 12h1v1h-1zM14 12h1v1h-1zM16 12h2v1h-2zM9 13h1v1h-1zM14 13h1v1h-1zM18 13h3v1h-3zM0 14h7v1h-7zM9 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM18 14h2v1h-2zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM15 15h3v1h-3zM19 15h2v1h-2zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h2v1h-2zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM8 17h5v1h-5zM14 17h1v1h-1zM16 17h5v1h-5zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM18 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h7v1h-7zM19 19h1v1h-1zM0 20h7v1h-7zM8 20h8v1h-8z";
+
+function PhoneCard() {
     return (
-        <section className={`rounded-[28px] p-7 sm:p-10 lg:p-14 ${className}`}>{children}</section>
-    );
-}
+        <div className="flex w-[210px] flex-col gap-[7px] rounded-[26px] border-[5px] border-[#3A3731] bg-brand-paper p-[11px] text-brand-ink">
+            <div className="flex flex-col rounded-[12px] border-2 border-brand-ink bg-brand-accent">
+                <div className="h-[13px] rounded-t-[9px] border-b-2 border-brand-ink" style={AWNING} />
 
-// The offer as a customer meets it: the thing every page on the site is
-// ultimately pointing at.
-function OfferCard({ tilt, className = "" }: { tilt: number; className?: string }) {
-    return (
-        <div
-            className={`w-full max-w-[380px] rounded-[22px] bg-brand-paper p-6 text-brand-ink shadow-xl ${className}`}
-            style={{ transform: `rotate(${tilt}deg)` }}
-        >
-            <span className="text-[13px] font-semibold uppercase tracking-[1.5px] text-brand-ink/60">
-                Your business name
-            </span>
+                <span className="px-1.5 pb-[11px] pt-[9px] text-center font-heading text-[17px] font-extrabold tracking-[-0.4px]">
+                    Odd Sock Coffee
+                </span>
+            </div>
 
-            <h2 className="mt-3 font-heading text-2xl font-extrabold leading-tight tracking-tight">
-                Free flat white with any breakfast
-            </h2>
+            <div className="flex flex-col gap-[7px] rounded-[12px] bg-brand-ink px-[13px] py-[11px] text-brand-paper">
+                <span className="font-heading text-[14px] font-extrabold leading-[1.05]">
+                    Free flat white with any breakfast
+                </span>
 
-            <p className="mt-2 text-sm text-brand-ink/65">Show when you pay, before 11am</p>
+                <span className="self-start rounded-full bg-brand-accent px-2.5 py-[5px] font-heading text-[11px] font-extrabold text-brand-ink">
+                    Grab it
+                </span>
+            </div>
 
-            <span className="mt-5 inline-flex rounded-full bg-brand-ink px-4 py-2 font-heading text-sm font-extrabold text-brand-accent">
-                Grab it
-            </span>
+            {["Menu", "Opening hours", "Find us"].map((label) => (
+                <span
+                    key={label}
+                    className="rounded-[9px] border-2 border-brand-ink px-2.5 py-[7px] text-[12px] font-semibold"
+                >
+                    {label}
+                </span>
+            ))}
         </div>
     );
 }
 
-// The page in a phone, which is where it is actually read. Drawn, not
-// photographed: the shopfront is a labelled block because a stock photo
-// of somebody else's shop would be the one dishonest thing on the page.
-function PhoneMock() {
+function PosterCard() {
     return (
-        <div
-            className="w-full max-w-[300px] rounded-[36px] bg-brand-ink p-3 shadow-2xl ring-1 ring-brand-paper/15"
-            style={{ transform: "rotate(-3deg)" }}
-        >
-            <div className="flex flex-col gap-3 rounded-[26px] bg-brand-paper p-3.5">
-                <div className="flex h-24 items-center justify-center rounded-2xl bg-[#24221F] text-xs font-semibold text-brand-paper/50">
-                    Your frontage
-                </div>
+        <div className="flex w-[170px] flex-col gap-2 rounded-[6px] bg-brand-paper p-3.5 text-brand-ink shadow-[0_10px_26px_rgba(0,0,0,0.4)]">
+            <span className="self-start rounded-[4px] bg-brand-ink px-1.5 py-[3px] font-heading text-[9px] font-extrabold text-brand-accent">
+                Odd Sock Coffee
+            </span>
 
-                <div className="flex flex-col gap-2 rounded-2xl bg-brand-ink px-4 py-3.5 text-brand-paper">
-                    <span className="font-heading text-sm font-extrabold tracking-tight">
-                        Free flat white with any breakfast
-                    </span>
+            <span className="font-heading text-[21px] font-extrabold leading-[0.95] tracking-[-0.6px]">
+                Free flat white with any breakfast
+            </span>
 
-                    <span className="self-start rounded-full bg-brand-accent px-3 py-1 font-heading text-xs font-extrabold text-brand-on-accent">
-                        Grab it
+            <div className="mt-auto flex items-end gap-2">
+                <span className="flex rounded-[9px] bg-brand-accent p-[5px]">
+                    <span className="flex rounded-[6px] bg-white p-[5px]">
+                        <svg
+                            aria-hidden="true"
+                            width="52"
+                            height="52"
+                            viewBox="0 0 21 21"
+                            fill="#151412"
+                            shapeRendering="crispEdges"
+                        >
+                            <path d={QR_PATH} />
+                        </svg>
                     </span>
-                </div>
+                </span>
 
-                {["Instagram", "TikTok", "Menu", "Book a table"].map((label) => (
-                    <span
-                        key={label}
-                        className="rounded-[10px] bg-brand-ink px-3.5 py-2.5 text-[13px] font-semibold text-brand-paper"
-                    >
-                        {label}
-                    </span>
-                ))}
+                <span className="pb-[3px] font-heading text-[11px] font-extrabold leading-[1.05]">
+                    Scan to grab it
+                </span>
             </div>
         </div>
     );
 }
+
+function StampCard() {
+    // Five of eight, so "3 more" is the truth about the picture beside
+    // it rather than a number chosen to sound close.
+    const given = 5;
+    const total = 8;
+
+    return (
+        <div className="flex w-[200px] flex-col gap-[9px] rounded-[18px] border-[3px] border-brand-ink bg-brand-accent p-3.5 text-brand-ink shadow-[0_10px_26px_rgba(0,0,0,0.4)]">
+            <span className="font-heading text-[15px] font-extrabold">Odd Sock Coffee</span>
+
+            <div className="grid grid-cols-4 gap-1.5">
+                {Array.from({ length: total }).map((_, index) => (
+                    <span
+                        key={index}
+                        className={`aspect-square box-border rounded-full border-[3px] border-brand-ink ${
+                            index < given ? "bg-brand-ink" : "bg-transparent"
+                        }`}
+                    />
+                ))}
+            </div>
+
+            <span className="text-[12px] font-semibold">
+                {total - given} more and the next one is on the house
+            </span>
+        </div>
+    );
+}
+
+// The eyebrow over a section heading, and over a heading on paper,
+// which is the same line in a different colour.
+function Eyebrow({ on = "dark", children }: { on?: "dark" | "paper"; children: React.ReactNode }) {
+    return (
+        <span
+            className={`text-[13px] font-semibold uppercase tracking-[1.5px] ${
+                on === "paper" ? "text-[#4F4A42]" : "text-[#A8A39A]"
+            }`}
+        >
+            {children}
+        </span>
+    );
+}
+
+function Heading({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return (
+        <h2
+            className={`font-heading text-[clamp(34px,5vw,56px)] font-extrabold leading-[0.96] tracking-[-1.6px] ${className}`}
+        >
+            {children}
+        </h2>
+    );
+}
+
+const BUTTON = "inline-flex min-h-[52px] items-center justify-center rounded-full px-[26px] font-heading text-[18px] font-extrabold";
+const FILLED = `${BUTTON} bg-brand-accent text-brand-on-accent`;
+const OUTLINED = `${BUTTON} border-2 border-[#4A463F] text-brand-paper hover:bg-brand-paper/10`;
 
 export async function PrelaunchHome() {
     const placesLeft = await foundingPlacesLeft();
+    const founding = placesLeft === null || placesLeft > 0;
+    const trial = freeFor(FOUNDING_TRIAL_DAYS);
 
-    // Null means we could not count them, and promising a place we
-    // cannot honour is worse than not mentioning it.
-    const founding =
-        placesLeft !== null && placesLeft > 0 && placesLeft < FOUNDING_MEMBER_LIMIT
-            ? `${placesLeft} of ${FOUNDING_MEMBER_LIMIT}`
-            : null;
+    // One live offer on Free, from the code. The drawing says "1 live
+    // offer at a time" in the Free column, which is the same thing
+    // while FREE_LIVE_OFFER_LIMIT is 1 and stops being true if it moves.
+    const freeOffers =
+        FREE_LIVE_OFFER_LIMIT === 1
+            ? "1 live offer at a time"
+            : `${FREE_LIVE_OFFER_LIMIT} live offers at a time`;
+
+    const things = [
+        {
+            eyebrow: "For your followers",
+            title: "Your page",
+            body: "Your offer, menu, hours, bookings and every link, at one address for your Instagram bio.",
+            tag: "Free",
+            art: <PhoneCard />,
+            lift: "mt-[150px]",
+            tilt: "",
+        },
+        {
+            eyebrow: "For people walking past",
+            title: "Your poster",
+            body: "A QR poster for your window or your tables. They scan it, grab your offer and come in.",
+            tag: "Free",
+            art: <PosterCard />,
+            lift: "mt-10",
+            tilt: "-rotate-[4deg]",
+        },
+        {
+            eyebrow: "For your regulars",
+            title: "Your stamp card",
+            body: "Stamps that live in their phone, not a coat pocket. One tap when they pay, and a reason to come back.",
+            tag: "On Pro",
+            art: <StampCard />,
+            lift: "mt-6",
+            tilt: "rotate-[3deg]",
+        },
+    ];
+
+    const week = [
+        { label: "Looked at your page", value: "86" },
+        { label: "Grabbed your offer", value: "15" },
+        { label: "Used it when they paid", value: "12" },
+        { label: "Stamps given", value: "9" },
+    ];
+
+    const steps = [
+        {
+            title: "Claim your page",
+            body: "Pick your handle and your colour. It is live straight away, and free.",
+        },
+        {
+            title: "Put it where people look",
+            body: "The link goes in your Instagram bio. The poster goes in your window.",
+        },
+        {
+            title: "See who walks in",
+            body: "They show the offer when they pay and you tap once. A stamp card brings them back.",
+        },
+    ];
+
+    const questions = [
+        {
+            q: "Is it really free?",
+            a: `Yes. Your page, ${FREE_LIVE_OFFER_LIMIT === 1 ? "one live offer" : `${FREE_LIVE_OFFER_LIMIT} live offers`} and a poster are free for as long as you like. Pro adds the stamp card and more offers.`,
+            open: true,
+        },
+        {
+            q: "Do my customers need an app?",
+            a: "No. They tap your link or scan your poster and it opens in their browser.",
+        },
+        {
+            q: "I am not on Instagram much. Is it still for me?",
+            a: "Yes. The poster and the stamp card work for anyone who walks past or comes in.",
+        },
+        {
+            q: "What do I need to start?",
+            a: "Your phone and the name of your place. Add photos and opening hours whenever you like.",
+        },
+    ];
 
     return (
-        <div className="bg-brand-ink text-brand-paper">
-            <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-5 pb-16 pt-6">
-                <section className="flex flex-wrap items-center gap-x-12 gap-y-10 py-8">
-                    <div className="min-w-0 flex-[3_1_340px]">
-                        {founding && <Sticker tilt={-3}>Founding spots: {founding} left</Sticker>}
+        <main className="flex flex-col gap-[88px] bg-brand-ink px-5 pb-14 pt-5 text-brand-paper sm:px-8 lg:px-16">
+            {/* Hero */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-10">
+                <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-[22px]">
+                    {founding && (
+                        <span
+                            className="self-start rounded-[8px] bg-brand-accent px-3 py-1.5 font-heading text-[13px] font-extrabold uppercase tracking-[0.5px] text-brand-on-accent"
+                            style={{ transform: "rotate(-2deg)" }}
+                        >
+                            {FOUNDING_MEMBER_LIMIT} founding places
+                        </span>
+                    )}
 
-                        {/* Balanced rather than broken by hand: the
-                            mockup sets it on two lines at its own
-                            width, and a hard break puts "through" on a
-                            line of its own as soon as the column is
-                            narrower than that. */}
-                        <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight text-balance sm:text-6xl">
-                            Get the street through your door.
-                        </h1>
+                    <h1 className="font-heading text-[clamp(50px,8vw,92px)] font-extrabold leading-[0.9] tracking-[-3px]">
+                        Get the street through{" "}
+                        <span className="text-brand-accent">your door.</span>
+                    </h1>
 
-                        <p className="mt-5 max-w-xl text-lg leading-8 text-[#D9D4C8]">
-                            One free page for your place: your offers, your hours and every link
-                            you&apos;ve got. Stick it in your Instagram bio and turn followers into
-                            people who walk in.
-                        </p>
+                    <p className="max-w-[520px] text-[19px] leading-[1.5] text-[#D9D4C8]">
+                        One page for your place, a poster for your window and a stamp card for your
+                        regulars. Followers find you, passers-by scan in, and everyone has a reason
+                        to come back.
+                    </p>
 
-                        <div className="mt-8 flex flex-wrap gap-3">
-                            <Link
-                                href="/business/register"
-                                className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
-                            >
-                                Claim your free page
-                            </Link>
+                    <div className="flex flex-wrap gap-2.5">
+                        <Link href="/business/register" className={FILLED}>
+                            Claim your free page
+                        </Link>
 
-                            <Link
-                                href="/demo"
-                                className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
-                            >
-                                See a place&rsquo;s page
-                            </Link>
-                        </div>
+                        <Link href="/how-it-works" className={OUTLINED}>
+                            See a place&apos;s page
+                        </Link>
                     </div>
 
-                    <div className="flex min-w-0 flex-[2_1_300px] justify-center">
-                        <OfferCard tilt={4} />
-                    </div>
-                </section>
+                    <p className="text-[15px] text-[#A8A39A]">
+                        For cafes, restaurants, pubs, barbers, salons and shops.
+                    </p>
+                </div>
 
-                <Panel className="bg-brand-paper text-brand-ink">
-                    <div className="flex flex-wrap items-center gap-x-12 gap-y-10">
-                        <div className="min-w-0 flex-[3_1_340px]">
-                            <p className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-ink/60">
-                                Your bio page
-                            </p>
+                {/* The pile: three things put down on a table, which is
+                    the whole argument in one picture. A fixed canvas
+                    with each piece placed on it, so the overlap is the
+                    same at every width rather than whatever wrapping
+                    does -- and it does not flex, so the headline keeps
+                    its two lines. */}
+                <div
+                    role="img"
+                    aria-label="A phone showing a place's page, a QR poster for the window, and a stamp card with five of eight stamps given."
+                    className="relative hidden h-[430px] w-[400px] flex-none lg:block"
+                >
+                    <span className="absolute left-0 top-[30px] -rotate-[7deg]">
+                        <PosterCard />
+                    </span>
 
-                            <h2 className="mt-3 font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                                The only link your Instagram bio needs.
-                            </h2>
+                    <span className="absolute left-[130px] top-0 rotate-[3deg]">
+                        <PhoneCard />
+                    </span>
 
-                            <p className="mt-4 max-w-xl text-lg leading-8 text-brand-ink/70">
-                                You get one link in your bio. Make it the one that shows
-                                today&apos;s offer first, then everything else people ask you for.
-                            </p>
+                    <span className="absolute left-[190px] top-[290px] -rotate-[4deg]">
+                        <StampCard />
+                    </span>
+                </div>
 
-                            <ul className="mt-7 flex flex-col gap-3.5">
-                                {[
-                                    "Your live offer, right at the top",
-                                    "Links to Instagram, TikTok, Facebook, your menu and bookings",
-                                    "Opening hours and directions, always up to date",
-                                    "A Follow button, so they hear about your next offer",
-                                ].map((line) => (
-                                    <li key={line} className="flex items-start gap-3 text-[17px]">
-                                        <span
-                                            aria-hidden="true"
-                                            className="mt-2 size-3 shrink-0 rounded-full bg-brand-ink"
-                                        />
-                                        {line}
-                                    </li>
-                                ))}
-                            </ul>
+                {/* Narrower than the canvas: the same three, laid out
+                    rather than piled, because 400px of absolute
+                    positioning does not fit beside anything. */}
+                <div
+                    aria-hidden="true"
+                    className="flex w-full flex-wrap items-center justify-center gap-4 lg:hidden"
+                >
+                    <span className="-rotate-[7deg]">
+                        <PosterCard />
+                    </span>
 
-                            <Link
-                                href="/business/register"
-                                className="mt-8 inline-flex min-h-[54px] items-center rounded-full bg-brand-ink px-7 font-heading text-[17px] font-extrabold text-brand-accent"
+                    <span className="rotate-[3deg]">
+                        <PhoneCard />
+                    </span>
+
+                    <span className="-rotate-[4deg]">
+                        <StampCard />
+                    </span>
+                </div>
+            </section>
+
+            {/* Three things, one sign-up */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-[26px]">
+                <div className="flex flex-col gap-2.5">
+                    <Eyebrow>Three things, one sign-up</Eyebrow>
+                    <Heading>Found online. Found on the street. Found again.</Heading>
+                </div>
+
+                <ul className="flex flex-wrap gap-4">
+                    {things.map((thing) => (
+                        <li
+                            key={thing.title}
+                            className="flex min-w-0 flex-[1_1_290px] flex-col overflow-hidden rounded-[26px] bg-brand-paper text-brand-ink"
+                        >
+                            <div
+                                aria-hidden="true"
+                                className="flex h-[250px] items-center justify-center overflow-hidden bg-[#E8E2D3]"
                             >
-                                Get your bio link
-                            </Link>
-                        </div>
+                                <span className={`${thing.lift} ${thing.tilt}`}>{thing.art}</span>
+                            </div>
 
-                        <div className="flex min-w-0 flex-[2_1_280px] justify-center">
-                            <PhoneMock />
-                        </div>
-                    </div>
-                </Panel>
+                            <div className="flex flex-col gap-2 px-6 pb-[26px] pt-[22px]">
+                                <Eyebrow on="paper">{thing.eyebrow}</Eyebrow>
 
-                <section className="py-6">
-                    <h2 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Three steps. One cuppa.
-                    </h2>
-
-                    <ol className="mt-9 flex flex-wrap gap-5">
-                        {[
-                            {
-                                title: "Build your page",
-                                body: "Photos, hours, your social links. It's live in minutes and it's free.",
-                            },
-                            {
-                                title: "Put it in your bio",
-                                body: "Swap your Instagram link for your Promotello page, then drop an offer for a quiet day.",
-                            },
-                            {
-                                title: "Stamp them in",
-                                body: "They show the offer when they pay, you tap redeem. You see who came in, and who came back.",
-                            },
-                        ].map((step, index) => (
-                            <li
-                                key={step.title}
-                                className="min-w-0 flex-[1_1_260px] rounded-[22px] bg-[#24221F] p-7"
-                            >
-                                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-accent font-heading text-lg font-extrabold text-brand-on-accent">
-                                    {index + 1}
-                                </span>
-
-                                <h3 className="mt-5 font-heading text-xl font-extrabold tracking-tight">
-                                    {step.title}
+                                <h3 className="font-heading text-[28px] font-extrabold leading-none tracking-[-0.7px]">
+                                    {thing.title}
                                 </h3>
 
-                                <p className="mt-2 leading-7 text-[#D9D4C8]">{step.body}</p>
-                            </li>
+                                <p className="text-[16px] leading-[1.5] text-[#2E2B26]">{thing.body}</p>
+
+                                <span className="mt-1 self-start rounded-full bg-brand-ink px-[9px] py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-accent">
+                                    {thing.tag}
+                                </span>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            {/* What it counts */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap gap-4">
+                <div className="flex min-w-0 flex-[1.2_1_380px] flex-col gap-3 rounded-[28px] bg-brand-accent p-[34px] text-brand-ink">
+                    <span className="text-[13px] font-semibold uppercase tracking-[1.5px]">
+                        See who walked in
+                    </span>
+
+                    <span className="font-heading text-[clamp(84px,14vw,150px)] font-extrabold leading-[0.8] tracking-[-6px]">
+                        12
+                    </span>
+
+                    <span className="font-heading text-[clamp(26px,3.6vw,38px)] font-extrabold leading-none tracking-[-1px]">
+                        people walked in because of you this week.
+                    </span>
+
+                    <span className="text-[16px] font-medium">
+                        Other bio links count clicks. Yours counts customers.
+                    </span>
+                </div>
+
+                <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 rounded-[28px] bg-[#24221F] p-[30px]">
+                    <span className="self-start rounded-full bg-brand-paper px-[9px] py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-ink">
+                        An example week
+                    </span>
+
+                    <h3 className="mb-1 mt-1.5 font-heading text-[26px] font-extrabold leading-[1.05]">
+                        Your dashboard, in plain numbers
+                    </h3>
+
+                    <dl className="flex flex-col">
+                        {week.map((row) => (
+                            <div
+                                key={row.label}
+                                className="flex items-baseline justify-between gap-3 border-t border-[#3A3731] py-3 last:border-b"
+                            >
+                                <dt className="text-[16px] text-[#D9D4C8]">{row.label}</dt>
+                                <dd className="font-heading text-[26px] font-extrabold">{row.value}</dd>
+                            </div>
                         ))}
-                    </ol>
-                </section>
+                    </dl>
+                </div>
+            </section>
 
-                <section className="py-6">
-                    <h2 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Free to be found. Pro when it pays.
-                    </h2>
+            {/* Three steps */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
+                <Heading>Three steps. One cuppa.</Heading>
 
-                    <p className="mt-4 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
+                <ol className="flex flex-wrap gap-4">
+                    {steps.map((step, index) => (
+                        <li
+                            key={step.title}
+                            className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[22px] bg-[#24221F] p-[22px]"
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="flex size-10 items-center justify-center rounded-[12px] bg-brand-accent font-heading text-[18px] font-extrabold text-brand-on-accent"
+                            >
+                                {index + 1}
+                            </span>
+
+                            <h3 className="font-heading text-[22px] font-extrabold leading-[1.05]">
+                                {step.title}
+                            </h3>
+
+                            <p className="text-[16px] leading-[1.5] text-[#D9D4C8]">{step.body}</p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+            {/* Two plans, and a line about the third */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
+                <div className="flex flex-col gap-2.5">
+                    <Heading>Free to be found. Pro when it pays.</Heading>
+
+                    <p className="max-w-[620px] text-[18px] text-[#D9D4C8]">
                         Start on Free and stay as long as you like. Go Pro when you want regulars,
                         not just visitors.
                     </p>
+                </div>
 
-                    <div className="mt-9 flex flex-wrap gap-5">
-                        <div className="min-w-0 flex-[1_1_300px] rounded-[22px] bg-[#24221F] p-8">
-                            <h3 className="font-heading text-xl font-extrabold">Free</h3>
-                            <p className="mt-2 font-heading text-5xl font-extrabold tracking-tight">
-                                £0
-                            </p>
+                <div className="flex flex-wrap gap-4">
+                    <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3.5 rounded-[26px] bg-[#24221F] p-7">
+                        <span className="font-heading text-[22px] font-extrabold">Free</span>
 
-                            <ul className="mt-6 flex flex-col gap-2.5 text-[15px] text-[#D9D4C8]">
-                                <li>Your bio page with all your links</li>
-                                <li>
-                                    {FREE_LIVE_OFFER_LIMIT} live{" "}
-                                    {FREE_LIVE_OFFER_LIMIT === 1 ? "offer" : "offers"} at a time
+                        <span className="font-heading text-[54px] font-extrabold leading-[0.9] tracking-[-2px]">
+                            £0
+                        </span>
+
+                        <ul className="flex list-disc flex-col gap-2 pl-5 text-[#D9D4C8]">
+                            {[
+                                "Your page with all your links",
+                                freeOffers,
+                                "Offers people show when they pay",
+                                "A QR poster for your window",
+                            ].map((line) => (
+                                <li key={line} className="text-[16px] leading-[1.4]">
+                                    {line}
                                 </li>
-                                <li>Offers people show when they pay</li>
-                                <li>A QR poster for your window</li>
-                            </ul>
+                            ))}
+                        </ul>
 
-                            <Link
-                                href="/business/register"
-                                className="mt-7 flex min-h-[52px] items-center justify-center rounded-full bg-brand-paper px-6 font-heading font-extrabold text-brand-ink"
-                            >
+                        <div className="mt-auto pt-2">
+                            <Link href="/business/register" className={OUTLINED}>
                                 Claim your free page
                             </Link>
                         </div>
+                    </div>
 
-                        <div className="min-w-0 flex-[1_1_300px] rounded-[22px] bg-brand-paper p-8 text-brand-ink">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h3 className="font-heading text-xl font-extrabold">Pro</h3>
+                    <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3.5 rounded-[26px] bg-brand-paper p-7 text-brand-ink">
+                        <div className="flex items-center justify-between gap-2.5">
+                            <span className="font-heading text-[22px] font-extrabold">Pro</span>
 
-                                {founding && (
-                                    <span
-                                        className="rounded-full bg-brand-ink px-3 py-1 font-heading text-xs font-extrabold text-brand-accent"
-                                        style={{ transform: "rotate(4deg)" }}
-                                    >
-                                        {founding} founding spots left
-                                    </span>
-                                )}
-                            </div>
+                            {founding && (
+                                <span
+                                    className="rounded-full bg-brand-ink px-2.5 py-1 text-[12px] font-semibold text-brand-accent"
+                                    style={{ transform: "rotate(2deg)" }}
+                                >
+                                    Founding price
+                                </span>
+                            )}
+                        </div>
 
-                            <p className="mt-2 font-heading text-5xl font-extrabold tracking-tight">
-                                {plans.pro_founding_monthly.price}
-                            </p>
+                        <span className="font-heading text-[54px] font-extrabold leading-[0.9] tracking-[-2px]">
+                            {founding ? plans.pro_founding_monthly.price : plans.pro_monthly.price}
+                        </span>
 
-                            <p className="mt-2 text-sm text-brand-ink/65">
-                                a month for founding members, then {plans.pro_monthly.price}.{" "}
-                                {freeFor(FOUNDING_TRIAL_DAYS)} free to start.
-                            </p>
+                        <span className="text-[15px] text-[#4F4A42]">
+                            {founding
+                                ? `a month for founding members, then ${plans.pro_monthly.price}. ${trial} free to start.`
+                                : `a month. ${trial} free to start.`}
+                        </span>
 
-                            <ul className="mt-6 flex flex-col gap-2.5 text-[15px] text-brand-ink/80">
-                                <li>Everything in Free</li>
-                                <li>Unlimited offers</li>
-                                <li>Stamp cards that bring people back</li>
-                                <li>Your followers emailed every new offer</li>
-                            </ul>
+                        <ul className="flex list-disc flex-col gap-2 pl-5">
+                            {[
+                                "Everything in Free",
+                                "As many offers as you like",
+                                "A stamp card your regulars keep in their phone",
+                                "Your followers emailed every new offer",
+                            ].map((line) => (
+                                <li key={line} className="text-[16px] leading-[1.4]">
+                                    {line}
+                                </li>
+                            ))}
+                        </ul>
 
+                        <div className="mt-auto pt-2">
                             <Link
-                                href="/pricing"
-                                className="mt-7 flex min-h-[52px] items-center justify-center rounded-full bg-brand-ink px-6 font-heading font-extrabold text-brand-accent"
+                                href="/business/register"
+                                className={`${BUTTON} bg-brand-ink text-brand-paper`}
                             >
-                                Become a founding member
+                                {founding ? "Become a founding member" : "Go Pro"}
                             </Link>
                         </div>
                     </div>
-                </section>
+                </div>
 
-                <Panel className="bg-brand-accent text-brand-ink">
-                    <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
-                        <h2 className="min-w-0 flex-[1_1_320px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                            Your followers are already looking.
-                        </h2>
-
-                        <Link
-                            href="/business/register"
-                            className="flex min-h-[60px] items-center rounded-full bg-brand-ink px-8 font-heading text-lg font-extrabold text-brand-accent"
-                        >
-                            Claim your free page
-                        </Link>
-                    </div>
-                </Panel>
-
-                {/* The customer line. The mockup draws an email capture
-                    here; there is no table behind one and no flow to add
-                    one, and an account is a real destination that works
-                    today -- and the thing a customer actually needs,
-                    somewhere for the offers and stamp cards they claim
-                    to live. */}
-                <section
-                    aria-label="For shoppers"
-                    className="rounded-[28px] border-2 border-brand-paper/20 p-7 sm:p-10"
-                >
-                    <h2 className="font-heading text-2xl font-extrabold tracking-tight">
-                        Not a business? You&apos;re early.
-                    </h2>
-
-                    <p className="mt-3 max-w-xl leading-7 text-[#D9D4C8]">
-                        Offers from the places near you are on the way. Make a free account and your
-                        offers and stamp cards live on your phone.
-                    </p>
-
-                    <Link
-                        href="/signup"
-                        className="mt-6 inline-flex min-h-[50px] items-center rounded-full bg-brand-paper px-6 font-heading font-extrabold text-brand-ink"
-                    >
-                        Make a free account
+                <p className="text-[16px] leading-[1.5] text-[#D9D4C8]">
+                    Want welcome, birthday and win-back emails that run themselves?{" "}
+                    <Link href="/pricing" className="font-semibold text-brand-paper underline underline-offset-4">
+                        See Growth and compare every plan
                     </Link>
-                </section>
-            </div>
-        </div>
+                    .
+                </p>
+            </section>
+
+            {/* Quick answers */}
+            <section className="mx-auto flex w-full max-w-[820px] flex-col gap-4">
+                <Heading>Quick answers</Heading>
+
+                <div>
+                    {questions.map((item) => (
+                        <details
+                            key={item.q}
+                            open={item.open}
+                            className="group border-t border-[#3A3731] py-1 last:border-b"
+                        >
+                            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-[18px] font-semibold">
+                                {item.q}
+
+                                <span aria-hidden="true" className="text-[24px] text-[#A8A39A]">
+                                    <span className="group-open:hidden">+</span>
+                                    <span className="hidden group-open:inline">−</span>
+                                </span>
+                            </summary>
+
+                            <p className="mb-4 max-w-[640px] text-[16px] leading-[1.5] text-[#D9D4C8]">
+                                {item.a}
+                            </p>
+                        </details>
+                    ))}
+                </div>
+            </section>
+
+            {/* The last word */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-5 rounded-[28px] bg-brand-accent p-9 text-brand-ink">
+                <Heading className="min-w-0 flex-[1_1_380px] text-brand-ink">
+                    Your street is already walking past.
+                </Heading>
+
+                <Link href="/business/register" className={`${BUTTON} bg-brand-ink text-brand-paper`}>
+                    Claim your free page
+                </Link>
+            </section>
+        </main>
     );
 }
 
-// What stands in while the founding count is read.
-//
-// Its own, rather than the directory's HeroLoading: that one loads the
-// default city's photo with priority, so refreshing this page flashed
-// a Bristol hero and told the browser to preload the biggest image on
-// a page that never shows it.
 export function PrelaunchLoading() {
     return (
-        <div className="bg-brand-ink">
-            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-14">
-                <div className="h-7 w-56 rounded-full bg-brand-paper/10" />
-                <div className="mt-5 h-14 w-full max-w-2xl rounded-2xl bg-brand-paper/10" />
-                <div className="mt-3 h-14 w-2/3 max-w-xl rounded-2xl bg-brand-paper/10" />
-                <div className="mt-6 h-6 w-full max-w-xl rounded-full bg-brand-paper/[0.07]" />
+        <main className="bg-brand-ink text-brand-paper">
+            <div className="mx-auto w-full max-w-[1040px] px-5 pb-14 pt-5 sm:px-8 lg:px-16">
+                <div className="h-[72px] w-3/4 animate-pulse rounded-2xl bg-brand-paper/10" />
+                <div className="mt-[22px] h-16 w-full max-w-[520px] animate-pulse rounded-lg bg-brand-paper/10" />
+                <div className="mt-[22px] h-[52px] w-56 animate-pulse rounded-full bg-brand-paper/10" />
 
-                <div className="mt-8 flex flex-wrap gap-3">
-                    <div className="h-14 w-56 rounded-full bg-brand-paper/10" />
-                    <div className="h-14 w-48 rounded-full bg-brand-paper/[0.07]" />
+                <div className="mt-[88px] flex flex-wrap gap-4">
+                    {[0, 1, 2].map((one) => (
+                        <div
+                            key={one}
+                            className="h-[420px] min-w-0 flex-[1_1_290px] animate-pulse rounded-[26px] bg-brand-paper/10"
+                        />
+                    ))}
                 </div>
             </div>
-        </div>
+        </main>
     );
 }
