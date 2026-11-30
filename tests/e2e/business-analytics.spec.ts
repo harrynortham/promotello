@@ -21,7 +21,7 @@ test("views of the business page show up in its analytics", async ({ page, brows
     const { error } = await anon.rpc("business_analytics", { requested_business_id: state.businessId });
     expect(error).not.toBeNull();
 
-    await page.goto(`/business/${state.businessId}/analytics`);
+    await page.goto(`/business/${state.businessId}/how-its-going`);
     await expect(page.getByText("What Promotello brought you")).toBeVisible();
     const viewsTile = page.getByRole("group", { name: "Page views" });
     await expect(viewsTile.locator("p").nth(0)).not.toHaveText("0");

@@ -447,7 +447,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
                             </p>
 
                             <Link
-                                href={`/business/${businessId}/analytics`}
+                                href={`/business/${businessId}/how-its-going`}
                                 className="mt-4 inline-flex text-sm underline underline-offset-4"
                             >
                                 See the numbers

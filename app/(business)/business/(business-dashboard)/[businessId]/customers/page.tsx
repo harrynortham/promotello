@@ -42,8 +42,8 @@ const CAPTION = "m-0 text-[15px] leading-[1.5] text-[#D9D4C8]";
 function LoadingState() {
     return (
         <div className="flex flex-col gap-6 text-brand-paper">
-            <Skeleton className="h-12 w-72 rounded-2xl" />
-            <Skeleton className="h-5 w-[420px] max-w-full rounded-lg" />
+            <Skeleton className="h-12 w-72 rounded-2xl bg-brand-paper/10" />
+            <Skeleton className="h-5 w-[420px] max-w-full rounded-lg bg-brand-paper/10" />
 
             <div className="flex flex-wrap gap-3">
                 {[1, 2, 3].map((one) => (
@@ -51,11 +51,11 @@ function LoadingState() {
                 ))}
             </div>
 
-            <Skeleton className="h-11 w-full max-w-[520px] rounded-full" />
+            <Skeleton className="h-11 w-full max-w-[520px] rounded-full bg-brand-paper/10" />
 
             <div className="flex flex-wrap items-start gap-6">
-                <Skeleton className="h-[460px] flex-[3_1_460px] rounded-[24px]" />
-                <Skeleton className="h-[260px] flex-[1_1_260px] rounded-[24px]" />
+                <Skeleton className="h-[460px] flex-[3_1_460px] rounded-[24px] bg-brand-paper/15" />
+                <Skeleton className="h-[260px] flex-[1_1_260px] rounded-[24px] bg-brand-paper/15" />
             </div>
         </div>
     );

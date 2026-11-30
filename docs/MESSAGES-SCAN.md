@@ -16,7 +16,7 @@ Rules are the brief's, applied to the title and the body:
 | file:line | message | now | kind |
 |---|---|---|---|
 | `app/(business)/business/(business-dashboard)/[businessId]/address/address-form.tsx:174` | Unable to save your address | destructive | **error** |
-| `app/(business)/business/(business-dashboard)/[businessId]/analytics/page.tsx:385` | No offer data yet | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/how-its-going/page.tsx:385` | No offer data yet | default | **info** |
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/page.tsx:195` | Something went wrong | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/page.tsx:204` | Plan changed | default | **info** |
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/page.tsx:214` | Checkout cancelled | default | **info** |

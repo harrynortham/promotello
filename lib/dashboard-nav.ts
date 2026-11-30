@@ -76,7 +76,7 @@ export function dashboardTabs({
                 { label: "Customers", path: "/customers" },
                 { label: "Stamp card", path: "/loyalty" },
                 { label: "On autopilot", path: "/automations" },
-                { label: "How it's going", path: "/analytics" },
+                { label: "How it's going", path: "/how-its-going" },
             ] : [],
         },
         {

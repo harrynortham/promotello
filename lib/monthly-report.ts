@@ -88,7 +88,7 @@ export function monthlyReportEmail(
     const e = escapeHtml;
     const empty: Change = { current: 0, previous: 0 };
     const visits = report.figures.metrics.visits ?? empty;
-    const analyticsUrl = absoluteUrl(`/business/${report.business_id}/analytics`);
+    const analyticsUrl = absoluteUrl(`/business/${report.business_id}/how-its-going`);
 
     const tableRows = rows
         .map(({ key, label }) => {
