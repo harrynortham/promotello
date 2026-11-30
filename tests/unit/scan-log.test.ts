@@ -3,7 +3,6 @@ import { test } from "node:test";
 
 import {
     byDay,
-    csvCell,
     dayHeading,
     rangeFor,
     scanLogCsv,
@@ -12,6 +11,7 @@ import {
     whenFrom,
     type ScanRow,
 } from "@/lib/scan-log";
+import { csvCell } from "@/lib/csv";
 
 const TODAY = "2026-11-27"; // a Friday
 

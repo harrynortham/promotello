@@ -1,3 +1,5 @@
+import { csvCell } from "@/lib/csv";
+
 // The words round the log on Used and stamped
 // (docs/restyle/mockups/67-dashboard-redemptions.html).
 
@@ -105,16 +107,6 @@ export const TAG: Record<ScanRow["kind"], string> = {
     stamp: "Stamp",
     reward: "Reward",
 };
-
-// A cell beginning with one of these is read as a formula by Excel.
-const FORMULA = /^[=+\-@\t\r]/;
-
-export function csvCell(value: string | null): string {
-    const text = value ?? "";
-    const safe = FORMULA.test(text) ? `'${text}` : text;
-
-    return `"${safe.replace(/"/g, '""')}"`;
-}
 
 export function scanLogCsv(rows: ScanRow[]): string {
     const head = ["Date", "Time", "Customer", "What", "Kind", "Scanned by", "Taken back"];
