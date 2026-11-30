@@ -76,13 +76,17 @@ export function MarketingHeader() {
             links={marketingLinks}
             variant={onInk ? "dark" : undefined}
             collapseBelow="lg"
+            marketing
             signedOutActions={[
                 {
                     label: "Sign in",
                     mobileLabel: "Already registered? Sign in",
                     href: "/login?next=/business/dashboard",
                 },
-                { label: "Get started", href: "/business/register", primary: true },
+                // The same words as the home page hero. One wording per
+                // action, and the hero is the one that sets it
+                // (docs/VOICE.md).
+                { label: "Claim your free page", href: "/business/register", primary: true },
             ]}
             signedInMenuFooter={yourBusiness}
         />

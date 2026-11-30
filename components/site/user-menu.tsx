@@ -8,6 +8,7 @@ import {
     FiBell,
     FiBriefcase,
     FiCompass,
+    FiExternalLink,
     FiGrid,
     FiLogOut,
     FiSettings,
@@ -146,10 +147,18 @@ export function UserMenu({
     user,
     signOutRedirect = "/",
     area = "customer",
+    dashboard = null,
+    myPage = null,
 }: {
     user: UserProfile;
     area?: AccountArea;
     signOutRedirect?: string;
+    // The marketing header puts the two things somebody signed in
+    // came for at the top of this menu
+    // (docs/restyle/mockups/120). Nothing else passes them, so the
+    // customer, business and admin menus are unchanged.
+    dashboard?: { label: string; href: string } | null;
+    myPage?: string | null;
 }) {
     const { signOut, isSigningOut, error } = useSignOut(signOutRedirect);
     const isAdmin = useIsPlatformAdmin();
@@ -158,9 +167,39 @@ export function UserMenu({
 
     // A group that empties out goes with its divider, rather than
     // leaving a line with nothing under it.
-    const groups = (accountLinks[area] as AccountLink[][])
-        .map((group) => group.filter((link) => !link.needsBusiness || runsABusiness))
-        .filter((group) => group.length > 0);
+    const top: AccountLink[] = [
+        ...(dashboard ? [{ label: "My dashboard", href: dashboard.href, icon: FiGrid }] : []),
+        ...(myPage ? [{ label: "View my page", href: myPage, icon: FiExternalLink }] : []),
+    ];
+
+    // On the marketing header, somebody who runs a shop gets the
+    // business list -- their dashboard, then one way across to the
+    // customer side -- rather than the customer's three screens with a
+    // business link buried under them
+    // (docs/restyle/mockups/120). Without a shop the customer list is
+    // the right one, and nothing above it changes.
+    const list = dashboard && runsABusiness ? accountLinks.business : accountLinks[area];
+
+    // The list below the top group, with anything the top group has
+    // already said taken out: "My dashboard" is the same door as
+    // "Business dashboard", named for the person reading rather than
+    // for us. Only the list is filtered -- with several shops the top
+    // one points at the chooser too, and dropping it would leave no
+    // dashboard at all.
+    // Matched by where it goes and by what it is. With one shop "My
+    // dashboard" points at that shop rather than the chooser, so the
+    // href alone does not catch the row it replaces.
+    const taken = new Set([...top.map((link) => link.href), ...(top.length ? ["/business/dashboard"] : [])]);
+
+    const groups = [
+        top,
+        ...(list as AccountLink[][]).map((group) =>
+            group.filter(
+                (link) =>
+                    (!link.needsBusiness || runsABusiness) && !taken.has(link.href),
+            ),
+        ),
+    ].filter((group) => group.length > 0);
 
     return (
         <DropdownMenu>
@@ -174,13 +213,26 @@ export function UserMenu({
                                 ? `Open account menu for ${user.displayName}, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`
                                 : `Open account menu for ${user.displayName}`
                         }
-                        className="h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-brand-ink/[0.06]"
+                        className={
+                            dashboard
+                                // The marketing header: a lime ring
+                                // round a paper circle, the height of
+                                // the button beside it
+                                // (docs/restyle/mockups/120).
+                                ? "size-[52px] shrink-0 cursor-pointer rounded-full border-2 border-brand-accent bg-transparent p-0 hover:bg-brand-paper/10"
+                                : "h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-brand-ink/[0.06]"
+                        }
                     />
                 }
             >
-                {/* Only where there is room beside the navigation, which is
-                    centred: at narrower widths the avatar stands alone. */}
-                <span className="hidden min-w-0 text-right xl:block">
+                {/* Only where there is room beside the navigation, which
+                    is centred: at narrower widths the avatar stands
+                    alone. And never on the marketing header, where a
+                    button sits beside it and the name and address
+                    crowd in behind it -- mockup 120 is the avatar on
+                    its own. Also: that text is ink-coloured, and the
+                    marketing header is ink. */}
+                <span className={`hidden min-w-0 text-right ${dashboard ? "" : "xl:block"}`}>
                     <span className="block max-w-40 truncate text-sm font-semibold text-brand-ink">
                         {user.displayName}
                     </span>
@@ -195,7 +247,12 @@ export function UserMenu({
                     header's own background, so it reads against a
                     photograph as well as a plain tile. */}
                 <span className="relative flex">
-                    <UserAvatar src={user.avatarUrl} initials={user.initials} />
+                    <UserAvatar
+                        src={user.avatarUrl}
+                        initials={user.initials}
+                        size={dashboard ? 42 : 36}
+                        tone={dashboard ? "paper" : "ink"}
+                    />
 
                     {unread > 0 && (
                         <span

@@ -100,6 +100,29 @@ footer shows Instagram alone, which is a design decision in
 **Name a button exactly as it reads.** Someone following an instruction is
 looking at the screen while they read it.
 
+**The same words must mean the same thing to whoever is reading.** One
+wording per action is the rule above, and this is the exception that
+proves it: when the same button is shown to two kinds of reader, check
+it cannot be read two ways before reusing the words.
+
+"Claim your free page" is the main button for somebody who has never
+been here, and it matches the home page hero. Offered unchanged to a
+signed-in customer it stops being plain — they have an account, so
+"your free page" can read as the page they already have rather than one
+for a shop they may not run. So the quiet version of it names the
+condition instead:
+
+| Who is reading | What the button says |
+| --- | --- |
+| Signed out | Claim your free page |
+| Signed in, runs a shop | Go to my dashboard |
+| Signed in, no shop | My stamp cards and offers, and beside it: Run a shop? Claim your page |
+
+The question does the work: it disambiguates in three words, and it
+stops a bare imperative telling most customers to do something that is
+not for them. "Free" comes off because by then the ask is whether this
+applies to me, not what it costs.
+
 ## Two things that are true, whatever the tone
 
 These are not matters of taste, and the restyle did not loosen them.

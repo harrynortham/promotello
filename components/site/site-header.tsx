@@ -3,15 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { FiArrowRight, FiMenu, FiX } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCurrentUser } from "./use-current-user";
 import { useRunsABusiness } from "./use-runs-a-business";
+import { MarketingMenu } from "./marketing-menu";
+import { RUN_A_SHOP, dashboardAction, myPagePath, useMyShops } from "./use-my-shops";
 import { navIcons, type NavIconName } from "./nav-icons";
-import { UserMenu, type AccountArea } from "./user-menu";
+import { UserMenu, useSignOut, type AccountArea } from "./user-menu";
 
 // With an icon, a link shows it to the left of its label.
 export type HeaderLink = { label: string; href: string; icon?: NavIconName };
@@ -42,6 +44,13 @@ export type SiteHeaderProps = {
     variant?: "marketing" | "app" | "dark";
     // Which account links the avatar menu shows.
     accountArea?: AccountArea;
+    // The marketing header only. Its menu is the whole screen in ink
+    // (docs/restyle/mockups/117 and 122) rather than the sheet the
+    // customer, business and admin headers use, and signed in it
+    // offers a dashboard button and an avatar instead of Sign in and
+    // the main button. Nothing else passes this, so nothing else
+    // changes.
+    marketing?: boolean;
     // A quiet line at the bottom of the mobile menu, for the audience this
     // header is not built for. On customer pages that is a business owner,
     // who otherwise has to reach the footer to find there is a business side.
@@ -93,6 +102,7 @@ function HeaderContent({
     signOutRedirect = "/",
     variant = "marketing",
     accountArea = "customer",
+    marketing = false,
     menuFooter,
     signedInMenuFooter,
     bare = false,
@@ -101,10 +111,28 @@ function HeaderContent({
     const pathname = usePathname();
     const { user, isLoading } = useCurrentUser();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    // Focus goes back where it came from when the menu closes.
+    const menuPill = useRef<HTMLButtonElement>(null);
+    const { signOut } = useSignOut(signOutRedirect);
     const bp = breakpoints[collapseBelow];
     const hasMobileMenu = !bare && (links.length > 0 || (!user && !isLoading));
 
     const runsABusiness = useRunsABusiness();
+
+    // Marketing only: which shops they run decides the button's words
+    // and where it goes, and whether there is a page of their own to
+    // offer (components/site/use-my-shops.ts).
+    const { shops, isLoading: shopsLoading } = useMyShops();
+    const dashboard = marketing ? dashboardAction(shops) : null;
+    const myPage = marketing ? myPagePath(shops) : null;
+    const settling = isLoading || (marketing && Boolean(user) && shopsLoading);
+
+    // The main button and the quiet one beside it, as the header is
+    // configured. The menu shows the same two rather than keeping its
+    // own copy of the words.
+    const startAction = signedOutActions.find((one) => one.primary) ?? null;
+    const signInHref =
+        signedOutActions.find((one) => !one.primary)?.href ?? "/login";
 
     function isActive(href: string) {
         return pathname === href || pathname.startsWith(`${href}/`);
@@ -207,10 +235,47 @@ function HeaderContent({
                                 </Button>
                             ))}
                         </div>
-                    ) : isLoading ? (
-                        <div className="h-10 w-10 animate-pulse rounded-full bg-muted sm:w-28" />
+                    ) : settling ? (
+                        // Hold the width the buttons will take, so the
+                        // header does not jump once we know who this
+                        // is -- and never show the signed-out pair to
+                        // somebody who turns out to be signed in.
+                        <div
+                            aria-hidden="true"
+                            className={
+                                marketing
+                                    ? "h-11 w-11 animate-pulse rounded-full bg-brand-paper/10 lg:w-[15.5rem]"
+                                    : "h-10 w-10 animate-pulse rounded-full bg-muted sm:w-28"
+                            }
+                        />
                     ) : user ? (
-                        <UserMenu user={user} signOutRedirect={signOutRedirect} area={accountArea} />
+                        <div className="flex items-center gap-2.5">
+                            {marketing && dashboard && (
+                                <Link
+                                    href={dashboard.href}
+                                    className="hidden min-h-[52px] items-center rounded-full bg-brand-accent px-[22px] font-heading text-[17px] font-extrabold text-brand-ink hover:bg-brand-accent/90 lg:flex"
+                                >
+                                    {dashboard.label}
+                                </Link>
+                            )}
+
+                            {marketing && shops.length === 0 && (
+                                <Link
+                                    href={RUN_A_SHOP.href}
+                                    className="hidden min-h-[52px] items-center rounded-full px-4 text-[15px] font-semibold text-brand-paper/75 underline-offset-4 hover:text-brand-paper hover:underline lg:flex"
+                                >
+                                    {RUN_A_SHOP.label}
+                                </Link>
+                            )}
+
+                            <UserMenu
+                                user={user}
+                                signOutRedirect={signOutRedirect}
+                                area={accountArea}
+                                dashboard={marketing ? dashboard : null}
+                                myPage={myPage}
+                            />
+                        </div>
                     ) : (
                         <div className={`hidden items-center gap-2 ${bp.show}`}>
                             {signedOutActions.map((action) => (
@@ -232,7 +297,21 @@ function HeaderContent({
                         </div>
                     )}
 
-                    {hasMobileMenu && (
+                    {hasMobileMenu && marketing && (
+                        <button
+                            ref={menuPill}
+                            type="button"
+                            onClick={() => setIsMenuOpen(true)}
+                            aria-expanded={isMenuOpen}
+                            aria-haspopup="dialog"
+                            className={`flex min-h-12 items-center gap-2 rounded-full border-2 border-brand-paper px-[18px] text-[15px] font-semibold text-brand-paper ${bp.hide}`}
+                        >
+                            <FiMenu aria-hidden="true" className="size-[18px] stroke-[3]" />
+                            Menu
+                        </button>
+                    )}
+
+                    {hasMobileMenu && !marketing && (
                         <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                             <SheetTrigger
                                 render={
@@ -334,6 +413,26 @@ function HeaderContent({
                     )}
                 </div>
             </div>
+
+            {marketing && (
+                <MarketingMenu
+                    open={isMenuOpen}
+                    onClose={() => {
+                        setIsMenuOpen(false);
+                        menuPill.current?.focus();
+                    }}
+                    links={links}
+                    user={user}
+                    isLoading={settling}
+                    dashboard={dashboard}
+                    myPage={myPage}
+                    shopName={shops.length === 1 ? shops[0].name : null}
+                    signInHref={signInHref}
+                    startHref={startAction?.href ?? "/business/register"}
+                    startLabel={startAction?.label ?? "Claim your free page"}
+                    onSignOut={signOut}
+                />
+            )}
         </header>
     );
 }
