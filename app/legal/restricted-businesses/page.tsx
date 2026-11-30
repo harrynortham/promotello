@@ -280,7 +280,7 @@ const sections: LegalSection[] = [
         content: (
             <>
                 <p>
-                    Customers pay you directly, at your till, for whatever they
+                    Customers pay you directly, at your counter, for whatever they
                     buy — that money never passes through Promotello. The
                     payments we take are the subscriptions businesses pay us,
                     and those run through Stripe.

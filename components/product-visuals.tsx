@@ -229,7 +229,7 @@ export function PosterVisual({
 export function PosterScansCard() {
     const posters = [
         { name: "Front window", scans: 214 },
-        { name: "By the till", scans: 131 },
+        { name: "By the counter", scans: 131 },
         { name: "Table cards", scans: 58 },
     ];
 

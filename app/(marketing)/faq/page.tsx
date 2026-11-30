@@ -125,7 +125,7 @@ const sections = [
             {
                 question: "What are QR posters?",
                 answer:
-                    "Printable A4 and A5 posters for your window, till or tables. Scanning one takes people to your page, where they can follow you, join your stamp card or claim an offer. Each poster counts its own scans, so you can see which spots work. Free includes one poster; Pro and Growth have no limit.",
+                    "Printable A4 and A5 posters for your window, counter or tables. Scanning one takes people to your page, where they can follow you, join your stamp card or claim an offer. Each poster counts its own scans, so you can see which spots work. Free includes one poster; Pro and Growth have no limit.",
             },
         ],
     },

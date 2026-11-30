@@ -14,7 +14,7 @@ export const POSTER_LAYOUTS = [
     {
         value: "code_first",
         label: "Code first",
-        hint: "The code up top, for tables and tills where they're already close.",
+        hint: "The code up top, for tables and counters where they're already close.",
     },
     {
         value: "bold",
@@ -47,7 +47,7 @@ export const POSTER_LAYOUTS = [
     {
         value: "review_code_first",
         label: "Code first",
-        hint: "The code up top, for a till or a table where they're already close.",
+        hint: "The code up top, for a counter or a table where they're already close.",
         forReview: true,
     },
     {

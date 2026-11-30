@@ -58,8 +58,8 @@ async function NewQrCode({ params, searchParams }: PageProps) {
 
                 <p className="mt-3 max-w-2xl text-brand-ink/65">
                     {another
-                        ? "One per spot: your window, the till, the tables. Each one counts its own scans, so you can see which placement brings people in."
-                        : "Put it in your window or by the till. It counts its own scans, so you can see what the spot is worth."}
+                        ? "One per spot: your window, the counter, the tables. Each one counts its own scans, so you can see which placement brings people in."
+                        : "Put it in your window or by the counter. It counts its own scans, so you can see what the spot is worth."}
                 </p>
             </header>
 

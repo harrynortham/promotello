@@ -306,14 +306,14 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                         <AlertTitle>Stamp card saved</AlertTitle>
                         {/* The business page is the quiet half of this: it
                             reaches people already looking us up. A poster
-                            by the till reaches the ones standing in front
+                            by the counter reaches the ones standing in front
                             of the staff, which is where a stamp card is
                             actually handed out — so the moment the card
                             exists is the moment to say so. */}
                         <AlertDescription>
                             <p>
                                 Customers can join it from your business page. The poster is
-                                how most will: one by the till, pointed at this card, and a
+                                how most will: one by the counter, pointed at this card, and a
                                 scan puts it straight on their phone.
                             </p>
 

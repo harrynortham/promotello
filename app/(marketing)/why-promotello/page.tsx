@@ -41,7 +41,7 @@ const tools: { icon: ReactNode; title: string; body: string }[] = [
     {
         icon: <FiGrid />,
         title: "QR posters with scan counts",
-        body: "Print a poster for your window or till. See how many people scan each one.",
+        body: "Print a poster for your window or counter. See how many people scan each one.",
     },
     {
         icon: <FiHeart />,

@@ -336,7 +336,7 @@ const guides: HelpGuide[] = [
             "Open Analytics for the last 30 days against the 30 before.",
         ],
         note:
-            "Claims and redemptions count different things, and neither is revenue on its own. Check them against your till before drawing conclusions.",
+            "Claims and redemptions count different things, and neither is revenue on its own. Check them against your own takings before drawing conclusions.",
     },
     {
         id: "personal-account",

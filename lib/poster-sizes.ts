@@ -48,7 +48,7 @@ export const POSTER_SIZES = [
     {
         value: "a6x4",
         label: "Four per sheet",
-        where: "Tables, or by the till",
+        where: "Tables, or by the counter",
         width: "105mm",
         height: "148mm",
         scale: 0.5,

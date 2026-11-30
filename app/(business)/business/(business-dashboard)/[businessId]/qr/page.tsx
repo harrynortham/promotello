@@ -59,7 +59,7 @@ function one<T>(value: T | T[] | null | undefined): T | null {
 const errorMessages: Record<string, string> = {
     label: "Give the poster a name between 2 and 60 characters, like “Front window”.",
     limit: "The Free plan includes 1 poster. Upgrade to Pro for one in every spot.",
-    review_limit: `${REVIEW_POSTER_LIMIT} review posters is the limit: one for the window, one for the till, one for a table.`,
+    review_limit: `${REVIEW_POSTER_LIMIT} review posters is the limit: one for the window, one by the counter, one for a table.`,
     approval: "A poster can be made once your page is approved. We check every new business, usually the same day.",
     create: "We couldn't make that poster. Please try again.",
     delete: "We couldn't retire that poster. Please try again.",
@@ -237,7 +237,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                             Turn passers-by into customers
                         </h1>
                         <p className="mt-3 max-w-2xl text-brand-ink/65">
-                            Put a QR poster in your window, by the till or on
+                            Put a QR poster in your window, by the counter or on
                             tables. A scan opens whatever you point it at —
                             your business profile page, one offer, or your
                             stamp card — and you see how many scans each
@@ -441,7 +441,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                             </h2>
 
                                             <p className="mt-2 max-w-xs text-sm leading-6 text-brand-ink/65">
-                                                One per spot: your window, the till, the
+                                                One per spot: your window, the counter, the
                                                 tables. Each one counts its own scans.
                                             </p>
 

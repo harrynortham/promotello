@@ -184,7 +184,7 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
             ? {
                 key: "poster" as const,
                 label: "Put your stamp card in the window",
-                why: "A poster by the till puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
+                why: "A poster by the counter puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
                 path: `${base}/qr/new?for=loyalty`,
                 action: "Get your poster",
             }
