@@ -100,7 +100,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
 
             <div className="flex flex-wrap gap-x-10 gap-y-4">
                 <Count value={offer.grabbed} label="grabbed it" />
-                <Count value={offer.used} label="used it at the counter" />
+                <Count value={offer.used} label="used it" />
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">

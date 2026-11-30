@@ -154,7 +154,7 @@ export const BUSINESS_SUSPENSIONS: ReviewReason[] = [
         code: "complaints",
         label: "Customers say an offer wasn't honoured",
         says: "Customers have told us an offer here wasn't honoured the way it was written, so we've taken the page down while we sort it out.",
-        fix: "Reply to this email and tell us what happened. Most of these are a misunderstanding at the counter and are back up the same day.",
+        fix: "Reply to this email and tell us what happened. Most of these are a misunderstanding when somebody pays and are back up the same day.",
     },
     {
         code: "unreachable",
@@ -205,7 +205,7 @@ export const OFFER_SUSPENSIONS: ReviewReason[] = [
         code: "misleading",
         label: "Promises more than it gives",
         says: "Reading it again, it promises more than it turns out to give, and somebody claiming it would arrive expecting something else.",
-        fix: "Edit the headline so it matches what happens at the counter.",
+        fix: "Edit the headline so it matches what happens when they pay.",
     },
     {
         code: "at-your-request",

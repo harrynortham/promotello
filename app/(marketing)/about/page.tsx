@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata = {
     title: { absolute: "About Promotello for Businesses" },
     description:
-        "Promotello is a small company with one job: getting people through the doors of local shops, and showing the owner it happened.",
+        "Promotello is a small company with one job: getting people through the doors of local businesses, and showing the owner it happened.",
 };
 
 function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -79,7 +79,7 @@ export default function AboutPage() {
                         {[
                             {
                                 title: "Your page is yours",
-                                body: "It reads as your shop, with your colour, your words and your links. Our name is the small print at the bottom.",
+                                body: "It reads as your place, with your colour, your words and your links. Our name is the small print at the bottom.",
                             },
                             {
                                 title: "We count who walked in",
@@ -87,7 +87,7 @@ export default function AboutPage() {
                             },
                             {
                                 title: "No kit, no app",
-                                body: "If it needs a download or something plugged into your till, most shops won't use it. A phone is all anyone needs.",
+                                body: "If it needs a download or something plugged into your system, most businesses won't use it. A phone is all anyone needs.",
                             },
                         ].map((item) => (
                             <li key={item.title} className="rounded-[22px] bg-[#24221F] p-7">

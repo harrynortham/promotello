@@ -46,7 +46,7 @@ function Generic() {
         <Words
             eyebrow="Nothing here yet"
             heading="That code isn't live yet."
-            body="The business may still be joining Promotello, or the offer behind it has ended. Worth asking at the counter — and there are plenty of others nearby."
+            body="The business may still be joining Promotello, or the offer behind it has ended. Worth asking inside — and there are plenty of others nearby."
         />
     );
 }

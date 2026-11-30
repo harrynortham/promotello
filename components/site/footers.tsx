@@ -34,7 +34,7 @@ const socialLinks = socialProfiles;
 // restricted businesses with the rest of the small print.
 const marketingFooter = {
     homeHref: "/",
-    tagline: "One page for your shop, in your bio and in your window. We count who walks in.",
+    tagline: "One page for your place, in your bio and in your window. We count who walks in.",
     groups: [
         {
             title: "Product",

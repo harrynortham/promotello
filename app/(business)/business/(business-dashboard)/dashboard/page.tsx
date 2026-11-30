@@ -265,7 +265,7 @@ function AddAnother() {
                     href="/business/setup/new"
                     className="after:absolute after:inset-0 focus-visible:outline-none"
                 >
-                    Add another shop
+                    Add another place
                 </Link>
             </h2>
 
@@ -326,7 +326,7 @@ function NoShopYet({ firstName, trialLength }: { firstName: string | null; trial
                 <div className="flex flex-col gap-2">
                     <h1 className="font-heading text-[clamp(38px,5.4vw,56px)] font-extrabold leading-[0.95] tracking-[-1.8px]">
                         {firstName ? `Welcome, ${firstName}. ` : "Welcome. "}
-                        Let&rsquo;s get your shop on the street.
+                        Let&rsquo;s get your place on the street.
                     </h1>
 
                     <p className="text-[17px] leading-7 text-[#D9D4C8]">
@@ -340,7 +340,7 @@ function NoShopYet({ firstName, trialLength }: { firstName: string | null; trial
                         href="/business/setup/new"
                         className="inline-flex min-h-[58px] items-center rounded-full bg-brand-accent px-[30px] font-heading text-xl font-extrabold text-brand-on-accent"
                     >
-                        Set up my shop
+                        Set up my place
                     </Link>
                 </div>
 
@@ -465,7 +465,7 @@ async function ChooserContent() {
         return (
             <Frame menu={<UserMenu user={profile} area="business" signOutRedirect="/" look="ring" />}>
                 <Alert variant="destructive">
-                    <AlertTitle>Unable to load your shops</AlertTitle>
+                    <AlertTitle>Unable to load your places</AlertTitle>
                     <AlertDescription>Please refresh the page and try again.</AlertDescription>
                 </Alert>
             </Frame>
@@ -615,7 +615,7 @@ async function ChooserContent() {
                 {firstName ? `Good to see you, ${firstName}.` : "Good to see you."}
             </h1>
 
-            <p className="mt-3 text-lg text-brand-paper/70">Which shop are you working on?</p>
+            <p className="mt-3 text-lg text-brand-paper/70">Which one are you working on?</p>
 
             <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {shops.map((shop) => (

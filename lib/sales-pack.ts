@@ -62,14 +62,14 @@ export const cardSheet = {
         "Paper cards go through the wash, get photocopied, and need reprinting every few months. Worse, you never find out who is collecting on one.",
     steps: [
         "They scan the code on your counter once. The card is in their phone — no app to download, no account needed.",
-        "Every visit, they hold out the phone and a member of staff scans it on the shop's phone. One tap, one stamp.",
+        "Every visit, they hold out the phone and a member of staff scans it on yours. One tap, one stamp.",
         "When the card is full it says so, in their hand and on your screen, and staff mark the reward as given.",
         "It starts again on its own. Nothing to reprint, nothing to reissue.",
     ],
     // What the panel beside the QR says on a printed sheet, where the
     // card is a picture of one rather than somebody's own.
     scanTitle: "This is what your customer holds",
-    scanHint: "Your staff scan it on the shop's phone to add a stamp.",
+    scanHint: "Your staff scan it on your phone to add a stamp.",
     asides: [
         {
             heading: "It can't be gamed",
@@ -172,7 +172,7 @@ export const priceSheet = {
     heading: "What you get, and what it costs",
     blurb:
         "One price, every month, no commission on anything you sell. Cancel whenever you like and the page stays up.",
-    note: "Prices per shop, per month. No VAT \u2014 we're not VAT registered. Yearly is two months free.",
+    note: "Prices per business, per month. No VAT \u2014 we're not VAT registered. Yearly is two months free.",
 };
 
 export const reportSheet = {
@@ -181,8 +181,8 @@ export const reportSheet = {
         "A loyalty app can tell you how many stamps it gave out. It cannot tell you where the customer came from, because it was not there for the first visit. We were.",
     how: [
         "Somebody claims an offer or joins your card — that is us putting you in front of them.",
-        "They come in. A voucher marked used or a stamp added is a visit, because somebody was standing in your shop.",
-        "If the first happened at least an hour before the second, we count them as one we sent you. Not a minute before — joining the card at your counter is already being in the shop.",
+        "They come in. A voucher marked used or a stamp added is a visit, because somebody was standing in front of you.",
+        "If the first happened at least an hour before the second, we count them as one we sent you. Not a minute before — joining the card while they are with you is already a visit.",
     ],
     caution:
         "It is deliberately the cautious count. Page views and scans are anonymous by design, so neither is counted towards it. The real number is higher than this one; it is never lower.",

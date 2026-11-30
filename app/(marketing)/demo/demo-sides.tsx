@@ -129,7 +129,7 @@ export function DemoSides() {
                             ],
                             [
                                 "One tap to grab it",
-                                "It saves to their phone. They show it at the counter and your staff scan it.",
+                                "It saves to their phone. They show it when they pay and your staff scan it.",
                             ],
                             [
                                 "A stamp card for next time",
@@ -213,7 +213,7 @@ export function DemoSides() {
                                 "Your live offer, as they see it",
                                 "Edit it, pause it or run it again from the same place.",
                             ],
-                            ["As it happens", "Each scan at the counter shows up here."],
+                            ["As it happens", "Each scan shows up here."],
                         ]}
                     />
                 </div>

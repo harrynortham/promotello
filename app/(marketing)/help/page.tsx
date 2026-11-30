@@ -512,7 +512,7 @@ export default function BusinessHelpPage() {
         <HelpCentre
             audience="Business help centre"
             title="Stuck? Start here."
-            description="Short guides for the things shops ask most."
+            description="Short guides for the things businesses ask most."
             searchPlaceholder="Search the help centre"
             guides={guides}
             contactHref="/contact"

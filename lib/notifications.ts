@@ -489,7 +489,7 @@ export function voucherUsed(voucher: {
     return {
         type: "voucher_used",
         title: `Voucher used at ${voucher.businessName}`,
-        body: `“${voucher.offerTitle}” was marked used just now. If that wasn't you, say so while you are still in the shop.`,
+        body: `“${voucher.offerTitle}” was marked used just now. If that wasn't you, say so while you're still there.`,
         href: "/dashboard/redemptions",
         // A voucher is used once, for good.
         dedupeKey: `voucher-used:${voucher.id}`,

@@ -215,7 +215,7 @@ export async function PrelaunchHome() {
                             },
                             {
                                 title: "Stamp them in",
-                                body: "They show the offer at the counter, you tap redeem. You see who came in, and who came back.",
+                                body: "They show the offer when they pay, you tap redeem. You see who came in, and who came back.",
                             },
                         ].map((step, index) => (
                             <li
@@ -259,7 +259,7 @@ export async function PrelaunchHome() {
                                     {FREE_LIVE_OFFER_LIMIT} live{" "}
                                     {FREE_LIVE_OFFER_LIMIT === 1 ? "offer" : "offers"} at a time
                                 </li>
-                                <li>Offers people show at the counter</li>
+                                <li>Offers people show when they pay</li>
                                 <li>A QR poster for your window</li>
                             </ul>
 

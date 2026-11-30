@@ -24,7 +24,7 @@ import { RegisterLink } from "@/components/register-link";
 export const metadata: Metadata = {
     title: "Why Promotello",
     description:
-        "One page for your shop, in your bio and in your window: offers, QR posters and a stamp card, all in one place. Free to start.",
+        "One page for your place, in your bio and in your window: offers, QR posters and a stamp card, all in one place. Free to start.",
 };
 
 const tools: { icon: ReactNode; title: string; body: string }[] = [

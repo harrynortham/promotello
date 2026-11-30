@@ -354,7 +354,7 @@ test("our own queue is one line a day, with the counts in it", () => {
 // Receipts
 // ---------------------------------------------------------------------------
 
-test("a used voucher names the shop, the offer, and what to do about it", () => {
+test("a used voucher names the place, the offer, and what to do about it", () => {
     const receipt = voucherUsed({
         id: "r1",
         offerTitle: "Free pastry before 10am",
@@ -363,7 +363,7 @@ test("a used voucher names the shop, the offer, and what to do about it", () => 
 
     assert.equal(receipt.title, "Voucher used at Quayside Coffee");
     assert.match(receipt.body!, /Free pastry before 10am/);
-    assert.match(receipt.body!, /while you are still in the shop/);
+    assert.match(receipt.body!, /while you're still there/);
     assert.equal(receipt.href, "/dashboard/redemptions");
     // Used once, for good.
     assert.equal(receipt.dedupeKey, "voucher-used:r1");

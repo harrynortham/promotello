@@ -88,7 +88,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                         ? `${preview.business_name}, claim your page.`
                                         : claiming
                                             ? "Claim your page."
-                                            : "Get your shop on the street."}
+                                            : "Get your place on the street."}
                                 </h1>
 
                                 <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
@@ -107,7 +107,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                         ? `Your page is built, with “${preview.sample_offer}” on it. Make a login and it's yours.`
                                         : claiming
                                             ? "Your page is already built, with the offer from your email on it. Make a login and it's yours."
-                                            : "Make your login first. Then we’ll help you add your shop and drop your first offer."}
+                                            : "Make your login first. Then we’ll help you add your place and drop your first offer."}
                                 </p>
 
                                 <SocialSignIn next={next} />
@@ -257,7 +257,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                 className="mt-10 w-full max-w-[320px] rounded-[26px] bg-brand-paper p-4 text-brand-ink"
                                 style={{ transform: "rotate(-3deg)" }}
                             >
-                                <p className="font-heading text-lg font-extrabold">Your shop name</p>
+                                <p className="font-heading text-lg font-extrabold">Your business name</p>
 
                                 <div className="mt-3 rounded-2xl bg-brand-ink p-4 text-brand-paper">
                                     <p className="font-heading text-base font-extrabold">

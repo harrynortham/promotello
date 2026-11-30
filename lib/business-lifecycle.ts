@@ -433,7 +433,7 @@ export function lifecycleEmail(
                 // At fifty businesses this costs an afternoon a week and
                 // converts better than any feature
                 // (docs/LAUNCH-FUNNEL.md).
-                "If you'd rather not do it yourself, reply to this email with a photo of your shop and your opening hours and we'll finish it for you. You look at it before anybody else does.",
+                "If you'd rather not do it yourself, reply to this email with a photo of your place and your opening hours and we'll finish it for you. You look at it before anybody else does.",
             ],
             action: { label: "Open your dashboard", url: dashboard },
             footer: "You're getting this because you just added your business to Promotello.",

@@ -232,7 +232,7 @@ export function offerReviewedEmail(
             "suspended",
             review,
             `${hello}We've taken "${offer.title}" off the site for now, and this is why.`,
-            "The rest of your page is untouched and still live. Vouchers people already claimed still work, so nobody is turned away at the counter over this. Reply to this email and we'll deal with it today.",
+            "The rest of your page is untouched and still live. Vouchers people already claimed still work, so nobody is turned away over this. Reply to this email and we'll deal with it today.",
         );
 
         const { html, text } = brandedEmail({

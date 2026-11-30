@@ -7,7 +7,7 @@ import { siteName } from "@/lib/site";
 // posts have their own, built from what's on them.
 export const alt = DIRECTORY_ENABLED
     ? `${siteName}: local offers from businesses near you`
-    : `${siteName}: one page for your shop, in your bio and in your window`;
+    : `${siteName}: one page for your place, in your bio and in your window`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,9 +25,9 @@ export default async function OpenGraphImage() {
                   url: "promotello.com",
               }
             : {
-                  eyebrow: "For local shops",
+                  eyebrow: "For local businesses",
                   headline: "Get the street through your door",
-                  detail: "One free page for your shop, in your bio and in your window.",
+                  detail: "One free page for your place, in your bio and in your window.",
                   business: siteName,
                   url: "promotello.com",
               },

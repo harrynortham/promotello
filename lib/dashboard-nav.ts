@@ -51,7 +51,7 @@ export function dashboardTabs({
             label: "Offers",
             items: [
                 { label: "Offers", path: "/offers" },
-                { label: "At the counter", path: "/redemptions" },
+                { label: "Used and stamped", path: "/redemptions" },
                 ...(eventsEnabled ? [{ label: "Events", path: "/events" }] : []),
             ],
         },
