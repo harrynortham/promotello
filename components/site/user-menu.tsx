@@ -292,10 +292,15 @@ export function UserMenu({
                 </span>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" sideOffset={8} className="w-72 max-w-[calc(100vw-2rem)]">
-                {/* Who you're signed in as, on the brand's cream so the links
-                    below it read as the list rather than more of the same. */}
-                <div className="mb-1 flex min-w-0 items-center gap-3 rounded-xl bg-brand-paper px-3 py-3">
+            <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-72 max-w-[calc(100vw-2rem)] border-brand-ink/10 bg-brand-paper"
+            >
+                {/* Who you're signed in as. The panel is the cream now, so
+                    this is a rule under the name rather than a tile of
+                    the same colour on white (mockup 123). */}
+                <div className="mb-1.5 flex min-w-0 items-center gap-3 border-b border-brand-ink/15 px-2 pb-3 pt-1">
                     <UserAvatar src={user.avatarUrl} initials={user.initials} size={40} />
 
                     <div className="min-w-0">

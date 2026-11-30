@@ -83,6 +83,19 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     const isWelcome = search?.welcome === "1";
     const supabase = await createClient();
 
+    // Whose screen this is. Somebody on the team can open Today, but
+    // the setup checklist is the owner's job and the steps are things
+    // a member cannot do (docs/ACCOUNT-MENU.md). Signing in lands them
+    // at the counter instead; this is for when they come here anyway.
+    const { data: { user: viewer } } = await supabase.auth.getUser();
+    const { data: seat } = await supabase
+        .from("business_members")
+        .select("role")
+        .eq("business_id", businessId)
+        .eq("user_id", viewer?.id ?? "")
+        .maybeSingle();
+    const canManage = seat?.role === "owner" || seat?.role === "admin";
+
     const { data: business } = await supabase
         .from("businesses")
         .select(
@@ -406,6 +419,45 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // and "Welcome in." over a real number would be daft.
     const stillSettingUp = stepsLeft > 0 && !weekRedemptions && !offers.length;
 
+    // Beside the checklist for an owner, and on its own for somebody
+    // on the team, who gets no checklist -- it used to be nested
+    // inside it, so hiding one hid both.
+    const soFar = (
+                    <section
+            aria-labelledby="so-far"
+            className="flex min-w-0 flex-[2_1_300px] flex-col gap-[18px] rounded-3xl bg-[#24221F] p-[26px]"
+        >
+            <h2 id="so-far" className="font-heading text-[22px] font-extrabold">
+                So far
+            </h2>
+
+            <dl className="flex flex-wrap gap-3">
+                {[
+                    { value: totalClaims ?? 0, label: "people grabbed an offer" },
+                    { value: stampsGiven ?? 0, label: "stamps given" },
+                    { value: pageViews ?? 0, label: "looked at your page" },
+                ].map((tile) => (
+                    <div key={tile.label} className="min-w-0 flex-[1_1_180px]">
+                        <dt className="sr-only">{tile.label}</dt>
+                        <dd>
+                            <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                {tile.value}
+                            </span>
+                            <span className="mt-1 block text-sm text-brand-paper/60">
+                                {tile.label}
+                            </span>
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+
+            <p className="text-sm text-brand-faint-on-ink">
+                These fill up once your link is in your bio and a poster is in the
+                window.
+            </p>
+        </section>
+    );
+
     return (
         <div className="space-y-8">
             {/* The overview opens with a sentence rather than a
@@ -641,7 +693,9 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             {/* The checklist, what is left of it when it is put away,
                 or the card that says it is done -- never more than one
                 (docs/restyle/mockups/91 to 93). */}
-            {showSetupDone ? (
+            {!canManage ? (
+                soFar
+            ) : showSetupDone ? (
                 <SetupDoneCard businessId={businessId} total={checklist.length} />
             ) : stepsLeft > 0 ? (
                 /* The checklist, and beside it on a wide screen the
@@ -664,39 +718,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         )}
                     </div>
 
-                    <section
-                        aria-labelledby="so-far"
-                        className="flex min-w-0 flex-[2_1_300px] flex-col gap-[18px] rounded-3xl bg-[#24221F] p-[26px]"
-                    >
-                        <h2 id="so-far" className="font-heading text-[22px] font-extrabold">
-                            So far
-                        </h2>
-
-                        <dl className="flex flex-wrap gap-3">
-                            {[
-                                { value: totalClaims ?? 0, label: "people grabbed an offer" },
-                                { value: stampsGiven ?? 0, label: "stamps given" },
-                                { value: pageViews ?? 0, label: "looked at your page" },
-                            ].map((tile) => (
-                                <div key={tile.label} className="min-w-0 flex-[1_1_180px]">
-                                    <dt className="sr-only">{tile.label}</dt>
-                                    <dd>
-                                        <span className="block font-heading text-4xl font-extrabold tracking-tight">
-                                            {tile.value}
-                                        </span>
-                                        <span className="mt-1 block text-sm text-brand-paper/60">
-                                            {tile.label}
-                                        </span>
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-
-                        <p className="text-sm text-brand-faint-on-ink">
-                            These fill up once your link is in your bio and a poster is in the
-                            window.
-                        </p>
-                    </section>
+                    {soFar}
                 </div>
             ) : null}
 

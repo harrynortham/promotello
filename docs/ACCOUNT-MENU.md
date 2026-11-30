@@ -103,7 +103,24 @@ A member of a shop who does not own it. The shop's name, then:
 
 Straight to the one thing they are there for, and none of the settings
 they cannot change. Owner is `business_members.role = 'owner'`;
-anything else is staff.
+anything else is staff, and `admin` counts as running the shop
+wherever that distinction is drawn.
+
+The menu is not the only place this applies:
+
+- Signing in with nothing asked for lands a member on
+  `/business/<id>/redemptions`, not on Today (`landingFor()` in
+  `lib/landing.ts`).
+- Today draws no setup checklist for a member. The steps are the
+  owner's to finish, and "So far" is rendered outside that branch so
+  hiding one does not hide both.
+- Nothing sells the plan to a member: no "Go Pro" in the rail, no
+  "See Pro" card on Offers. Buying it is the owner's business.
+
+What a member still sees that is arguably not theirs: Offers,
+Customers and My page, all of which the rail offers them. The "More"
+tab is already `manageOnly`. Whether the rest should be is an open
+question, not a decided one.
 
 ## Before changing it
 
