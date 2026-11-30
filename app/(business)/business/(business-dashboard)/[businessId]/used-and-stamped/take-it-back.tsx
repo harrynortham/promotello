@@ -26,7 +26,7 @@ export function TakeItBack({
             <button
                 type="button"
                 onClick={() => setAsking(true)}
-                className="flex-none rounded-full border-2 border-[#4A463F] px-3 py-1 text-[13px] font-semibold text-[#A8A39A]"
+                className="mt-1 self-start rounded-full border-2 border-[#4A463F] px-3 py-1 text-[13px] font-semibold text-[#A8A39A]"
             >
                 Take it back
             </button>
@@ -34,7 +34,7 @@ export function TakeItBack({
     }
 
     return (
-        <form action={takeItBack} className="flex flex-none flex-wrap items-center gap-2">
+        <form action={takeItBack} className="mt-1 flex flex-wrap items-center gap-2">
             <input type="hidden" name="businessId" value={businessId} />
             <input type="hidden" name="kind" value={kind} />
             <input type="hidden" name="id" value={id} />

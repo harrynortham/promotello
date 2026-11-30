@@ -173,7 +173,8 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
 
     return (
         <div className="flex flex-col gap-6 text-brand-paper">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-2">
                 <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
                     Used and stamped
                 </h1>
@@ -186,6 +187,18 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
                     </Link>
                     .
                 </p>
+                </div>
+
+                {/* The file is the owner's; the log is the team's. */}
+                {canManage && (
+                    <Link
+                        href={`/business/${businessId}/used-and-stamped/download?when=${when}&what=${what}`}
+                        prefetch={false}
+                        className="inline-flex min-h-[46px] items-center rounded-full border-2 border-brand-paper px-[18px] text-[15px] font-semibold text-brand-paper"
+                    >
+                        Download as a spreadsheet
+                    </Link>
+                )}
             </div>
 
             <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
@@ -260,6 +273,16 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
                                                         Taken back by {row.taken_back_by ?? "somebody"}
                                                     </span>
                                                 )}
+
+                                                {canManage && !row.taken_back_at && (
+                                                    <TakeItBack
+                                                        businessId={businessId}
+                                                        kind={row.kind}
+                                                        id={row.id}
+                                                        who={row.who}
+                                                        what={row.what}
+                                                    />
+                                                )}
                                             </span>
 
                                             <span className="flex-none rounded-full border-2 border-brand-paper px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[1px]">
@@ -270,15 +293,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
                                                 {row.scanned_by ?? ""}
                                             </span>
 
-                                            {canManage && !row.taken_back_at && (
-                                                <TakeItBack
-                                                    businessId={businessId}
-                                                    kind={row.kind}
-                                                    id={row.id}
-                                                    who={row.who}
-                                                    what={row.what}
-                                                />
-                                            )}
+
                                         </li>
                                     ))}
                                 </ul>
