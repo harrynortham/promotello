@@ -93,3 +93,32 @@ test("our words would pass our own check", () => {
         assert.equal(whatIsWrongWith(automationDetails[kind].defaultMessage), null, kind);
     }
 });
+
+// {reward} is whatever the business typed into the reward field --
+// "A free coffee of your choice", not "coffee". A default that reads
+// "your next {reward}" becomes "your next A free coffee of your
+// choice", which is how this was found: by looking at the page with
+// a real reward in it rather than the tidy one in the test.
+test("no default treats the reward as a bare noun", () => {
+    for (const kind of kinds) {
+        const words = automationDetails[kind].defaultMessage;
+
+        assert.doesNotMatch(words, /\b(your|the|a|an|next)\s+\{reward\}/i, `${kind}: ${words}`);
+    }
+});
+
+test("the defaults read properly with a real reward", () => {
+    const real = "A free coffee of your choice";
+
+    for (const kind of kinds) {
+        const line = fillIn(automationDetails[kind].defaultMessage, {
+            business: "Harbour Grind",
+            reward: real,
+            "stamps left": "7",
+            offer: "Free pastry before 10am",
+        });
+
+        // A capitalised phrase dropped mid-sentence is the tell.
+        assert.doesNotMatch(line, /\w\s+A free coffee/, `${kind}: ${line}`);
+    }
+});

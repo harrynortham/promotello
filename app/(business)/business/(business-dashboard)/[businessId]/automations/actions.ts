@@ -2,18 +2,24 @@
 
 import { redirect } from "next/navigation";
 
+import { whatIsWrongWith } from "@/lib/automation-message";
+import { automationDetails, type AutomationKind } from "@/lib/automations";
 import { createClient } from "@/utils/supabase/server";
 
-const kinds = ["welcome", "birthday", "winback", "brought_a_friend"] as const;
+// Every kind the page can save. automationDetails is the list; this
+// reads it rather than keeping a second copy that can fall behind.
+const kinds = Object.keys(automationDetails) as AutomationKind[];
 
 export async function saveAutomation(formData: FormData) {
     const businessId = String(formData.get("businessId") ?? "");
     const kind = String(formData.get("kind") ?? "");
     const path = `/business/${businessId}/automations`;
 
-    if (!kinds.includes(kind as (typeof kinds)[number])) {
+    if (!kinds.includes(kind as AutomationKind)) {
         redirect(`${path}?error=invalid`);
     }
+
+    const shape = automationDetails[kind as AutomationKind];
 
     const reward = String(formData.get("reward") ?? "").trim();
     const validDays = Number(formData.get("validDays"));
@@ -21,9 +27,24 @@ export async function saveAutomation(formData: FormData) {
     // Optional, both of them: a gift worked without either until now, and
     // making them required would switch off every automation already running.
     const terms = String(formData.get("terms") ?? "").trim();
+
+    // Their one line. Blank means ours, which is why it is not an
+    // error: "Reset to our words" clears the field and saves.
+    const message = String(formData.get("message") ?? "").trim();
+    const wrong = message ? whatIsWrongWith(message) : null;
+
+    if (wrong) {
+        redirect(`${path}?error=${encodeURIComponent(wrong)}#${kind}`);
+    }
     const imageUrl = String(formData.get("imageUrl") ?? "").trim();
 
-    if (reward.length < 3 || reward.length > 120 || !(validDays >= 7 && validDays <= 90) || !(inactiveDays >= 30 && inactiveDays <= 365)) {
+    if (
+        shape.reward &&
+        (reward.length < 3 ||
+            reward.length > 120 ||
+            !(validDays >= 7 && validDays <= 90) ||
+            !(inactiveDays >= 30 && inactiveDays <= 365))
+    ) {
         redirect(`${path}?error=invalid#${kind}`);
     }
 
@@ -43,9 +64,13 @@ export async function saveAutomation(formData: FormData) {
         business_id: businessId,
         kind,
         enabled: formData.get("enabled") === "on",
-        reward,
-        valid_days: validDays,
-        inactive_days: inactiveDays,
+        // Null for the kinds that give nothing away: the column is
+        // nullable now, and a made-up reward on a stamp card message
+        // would show up in the page's own preview.
+        reward: shape.reward ? reward : null,
+        message: message || null,
+        valid_days: shape.reward ? validDays : 30,
+        inactive_days: shape.reward ? inactiveDays : 60,
         terms: terms || null,
         image_url: imageUrl || null,
         updated_at: new Date().toISOString(),
