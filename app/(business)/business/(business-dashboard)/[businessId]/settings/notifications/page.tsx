@@ -1,127 +1,15 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { createClient } from "@/utils/supabase/server";
-import NotificationSettingsForm from "./notification-settings-form";
-
-type PageProps = {
-    params: Promise<{
-        businessId: string;
-    }>;
-};
-
-function LoadingState() {
-    return (
-        <div>
-            <div>
-                <Skeleton className="h-9 w-44 rounded-lg" />
-
-                <div className="mt-8">
-                    <Skeleton className="h-5 w-40 rounded-lg" />
-                    <Skeleton className="mt-3 h-12 w-64 rounded-lg" />
-                    <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-lg" />
-                </div>
-
-                <div className="mt-10 rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-10">
-                    <Skeleton className="h-7 w-56 rounded-lg" />
-
-                    <div className="mt-8 space-y-7">
-                        {[1, 2, 3].map((item) => (
-                            <div
-                                key={item}
-                                className="flex items-start justify-between gap-6"
-                            >
-                                <div className="space-y-3">
-                                    <Skeleton className="h-5 w-56 rounded-lg" />
-                                    <Skeleton className="h-10 w-80 max-w-full rounded-lg" />
-                                </div>
-
-                                <Skeleton className="h-6 w-11 rounded-full" />
-                            </div>
-                        ))}
-
-                        <Skeleton className="h-10 w-40 rounded-lg" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-async function NotificationSettingsContent({
+// The switches are on the settings page itself now
+// (docs/restyle/mockups/74), one row each. This address is in old
+// emails and old bookmarks, so it keeps working and lands where the
+// switches went rather than 404ing.
+export default async function BusinessNotificationSettingsPage({
     params,
-}: PageProps) {
-    await connection();
-
+}: {
+    params: Promise<{ businessId: string }>;
+}) {
     const { businessId } = await params;
-    const supabase = await createClient();
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-        redirect("/login");
-    }
-
-    const { data: membership } = await supabase
-        .from("business_members")
-        .select("role")
-        .eq("business_id", businessId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-    if (!membership || !["owner", "admin"].includes(membership.role)) {
-        redirect(`/business/${businessId}`);
-    }
-
-    const { data: business } = await supabase
-        .from("businesses")
-        .select("id, name")
-        .eq("id", businessId)
-        .single();
-
-    if (!business) {
-        notFound();
-    }
-
-    const { data: settings } = await supabase
-        .from("business_notification_settings")
-        .select(
-            `
-        daily_summary_enabled,
-        offer_fully_claimed_enabled,
-        low_inventory_enabled,
-        low_inventory_threshold
-      `,
-        )
-        .eq("business_id", businessId)
-        .maybeSingle();
-
-    return (
-        <NotificationSettingsForm
-            businessId={businessId}
-            businessName={business.name}
-            initialSettings={
-                settings ?? {
-                    daily_summary_enabled: false,
-                    offer_fully_claimed_enabled: true,
-                    low_inventory_enabled: true,
-                    low_inventory_threshold: 10,
-                }
-            }
-        />
-    );
-}
-
-export default function NotificationSettingsPage({
-    params,
-}: PageProps) {
-    return (
-        <Suspense fallback={<LoadingState />}>
-            <NotificationSettingsContent params={params} />
-        </Suspense>
-    );
+    redirect(`/business/${businessId}/settings`);
 }

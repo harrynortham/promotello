@@ -47,7 +47,16 @@ export function CloseBusiness({
 
     return (
         <>
-            <Button type="button" variant="outline" onClick={() => setIsOpen(true)}>
+            {/* The settings page is dark now (mockup 74), and an
+                outline button there is paper on paper -- the same
+                colour top and bottom, which is a button you cannot
+                read. */}
+            <Button
+                type="button"
+                variant="outline"
+                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                onClick={() => setIsOpen(true)}
+            >
                 Close this business
             </Button>
 
@@ -85,7 +94,7 @@ export function CloseBusiness({
                     <ul className="space-y-2 text-sm text-brand-ink/75">
                         <li>
                             <strong className="font-semibold text-brand-ink">
-                                It comes off the directory.
+                                It is hidden from customers.
                             </strong>{" "}
                             Its page says you have left straight away, and it drops out of
                             the listings within a few minutes. Nobody new can join its
