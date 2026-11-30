@@ -76,14 +76,27 @@ export function FromLookToVisit({
     turnUp: string | null;
     asTable: boolean;
 }) {
+    // Four bars of nothing is not a funnel, it is a new business
+    // being shown how little it has done.
+    const anything = steps.some((s) => s.value > 0);
+
     return (
         <section className={CARD}>
             <h2 className={HEADING}>From a look to a visit</h2>
-            <p className={CAPTION}>{caption}</p>
 
-            <Along steps={steps} asTable={asTable} />
-
-            {turnUp && <p className={CAPTION}>{turnUp}</p>}
+            {anything ? (
+                <>
+                    <p className={CAPTION}>{caption}</p>
+                    <Along steps={steps} asTable={asTable} />
+                    {turnUp && <p className={CAPTION}>{turnUp}</p>}
+                </>
+            ) : (
+                <p className={CAPTION}>
+                    Nothing to follow yet. Once somebody opens your page this
+                    shows how far they got: a look, a tap, an offer grabbed, and
+                    an offer used.
+                </p>
+            )}
         </section>
     );
 }

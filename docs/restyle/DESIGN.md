@@ -87,6 +87,35 @@ Everything else is the mockup's: the panel, the row, the title, the
 bubble with its 14px 14px 14px 4px corner, the 56x30 switch and the
 button, all measured and matching.
 
+### Mockup 69, How it's going: what was built differently
+
+The mockup draws numbers the database could not back, so three
+things on it are not what it shows.
+
+**"Window poster" and "Table cards" are one group, Posters.**
+`qr_codes` carries a free-text label the business writes and a
+poster layout; nothing on it says where a poster was put. Splitting
+them would have meant labelling every poster already printed.
+
+**"Instagram bio" starts from 30 November 2026.** The tracker has
+sent `bio` since the link-in-bio page was built, but
+`record_page_view` whitelisted `qr` and `share` and turned the rest
+into `web`. Those visits are recorded as `web` and nothing else
+about them survives, so there is no backfill and the section says
+so in a line underneath.
+
+**"Tapped something" appears only once there is something in it.**
+Taps were not recorded until this page needed them, and a flat zero
+between two real numbers reads as a broken funnel rather than a new
+measurement.
+
+Also: the hero says "That's offers used and stamps given", without
+the mockup's "at your counter" (docs/VOICE.md), and "Came to the
+counter" is "Used it". The numbers are not deduplicated per person
+-- a stamp belongs to a card, an offer to an account, and a guest
+card has no account, so there is no key the two share. "How we
+count" says that in as many words.
+
 Mockups 21 to 131 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business

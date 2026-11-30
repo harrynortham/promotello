@@ -25,8 +25,8 @@ export const planComparison: ComparisonRow[] = [
     { feature: "Google review prompts", free: false, pro: true, growth: true, plus: "Google review prompts after a visit" },
     { feature: "Share links, Instagram images and captions", free: true, pro: true, growth: true },
     // Free because it spreads Promotello: every bio link is our address
-    // in somebody's Instagram profile. Taps per row follow the same
-    // 30 days as the rest of the analytics.
+    // in somebody's Instagram profile, and a visit from one is now
+    // told apart from the rest on the How it's going page.
     // Free for the same reason the bio link is: a business with
     // something worth claiming on its page is a page worth visiting.
     { feature: "Offer templates to start from", free: true, pro: true, growth: true },
@@ -37,7 +37,13 @@ export const planComparison: ComparisonRow[] = [
         growth: true,
         plus: "One link for your Instagram bio, with your offers, card and hours on it",
     },
-    { feature: "30-day analytics", free: true, pro: true, growth: true },
+    {
+        feature: "How it's going, by week, month or since you joined",
+        free: true,
+        pro: true,
+        growth: true,
+        plus: "Who walked in because of Promotello, where they found you and which days are busiest",
+    },
     {
         feature: "Stamp card messages: welcome and reward ready",
         free: false,
