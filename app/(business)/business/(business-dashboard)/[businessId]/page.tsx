@@ -53,24 +53,51 @@ type OfferSummary = {
     redemption_count: number;
 };
 
+// Today's shape while it is still arriving.
+//
+// It was drawn for a page this one stopped being: a light-theme grey
+// on #151412, four tiles where there are three, and two full-width
+// slabs where the checklist and "So far" sit side by side. What
+// loaded then jumped.
+//
+// Skeleton's own bg-muted is the light-theme token, so the pieces are
+// tinted from the paper at the weight DarkPageLoading uses, and the
+// boxes are the real ones: the title and its line, three tiles in the
+// same sm:grid-cols-3, then flex-[3_1_460px] and flex-[2_1_300px]
+// with the same gap-6, so nothing moves sideways when the page lands.
+//
+// The button is here too. It is the one thing on Today that is always
+// in the same place, and leaving it out moved the title on arrival.
+//
+// The tall column's height is the one number that cannot be right for
+// everybody: the checklist is 700px with all eight steps showing and
+// shrinks as they are ticked off, down to a single line once it is
+// put away. 700 is the case that matters -- a business new enough to
+// still be waiting on this screen -- and the only thing below it is
+// the footer, so being wrong costs a footer that settles rather than
+// a page that rearranges itself.
 function LoadingState() {
     return (
-        <div className="space-y-8">
-            <div>
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="mt-3 h-10 w-72" />
-                <Skeleton className="mt-3 h-5 w-96 max-w-full" />
+        <div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <Skeleton className="h-[50px] w-44 rounded-xl bg-brand-paper/10" />
+                    <Skeleton className="mt-3 h-6 w-80 max-w-full rounded-lg bg-brand-paper/10" />
+                </div>
+
+                <Skeleton className="h-[52px] w-40 rounded-full bg-brand-paper/10" />
             </div>
 
-            <Skeleton className="h-64 rounded-xl" />
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                {[1, 2, 3, 4].map((item) => (
-                    <Skeleton key={item} className="h-28 rounded-xl sm:h-32" />
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                {[0, 1, 2].map((tile) => (
+                    <Skeleton key={tile} className="h-[104px] rounded-[22px] bg-brand-paper/10" />
                 ))}
             </div>
 
-            <Skeleton className="h-64 rounded-xl" />
+            <div className="mt-6 flex flex-wrap items-start gap-6">
+                <Skeleton className="h-[700px] min-w-0 flex-[3_1_460px] rounded-3xl bg-brand-paper/15" />
+                <Skeleton className="h-[240px] min-w-0 flex-[2_1_300px] rounded-3xl bg-brand-paper/10" />
+            </div>
         </div>
     );
 }
