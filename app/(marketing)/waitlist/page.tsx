@@ -27,7 +27,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
     if (joined) {
         return (
-            <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+            <Alert kind="info">
                 <FiCheckCircle aria-hidden="true" />
                 <AlertTitle>You&apos;re on the list</AlertTitle>
                 <AlertDescription>
@@ -47,7 +47,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
             </p>
 
             {error && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>That didn&apos;t work</AlertTitle>
                     <AlertDescription>Check your name, email and town, and try again.</AlertDescription>
                 </Alert>

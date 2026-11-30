@@ -201,7 +201,7 @@ async function StampContent({ params, searchParams }: PageProps) {
             <div className="mt-5 rounded-3xl border border-brand-ink/10 bg-white p-6 shadow-sm">
 
                 {done && !error && (
-                    <Alert className="mb-5 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="success" className="mb-5">
                         <FiCheckCircle aria-hidden="true" />
                         <AlertTitle>{done === "stamp" ? "Stamp added" : "Reward redeemed"}</AlertTitle>
                         <AlertDescription>
@@ -219,7 +219,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                 )}
 
                 {error && errorMessages[error] && (
-                    <Alert variant="destructive" className="mb-5">
+                    <Alert kind="error" className="mb-5">
                         <AlertTitle>Not done</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>

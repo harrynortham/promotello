@@ -325,7 +325,7 @@ export default function NewOfferForm({
                         />
 
 {errorMessage && (
-                                <Alert variant="destructive">
+                                <Alert kind="error">
                                     <AlertTitle>Unable to create offer</AlertTitle>
 
                                     <AlertDescription>

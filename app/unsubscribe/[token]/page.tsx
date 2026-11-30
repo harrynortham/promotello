@@ -57,7 +57,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
             return (
                 <Shell>
                     {done || !tips.enabled ? (
-                        <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                        <Alert kind="success">
                             <FiCheckCircle aria-hidden="true" />
                             <AlertTitle>You&apos;re unsubscribed</AlertTitle>
                             <AlertDescription>
@@ -116,7 +116,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
     return (
         <Shell>
             {done ? (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="success">
                     <FiCheckCircle aria-hidden="true" />
                     <AlertTitle>You&apos;re unsubscribed</AlertTitle>
                     <AlertDescription>
@@ -140,7 +140,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
             )}
 
             {error && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>That didn&apos;t work</AlertTitle>
                     <AlertDescription>Please try again.</AlertDescription>
                 </Alert>

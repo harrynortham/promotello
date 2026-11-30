@@ -226,7 +226,7 @@ export function EmailCodeForm({
                 </div>
 
                 {errorMessage && (
-                    <Alert variant="destructive">
+                    <Alert kind="error">
                         <AlertTitle>
                             {mode === "sign-up" ? "Unable to create your account" : "Unable to sign you in"}
                         </AlertTitle>
@@ -310,7 +310,7 @@ export function EmailCodeForm({
             </div>
 
             {errorMessage && (
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>Unable to sign you in</AlertTitle>
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>

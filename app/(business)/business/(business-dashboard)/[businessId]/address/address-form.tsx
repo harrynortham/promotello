@@ -171,7 +171,7 @@ export default function AddressForm({
                         />
 
                         {errorMessage && (
-                            <Alert variant="destructive">
+                            <Alert kind="error">
                                 <AlertTitle>Unable to save your address</AlertTitle>
                                 <AlertDescription>{errorMessage}</AlertDescription>
                             </Alert>

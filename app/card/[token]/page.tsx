@@ -123,7 +123,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
             </p>
 
             {joined && (
-                <Alert className="mt-6 border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="info" className="mt-6">
                     <AlertTitle>You&apos;ve joined</AlertTitle>
                     <AlertDescription>
                         We&apos;ve emailed you this link as well, so you can find your card again.

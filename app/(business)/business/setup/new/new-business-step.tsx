@@ -317,7 +317,7 @@ export function NewBusinessStep({
                     </div>
 
                     {errorMessage && (
-                        <Alert variant="destructive" className="mt-5">
+                        <Alert kind="error" className="mt-5">
                             <AlertTitle>Unable to add your business</AlertTitle>
                             <AlertDescription>{errorMessage}</AlertDescription>
                         </Alert>

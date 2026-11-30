@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SSID_MAX, WIFI_PASSWORD_MAX, WIFI_SECURITIES } from "@/lib/wifi";
 import { saveWifi } from "./actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // The guest network.
 //
@@ -59,9 +60,7 @@ export function WifiForm({
             </div>
 
             {problem && (
-                <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {problem}
-                </p>
+                <Alert kind="error" className="mt-4"><AlertDescription>{problem}</AlertDescription></Alert>
             )}
 
             <form

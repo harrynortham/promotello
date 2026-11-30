@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { postLetter, previewLetter } from "../actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Posting a letter, which is the only thing in the pipeline that costs
 // money and cannot be undone.
@@ -62,9 +63,7 @@ export function LetterCard({
             </div>
 
             {problem && (
-                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 leading-6 text-red-900">
-                    {problem}
-                </p>
+                <Alert kind="error"><AlertDescription>{problem}</AlertDescription></Alert>
             )}
 
             <div className="flex flex-wrap items-center gap-3 border-t pt-4">

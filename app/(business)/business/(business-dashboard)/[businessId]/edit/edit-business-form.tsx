@@ -279,7 +279,7 @@ export default function EditBusinessForm({
             <div>
                 <Card className="border-red-200">
                     <CardContent className="p-8">
-                        <Alert variant="destructive">
+                        <Alert kind="error">
                             <AlertTitle>Business unavailable</AlertTitle>
 
                             <AlertDescription>
@@ -981,7 +981,7 @@ function BusinessForm({
                                 </Tabs>
 
                             {errorMessage && (
-                                <Alert variant="destructive">
+                                <Alert kind="error">
                                     <AlertTitle>Unable to save changes</AlertTitle>
 
                                     <AlertDescription>
@@ -991,7 +991,7 @@ function BusinessForm({
                             )}
 
                             {saved && (
-                                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
+                                <Alert kind="success">
                                     <AlertTitle>Changes saved</AlertTitle>
 
                                     <AlertDescription>

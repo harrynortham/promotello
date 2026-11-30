@@ -126,7 +126,7 @@ async function BillingAlertsContent() {
             </header>
 
             {error ? (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>Unable to load billing alerts</AlertTitle>
 
                     <AlertDescription>
@@ -134,7 +134,7 @@ async function BillingAlertsContent() {
                     </AlertDescription>
                 </Alert>
             ) : alerts.length === 0 ? (
-                <Alert className="mt-10 border-brand-ink/10 bg-white">
+                <Alert kind="info" className="mt-10">
                     <AlertTitle>No billing alerts</AlertTitle>
 
                     <AlertDescription>

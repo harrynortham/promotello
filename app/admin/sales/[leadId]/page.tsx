@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -338,7 +339,7 @@ async function Lead({ params, searchParams }: PageProps) {
                 in front of strangers, and releasing one gives it away, so
                 those say what actually happened. */}
             {saved && (
-                <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <Alert kind="success" className="mt-4"><AlertDescription>
                     {saved === "page_published"
                         ? "The page is built, at the address it will keep. Unlisted: only somebody with the link can see it."
                         : saved === "page_unpublished"
@@ -348,7 +349,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                 : saved === "claim_declined"
                                     ? "Closed. Nothing was sent — write to them yourself if they are owed an answer."
                                     : "Saved."}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {filled && (
@@ -360,9 +361,9 @@ async function Lead({ params, searchParams }: PageProps) {
             )}
 
             {moved && (
-                <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <Alert kind="success" className="mt-4"><AlertDescription>
                     Moved to {moved}.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {/* Reading their site takes a few seconds and often finds
@@ -380,17 +381,17 @@ async function Lead({ params, searchParams }: PageProps) {
             {/* Queueing moves the draft somewhere else, so it needs to
                 say where it went and offer the way there. */}
             {queued && (
-                <p className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <Alert kind="success" className="mt-4"><AlertDescription>
                     {queued === "follow_up" ? "The follow-up is" : "The first email is"} in the
                     outbox. Nothing goes until you read it and press send.
                     <Link href="/admin/sales/outbox" className="font-medium underline">
                         Open the outbox
                     </Link>
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {error && (
-                <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900">
+                <Alert kind="error" className="mt-4"><AlertDescription>
                     {error === "post_only_stage"
                         ? "Not moved: this lead is post only until Companies House says otherwise."
                         : error === "post_only"
@@ -410,23 +411,23 @@ async function Lead({ params, searchParams }: PageProps) {
                             : error === "bad_company_number"
                                 ? "A company number is eight characters: eight digits, or two letters and six digits."
                                 : error}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {already && (
-                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <Alert kind="warning" className="mt-4"><AlertDescription>
                     This business was already on the list — here it is. Nothing was added twice.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {undeletable && (
-                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+                <Alert kind="warning" className="mt-4"><AlertDescription>
                     {undeletable === "emailed"
                         ? "This lead can't be deleted: we have written to them, and that record is why we wouldn't write again. Move it to Not interested or Closed instead."
                         : undeletable === "preview"
                             ? "This lead has a preview built from it. Delete or close the business first, or move the lead to Closed."
                             : undeletable}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             <div className="mt-6 flex flex-wrap items-start justify-between gap-4">

@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -470,18 +471,14 @@ async function Board({ searchParams }: PageProps) {
 
 
             {params.published && (
-                <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                    {params.published === "0"
+                <Alert kind="success" className="mt-4"><AlertDescription>{params.published === "0"
                         ? "Nothing went up."
                         : `${params.published} ${params.published === "1" ? "page is" : "pages are"} built, unlisted.`}
-                    {params.skipped ? ` Skipped: ${params.skipped}.` : ""}
-                </p>
+                    {params.skipped ? ` Skipped: ${params.skipped}.` : ""}</AlertDescription></Alert>
             )}
 
             {params.error && (
-                <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-                    {params.error}
-                </p>
+                <Alert kind="error" className="mt-4"><AlertDescription>{params.error}</AlertDescription></Alert>
             )}
 
             <div className="mt-8">

@@ -63,7 +63,7 @@ async function NotificationsContent() {
                     </p>
                 </div>
 
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>
                         We couldn’t load your preferences
                     </AlertTitle>

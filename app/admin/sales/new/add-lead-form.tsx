@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CityOption } from "@/lib/locations";
 import { addLead, type PossibleMatch } from "../actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Adding a lead, with a look first at anything already written down that
 // might be the same shop.
@@ -72,13 +73,13 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
     return (
         <>
             {problem && (
-                <p className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900">
+                <Alert kind="error" className="mb-6"><AlertDescription>
                     {problem}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {matches && (
-                <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <Alert kind="warning" className="mb-6"><AlertDescription>
                     <p className="flex items-center gap-2 font-medium text-amber-900">
                         <FiAlertTriangle aria-hidden="true" />
                         {matches.length === 1
@@ -120,7 +121,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                             </li>
                         ))}
                     </ul>
-                </div>
+                </AlertDescription></Alert>
             )}
 
             <form onSubmit={onSubmit} className="space-y-8">

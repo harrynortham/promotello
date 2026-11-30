@@ -194,7 +194,7 @@ export function WalletLoading() {
 
 export function WalletError() {
     return (
-        <Alert variant="destructive">
+        <Alert kind="error">
             <AlertTitle>We couldn’t load your vouchers</AlertTitle>
             <AlertDescription>Please refresh the page and try again.</AlertDescription>
         </Alert>

@@ -836,7 +836,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                             </div>
 
                             {offersError ? (
-                                <Alert variant="destructive">
+                                <Alert kind="error">
                                     <AlertTitle>
                                         Offers couldn’t be loaded
                                     </AlertTitle>

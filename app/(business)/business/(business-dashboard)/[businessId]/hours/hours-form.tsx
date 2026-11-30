@@ -100,7 +100,7 @@ export default function HoursForm({
                             )}
 
                             {errorMessage && (
-                                <Alert variant="destructive">
+                                <Alert kind="error">
                                     <AlertTitle>Unable to save your hours</AlertTitle>
                                     <AlertDescription>{errorMessage}</AlertDescription>
                                 </Alert>

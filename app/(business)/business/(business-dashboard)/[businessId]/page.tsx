@@ -783,7 +783,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             </section>
 
             {isWelcome && !awaitingSend && (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="success">
                     <AlertTitle>Welcome to Promotello, {business.name} is set up</AlertTitle>
                     <AlertDescription>
                         {business.approval_status === "approved"
@@ -796,7 +796,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {business.closed_at && (
-                <Alert className="border-brand-accent-text/30 bg-brand-accent/5">
+                <Alert kind="warning">
                     <AlertTitle>This business is closed</AlertTitle>
                     <AlertDescription>
                         <p>
@@ -817,7 +817,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {search?.reopened && !business.closed_at && (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="info">
                     <AlertTitle>{business.name} is open again</AlertTitle>
                     <AlertDescription>
                         Its page is back exactly as it was, with its offers and
@@ -827,14 +827,14 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {search?.error === "reopen" && (
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>We couldn&apos;t reopen it</AlertTitle>
                     <AlertDescription>Please try again.</AlertDescription>
                 </Alert>
             )}
 
             {awaitingSend && (
-                <Alert id="send-for-review" className="scroll-mt-24 border-brand-accent-text/30 bg-brand-accent/5">
+                <Alert kind="info" id="send-for-review" className="scroll-mt-24">
                     <AlertTitle>Your page isn&apos;t live yet</AlertTitle>
                     <AlertDescription>
                         {/* There is nothing to press any more, and
@@ -870,7 +870,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {business.approval_status === "pending" && business.review_requested_at && !isWelcome && (
-                <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                <Alert kind="info">
                     <AlertTitle>{business.name} is with us</AlertTitle>
                     <AlertDescription>
                         We check every page before it goes on the directory — usually the
@@ -883,7 +883,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
             {(business.approval_status === "rejected" || business.approval_status === "suspended") && (
                 <div className="space-y-3">
-                    <Alert variant="destructive">
+                    <Alert kind="error">
                         <AlertTitle>
                             {business.approval_status === "rejected" ? "Your business wasn't approved" : "Your business is suspended"}
                         </AlertTitle>
@@ -954,7 +954,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             ) : null}
 
             {lowInventoryOffers.length > 0 && (
-                <Alert className="border-orange-200 bg-orange-50 text-orange-800">
+                <Alert kind="info">
                     <AlertTitle>
                         Offers nearing their limits
                     </AlertTitle>

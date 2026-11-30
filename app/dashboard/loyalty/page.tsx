@@ -70,7 +70,7 @@ async function LoyaltyCardsContent({ searchParams }: PageProps) {
                 </div>
 
                 {joined && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>You&apos;ve joined</AlertTitle>
                         <AlertDescription>
                             Your card is below. Tip: add this page to your home screen so it&apos;s one tap away when you pay.

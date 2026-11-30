@@ -77,7 +77,7 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {!sender && (
-                <Alert className="mt-6 border-amber-200 bg-amber-50">
+                <Alert kind="info" className="mt-6">
                     <AlertTitle>Outreach has no sender yet</AlertTitle>
                     <AlertDescription>
                         Set <code>{OUTREACH_FROM}</code> to an address on its own
@@ -91,7 +91,7 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.error === "not_accepted" && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>Nothing was sent</AlertTitle>
                     <AlertDescription>
                         Resend did not accept it, so it is marked failed rather than sent.
@@ -108,7 +108,7 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.error === "no_sender" && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>Nothing was sent</AlertTitle>
                     <AlertDescription>
                         There is no outreach sender configured, so the message is still
@@ -120,9 +120,7 @@ async function Outbox({ searchParams }: PageProps) {
             {/* The row leaves the list either way, which looks the
                 same as a press that did nothing. */}
             {params.sent && (
-                <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                    Sent to {params.sent}.
-                </p>
+                <Alert kind="success" className="mt-6"><AlertDescription>Sent to {params.sent}.</AlertDescription></Alert>
             )}
 
             {params.discarded && (

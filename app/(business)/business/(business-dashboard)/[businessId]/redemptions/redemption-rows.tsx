@@ -15,6 +15,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { SubmitButton } from "@/components/submit-button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export type RedemptionRow = {
     id: string;
@@ -221,10 +222,7 @@ export function Redemption({
 // What was just done, at the top of the page it comes back to.
 export function JustUsed({ code, discount }: { code: string; discount: string | null }) {
     return (
-        <div
-            role="status"
-            className="mt-8 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"
-        >
+        <Alert kind="success" className="mt-8"><AlertDescription>
             <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                 <FiCheck aria-hidden="true" className="size-3.5" />
             </span>
@@ -235,6 +233,6 @@ export function JustUsed({ code, discount }: { code: string; discount: string | 
                     {discount ? `Apply ${discount} to their bill.` : "Apply the discount to their bill."}
                 </p>
             </div>
-        </div>
+        </AlertDescription></Alert>
     );
 }

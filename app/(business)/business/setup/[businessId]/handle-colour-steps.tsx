@@ -63,7 +63,7 @@ export function HandleStep({
             </div>
 
             {problem && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>That one won&apos;t work</AlertTitle>
                     <AlertDescription>{problem}</AlertDescription>
                 </Alert>
@@ -147,7 +147,7 @@ export function ColourStep({
             </div>
 
             {problem && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>That didn&apos;t save</AlertTitle>
                     <AlertDescription>{problem}</AlertDescription>
                 </Alert>

@@ -220,21 +220,21 @@ async function CategoriesContent({ searchParams }: PageProps) {
             </header>
 
             {errorMessage && (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>That didn&apos;t save</AlertTitle>
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
             )}
 
             {saved && !errorMessage && (
-                <Alert className="mt-8 border-brand-ink/10 bg-white">
+                <Alert kind="success" className="mt-8">
                     <AlertTitle>Saved</AlertTitle>
                     <AlertDescription>Your category changes are live.</AlertDescription>
                 </Alert>
             )}
 
             {categoriesResult.error ? (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>Unable to load categories</AlertTitle>
                     <AlertDescription>Please refresh the page and try again.</AlertDescription>
                 </Alert>

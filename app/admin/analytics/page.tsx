@@ -63,7 +63,7 @@ async function FunnelContent({ searchParams }: PageProps) {
 
     if (error || !data) {
         return (
-            <Alert variant="destructive">
+            <Alert kind="error">
                 <AlertTitle>We couldn&apos;t load the funnel</AlertTitle>
                 <AlertDescription>
                     {error?.message ?? "Please refresh the page and try again."}

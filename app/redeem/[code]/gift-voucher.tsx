@@ -93,7 +93,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
             )}
 
             {done && gift.used_at && (
-                <Alert className="mt-5 border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="info" className="mt-5">
                     <FiCheckCircle aria-hidden="true" />
                     <AlertTitle>Gift used</AlertTitle>
                     <AlertDescription>Give them: {gift.reward}.</AlertDescription>
@@ -101,20 +101,20 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
             )}
 
             {error && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>Not done</AlertTitle>
                     <AlertDescription>That didn&apos;t work. Please try again.</AlertDescription>
                 </Alert>
             )}
 
             {gift.used_at && !done ? (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <FiAlertTriangle aria-hidden="true" />
                     <AlertTitle>Already used</AlertTitle>
                     <AlertDescription>This gift was used on {formatDateTime(gift.used_at)}.</AlertDescription>
                 </Alert>
             ) : !gift.used_at && expired ? (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>This gift has expired</AlertTitle>
                     <AlertDescription>It can no longer be used.</AlertDescription>
                 </Alert>

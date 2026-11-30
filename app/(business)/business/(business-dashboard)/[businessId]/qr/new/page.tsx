@@ -64,7 +64,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
             </header>
 
             {designer.offers.length === 0 && (
-                <Alert className="mt-8 border-brand-ink/10 bg-white">
+                <Alert kind="info" className="mt-8">
                     <AlertTitle>No live offers to point at</AlertTitle>
 
                     <AlertDescription>

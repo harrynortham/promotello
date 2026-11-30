@@ -50,7 +50,7 @@ async function TimelineContent({ params }: PageProps) {
 
     if (error) {
         return (
-            <Alert variant="destructive">
+            <Alert kind="error">
                 <AlertTitle>We couldn&apos;t load this journey</AlertTitle>
                 <AlertDescription>{error.message}</AlertDescription>
             </Alert>

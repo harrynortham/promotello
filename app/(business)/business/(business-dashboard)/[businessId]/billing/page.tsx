@@ -192,7 +192,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
             )}
 
             {error && errorMessages[error] && (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>Something went wrong</AlertTitle>
                     <AlertDescription>{errorMessages[error]}</AlertDescription>
                 </Alert>
@@ -201,7 +201,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
             {checkout === "success" && !current && <WaitingForStripe />}
 
             {changed && (
-                <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="info" className="mt-8">
                     <AlertTitle>Plan changed</AlertTitle>
                     <AlertDescription>
                         You&apos;re moving to {plans[changed as PlanKey]?.name ?? "your new plan"}. Stripe
@@ -211,7 +211,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
             )}
 
             {checkout === "cancelled" && (
-                <Alert className="mt-8">
+                <Alert kind="info" className="mt-8">
                     <AlertTitle>Checkout cancelled</AlertTitle>
                     <AlertDescription>
                         You haven&apos;t been charged. Choose a plan whenever you&apos;re ready.

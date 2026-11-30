@@ -105,7 +105,7 @@ export default function DescriptionForm({
                         </div>
 
                         {errorMessage && (
-                            <Alert variant="destructive">
+                            <Alert kind="error">
                                 <AlertTitle>Unable to save your description</AlertTitle>
                                 <AlertDescription>{errorMessage}</AlertDescription>
                             </Alert>

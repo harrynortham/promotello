@@ -256,7 +256,7 @@ async function OffersContent({ params }: PageProps) {
             </header>
 
             {pausedOfferCount > 0 && (
-                <Alert className="mt-6">
+                <Alert kind="warning" className="mt-6">
                     <AlertTitle>
                         {pausedOfferCount === 1
                             ? "An offer is paused"

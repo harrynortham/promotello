@@ -213,7 +213,7 @@ export function SetupFlow({
             stepBlurb={finished ? undefined : step?.blurb}
         >
             {(justQueued || justSent) && !finished && (
-                <Alert className="mb-6 border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="info" className="mb-6">
                     <AlertTitle>
                         {isLive ? `${businessName} is live` : `${businessName} is with us`}
                     </AlertTitle>

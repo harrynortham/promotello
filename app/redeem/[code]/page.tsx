@@ -243,14 +243,14 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 <OfferDetail description={voucher.offer_description} terms={voucher.offer_terms} />
 
                 {error && (
-                    <Alert variant="destructive" className="mt-5">
+                    <Alert kind="error" className="mt-5">
                         <AlertTitle>Not done</AlertTitle>
                         <AlertDescription>That didn&apos;t work. Please try again.</AlertDescription>
                     </Alert>
                 )}
 
                 {voucher.used_at && !done ? (
-                    <Alert variant="destructive" className="mt-5">
+                    <Alert kind="error" className="mt-5">
                         <FiAlertTriangle aria-hidden="true" />
                         <AlertTitle>Already used</AlertTitle>
                         <AlertDescription>
@@ -260,7 +260,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 ) : !voucher.used_at ? (
                     <>
                         {expired && (
-                            <Alert className="mt-5 border-amber-200 bg-amber-50 text-amber-900">
+                            <Alert kind="info" className="mt-5">
                                 <AlertTitle>This offer has ended</AlertTitle>
                                 <AlertDescription>
                                     You can still accept it if you choose to.
@@ -269,7 +269,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                         )}
 
                         {schedule && !voucher.schedule_open ? (
-                            <Alert className="mt-5 border-amber-200 bg-amber-50 text-amber-900">
+                            <Alert kind="info" className="mt-5">
                                 <FiAlertTriangle aria-hidden="true" />
                                 <AlertTitle>Not valid right now</AlertTitle>
                                 <AlertDescription>

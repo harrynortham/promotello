@@ -31,6 +31,7 @@ import { Switch } from "@/components/ui/switch";
 import { BIO_ACCENTS, moved, type BioKind, type BioSection } from "@/lib/bio-sections";
 import { BioPreview } from "./bio-preview";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Arranging the bio page.
 //
@@ -175,9 +176,7 @@ export function BioManager({
                 </div>
 
                 {problem && (
-                    <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {problem}
-                    </p>
+                    <Alert kind="error" className="mt-3"><AlertDescription>{problem}</AlertDescription></Alert>
                 )}
 
                 <ul className="mt-4 space-y-2">
@@ -312,9 +311,7 @@ function LinksEditor({
             </p>
 
             {problem && (
-                <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {problem}
-                </p>
+                <Alert kind="error" className="mt-3"><AlertDescription>{problem}</AlertDescription></Alert>
             )}
 
             {links.length > 0 && (
@@ -420,9 +417,7 @@ function DetailsEditor({
             </p>
 
             {problem && (
-                <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {problem}
-                </p>
+                <Alert kind="error" className="mt-3"><AlertDescription>{problem}</AlertDescription></Alert>
             )}
 
             <form

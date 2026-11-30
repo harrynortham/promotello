@@ -261,14 +261,14 @@ async function QrContent({ params, searchParams }: PageProps) {
                 </div>
 
                 {error && errorMessages[error] && (
-                    <Alert variant="destructive" className="mt-8">
+                    <Alert kind="error" className="mt-8">
                         <AlertTitle>Something went wrong</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>
                 )}
 
                 {created && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>
                             {madeCode ? `“${madeCode.label}” poster made` : "Poster made"}
                         </AlertTitle>
@@ -299,7 +299,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {pointed && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>That poster works again</AlertTitle>
                         <AlertDescription>
                             The code now opens what you picked. Nothing to reprint &mdash; the
@@ -309,7 +309,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {restored && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>Poster brought back</AlertTitle>
                         <AlertDescription>
                             It is back in your posters below, and you can point it at
@@ -319,7 +319,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {!hasPro && (
-                    <Alert className="mt-8 border-brand-accent-text/30 bg-brand-accent/5">
+                    <Alert kind="plan" className="mt-8">
                         {/* Posters made on Pro are kept after a downgrade,
                             because they are printed and in a window. So
                             this counter could say "3 of 1 poster used",
@@ -345,7 +345,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {canManage && !isLive && (
-                    <Alert className="mt-8 border-brand-ink/15 bg-white">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>Make it now, put it up when your page is live</AlertTitle>
                         <AlertDescription>
                             A scan opens your page, and we are still reading that — usually

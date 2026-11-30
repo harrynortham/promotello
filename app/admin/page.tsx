@@ -200,7 +200,7 @@ async function OverviewContent() {
 
     if (error || !data) {
         return (
-            <Alert variant="destructive">
+            <Alert kind="error">
                 <AlertTitle>We couldn&apos;t load the overview</AlertTitle>
                 <AlertDescription>Please refresh the page and try again.</AlertDescription>
             </Alert>
@@ -234,7 +234,7 @@ async function OverviewContent() {
 
             <Section title="Needs attention">
                 {needsAttention === 0 ? (
-                    <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="warning">
                         <FiCheckCircle aria-hidden="true" />
                         <AlertTitle>All caught up</AlertTitle>
                         <AlertDescription>No businesses, offers or billing alerts are waiting.</AlertDescription>

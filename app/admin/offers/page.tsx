@@ -407,7 +407,7 @@ export default function AdminOffersPage() {
                 )}
 
                 {errorMessage && (
-                    <Alert variant="destructive" className="mt-8">
+                    <Alert kind="error" className="mt-8">
                         <AlertTitle>Unable to load offers</AlertTitle>
                         <AlertDescription>{errorMessage}</AlertDescription>
                     </Alert>
@@ -439,7 +439,7 @@ export default function AdminOffersPage() {
                         ))}
                     </div>
                 ) : offers.length === 0 ? (
-                    <Alert className="mt-10 border-brand-ink/10 bg-white">
+                    <Alert kind="info" className="mt-10">
                         <AlertTitle>
                             {tab === "changed" ? "Nothing has been rewritten" : "No offers found"}
                         </AlertTitle>
@@ -487,7 +487,7 @@ export default function AdminOffersPage() {
 
                                         <CardContent>
                                             {!businessLive && (
-                                                <Alert className="mb-5 border-amber-200 bg-amber-50">
+                                                <Alert kind="info" className="mb-5">
                                                     <AlertTitle>Approve the business first</AlertTitle>
 
                                                     <AlertDescription>

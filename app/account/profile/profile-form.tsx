@@ -303,7 +303,7 @@ export default function ProfileForm({
 
             <div aria-live="polite" aria-atomic="true">
                 {errorMessage && (
-                    <Alert variant="destructive">
+                    <Alert kind="error">
                         <AlertTitle>Something needs checking</AlertTitle>
                         <AlertDescription>
                             {errorMessage}
@@ -312,7 +312,7 @@ export default function ProfileForm({
                 )}
 
                 {successMessage && (
-                    <Alert>
+                    <Alert kind="success">
                         <FiCheckCircle aria-hidden="true" />
                         <AlertTitle>All saved</AlertTitle>
                         <AlertDescription>

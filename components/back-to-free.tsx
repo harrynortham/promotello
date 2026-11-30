@@ -53,7 +53,7 @@ export function BackToFree({
     const counts = countLine(standing);
 
     return (
-        <Alert className="border-brand-ink/15 bg-white">
+        <Alert kind="plan">
             <AlertTitle>
                 {counts.length > 0
                     ? `${plans.pro_monthly.name} is off, and some of your page is paused`
