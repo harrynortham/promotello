@@ -42,6 +42,10 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Dashboard | Offer editor and stamp card editor, desktop | `57-dashboard-offer-editor-desktop.html`, `58-dashboard-stamp-card-desktop.html` |
 | Dashboard | Your page (bio editor) and Business profile, desktop | `59-dashboard-your-page-editor.html`, `60-dashboard-business-profile.html` |
 | Pages | 404 (`app/not-found.tsx`) and error (`app/error.tsx`, `app/global-error.tsx`) | `61-404-page.html`, `62-error-page.html` |
+| Pages | Scanned a code that is not live (`app/q/unavailable/page.tsx`): generic on phone and desktop, and the version that names a shop that is nearly ready | `110-code-not-live-phone.html`, `111-code-not-live-shop-named-phone.html`, `112-code-not-live-desktop.html` |
+| Pages | Marketing header and slide menu on a phone, signed out | `116-mobile-menu-closed.html`, `117-mobile-menu-open.html` |
+| Pages | Landing page for Instagram ads and the screen after "Claim my page" (phone) | `118-instagram-ad-landing-page.html`, `119-instagram-ad-landing-step-2.html` |
+| Pages | Marketing header and slide menu when signed in (desktop, phone header, phone menu) | `120-marketing-header-signed-in-desktop.html`, `121-marketing-header-signed-in-phone.html`, `122-mobile-menu-signed-in.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, redemptions, customers, analytics, desktop | `66` to `69` |
@@ -54,11 +58,12 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Dashboard | Sub pages inside each tab: a row of pills under the title (desktop and phone), and a map of which screen lives under which tab | `87-dashboard-sub-pages-desktop.html`, `88-dashboard-navigation-map.html`, `89-dashboard-sub-pages-phone.html`, `90-dashboard-sub-pages-phone-my-page.html` |
 | Dashboard | Today for a new shop: setup checklist (desktop, finished state, phone) | `91` to `93` |
 | Dashboard | Stamp cards: one on offer with older ones finishing, swapping to a new card, and the three creation steps on a phone | `94-dashboard-stamp-card-home.html`, `95-dashboard-stamp-card-swap.html`, `96` to `98` |
+| Dashboard | Shop chooser at `/business/dashboard`: several shops (desktop and phone), and no shop yet | `113-shop-chooser-desktop.html`, `114-shop-chooser-phone.html`, `115-shop-chooser-no-shop-yet.html` |
 | Dashboard | QR posters, the whole flow: list, what it is for, make it yours, print, point it somewhere else, take it down. These replace `65-dashboard-qr-posters.html` | `99-posters-1-list.html`, `100` to `104` |
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
-Mockups 21 to 109 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 122 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## Known errors in the mockups
 

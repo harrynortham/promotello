@@ -3,21 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
-import { setupSteps, type SetupState } from "../../lib/setup-steps";
+import { NOTHING_DONE, setupSteps } from "../../lib/setup-steps";
 
-// A business that has done none of it. Spelled out rather than cast, so
-// a step added to SetupState has to be answered here too.
-const NOTHING_DONE: SetupState = {
-    hasLogo: false,
-    choseHandle: false,
-    choseColour: false,
-    hasDescription: false,
-    hasAddress: false,
-    hasHours: false,
-    hasCover: false,
-    sentForReview: false,
-    hasOffer: false,
-};
 
 // However many the flow has, read from the list itself.
 const STEPS = setupSteps(NOTHING_DONE);

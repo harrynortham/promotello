@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { setupSteps, type SetupStepId } from "@/lib/setup-steps";
+import { NOTHING_DONE, setupSteps, type SetupStepId } from "@/lib/setup-steps";
 
 // docs/restyle/mockups/27-getting-started.html.
 //
@@ -42,17 +42,17 @@ const why: Record<SetupStepId, { body: string; tip: string }> = {
         body: "A line or two in your own words. What you make, who it's for, why people come back.",
         tip: "Write it how you'd say it over the counter.",
     },
-    address: {
-        body: "Your address puts a Directions button on your page.",
-        tip: "Use the address people would type into their maps app.",
+    place: {
+        body: "Your address puts a Directions button on your page, and your hours mean nobody turns up to a closed door.",
+        tip: "Use the address people would type into their maps app. You can add a notice later for one-off closures.",
     },
-    hours: {
-        body: "So nobody turns up to a closed door, and your page can say Open now.",
-        tip: "You can add a notice later for one-off closures.",
+    bio_link: {
+        body: "Your page is one link. Put it in your Instagram bio and every visitor lands somewhere that sells you.",
+        tip: "Copy it from Today and paste it in — that is the whole job.",
     },
-    cover: {
-        body: "The photo across the top. Your shopfront works best — it's the first thing people see.",
-        tip: "Skip it and we'll make a cover in your colour.",
+    poster: {
+        body: "A poster in the window turns somebody walking past into somebody scanning.",
+        tip: "One is enough to start. Print it, put it up, and check the scans in a week.",
     },
     offer: {
         body: "Your first offer. Something small that fills a quiet hour.",
@@ -78,17 +78,7 @@ function Section({ children, className = "" }: { children: React.ReactNode; clas
 export default function GettingStartedPage() {
     // The list a shop with nothing done yet is shown, which is the
     // order they will meet them in.
-    const steps = setupSteps({
-        choseHandle: false,
-        choseColour: false,
-        hasLogo: false,
-        hasDescription: false,
-        hasAddress: false,
-        hasHours: false,
-        hasCover: false,
-        sentForReview: false,
-        hasOffer: false,
-    });
+    const steps = setupSteps(NOTHING_DONE);
 
     return (
         <main className="bg-brand-ink text-brand-paper">

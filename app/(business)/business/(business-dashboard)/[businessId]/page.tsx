@@ -3,14 +3,22 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { daysAgo } from "@/lib/dates";
+import {
+    setupSteps,
+    type SetupState,
+    type SetupStepId,
+} from "@/lib/setup-steps";
+import { absoluteUrl } from "@/lib/site";
+import { handlePath } from "@/lib/slugs";
 import { notFound } from "next/navigation";
 import { FiExternalLink } from "react-icons/fi";
 
 import {
     BusinessOnboardingChecklist,
-    type ChecklistGroup,
+    FinishSettingUpLink,
+    SetupDoneCard,
+    type ChecklistStep,
 } from "@/components/business-onboarding-checklist";
-import { BusinessRecentRedemptions } from "@/components/business-recent-redemptions";
 import { FromYourEmail } from "@/components/from-your-email";
 import { WhyNotApproved } from "@/components/why-not-approved";
 import { reopenBusiness } from "./settings/actions";
@@ -18,23 +26,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BackToFree } from "@/components/back-to-free";
 import { loadWhatIsPaused } from "@/lib/what-is-paused";
 import { TrialNeedsACard } from "@/components/trial-needs-a-card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { businessHasPro, isLiveOffer } from "@/lib/billing";
 import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
-import { SharePanel } from "@/components/share-panel";
-import { businessShareCaption, shareLink } from "@/lib/share";
-import { uploadedCover } from "@/lib/business-images";
 import { createClient } from "@/utils/supabase/server";
 
 type PageProps = {
@@ -57,23 +53,6 @@ type OfferSummary = {
     redemption_count: number;
 };
 
-type RecentRedemption = {
-    id: string;
-    redemption_code: string;
-    redeemed_at: string | null;
-    used_at: string | null;
-    offers:
-    | {
-        title: string;
-        discount: string;
-    }
-    | {
-        title: string;
-        discount: string;
-    }[]
-    | null;
-};
-
 function LoadingState() {
     return (
         <div className="space-y-8">
@@ -94,18 +73,6 @@ function LoadingState() {
             <Skeleton className="h-64 rounded-xl" />
         </div>
     );
-}
-
-function statusClass(status: string) {
-    if (status === "approved") {
-        return "border-emerald-200 bg-emerald-100 text-emerald-800";
-    }
-
-    if (status === "rejected") {
-        return "border-red-200 bg-red-100 text-red-800";
-    }
-
-    return "border-amber-200 bg-amber-100 text-amber-800";
 }
 
 async function BusinessOverviewContent({ params, searchParams }: PageProps) {
@@ -134,7 +101,13 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 review_note,
                 closed_at,
                 review_requested_at,
-                google_review_url
+                google_review_url,
+                handle_chosen_at,
+                bio_accent,
+                bio_link_copied_at,
+                setup_hidden_at,
+                setup_done_seen_at,
+                business_handles ( handle, is_current )
             `,
         )
         .eq("id", businessId)
@@ -153,11 +126,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { count: weekFollowers },
         { data: locations },
         { data: hours },
-        { count: memberCount },
-        { data: recentRedemptionRows },
         { count: printedPosterCount },
         { count: loyaltyCount },
-        { count: photoCount },
+        { count: pageViews },
+        { count: stampsGiven },
         hasPro,
         starter,
         { data: trial },
@@ -216,29 +188,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .select("day_of_week")
             .eq("business_id", businessId),
 
-        supabase
-            .from("business_members")
-            .select("business_id", { count: "exact", head: true })
-            .eq("business_id", businessId),
-
-        supabase
-            .from("offer_redemptions")
-            .select(
-                `
-                    id,
-                    redemption_code,
-                    redeemed_at,
-                    used_at,
-                    offers!inner (
-                        title,
-                        discount,
-                        business_id
-                    )
-                `,
-            )
-            .eq("offers.business_id", businessId)
-            .order("redeemed_at", { ascending: false })
-            .limit(5),
 
         supabase
             // Printed, not made: a code sitting in the dashboard has never
@@ -258,11 +207,23 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         // Any at all ticks the step. Paused ones count: they uploaded
         // them, and being on Free is not a reason to be asked again for
         // something already done.
+
         supabase
-            .from("business_photos")
+            .from("page_views")
             .select("id", { count: "exact", head: true })
             .eq("business_id", businessId),
-
+        // Stamps, not joins: the number is how many times somebody
+        // stood at the counter, which is the thing a card is for.
+        // loyalty_events has no business of its own, so it is reached
+        // through the cards and the programmes they belong to.
+        supabase
+            .from("loyalty_events")
+            .select("id, loyalty_cards!inner ( loyalty_programs!inner ( business_id ) )", {
+                count: "exact",
+                head: true,
+            })
+            .eq("kind", "stamp")
+            .eq("loyalty_cards.loyalty_programs.business_id", businessId),
         businessHasPro(supabase, businessId),
 
         // The offer and the reward we put in their preview email, so
@@ -288,7 +249,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // offered a card form, not a trial, so offering it "Try Pro free" is
     // advertising something it cannot have.
     const trialSpent = Boolean(trial);
-    const proCallToAction = trialSpent ? "Go Pro" : "Try Pro free";
 
     // Only for a business that had a plan and lost it: a healthy one pays
     // nothing for these, which is why they are not in the batch above.
@@ -308,8 +268,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         hasLoyalty: (loyaltyCount ?? 0) > 0,
     });
 
-    const recentRedemptions =
-        (recentRedemptionRows ?? []) as RecentRedemption[];
 
     const approvedOffers = offers.filter(
         (offer) => offer.approval_status === "approved",
@@ -364,137 +322,89 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     const hasPoster = Boolean(printedPosterCount);
     const posterFor = loyaltyCount ? "loyalty" : posterOffer?.id ?? null;
 
-    const checklist: ChecklistGroup[] = [
-        {
-            title: "Get ready to go live",
-            description: "What customers see when they find you.",
-            required: true,
-            items: [
-                {
-                    id: "logo",
-                    label: "Add your logo",
-                    description: "Customers recognise you faster on offers and posters.",
-                    completed: Boolean(business.logo_url),
-                    href: `${base}/logo`,
-                    action: "Add logo",
-                },
-                {
-                    id: "description",
-                    label: "Describe your business",
-                    description: "A couple of sentences on what makes you worth a visit.",
-                    completed: Boolean(business.description?.trim()),
-                    href: `${base}/description`,
-                    action: "Add description",
-                },
-                {
-                    id: "location",
-                    label: "Add your address",
-                    description: "So customers can find you and get directions.",
-                    completed: Boolean(locations?.length),
-                    href: `${base}/address`,
-                    action: "Add address",
-                },
-                {
-                    id: "hours",
-                    label: "Set your opening hours",
-                    description: "Shown on your profile so nobody turns up to a closed door.",
-                    completed: Boolean(hours?.length),
-                    href: `${base}/hours`,
-                    action: "Set hours",
-                },
-                {
-                    id: "cover",
-                    label: "Add a cover photo",
-                    description: "The picture across the top of your page, and the one customers see in the directory.",
-                    // One we drew for the preview does not count: it is
-                    // a stand-in, and the whole point of the step is to
-                    // get a photo of the actual place.
-                    completed: Boolean(uploadedCover(business.cover_image_url)),
-                    href: `${base}/cover`,
-                    action: "Add cover photo",
-                },
-                {
-                    id: "photos",
-                    label: "Add photos of your place",
-                    // The reason, not the mechanism. Somebody deciding
-                    // between two coffee shops on a phone is deciding
-                    // on what the room looks like, and a page with one
-                    // picture loses to a page with six.
-                    description:
-                        "The room, the counter, what you make. People choose where to go on what it looks like, and a page with photos gets picked over one without.",
-                    completed: Boolean(photoCount && photoCount > 0),
-                    href: `${base}/photos`,
-                    action: "Add photos",
-                },
-                {
-                    id: "offer",
-                    label: "Create your first offer",
-                    description: "Give people a reason to visit. It goes live once approved.",
-                    completed: offers.length > 0,
-                    href: `${base}/offers/new`,
-                    action: "Create offer",
-                },
-            ],
+    // The eight steps, from the one list that defines them
+    // (lib/setup-steps.ts). Today adds only what it takes to act on
+    // each: where the button goes, what it says, and -- once a step is
+    // done -- the answer it got, so a finished row shows their handle
+    // rather than repeating the question.
+    // Their address on Promotello, which is both the answer to the
+    // handle step and the thing the bio-link step copies.
+    const handle =
+        (business.business_handles ?? []).find(
+            (row: { handle: string; is_current: boolean }) => row.is_current,
+        )?.handle ?? null;
+    const bioLink = handle ? absoluteUrl(handlePath(handle)) : null;
+
+    const setupState: SetupState = {
+        choseHandle: Boolean(business.handle_chosen_at),
+        choseColour: Boolean(business.bio_accent),
+        hasLogo: Boolean(business.logo_url),
+        hasDescription: Boolean(business.description?.trim()),
+        hasAddress: Boolean(locations?.length),
+        hasHours: Boolean(hours?.length),
+        copiedLink: Boolean(business.bio_link_copied_at),
+        hasOffer: offers.length > 0,
+        hasPoster,
+        sentForReview:
+            Boolean(business.review_requested_at) || business.approval_status === "approved",
+    };
+
+    const doing: Record<
+        SetupStepId,
+        { href: string; action: string; short?: string; answer?: string }
+    > = {
+        handle: {
+            href: `${base}/bio`,
+            action: "Change it",
+            short: bioLink?.replace(/^https?:\/\//, "") ?? "Your address on Promotello",
+            answer: bioLink?.replace(/^https?:\/\//, ""),
         },
-        {
-            title: "Bring in customers",
-            description: "Optional, but this is where regulars come from.",
-            required: false,
-            items: [
-                // One poster row, naming whichever poster is worth most.
-                // A card with nothing pointing at it beats a second
-                // general poster every time: it is the thing they are
-                // paying for, and until a poster opens it the only way in
-                // is a directory page they are not yet found on.
-                // Named after what it will open, and sent to the
-                // designer with that already chosen. "Print a QR poster"
-                // pointing at an empty form left them a second decision
-                // to make before anything happened.
-                {
-                    id: "qr",
-                    label: loyaltyCount
-                        ? "Put your stamp card in the window"
-                        : posterOffer
-                            ? "Put your offer in the window"
-                            : "Print a QR poster",
-                    description: loyaltyCount
-                        ? "A poster by the till puts your card straight on a customer's phone."
-                        : posterOffer
-                            ? `A poster is how somebody walking past finds “${posterOffer.title}”.`
-                            : "Put it in your window or by the till so passers-by find your offers.",
-                    completed: hasPoster,
-                    href: posterFor ? `${base}/qr/new?for=${posterFor}` : `${base}/qr`,
-                    action: "Make a poster",
-                },
-                {
-                    id: "loyalty",
-                    label: "Start a stamp card",
-                    description: "Digital stamps that turn first visits into regulars.",
-                    completed: Boolean(loyaltyCount),
-                    href: hasPro ? `${base}/loyalty` : `${base}/billing`,
-                    action: hasPro ? "Set up card" : proCallToAction,
-                    pro: !hasPro,
-                },
-                {
-                    id: "reviews",
-                    label: "Get more Google reviews",
-                    description: "Customers who just visited are asked to leave you a review.",
-                    completed: Boolean(business.google_review_url),
-                    href: hasPro ? `${base}/edit` : `${base}/billing`,
-                    action: hasPro ? "Add review link" : proCallToAction,
-                    pro: !hasPro,
-                },
-                {
-                    id: "team",
-                    label: "Invite your team",
-                    description: "So staff can check codes and stamp stamp cards.",
-                    completed: Boolean(memberCount && memberCount > 1),
-                    href: `${base}/team`,
-                    action: "Invite team",
-                },
-            ],
+        colour: { href: `${base}/bio`, action: "Pick one", short: "It runs through your page." },
+        logo: { href: `${base}/logo`, action: "Add it" },
+        description: { href: `${base}/description`, action: "Write it" },
+        place: {
+            href: locations?.length ? `${base}/hours` : `${base}/address`,
+            action: "Add them",
         },
-    ];
+        // The href is the link itself: this button copies rather than
+        // navigates, and the card reads the address from here.
+        bio_link: { href: bioLink ?? "", action: "Copy my link" },
+        offer: { href: `${base}/offers/new`, action: "Drop an offer" },
+        poster: {
+            href: posterFor ? `${base}/qr/new?for=${posterFor}` : `${base}/qr`,
+            action: "Make a poster",
+        },
+    };
+
+    const checklist: ChecklistStep[] = setupSteps(setupState).map((step) => ({
+        ...step,
+        ...doing[step.id],
+    }));
+    const stepsLeft = checklist.filter((step) => !step.done).length;
+
+    // Four states, three of which show something:
+    //
+    //   unfinished, not hidden   the card
+    //   unfinished, hidden       one line that brings it back
+    //   finished, not yet seen   the "You're set" card, once
+    //   finished, seen           nothing; Today is the ordinary page
+    const checklistHidden = Boolean(business.setup_hidden_at);
+    const showSetupDone = stepsLeft === 0 && !business.setup_done_seen_at;
+
+    // "Saturday 28 November", in the shop's own time rather than the
+    // server's: a dashboard that says yesterday is worse than one that
+    // says nothing (docs/restyle/mockups/92).
+    const today = new Intl.DateTimeFormat("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "Europe/London",
+    }).format(new Date());
+
+    // A shop with nothing to count yet. Not "unfinished checklist":
+    // somebody can be four steps in and already have had a customer,
+    // and "Welcome in." over a real number would be daft.
+    const stillSettingUp = stepsLeft > 0 && !weekRedemptions && !offers.length;
 
     return (
         <div className="space-y-8">
@@ -507,34 +417,53 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 next instead, because "0 people grabbed your offer" is a
                 worse first screen than no screen at all. */}
             <section>
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                    This week on your street
-                </p>
+                {/* Two openings. A shop with nothing to count says
+                    hello (docs/restyle/mockups/91); one with a day
+                    behind it says what day it is and gets on with the
+                    numbers (mockup 92). Reciting three zeros under
+                    "This week on your street" was the worst of both. */}
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                            {stillSettingUp ? "Welcome in." : !isLive ? "Your page is nearly ready." : "Today"}
+                        </h1>
 
-                <h1 className="mt-3 max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                    {!isLive ? (
-                        "Your page is nearly ready."
-                    ) : weekRedemptions ? (
-                        // The number is the proof, so it is also the way
-                        // to the rest of it: straight to How it's going
-                        // (docs/restyle/mockups/88). The whole sentence
-                        // is the link, not the digits -- "2" on its own
-                        // is a poor thing to hear read out.
-                        <Link
-                            href={`/business/${businessId}/analytics`}
-                            className="underline decoration-brand-accent decoration-2 underline-offset-[6px] hover:decoration-brand-paper"
-                        >
-                            {weekRedemptions} {weekRedemptions === 1 ? "person" : "people"} used
-                            your offer.
-                        </Link>
-                    ) : approvedOffers.length ? (
-                        "Quiet week. Your offer is live and waiting."
-                    ) : (
-                        "Put an offer up and give them a reason to come in."
-                    )}
-                </h1>
+                        <p className="mt-3 max-w-2xl text-[17px] text-brand-muted-on-ink">
+                            {stillSettingUp
+                                ? "Nothing live yet. Your street's waiting."
+                                : !isLive
+                                    ? "We are reading your page. Nothing to do but wait."
+                                    : `${today}. Here's who came in.`}
+                        </p>
+                    </div>
 
-                {isLive && (
+                    {/* One thing to press, and which one depends on
+                        whether there is a page to look at yet. */}
+                    <div className="flex flex-wrap gap-2.5">
+                        {stillSettingUp ? (
+                            bioLink && (
+                                <Button
+                                    render={<Link href={bioLink} target="_blank" rel="noreferrer" />}
+                                    nativeButton={false}
+                                    variant="outline"
+                                    className="min-h-[52px] rounded-full border-2 border-brand-paper bg-transparent px-[26px] font-heading text-[17px] font-extrabold text-brand-paper hover:bg-brand-paper/10"
+                                >
+                                    View my page
+                                </Button>
+                            )
+                        ) : (
+                            <Button
+                                render={<Link href={`${base}/offers/new`} />}
+                                nativeButton={false}
+                                className="min-h-[52px] rounded-full border-0 bg-brand-accent px-[26px] font-heading text-[17px] font-extrabold text-brand-ink hover:bg-brand-accent/90"
+                            >
+                                Drop an offer
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                {isLive && !stillSettingUp && (
                     <dl className="mt-8 grid gap-4 sm:grid-cols-3">
                         {[
                             {
@@ -709,7 +638,67 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 list of what we want from them. */}
             <FromYourEmail businessId={businessId} offer={fromEmail.offer} card={fromEmail.card} />
 
-            <BusinessOnboardingChecklist groups={checklist} setupHref={`/business/setup/${businessId}`} />
+            {/* The checklist, what is left of it when it is put away,
+                or the card that says it is done -- never more than one
+                (docs/restyle/mockups/91 to 93). */}
+            {showSetupDone ? (
+                <SetupDoneCard businessId={businessId} total={checklist.length} />
+            ) : stepsLeft > 0 ? (
+                /* The checklist, and beside it on a wide screen the
+                   numbers it is working towards -- below it on a phone
+                   (docs/restyle/mockups/91 and 93). Zeros included:
+                   the panel says what fills them rather than hiding
+                   until there is something to boast about.
+                
+                   Putting the card away does not put the numbers away
+                   with it. Hidden, the wide column is one line that
+                   brings it back, and "So far" stays where it was --
+                   otherwise Today is an empty screen for exactly the
+                   shop that needs it least. */
+                <div className="flex flex-wrap items-start gap-6">
+                    <div className="min-w-0 flex-[3_1_460px]">
+                        {checklistHidden ? (
+                            <FinishSettingUpLink businessId={businessId} left={stepsLeft} />
+                        ) : (
+                            <BusinessOnboardingChecklist businessId={businessId} steps={checklist} />
+                        )}
+                    </div>
+
+                    <section
+                        aria-labelledby="so-far"
+                        className="flex min-w-0 flex-[2_1_300px] flex-col gap-[18px] rounded-3xl bg-[#24221F] p-[26px]"
+                    >
+                        <h2 id="so-far" className="font-heading text-[22px] font-extrabold">
+                            So far
+                        </h2>
+
+                        <dl className="flex flex-wrap gap-3">
+                            {[
+                                { value: totalClaims ?? 0, label: "people grabbed an offer" },
+                                { value: stampsGiven ?? 0, label: "stamps given" },
+                                { value: pageViews ?? 0, label: "looked at your page" },
+                            ].map((tile) => (
+                                <div key={tile.label} className="min-w-0 flex-[1_1_180px]">
+                                    <dt className="sr-only">{tile.label}</dt>
+                                    <dd>
+                                        <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                            {tile.value}
+                                        </span>
+                                        <span className="mt-1 block text-sm text-brand-paper/60">
+                                            {tile.label}
+                                        </span>
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+
+                        <p className="text-sm text-brand-faint-on-ink">
+                            These fill up once your link is in your bio and a poster is in the
+                            window.
+                        </p>
+                    </section>
+                </div>
+            ) : null}
 
             {lowInventoryOffers.length > 0 && (
                 <Alert className="border-orange-200 bg-orange-50 text-orange-800">
@@ -725,206 +714,20 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 </Alert>
             )}
 
-            {isLive && (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Offer performance</CardTitle>
-                </CardHeader>
+            {/* Offer performance, Recent redemptions and Quick actions
+                were here. Today is the day, not a report: mockups 91 to
+                93 draw the numbers, the checklist and one way to drop
+                an offer, and nothing else.
 
-                <CardContent>
-                    {offers.length === 0 ? (
-                        <Alert>
-                            <AlertTitle>No offers yet</AlertTitle>
+                None of that is lost. Per-offer figures are on the offer
+                itself and under How it's going; the latest vouchers are
+                At the counter; and every quick action was a second door
+                to a place the rail already leads.
 
-                            <AlertDescription>
-                                Create your first offer to start reaching
-                                customers.
-                            </AlertDescription>
-
-                            <Button
-                                render={
-                                    <Link
-                                        href={`/business/${businessId}/offers/new`}
-                                    />
-                                }
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-5"
-                            >
-                                Create offer
-                            </Button>
-                        </Alert>
-                    ) : (
-                        <div className="space-y-5">
-                            {offers.slice(0, 5).map((offer) => {
-                                const usage =
-                                    offer.max_redemptions &&
-                                        offer.max_redemptions > 0
-                                        ? Math.min(
-                                            Math.round(
-                                                (offer.redemption_count /
-                                                    offer.max_redemptions) *
-                                                100,
-                                            ),
-                                            100,
-                                        )
-                                        : 0;
-
-                                return (
-                                    <div key={offer.id}>
-                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                            <div>
-                                                <h3 className="font-semibold">
-                                                    {offer.title}
-                                                </h3>
-
-                                                <Badge
-                                                    variant="outline"
-                                                    className={`mt-2 capitalize ${statusClass(
-                                                        offer.approval_status,
-                                                    )}`}
-                                                >
-                                                    {offer.approval_status}
-                                                </Badge>
-                                            </div>
-
-                                            <p className="text-sm font-semibold text-brand-accent-text">
-                                                {offer.redemption_count} claimed
-                                            </p>
-                                        </div>
-
-                                        {offer.max_redemptions !== null && (
-                                            <div className="mt-4">
-                                                <div className="flex justify-between text-xs text-brand-ink/70">
-                                                    <span>Usage limit</span>
-
-                                                    <span>
-                                                        {offer.redemption_count}{" "}
-                                                        of{" "}
-                                                        {offer.max_redemptions}
-                                                    </span>
-                                                </div>
-
-                                                <Progress
-                                                    value={usage}
-                                                    className="mt-2 h-2"
-                                                />
-                                            </div>
-                                        )}
-
-                                        <Separator className="mt-5" />
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-
-            )}
-
-            {isLive && (
-            <BusinessRecentRedemptions
-                businessId={businessId}
-                redemptions={recentRedemptions.map((redemption) => {
-                    const offer = Array.isArray(redemption.offers)
-                        ? redemption.offers[0]
-                        : redemption.offers;
-
-                    return {
-                        id: redemption.id,
-                        redemption_code: redemption.redemption_code,
-                        redeemed_at: redemption.redeemed_at,
-                        used_at: redemption.used_at,
-                        offer: offer
-                            ? {
-                                title: offer.title,
-                                discount: offer.discount,
-                            }
-                            : null,
-                    };
-                })}
-            />
-            )}
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Quick actions</CardTitle>
-                </CardHeader>
-
-                <CardContent className="flex flex-wrap gap-3">
-                    <Button
-                        render={
-                            <Link href={`/business/${businessId}/offers`} />
-                        }
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
-                    >
-                        Manage offers
-                    </Button>
-
-                    <Button
-                        render={
-                            <Link
-                                href={`/business/${businessId}/redemptions`}
-                            />
-                        }
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
-                    >
-                        View redemptions
-                    </Button>
-
-                    <Button
-                        render={
-                            <Link
-                                href={`/business/${businessId}/analytics`}
-                            />
-                        }
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
-                    >
-                        View analytics
-                    </Button>
-
-                    {/* Only once the page is public: the share images are
-                        built by a route that 404s for a business customers
-                        cannot see yet, so the dialog would open on two
-                        broken pictures. */}
-                    {isLive && (
-                        <SharePanel
-                            heading="Share your page"
-                            triggerLabel="Share your page"
-                            title={business.name}
-                            url={shareLink(businessPath(business))}
-                            caption={businessShareCaption({ businessName: business.name })}
-                            images={[
-                                {
-                                    label: "Story",
-                                    href: `${businessPath(business)}/story-image`,
-                                    filename: `${business.slug}-story.png`,
-                                    aspect: "aspect-[9/16]",
-                                },
-                                {
-                                    label: "Square post",
-                                    href: `${businessPath(business)}/post-image`,
-                                    filename: `${business.slug}-post.png`,
-                                    aspect: "aspect-square",
-                                },
-                            ]}
-                        />
-                    )}
-
-                    {/* No sales pack here. It is a thing we print to sell
-                        with, not a thing a business does with their own
-                        page — and this dashboard belongs to them even
-                        when an admin is the one looking at it. Admins
-                        reach it from Sales, through the demo business. */}
-                </CardContent>
-            </Card>
+                Sharing went with them. The page link is still copyable
+                from My page, which is where somebody goes to look at
+                the page anyway; the share pictures and the WhatsApp
+                hand-off are gone from the dashboard. */}
         </div>
     );
 }

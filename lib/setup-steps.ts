@@ -1,35 +1,48 @@
-// What is left to do on a business's page, in the order it is worth doing,
-// as plain data so the flow can be tested without rendering anything.
+// What is left to do on a business's page, in the order it is worth
+// doing, as plain data so the rules can be tested without rendering
+// anything.
 //
-// The same seven things the dashboard checklist counts. They are here
-// because setting a page up is a journey with a shape — one thing at a
-// time, a picture of what it is becoming — and a checklist is a list.
+// One list, read by two screens: the setup flow at
+// /business/setup/<id>, which walks them through it a step at a time,
+// and the checklist on Today (docs/restyle/mockups/91 to 93), which
+// shows the same eight as a card. Today used to build its own list of
+// eleven with its own words; there is one source now.
 
 export type SetupStepId =
-    | "logo"
     | "handle"
     | "colour"
+    | "logo"
     | "description"
-    | "address"
-    | "hours"
-    | "cover"
-    | "offer";
+    | "place"
+    | "bio_link"
+    | "offer"
+    | "poster";
 
 export type SetupState = {
-    hasLogo: boolean;
     // Both of these have an answer before anybody is asked -- the
     // handle from a trigger, the colour from a null meaning lime -- so
     // "done" is whether they have been asked, not whether there is a
     // value (20270329090000).
     choseHandle: boolean;
     choseColour: boolean;
+    hasLogo: boolean;
     hasDescription: boolean;
+    // One step on the page, two things in the database, and both are
+    // needed: an address with no hours is a door with no opening time.
     hasAddress: boolean;
     hasHours: boolean;
-    hasCover: boolean;
-    // Asked us to look, or already live: either way it is out of their hands.
-    sentForReview: boolean;
+    // Nothing can see inside somebody's Instagram bio, so this is the
+    // one step that cannot be worked out from what they have. Pressing
+    // "Copy my link" is taken as the answer -- it is the only moment we
+    // know about, and a step that can never be ticked is worse than one
+    // ticked a little early.
+    copiedLink: boolean;
     hasOffer: boolean;
+    hasPoster: boolean;
+    // Asked us to look, or already live: either way it is out of their
+    // hands. Not a step; read by the flow to know it is finished with
+    // them.
+    sentForReview: boolean;
 };
 
 export type SetupStep = {
@@ -39,20 +52,35 @@ export type SetupStep = {
     title: string;
     blurb: string;
     done: boolean;
-    // Whether the send button waits for it.
+    // Whether the shop reaches our queue without it.
     //
-    // The logo and the cover photo do not, because the page has a real
-    // answer without either: a monogram of the business's initials, and
-    // the cover's own empty state. Both steps offer "I'll add it later",
-    // and a skip that the send button then refuses to honour is worse
-    // than no skip at all — a business with no logo to hand, which is
-    // most small ones, could not go live at all.
+    // Still true, and worth saying plainly because the offer half of
+    // review went in 20270401090000: an offer goes up when the shop
+    // presses publish, but a *shop* is still read before customers can
+    // find it. queue_business_if_ready() in
+    // 20270123090000_the_queue_fills_itself.sql sets review_requested_at
+    // the moment a pending shop has a description, a location and
+    // hours, and three triggers call it. These flags are that same bar,
+    // in the app, and readyForReview() below must keep agreeing with it.
     //
-    // The other three do block, because a page with no description, no
-    // address and no hours is not a listing. Nothing here is a judgement
-    // about quality: every page is read before it goes live, and that is
-    // where a thin one gets its note.
+    // The logo does not block, because the page has a real answer
+    // without one: a monogram of the business's initials. The step
+    // offers "I'll add it later", and a skip the queue then refuses to
+    // honour is worse than no skip at all -- a business with no logo to
+    // hand, which is most small ones, could not go live at all. The
+    // handle, the colour, the bio link, the offer and the poster do not
+    // block either: none of them is part of being a listing somebody
+    // could use.
     blocksReview: boolean;
+    // Whether /business/setup walks them through it.
+    //
+    // That flow builds the page: the handle, the colour, the logo, the
+    // words, the door, and something to come in for. Putting a link in
+    // an Instagram bio and printing a poster are things you do once the
+    // page exists, and they are done away from the screen -- so they
+    // are on Today's checklist and not in the walkthrough. One list
+    // either way.
+    inSetupFlow: boolean;
 };
 
 const steps: {
@@ -61,6 +89,7 @@ const steps: {
     title: string;
     blurb: string;
     blocksReview: boolean;
+    inSetupFlow: boolean;
     done: (state: SetupState) => boolean;
 }[] = [
     {
@@ -70,71 +99,110 @@ const steps: {
         // thing here that is hard to change later: a handle that has
         // been in a bio and on a poster cannot quietly become another.
         blocksReview: false,
+        inSetupFlow: true,
         nav: "Your link",
-        title: "Your address on Promotello",
+        title: "Pick your handle",
         blurb: "This is the link for your Instagram bio. We have made one from your name — keep it or change it now.",
-        done: (state: SetupState) => state.choseHandle,
+        done: (state) => state.choseHandle,
     },
     {
         id: "colour",
         blocksReview: false,
+        inSetupFlow: true,
         nav: "Your colour",
         title: "Pick your colour",
         blurb: "It runs through your page, your offers and your stamp card. You can change it any time.",
-        done: (state: SetupState) => state.choseColour,
+        done: (state) => state.choseColour,
     },
     {
         id: "logo",
         blocksReview: false,
+        inSetupFlow: true,
         nav: "Logo",
         title: "Add your logo",
-        blurb: "Customers recognise you by it — on your page, your offers and your stamp card.",
+        blurb: "Or we use your initials.",
         done: (state) => state.hasLogo,
     },
     {
         id: "description",
         blocksReview: true,
+        inSetupFlow: true,
         nav: "About you",
         title: "Say what you're known for",
-        blurb: "Two or three sentences. This sits under your name wherever people find you.",
+        blurb: "A line or two in your own words.",
         done: (state) => state.hasDescription,
     },
     {
-        id: "address",
+        id: "place",
+        // Two columns, one step. The queue wants both, and asking for
+        // them separately made a page look half finished when the only
+        // thing missing was a closing time.
         blocksReview: true,
-        nav: "Address",
-        title: "Where to find you",
-        blurb: "So customers can get directions, and so you turn up when they browse your area.",
-        done: (state) => state.hasAddress,
+        inSetupFlow: true,
+        nav: "Where you are",
+        title: "Add your address and hours",
+        blurb: "So people can find the door.",
+        done: (state) => state.hasAddress && state.hasHours,
     },
     {
-        id: "hours",
-        blocksReview: true,
-        nav: "Hours",
-        title: "When you're open",
-        blurb: "Shown on your page, so nobody arrives at a closed door.",
-        done: (state) => state.hasHours,
-    },
-    {
-        id: "cover",
+        id: "bio_link",
         blocksReview: false,
-        nav: "Cover photo",
-        title: "The photo across the top",
-        blurb: "The photo across the top of your page. Your shop front, counter or best dish.",
-        done: (state) => state.hasCover,
+        inSetupFlow: false,
+        nav: "Your bio",
+        title: "Put your link in your Instagram bio",
+        blurb: "Copy it, paste it, done.",
+        done: (state) => state.copiedLink,
     },
     {
         id: "offer",
         blocksReview: false,
+        inSetupFlow: true,
         nav: "First offer",
-        title: "Give people a reason to come in",
-        blurb: "Your first offer goes on your page, and on a poster for your window.",
+        title: "Drop your first offer",
+        blurb: "A reason to walk in today.",
         done: (state) => state.hasOffer,
+    },
+    {
+        id: "poster",
+        blocksReview: false,
+        inSetupFlow: false,
+        nav: "Poster",
+        title: "Print a poster for your window",
+        blurb: "One poster is all you need to start.",
+        done: (state) => state.hasPoster,
     },
 ];
 
+// A shop that has done none of it. Exported because three places need
+// a blank slate -- the marketing walkthrough, the "add a business"
+// step and the tests -- and each used to keep its own copy, which is
+// three things to remember when a step is added.
+export const NOTHING_DONE: SetupState = {
+    choseHandle: false,
+    choseColour: false,
+    hasLogo: false,
+    hasDescription: false,
+    hasAddress: false,
+    hasHours: false,
+    copiedLink: false,
+    hasOffer: false,
+    hasPoster: false,
+    sentForReview: false,
+};
+
 export function setupSteps(state: SetupState): SetupStep[] {
     return steps.map(({ done, ...step }) => ({ ...step, done: done(state) }));
+}
+
+// The ones /business/setup walks through, in the same order.
+export function setupFlowSteps(state: SetupState): SetupStep[] {
+    return setupSteps(state).filter((step) => step.inSetupFlow);
+}
+
+// The next thing worth doing, which is the one the checklist lights up
+// and the only one with a filled button on it.
+export function nextStep(list: SetupStep[]) {
+    return list.find((step) => !step.done) ?? null;
 }
 
 // Everything the page needs before it can be sent, whatever order it was

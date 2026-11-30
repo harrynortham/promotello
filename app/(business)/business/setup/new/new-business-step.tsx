@@ -14,7 +14,7 @@ import { FieldError, invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requiredText } from "@/lib/validation";
-import { setupSteps } from "@/lib/setup-steps";
+import { NOTHING_DONE, setupSteps } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import { welcomeNewBusiness } from "@/app/(business)/onboarding/actions";
@@ -51,17 +51,7 @@ type UnclaimedPage = {
 // Nothing is done yet, and nothing can be: the steps are shown so the
 // shape of what's coming is visible, but there is no business to jump
 // between them with.
-const nothingDone = setupSteps({
-    hasLogo: false,
-    choseHandle: false,
-    choseColour: false,
-    hasDescription: false,
-    hasAddress: false,
-    hasHours: false,
-    hasCover: false,
-    sentForReview: false,
-    hasOffer: false,
-});
+const nothingDone = setupSteps(NOTHING_DONE);
 
 export function NewBusinessStep({
     firstName,

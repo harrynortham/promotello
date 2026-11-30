@@ -17,10 +17,20 @@ import { createClient } from "@/utils/supabase/server";
 const funnelStep: Partial<Record<SetupStepId, FunnelStepId>> = {
     logo: "logo_added",
     description: "description_added",
-    address: "address_added",
-    hours: "hours_added",
-    cover: "cover_added",
+    // The address and the hours are one step on the page now
+    // (20270408090000), but they stayed two milestones on the chart --
+    // renaming or merging one would break the comparison with
+    // everything recorded before. Finishing the step records both,
+    // which is what it has always meant: the step is not done until
+    // both are in.
+    place: "address_added",
     offer: "first_offer_published",
+};
+
+// The second milestone the merged step records, so the funnel keeps
+// both columns it has always had.
+const alsoRecords: Partial<Record<SetupStepId, FunnelStepId>> = {
+    place: "hours_added",
 };
 
 // Finishing this is already written down — an approved offer is in the
@@ -75,4 +85,15 @@ export async function recordSetupStep(
         event,
         metadata,
     });
+
+    const second = alsoRecords[step];
+
+    if (second) {
+        await trackOnboarding(second, {
+            businessId,
+            userId: user.id,
+            event,
+            metadata,
+        });
+    }
 }
