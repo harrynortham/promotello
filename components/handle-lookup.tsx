@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normaliseHandle } from "@/lib/reserved-handles";
 
-// "Looking for a shop? Type its handle." on the 404
+// "Looking for a place? Type its handle." on the 404
 // (docs/restyle/mockups/61-404-page.html).
 //
 // It goes to /@<handle> and lets that page decide: a live one renders,
@@ -31,7 +31,7 @@ export function HandleLookup() {
             }}
         >
             <Label htmlFor="handle-lookup" className="text-brand-paper">
-                Looking for a shop? Type its handle.
+                Looking for a place? Type its handle.
             </Label>
 
             <div className="mt-3 flex items-center gap-2">

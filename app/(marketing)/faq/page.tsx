@@ -242,7 +242,7 @@ export default function BusinessFaqPage() {
                     </h1>
 
                     <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
-                        The things shop owners ask before they sign up. If yours isn&apos;t here,
+                        The things business owners ask before they sign up. If yours isn&apos;t here,
                         ask and a person will answer.
                     </p>
 

@@ -207,7 +207,7 @@ export function DemoSides() {
                             ],
                             [
                                 "Who's new and who came back",
-                                "The difference between a busy day and a growing shop.",
+                                "The difference between a busy day and a growing business.",
                             ],
                             [
                                 "Your live offer, as they see it",

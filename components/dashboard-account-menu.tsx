@@ -19,7 +19,7 @@ import { useIsPlatformAdmin, useSignOut } from "@/components/site/user-menu";
 // (docs/restyle/mockups/84, 86).
 //
 // The same links as the site header's menu, minus "Business
-// dashboard": you are in it. "Switch shop" is only there for somebody
+// dashboard": you are in it. "Switch place" is only there for somebody
 // who has more than one, and goes to the chooser rather than nesting
 // nineteen shops in a dropdown.
 //
@@ -55,9 +55,9 @@ function MenuLinks({
                 <li>
                     <Link href="/business/dashboard" role="menuitem" className={item} onClick={onNavigate}>
                         <FiRepeat aria-hidden="true" className="size-5" />
-                        <span className="flex-1">Switch shop</span>
+                        <span className="flex-1">Switch place</span>
                         <span className="text-[13px] font-normal text-[#4F4A42]">
-                            {shopCount} shops
+                            {shopCount} places
                         </span>
                     </Link>
                 </li>

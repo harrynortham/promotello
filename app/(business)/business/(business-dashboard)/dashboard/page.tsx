@@ -290,7 +290,7 @@ function AddAnother() {
 const promises = [
     "Free to start. No card needed.",
     "Your page goes live the moment you finish setting it up. No waiting on us.",
-    "Add staff, more offers and a second shop whenever you like.",
+    "Add staff, more offers and a second place whenever you like.",
 ];
 
 const firstSteps = (trialLength: string) => [

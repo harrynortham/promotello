@@ -799,7 +799,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                             the link we send and only by that: the token
                             is what says this business was written to on
                             purpose, and a form on a public page invites
-                            everybody else to ask about a shop that is
+                            everybody else to ask about a place that is
                             not theirs.
                             
                             The offers section itself stays on an

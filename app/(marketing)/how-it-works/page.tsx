@@ -421,7 +421,7 @@ export default async function HowItWorksPage() {
                             </h2>
 
                             <p className="mt-4 max-w-xl text-lg leading-8 text-[#D9D4C8]">
-                                Make a login, add your shop, drop your first offer. That&apos;s the
+                                Make a login, add your place, drop your first offer. That&apos;s the
                                 lot.
                             </p>
                         </div>

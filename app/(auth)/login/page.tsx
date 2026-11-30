@@ -64,7 +64,7 @@ function LoginContent() {
                         </h1>
 
                         <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
-                            Sign in to your shop, or to your offers and stamp cards.
+                            Sign in to your place, or to your offers and stamp cards.
                         </p>
 
                         {hasLinkError && (

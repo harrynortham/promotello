@@ -102,7 +102,7 @@ const questions = [
         answer: "Any time, from Billing in your dashboard, and your plan runs to the end of the period you have paid for. Dropping to Free keeps your newest offer live and pauses the rest rather than deleting them, and they come back the moment you do. Stamp cards already in people's phones keep working; you just cannot take on new members until you are back on Pro.",
     },
     {
-        question: "What's a founding shop?",
+        question: "What's a founding business?",
         answer: `One of ${foundingOffer()}.`,
     },
     {

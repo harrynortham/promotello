@@ -25,7 +25,7 @@ export function BusinessClosedNotice({ name }: { name: string }) {
                     </h1>
 
                     <p className="mt-5 max-w-md text-lg leading-8 text-brand-ink/70">
-                        The shop may well still be there &mdash; it&rsquo;s the Promotello
+                        The place may well still be there &mdash; it&rsquo;s the Promotello
                         page that has gone. Any stamps or vouchers you collected stay in
                         your account.
                     </p>

@@ -33,7 +33,7 @@ export default function AboutPage() {
 
                     <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
                         Promotello is a small company with one job: getting people through the
-                        doors of local shops, and showing the owner it happened.
+                        doors of local businesses, and showing the owner it happened.
                     </p>
                 </Section>
 
@@ -45,7 +45,7 @@ export default function AboutPage() {
 
                         <div className="mt-6 flex max-w-2xl flex-col gap-5 text-[17px] leading-8 text-brand-ink/75">
                             <p>
-                                Every high street has the same problem. A shop does the hard part
+                                Every high street has the same problem. A business does the hard part
                                 — makes something worth coming back for — and then has to hope
                                 somebody walks past at the right moment. The tools that promise to
                                 fix it either cost more than a quiet week earns, or they count
@@ -113,7 +113,7 @@ export default function AboutPage() {
 
                         <p className="mt-5 max-w-2xl text-lg leading-8">
                             We&apos;re starting in Bristol, one street at a time, so that every
-                            shop on it gets our full attention.
+                            business on it gets our full attention.
                         </p>
                     </div>
                 </Section>

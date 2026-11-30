@@ -13,17 +13,21 @@ import { join } from "node:path";
 // where "shop" is literally a shop.
 
 const roots = ["app", "lib", "components"];
+
+// Lists of trades and icon keywords. Every "shop" in them is a trade
+// a business might pick -- "diy shop", "cake shop" -- and none of it
+// is a sentence anybody reads.
+const DATA = /google-places|cover-icon-shapes|cover-colours|reserved-handles/;
 const SKIP = /node_modules|\.next|tests?\//;
 
 // The generic uses. "Shops" plural in a list of trades is allowed by
 // LITERAL below; this catches it standing in for "businesses".
-const BANNED =
-    /\b(your|this|the|a|another|my|each|every|per|one)\s+shop\b|\bshop's\b|\bshops\b|\bat the counter\b|\bat the till\b|\bRun a shop\b/i;
+const BANNED = /\bshops?\b|\bshop's\b|\bat the counter\b|\bat the till\b/i;
 
 // Where "shop" is the trade, not the product's word for a business.
 // A barber shop is a barber shop whoever is reading.
 const LITERAL =
-    /coffee shop|barber shop|barber's shop|print shop|butcher shop|chip shop|fish and chip shop|farm shop|sweet shop|pet shop|charity shop|bike shop|bicycle shop|cycle shop|record shop|book shop|gift shop|toy shop|vape shop|wine shop|bottle shop|sandwich shop|kebab shop|dessert shop|craft shop|plant shop|watch shop|vintage shop|workshop|shopping|shopify|shopfront|zero waste shop|head shop/i;
+    /coffee shop|barber shop|barber's shop|print[ -]shop|butcher shop|chip shop|fish and chip shop|farm shop|sweet shop|pet shop|charity shop|bike shop|bicycle shop|cycle shop|record shop|book shop|gift shop|toy shop|vape shop|wine shop|bottle shop|sandwich shop|kebab shop|dessert shop|craft shop|plant shop|watch shop|vintage shop|workshop|shopping|shopify|shopfront|zero waste shop|head shop/i;
 
 // Lists of trades, where shops are one of several and belong.
 const TRADE = "cafes?|caf[\u00e9e]s?|restaurants?|salons?|barbers?|pubs?|gyms?|businesses";
@@ -50,6 +54,11 @@ test("the word for a business is not \"shop\"", () => {
         for (const path of files(root)) {
             // This file quotes the phrasings it bans.
             if (path.includes("the-word-is-place")) continue;
+            if (DATA.test(path)) continue;
+
+            // Block comments run over many lines, and the lines in
+            // the middle do not start with anything.
+            let inBlockComment = false;
 
             readFileSync(path, "utf8")
                 .split("\n")
@@ -58,16 +67,52 @@ test("the word for a business is not \"shop\"", () => {
                     // the product. Identifiers are not words either --
                     // shop.id and useMyShops() stay (docs/VOICE.md is
                     // about what a person reads).
-                    if (/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line)) return;
+                    const opens = /\{?\/\*/.test(line);
+                    const closes = /\*\//.test(line);
 
-                    const copy = [
-                        ...line.matchAll(/"([^"]{4,})"|'([^']{4,})'|`([^`]{4,})`/g),
-                    ]
-                        .flatMap((m) => [m[1], m[2], m[3]])
-                        .filter(Boolean)
-                        .concat([...line.matchAll(/>([^<>{}]{4,})</g)].map((m) => m[1]));
+                    if (inBlockComment) {
+                        if (closes) inBlockComment = false;
+                        return;
+                    }
 
-                    for (const text of copy) {
+                    if (opens && !closes) {
+                        inBlockComment = true;
+                        return;
+                    }
+
+                    if (/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line) || (opens && closes)) return;
+
+                    // The whole line, not just text that happens
+                    // to sit between its tags on one line. The first
+                    // version read `>text<` and quoted strings only,
+                    // so JSX prose on a line of its own -- which is
+                    // most of the copy on a marketing page -- was
+                    // invisible to it. Six live strings on the home
+                    // page went through that gap.
+                    const code =
+                        /^\s*(import|export|const|let|var|function|return|type|interface|await|async|if|for|while)\b/.test(
+                            line,
+                        ) ||
+                        /[{}();=,:]\s*$/.test(line.trim()) ||
+                        /\$\{|=>|^\s*[\w"']+\s*:/.test(line) ||
+                        // A bare expression: `shop.stillSettingUp` on
+                        // a line of its own is a ternary's condition,
+                        // not a sentence.
+                        /^\s*[\w$]+(\.[\w$]+)+\s*$/.test(line);
+
+                    const copy = code
+                        ? [
+                              ...[...line.matchAll(/"([^"]{4,})"|'([^']{4,})'|`([^`]{4,})`/g)]
+                                  .flatMap((m) => [m[1], m[2], m[3]])
+                                  .filter(Boolean),
+                              ...[...line.matchAll(/>([^<>{}]{4,})</g)].map((m) => m[1]),
+                          ]
+                        : [line.replace(/<[^>]*>/g, " ")];
+
+                    for (const raw of copy) {
+                        // What is interpolated is code, not copy.
+                        const text = raw.replace(/\$\{[^}]*\}/g, " ");
+
                         if (!BANNED.test(text)) continue;
                         if (LITERAL.test(text)) continue;
                         if (A_LIST_OF_TRADES.test(text)) continue;
