@@ -2,17 +2,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { FiArrowRight, FiBell } from "react-icons/fi";
+import { FiArrowRight, FiBriefcase, FiCreditCard, FiUsers } from "react-icons/fi";
 
 import { HelpAndLegalLinks } from "@/components/site/footers";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { CardStackLoading } from "@/components/dashboard-skeletons";
+import { DarkPageLoading } from "@/components/dashboard-skeletons";
 import { CURRENT_SUBSCRIPTION_STATUSES } from "@/lib/billing";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
+import { siteUrl } from "@/lib/site";
+import { ChangeHandle } from "./change-handle";
 import { CloseBusiness } from "./close-business";
+import { NotificationSwitches, type NotificationSettings } from "./notification-switches";
+import { ReopenBusiness } from "./reopen-business";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -54,7 +56,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
 
     const { data: business } = await supabase
         .from("businesses")
-        .select("id, name, closed_at")
+        .select("id, name, closed_at, business_handles ( handle, is_current )")
         .eq("id", businessId)
         .single();
 
@@ -106,18 +108,68 @@ async function SettingsContent({ params, searchParams }: PageProps) {
               .is("finished_at", null)
         : { count: 0 };
 
+    // The row may not exist yet: the defaults in the table are what a
+    // business gets until somebody touches a switch, so they are what
+    // the page shows (20261030090000).
+    const { data: saved } = await supabase
+        .from("business_notification_settings")
+        .select("daily_summary_enabled, offer_fully_claimed_enabled, low_inventory_enabled, low_inventory_threshold")
+        .eq("business_id", businessId)
+        .maybeSingle();
+
+    const notifications: NotificationSettings = saved ?? {
+        daily_summary_enabled: false,
+        offer_fully_claimed_enabled: true,
+        low_inventory_enabled: true,
+        low_inventory_threshold: 10,
+    };
+
     const teammates = ((members ?? []) as { user_id: string; email: string }[])
         .filter((member) => member.user_id !== user.id)
         .map((member) => member.email);
 
+    const handle =
+        ((business.business_handles ?? []) as { handle: string; is_current: boolean }[]).find(
+            (one) => one.is_current,
+        )?.handle ?? null;
+
+    const siteHost = siteUrl.replace(/^https?:\/\//, "");
+
+    // Theirs, not the business's: the same row the account pages
+    // read. Shown here because this is where somebody looks for it,
+    // and changed there, because one copy of a thing is enough.
+    const identities = (user.identities ?? []).map((identity) => identity.provider);
+    const signInName =
+        typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+
+    const elsewhere = [
+        {
+            href: `/business/${businessId}/edit`,
+            icon: FiBriefcase,
+            title: "Business profile",
+            line: "Name, address, hours",
+        },
+        {
+            href: `/business/${businessId}/billing`,
+            icon: FiCreditCard,
+            title: "Billing",
+            line: "Your plan, payments and receipts",
+        },
+        {
+            href: `/business/${businessId}/team`,
+            icon: FiUsers,
+            title: "Team",
+            line: "Invites and roles",
+        },
+    ];
+
     return (
         <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-
-            <p className="mt-3 max-w-2xl text-brand-ink/65">
-                Who hears from us when a customer claims something, and what happens to
-                {" "}{business.name} if you ever stop. Worth a minute now, so the right
-                person is the one being told.
+            <h1 className="font-heading text-[clamp(30px,4vw,40px)] font-extrabold leading-[1] tracking-[-1.2px]">
+                Settings
+            </h1>
+            <p className="mt-3 max-w-2xl text-[#D9D4C8]">
+                Your sign-in, what we email you about, and the big switches.
             </p>
 
             {error && errorMessages[error] && (
@@ -127,67 +179,183 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                 </Alert>
             )}
 
-            <Card className="mt-8 rounded-xl border-brand-ink/10">
-                <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex gap-4">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent-text">
-                            <FiBell aria-hidden="true" className="size-5" />
-                        </span>
+            <div className="mt-8 flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_440px] flex-col gap-6">
+                    {/* 1. Theirs, not the business's. */}
+                    <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">
+                            Your sign-in
+                        </h2>
 
-                        <div>
-                            <h2 className="font-semibold">Notifications</h2>
-                            <p className="mt-1 text-sm leading-6 text-brand-ink/70">
-                                Your daily summary, and alerts when an offer is fully claimed
-                                or running low.
-                            </p>
+                        <dl className="mt-5 flex flex-col gap-4">
+                            <div>
+                                <dt className="text-sm text-[#A8A39A]">Your name</dt>
+                                <dd className="mt-1 text-[15px]">{signInName || "Not set"}</dd>
+                            </div>
+
+                            <div>
+                                <dt className="text-sm text-[#A8A39A]">Email you sign in with</dt>
+                                <dd className="mt-1 text-[15px]">{user.email}</dd>
+                                <p className="mt-1 text-sm text-[#A8A39A]">
+                                    We send your 6-digit code here.
+                                </p>
+                            </div>
+
+                            {/* Status only. Supabase can link and unlink an
+                                identity, but nothing in this app does it
+                                yet -- components/social-sign-in.tsx only
+                                signs in -- and a Connect button that does
+                                nothing is worse than none. */}
+                            <div>
+                                <dt className="text-sm text-[#A8A39A]">Also sign in with</dt>
+                                <dd className="mt-2 flex flex-wrap gap-2">
+                                    {["google", "apple"].map((provider) => (
+                                        <span
+                                            key={provider}
+                                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm ${
+                                                identities.includes(provider)
+                                                    ? "bg-brand-accent text-brand-on-accent"
+                                                    : "bg-brand-paper/10 text-[#A8A39A]"
+                                            }`}
+                                        >
+                                            {provider === "google" ? "Google" : "Apple"}
+                                            {identities.includes(provider) ? " · connected" : " · not connected"}
+                                        </span>
+                                    ))}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <Link
+                            href="/account/profile"
+                            className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-11 px-4 text-sm font-medium"
+                        >
+                            Change these
+                            <FiArrowRight aria-hidden="true" />
+                        </Link>
+                    </section>
+
+                    {/* 2. The three the product sends. */}
+                    <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">
+                            What we tell you about
+                        </h2>
+                        <p className="mt-2 text-sm leading-6 text-[#A8A39A]">
+                            Emails to every owner and admin of {business.name}.
+                        </p>
+
+                        <div className="mt-3">
+                            <NotificationSwitches businessId={businessId} initial={notifications} />
                         </div>
+                    </section>
+
+                    {/* 3. */}
+                    <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">
+                            Your handle
+                        </h2>
+
+                        <div className="mt-4">
+                            <ChangeHandle businessId={businessId} handle={handle} siteHost={siteHost} />
+                        </div>
+                    </section>
+
+                    {/* 4. Closing is the real version of the mockup's
+                        "Hide my page for now": one flag, reversible,
+                        nothing deleted (20261207150000). Owner only,
+                        here and in the database. */}
+                    {isOwner && (
+                        <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                            <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">
+                                Take a break
+                            </h2>
+
+                            {business.closed_at ? (
+                                <>
+                                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D9D4C8]">
+                                        {business.name} is hidden from customers. Its offers are not
+                                        showing and nobody new can join its stamp card. Nothing has
+                                        been deleted, and everything people already collected is
+                                        still theirs.
+                                    </p>
+                                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#A8A39A]">
+                                        Opening it again puts it back as it was. Your plan is not
+                                        restored with it — it was cancelled when you closed, so
+                                        you would need to start it again on Billing.
+                                    </p>
+
+                                    <div className="mt-5">
+                                        <ReopenBusiness businessId={businessId} />
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D9D4C8]">
+                                        Hides {business.name} from customers: it leaves the
+                                        listings, its offers stop showing and nobody new can join
+                                        its stamp card. Nothing is deleted, people keep what they
+                                        have collected, and you can open it again whenever you
+                                        like. Anything else you run is untouched.
+                                    </p>
+
+                                    <div className="mt-5">
+                                        <CloseBusiness
+                                            businessId={businessId}
+                                            businessName={business.name}
+                                            teammates={teammates}
+                                            hasSubscription={Boolean(subscription)}
+                                            cardHolders={cardHolders ?? 0}
+                                            posters={posters ?? 0}
+                                            followers={followers ?? 0}
+                                        />
+                                    </div>
+                                </>
+                            )}
+                        </section>
+                    )}
+
+                    {/* The footer's links, for a phone: there is no footer
+                        bar in the dashboard, because one would sit on top
+                        of the tab bar (docs/restyle/mockups/83). Sign out
+                        is not here -- the account menu has it. */}
+                    <div className="lg:hidden">
+                        <HelpAndLegalLinks />
                     </div>
+                </div>
 
-                    <Button
-                        render={<Link href={`/business/${businessId}/settings/notifications`} />}
-                        nativeButton={false}
-                        variant="outline"
-                        className="shrink-0"
-                    >
-                        Change
-                        <FiArrowRight aria-hidden="true" />
-                    </Button>
-                </CardContent>
-            </Card>
+                {/* 6. */}
+                <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-3 rounded-[24px] bg-[#24221F] p-6">
+                    <h2 className="font-heading text-lg font-extrabold tracking-[-0.3px]">
+                        Looking for something else?
+                    </h2>
 
-            {/* Only an owner, and only for this one business: running several
-                means closing one must never read as closing the account. */}
-            {isOwner && !business.closed_at && (
-                <section className="mt-10 rounded-xl border border-brand-accent-text/30 bg-white p-6">
-                    <h2 className="text-lg font-semibold">Close this business</h2>
+                    {elsewhere.map((link) => {
+                        const Icon = link.icon;
 
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/70">
-                        Takes {business.name} off Promotello: it leaves the directory, its
-                        offers stop showing and nobody new can join its stamp card.
-                        Nothing is deleted, customers keep what they have collected, and
-                        you can reopen it whenever you like. Anything else you run is
-                        untouched.
-                    </p>
+                        return (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className="group flex items-start gap-3 rounded-[14px] p-3 hover:bg-brand-paper/5"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-paper/10"
+                                >
+                                    <Icon className="size-4" />
+                                </span>
 
-                    <div className="mt-5">
-                        <CloseBusiness
-                            businessId={businessId}
-                            businessName={business.name}
-                            teammates={teammates}
-                            hasSubscription={Boolean(subscription)}
-                            cardHolders={cardHolders ?? 0}
-                            posters={posters ?? 0}
-                            followers={followers ?? 0}
-                        />
-                    </div>
-                </section>
-            )}
+                                <span className="min-w-0">
+                                    <span className="block text-[15px] font-semibold">{link.title}</span>
+                                    <span className="block text-sm text-[#A8A39A]">{link.line}</span>
+                                </span>
+                            </Link>
+                        );
+                    })}
+                </aside>
+            </div>
 
-            {/* The footer's links, for a phone: there is no footer bar
-                in the dashboard, because one would sit on top of the
-                tab bar (docs/restyle/mockups/83). Sign out is not
-                here -- the account menu has it, and once is enough. */}
-            <div className="mt-10">
+            <div className="mt-10 hidden lg:block">
                 <HelpAndLegalLinks />
             </div>
         </div>
@@ -196,7 +364,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
 
 export default function BusinessSettingsPage(props: PageProps) {
     return (
-        <Suspense fallback={<CardStackLoading cards={2} eyebrow={false} action={false} />}>
+        <Suspense fallback={<DarkPageLoading cards={4} side={1} />}>
             <SettingsContent {...props} />
         </Suspense>
     );

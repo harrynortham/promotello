@@ -63,6 +63,7 @@ test("signing up asks for an account; signing in doesn't", async ({ page }) => {
     });
 
     await page.goto("/signup");
+    await page.locator("#signup-name").fill("E2E Tester");
     await page.locator("#signup-email").fill(`e2e-signup-${Date.now()}@test.internal`);
     await page.getByRole("button", { name: "Email me a code" }).click();
     await page.locator("#signup-code").waitFor();

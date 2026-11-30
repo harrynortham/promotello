@@ -104,6 +104,7 @@ export function BillingHelp() {
     return (
         <HowItWorksDialog
             label="Help"
+            triggerClassName="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
             title="Billing help"
             description="Plans, payments and invoices, and how to reach us."
             numbered={false}

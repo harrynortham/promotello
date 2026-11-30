@@ -32,6 +32,8 @@ import { UserAvatar } from "@/components/site/user-avatar";
 import { initialsFor } from "@/lib/user-profile";
 import { createClient } from "@/utils/supabase/client";
 import { handOverBusiness, inviteTeamMember, type InviteResult } from "./actions";
+import { invitableRoles, roleName } from "@/lib/team-roles";
+import { StaffGuideCard, WhoCanDoWhat } from "./side-cards";
 import { TeamHowItWorks } from "./how-it-works";
 
 type Member = {
@@ -70,16 +72,19 @@ type ConfirmationAction =
     }
     | null;
 
+// The page is dark now (docs/restyle/mockups/72), and these were
+// light-theme pills: purple-800 on purple-100 reads as near-black on
+// near-black once the card behind it is #24221F.
 function roleBadgeClass(role: Member["role"]) {
     if (role === "owner") {
-        return "border-purple-200 bg-purple-100 text-purple-800";
+        return "border-transparent bg-brand-accent text-brand-on-accent";
     }
 
     if (role === "admin") {
-        return "border-blue-200 bg-blue-100 text-blue-800";
+        return "border-brand-paper/25 bg-brand-paper/10 text-brand-paper";
     }
 
-    return "border-slate-200 bg-slate-100 text-slate-700";
+    return "border-brand-paper/15 bg-transparent text-[#D9D4C8]";
 }
 
 export default function TeamManagement({
@@ -226,6 +231,47 @@ export default function TeamManagement({
         setConfirmationAction(null);
     }
 
+    // A fresh token and another seven days. The rules -- owner only,
+    // not already accepted, inside the same ten-an-hour limit as
+    // creating one -- are in resend_business_invitation
+    // (20270413090000), so a refusal here is the database's answer
+    // rather than this page's opinion.
+    async function sendAgain(invitationId: string) {
+        setActiveId(invitationId);
+        setErrorMessage("");
+        setSuccessMessage("");
+
+        const { data, error } = await createClient().rpc("resend_business_invitation", {
+            requested_invitation_id: invitationId,
+        });
+
+        if (error) {
+            setErrorMessage(error.message);
+            setActiveId("");
+            return;
+        }
+
+        setInvitations((current) =>
+            current.map((invitation) =>
+                invitation.id === invitationId
+                    ? { ...invitation, expires_at: data.expires_at, created_at: data.created_at }
+                    : invitation,
+            ),
+        );
+
+        setShareLink({
+            url: `${window.location.origin}/invite/${data.invitation_token}`,
+            // The email is sent by the server action, not by this;
+            // sending again issues the link and says so plainly
+            // rather than claiming an email nobody watched leave.
+            emailSent: false,
+            handOver: false,
+        });
+
+        setSuccessMessage("Sent again. The old link has stopped working.");
+        setActiveId("");
+    }
+
     async function revokeInvitation(invitationId: string) {
         setActiveId(invitationId);
         setErrorMessage("");
@@ -274,11 +320,11 @@ export default function TeamManagement({
     );
 
     return (
-        <div className="text-brand-ink">
+        <div className="text-brand-paper">
             <div>
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent">
                             Team management
                         </p>
 
@@ -286,7 +332,7 @@ export default function TeamManagement({
                             {businessName} team
                         </h1>
 
-                        <p className="mt-3 max-w-2xl text-brand-ink/65">
+                        <p className="mt-3 max-w-2xl text-[#D9D4C8]">
                             Anyone serving customers can scan a voucher without borrowing
                             your login. Invite them here, choose what each person can
                             reach, and take it back the day they leave.
@@ -298,7 +344,10 @@ export default function TeamManagement({
                     </div>
                 </header>
 
-                <div className="mt-8 space-y-4">
+                <div className="mt-8 flex flex-wrap items-start gap-6">
+                  <div className="flex min-w-0 flex-[3_1_460px] flex-col">
+
+                <div className="space-y-4 empty:hidden [&:not(:has(*))]:hidden">
                     {errorMessage && (
                         <Alert variant="destructive">
                             <AlertTitle>Something went wrong</AlertTitle>
@@ -318,7 +367,7 @@ export default function TeamManagement({
                                         : "We couldn't send the email, so share this link with them directly:"}
                                 </p>
                                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                                    <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-xs text-brand-ink">
+                                    <code className="min-w-0 flex-1 truncate rounded-lg bg-[#24221F] px-3 py-2 text-xs text-brand-ink">
                                         {shareLink.url}
                                     </code>
                                     <Button type="button" variant="outline" size="sm" onClick={copyShareLink}>
@@ -337,7 +386,7 @@ export default function TeamManagement({
                     )}
                 </div>
 
-                <Card className="mt-10 border-brand-ink/10">
+                <Card className="border-brand-paper/10 bg-[#24221F] text-brand-paper">
                     <CardHeader>
                         <CardTitle>Invite a team member</CardTitle>
                     </CardHeader>
@@ -356,23 +405,37 @@ export default function TeamManagement({
                                 />
                             </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="role">Role</Label>
+                            <fieldset className="space-y-2">
+                                <legend className="text-sm font-medium">What they can do</legend>
 
-                                <Select name="role" defaultValue="member">
-                                    <SelectTrigger id="role">
-                                        <SelectValue
-                                            placeholder="Select a role"
-                                            className="capitalize"
-                                        />
-                                    </SelectTrigger>
+                                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                                    {invitableRoles.map((role) => (
+                                        <label
+                                            key={role.key}
+                                            className="flex cursor-pointer items-start gap-3 rounded-[18px] border border-brand-paper/15 p-4 has-[:checked]:border-brand-accent-text has-[:checked]:bg-brand-accent/5"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="role"
+                                                value={role.key}
+                                                defaultChecked={role.key === "member"}
+                                                className="mt-1 size-4 shrink-0 accent-brand-accent-text"
+                                            />
 
-                                    <SelectContent>
-                                        <SelectItem value="member">Member</SelectItem>
-                                        <SelectItem value="admin">Admin</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                                            <span className="min-w-0">
+                                                <span className="block font-semibold">{role.name}</span>
+                                                <span className="mt-1 block text-sm leading-6 text-[#A8A39A]">
+                                                    {role.summary}
+                                                </span>
+                                            </span>
+                                        </label>
+                                    ))}
+                                </div>
+
+                                <p className="pt-1 text-sm text-[#D9D4C8]">
+                                    They get an email with a link. No password to set up.
+                                </p>
+                            </fieldset>
 
                             <Button
                                 size="lg"
@@ -380,22 +443,20 @@ export default function TeamManagement({
                                 disabled={isSubmitting}
                                 variant="default"
                             >
-                                {isSubmitting
-                                    ? "Sending invitation…"
-                                    : "Send invitation"}
+                                {isSubmitting ? "Sending…" : "Send the invite"}
                             </Button>
                         </form>
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-brand-ink/10">
+                <Card className="mt-8 border-brand-paper/10 bg-[#24221F] text-brand-paper">
                     <CardHeader>
                         <CardTitle>Current members</CardTitle>
                     </CardHeader>
 
                     <CardContent className="space-y-4">
                         {members.length === 0 ? (
-                            <p className="text-sm text-brand-ink/70">
+                            <p className="text-sm text-[#A8A39A]">
                                 No team members found.
                             </p>
                         ) : (
@@ -414,11 +475,11 @@ export default function TeamManagement({
 
                                                 <Badge
                                                     variant="outline"
-                                                    className={`mt-2 capitalize ${roleBadgeClass(
+                                                    className={`mt-2 ${roleBadgeClass(
                                                         member.role,
                                                     )}`}
                                                 >
-                                                    {member.role}
+                                                    {roleName(member.role)}
                                                 </Badge>
                                             </div>
                                         </div>
@@ -435,18 +496,19 @@ export default function TeamManagement({
                                                     }
                                                     disabled={activeId === member.user_id}
                                                 >
-                                                    <SelectTrigger className="w-32">
+                                                    <SelectTrigger data-dark="true" className="w-32 border-brand-paper/25 bg-transparent text-brand-paper">
                                                         <SelectValue className="capitalize" />
                                                     </SelectTrigger>
 
                                                     <SelectContent>
-                                                        <SelectItem value="member">
-                                                            Member
-                                                        </SelectItem>
-
-                                                        <SelectItem value="admin">
-                                                            Admin
-                                                        </SelectItem>
+                                                        {invitableRoles.map((role) => (
+                                                            <SelectItem
+                                                                key={role.key}
+                                                                value={role.key}
+                                                            >
+                                                                {role.name}
+                                                            </SelectItem>
+                                                        ))}
                                                     </SelectContent>
                                                 </Select>
 
@@ -461,6 +523,11 @@ export default function TeamManagement({
                                                     }
                                                     variant="destructive"
                                                     size="sm"
+                                                    // The destructive red is mixed for a
+                                                    // paper page; on #24221F it lands at
+                                                    // 2.3:1. Still clearly the dangerous
+                                                    // button, and now readable.
+                                                    className="bg-[#FF8F7A] text-brand-ink hover:bg-[#FF8F7A]/90"
                                                 >
                                                     Remove
                                                 </Button>
@@ -475,14 +542,14 @@ export default function TeamManagement({
                     </CardContent>
                 </Card>
 
-                <Card className="mt-8 border-brand-ink/10">
+                <Card className="mt-8 border-brand-paper/10 bg-[#24221F] text-brand-paper">
                     <CardHeader>
                         <CardTitle>Pending invitations</CardTitle>
                     </CardHeader>
 
                     <CardContent className="space-y-4">
                         {pendingInvitations.length === 0 ? (
-                            <p className="text-sm text-brand-ink/70">
+                            <p className="text-sm text-[#A8A39A]">
                                 No pending invitations.
                             </p>
                         ) : (
@@ -493,33 +560,63 @@ export default function TeamManagement({
                                             <p className="font-medium">{invitation.email}</p>
 
                                             <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                <Badge variant="secondary" className="capitalize">
-                                                    {invitation.role === "owner" ? "Hand-over" : invitation.role}
+                                                <Badge variant="secondary" className="bg-brand-paper/10 text-brand-paper">
+                                                    {invitation.role === "owner"
+                                                        ? "Hand-over"
+                                                        : roleName(invitation.role)}
                                                 </Badge>
 
-                                                <span className="text-sm text-brand-ink/70">
-                                                    Expires{" "}
-                                                    {new Date(
-                                                        invitation.expires_at,
-                                                    ).toLocaleDateString("en-GB")}
+                                                <span className="text-sm text-[#A8A39A]">
+                                                    Sent{" "}
+                                                    {new Date(invitation.created_at).toLocaleDateString(
+                                                        "en-GB",
+                                                    )}
+                                                </span>
+
+                                                <span
+                                                    className={`text-sm ${
+                                                        new Date(invitation.expires_at) < new Date()
+                                                            ? "font-medium text-[#FFD23F]"
+                                                            : "text-[#A8A39A]"
+                                                    }`}
+                                                >
+                                                    {new Date(invitation.expires_at) < new Date()
+                                                        ? "Expired"
+                                                        : `Expires ${new Date(
+                                                              invitation.expires_at,
+                                                          ).toLocaleDateString("en-GB")}`}
                                                 </span>
                                             </div>
                                         </div>
 
-                                        <Button
-                                            type="button"
-                                            disabled={activeId === invitation.id}
-                                            onClick={() =>
-                                                setConfirmationAction({
-                                                    type: "invitation",
-                                                    id: invitation.id,
-                                                })
-                                            }
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            Revoke
-                                        </Button>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Button
+                                                type="button"
+                                                disabled={activeId === invitation.id}
+                                                onClick={() => sendAgain(invitation.id)}
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            >
+                                                {activeId === invitation.id ? "Sending…" : "Send again"}
+                                            </Button>
+
+                                            <Button
+                                                type="button"
+                                                disabled={activeId === invitation.id}
+                                                onClick={() =>
+                                                    setConfirmationAction({
+                                                        type: "invitation",
+                                                        id: invitation.id,
+                                                    })
+                                                }
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </div>
                                     </div>
 
                                     <Separator className="mt-4" />
@@ -531,11 +628,11 @@ export default function TeamManagement({
 
                 <Card
                     id="hand-over"
-                    className={`mt-8 scroll-mt-28 ${suggestHandOver ? "border-brand-accent-text/40 ring-2 ring-brand-accent-text/15" : "border-brand-ink/10"}`}
+                    className={`mt-8 scroll-mt-28 bg-[#24221F] text-brand-paper ${suggestHandOver ? "border-brand-accent-text/40 ring-2 ring-brand-accent-text/15" : "border-brand-paper/10"}`}
                 >
                     <CardHeader>
                         <CardTitle>Hand over this business</CardTitle>
-                        <p className="text-sm text-brand-ink/65">
+                        <p className="text-sm text-[#D9D4C8]">
                             {suggestHandOver
                                 ? "Finished setting this business up? Send it to the owner. When they accept, they become owner and you leave the team."
                                 : "Pass ownership to someone else. When they accept, they become owner and you leave the team."}
@@ -608,6 +705,13 @@ export default function TeamManagement({
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+                  </div>
+
+                  <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
+                      <StaffGuideCard businessId={businessId} />
+                      <WhoCanDoWhat />
+                  </aside>
+                </div>
             </div>
         </div>
     );

@@ -15,7 +15,7 @@ differently on every card.
 
 The form also asks "when" a second time: the quiet-hours widget
 (`components/offer-schedule-fields.tsx`, Growth only) takes days and a
-time window and enforces them at the till. A Free business types the same
+time window and enforces them at the counter. A Free business types the same
 thing as text and nothing checks it. Customers can't tell which is which.
 
 ## The outcome
@@ -23,7 +23,7 @@ thing as text and nothing checks it. Customers can't tell which is which.
 1. One "when" picker and one "who" picker for every business, whatever
    the plan. No free-text availability.
 2. One function writes the line, so every offer says it the same way.
-3. Growth keeps what it pays for: the window **enforced at the till**.
+3. Growth keeps what it pays for: the window **enforced at the counter**.
    That becomes a tick-box on the same picker rather than a separate
    widget.
 
@@ -47,7 +47,7 @@ Replacing the Availability input and the quiet-hours block in
 **Only let staff redeem it at these times** (checkbox, shown when "when"
 is not *Any time*)
 
-- Growth: ticking it enforces the window at the till, as quiet hours do
+- Growth: ticking it enforces the window at the counter, as quiet hours do
   now. Hint: "Customers can claim it any time. Staff can only mark it
   used inside these times (UK time)."
 - Other plans: shown locked, with the existing "Available on Growth" link
@@ -86,7 +86,7 @@ how businesses write them already: "Weekdays", "Saturdays" and "Fridays"
 are all live on cards today.
 
 This naming is `availabilityLine()` only: `formatSchedule()` is the
-window the till enforces and keeps saying `Mon–Fri`, because that is a
+window the counter enforces and keeps saying `Mon–Fri`, because that is a
 list of days staff are held to rather than a phrase on a card.
 
 Nothing else assembles this line. The form preview, `offerRow()`, the
@@ -116,8 +116,8 @@ admin — is unchanged.
 ### Enforcement reuses the schedule columns
 
 `schedule_days`, `schedule_start`, `schedule_end`, `offer_schedule_open`,
-`mark_redemption_used`, the till page and `enforce_offer_schedule_plan`
-are **not changed**. They remain "the window the till enforces".
+`mark_redemption_used`, the counter page and `enforce_offer_schedule_plan`
+are **not changed**. They remain "the window the counter enforces".
 
 When the enforce box is ticked, `offerRow()` writes the schedule columns
 from the availability ones, filling the gaps the schedule check doesn't
@@ -203,7 +203,7 @@ specs above pass.
 
 - An "Available today" or "Open now" filter on `/offers`. The columns
   make it possible; it is its own piece of work.
-- Checking "new customers only" at the till.
+- Checking "new customers only" at the counter.
 - Several windows on one offer (lunch and evening). One window; a second
   is a second offer.
 - Date ranges inside the offer's life ("this weekend"). Expiry date

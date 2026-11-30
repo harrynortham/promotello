@@ -141,7 +141,7 @@ has gone quiet for that long can be rebuilt later with a better offer.
 ## Pace
 
 Keep it slow and individual. A handful of genuinely personal emails a day from
-a normal Gmail account looks like a person writing to shops, which is what it
+a normal Gmail account looks like a person writing to local businesses, which is what it
 is. A few hundred at once looks like a mailing, which is how a domain gets
 filtered, and the sending domain is the same one the product's own email
 depends on.

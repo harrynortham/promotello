@@ -20,6 +20,8 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 3 | Logo badge, wide logo, no logo | `06-shop-logo-rules.html` |
 | 3 | Accent picker | `source/accent-picker.dc.html` |
 | 4 | Home page, business-led | `04-home-page.html` |
+| Pages | Home page, second version: page, poster and stamp card given equal weight, an example of the numbers, reworded steps and quick answers. Replaces `04-home-page.html` | `124-home-page-v2-desktop.html`, `125-home-page-v2-phone.html` |
+| Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
 | 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
@@ -36,7 +38,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | Sign in, Blog list, Blog post | `33-sign-in.html`, `34-blog.html`, `35-blog-post.html` |
 | Print | One-page A4 overview | `36-one-page-overview.html` |
 | Print | QR posters, A4 and A5 | `37` to `41` |
-| Share | Images a shop shares to its feed and story | `42` to `45` |
+| Share | Images a place shares to its feed and story | `42` to `45` |
 | Counter | Customer voucher, staff scan results, stamp card screens, follow, tell a friend | `46` to `54` |
 | Dashboard | Offer editor and stamp card editor, phone | `55-dashboard-offer-editor.html`, `56-dashboard-stamp-card-editor.html` |
 | Dashboard | Offer editor and stamp card editor, desktop | `57-dashboard-offer-editor-desktop.html`, `58-dashboard-stamp-card-desktop.html` |
@@ -46,25 +48,25 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | Marketing header and slide menu on a phone, signed out | `116-mobile-menu-closed.html`, `117-mobile-menu-open.html` |
 | Pages | Landing page for Instagram ads and the screen after "Claim my page" (phone) | `118-instagram-ad-landing-page.html`, `119-instagram-ad-landing-step-2.html` |
 | Pages | Marketing header and slide menu when signed in (desktop, phone header, phone menu) | `120-marketing-header-signed-in-desktop.html`, `121-marketing-header-signed-in-phone.html`, `122-mobile-menu-signed-in.html` |
-| Pages | The avatar menu in five situations: customer, owner with one shop, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
+| Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, redemptions, customers, analytics, desktop | `66` to `69` |
 | Dashboard | Automations, photos, team, desktop | `70` to `72` |
 | Dashboard | Billing and settings, desktop | `73-dashboard-billing.html`, `74-dashboard-settings.html` |
-| Customer | The customer's own area on a phone: home, stamp cards, offers, shops, what's new, you | `75` to `80` |
+| Customer | The customer's own area on a phone: home, stamp cards, offers, places, what's new, you | `75` to `80` |
 | Customer | Customer area home, desktop | `81-customer-area-home-desktop.html` |
 | Dashboard | Slim footer for signed-in screens (`AppFooter`): one line on desktop, inside the More tab on a phone | `82-dashboard-footer-desktop.html`, `83-dashboard-footer-phone.html` |
 | Dashboard | Account menu at the foot of the sidebar (desktop); top bar, bottom tab bar and account sheet (phone) | `84-dashboard-account-menu-desktop.html`, `85-dashboard-phone-navigation.html`, `86-dashboard-phone-account-menu.html` |
 | Dashboard | Sub pages inside each tab: a row of pills under the title (desktop and phone), and a map of which screen lives under which tab | `87-dashboard-sub-pages-desktop.html`, `88-dashboard-navigation-map.html`, `89-dashboard-sub-pages-phone.html`, `90-dashboard-sub-pages-phone-my-page.html` |
 | Dashboard | Today for a new shop: setup checklist (desktop, finished state, phone) | `91` to `93` |
 | Dashboard | Stamp cards: one on offer with older ones finishing, swapping to a new card, and the three creation steps on a phone | `94-dashboard-stamp-card-home.html`, `95-dashboard-stamp-card-swap.html`, `96` to `98` |
-| Dashboard | Shop chooser at `/business/dashboard`: several shops (desktop and phone), and no shop yet | `113-shop-chooser-desktop.html`, `114-shop-chooser-phone.html`, `115-shop-chooser-no-shop-yet.html` |
+| Dashboard | Place chooser at `/business/dashboard`: several places (desktop and phone), and no shop yet | `113-shop-chooser-desktop.html`, `114-shop-chooser-phone.html`, `115-shop-chooser-no-shop-yet.html` |
 | Dashboard | QR posters, the whole flow: list, what it is for, make it yours, print, point it somewhere else, take it down. These replace `65-dashboard-qr-posters.html` | `99-posters-1-list.html`, `100` to `104` |
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
-Mockups 21 to 123 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 127 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 
@@ -85,9 +87,9 @@ Do not copy these.
 
 - **"Loyalty card" appears in places.** It is "stamp card", always.
 - **Prices, trial lengths and limits are typed in**, and some are wrong ("first month free" for founding members). Use `lib/billing.ts`.
-- **Placeholders** such as `[XX] of 50`, `[trial length]`, `[Your shop name]`.
+- **Placeholders** such as `[XX] of 50`, `[trial length]`, `[Your business name]`.
 - **All names, numbers, menus and hours are sample data.** "Odd Sock Coffee", "Harlow & Finch" and "Fade Room" are invented.
-- **The link list on the shop page is a guess.** The real page has `bio_sections`, `bio_links` and fixed kinds; use those.
+- **The link list on a place's page is a guess.** The real page has `bio_sections`, `bio_links` and fixed kinds; use those.
 - **QR codes are decorative patterns.**
 - **The address window on the letter is indicative.** Use Stannp's guide.
 

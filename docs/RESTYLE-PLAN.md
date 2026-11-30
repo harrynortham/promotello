@@ -38,7 +38,7 @@ Files added to the repo on 25 Nov, untracked: `public/brand/restyle/` (new logos
 
 1. **The bold look, now.** Ink `#151412`, paper `#F4F0E6`, lime `#C8F53C`, Bricolage Grotesque for display, Inter for body, tickets and stickers as shapes. The restyle starts now and does not wait for the roadmap gate.
 2. **One page per business, at `/@handle`.** The business page at `/businesses/<slug>` is retired and redirects permanently to the handle. Handles are free on every plan.
-3. **New accent colours.** Shops choose from the eight bright colours: Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. They replace the six dark ones.
+3. **New accent colours.** Businesses choose from the eight bright colours: Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. They replace the six dark ones.
 4. **The directory stops being the first thing a visitor meets.**
 5. **The "mate" voice overrides `docs/VOICE.md`.** Its tone and its wording rules go, including: never "at the till", "local" not "independent", sentence-case headings and no place names for reasons of style. Done in phase 7: `docs/VOICE.md` now holds the mate voice. One change on the way through — "never at the till" survived as a rule about what is true rather than one about taste, because there is still no till integration and copy may not claim otherwise. Two things stay because they are how the code works, not how it sounds: numbers come from `lib/billing.ts` (a unit test fails otherwise), and copy does not claim the product does something it does not do. `docs/MULTI-CITY.md` still governs how pages are built per city.
 6. **"Stamp card", always.** Never "loyalty card". This reverses the rule in `design-restyle-brief.md` and renames the dashboard's "Loyalty card".
@@ -48,7 +48,7 @@ Files added to the repo on 25 Nov, untracked: `public/brand/restyle/` (new logos
 10. Photo-backed Instagram posts with text and logo are the social direction.
 11. All nine logo variations are adopted.
 12. **Every colour switches to the new set, with nothing kept for existing choices.** No business is live yet; everything in the database is demo data. Any stored dark accent moves to lime, and the stamp card uses the same eight bright colours as the page.
-13. **Single offer pages stay reachable** from a shop's page so offers can still be claimed. Only the listings are hidden.
+13. **Single offer pages stay reachable** from a place's page so offers can still be claimed. Only the listings are hidden.
 
 ## Decisions still open
 
@@ -97,7 +97,7 @@ The old colours are typed into class names about 2,600 times across roughly 250 
   - Page title, description and structured data carry the name, area and city, since the address no longer does.
 - Done when every old address type lands on the right `/@handle` page, tests cover the redirects, and nothing public links to `/businesses/<slug>`.
 
-## Phase 3: the shop page in the new look
+## Phase 3: the place's page in the new look
 
 - Restyle `app/bio/[handle]/page.tsx` to the "Example business page" and "How a shop's logo shows" mockups, keeping `bio_sections`, `bio_links`, `bio_taps` and the one-tap claim working.
 - Replace `BIO_ACCENTS` in `lib/bio-sections.ts` with the eight bright colours. Coral is stored as null today; null becomes lime. `inkOn()` already picks dark or light text by brightness; all eight need dark text.
