@@ -17,6 +17,18 @@ export type UploadKind = BusinessImageKind | "photo";
 
 const MAX_CHOSEN_MB = 20;
 
+// What we take, in the words a person reads, built from the two
+// constants above rather than written out beside them. A page that
+// spells out "20MB" is a page that goes on saying it after the number
+// moves.
+export function imageRules() {
+    const names = IMAGE_TYPES.map((type) => type.replace("image/", "").toUpperCase())
+        .map((name) => (name === "JPEG" ? "JPG" : name === "WEBP" ? "WebP" : name));
+    const last = names.pop();
+
+    return `${names.join(", ")} or ${last}, up to ${MAX_CHOSEN_MB}MB.`;
+}
+
 // The message to show for a file we can't take, or null if it's fine.
 export function imageFileError(file: File) {
     if (!IMAGE_TYPES.includes(file.type)) return "Please choose a PNG, JPG or WebP image.";

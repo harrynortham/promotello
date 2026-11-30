@@ -492,3 +492,60 @@ export function DarkPageLoading({
         </div>
     );
 }
+
+// Photos, while it is arriving (docs/restyle/mockups/71).
+//
+// The shapes are the page's own: the back link over a 48px heading
+// over its line, "View my page" at 52px on the right, then the drop
+// zone and the grid in flex-[3_1_440px] beside the two side cards in
+// flex-[2_1_320px], with the same gap-6. Six tiles, because the grid
+// is auto-fill at 130px and six is what a full Free plan holds.
+export function PhotosLoading() {
+    return (
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <Skeleton className="h-11 w-24 rounded-lg bg-brand-paper/10" />
+                    <Skeleton className="h-12 w-40 rounded-xl bg-brand-paper/10" />
+                    <Skeleton className="h-6 w-72 max-w-full rounded-lg bg-brand-paper/10" />
+                </div>
+
+                <Skeleton className="h-[52px] w-40 rounded-full bg-brand-paper/10" />
+            </header>
+
+            <div className="flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_440px] flex-col gap-4">
+                    <div className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
+                        <Skeleton className="h-7 w-32 rounded-lg bg-brand-paper/10" />
+                        <Skeleton className="h-[164px] w-full rounded-[22px] bg-brand-paper/10" />
+                        <Skeleton className="h-4 w-48 rounded bg-brand-paper/10" />
+                    </div>
+
+                    <div className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
+                        <Skeleton className="h-7 w-36 rounded-lg bg-brand-paper/10" />
+                        <Skeleton className="h-10 w-full max-w-md rounded-lg bg-brand-paper/10" />
+
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3">
+                            {[0, 1, 2, 3, 4, 5].map((tile) => (
+                                <Skeleton
+                                    key={tile}
+                                    className="aspect-square rounded-[16px] bg-brand-paper/15"
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-4">
+                    {[224, 150].map((height) => (
+                        <Skeleton
+                            key={height}
+                            className="w-full rounded-[24px] bg-brand-paper/10"
+                            style={{ height }}
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}

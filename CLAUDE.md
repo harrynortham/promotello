@@ -19,6 +19,12 @@ How Promotello writes, and the words it has settled on: docs/VOICE.md
 a page, an email, a notification, a button). Prices and trial lengths come
 from lib/billing.ts, never typed out, and a unit test enforces that.
 
+How a dashboard page gets built from a mockup, and the two checks
+that are not optional: docs/DASHBOARD-PAGES.md (read before building
+or restyling one -- it is the list of what has already gone wrong,
+including the skeleton, which is part of the page and not an
+afterthought)
+
 What a business is told when it is approved or turned down:
 docs/APPROVAL-AND-DECLINE.md (read before changing a review decision, the
 words a decline sends, or the help articles it links to)

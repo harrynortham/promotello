@@ -26,6 +26,8 @@ const darkPages = [
     /^\/billing$/,
     // And mockup 72.
     /^\/team$/,
+    // And mockup 71, where the first photo is the cover.
+    /^\/photos$/,
 ];
 
 export function DashboardSurface({

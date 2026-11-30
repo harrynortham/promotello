@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FiArrowLeft, FiArrowRight, FiTrash2 } from "react-icons/fi";
+import { FiChevronLeft, FiMove } from "react-icons/fi";
 
 import { ImagePicker } from "@/components/image-picker";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { uploadBusinessImage } from "@/lib/business-images";
+import { imageRules, uploadBusinessImage } from "@/lib/business-images";
 import {
     PHOTO_LIMIT_CODE,
     PRO_PHOTO_LIMIT,
@@ -28,28 +27,71 @@ import {
 } from "@/lib/business-photos";
 import { createClient } from "@/utils/supabase/client";
 
-// The photos on a business's page, and the one place to manage them.
+// The photos on a business's page (docs/restyle/mockups/71).
 //
-// A page of its own rather than a tab on the profile form, because that
-// is how the logo and the cover already work, and because uploading,
-// reordering and deleting do not belong inside a form with a Save
-// button — each of them is done the moment it is done.
+// The first one is the cover. There is no separate cover to set any
+// more and no second screen to set it on, so this page decides what
+// goes across the top of their page, and says so.
+//
+// Nothing here has a Save button. Uploading, reordering and removing
+// each happen the moment they are done, which is why the mockup's
+// "Save changes" is not built.
+//
+// Captions are gone from the screen. The column is still there and
+// still read by photoAlt(), which falls back to the business name and
+// the position -- nobody wrote captions, and a text field under every
+// tile made a grid of pictures look like a form.
+
+function Panel({
+    title,
+    trailing,
+    children,
+}: {
+    title: string;
+    trailing?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    return (
+        <section className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="font-heading text-[22px] font-extrabold tracking-normal">{title}</h2>
+                {trailing}
+            </div>
+
+            {children}
+        </section>
+    );
+}
+
+// The two cards down the side, which are a heading and some words.
+function SidePanel({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <section className="flex flex-col gap-3.5 rounded-[24px] bg-[#24221F] p-6 text-brand-paper">
+            <h2 className="font-heading text-[24px] font-extrabold leading-[1.02] tracking-[-0.5px]">
+                {title}
+            </h2>
+
+            {children}
+        </section>
+    );
+}
+
 export function PhotosManager({
     businessId,
     businessName,
     photos: saved,
     limit,
     hasPro,
-    howItWorks,
+    pagePath,
 }: {
     businessId: string;
     businessName: string;
     photos: BusinessPhoto[];
     limit: number;
     hasPro: boolean;
-    // Rendered by the page, because this one is a client component and
-    // the dialog is the page's to place.
-    howItWorks?: React.ReactNode;
+    // Their public page, for "View my page". Null until they have a
+    // handle, in which case there is nothing to open.
+    pagePath: string | null;
 }) {
     const router = useRouter();
 
@@ -59,19 +101,12 @@ export function PhotosManager({
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState("");
     const [dragging, setDragging] = useState<number | null>(null);
-    // The photo waiting on a yes. Deleting takes the file as well as the
-    // row, so there is nothing to undo it with — and the bin sits beside
-    // two arrows that are one pixel's worth of aim away.
     const [confirming, setConfirming] = useState<BusinessPhoto | null>(null);
-    // Bumped after each upload to remount the picker.
-    //
-    // ImagePicker holds the chosen file and keeps showing it, which is
-    // right where there is one image to set: the preview is the logo
-    // you just picked. Here the photo has already gone into the grid
-    // below, so leaving it in the picker as well said "Change image"
-    // over a job that was finished, and there was no way back to
-    // "Upload from device" without reloading the page.
     const [uploads, setUploads] = useState(0);
+    // Picking a new cover: the button under the grid turns every other
+    // photo into one, rather than putting an action on every tile for
+    // the one time anybody does this.
+    const [choosing, setChoosing] = useState(false);
 
     const shown = photos.filter((photo) => !photo.plan_paused_at);
     const paused = photos.filter((photo) => photo.plan_paused_at);
@@ -95,7 +130,7 @@ export function PhotosManager({
             .insert({
                 business_id: businessId,
                 storage_path: upload.path,
-                // Onto the end, where they can then drag it.
+                // Onto the end, where they can then move it.
                 sort_order: photos.length,
             })
             .select("id, storage_path, caption, sort_order, plan_paused_at")
@@ -105,9 +140,7 @@ export function PhotosManager({
             // The database is what holds the line, so this is the real
             // message rather than a guess made before trying.
             setProblem(
-                error.code === PHOTO_LIMIT_CODE
-                    ? error.message
-                    : "That photo couldn't be saved.",
+                error.code === PHOTO_LIMIT_CODE ? error.message : "That photo couldn't be saved.",
             );
             // The file is already in storage and nothing points at it,
             // so take it back out rather than leave it there.
@@ -134,7 +167,7 @@ export function PhotosManager({
 
         // One row at a time rather than an upsert of all of them: an
         // upsert needs every column of every row, and getting one
-        // wrong would rewrite a caption while reordering.
+        // wrong would rewrite something else while reordering.
         await Promise.all(
             next.map((photo) =>
                 supabase
@@ -146,17 +179,6 @@ export function PhotosManager({
 
         setBusy(false);
         router.refresh();
-    }
-
-    async function describe(id: string, caption: string) {
-        setPhotos((current) =>
-            current.map((photo) => (photo.id === id ? { ...photo, caption } : photo)),
-        );
-
-        await createClient()
-            .from("business_photos")
-            .update({ caption: caption.trim() || null })
-            .eq("id", id);
     }
 
     async function remove(photo: BusinessPhoto) {
@@ -173,7 +195,7 @@ export function PhotosManager({
         }
 
         // The row and the file. A row deleted without its file is how a
-        // bucket fills with things nothing points at — and the first
+        // bucket fills with things nothing points at -- and the first
         // version of this did exactly that, because the bucket had no
         // delete policy and storage refuses without raising anything.
         // Hence reading the error rather than assuming.
@@ -190,100 +212,303 @@ export function PhotosManager({
         router.refresh();
     }
 
+    // Which photo is the cover: the first one the plan is still
+    // showing. Same rule as coverFor() on the server, because a page
+    // that marks a different photo from the one on their page is worse
+    // than not marking one at all.
+    const coverId = shown[0]?.id ?? null;
+
+    // Removing the cover hands the badge to whatever is behind it, and
+    // the confirmation says so rather than letting them find out.
+    const removingCover = confirming !== null && confirming.id === coverId;
+    const nextCover = shown.find((photo) => photo.id !== coverId) ?? null;
+
     return (
-        <div className="text-brand-ink">
-            {/* The same header every other page in the dashboard has:
-                the eyebrow, then the headline, then one line saying
-                why. A page that sets its own type scale reads as
-                somebody else's screen. */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <Link
+                        href={`/business/${businessId}/bio`}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#A8A39A] hover:text-brand-paper"
+                    >
+                        <FiChevronLeft aria-hidden="true" size={16} />
+                        My page
+                    </Link>
+
+                    <h1 className="font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
                         Photos
-                    </p>
-                    <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                        Show them the place first
                     </h1>
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        The room, the counter, what you make. These show on your page under your
-                        offers, and they are the reason somebody picks you over the place next
-                        door.
+
+                    <p className="text-[17px] text-[#D9D4C8]">
+                        Show them the place before they walk in.
                     </p>
                 </div>
 
-                <div className="shrink-0">{howItWorks}</div>
-            </div>
-
-            {/* Said here rather than only behind the dialog: most people
-                will not open it, and the order is the part they can get
-                wrong without noticing. */}
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink/70">
-                They show as a grid, and tapping one fills the screen. Drag them into
-                the order you want &mdash; the first is the one almost everybody sees.
-                Shoot the place itself in daylight, close up: a sign or a price list
-                tells somebody nothing your page has not already told them.
-            </p>
-
-            <p className="mt-4 text-sm text-brand-ink/65">
-                <strong className="text-brand-ink">
-                    {shown.length} of {limit}
-                </strong>{" "}
-                used.
-                {!hasPro && (
-                    <>
-                        {" "}
+                {pagePath && (
+                    <div className="flex flex-wrap gap-2.5">
                         <Link
-                            href={`/business/${businessId}/billing`}
-                            className="font-medium text-brand-accent-text underline underline-offset-2"
+                            href={pagePath}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-[52px] items-center rounded-full border-2 border-brand-paper px-[26px] font-heading text-[17px] font-extrabold hover:bg-brand-paper/10"
                         >
-                            Pro holds {PRO_PHOTO_LIMIT}
+                            View my page
                         </Link>
-                        .
-                    </>
+                    </div>
                 )}
-            </p>
+            </header>
 
-            {problem && (
-                <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900">
-                    {problem}
-                </p>
-            )}
+            <div className="flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_440px] flex-col gap-4">
+                    <Panel title="Add photos">
+                        {/* The picker does the choosing, cropping and
+                            uploading. The drop zone is its frame, so
+                            there is one way in rather than two. */}
+                        <div className="flex flex-col items-center gap-2.5 rounded-[22px] border-2 border-dashed border-[#A8A39A] px-6 py-9 text-center">
+                            <span className="font-heading text-[24px] font-extrabold">
+                                Drop photos here
+                            </span>
 
-            {/* Paused rather than deleted, and said so plainly — a
-                business that cancels should be able to see that its
-                work is still here. */}
-            {paused.length > 0 && (
-                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                    {paused.length} more {paused.length === 1 ? "photo is" : "photos are"} still
-                    here but off your page while you are on Free. They come back if you
-                    upgrade — nothing has been deleted.
-                </p>
-            )}
+                            <span className="text-[15px] text-[#D9D4C8]">
+                                or pick them from your phone or computer. Phone photos are fine.
+                            </span>
 
-            <div className="mt-6 max-w-sm">
-                <ImagePicker
-                    key={uploads}
-                    id="add-photo"
-                    label="Add a photo"
-                    hint="A landscape JPG, PNG or WebP. You can zoom and reposition it next."
-                    aspect={4 / 3}
-                    maxSize={1400}
-                    quality={0.82}
-                    convertToJpeg
-                    modal
-                    disabled={busy || full}
-                    onChange={(file) => {
-                        if (file) void add(file);
-                    }}
-                />
+                            <ImagePicker
+                                key={uploads}
+                                id="add-photo"
+                                label="Choose photos"
+                                hint={imageRules()}
+                                aspect={4 / 3}
+                                maxSize={1400}
+                                quality={0.82}
+                                convertToJpeg
+                                modal
+                                bare
+                                disabled={busy || full}
+                                onChange={(file) => {
+                                    if (file) void add(file);
+                                }}
+                            />
+                        </div>
 
-                {full && (
-                    <p className="mt-2 text-xs leading-5 text-brand-ink/60">
-                        {hasPro
-                            ? "That is all 25. Remove one to add another."
-                            : "That is all 5 on Free. Upgrade to Pro for 25, or remove one."}
-                    </p>
-                )}
+                        {/* The types and the size, from the code that
+                            enforces them. */}
+                        <span className="text-[13px] text-[#A8A39A]">{imageRules()}</span>
+
+                        {full && (
+                            <p className="rounded-[14px] bg-brand-ink px-4 py-3 text-[14px] leading-6 text-[#D9D4C8]">
+                                {hasPro
+                                    ? `That is all ${limit}. Remove one to add another.`
+                                    : `That is all ${limit} on Free. Remove one to add another, or `}
+
+                                {!hasPro && (
+                                    <Link
+                                        href={`/business/${businessId}/billing`}
+                                        className="font-semibold text-brand-accent underline underline-offset-2"
+                                    >
+                                        go Pro for {PRO_PHOTO_LIMIT}
+                                    </Link>
+                                )}
+                                {!hasPro && "."}
+                            </p>
+                        )}
+
+                        {problem && (
+                            <p
+                                role="alert"
+                                className="rounded-[14px] bg-[#4A1F1A] px-4 py-3 text-[14px] leading-6 text-[#FFD9D2]"
+                            >
+                                {problem}
+                            </p>
+                        )}
+                    </Panel>
+
+                    <Panel
+                        title="On your page"
+                        trailing={
+                            <span className="text-[15px] text-[#A8A39A]">
+                                {shown.length} of {limit}
+                            </span>
+                        }
+                    >
+                        <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
+                            Drag to change the order. The first one with the Cover badge goes
+                            across the top of your page.
+                        </p>
+
+                        {photos.length > 0 ? (
+                            <ul // The mockup's floor is 130px, which at 375 leaves
+                                // 267px for the grid and so puts one tile on a
+                                // row: two would need 127.5px each. 120 below
+                                // sm gives the two across a phone wants, and
+                                // sm and up is the mockup's own number.
+                                className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
+                                {photos.map((photo, at) => {
+                                    const isCover = photo.id === coverId;
+
+                                    return (
+                                        <li
+                                            key={photo.id}
+                                            draggable={!busy}
+                                            onDragStart={() => setDragging(at)}
+                                            onDragOver={(event) => event.preventDefault()}
+                                            onDrop={() => {
+                                                if (dragging !== null && dragging !== at) {
+                                                    void move(dragging, at);
+                                                }
+                                                setDragging(null);
+                                            }}
+                                            onDragEnd={() => setDragging(null)}
+                                            className={`relative box-border flex aspect-square cursor-grab items-center justify-center overflow-hidden rounded-[16px] bg-[#4A463F] active:cursor-grabbing ${
+                                                isCover ? "border-[3px] border-brand-accent" : ""
+                                            } ${dragging === at ? "opacity-60" : ""} ${
+                                                photo.plan_paused_at ? "opacity-50" : ""
+                                            }`}
+                                        >
+                                            <Image
+                                                src={publicUrl(photo.storage_path)}
+                                                alt={photoAlt(photo, businessName, at)}
+                                                fill
+                                                sizes="(min-width: 640px) 200px, 45vw"
+                                                className="object-cover"
+                                            />
+
+                                            {isCover && (
+                                                <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-accent px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-ink">
+                                                    Cover
+                                                </span>
+                                            )}
+
+                                            {photo.plan_paused_at && (
+                                                <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-ink px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-[#D9D4C8]">
+                                                    Paused
+                                                </span>
+                                            )}
+
+                                            {!choosing && (
+                                            <button
+                                                type="button"
+                                                aria-label={`Remove ${photoAlt(photo, businessName, at)}`}
+                                                disabled={busy}
+                                                onClick={() => setConfirming(photo)}
+                                                className="absolute right-0.5 top-0.5 z-10 flex size-11 cursor-pointer items-center justify-center"
+                                            >
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="flex size-7 items-center justify-center rounded-full bg-brand-ink text-[16px] text-brand-paper"
+                                                >
+                                                    ×
+                                                </span>
+                                            </button>
+                                            )}
+
+                                            {/* A handle, so it is clear
+                                                the tile is draggable.
+                                                It is the picture that
+                                                drags, not this. */}
+                                            {!choosing && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute bottom-2 left-2 z-10 flex size-7 items-center justify-center rounded-full bg-brand-ink/80 text-brand-paper"
+                                                >
+                                                    <FiMove size={13} />
+                                                </span>
+                                            )}
+
+                                            {/* While they are choosing a
+                                                new cover, every photo
+                                                that could be one is the
+                                                button. */}
+                                            {choosing && !isCover && !photo.plan_paused_at && (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy}
+                                                    onClick={() => {
+                                                        setChoosing(false);
+                                                        void move(at, 0);
+                                                    }}
+                                                    className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-brand-ink/70 p-2 text-center font-heading text-[13px] font-extrabold text-brand-paper hover:bg-brand-ink/85"
+                                                >
+                                                    Make this the cover
+                                                </button>
+                                            )}
+
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <p className="text-[15px] leading-[1.5] text-[#A8A39A]">
+                                Nothing yet. The first one you add becomes your cover.
+                            </p>
+                        )}
+
+                        {shown.length > 1 && (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setChoosing((on) => !on)}
+                                    className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-brand-paper hover:bg-brand-paper/10"
+                                >
+                                    {choosing ? "Cancel" : "Make another photo the cover"}
+                                </button>
+
+                                {choosing && (
+                                    <span className="text-[14px] text-[#A8A39A]">
+                                        Pick the one you want at the top of your page.
+                                    </span>
+                                )}
+                            </div>
+                        )}
+
+                        {paused.length > 0 && (
+                            <p className="rounded-[14px] bg-brand-ink px-4 py-3 text-[14px] leading-6 text-[#D9D4C8]">
+                                {paused.length} {paused.length === 1 ? "photo is" : "photos are"}{" "}
+                                still here but off your page while you are on Free. They come back
+                                if you upgrade — nothing has been deleted.
+                            </p>
+                        )}
+                    </Panel>
+                </div>
+
+                <aside className="flex min-w-0 flex-[2_1_320px] flex-col gap-4">
+                    <SidePanel title="What works">
+                        <ul className="m-0 list-none p-0">
+                            {[
+                                { title: "Your frontage", why: "So people recognise the door" },
+                                {
+                                    title: "The thing you're known for",
+                                    why: "The bun, the haircut, the bouquet",
+                                },
+                                { title: "A face", why: "People come back for people" },
+                            ].map((row) => (
+                                <li
+                                    key={row.title}
+                                    className="flex min-h-[60px] flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-[#3A3731] py-2"
+                                >
+                                    <span className="flex min-w-0 flex-[1_1_180px] flex-col">
+                                        <span className="text-[16px] font-semibold">{row.title}</span>
+                                        <span className="text-[13px] text-[#A8A39A]">{row.why}</span>
+                                    </span>
+                                </li>
+                            ))}
+
+                            <li className="border-t border-[#3A3731]" />
+                        </ul>
+                    </SidePanel>
+
+                    {/* Only with nothing to show. Once there is a photo
+                        this is answering a question nobody has. */}
+                    {photos.length === 0 && (
+                        <SidePanel title="No photos yet?">
+                            <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
+                                Your page still looks finished. We make a cover from your colour
+                                until you add one.
+                            </p>
+                        </SidePanel>
+                    )}
+                </aside>
             </div>
 
             <Dialog open={confirming !== null} onOpenChange={(next) => !next && setConfirming(null)}>
@@ -291,8 +516,12 @@ export function PhotosManager({
                     <DialogHeader>
                         <DialogTitle>Remove this photo?</DialogTitle>
                         <DialogDescription>
-                            It comes off your page and the file is deleted. There is no
-                            undo — you would have to upload it again.
+                            It comes off your page and the file is deleted. There is no undo — you
+                            would have to upload it again.
+                            {removingCover &&
+                                (nextCover
+                                    ? " This one is your cover, so the next photo takes its place at the top of your page."
+                                    : " This one is your cover, so your page goes back to the colour cover we make for you.")}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -317,113 +546,6 @@ export function PhotosManager({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-
-            {photos.length > 0 && (
-                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {photos.map((photo, at) => (
-                        <div
-                            key={photo.id}
-                            draggable={!busy}
-                            onDragStart={() => setDragging(at)}
-                            onDragOver={(event) => event.preventDefault()}
-                            onDrop={() => {
-                                if (dragging !== null && dragging !== at) void move(dragging, at);
-                                setDragging(null);
-                            }}
-                            onDragEnd={() => setDragging(null)}
-                            className={`cursor-grab rounded-xl border bg-white p-2 transition active:cursor-grabbing ${
-                                dragging === at
-                                    ? "border-brand-accent-text opacity-60"
-                                    : "border-brand-ink/10"
-                            } ${photo.plan_paused_at ? "opacity-60" : ""}`}
-                        >
-                            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-brand-paper">
-                                <Image
-                                    src={publicUrl(photo.storage_path)}
-                                    alt={photoAlt(photo, businessName, at)}
-                                    fill
-                                    // An image is draggable on its own
-                                    // by default, so starting a drag on
-                                    // the photo dragged the photo
-                                    // rather than the card it sits in
-                                    // — a picture floating free of its
-                                    // caption and buttons. Off, so the
-                                    // drag belongs to the card and the
-                                    // thing that moves looks like the
-                                    // thing being moved.
-                                    draggable={false}
-                                    sizes="(min-width: 1024px) 20rem, (min-width: 640px) 45vw, 90vw"
-                                    className="object-cover"
-                                />
-
-                                {at === 0 && !photo.plan_paused_at && (
-                                    <span className="absolute left-2 top-2 rounded-full bg-brand-ink/80 px-2 py-0.5 text-[11px] text-white">
-                                        First
-                                    </span>
-                                )}
-
-                                {photo.plan_paused_at && (
-                                    <span className="absolute left-2 top-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[11px] text-white">
-                                        Off your page
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* The caption doubles as the image's alt
-                                text, which is all somebody using a
-                                screen reader gets. */}
-                            <Input
-                                defaultValue={photo.caption ?? ""}
-                                onBlur={(event) => void describe(photo.id, event.target.value)}
-                                placeholder="Add a caption"
-                                maxLength={160}
-                                className="mt-2 h-10 text-sm"
-                            />
-
-                            {/* Drag is the fast way and these are the
-                                way that works on a phone, with a
-                                keyboard, or with one hand. */}
-                            <div className="mt-2 flex items-center justify-between">
-                                <div className="flex gap-1">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="ghost"
-                                        disabled={busy || at === 0}
-                                        onClick={() => void move(at, at - 1)}
-                                        aria-label={`Move ${photoAlt(photo, businessName, at)} earlier`}
-                                    >
-                                        <FiArrowLeft aria-hidden="true" />
-                                    </Button>
-
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="ghost"
-                                        disabled={busy || at === photos.length - 1}
-                                        onClick={() => void move(at, at + 1)}
-                                        aria-label={`Move ${photoAlt(photo, businessName, at)} later`}
-                                    >
-                                        <FiArrowRight aria-hidden="true" />
-                                    </Button>
-                                </div>
-
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="ghost"
-                                    disabled={busy}
-                                    onClick={() => setConfirming(photo)}
-                                    className="text-brand-ink/60 hover:text-red-700"
-                                    aria-label={`Remove ${photoAlt(photo, businessName, at)}`}
-                                >
-                                    <FiTrash2 aria-hidden="true" />
-                                </Button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
         </div>
     );
 }
