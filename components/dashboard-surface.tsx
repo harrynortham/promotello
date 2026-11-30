@@ -22,6 +22,8 @@ const darkPages = [
     /^\/offers\/[^/]+\/edit$/,
     // Rebuilt to mockup 74, which is dark like the shell.
     /^\/settings$/,
+    // And mockup 73, the same.
+    /^\/billing$/,
 ];
 
 export function DashboardSurface({

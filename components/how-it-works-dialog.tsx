@@ -72,6 +72,7 @@ export function HowItWorksDialog({
     label = "How it works",
     numbered = true,
     footer,
+    triggerClassName,
 }: {
     title: string;
     description: string;
@@ -81,12 +82,22 @@ export function HowItWorksDialog({
     numbered?: boolean;
     // Anything to show after the steps, such as who to contact.
     footer?: ReactNode;
+    // The trigger is an outline button, which is ink on paper. On a
+    // dark page that is paper on paper -- a button with the same
+    // colour top and bottom. The page that puts it there says so.
+    triggerClassName?: string;
 }) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <>
-            <Button type="button" variant="outline" size="lg" onClick={() => setIsOpen(true)}>
+            <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className={triggerClassName}
+                onClick={() => setIsOpen(true)}
+            >
                 <FiHelpCircle aria-hidden="true" />
                 {label}
             </Button>

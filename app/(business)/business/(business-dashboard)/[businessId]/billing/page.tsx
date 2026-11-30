@@ -2,33 +2,30 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { FiCheck } from "react-icons/fi";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
     CURRENT_SUBSCRIPTION_STATUSES,
     FOUNDING_MEMBER_LIMIT,
-    FOUNDING_TRIAL_DAYS,
-    FREE_LIVE_OFFER_LIMIT,
-    TRIAL_DAYS,
-    freeFor,
     planKeyForPriceId,
     plans,
     tierForPlan,
-    trialDays,
     type PlanKey,
 } from "@/lib/billing";
 import { foundingPlacesLeft } from "@/lib/founding-places";
-import { planAdds } from "@/lib/plan-features";
+import { freeIncludes, planAdds } from "@/lib/plan-features";
+import { PlanPicker, type PlanCard } from "./plan-picker";
 import { PlanComparison } from "@/components/plan-comparison";
-import { company } from "@/lib/legal";
 import { createClient } from "@/utils/supabase/server";
 import { BillingHelp } from "./help";
+import { Button } from "@/components/ui/button";
+import { HelpAndLegalLinks } from "@/components/site/footers";
+import { daysAgo } from "@/lib/dates";
+import { billingFromStripe, cardLine, expiryLine } from "@/lib/billing-from-stripe";
+import { actionLabel, headlineFor, type Standing } from "@/lib/billing-state";
 import { WaitingForStripe } from "./waiting-for-stripe";
-import { changePlan, openBillingPortal, startCheckout } from "./actions";
+import { openBillingPortal } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 
 type PageProps = {
@@ -47,6 +44,7 @@ type Subscription = {
     price_id: string | null;
     current_period_end: string | null;
     cancel_at_period_end: boolean;
+    tier: string | null;
     trial_end: string | null;
     has_payment_method: boolean | null;
 };
@@ -61,13 +59,6 @@ const errorMessages: Record<string, string> = {
     no_subscription: "There's no subscription to change. Choose a plan below.",
 };
 
-const statusLabels: Record<string, string> = {
-    trialing: "Free trial",
-    active: "Active",
-    past_due: "Payment overdue",
-    unpaid: "Unpaid",
-    paused: "Paused",
-};
 
 function formatDate(value: string | null) {
     return value
@@ -118,11 +109,11 @@ async function BillingContent({ params, searchParams }: PageProps) {
         redirect(`/business/${businessId}`);
     }
 
-    const [{ data: subscriptions }, { data: customer }, { data: business }] = await Promise.all([
+    const [{ data: subscriptions }, { data: customer }] = await Promise.all([
         supabase
             .from("subscriptions")
             .select(
-                "status, price_id, current_period_end, cancel_at_period_end, trial_end, has_payment_method",
+                "status, price_id, tier, current_period_end, cancel_at_period_end, trial_end, has_payment_method",
             )
             .eq("business_id", businessId)
             .order("created_at", { ascending: false }),
@@ -131,240 +122,369 @@ async function BillingContent({ params, searchParams }: PageProps) {
             .select("stripe_customer_id")
             .eq("business_id", businessId)
             .maybeSingle(),
-            supabase
-            .from("businesses")
-            .select("approval_status")
-            .eq("id", businessId)
-            .maybeSingle(),
     ]);
 
     const current = (subscriptions as Subscription[] | null)?.find((item) =>
         CURRENT_SUBSCRIPTION_STATUSES.includes(item.status),
     );
+
     const trialEligible = !subscriptions?.length;
+    const customerId = customer?.stripe_customer_id ?? null;
+
+    const planKey = current ? await planKeyForPriceId(current.price_id) : null;
+
+    // The card and the receipts are Stripe's, read per request and
+    // never stored (lib/billing-from-stripe.ts). Raced against a
+    // clock, so a slow Stripe cannot hold up the plan.
+    const fromStripe = await billingFromStripe(customerId);
+
+    const standing: Standing | null = current
+        ? {
+              status: current.status,
+              planKey,
+              tier: current.tier,
+              cancelAtPeriodEnd: current.cancel_at_period_end,
+              hasPaymentMethod: current.has_payment_method,
+              trialEnd: formatDate(current.trial_end),
+              periodEnd: formatDate(current.current_period_end),
+              founding: planKey === "pro_founding_monthly",
+          }
+        : null;
+
+    const { count: sentThisMonth } = await supabase
+        .from("offer_redemptions")
+        .select("id, offers!inner ( business_id )", { count: "exact", head: true })
+        .eq("offers.business_id", businessId)
+        .gte("redeemed_at", daysAgo(30));
+
+    // The same count the preview page and the outreach email use, so
+    // a business cannot read "49 left" on one screen and "50" here.
+    const foundingLeft = await foundingPlacesLeft();
+    const proMonthly: PlanKey =
+        foundingLeft === null || foundingLeft > 0 ? "pro_founding_monthly" : "pro_monthly";
+
+    const planCards: PlanCard[] = [
+        { tier: "free", monthly: null, yearly: null, includes: freeIncludes() },
+        { tier: "pro", monthly: proMonthly, yearly: "pro_yearly", includes: planAdds("pro") },
+        {
+            tier: "growth",
+            monthly: "growth_monthly",
+            yearly: "growth_yearly",
+            includes: planAdds("growth"),
+        },
+    ];
+
+    const headline = headlineFor(standing);
+    const action = actionLabel(headline.action);
 
     return (
-        <div className="text-brand-ink">
-            <div>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Business settings
-                        </p>
+        <div>
+            <h1 className="font-heading text-[clamp(30px,4vw,40px)] font-extrabold leading-[1] tracking-[-1.2px]">
+                Billing
+            </h1>
+            <p className="mt-3 max-w-2xl text-[#D9D4C8]">
+                What you&apos;re on, what it costs and how to change it.
+            </p>
 
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                            Billing
-                        </h1>
+            {/* The one state that shouts. A failed payment is the only
+                thing on this page with a clock on it. */}
+            {headline.pastDue && (
+                <section className="mt-6 rounded-[24px] border border-[#FF8F7A]/40 bg-[#FF8F7A]/10 p-5 sm:p-6">
+                    <h2 className="font-heading text-lg font-extrabold tracking-[-0.3px]">
+                        Your last payment failed
+                    </h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D9D4C8]">
+                        {headline.detail}
+                    </p>
 
-                        <p className="mt-3 max-w-2xl text-brand-ink/65">
-                            What you&apos;re on, what it costs, and what the next plan up
-                            would add. Change it whenever you like &mdash; it takes effect
-                            the same day, and nothing you have already made goes anywhere.
-                        </p>
-                    </div>
+                    <form action={openBillingPortal} className="mt-4">
+                        <input type="hidden" name="businessId" value={businessId} />
+                        <input type="hidden" name="flow" value="payment_method" />
+                        <SubmitButton pendingLabel="Opening…">Update your card</SubmitButton>
+                    </form>
+                </section>
+            )}
 
-                    <div className="shrink-0">
-                        <BillingHelp />
+            {error && errorMessages[error] && (
+                <Alert variant="destructive" className="mt-8">
+                    <AlertTitle>Something went wrong</AlertTitle>
+                    <AlertDescription>{errorMessages[error]}</AlertDescription>
+                </Alert>
+            )}
+
+            {checkout === "success" && !current && <WaitingForStripe />}
+
+            {changed && (
+                <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <AlertTitle>Plan changed</AlertTitle>
+                    <AlertDescription>
+                        You&apos;re moving to {plans[changed as PlanKey]?.name ?? "your new plan"}. Stripe
+                        adjusts your next invoice for the difference. It can take a few seconds to show here.
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            {checkout === "cancelled" && (
+                <Alert className="mt-8">
+                    <AlertTitle>Checkout cancelled</AlertTitle>
+                    <AlertDescription>
+                        You haven&apos;t been charged. Choose a plan whenever you&apos;re ready.
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            <div className="mt-8 flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-6">
+                    {/* 1. */}
+                    <section className="rounded-[24px] bg-brand-paper p-6 text-brand-ink sm:p-7">
+                        {headline.foundingPill && (
+                            <span className="inline-flex rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold uppercase tracking-[1px] text-brand-on-accent">
+                                Founding member
+                            </span>
+                        )}
+
+                        <h2 className="mt-3 font-heading text-[26px] font-extrabold leading-[1.05] tracking-[-0.8px]">
+                            {headline.title}
+                        </h2>
+
+                        {headline.detail && !headline.pastDue && (
+                            <p className="mt-2 max-w-xl text-sm leading-6 text-[#4F4A42]">
+                                {headline.detail}
+                            </p>
+                        )}
+
+                        {action && !headline.pastDue && (
+                            <div className="mt-5">
+                                {headline.action === "see_pro" ? (
+                                    <Button render={<Link href="#plans" />} nativeButton={false}>
+                                        {action}
+                                    </Button>
+                                ) : (
+                                    <form action={openBillingPortal}>
+                                        <input type="hidden" name="businessId" value={businessId} />
+                                        <input type="hidden" name="flow" value="payment_method" />
+                                        <SubmitButton pendingLabel="Opening…">{action}</SubmitButton>
+                                    </form>
+                                )}
+                            </div>
+                        )}
+                    </section>
+
+                    {/* 2. */}
+                    <section id="plans" className="scroll-mt-24">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">Plans</h2>
+
+                        <div className="mt-4">
+                            <PlanPicker
+                                businessId={businessId}
+                                cards={planCards}
+                                currentPlan={current?.cancel_at_period_end ? null : planKey}
+                                currentTier={
+                                    !current || current.cancel_at_period_end
+                                        ? "free"
+                                        : planKey
+                                          ? tierForPlan(planKey)
+                                          : current.tier === "growth"
+                                            ? "growth"
+                                            : "pro"
+                                }
+                                trialEligible={trialEligible}
+                                foundingLeft={foundingLeft}
+                                foundingLimit={FOUNDING_MEMBER_LIMIT}
+                            />
+                        </div>
+
+                        {planKey && <ComparePlans current={tierForPlan(planKey)} />}
+                    </section>
+
+                    {/* 3. */}
+                    <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">
+                            How you pay
+                        </h2>
+
+                        {fromStripe.unavailable ? (
+                            <p className="mt-2 text-sm leading-6 text-[#A8A39A]">
+                                We couldn&apos;t reach Stripe just now, so your card isn&apos;t shown
+                                here. It is safe, and you can see it on Stripe.
+                            </p>
+                        ) : fromStripe.card ? (
+                            <>
+                                <p className="mt-2 text-[15px]">{cardLine(fromStripe.card)}</p>
+                                <p className="mt-1 text-sm text-[#A8A39A]">
+                                    {expiryLine(fromStripe.card)}
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <p className="mt-2 text-[15px]">No card yet</p>
+                                {standing?.status === "trialing" && (
+                                    <p className="mt-1 text-sm text-[#A8A39A]">
+                                        Nothing is charged while your trial runs.
+                                    </p>
+                                )}
+                            </>
+                        )}
+
+                        {customerId && (
+                            <form action={openBillingPortal} className="mt-5">
+                                <input type="hidden" name="businessId" value={businessId} />
+                                <input type="hidden" name="flow" value="payment_method" />
+                                <SubmitButton
+                                    variant="outline"
+                                    pendingLabel="Opening…"
+                                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                >
+                                    {fromStripe.card ? "Update your card" : "Add a card"}
+                                </SubmitButton>
+                            </form>
+                        )}
+                    </section>
+
+                    {/* 4. */}
+                    <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                        <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">Receipts</h2>
+
+                        {fromStripe.unavailable ? (
+                            <p className="mt-2 text-sm leading-6 text-[#A8A39A]">
+                                We couldn&apos;t reach Stripe just now. Your receipts are all on
+                                Stripe, and the button below opens them.
+                            </p>
+                        ) : fromStripe.receipts.length === 0 ? (
+                            <>
+                                <p className="mt-2 text-[15px]">Nothing yet</p>
+                                <p className="mt-1 text-sm text-[#A8A39A]">
+                                    Receipts appear here after your first payment.
+                                </p>
+                            </>
+                        ) : (
+                            <ul className="mt-3 flex flex-col">
+                                {fromStripe.receipts.map((receipt, index) => (
+                                    <li
+                                        key={receipt.id}
+                                        className={`flex flex-wrap items-center justify-between gap-3 py-3 ${
+                                            index > 0 ? "border-t border-brand-paper/10" : ""
+                                        }`}
+                                    >
+                                        <span className="min-w-0">
+                                            <span className="block text-[15px]">{receipt.date}</span>
+                                            <span className="block truncate text-sm text-[#A8A39A]">
+                                                {receipt.description}
+                                            </span>
+                                        </span>
+
+                                        <span className="flex shrink-0 items-center gap-4">
+                                            <span className="text-[15px]">{receipt.amount}</span>
+                                            {receipt.pdf && (
+                                                <a
+                                                    href={receipt.pdf}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="text-sm underline underline-offset-4"
+                                                >
+                                                    Receipt
+                                                </a>
+                                            )}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {customerId && (
+                            <form action={openBillingPortal} className="mt-5">
+                                <input type="hidden" name="businessId" value={businessId} />
+                                <SubmitButton
+                                    variant="outline"
+                                    pendingLabel="Opening…"
+                                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                                >
+                                    See all receipts
+                                </SubmitButton>
+                            </form>
+                        )}
+                    </section>
+
+                    {/* 5. */}
+                    {current && !current.cancel_at_period_end && (
+                        <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
+                            <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">Leaving</h2>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D9D4C8]">
+                                You keep your page, your handle and one live offer on Free, and
+                                nothing you have made is deleted. What stops is everything the
+                                plan adds.
+                            </p>
+
+                            <Button
+                                render={<Link href={`/business/${businessId}/billing/cancel`} />}
+                                nativeButton={false}
+                                variant="outline"
+                                className="mt-5 border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                            >
+                                Cancel my plan
+                            </Button>
+                        </section>
+                    )}
+
+                    <div className="lg:hidden">
+                        <HelpAndLegalLinks />
                     </div>
                 </div>
 
-                {error && errorMessages[error] && (
-                    <Alert variant="destructive" className="mt-8">
-                        <AlertTitle>Something went wrong</AlertTitle>
-                        <AlertDescription>{errorMessages[error]}</AlertDescription>
-                    </Alert>
-                )}
+                {/* 6. */}
+                <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-4">
+                    {(sentThisMonth ?? 0) > 0 && planKey && (
+                        <section className="rounded-[24px] bg-[#24221F] p-6">
+                            <h2 className="font-heading text-lg font-extrabold tracking-[-0.3px]">
+                                Is it paying for itself?
+                            </h2>
+                            <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
+                                This month Promotello sent {sentThisMonth}{" "}
+                                {sentThisMonth === 1 ? "person" : "people"} through your door.{" "}
+                                {plans[planKey].name.replace(" · founding member", "")} costs{" "}
+                                {plans[planKey].price} a {plans[planKey].interval}.
+                            </p>
 
-                {/* Asks again until the webhook lands, rather than
-                    telling them to refresh it themselves. */}
-                {checkout === "success" && !current && <WaitingForStripe />}
+                            <Link
+                                href={`/business/${businessId}/analytics`}
+                                className="mt-4 inline-flex text-sm underline underline-offset-4"
+                            >
+                                See the numbers
+                            </Link>
+                        </section>
+                    )}
 
-                {changed && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
-                        <AlertTitle>Plan changed</AlertTitle>
-                        <AlertDescription>
-                            You&apos;re moving to {plans[changed as PlanKey]?.name ?? "your new plan"}. Stripe
-                            adjusts your next invoice for the difference. It can take a few seconds to show here.
-                        </AlertDescription>
-                    </Alert>
-                )}
+                    <section className="rounded-[24px] bg-[#24221F] p-6">
+                        <h2 className="font-heading text-lg font-extrabold tracking-[-0.3px]">
+                            Questions about a payment?
+                        </h2>
+                        <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
+                            Email us and a person will answer.
+                        </p>
 
-                {checkout === "cancelled" && (
-                    <Alert className="mt-8">
-                        <AlertTitle>Checkout cancelled</AlertTitle>
-                        <AlertDescription>
-                            You haven&apos;t been charged. Choose a plan whenever
-                            you&apos;re ready.
-                        </AlertDescription>
-                    </Alert>
-                )}
+                        <div className="mt-4 flex flex-col gap-2 text-sm">
+                            <Link href="/contact" className="underline underline-offset-4">
+                                Get in touch
+                            </Link>
+                            <Link href="/legal/refunds" className="underline underline-offset-4">
+                                Refunds and cancellation
+                            </Link>
+                        </div>
+                    </section>
 
-                {current ? (
-                    <CurrentPlan
-                        businessId={businessId}
-                        subscription={current}
-                    />
-                ) : (
-                    <PlanOptions
-                        businessId={businessId}
-                        trialEligible={trialEligible}
-                        isLive={business?.approval_status === "approved"}
-                    />
-                )}
+                    <div className="hidden lg:block">
+                        <BillingHelp />
+                    </div>
+                </aside>
+            </div>
 
-                {!current && customer && (
-                    <form action={openBillingPortal} className="mt-6">
-                        <input type="hidden" name="businessId" value={businessId} />
-                        <SubmitButton size="lg" variant="outline" pendingLabel="Opening…">
-                            View past invoices
-                        </SubmitButton>
-                    </form>
-                )}
+            <div className="mt-10 hidden lg:block">
+                <HelpAndLegalLinks />
             </div>
         </div>
     );
 }
 
-async function CurrentPlan({
-    businessId,
-    subscription,
-}: {
-    businessId: string;
-    subscription: Subscription;
-}) {
-    const planKey = await planKeyForPriceId(subscription.price_id);
-    const plan = planKey ? plans[planKey] : null;
-    const periodEnd = formatDate(subscription.current_period_end);
-    const trialEnd = formatDate(subscription.trial_end);
-    const needsCard = subscription.status === "trialing" && subscription.has_payment_method === false;
-
-    let detail: string | null = null;
-
-    if (subscription.cancel_at_period_end && periodEnd) {
-        detail = `Cancels on ${periodEnd}. You keep everything until then.`;
-    } else if (subscription.status === "trialing" && trialEnd) {
-        // A trial can now be started without a card, and then nothing is
-        // charged on that date — the plan stops instead. Saying a payment
-        // will be taken tells that business the one thing it has to do is
-        // already done, and the trial-ending email says the opposite.
-        detail = needsCard
-            ? `Your free trial ends on ${trialEnd}. There's no card on this yet, so Pro stops that day unless you add one — nothing is charged either way.`
-            : `Your free trial ends on ${trialEnd}, when your first payment is taken.`;
-    } else if (subscription.status === "active" && periodEnd) {
-        detail = `Renews on ${periodEnd}.`;
-    } else if (["past_due", "unpaid"].includes(subscription.status)) {
-        detail = "Your last payment failed. Update your card to keep your plan.";
-    }
-
-    return (
-        <>
-        <Card className="mt-10 border-brand-ink/10">
-            <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <CardTitle>{plan?.name ?? "Current plan"}</CardTitle>
-                    <Badge variant="outline">
-                        {statusLabels[subscription.status] ?? subscription.status}
-                    </Badge>
-                </div>
-            </CardHeader>
-
-            <CardContent className="space-y-6">
-                {plan && (
-                    <p className="text-3xl font-semibold">
-                        {plan.price}
-                        <span className="text-base font-normal text-brand-ink/70">
-                            {" "}
-                            / {plan.interval}
-                        </span>
-                    </p>
-                )}
-
-                {detail && <p className="text-brand-ink/70">{detail}</p>}
-
-                {!subscription.cancel_at_period_end && (
-                    <ChangePlan businessId={businessId} currentPlan={planKey} />
-                )}
-
-                {/* The trial-ending email's button says "Add a card and
-                    keep it" and lands here. Without this it landed on
-                    "Manage billing", described as updating a card that
-                    does not exist. */}
-                {needsCard && (
-                    <form action={openBillingPortal}>
-                        <input type="hidden" name="businessId" value={businessId} />
-                        <input type="hidden" name="flow" value="payment_method" />
-                        <SubmitButton
-                            size="lg"
-                            pendingLabel="Opening…"
-                            className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
-                        >
-                            Add a card to keep Pro
-                        </SubmitButton>
-                    </form>
-                )}
-
-                <form action={openBillingPortal}>
-                    <input type="hidden" name="businessId" value={businessId} />
-                    <SubmitButton
-                        size="lg"
-                        pendingLabel="Opening…"
-                        variant={needsCard ? "outline" : undefined}
-                        className={
-                            needsCard ? undefined : "bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
-                        }
-                    >
-                        Manage billing
-                    </SubmitButton>
-                </form>
-
-                <p className="text-sm text-brand-ink/70">
-                    {needsCard ? "Add a card" : "Update your card"}, download invoices or cancel in the
-                    secure Stripe billing portal. Questions about a payment?
-                    Email{" "}
-                    <a href={`mailto:${company.supportEmail}`} className="underline underline-offset-4">
-                        {company.supportEmail}
-                    </a>
-                    , or read our{" "}
-                    <Link href="/legal/refunds" className="underline underline-offset-4">
-                        refund and cancellation policy
-                    </Link>
-                    .
-                </p>
-
-                {/* Quiet, and before the portal rather than after it:
-                    the portal is also where people update a card, so
-                    this is the only place we can say what cancelling
-                    costs while it still makes a difference. */}
-                <p className="text-sm">
-                    <Link
-                        href={`/business/${businessId}/billing/cancel`}
-                        className="font-medium text-brand-ink/70 underline underline-offset-4 hover:text-brand-accent-text"
-                    >
-                        {subscription.cancel_at_period_end
-                            ? "See what stops when it ends"
-                            : "Thinking of cancelling?"}
-                    </Link>
-                </p>
-            </CardContent>
-        </Card>
-
-        {planKey && <ComparePlans current={tierForPlan(planKey)} />}
-        </>
-    );
-}
-
-function PlusList({ items }: { items: string[] }) {
-    return (
-        <ul className="space-y-2.5 text-sm">
-            {items.map((item) => (
-                <li key={item} className="flex gap-2.5">
-                    <FiCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-accent-text" />
-                    <span>{item}</span>
-                </li>
-            ))}
-        </ul>
-    );
-}
 
 function ComparePlans({ current }: { current: "free" | "pro" | "growth" }) {
     return (
@@ -378,253 +498,6 @@ function ComparePlans({ current }: { current: "free" | "pro" | "growth" }) {
     );
 }
 
-function ChangePlan({ businessId, currentPlan }: { businessId: string; currentPlan: PlanKey | null }) {
-    const isGrowth = currentPlan?.startsWith("growth") ?? false;
-    const choices: PlanKey[] = isGrowth
-        ? ["pro_monthly", "pro_yearly", currentPlan === "growth_monthly" ? "growth_yearly" : "growth_monthly"]
-        : ["growth_monthly", "growth_yearly"];
-
-    return (
-        <div className="rounded-xl border border-brand-ink/10 p-4">
-            <p className="font-semibold">{isGrowth ? "Change plan" : "Upgrade to Growth"}</p>
-            {!isGrowth && (
-                <div className="mt-3">
-                    <p className="mb-2 text-sm text-brand-ink/65">Everything in Pro, plus:</p>
-                    <PlusList items={planAdds("growth")} />
-                </div>
-            )}
-            {currentPlan === "pro_founding_monthly" && (
-                <p className="mt-2 text-sm text-amber-800">
-                    Switching gives up your founding member price, and it can&apos;t be got back.
-                </p>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2">
-                {choices.map((key) => (
-                    <form key={key} action={changePlan}>
-                        <input type="hidden" name="businessId" value={businessId} />
-                        <input type="hidden" name="plan" value={key} />
-                        <SubmitButton size="lg" variant="outline" pendingLabel="Switching…">
-                            {plans[key].name} · {plans[key].price}/{plans[key].interval}
-                        </SubmitButton>
-                    </form>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function CheckoutButton({
-    businessId,
-    plan,
-    primary,
-    children,
-}: {
-    businessId: string;
-    plan: PlanKey;
-    primary?: boolean;
-    children: React.ReactNode;
-}) {
-    return (
-        <form action={startCheckout}>
-            <input type="hidden" name="businessId" value={businessId} />
-            <input type="hidden" name="plan" value={plan} />
-            <SubmitButton
-                size="lg"
-                pendingLabel="Redirecting…"
-                variant={primary ? "default" : "outline"}
-                className={primary ? "h-11 w-full text-base" : "w-full"}
-            >
-                {children}
-            </SubmitButton>
-        </form>
-    );
-}
-
-// Pro and Growth side by side: the price, what each adds, and the buttons.
-async function PlanOptions({
-    businessId,
-    trialEligible,
-    isLive,
-}: {
-    businessId: string;
-    trialEligible: boolean;
-    // Approved, so there is a page for a plan to do anything to.
-    isLive: boolean;
-}) {
-    // The same count the preview page and the outreach email use. Counting
-    // it again here meant a business could read "49 of 50 left" on its
-    // preview and "50 of 50 left" one press later.
-    const foundingLeft = await foundingPlacesLeft();
-    const proMonthly: PlanKey =
-        foundingLeft === null || foundingLeft > 0 ? "pro_founding_monthly" : "pro_monthly";
-    const start = trialEligible ? "Start free trial" : "Choose";
-
-    const cards: {
-        tier: "pro" | "growth";
-        name: string;
-        tagline: string;
-        monthly: PlanKey;
-        yearly: PlanKey;
-        plusLabel: string;
-    }[] = [
-        {
-            tier: "pro",
-            name: "Pro",
-            tagline: "Bring customers back with a stamp card, followers and review prompts.",
-            monthly: proMonthly,
-            yearly: "pro_yearly",
-            plusLabel: "Everything in Free, plus:",
-        },
-        {
-            tier: "growth",
-            name: "Growth",
-            tagline: "Everything in Pro, with marketing that runs itself.",
-            monthly: "growth_monthly",
-            yearly: "growth_yearly",
-            plusLabel: "Everything in Pro, plus:",
-        },
-    ];
-
-    return (
-        <div className="mt-10">
-            <h2 className="text-xl font-semibold">Choose a plan</h2>
-
-            <p className="mt-2 text-brand-ink/65">
-                You&apos;re on the Free plan: your business page and{" "}
-                {FREE_LIVE_OFFER_LIMIT} live offer.{" "}
-                {trialEligible
-                    ? `Pro starts with ${freeFor(trialDays(proMonthly))} free and Growth with ${freeFor(TRIAL_DAYS)}, and starting one takes no card. Add one before it ends to carry on, or do nothing and it stops by itself.`
-                    : "Pick a plan to reactivate your subscription."}
-            </p>
-
-            {/* A trial used to wait for approval, because there was
-                nothing to spend it on: no poster could be made, no offer
-                was visible, nobody could join a card. All of that is
-                open while a page is being read now, so the trial starts
-                when they start it and the days are theirs to use. */}
-            {!isLive && trialEligible && (
-                <Alert className="mt-4 border-brand-ink/15 bg-white">
-                    <AlertTitle>Your page is still being checked</AlertTitle>
-                    <AlertDescription>
-                        That doesn&apos;t hold a trial up. Start one today and build your
-                        stamp card, your posters and your offers while you wait — they
-                        all go live with the page, usually the same day.
-                    </AlertDescription>
-                </Alert>
-            )}
-
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-                {cards.map((card) => {
-                    const monthly = plans[card.monthly];
-                    const yearly = plans[card.yearly];
-                    const isFounding = card.monthly === "pro_founding_monthly";
-                    // What a year on the founding price actually costs, so
-                    // the comparison beside the yearly button cannot drift
-                    // from the price above it.
-                    const foundingYear = `£${Number(monthly.price.replace(/[^0-9.]/g, "")) * 12}`;
-
-                    return (
-                        <Card
-                            key={card.tier}
-                            className={`flex flex-col ${isFounding ? "border-2 border-brand-accent-text" : "border-brand-ink/10"}`}
-                        >
-                            <CardHeader>
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <CardTitle className="text-2xl">{card.name}</CardTitle>
-                                    {isFounding && (
-                                        <Badge variant="outline" className="border-brand-accent-text/30 bg-brand-accent/10 text-brand-accent-text">
-                                            Founding price
-                                        </Badge>
-                                    )}
-                                </div>
-                                <p className="text-sm text-brand-ink/65">{card.tagline}</p>
-                            </CardHeader>
-
-                            <CardContent className="flex flex-1 flex-col gap-5">
-                                <div>
-                                    <p className="text-4xl font-semibold tracking-tight">
-                                        {monthly.price}
-                                        <span className="text-base font-normal text-brand-ink/70"> / month</span>
-                                    </p>
-                                    {isFounding ? (
-                                        <p className="mt-1 text-sm text-brand-ink/70">
-                                            Locked for life. Usually {plans.pro_monthly.price}.
-                                            {/* Two different things, and only one of them is
-                                                worth withholding. "50 of 50 left" says nobody
-                                                has taken it, so the count waits until some
-                                                have gone. The cap does not: there are only
-                                                ever fifty, which is true on the first day and
-                                                is the whole reason to decide now. The email
-                                                and the preview page say the cap at fifty of
-                                                fifty too; this said neither, and so had no
-                                                scarcity in it at all. */}
-                                            {foundingLeft !== null && foundingLeft < FOUNDING_MEMBER_LIMIT
-                                                ? ` ${foundingLeft} of ${FOUNDING_MEMBER_LIMIT} founding places left.`
-                                                : ` Only the first ${FOUNDING_MEMBER_LIMIT} businesses get it.`}
-                                        </p>
-                                    ) : null}
-
-                                    {/* The longer trial is half of what a
-                                        founding place is worth and the card
-                                        never mentioned it — the price was
-                                        locked for life in bold and the three
-                                        months were nowhere. Said on its own
-                                        line rather than appended to the
-                                        scarcity, because it is the better
-                                        half of the offer. */}
-                                    {isFounding ? (
-                                        <p className="mt-2 text-sm font-medium text-brand-accent-text">
-                                            {freeFor(FOUNDING_TRIAL_DAYS)} free to start, not{" "}
-                                            {freeFor(TRIAL_DAYS)}.
-                                        </p>
-                                    ) : (
-                                        <p className="mt-1 text-sm text-brand-ink/70">
-                                            Or {yearly.price} a year, {yearly.note?.toLowerCase()}.
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <p className="mb-3 text-sm font-medium">{card.plusLabel}</p>
-                                    <PlusList items={planAdds(card.tier)} />
-                                </div>
-
-                                <div className="mt-auto space-y-2 pt-2">
-                                    <CheckoutButton businessId={businessId} plan={card.monthly} primary>
-                                        {start} · {monthly.price}/month
-                                    </CheckoutButton>
-                                    <CheckoutButton businessId={businessId} plan={card.yearly}>
-                                        {trialEligible ? "Or start yearly" : "Or choose yearly"} · {yearly.price}/year
-                                    </CheckoutButton>
-
-                                    {/* Yearly is the standard price, so for a
-                                        founding member it is the dearer of the
-                                        two and the shorter trial as well —
-                                        {plans.pro_yearly.price} against twelve
-                                        months of {plans.pro_founding_monthly.price},
-                                        and the founding price does not come
-                                        back. Said beside the button rather
-                                        than after the charge. */}
-                                    {isFounding && (
-                                        <p className="text-xs leading-5 text-amber-800">
-                                            Yearly is the standard price: {yearly.price} against{" "}
-                                            {foundingYear} a year at your founding price, with{" "}
-                                            {freeFor(TRIAL_DAYS)} free instead of{" "}
-                                            {freeFor(FOUNDING_TRIAL_DAYS)}. Taking it gives up the
-                                            founding price, and it can&apos;t be got back.
-                                        </p>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </div>
-
-            <ComparePlans current="free" />
-        </div>
-    );
-}
 
 export default function BillingPage({ params, searchParams }: PageProps) {
     return (

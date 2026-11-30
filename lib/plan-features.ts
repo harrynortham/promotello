@@ -61,3 +61,17 @@ export function planAdds(tier: "pro" | "growth") {
         .filter((row) => row[tier] !== false && row[tier] !== row[below])
         .map((row) => row.plus ?? row.feature);
 }
+
+// What the Free plan includes, for the billing page's three cards
+// (docs/restyle/mockups/73). planAdds() answers "what does this plan
+// add over the one below", which Free has no answer to -- so this is
+// what it simply has, read from the same table.
+export function freeIncludes() {
+    return planComparison
+        .filter((row) => row.free !== false)
+        .map((row) =>
+            typeof row.free === "string" && row.free !== "true"
+                ? `${row.feature}: ${row.free}`
+                : row.feature,
+        );
+}
