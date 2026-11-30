@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { hoursToValues, type HoursRow } from "@/lib/business-hours";
 import { readStarter } from "@/lib/starter";
 import { getCityOptions } from "@/lib/locations";
-import { isSetupStepId, setupSteps, type SetupState } from "@/lib/setup-steps";
+import { isSetupStepId, setupFlowSteps, type SetupState } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/server";
 import { SetupFlow } from "./setup-flow";
 
@@ -164,7 +164,10 @@ async function SetupContent({ params, searchParams }: PageProps) {
             businessName={business.name}
             businessSlug={business.slug}
             firstName={fullName.trim().split(/\s+/)[0] || null}
-            steps={setupSteps(state)}
+            // The six this flow walks, not all eight: the bio link
+            // and the poster are done away from the screen and live on
+            // Today's checklist (lib/setup-steps.ts).
+            steps={setupFlowSteps(state)}
             startAt={isSetupStepId(search.step) ? search.step : null}
             justClaimed={search.welcome === "1"}
             justSent={search.sent === "1" || search.sent === "live"}

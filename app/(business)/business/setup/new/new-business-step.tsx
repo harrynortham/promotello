@@ -14,7 +14,7 @@ import { FieldError, invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requiredText } from "@/lib/validation";
-import { NOTHING_DONE, setupSteps } from "@/lib/setup-steps";
+import { NOTHING_DONE, setupFlowSteps } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import { welcomeNewBusiness } from "@/app/(business)/onboarding/actions";
@@ -51,7 +51,9 @@ type UnclaimedPage = {
 // Nothing is done yet, and nothing can be: the steps are shown so the
 // shape of what's coming is visible, but there is no business to jump
 // between them with.
-const nothingDone = setupSteps(NOTHING_DONE);
+// The six this flow walks. The bio link and the poster are on
+// Today's checklist, not in here (lib/setup-steps.ts).
+const nothingDone = setupFlowSteps(NOTHING_DONE);
 
 export function NewBusinessStep({
     firstName,

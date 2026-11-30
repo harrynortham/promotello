@@ -7,7 +7,7 @@ import { NOTHING_DONE, setupSteps } from "../../lib/setup-steps";
 
 
 // However many the flow has, read from the list itself.
-const STEPS = setupSteps(NOTHING_DONE);
+const STEPS = setupSteps(NOTHING_DONE).filter((step) => step.inSetupFlow);
 const done = (finished: number) => `${finished} of ${STEPS.length} done`;
 
 const admin = () =>
@@ -79,7 +79,11 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         await expect(page.getByText("A corner bakery, open since Tuesday.")).toBeVisible();
         await page.getByRole("button", { name: "Save and continue" }).click();
 
-        await expect(page.getByRole("heading", { name: "Where to find you", level: 2 })).toBeVisible();
+        // The address and the hours are one step now
+        // (20270408090000), asked in the order somebody would say
+        // them: where, then when. The step is not finished until both
+        // are in, which is the same bar the queue holds the page to.
+        await expect(page.getByRole("heading", { name: "Add your address and hours", level: 2 })).toBeVisible();
         // The handle, the colour and the description.
         await expect(page.getByText(done(3)).first()).toBeVisible();
         await page.locator("#setup-address-1").fill("12 Cotham Hill");
@@ -87,28 +91,30 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         await page.locator("#postalCode").fill("BS6 6DF");
         await page.getByRole("button", { name: "Save and continue" }).click();
 
-        // Hours: open every day, the quickest honest answer.
-        await expect(page.getByRole("heading", { name: "When you're open", level: 2 })).toBeVisible();
+        // Still the same step, and still three done: half of it is not
+        // done.
+        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({
+            timeout: 15_000,
+        });
+        await expect(page.getByText(done(3)).first()).toBeVisible();
+
         for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
             await page.getByRole("group", { name: `${day} open or closed` }).getByRole("button", { name: "Open" }).click();
         }
         await page.getByRole("button", { name: "Save and continue" }).click();
 
-        await expect(page.getByRole("heading", { name: "The photo across the top", level: 2 })).toBeVisible();
-        await page.getByRole("button", { name: "I'll add one later" }).click();
-
-        // No send step: the description, the address and the hours are
-        // the three that make a listing, and filling the last of them is
-        // what puts the page in front of us
-        // (20270123090000_the_queue_fills_itself.sql). Both pictures were
-        // left for later and neither holds it up — a business with no
-        // logo to hand could otherwise never go live.
+        // No send step: the description and the address-and-hours step
+        // are what make a listing, and filling the last of them is what
+        // puts the page in front of us
+        // (20270123090000_the_queue_fills_itself.sql). The logo was
+        // left for later and does not hold it up — a business with none
+        // to hand could otherwise never go live.
         await expect(page.getByRole("heading", { name: "Send your page to us", level: 2 })).toHaveCount(0);
         await expect(page.getByRole("button", { name: `Send ${name} for review` })).toHaveCount(0);
-        // And now the address and the hours on top of those three. Both
-        // pictures were left for later and the first offer is not part
-        // of this flow.
-        await expect(page.getByText(done(5))).toBeVisible({ timeout: 15_000 });
+        // The handle, the colour, the description and the place. The
+        // first offer is the step left, and the two done away from this
+        // screen are not in the flow at all.
+        await expect(page.getByText(done(4))).toBeVisible({ timeout: 15_000 });
 
         // A hand-off nobody is told about would be worse than the button
         // it replaced, so the flow says it as it happens.
@@ -140,9 +146,13 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         expect(completed, "the steps they finished").toEqual(
             expect.arrayContaining(["description_added", "address_added", "hours_added"]),
         );
+        // The cover photo stopped being a step in 20270408090000, so
+        // there is no cover_added to see any more. The logo is still
+        // one, and still skippable.
         expect(viewed, "and the ones they were shown").toEqual(
-            expect.arrayContaining(["logo_added", "cover_added"]),
+            expect.arrayContaining(["logo_added"]),
         );
+        expect(viewed, "the cover is not a step").not.toContain("cover_added");
 
         await page.close();
     } finally {

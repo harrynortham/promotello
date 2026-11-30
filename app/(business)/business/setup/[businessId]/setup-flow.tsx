@@ -27,6 +27,7 @@ import {
     type BusinessLocation,
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
+import { recordAddressSaved } from "./actions";
 import { trackStep } from "./track";
 
 export type SetupDraft = PagePreview;
@@ -159,6 +160,7 @@ export function SetupFlow({
     // screen on and lets the page behind it catch up.
     function onAddressSaved() {
         setHasAddress(true);
+        void recordAddressSaved(businessId).catch(() => undefined);
         router.refresh();
     }
 
