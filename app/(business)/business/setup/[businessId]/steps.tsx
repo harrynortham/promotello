@@ -23,6 +23,7 @@ import { locationShape, optionalText, postcodeInCity, requiredText } from "@/lib
 import { createClient } from "@/utils/supabase/client";
 import { savingProblem, tryToSave } from "@/lib/saving";
 
+import { recordSetupStep } from "./actions";
 import { trackStep } from "./track";
 import type { SetupDraft } from "./setup-flow";
 
@@ -432,12 +433,11 @@ export function AddressStep({
                   .insert({ ...address, business_id: businessId, name: "Main location" });
 
         if (saved.error) {
-            trackStep(businessId, "address", "step_failed", { message: savingProblem(saved) });
+            trackStep(businessId, "place", "step_failed", { message: savingProblem(saved) });
             setErrorMessage(savingProblem(saved));
             return;
         }
 
-        trackStep(businessId, "address", "step_completed");
         setDraft((current) => ({ ...current, area: values.region, city: values.city }));
         onDone();
     }
@@ -530,12 +530,20 @@ export function HoursStep({
         );
 
         if (saved.error) {
-            trackStep(businessId, "hours", "step_failed", { message: savingProblem(saved) });
+            trackStep(businessId, "place", "step_failed", { message: savingProblem(saved) });
             setErrorMessage(savingProblem(saved));
             return;
         }
 
-        trackStep(businessId, "hours", "step_completed");
+        // Both halves are in, so the step is done: this records
+        // hours_added, and the address half recorded its own.
+        //
+        // Awaited, unlike the rest of the tracking. onDone() navigates
+        // straight away and a fire-and-forget server action does not
+        // survive that -- the milestone went missing every time. One
+        // round trip at the end of a step that has just done one
+        // anyway.
+        await recordSetupStep(businessId, "place", "step_completed").catch(() => undefined);
         onDone();
     }
 
@@ -621,8 +629,12 @@ export function OfferStep({
                 </p>
             )}
 
+            {/* Not "we check every offer first" any more: an offer goes
+                up when the shop presses publish (20270401090000). We
+                read it afterwards, and it stays up while we do. */}
             <p className="mt-4 text-sm leading-6 text-brand-ink/60">
-                We check every offer before customers see it, the same way we check your page.
+                Your offer goes up the moment you publish it. We read it afterwards, and it
+                stays up while we do.
             </p>
         </StepCard>
     );

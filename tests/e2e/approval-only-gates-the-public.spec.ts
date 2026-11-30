@@ -63,6 +63,20 @@ test("a page being read is built, queued, and invisible to everybody else", asyn
         .from("business_members")
         .insert({ business_id: business!.id, user_id: businessUserId, role: "owner" });
 
+    // A page we wrote and nobody has claimed. Since 20270409090000 a
+    // finished page publishes itself, so this is what "pending with
+    // everything on it" now means -- and it is the one case that has
+    // to stay private, because publishing it would put a business on
+    // the street that never signed up.
+    await client.from("business_previews").insert({
+        business_id: business!.id,
+        sample_offer: "Free side with any main",
+        sample_reward: "a free main",
+        sample_stamps: 9,
+        created_by: businessUserId,
+        claimed_at: null,
+    });
+
     try {
         const { data: area } = await client
             .from("areas")
@@ -96,7 +110,8 @@ test("a page being read is built, queued, and invisible to everybody else", asyn
 
         expect(hours.error, "seeding opening hours").toBeNull();
 
-        // It asked, on its own, with nobody pressing anything.
+        // It asked, on its own, with nobody pressing anything -- and
+        // stayed pending, because nobody has claimed it.
         const { data: queued } = await client
             .from("businesses")
             .select("approval_status, review_requested_at")
@@ -104,7 +119,7 @@ test("a page being read is built, queued, and invisible to everybody else", asyn
             .single();
 
         expect(queued!.review_requested_at).not.toBeNull();
-        expect(queued!.approval_status).toBe("pending");
+        expect(queued!.approval_status, "unclaimed, so not published").toBe("pending");
 
         // And an offer on it, which is read on its own account.
         const { error: offerError } = await client.from("offers").insert({

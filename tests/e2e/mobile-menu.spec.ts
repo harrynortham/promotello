@@ -3,87 +3,116 @@ import { BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test("on a phone, the menu opens as a sheet and closes after choosing a page", async ({ page }) => {
+// The marketing menu is the whole screen in ink now
+// (docs/restyle/mockups/117 and 122), not the sheet the signed-in
+// areas still use. It opens from a pill marked Menu, and it is a
+// dialog: focus goes in, Escape and the close button come out, the
+// page behind does not scroll, and following a link shuts it.
+test("on a phone, the marketing menu fills the screen and closes after choosing a page", async ({
+    page,
+}) => {
     await page.goto("/");
 
     // The inline navigation is hidden on small screens.
     await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeHidden();
 
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const menu = page.getByRole("dialog");
-    await expect(menu.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+    const pill = page.getByRole("button", { name: "Menu", exact: true });
+    await expect(pill).toHaveAttribute("aria-expanded", "false");
+    await pill.click();
+
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu).toBeVisible();
+    await expect(pill).toHaveAttribute("aria-expanded", "true");
+
+    // The whole screen, not a panel down one side.
+    const box = await menu.boundingBox();
+    expect(box!.width, "as wide as the phone").toBeGreaterThan(380);
+    expect(box!.x, "starting at the left edge").toBeLessThan(2);
+
+    // The page behind it does not move while it is open.
+    expect(
+        await page.evaluate(() => getComputedStyle(document.body).overflow),
+        "the page behind is held still",
+    ).toBe("hidden");
 
     // "Offers" and "Explore" are the directory's, which is switched off
-    // (lib/features.ts). Three links are always there.
+    // (lib/features.ts). Three links are always there, and the one you
+    // are reading carries a dot.
     await menu.getByRole("link", { name: "How it works", exact: true }).click();
     await page.waitForURL("**/how-it-works");
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+
+    // And the page behind is free again.
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
 });
 
-// The line at the bottom of the menu is for whoever the header isn't built
-// for: a business owner on the customer side, or — once you're signed in —
-// your own pages, which nothing but the avatar leads to.
-test("the bottom of the menu offers a way in, or your own dashboard", async ({ page, browser }) => {
-    const phone = { width: 390, height: 844 } as const;
-
-    // Signed out, the bottom of the menu is the two things the site asks
-    // of a visitor. The "Put your offers on Promotello" line went when
-    // the business marketing pages moved to the top level and started
-    // sharing this header.
+test("Escape closes the menu and puts the focus back on the pill", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    // Rendered as links but exposed with role="button" by the Button
-    // primitive, so match what is actually in the tree.
-    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Already registered\? Sign in/ })).toBeVisible();
 
-    // Somebody who runs a business gets the way back to it, because
-    // nothing else in this header leads there.
-    const owner = await (
-        await browser.newContext({ storageState: BUSINESS_AUTH, viewport: phone })
-    ).newPage();
-    await owner.goto("/");
-    await owner.getByRole("button", { name: "Open menu" }).click();
-    await expect(owner.getByRole("link", { name: "Go to your business dashboard" })).toBeVisible();
-    await owner.close();
+    const pill = page.getByRole("button", { name: "Menu", exact: true });
+    await pill.click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
 
-    // A customer who runs none is offered neither: a line about "your
-    // business" is only true for somebody who has one.
-    const customer = await (
-        await browser.newContext({ storageState: CUSTOMER_AUTH, viewport: phone })
-    ).newPage();
-    await customer.goto("/");
-    await customer.getByRole("button", { name: "Open menu" }).click();
-    await expect(customer.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
-    await expect(
-        customer.getByRole("link", { name: "Go to your business dashboard" }),
-    ).toHaveCount(0);
-
-    // Inside the customer area the footer is their own dashboard, and
-    // never a link to the page they are already on.
-    await customer.goto("/dashboard/redemptions");
-    await customer.getByRole("button", { name: "Open menu" }).click();
-    await expect(customer.getByRole("link", { name: "Go to your dashboard" })).toBeVisible();
-
-    await customer.getByRole("link", { name: "Go to your dashboard" }).click();
-    await customer.waitForURL("**/dashboard");
-    await expect(customer.getByRole("dialog")).toBeHidden();
-
-    await customer.getByRole("button", { name: "Open menu" }).click();
-    await expect(customer.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
-    await expect(customer.getByRole("link", { name: "Go to your dashboard" })).toHaveCount(0);
-    await customer.close();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+    await expect(pill).toBeFocused();
 });
 
-// The business sales pages have no way back to the dashboard: the links
-// across the top are the pitch, and the avatar is the only thing that
-// leads anywhere of yours. So the bottom of the menu says it.
-test("signed in, the business menu leads back to the dashboard", async ({ page, browser }) => {
+test("the page you are on is marked, and the small links are real pages", async ({ page }) => {
     await page.goto("/pricing");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("link", { name: "Go to your business dashboard" })).toHaveCount(0);
-    // Base UI renders these as <a role="button">, so not getByRole("link").
-    await expect(page.getByRole("button", { name: /Already registered/ })).toBeVisible();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu.getByRole("link", { name: /^Pricing/ })).toHaveAttribute(
+        "aria-current",
+        "page",
+    );
+
+    // Demo, FAQ, Help and Contact, each of which exists: a menu that
+    // offers a page we do not have is worse than a shorter one.
+    for (const [label, href] of [
+        ["See a demo page", "/demo"],
+        ["FAQ", "/faq"],
+        ["Help", "/help"],
+        ["Contact", "/contact"],
+    ] as const) {
+        const link = menu.getByRole("link", { name: label, exact: true });
+        await expect(link, label).toHaveAttribute("href", href);
+        expect((await page.request.get(href)).status(), href).toBe(200);
+    }
+});
+
+// Signed out, the bottom of the menu is what the site is asking for,
+// in the words the home page hero uses (docs/VOICE.md).
+test("signed out, the menu ends with the sticker, the main button and a way back in", async ({
+    page,
+}) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+
+    const menu = page.getByRole("dialog", { name: "Menu" });
+
+    await expect(menu.getByText("Free to start")).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Claim your free page" })).toHaveAttribute(
+        "href",
+        "/business/register",
+    );
+    await expect(menu.getByRole("link", { name: "Sign in" })).toBeVisible();
+
+    // Nothing of the signed-in version leaks in.
+    await expect(menu.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: "View my page" })).toHaveCount(0);
+});
+
+test("signed in, the menu ends with who you are and a way to your shop", async ({ page, browser }) => {
+    await page.goto("/pricing");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+
+    // Scoped to the menu: the page behind it says the same thing in
+    // three other places, which is the one-wording rule working.
+    const signedOut = page.getByRole("dialog", { name: "Menu" });
+    await expect(signedOut.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await expect(signedOut.getByRole("link", { name: "Claim your free page" })).toBeVisible();
 
     const owner = await (
         await browser.newContext({ storageState: BUSINESS_AUTH, viewport: { width: 390, height: 844 } })
@@ -91,11 +120,16 @@ test("signed in, the business menu leads back to the dashboard", async ({ page, 
 
     await owner.goto("/pricing");
     // Not /menu/i: signed in, that also matches "Open account menu for …".
-    await owner.getByRole("button", { name: "Open menu" }).click();
+    await owner.getByRole("button", { name: "Menu", exact: true }).click();
 
-    const dashboard = owner.getByRole("link", { name: "Go to your business dashboard" });
+    // The card at the bottom: who they are, and a way out
+    // (docs/restyle/mockups/122). No sticker -- they have started.
+    const menu = owner.getByRole("dialog", { name: "Menu" });
+    await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(menu.getByText("Free to start")).toHaveCount(0);
+
+    const dashboard = menu.getByRole("link", { name: /dashboard|Finish setting up/ });
     await expect(dashboard).toBeVisible();
-    await expect(owner.getByText("Your offers, posters and stamp cards")).toBeVisible();
 
     await dashboard.click();
     // One business goes straight to it, several to the chooser; either way
@@ -111,10 +145,17 @@ test("signed in, the business menu leads back to the dashboard", async ({ page, 
     ).newPage();
 
     await customer.goto("/pricing");
-    await customer.getByRole("button", { name: "Open menu" }).click();
+    await customer.getByRole("button", { name: "Menu", exact: true }).click();
     // Given a moment, in case the check is still in flight.
     await customer.waitForTimeout(1_500);
-    await expect(customer.getByRole("link", { name: "Go to your business dashboard" })).toHaveCount(0);
+
+    // Their own area, not a business dashboard they have not got -- and
+    // beside it the offer, which names the condition rather than
+    // telling them to claim a page for a shop they may not run
+    // (docs/VOICE.md).
+    const theirs = customer.getByRole("dialog", { name: "Menu" });
+    await expect(theirs.getByRole("link", { name: "My stamp cards and offers" })).toBeVisible();
+    await expect(theirs.getByRole("link", { name: "View my page" })).toHaveCount(0);
 
     await owner.close();
 });
@@ -185,61 +226,55 @@ test("the navigation and the account button never run into each other", async ({
 // The close is the twin of the button that opened the menu: same size,
 // and on the same line as the logo rather than floating above it.
 test("the menu's close button lines up with the logo", async ({ page }) => {
-    await page.goto("/offers");
-    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
 
-    const lined = await page.evaluate(() => {
-        const middle = (el: Element | null) => {
-            if (!el) return null;
-            const box = el.getBoundingClientRect();
-            return { centre: box.top + box.height / 2, size: box.height };
-        };
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    const logo = await menu.locator("img").boundingBox();
+    const close = await menu.getByRole("button", { name: "Close menu" }).boundingBox();
 
-        return {
-            close: middle(document.querySelector('[data-slot="sheet-header"] [data-slot="sheet-close"]')),
-            logo: middle(document.querySelector('[data-slot="sheet-header"] img')),
-        };
-    });
-
-    expect(lined.close, "the close is in the header, not floating over it").toBeTruthy();
-    expect(Math.abs(lined.close!.centre - lined.logo!.centre), "on the logo's line").toBeLessThanOrEqual(2);
-    expect(lined.close!.size, "big enough to hit").toBeGreaterThanOrEqual(40);
+    expect(close, "the close is in the menu, not floating over it").toBeTruthy();
+    expect(
+        Math.abs(close!.y + close!.height / 2 - (logo!.y + logo!.height / 2)),
+        "on the logo's line",
+    ).toBeLessThanOrEqual(2);
+    expect(close!.height, "big enough to hit").toBeGreaterThanOrEqual(44);
 
     await page.getByRole("button", { name: "Close menu" }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
 });
 
 // One header serves the whole public site now -- the home page and every
 // marketing page under it -- so there is no separate business one, and
 // no /business page for it to sit on. Three links, as the mockups draw
 // it: Demo and Blog are a click away in the footer.
-test("the marketing links carry their drawn icons inside the sheet", async ({ page }) => {
+test("the marketing links are words, with an arrow each in the menu", async ({ page }) => {
     const labels = ["How it works", "Features", "Pricing"];
 
-    // Only inside the sheet. The row across the top is words with an
-    // underline under the one you are on -- an icon beside each would be
-    // five pictures nobody reads (docs/restyle/mockups/04).
+    // The row across the top is words with an underline under the one
+    // you are on -- an icon beside each would be three pictures nobody
+    // reads (docs/restyle/mockups/04).
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
     const header = page.locator("header").filter({ has: page.getByRole("link", { name: "Pricing" }) }).first();
 
     for (const label of labels) {
-        const link = header.getByRole("link", { name: label });
-        await expect(link.locator("svg"), label).toHaveCount(0);
+        await expect(header.getByRole("link", { name: label }).locator("svg"), label).toHaveCount(0);
     }
 
+    // In the menu they are the size of a headline, each with an arrow
+    // saying it goes somewhere (mockup 117). Not the old icon set.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: /menu/i }).first().click();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
 
-    const sheet = page.getByRole("dialog");
-    await expect(sheet).toBeVisible();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu).toBeVisible();
 
     for (const label of labels) {
-        await expect(
-            sheet.getByRole("link", { name: label }).locator('svg[viewBox="0 0 32 32"]'),
-            label,
-        ).toHaveCount(1);
+        const link = menu.getByRole("link", { name: new RegExp(`^${label}`) });
+        await expect(link.locator("svg"), label).toHaveCount(1);
+        await expect(link, label).toHaveCSS("min-height", "72px");
     }
 });

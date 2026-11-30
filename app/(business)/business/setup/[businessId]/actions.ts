@@ -17,9 +17,13 @@ import { createClient } from "@/utils/supabase/server";
 const funnelStep: Partial<Record<SetupStepId, FunnelStepId>> = {
     logo: "logo_added",
     description: "description_added",
-    address: "address_added",
-    hours: "hours_added",
-    cover: "cover_added",
+    // The address and the hours are one step on the page now
+    // (20270408090000) but stayed two milestones on the chart, because
+    // renaming or merging one would break the comparison with
+    // everything recorded before. Finishing the step means the hours
+    // are in, so it records hours_added; the address half records its
+    // own as it is saved, through recordAddressSaved() below.
+    place: "hours_added",
     offer: "first_offer_published",
 };
 
@@ -74,5 +78,39 @@ export async function recordSetupStep(
         userId: user.id,
         event,
         metadata,
+    });
+
+}
+
+// The first half of the place step. It is not a step of its own any
+// more, so it has no SetupStepId to go through recordSetupStep -- but
+// address_added is a column on the funnel chart that predates the
+// merge, and losing it would put a hole in every comparison.
+export async function recordAddressSaved(businessId: string) {
+    const supabase = await createClient();
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+        return;
+    }
+
+    const { data: membership } = await supabase
+        .from("business_members")
+        .select("business_id")
+        .eq("business_id", businessId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (!membership) {
+        return;
+    }
+
+    await trackOnboarding("address_added", {
+        businessId,
+        userId: user.id,
+        event: "step_completed",
     });
 }

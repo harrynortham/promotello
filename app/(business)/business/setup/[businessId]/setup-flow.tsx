@@ -20,7 +20,6 @@ import {
 } from "@/lib/setup-steps";
 import {
     AddressStep,
-    CoverStep,
     DescriptionStep,
     HoursStep,
     LogoStep,
@@ -28,6 +27,7 @@ import {
     type BusinessLocation,
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
+import { recordAddressSaved } from "./actions";
 import { trackStep } from "./track";
 
 export type SetupDraft = PagePreview;
@@ -110,6 +110,11 @@ export function SetupFlow({
     const wasReady = useRef(ready);
     const [justQueued, setJustQueued] = useState(false);
 
+    // The place step asks two things. This is which half is behind
+    // them, so saving the address brings the hours up without waiting
+    // for the server to say what it already knows.
+    const [hasAddress, setHasAddress] = useState(Boolean(location));
+
     useEffect(() => {
         if (ready && !wasReady.current) {
             setJustQueued(true);
@@ -147,6 +152,15 @@ export function SetupFlow({
         // rows, so they should hear about this too. Moving to the next step
         // is a navigation, which re-reads them.
         go(nextAfter(step, live.map((item) => (item.id === step ? { ...item, done: true } : item))));
+        router.refresh();
+    }
+
+    // The first half of the place step. Not completed() -- the step is
+    // not finished until the hours are in too -- so this only moves the
+    // screen on and lets the page behind it catch up.
+    function onAddressSaved() {
+        setHasAddress(true);
+        void recordAddressSaved(businessId).catch(() => undefined);
         router.refresh();
     }
 
@@ -244,27 +258,29 @@ export function SetupFlow({
                     ours={ours}
                     onDone={() => completed("description")}
                 />
-            ) : step?.id === "address" ? (
-                <AddressStep
-                    businessId={businessId}
-                    cities={cities}
-                    location={location}
-                    setDraft={setDraft}
-                    ours={ours}
-                    onDone={() => completed("address")}
-                />
-            ) : step?.id === "hours" ? (
-                <HoursStep businessId={businessId} days={days} onDone={() => completed("hours")} />
-            ) : step?.id === "cover" ? (
-                <CoverStep
-                    businessId={businessId}
-                    businessName={businessName}
-                    draft={draft}
-                    setDraft={setDraft}
-                    ours={ours}
-                    onDone={() => completed("cover")}
-                    onSkip={() => skip("cover")}
-                />
+            ) : step?.id === "place" ? (
+                /* One step, two things, asked in the order somebody
+                   would say them: where, then when. The address screen
+                   hands over to the hours screen, and the step is only
+                   finished when both are in -- which is the same bar
+                   queue_business_if_ready() holds the page to.
+
+                   The cover photo used to sit between them and is no
+                   longer a step (20270408090000): the page has an empty
+                   state that works, nothing waits on it, and it is
+                   still there to add from My page. */
+                hasAddress ? (
+                    <HoursStep businessId={businessId} days={days} onDone={() => completed("place")} />
+                ) : (
+                    <AddressStep
+                        businessId={businessId}
+                        cities={cities}
+                        location={location}
+                        setDraft={setDraft}
+                        ours={ours}
+                        onDone={onAddressSaved}
+                    />
+                )
             ) : step?.id === "offer" ? (
                 <OfferStep businessId={businessId} starterOffer={starterOffer} />
             ) : null}

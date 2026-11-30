@@ -138,7 +138,10 @@ async function BusinessLayoutContent({
                                 : `${plan.tier === "growth" ? "Growth" : "Pro"} plan${
                                       plan.trialing ? " · Trial" : ""
                                   }`,
-                        showUpgrade: plan.tier === "free",
+                        // Not to somebody on the team: buying the
+                        // plan is the owner's business, and the rail
+                        // is on every screen they look at.
+                        showUpgrade: plan.tier === "free" && canManage,
                     }}
                 />
 

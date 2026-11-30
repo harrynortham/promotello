@@ -1,0 +1,138 @@
+# The account menu: who sees what
+
+The menu behind the avatar, in every situation it has to cope with.
+
+Drawn in `docs/restyle/mockups/123-avatar-menu-who-sees-what.html`,
+which replaces the menu in mockups 84, 86 and 120. **This file is the
+situations, not the design.** A redraw changes how the rows look; it
+does not change who should see which ones, and that is the part that
+keeps being got wrong.
+
+Built in `components/site/user-menu.tsx`.
+
+## Why this is written down
+
+The menu looks like one component and is really five. Every time it is
+touched, the cases that are not the author's own account go unnoticed:
+
+- An owner was shown the **customer** list, so "Business dashboard"
+  sat below "My vouchers" as if it were an afterthought.
+- Adding two rows to it produced **three** dashboards on one menu --
+  "My dashboard", "Dashboard" and "Business dashboard".
+- Deduplicating them by address removed the wrong one, because an
+  owner with several shops has a "My dashboard" that points at the
+  chooser, which is the same address as the row it was meant to
+  replace.
+- Somebody on a shop's **team** has never been considered at all. They
+  get the customer menu, with no way to the one screen they are there
+  for.
+
+None of that showed up in a screenshot of the author's own account.
+All of it showed up the moment somebody signed in as somebody else.
+
+## The five
+
+Everyone sees the same tail, in this order, at the bottom:
+
+| Row | Where it goes | Shown |
+|---|---|---|
+| My stamp cards | `/dashboard/loyalty` | Always for a customer. For an owner or staff, only if they hold one |
+| My offers | `/dashboard/redemptions` | Same rule |
+| Notifications | `/notifications` | Always, with the unread count |
+| Account settings | `/account` | Always |
+| Sign out | — | Always |
+
+What sits above it:
+
+### Customer, no shop
+
+Nothing above the tail. Just before Sign out, the one offer that is
+not for them yet: the label **"Run a shop?"** over the action
+**"Claim your free page"** → `/business/register`.
+
+The label is doing real work. "Claim your free page" alone is the main
+button a stranger sees, and to somebody who already has an account
+"your free page" reads as the page they have rather than one for a
+shop they may not run. See `docs/VOICE.md`.
+
+### Owner, one shop
+
+The shop's name as a label, then:
+
+| Row | Where it goes |
+|---|---|
+| Dashboard | `/business/<id>` |
+| View my page | `/@<handle>`, with the handle shown underneath |
+
+### Owner, still setting up
+
+The same, except **Dashboard** becomes **Finish setting up** →
+`/business/setup/<id>`.
+
+"Still setting up" means the page has not reached our queue:
+`approval_status` is `pending` and `review_requested_at` is null. That
+is the bar `queue_business_if_ready()` holds it to
+(`20270123090000_the_queue_fills_itself.sql`) -- the description, the
+address and the hours. Do not invent a second definition of finished.
+
+### Owner, several shops
+
+A label reading **"Your shops"**, then each shop by name with its
+state beside it -- **Live** or **Still setting up** -- then:
+
+| Row | Where it goes |
+|---|---|
+| All my shops | `/business/dashboard`, with "N more" when the list is capped |
+| And add another | `/business/setup/new` |
+
+No "View my page": with several shops there is no "my page" to open,
+and picking one would be picking wrong most of the time.
+
+At most `MOST_SHOPS_SHOWN` are named. The mockup draws two; the sample
+account runs twenty-one, and naming them all pushes Notifications and
+Sign out off the bottom of the screen.
+
+### Staff on someone's team
+
+A member of a shop who does not own it. The shop's name, then:
+
+| Row | Where it goes |
+|---|---|
+| Scan at the counter | `/business/<id>/redemptions` |
+| You're on the team | not a link -- a note saying why the rest is missing |
+
+Straight to the one thing they are there for, and none of the settings
+they cannot change. Owner is `business_members.role = 'owner'`;
+anything else is staff, and `admin` counts as running the shop
+wherever that distinction is drawn.
+
+The menu is not the only place this applies:
+
+- Signing in with nothing asked for lands a member on
+  `/business/<id>/redemptions`, not on Today (`landingFor()` in
+  `lib/landing.ts`).
+- Today draws no setup checklist for a member. The steps are the
+  owner's to finish, and "So far" is rendered outside that branch so
+  hiding one does not hide both.
+- Nothing sells the plan to a member: no "Go Pro" in the rail, no
+  "See Pro" card on Offers. Buying it is the owner's business.
+
+What a member still sees that is arguably not theirs: Offers,
+Customers and My page, all of which the rail offers them. The "More"
+tab is already `manageOnly`. Whether the rest should be is an open
+question, not a decided one.
+
+## Before changing it
+
+The shops query must be scoped to the person
+(`.eq("user_id", …)`). A member may read the whole team under the RLS
+policy, so without it the list comes back with everybody's row: a shop
+appears once per member, and somebody on the team inherits the owner's
+row and the owner's menu with it. That is not a theoretical worry --
+it is what happened the first time this was built.
+
+Sign in as each of the five and look. The data for four of them is a
+`business_members` row and a shop, which
+`node --env-file=.env.local` can make in a few lines against the local
+stack. A screenshot of one account proves nothing about the others --
+that is how every bug listed at the top of this file got in.

@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { signInWithCode } from "../sign-in";
-import { setupSteps, type SetupState } from "../../lib/setup-steps";
+import { NOTHING_DONE, setupSteps } from "../../lib/setup-steps";
 
 const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -11,23 +11,9 @@ const admin = createClient(
     { auth: { autoRefreshToken: false, persistSession: false } },
 );
 
-// A business that has done none of it, which is what a brand new one
-// looks like. Spelled out rather than cast, so a step added to
-// SetupState has to be answered here too.
-const NOTHING_DONE: SetupState = {
-    hasLogo: false,
-    choseHandle: false,
-    choseColour: false,
-    hasDescription: false,
-    hasAddress: false,
-    hasHours: false,
-    hasCover: false,
-    sentForReview: false,
-    hasOffer: false,
-};
 
 // However many the checklist has, read from the list itself.
-const SETUP_STEPS = setupSteps(NOTHING_DONE).length;
+const SETUP_STEPS = setupSteps(NOTHING_DONE).filter((step) => step.inSetupFlow).length;
 
 test("a new owner goes from an empty dashboard to a set-up business", async ({ page }) => {
     test.setTimeout(120_000);
@@ -49,10 +35,19 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // No business yet: what this side of Promotello is, who they
         // are, and one clear next step.
         await expect(
-            page.getByRole("heading", { name: "Promotello for Business", level: 1 }),
+            page.getByRole("heading", { name: /Let.s get your shop on the street/, level: 1 }),
         ).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByText(/Welcome, Jo\./)).toBeVisible();
-        await page.getByRole("button", { name: "Add your business" }).click();
+        await expect(
+            page.getByRole("heading", { name: /^Welcome, Jo\./ }),
+        ).toBeVisible();
+
+        // And the promise under it is one the product keeps: a finished
+        // page publishes itself (20270409090000).
+        await expect(
+            page.getByText(/Your page goes live the moment you finish setting it up/),
+        ).toBeVisible();
+
+        await page.getByRole("link", { name: "Set up my shop" }).click();
 
         // The first screen of the same flow a claimed page starts in: a
         // name, a kind of business, and the page beside it taking the name
@@ -107,21 +102,28 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // ours and the dashboard mustn't say it is.
         await expect(page.getByText("We wrote")).toHaveCount(0);
 
-        // A cover photo comes before the first offer: an offer sends
-        // people to a page, and the page should be worth landing on.
+        // Where you are, then what you are known for, then the door:
+        // the flow builds the page in the order somebody would
+        // describe it (lib/setup-steps.ts). The cover photo stopped
+        // being a step in 20270408090000 -- the page has an empty
+        // state that works and nothing waits on it.
         const steps = await page.locator("ol button").allInnerTexts();
-        const cover = steps.findIndex((step) => step.includes("Cover photo"));
-        const offer = steps.findIndex((step) => step.includes("First offer"));
+        const walked = setupSteps(NOTHING_DONE)
+            .filter((step) => step.inSetupFlow)
+            .map((step) => step.nav);
 
-        expect(cover, "the cover photo step is there").toBeGreaterThan(-1);
-        expect(cover, "and comes before the first offer").toBeLessThan(offer);
+        expect(steps.some((step) => step.includes("Cover photo")), "the cover photo is not a step").toBe(
+            false,
+        );
+        for (const nav of walked) {
+            expect(steps.some((step) => step.includes(nav)), nav).toBe(true);
+        }
 
-        // The dashboard is a click away for anyone who would rather, and
-        // says the same thing it says to a business whose page we wrote.
+        // The dashboard is a click away for anyone who would rather,
+        // and opens on the same list as a card.
         await page.getByRole("button", { name: "Finish later" }).click();
-        await expect(page.getByText("Get ready to go live")).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByText("Add logo")).toBeVisible();
-        await expect(page.getByText("Your page isn't live yet")).toBeVisible();
+        await expect(page.getByText(/\d+ down, \d+ to go\./)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText("Add your logo")).toBeVisible();
 
         // The checklist used to end with "Send your page for review",
         // which is no longer anybody's job. What replaces it is the
@@ -212,6 +214,11 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
                 handle_chosen_at: new Date().toISOString(),
                 // The column takes a hex, not a palette name.
                 bio_accent: "#C8F53C",
+                // Nothing can see inside an Instagram bio, so copying
+                // the link is what ticks that step (20270408090000).
+                // Without this the shop is seven of eight and right to
+                // still see a card.
+                bio_link_copied_at: new Date().toISOString(),
             })
             .select("id")
             .single();
@@ -336,10 +343,25 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
                 .getByText(`E2E Finished Business ${run}`),
         ).toBeVisible({ timeout: 20_000 });
 
-        // …and the checklist isn't, in any of its states.
-        await expect(page.getByText("Get your business ready")).toHaveCount(0);
-        await expect(page.getByText("What's next")).toHaveCount(0);
-        await expect(page.getByText("You're ready to go live")).toHaveCount(0);
+        // Everything is done, so what is on screen is the card that
+        // says so -- once (docs/restyle/mockups/92).
+        await expect(page.getByText("You're set. Now let the street find you.")).toBeVisible({
+            timeout: 20_000,
+        });
+        await expect(page.getByText(/\d+ down, \d+ to go\./)).toHaveCount(0);
+
+        // And it means once: pressing Got it puts Today back to the
+        // ordinary page, through a reload.
+        await page.getByRole("button", { name: "Got it" }).click();
+        await expect(page.getByText("You're set. Now let the street find you.")).toHaveCount(0, {
+            timeout: 20_000,
+        });
+
+        await page.reload();
+        await expect(page.getByText("You're set. Now let the street find you.")).toHaveCount(0, {
+            timeout: 20_000,
+        });
+        await expect(page.getByText(/\d+ down, \d+ to go\./)).toHaveCount(0);
 
         // One poster is the ask, however it is aimed: a business-page
         // poster still lands somebody where the offers and the card
@@ -351,25 +373,26 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
 
         await page.reload();
 
-        await expect(
-            page.getByText("Put your stamp card in the window"),
-        ).toBeVisible({ timeout: 20_000 });
-
+        // The step has one name now, and what it is aimed at is in the
+        // link rather than the words -- the card first, because that is
+        // the one worth making, and it opens the designer on it rather
+        // than on an empty form.
+        await expect(page.getByText("Print a poster for your window")).toBeVisible({
+            timeout: 20_000,
+        });
+        await expect(page.getByText("7 down, 1 to go.")).toBeVisible();
         await expect(
             page.locator(`a[href="/business/${businessId}/qr/new?for=loyalty"]`),
         ).toBeVisible();
 
-        // With no card to hand out it names the offer instead, so the
-        // one poster they make sells something rather than opening a
-        // form they have to fill in twice.
+        // With no card to hand out it opens on the offer instead.
         await admin.from("loyalty_programs").delete().eq("id", program!.id);
 
         await page.reload();
 
-        await expect(page.getByText("Put your offer in the window")).toBeVisible({ timeout: 20_000 });
-        await expect(
-            page.getByText(`A poster is how somebody walking past finds “${offer!.title}”.`),
-        ).toBeVisible();
+        await expect(page.getByText("Print a poster for your window")).toBeVisible({
+            timeout: 20_000,
+        });
         await expect(
             page.locator(`a[href="/business/${businessId}/qr/new?for=${offer!.id}"]`),
         ).toBeVisible();
@@ -402,7 +425,7 @@ test("the description and the address each have a page of their own", async ({ b
 
     try {
         await page.goto(`/business/${businessId}`);
-        await page.getByRole("button", { name: "Add description" }).click();
+        await page.getByRole("link", { name: "Write it" }).click();
 
         await expect(page).toHaveURL(new RegExp(`/business/${businessId}/description$`));
         await expect(page.getByRole("heading", { name: "Describe your business", level: 1 })).toBeVisible();
@@ -426,7 +449,7 @@ test("the description and the address each have a page of their own", async ({ b
         await page.getByRole("button", { name: "Save description" }).click();
 
         await expect(page).toHaveURL(dashboard);
-        await expect(page.getByRole("button", { name: "Add description" })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Write it" })).toHaveCount(0);
 
         const { data: saved } = await admin
             .from("businesses")
@@ -437,7 +460,7 @@ test("the description and the address each have a page of their own", async ({ b
 
         // The address, which this business has never had — so this is also
         // the only place it can be added at all.
-        await page.getByRole("button", { name: "Add address" }).click();
+        await page.getByRole("link", { name: "Add them" }).click();
 
         await expect(page).toHaveURL(new RegExp(`/business/${businessId}/address$`));
         await expect(page.getByRole("heading", { name: "Add your address", level: 1 })).toBeVisible();
@@ -461,7 +484,14 @@ test("the description and the address each have a page of their own", async ({ b
         await page.getByRole("button", { name: "Save address" }).click();
 
         await expect(page).toHaveURL(dashboard);
-        await expect(page.getByRole("button", { name: "Add address" })).toHaveCount(0);
+
+        // The address and the hours are one step (20270408090000), so
+        // saving the address does not tick it -- the step stays, and
+        // the button now opens the half that is left.
+        await expect(page.getByRole("link", { name: "Add them" })).toHaveAttribute(
+            "href",
+            `/business/${businessId}/hours`,
+        );
 
         const { data: location } = await admin
             .from("business_locations")

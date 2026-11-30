@@ -68,14 +68,12 @@ test("business owner can create a QR code, print its poster and see scans", asyn
         }, { timeout: 15_000 })
         .not.toBeNull();
 
-    // And that is what ticks the poster step on the dashboard: a
-    // finished item is struck through. The step is named after whatever
-    // the poster would open — the card if they hand one out, else the
-    // offer they are running — so match any of the three.
+    // And that is what ticks the poster step on Today: a finished step
+    // is struck through. One name now, whatever the poster opens --
+    // what it is aimed at is in the link rather than the words
+    // (20270408090000, docs/restyle/mockups/91).
     await page.goto(`/business/${businessId}`);
-    const item = page.getByText(
-        /^(Print a QR poster|Put your stamp card in the window|Put your offer in the window)$/,
-    );
+    const item = page.getByText("Print a poster for your window");
     await expect(item).toBeVisible({ timeout: 15_000 });
     await expect(item).toHaveClass(/line-through/);
 });

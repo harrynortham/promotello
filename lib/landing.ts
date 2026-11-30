@@ -1,6 +1,6 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
-export type Membership = { business_id: string };
+export type Membership = { business_id: string; role: string };
 
 // The businesses this account helps run. One indexed read of
 // business_members (business_members_user_id_idx), once, at sign-in:
@@ -9,7 +9,7 @@ export type Membership = { business_id: string };
 export async function businessMemberships(supabase: SupabaseClient, userId: string) {
     const { data } = await supabase
         .from("business_members")
-        .select("business_id")
+        .select("business_id, role")
         .eq("user_id", userId)
         .limit(2);
 
@@ -26,7 +26,15 @@ export async function businessMemberships(supabase: SupabaseClient, userId: stri
 export function landingFor(user: User, memberships: Membership[]) {
     // One business goes straight to it; several need the chooser.
     if (memberships.length === 1) {
-        return `/business/${memberships[0].business_id}`;
+        const [only] = memberships;
+
+        // Somebody on the team lands where their job is. Today is the
+        // owner's screen -- a setup checklist they cannot finish and a
+        // plan they do not buy -- so a member goes to the counter
+        // (docs/ACCOUNT-MENU.md, mockup 123).
+        return only.role === "owner" || only.role === "admin"
+            ? `/business/${only.business_id}`
+            : `/business/${only.business_id}/redemptions`;
     }
 
     if (memberships.length > 1) {

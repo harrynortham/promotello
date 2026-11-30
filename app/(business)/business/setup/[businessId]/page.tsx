@@ -7,8 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { hoursToValues, type HoursRow } from "@/lib/business-hours";
 import { readStarter } from "@/lib/starter";
 import { getCityOptions } from "@/lib/locations";
-import { isSetupStepId, setupSteps, type SetupState } from "@/lib/setup-steps";
-import { uploadedCover } from "@/lib/business-images";
+import { isSetupStepId, setupFlowSteps, type SetupState } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/server";
 import { SetupFlow } from "./setup-flow";
 
@@ -66,7 +65,7 @@ async function SetupContent({ params, searchParams }: PageProps) {
         supabase
             .from("businesses")
             .select(
-                "name, slug, category, description, logo_url, cover_image_url, approval_status, review_requested_at, closed_at, created_by, handle_chosen_at, bio_accent, business_handles ( handle, is_current )",
+                "name, slug, category, description, logo_url, cover_image_url, approval_status, review_requested_at, closed_at, created_by, handle_chosen_at, bio_link_copied_at, bio_accent, business_handles ( handle, is_current )",
             )
             .eq("id", businessId)
             .single(),
@@ -84,8 +83,14 @@ async function SetupContent({ params, searchParams }: PageProps) {
 
     const createdBy = business.created_by;
 
-    const [{ data: location }, { data: hours }, { count: offerCount }, { count: creatorIsMember }, { data: isAdmin }] =
-        await Promise.all([
+    const [
+        { data: location },
+        { data: hours },
+        { count: offerCount },
+        { count: posterCount },
+        { count: creatorIsMember },
+        { data: isAdmin },
+    ] = await Promise.all([
         supabase
             .from("business_locations")
             .select("id, address_line_1, address_line_2, city, region, postal_code")
@@ -100,6 +105,10 @@ async function SetupContent({ params, searchParams }: PageProps) {
             .order("day_of_week", { ascending: true }),
         supabase
             .from("offers")
+            .select("id", { count: "exact", head: true })
+            .eq("business_id", businessId),
+        supabase
+            .from("qr_codes")
             .select("id", { count: "exact", head: true })
             .eq("business_id", businessId),
         supabase
@@ -130,11 +139,14 @@ async function SetupContent({ params, searchParams }: PageProps) {
         hasDescription: Boolean(business.description?.trim()),
         hasAddress: Boolean(location),
         hasHours: Boolean(hours?.length),
-        // A cover we drew for the preview is a placeholder, and the step
-        // stays unticked until the business sends a photo of the place.
-        hasCover: Boolean(uploadedCover(business.cover_image_url)),
         sentForReview: Boolean(business.review_requested_at) || business.approval_status === "approved",
         hasOffer: Boolean(offerCount),
+        // Neither is a step this flow walks through -- both are done
+        // away from the screen, on Today's checklist -- but the state
+        // is one shape, so they are answered honestly rather than
+        // assumed false.
+        copiedLink: Boolean(business.bio_link_copied_at),
+        hasPoster: Boolean(posterCount),
         // Both have an answer already, so what is recorded is whether
         // they have been asked (20270329090000).
         choseHandle: Boolean(business.handle_chosen_at),
@@ -152,7 +164,10 @@ async function SetupContent({ params, searchParams }: PageProps) {
             businessName={business.name}
             businessSlug={business.slug}
             firstName={fullName.trim().split(/\s+/)[0] || null}
-            steps={setupSteps(state)}
+            // The six this flow walks, not all eight: the bio link
+            // and the poster are done away from the screen and live on
+            // Today's checklist (lib/setup-steps.ts).
+            steps={setupFlowSteps(state)}
             startAt={isSetupStepId(search.step) ? search.step : null}
             justClaimed={search.welcome === "1"}
             justSent={search.sent === "1" || search.sent === "live"}

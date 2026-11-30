@@ -243,13 +243,17 @@ test("the pack is not for strangers, and the link is not for owners", async ({ b
         customer.getByRole("heading", { level: 1, name: "Nothing here." }),
     ).toBeVisible({ timeout: 90_000 });
 
-    // The owner, with nobody's admin hat on: no link to it.
+    // The owner, with nobody's admin hat on: no link to it. "View
+    // analytics" was the proof Today had finished loading, and it went
+    // with Quick actions (docs/restyle/mockups/91 to 93), so the rail
+    // is what says the dashboard is up.
     const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
     await owner.goto(`/business/${businessId}`, { timeout: 120_000 });
-    await expect(owner.getByRole("button", { name: "View analytics" })).toBeVisible({
-        timeout: 90_000,
-    });
+    await expect(
+        owner.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Today" }),
+    ).toBeVisible({ timeout: 90_000 });
     await expect(owner.getByRole("button", { name: "Sales pack" })).toHaveCount(0);
+    await expect(owner.getByRole("link", { name: "Sales pack" })).toHaveCount(0);
 });
 
 test("only an admin builds the demo business", async () => {

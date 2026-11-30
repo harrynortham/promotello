@@ -140,12 +140,14 @@ test("a preview becomes a live business", async ({ browser }) => {
         await expect(page.locator("#send-for-review")).toHaveCount(0);
         await expect(page.locator("main")).not.toContainText("We wrote");
 
-        // The redemptions panel is gated on isLive, so it appears here
-        // now. This used to assert it did not — "nothing telling them
-        // they have nothing" — which was right while the page was still a
-        // draft. For a live page an empty list is the true answer to a
-        // question they can now ask.
-        await expect(page.getByText("No redemptions yet")).toBeVisible();
+        // Recent redemptions is not on Today any more: the day's
+        // numbers, the checklist and one way to drop an offer, and
+        // nothing else (docs/restyle/mockups/91 to 93). The vouchers
+        // themselves are At the counter, which is where this now
+        // looks.
+        await expect(page.getByText("No redemptions yet")).toHaveCount(0);
+        await page.goto(`/business/${business!.id}/redemptions`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
 
         // 4. They finish the profile.
         const { error: imagesError } = await db

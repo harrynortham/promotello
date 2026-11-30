@@ -7,15 +7,19 @@ import {
     FiAward,
     FiBell,
     FiBriefcase,
+    FiCamera,
     FiCompass,
+    FiExternalLink,
     FiGrid,
     FiLogOut,
+    FiPlus,
     FiSettings,
     FiShield,
     FiTag,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 
+import { accountMenu, type MenuReader } from "@/lib/account-menu";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -74,6 +78,21 @@ const accountLinks = {
 } satisfies Record<string, AccountLink[][]>;
 
 export type AccountArea = keyof typeof accountLinks;
+
+// The icon each row of the five-situation menu wears. Named by what
+// the row is for rather than by the glyph, so the set can change
+// without the names becoming lies (lib/account-menu.ts).
+const rowIcons = {
+    grid: FiGrid,
+    page: FiExternalLink,
+    card: FiAward,
+    tag: FiTag,
+    bell: FiBell,
+    cog: FiSettings,
+    scan: FiCamera,
+    plus: FiPlus,
+    shop: FiBriefcase,
+} as const;
 
 // Platform admins also get a link to /admin. The check runs once per menu
 // and only grants a link: /admin itself enforces access.
@@ -146,10 +165,33 @@ export function UserMenu({
     user,
     signOutRedirect = "/",
     area = "customer",
+    dashboard = null,
+    myPage = null,
+    situation = null,
+    look,
 }: {
     user: UserProfile;
     area?: AccountArea;
     signOutRedirect?: string;
+    // The marketing header puts the two things somebody signed in
+    // came for at the top of this menu
+    // (docs/restyle/mockups/120). Nothing else passes them, so the
+    // customer, business and admin menus are unchanged.
+    dashboard?: { label: string; href: string } | null;
+    myPage?: string | null;
+    // Who is reading, for the five-situation menu. Passing it turns
+    // the list below into that menu.
+    situation?: MenuReader | null;
+    // How the trigger is drawn. "ring" is the marketing header's
+    // avatar: a lime ring round a paper circle, standing on its own
+    // (docs/restyle/mockups/120). "inline" is the name and address
+    // with a small avatar beside them.
+    //
+    // It used to be inferred from `dashboard`, which happened to
+    // correlate while only two headers existed. On a third -- an ink
+    // page passing no dashboard -- that gave an ink circle on ink and
+    // initials floating in the dark, so the caller says instead.
+    look?: "ring" | "inline";
 }) {
     const { signOut, isSigningOut, error } = useSignOut(signOutRedirect);
     const isAdmin = useIsPlatformAdmin();
@@ -158,9 +200,46 @@ export function UserMenu({
 
     // A group that empties out goes with its divider, rather than
     // leaving a line with nothing under it.
-    const groups = (accountLinks[area] as AccountLink[][])
-        .map((group) => group.filter((link) => !link.needsBusiness || runsABusiness))
-        .filter((group) => group.length > 0);
+    // The marketing header asks for the menu in docs/ACCOUNT-MENU.md:
+    // five situations, built by lib/account-menu.ts and unit-tested
+    // there, because the cases that are not your own account are the
+    // ones that go wrong. Everywhere else keeps the list it had.
+    const situational = situation ? accountMenu(situation) : null;
+    const ringed = look ? look === "ring" : Boolean(dashboard);
+
+    const top: AccountLink[] = [
+        ...(dashboard ? [{ label: "My dashboard", href: dashboard.href, icon: FiGrid }] : []),
+        ...(myPage ? [{ label: "View my page", href: myPage, icon: FiExternalLink }] : []),
+    ];
+
+    // On the marketing header, somebody who runs a shop gets the
+    // business list -- their dashboard, then one way across to the
+    // customer side -- rather than the customer's three screens with a
+    // business link buried under them
+    // (docs/restyle/mockups/120). Without a shop the customer list is
+    // the right one, and nothing above it changes.
+    const list = dashboard && runsABusiness ? accountLinks.business : accountLinks[area];
+
+    // The list below the top group, with anything the top group has
+    // already said taken out: "My dashboard" is the same door as
+    // "Business dashboard", named for the person reading rather than
+    // for us. Only the list is filtered -- with several shops the top
+    // one points at the chooser too, and dropping it would leave no
+    // dashboard at all.
+    // Matched by where it goes and by what it is. With one shop "My
+    // dashboard" points at that shop rather than the chooser, so the
+    // href alone does not catch the row it replaces.
+    const taken = new Set([...top.map((link) => link.href), ...(top.length ? ["/business/dashboard"] : [])]);
+
+    const groups = [
+        top,
+        ...(list as AccountLink[][]).map((group) =>
+            group.filter(
+                (link) =>
+                    (!link.needsBusiness || runsABusiness) && !taken.has(link.href),
+            ),
+        ),
+    ].filter((group) => group.length > 0);
 
     return (
         <DropdownMenu>
@@ -174,13 +253,26 @@ export function UserMenu({
                                 ? `Open account menu for ${user.displayName}, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`
                                 : `Open account menu for ${user.displayName}`
                         }
-                        className="h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-brand-ink/[0.06]"
+                        className={
+                            ringed
+                                // The marketing header: a lime ring
+                                // round a paper circle, the height of
+                                // the button beside it
+                                // (docs/restyle/mockups/120).
+                                ? "size-[52px] shrink-0 cursor-pointer rounded-full border-2 border-brand-accent bg-transparent p-0 hover:bg-brand-paper/10"
+                                : "h-auto cursor-pointer gap-3 rounded-full px-2 py-1.5 data-popup-open:bg-brand-ink/[0.06]"
+                        }
                     />
                 }
             >
-                {/* Only where there is room beside the navigation, which is
-                    centred: at narrower widths the avatar stands alone. */}
-                <span className="hidden min-w-0 text-right xl:block">
+                {/* Only where there is room beside the navigation, which
+                    is centred: at narrower widths the avatar stands
+                    alone. And never on the marketing header, where a
+                    button sits beside it and the name and address
+                    crowd in behind it -- mockup 120 is the avatar on
+                    its own. Also: that text is ink-coloured, and the
+                    marketing header is ink. */}
+                <span className={`hidden min-w-0 text-right ${ringed ? "" : "xl:block"}`}>
                     <span className="block max-w-40 truncate text-sm font-semibold text-brand-ink">
                         {user.displayName}
                     </span>
@@ -195,7 +287,12 @@ export function UserMenu({
                     header's own background, so it reads against a
                     photograph as well as a plain tile. */}
                 <span className="relative flex">
-                    <UserAvatar src={user.avatarUrl} initials={user.initials} />
+                    <UserAvatar
+                        src={user.avatarUrl}
+                        initials={user.initials}
+                        size={ringed ? 42 : 36}
+                        tone={ringed ? "paper" : "ink"}
+                    />
 
                     {unread > 0 && (
                         <span
@@ -207,10 +304,15 @@ export function UserMenu({
                 </span>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" sideOffset={8} className="w-72 max-w-[calc(100vw-2rem)]">
-                {/* Who you're signed in as, on the brand's cream so the links
-                    below it read as the list rather than more of the same. */}
-                <div className="mb-1 flex min-w-0 items-center gap-3 rounded-xl bg-brand-paper px-3 py-3">
+            <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-72 max-w-[calc(100vw-2rem)] border-brand-ink/10 bg-brand-paper"
+            >
+                {/* Who you're signed in as. The panel is the cream now, so
+                    this is a rule under the name rather than a tile of
+                    the same colour on white (mockup 123). */}
+                <div className="mb-1.5 flex min-w-0 items-center gap-3 border-b border-brand-ink/15 px-2 pb-3 pt-1">
                     <UserAvatar src={user.avatarUrl} initials={user.initials} size={40} />
 
                     <div className="min-w-0">
@@ -221,7 +323,64 @@ export function UserMenu({
                     </div>
                 </div>
 
-                {groups.map((group, index) => (
+                {situational
+                    ? situational.map((group, index) => (
+                          <Fragment key={group.label ?? String(index)}>
+                              {index > 0 && <DropdownMenuSeparator />}
+
+                              {group.label && (
+                                  <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/50">
+                                      {group.label}
+                                  </p>
+                              )}
+
+                              <DropdownMenuGroup>
+                                  {group.rows.map((row) =>
+                                      row.kind === "note" ? (
+                                          <p
+                                              key={row.label}
+                                              className="px-3 py-2 text-xs text-brand-ink/55"
+                                          >
+                                              {row.label}
+                                          </p>
+                                      ) : (
+                                          <DropdownMenuItem
+                                              key={row.href}
+                                              render={<Link href={row.href} />}
+                                          >
+                                              <MenuIcon icon={rowIcons[row.icon ?? "grid"]} />
+
+                                              <span className="flex min-w-0 flex-col">
+                                                  <span className="truncate">{row.label}</span>
+                                                  {row.note && (
+                                                      <span className="truncate text-xs text-brand-ink/55">
+                                                          {row.note}
+                                                      </span>
+                                                  )}
+                                              </span>
+
+                                              {row.unread && unread > 0 && (
+                                                  <span
+                                                      data-slot="unread-count"
+                                                      className="ml-auto rounded-full bg-brand-accent px-2 py-0.5 text-xs font-semibold text-brand-on-accent"
+                                                  >
+                                                      {unread > 9 ? "9+" : unread}
+                                                  </span>
+                                              )}
+                                          </DropdownMenuItem>
+                                      ),
+                                  )}
+
+                                  {index === situational.length - 1 && isAdmin && (
+                                      <DropdownMenuItem render={<Link href="/admin" />}>
+                                          <MenuIcon icon={FiShield} />
+                                          Platform admin
+                                      </DropdownMenuItem>
+                                  )}
+                              </DropdownMenuGroup>
+                          </Fragment>
+                      ))
+                    : groups.map((group, index) => (
                     <Fragment key={group[0].href}>
                         {index > 0 && <DropdownMenuSeparator />}
 

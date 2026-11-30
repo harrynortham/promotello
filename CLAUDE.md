@@ -9,6 +9,11 @@ place)
 What Wallet passes will need from the loyalty card: docs/WALLET-PASSES.md (read
 before changing how a card is stamped, finished or handed over)
 
+Who sees what in the menu behind the avatar: docs/ACCOUNT-MENU.md (read
+before changing that menu, or anything that decides what a person may
+reach -- it is five menus wearing one component, and the cases that
+are not your own account are the ones that break)
+
 How Promotello writes, and the words it has settled on: docs/VOICE.md
 (read before writing or changing anything a customer or a business reads —
 a page, an email, a notification, a button). Prices and trial lengths come

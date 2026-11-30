@@ -173,10 +173,13 @@ test("a finished page of ours goes live the moment they claim it", async () => {
     }
 });
 
-// A cold sign-up has never been read by anyone. It joins the queue on
-// its own, which is the whole of the change — nobody pressed anything
-// here, the seed simply gave it the three things.
-test("a page they built themselves is queued by itself, and still waits for us", async () => {
+// A cold sign-up has never been read by anyone, and does not wait to
+// be. It used to: both routes to approved asked "is this a page we
+// wrote?", so a business that typed its own description, address and
+// hours reached the same bar and then sat there. 20270409090000
+// dropped that question -- finishing is publishing, whoever built it,
+// and we read it afterwards.
+test("a page they built themselves goes live by itself", async () => {
     const { businessUserId } = state();
     const businessId = await seedPending(businessUserId, { ours: false, complete: true });
 
@@ -184,7 +187,7 @@ test("a page they built themselves is queued by itself, and still waits for us",
         const after = await statusOf(businessId);
 
         expect(after.review_requested_at, "asked for, with nothing pressed").not.toBeNull();
-        expect(after.approval_status, "and still read by a person").toBe("pending");
+        expect(after.approval_status, "and live without waiting for us").toBe("approved");
     } finally {
         await admin().from("businesses").delete().eq("id", businessId);
     }
@@ -270,8 +273,10 @@ test("claiming twice is harmless", async () => {
 });
 
 // There is no send button left to offer, and the dashboard has to stop
-// asking for something that cannot be done.
-test("the dashboard says it is with us, and offers nothing to press", async ({ browser }) => {
+// asking for something that cannot be done. A finished page is not
+// even waiting now (20270409090000), so there is nothing to press and
+// nothing to wait for.
+test("a finished page is live, and offers nothing to press", async ({ browser }) => {
     test.setTimeout(300_000);
     const { businessUserId } = state();
     const businessId = await seedPending(businessUserId, { ours: false, complete: true });
@@ -281,9 +286,11 @@ test("the dashboard says it is with us, and offers nothing to press", async ({ b
 
         await page.goto(`/business/${businessId}`, { timeout: 120_000 });
 
-        await expect(page.getByText(/is with us/)).toBeVisible({ timeout: 90_000 });
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 90_000 });
         await expect(page.getByRole("button", { name: /Send .* for review/ })).toHaveCount(0);
         await expect(page.getByText("Send your page for review")).toHaveCount(0);
+        // Not waiting on anybody.
+        await expect(page.getByText(/is with us/)).toHaveCount(0);
     } finally {
         await admin().from("businesses").delete().eq("id", businessId);
     }
@@ -292,13 +299,21 @@ test("the dashboard says it is with us, and offers nothing to press", async ({ b
 // The trigger is the only thing between a business and approving
 // itself: businesses_update_admins lets an admin write any
 // approval_status on their own row (20270114090000). So the exception
-// it learned has to be exactly the policy, and nothing wider.
-test("a business still cannot approve itself by writing the column", async () => {
+// it learned has to be exactly the bar, and nothing wider.
+//
+// What counts as wider changed with 20270409090000. A finished page
+// publishes itself now, so a business writing 'approved' on a
+// finished page only reaches the state the trigger reaches anyway --
+// there is nothing left to steal. An unfinished one is the test:
+// 20270411090000 made the guard ask for hours as well, because
+// without them it was two conditions where the function wants three
+// and a page with no opening times could be set live by hand.
+test("a business cannot approve a page that has not met the bar", async () => {
     const { businessUserId, businessEmail, testPassword } = state();
 
-    // Everything the exception asks for except the one thing it cannot
-    // have: a page of ours. This is a business that built its own.
-    const businessId = await seedPending(businessUserId, { ours: false, complete: true });
+    // A description and an address, and no opening hours: short of
+    // the three, so nothing should publish it.
+    const businessId = await seedPending(businessUserId, { ours: false, complete: false });
 
     const client = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -309,10 +324,9 @@ test("a business still cannot approve itself by writing the column", async () =>
     try {
         await client.auth.signInWithPassword({ email: businessEmail, password: testPassword });
 
-        // Already in the queue, by the trigger rather than by asking —
-        // so this has every fact the exception wants except a page of
-        // ours, which is the one it cannot have.
-        expect((await statusOf(businessId)).review_requested_at).not.toBeNull();
+        // Not even in the queue: the three are what puts it there, and
+        // the hours are missing.
+        expect((await statusOf(businessId)).review_requested_at).toBeNull();
 
         const forced = await client
             .from("businesses")

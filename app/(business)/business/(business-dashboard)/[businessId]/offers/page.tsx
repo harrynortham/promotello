@@ -156,6 +156,17 @@ async function OffersContent({ params }: PageProps) {
     );
 
     const hasPro = await businessHasPro(supabase, businessId);
+
+    // Buying the plan is the owner's business, so somebody on the team
+    // is not sold to (docs/ACCOUNT-MENU.md).
+    const { data: viewer } = await supabase.auth.getUser();
+    const { data: seat } = await supabase
+        .from("business_members")
+        .select("role")
+        .eq("business_id", businessId)
+        .eq("user_id", viewer.user?.id ?? "")
+        .maybeSingle();
+    const mayBuy = seat?.role === "owner" || seat?.role === "admin";
     const liveOfferCount = typedOffers.filter(isLiveOffer).length;
     // On Free the one offer slot may already be taken, in which case the
     // way forward is Pro rather than another Create offer button.
@@ -243,7 +254,7 @@ async function OffersContent({ params }: PageProps) {
                 </div>
 
                 <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-5">
-                    {!hasPro && (
+                    {!hasPro && mayBuy && (
                         <div className="rounded-3xl bg-[#24221F] p-6">
                             <p className="text-xs font-semibold uppercase tracking-[1.4px] text-[#A8A39A]">
                                 Worth knowing
