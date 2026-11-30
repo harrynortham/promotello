@@ -8,11 +8,18 @@
 
 export type PeriodId = "week" | "month" | "quarter" | "joined";
 
-export const periods: { id: PeriodId; label: string; word: string }[] = [
-    { id: "week", label: "This week", word: "week" },
-    { id: "month", label: "This month", word: "month" },
-    { id: "quarter", label: "Last 3 months", word: "3 months" },
-    { id: "joined", label: "Since you joined", word: "" },
+export const periods: {
+    id: PeriodId;
+    label: string;
+    /** For "12 more than last {word}." Empty where there is nothing before it. */
+    word: string;
+    /** For "...walked in {phrase}." "this 3 months" is not English. */
+    phrase: string;
+}[] = [
+    { id: "week", label: "This week", word: "week", phrase: "this week" },
+    { id: "month", label: "This month", word: "month", phrase: "this month" },
+    { id: "quarter", label: "Last 3 months", word: "3 months", phrase: "in the last 3 months" },
+    { id: "joined", label: "Since you joined", word: "", phrase: "since you joined" },
 ];
 
 export function periodFrom(given: string | undefined): PeriodId {

@@ -125,9 +125,14 @@ const sections: LegalSection[] = [
                 </p>
                 <p>
                     <strong>Usage counts.</strong> We count views of business
-                    and offer pages and scans of QR posters so businesses can
-                    see how they&apos;re doing. These counts aren&apos;t linked
-                    to you: for QR scans we keep only the type of device
+                    and offer pages, presses on what those pages offer (an
+                    offer, directions, a phone number, a link), and scans of QR
+                    posters, so businesses can see how they&apos;re doing. With
+                    a page view we record which kind of link brought you: a
+                    poster scan, a shared link, a business&apos;s link-in-bio
+                    page, or none of those. These counts aren&apos;t linked to
+                    you, and a press records only what kind of thing was
+                    pressed: for QR scans we keep only the type of device
                     (mobile, tablet or desktop), not your IP address.
                 </p>
                 <p>
@@ -308,11 +313,13 @@ const sections: LegalSection[] = [
                     </li>
                     <li>
                         <strong>Website analytics (legitimate
-                        interests):</strong> counting page views to see which
-                        parts of Promotello people use, and measuring how fast
-                        those pages are so we can fix the slow ones. Neither
-                        sets anything on your device or builds a profile of
-                        you, which is why we don&apos;t have to ask.
+                        interests):</strong> counting page views, presses and
+                        where a visit started, to see which parts of Promotello
+                        people use and to show a business what is working for
+                        it, and measuring how fast those pages are so we can
+                        fix the slow ones. None of it sets anything on your
+                        device or builds a profile of you, which is why we
+                        don&apos;t have to ask.
                     </li>
                     <li>
                         <strong>Improving how businesses get set up (legitimate

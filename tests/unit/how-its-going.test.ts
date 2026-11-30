@@ -5,6 +5,7 @@ import {
     busiestDays,
     comparedWithBefore,
     periodFrom,
+    periods,
     quietestDay,
     rangeFor,
     turnUpLine,
@@ -87,6 +88,21 @@ test("the busiest day leads the description", () => {
     assert.equal(order[0].day, "Saturday");
     assert.equal(order[0].count, 12);
     assert.equal(order[1].day, "Friday");
+});
+
+// "walked in this 3 months" is not English, and the sentence reads
+// it straight out of here.
+test("every period has a phrase that finishes the sentence", () => {
+    for (const one of periods) {
+        assert.equal(
+            /^(this|in the|since)\b/.test(one.phrase),
+            true,
+            `${one.id}: "...walked in ${one.phrase}." does not read`,
+        );
+    }
+
+    assert.equal(periods.find((p) => p.id === "quarter")?.phrase, "in the last 3 months");
+    assert.equal(periods.find((p) => p.id === "joined")?.phrase, "since you joined");
 });
 
 test("an unknown period falls back to the month rather than breaking", () => {

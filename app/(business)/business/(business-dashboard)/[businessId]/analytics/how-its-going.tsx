@@ -49,7 +49,9 @@ function Along({ steps, asTable }: { steps: Step[]; asTable: boolean }) {
         <div className="flex flex-col gap-3">
             {steps.map((step) => (
                 <div key={step.label} className="flex items-center gap-3">
-                    <span className="flex-[0_0_170px] text-[15px] font-semibold">{step.label}</span>
+                    <span className="flex-[0_0_112px] text-[15px] font-semibold sm:flex-[0_0_170px]">
+                        {step.label}
+                    </span>
 
                     <span
                         className="h-4 rounded-r bg-brand-accent"

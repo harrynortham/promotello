@@ -122,7 +122,8 @@ async function Analytics({ params, searchParams }: PageProps) {
     const today = londonDay(new Date());
     const joined = londonDay(new Date(business.created_at));
     const range = rangeFor(period, today, joined);
-    const word = periods.find((p) => p.id === period)?.word ?? "";
+    const chosen = periods.find((p) => p.id === period);
+    const word = chosen?.word ?? "";
 
     const [{ data: figures, error }, tier, { data: repeatRows }, { data: programs }] =
         await Promise.all([
@@ -161,7 +162,7 @@ async function Analytics({ params, searchParams }: PageProps) {
     const tapped = of("taps");
 
     const hasCard = (programs ?? []).length > 0;
-    const thisPeriod = period === "joined" ? "since you joined" : `this ${word}`;
+    const thisPeriod = chosen?.phrase ?? "this month";
 
     // Taps have only been recorded since the tracking was added, so
     // the step is left out until there is something in it rather than
