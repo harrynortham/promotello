@@ -25,8 +25,22 @@ type CardAction = {
     issued_is_new: boolean;
 };
 
-async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward", formData: FormData) {
-    const code = String(formData.get("code") ?? "");
+// The whole of a stamp or a hand-over: the RPC that enforces who may
+// do it, and the three tellings that follow. Returns what happened
+// rather than redirecting, so a dialog can stay open on it.
+//
+// Both callers go through here. runCardAction() below still redirects,
+// because /stamp/<code> is a page; Today's scan dialog reads the same
+// result and shows it in place. One body, so a permission check or a
+// receipt cannot exist in one path and not the other.
+export type CardActionResult =
+    | { ok: true; done: "stamp" | "reward"; card: CardAction | null }
+    | { ok: false; reason: string };
+
+export async function runCard(
+    rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
+    code: string,
+): Promise<CardActionResult> {
     const done = rpc === "add_loyalty_stamp" ? "stamp" : "reward";
 
     const supabase = await createClient();
@@ -35,7 +49,7 @@ async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
     if (error) {
         const reason = knownErrors[error.code] ?? "failed";
         // Own-card attempts get their own message.
-        redirect(`/stamp/${code}?error=${error.message.includes("own card") ? "own-card" : reason}`);
+        return { ok: false, reason: error.message.includes("own card") ? "own-card" : reason };
     }
 
     const result = (Array.isArray(data) ? data[0] : data) as CardAction | null;
@@ -46,7 +60,7 @@ async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
     }
 
     // The screen says "reward ready" to whoever is holding the phone,
-    // which is usually not the person whose card it is — they are
+    // which is usually not the person whose card it is -- they are
     // putting their coat on. This is the line they find afterwards.
     if (rpc === "add_loyalty_stamp" && result?.card_full) {
         await tellThemTheRewardIsReady(code);
@@ -59,12 +73,23 @@ async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
         await tellThemTheRewardWasGiven(code);
     }
 
+    return { ok: true, done, card: result };
+}
+
+async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward", formData: FormData) {
+    const code = String(formData.get("code") ?? "");
+    const outcome = await runCard(rpc, code);
+
+    if (!outcome.ok) {
+        redirect(`/stamp/${code}?error=${outcome.reason}`);
+    }
+
     // The code scanned is still the code to come back to: the page
     // decides what can be done with it now.
-    const handed = result?.issued_card_id ? "&handed=1" : "";
-    const finished = result?.card_finished ? "&finished=1" : "";
+    const handed = outcome.card?.issued_card_id ? "&handed=1" : "";
+    const finished = outcome.card?.card_finished ? "&finished=1" : "";
 
-    redirect(`/stamp/${code}?done=${done}${handed}${finished}`);
+    redirect(`/stamp/${code}?done=${outcome.done}${handed}${finished}`);
 }
 
 export async function addStamp(formData: FormData) {

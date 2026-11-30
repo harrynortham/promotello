@@ -22,6 +22,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 4 | Home page, business-led | `04-home-page.html` |
 | Pages | Home page, second version: page, poster and stamp card given equal weight, an example of the numbers, reworded steps and quick answers. Replaces `04-home-page.html` | `124-home-page-v2-desktop.html`, `125-home-page-v2-phone.html` |
 | Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
+| Dashboard | Today with a scan and look-up section first: one scanner for offers and stamp cards, a box to type a code, and what shows after (offer, stamp card, not found, already used, ended). Adds to `91` to `93` | `128-dashboard-today-scan-desktop.html`, `129-dashboard-today-scan-phone.html`, `130-dashboard-today-scan-states.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
 | 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
@@ -66,7 +67,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
-Mockups 21 to 127 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 130 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 
