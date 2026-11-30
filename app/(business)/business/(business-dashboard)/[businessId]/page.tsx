@@ -83,7 +83,7 @@ type OfferSummary = {
 function LoadingState() {
     return (
         <div>
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                     <Skeleton className="h-[50px] w-44 rounded-xl bg-brand-paper/10" />
                     <Skeleton className="mt-3 h-6 w-80 max-w-full rounded-lg bg-brand-paper/10" />
@@ -651,7 +651,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     behind it says what day it is and gets on with the
                     numbers (mockup 92). Reciting three zeros under
                     "This week on your street" was the worst of both. */}
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="min-w-0">
                         <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
                             {stillSettingUp
