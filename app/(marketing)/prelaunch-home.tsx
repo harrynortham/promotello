@@ -526,7 +526,7 @@ export async function PrelaunchHome() {
                 </div>
 
                 <p className="text-[16px] leading-[1.5] text-[#D9D4C8]">
-                    Want welcome, birthday and win-back emails that run themselves?{" "}
+                    Want birthday, win-back and one-stamp-to-go emails that run themselves?{" "}
                     <Link href="/pricing" className="font-semibold text-brand-paper underline underline-offset-4">
                         See Growth and compare every plan
                     </Link>

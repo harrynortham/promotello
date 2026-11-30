@@ -38,13 +38,47 @@ export const planComparison: ComparisonRow[] = [
         plus: "One link for your Instagram bio, with your offers, card and hours on it",
     },
     { feature: "30-day analytics", free: true, pro: true, growth: true },
-    { feature: "Welcome, birthday and win-back automations", free: false, pro: false, growth: true, plus: "Welcome, birthday and win-back emails that run themselves" },
+    {
+        feature: "Stamp card messages: welcome and reward ready",
+        free: false,
+        pro: true,
+        growth: true,
+        plus: "A welcome when somebody starts your stamp card, and a nudge when it is full",
+    },
+    {
+        feature: "New offer email to your followers",
+        free: false,
+        pro: true,
+        growth: true,
+        plus: "Your followers emailed every new offer",
+    },
+    {
+        feature: "Bring a friend reward",
+        free: false,
+        pro: true,
+        growth: true,
+        plus: "A reward when a customer brings somebody new in",
+    },
+    {
+        feature: "Welcome, birthday, win-back and nearly-there messages",
+        free: false,
+        pro: false,
+        growth: true,
+        plus: "Welcome, birthday, win-back and one-stamp-to-go emails that run themselves",
+    },
+    {
+        feature: "Write the words each message sends",
+        free: false,
+        pro: true,
+        growth: true,
+        plus: "Every automatic message in your own words",
+    },
     // The report is the proof, and the business that most needs it is
     // the one deciding whether to pay (docs/LAUNCH-FUNNEL.md). What
     // Growth buys is the detail behind it, not the evidence itself.
     { feature: "Monthly report by email", free: "Short", pro: "Short", growth: "Full", plus: "The whole month in your monthly email, every number with last month beside it" },
-    // Every plan says when an offer runs; Growth is staff being held
-    // to it at the till.
+    // Every plan says when an offer runs; Growth is the voucher
+    // itself refusing outside those hours when staff scan it.
     { feature: "Quiet hours enforced when scanned", free: false, pro: false, growth: true, plus: "Quiet hours: outside an offer's times the voucher won't mark as used" },
     // The one a loyalty app can't print: it was never there for the
     // first visit.

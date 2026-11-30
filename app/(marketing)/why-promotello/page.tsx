@@ -189,7 +189,7 @@ export default async function WhyPromotelloPage() {
                             name="Growth"
                             price={plans.growth_monthly.price}
                             note={`a month · ${freeFor(TRIAL_DAYS)} free trial`}
-                            features={["Everything in Pro", "Welcome, birthday and win-back emails", "Quiet hours enforced when scanned", "Monthly value report"]}
+                            features={["Everything in Pro", "Welcome, birthday, win-back and nearly-there emails", "Quiet hours enforced when scanned", "Monthly value report"]}
                         />
                     </div>
                     {founding && (

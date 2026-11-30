@@ -249,7 +249,7 @@ Stripe prices are found by lookup key (`pro_monthly`, `growth_monthly` and so on
 | `app/(business)/business/(business-dashboard)/[businessId]/` | A business's dashboard                                                                          |
 | `app/dashboard`, `app/account`                               | A customer's vouchers, loyalty cards and settings                                               |
 | `app/admin`                                                  | Platform admin                                                                                  |
-| `app/api/cron/daily`                                         | Daily job: automations, setup and trial emails, monthly reports, preview clean-up               |
+| `app/api/cron/daily`                                         | Daily job: automations, stamp card messages, setup and trial emails, monthly reports, preview clean-up |
 | `components/`                                                | App components; `components/ui/` are shadcn primitives                                          |
 | `lib/`                                                       | Data loading, emails, billing, validation and other shared code                                 |
 | `content/blog/`, `keystatic.config.ts`                       | Blog posts (Markdoc) and the Keystatic editor at `/keystatic`; see [docs/BLOG.md](docs/BLOG.md) |

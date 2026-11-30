@@ -353,8 +353,7 @@ export default async function FeaturesPage() {
                             },
                             {
                                 title: "Automations",
-                                plan: "Growth",
-                                body: "A reward sent for you at the right moment: when somebody follows you, on their birthday, or when they have not been in for a while. Bring a friend is on Pro.",
+                                body: "Eight messages that send themselves, in your own words: a welcome when somebody starts your stamp card, a nudge when it is full, your followers told about each new offer. Birthdays, win-backs and one-stamp-to-go are on Growth.",
                             },
                             {
                                 title: "Team",

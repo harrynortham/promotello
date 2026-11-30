@@ -247,3 +247,26 @@ late checkout" is invisible in source and obvious in an inbox.
 
 **Who is reading, and how committed are they?** A business owner has signed
 up and will persevere. A customer is deciding in ten seconds.
+
+## The words the automatic messages send
+
+Eight defaults, in `lib/automations.ts`. A business can replace any of
+them; these are what they start as, and what to match when writing a
+ninth.
+
+| Message | Default |
+|---|---|
+| Welcome (stamp card) | Welcome to {business}. Your first stamp's on the card. {stamps left} more and the next one's on the house. |
+| Nearly there | One more stamp to go. Next up: {reward}. See you soon? |
+| Reward ready | Your card's full. {reward} is waiting when you pay. |
+| We miss you | It's been a while. Pop in this week and we'll add an extra stamp. |
+| New offer | New at {business}: {offer}. Grab it while it's on. |
+| Welcome new followers | Thanks for following {business}. To get you started: {reward}. |
+| Birthday treat | Happy birthday from {business}. On us today: {reward}. |
+| Bring a friend | Thanks for bringing a friend to {business}. For you: {reward}. |
+
+**{reward} is a phrase, not a noun.** It holds whatever the business
+typed into the reward field -- "A free coffee of your choice", not
+"coffee" -- so a line reading "your next {reward}" comes out as "your
+next A free coffee of your choice". Let it stand on its own, after a
+colon or as the subject. A unit test enforces this.
