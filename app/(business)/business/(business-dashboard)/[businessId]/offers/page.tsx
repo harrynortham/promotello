@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import {
     FREE_LIVE_OFFER_LIMIT,
     businessHasPro,
+    businessTier,
     isLiveOffer,
 } from "@/lib/billing";
 import { FiPlus } from "react-icons/fi";
 
 import { OfferGroups } from "./offer-groups-view";
-import { bestOffer, groupOffers } from "./offer-groups";
+import { RunAgainButton } from "./offer-buttons";
+import { bestOffer, groupOffers, whyNotLive } from "./offer-groups";
 import { createClient } from "@/utils/supabase/server";
 import { OffersLoading } from "@/components/dashboard-skeletons";
 
@@ -191,8 +193,28 @@ async function OffersContent({ params }: PageProps) {
 
 
     const best = bestOffer(
-        groups.ended.map((offer) => ({ title: offer.title, used: offer.used })),
+        groups.ended.map((offer) => ({ id: offer.id, title: offer.title, used: offer.used })),
     );
+
+    // The newest thing somebody could put on a poster, for the card
+    // that suggests making one.
+    const newestLive = groups.live.find((offer) => !whyNotLive(offer)) ?? null;
+
+    // One extra read, and only when it is going to be shown.
+    const { count: followerCount } = hasPro
+        ? await supabase
+              .from("business_followers")
+              .select("user_id", { count: "exact", head: true })
+              .eq("business_id", businessId)
+        : { count: 0 };
+
+    const followers = followerCount ?? 0;
+
+    // Growth is the only plan where an offer can be held to its
+    // hours, so it is the only one told about it.
+    const tier = hasPro
+        ? await businessTier(supabase, businessId).catch(() => "pro" as const)
+        : ("free" as const);
 
     return (
         <div className="flex flex-col gap-6 text-brand-paper">
@@ -253,55 +275,148 @@ async function OffersContent({ params }: PageProps) {
                     <OfferGroups base={base} groups={groups} />
                 </div>
 
-                <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-5">
-                    {!hasPro && mayBuy && (
-                        <div className="rounded-3xl bg-[#24221F] p-6">
-                            <p className="text-xs font-semibold uppercase tracking-[1.4px] text-[#A8A39A]">
-                                Worth knowing
-                            </p>
+                {/* Worth knowing (docs/restyle/mockups/66). One
+                    eyebrow above the column, then a card each: what
+                    the plan does, and what the numbers say. */}
+                <aside
+                    aria-label="Worth knowing"
+                    className="flex min-w-0 flex-[2_1_320px] flex-col gap-4"
+                >
+                    <span className="text-[13px] font-semibold uppercase tracking-[1.5px] text-[#A8A39A]">
+                        Worth knowing
+                    </span>
 
-                            <h2 className="mt-2 font-heading text-xl font-extrabold tracking-tight">
+                    {/* One or the other, never both: the plan limit
+                        for a business that has one, and what to do
+                        with the offers for a business that does not. */}
+                    {!hasPro && mayBuy ? (
+                        <Card>
+                            <CardHeading>
                                 {FREE_LIVE_OFFER_LIMIT === 1
                                     ? "One live offer on Free."
                                     : `${FREE_LIVE_OFFER_LIMIT} live offers on Free.`}
-                            </h2>
+                            </CardHeading>
 
-                            <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
+                            <CardText>
                                 Your Free plan runs{" "}
-                                {FREE_LIVE_OFFER_LIMIT === 1 ? "one offer" : "these"} at a time.
-                                Pro runs as many as you like.
-                            </p>
+                                {FREE_LIVE_OFFER_LIMIT === 1 ? "one offer" : "these"} at a time. Pro
+                                runs as many as you like.
+                            </CardText>
 
-                            <Link
-                                href="/pricing"
-                                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-on-accent"
-                            >
-                                See Pro
-                            </Link>
-                        </div>
-                    )}
+                            <div>
+                                <Link href="/pricing" className={primaryPill}>
+                                    See Pro
+                                </Link>
+                            </div>
+                        </Card>
+                    ) : hasPro ? (
+                        <Card>
+                            <CardHeading>
+                                {followers > 0
+                                    ? "Every new offer goes to your followers."
+                                    : "Get your first followers."}
+                            </CardHeading>
 
-                    {/* Only when the numbers say something. Three
-                        ended offers with uses, and a clear winner --
-                        otherwise this is a card telling a shop to
-                        repeat a coincidence (offer-groups.ts). */}
-                    {best && (
-                        <div className="rounded-3xl bg-[#24221F] p-6">
-                            <h2 className="font-heading text-xl font-extrabold tracking-tight">
-                                What worked best
-                            </h2>
+                            <CardText>
+                                {followers > 0
+                                    ? `${followers === 1 ? "1 person follows" : `${followers} people follow`} you. They get an email the moment you put an offer live.`
+                                    : "Nobody follows you yet. A poster by the door is the quickest way to change that."}
+                            </CardText>
 
-                            <p className="mt-2 text-sm leading-6 text-[#D9D4C8]">
-                                “{best.title}” brought in the most people: {best.used} came to
-                                the counter.
-                            </p>
-                        </div>
+                            {/* Growth is the only plan where an offer
+                                can be held to its hours, so it is the
+                                only one told about it. */}
+                            {tier === "growth" && newestLive && (
+                                <CardText>
+                                    <Link
+                                        href={`${base}/offers/${newestLive.id}/edit`}
+                                        className="underline underline-offset-4"
+                                    >
+                                        Set the hours it works in, so it only fills your quiet times.
+                                    </Link>
+                                </CardText>
+                            )}
+
+                            <div>
+                                <Link
+                                    href={newestLive ? `${base}/qr?for=${newestLive.id}` : `${base}/qr`}
+                                    className={primaryPill}
+                                >
+                                    {newestLive ? "Make a poster for it" : "Make a poster"}
+                                </Link>
+                            </div>
+                        </Card>
+                    ) : null}
+
+                    {/* Whenever there is anything to look back on.
+                        With too little to go on it says so, rather
+                        than leaving a business wondering where the
+                        card went. */}
+                    {offers.length > 0 && (
+                        <Card>
+                            <CardHeading>What worked best</CardHeading>
+
+                            <CardText>
+                                {best
+                                    ? `Your ${best.title} offer brought in the most people: ${best.used} used it.`
+                                    : "Not enough to go on yet. Once three offers have ended, we'll tell you which one brought the most people in."}
+                            </CardText>
+
+                            {best &&
+                                (canCreateOffer ? (
+                                    <div>
+                                        <RunAgainButton offerId={best.id} />
+                                    </div>
+                                ) : (
+                                    <CardText>
+                                        {canManageOffers ? (
+                                            <Link
+                                                href={`${base}/billing`}
+                                                className="underline underline-offset-4"
+                                            >
+                                                Running it again would be a second live offer. Go Pro
+                                                for as many as you like.
+                                            </Link>
+                                        ) : (
+                                            "Only an owner or admin can run an offer again."
+                                        )}
+                                    </CardText>
+                                ))}
+                        </Card>
                     )}
                 </aside>
             </div>
         </div>
     );
 }
+
+
+// The three shapes the Worth knowing column is made of, with the
+// mockup's values in one place rather than repeated on each card
+// (docs/restyle/mockups/66).
+function Card({ children }: { children: React.ReactNode }) {
+    return (
+        <section className="flex flex-col gap-3.5 rounded-[24px] bg-[#24221F] p-6 text-brand-paper">
+            {children}
+        </section>
+    );
+}
+
+function CardHeading({ children }: { children: React.ReactNode }) {
+    return (
+        <h2 className="font-heading text-[24px] font-extrabold leading-[1.02] tracking-[-0.5px]">
+            {children}
+        </h2>
+    );
+}
+
+function CardText({ children }: { children: React.ReactNode }) {
+    return <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">{children}</p>;
+}
+
+// The two buttons the mockup draws in these cards.
+const primaryPill =
+    "inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-[14px] font-semibold text-brand-ink";
 
 export default function BusinessOffersPage({ params }: PageProps) {
     return (
