@@ -224,8 +224,8 @@ async function OffersContent({ params }: PageProps) {
                         <Button
                             render={<Link href="/pricing" />}
                             nativeButton={false}
-                            variant="outline"
-                            className="shrink-0 font-heading font-extrabold"
+                            variant="onInk"
+                            className="min-h-[52px] shrink-0 rounded-full px-[26px] text-base"
                         >
                             Go Pro for more offers
                         </Button>
