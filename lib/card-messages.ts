@@ -70,7 +70,9 @@ export function cardMessageEmail(due: DueMessage): Email {
         details: [
             {
                 label: "Your card",
-                text: `${due.stamps} of ${due.stamps_required} stamps towards ${due.reward}.`,
+                text: `${due.stamps} of ${due.stamps_required} stamps. ${
+                    due.stamps >= due.stamps_required ? "Ready now" : "Next up"
+                }: ${due.reward}.`,
             },
         ],
         action: { label: "Open my card", url: absoluteUrl("/dashboard/loyalty") },

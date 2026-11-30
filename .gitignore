@@ -56,3 +56,4 @@ next-env.d.ts
 /docs/*.docx
 /docs/*.xlsx
 /docs/CASHFLOW_FORECAST_BRIEF.md
+tmp/
