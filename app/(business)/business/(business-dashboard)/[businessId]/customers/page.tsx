@@ -271,11 +271,22 @@ async function Customers({ params, searchParams }: PageProps) {
                         <h2 className={HEADING}>On your stamp card</h2>
 
                         {!hasCard ? (
-                            <p className={CAPTION}>
-                                You haven&apos;t made a stamp card yet. It is the thing that
-                                brings somebody back a second time, and a poster by the door
-                                is how they find it.
-                            </p>
+                            <>
+                                <p className={CAPTION}>
+                                    You haven&apos;t made a stamp card yet. It is the thing that
+                                    brings somebody back a second time, and a poster by the door
+                                    is how they find it.
+                                </p>
+
+                                <div className="flex">
+                                    <Link
+                                        href={`/business/${businessId}/loyalty`}
+                                        className="inline-flex min-h-11 items-center self-start rounded-full bg-brand-paper px-[18px] text-[15px] font-semibold text-brand-ink"
+                                    >
+                                        Make a stamp card
+                                    </Link>
+                                </div>
+                            </>
                         ) : people.length === 0 ? (
                             <p className={CAPTION}>
                                 {search || filter !== "everyone"

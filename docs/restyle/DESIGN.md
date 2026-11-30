@@ -116,6 +116,27 @@ counter" is "Used it". The numbers are not deduplicated per person
 card has no account, so there is no key the two share. "How we
 count" says that in as many words.
 
+### Mockup 68, Customers: what was built differently
+
+**The Followers list is not built.** The privacy policy says twice
+that a business sees "statistics about their followers, such as how
+many there are, but not who they are", and `business_followers` has
+exactly one select policy -- the follower's own. The count tile is a
+statistic and stays. The "Followers" filter chip is gone with the
+list, so the chips are Everyone, Stamp card, Nearly there, Gone
+quiet.
+
+**Names are first names, not "Chris P."** The policy says a business
+sees a first name, and `staff_redemption_customers` has returned
+`split_part(full_name, ' ', 1)` since vouchers were built. An
+initial is most of a surname in a small town.
+
+**"Card ending 1234" is for an account holder, not a guest.** The
+mockup assumes a nameless guest card; the database will not allow
+one -- `loyalty_cards_owner_check` wants a token, a name and an
+email together. The fallback earns its place for an account holder
+who never set a name, which is the common case.
+
 Mockups 21 to 131 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
