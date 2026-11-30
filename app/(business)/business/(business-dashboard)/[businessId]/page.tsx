@@ -523,6 +523,56 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, 3);
 
+    // The week in three numbers.
+    //
+    // Defined once and placed twice rather than written out
+    // twice: on a wide screen they sit under the heading where
+    // they always have, and on a phone they go below the
+    // checklist. A business still working through its setup opens
+    // Today to do the next thing, and three zeros above it is a
+    // screen answering a question nobody has asked yet.
+    //
+    // The hidden copy is display:none, so a screen reader is read
+    // the one that is showing and not both.
+    const numbers = isLive && !stillSettingUp ? (
+                <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+                    {[
+                        {
+                            value: weekRedemptions ?? 0,
+                            label: "walked in and used it",
+                        },
+                        {
+                            value: weekFollowers ?? 0,
+                            label: "new faces this week",
+                        },
+                        {
+                            // Claimed and not yet spent: people who
+                            // mean to come in and have not yet.
+                            value: Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0),
+                            label: "still holding a coupon",
+                        },
+                    ].map((tile) => (
+                        <div
+                            key={tile.label}
+                            className="rounded-[22px] bg-[#24221F] px-6 py-5"
+                        >
+                            <dt className="sr-only">{tile.label}</dt>
+                            <dd>
+                                <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                    {tile.value}
+                                </span>
+                                <span className="mt-1 block text-sm text-brand-paper/60">
+                                    {tile.label}
+                                </span>
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+    ) : null;
+
+    // Only worth moving while there is a checklist to move it under.
+    const checklistComesFirst = stepsLeft > 0;
+
     const soFar = (
                     <section
             aria-labelledby="so-far"
@@ -696,40 +746,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     </section>
                 )}
 
-                {isLive && !stillSettingUp && (
-                    <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-                        {[
-                            {
-                                value: weekRedemptions ?? 0,
-                                label: "walked in and used it",
-                            },
-                            {
-                                value: weekFollowers ?? 0,
-                                label: "new faces this week",
-                            },
-                            {
-                                // Claimed and not yet spent: people who
-                                // mean to come in and have not yet.
-                                value: Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0),
-                                label: "still holding a coupon",
-                            },
-                        ].map((tile) => (
-                            <div
-                                key={tile.label}
-                                className="rounded-[22px] bg-[#24221F] px-6 py-5"
-                            >
-                                <dt className="sr-only">{tile.label}</dt>
-                                <dd>
-                                    <span className="block font-heading text-4xl font-extrabold tracking-tight">
-                                        {tile.value}
-                                    </span>
-                                    <span className="mt-1 block text-sm text-brand-paper/60">
-                                        {tile.label}
-                                    </span>
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
+                {numbers && (
+                    <div className={checklistComesFirst ? "hidden lg:block" : ""}>
+                        {numbers}
+                    </div>
                 )}
             </section>
 
@@ -903,6 +923,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     {soFar}
                 </div>
             ) : null}
+
+            {/* The phone's copy of the numbers, under the checklist
+                rather than above it. */}
+            {numbers && checklistComesFirst && <div className="lg:hidden">{numbers}</div>}
 
             {lowInventoryOffers.length > 0 && (
                 <Alert className="border-orange-200 bg-orange-50 text-orange-800">
