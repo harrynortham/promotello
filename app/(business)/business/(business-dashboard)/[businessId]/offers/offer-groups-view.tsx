@@ -114,9 +114,18 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                     Edit
                 </Button>
 
+                {/* Both of these send somebody to the offer, and a
+                    plan-paused offer is not public: RLS keeps it out
+                    of anon reads, so the page says it cannot be
+                    found. Sharing that is a dead link, and a poster
+                    is a dead link somebody printed and stuck in the
+                    window. Edit stays: it sends nobody anywhere, and
+                    it is the one useful thing left while the offer
+                    is down. */}
                 <Button
-                    render={<Link href={`/offers/${offer.slug}`} />}
-                    nativeButton={false}
+                    render={offer.plan_paused_at ? undefined : <Link href={`/offers/${offer.slug}`} />}
+                    nativeButton={!offer.plan_paused_at ? false : true}
+                    disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
                     className={ticketOutline}
                 >
@@ -124,15 +133,32 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                 </Button>
 
                 <Button
-                    render={<Link href={`${base}/qr?for=${offer.id}`} />}
-                    nativeButton={false}
+                    render={offer.plan_paused_at ? undefined : <Link href={`${base}/qr?for=${offer.id}`} />}
+                    nativeButton={!offer.plan_paused_at ? false : true}
+                    disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
                     className={ticketOutline}
                 >
                     Make a poster
                 </Button>
 
-                <PauseButton offerId={offer.id} paused={Boolean(offer.paused_at)} />
+                {/* Pausing an offer the plan has already stopped
+                    does nothing a business can see, and sets
+                    paused_at as well -- so it would still be down
+                    after they upgraded, for a reason they had
+                    forgotten. The way out is the plan. */}
+                {offer.plan_paused_at ? (
+                    <Button
+                        render={<Link href={`${base}/billing`} />}
+                        nativeButton={false}
+                        variant="outline"
+                        className={ticketOutline}
+                    >
+                        Go Pro to run it
+                    </Button>
+                ) : (
+                    <PauseButton offerId={offer.id} paused={Boolean(offer.paused_at)} />
+                )}
             </div>
         </article>
         </Ticket>
