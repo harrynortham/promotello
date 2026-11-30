@@ -66,6 +66,19 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 
 Mockups 21 to 123 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
+## "Shop" is not our word for a business
+
+Promotello is for every high-street trade — restaurants, pubs, salons,
+gyms and barbers as well as shops. To an owner it is **your place**;
+where the name is known, use the name; in billing, legal, settings and
+admin it is **business**. The customer tab is **Places**. "At the
+counter" is gone: a voucher says **Show it when you pay**.
+
+**This overrides the wording in every mockup in this folder.** They
+were drawn before the rule. Copy the look, not the nouns.
+
+`docs/VOICE.md` has the full table and the cases where "shop" stays.
+
 ## Known errors in the mockups
 
 Do not copy these.
@@ -92,7 +105,7 @@ Do not copy these.
 
 Lime is a fill and a highlight. It is never text on a light background and never has white text on it. On dark backgrounds lime text is fine.
 
-Shop accent colours (ink text on all of them): Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. The stamp card uses the same eight. The dashboard always uses lime.
+Accent colours (ink text on all of them): Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. The stamp card uses the same eight. The dashboard always uses lime.
 
 ## Type and shape
 

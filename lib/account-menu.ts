@@ -117,7 +117,7 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
         return [
             ...tail(reader),
             {
-                label: "Run a shop?",
+                label: "Run a business?",
                 rows: [
                     { kind: "link", label: "Claim your free page", href: "/business/register", icon: "shop" },
                 ],
@@ -137,7 +137,7 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
                 rows: [
                     {
                         kind: "link",
-                        label: "Scan at the counter",
+                        label: "Scan a customer",
                         href: `/business/${shop.id}/redemptions`,
                         icon: "scan",
                     },
@@ -188,7 +188,7 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
 
     return [
         {
-            label: "Your shops",
+            label: "Your places",
             rows: [
                 ...shown.map((shop): MenuRow => ({
                     kind: "link",
@@ -199,7 +199,7 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
                 })),
                 {
                     kind: "link",
-                    label: "All my shops",
+                    label: "All my places",
                     href: "/business/dashboard",
                     icon: "grid",
                     ...(rest > 0 ? { note: `${rest} more` } : {}),

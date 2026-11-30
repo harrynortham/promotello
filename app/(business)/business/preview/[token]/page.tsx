@@ -363,7 +363,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             than any feature (docs/LAUNCH-FUNNEL.md). */}
                         <p className="mt-6 rounded-xl bg-white p-4 text-sm leading-6 text-brand-ink/75">
                             <span className="font-semibold text-brand-ink">No time for it?</span>{" "}
-                            Claim the page and email us a photo of your shop and your opening
+                            Claim the page and email us a photo of your place and your opening
                             hours, and we&apos;ll finish the rest for you — you look at it
                             before anybody else does.{" "}
                             <Link href="/contact" className="font-medium underline underline-offset-4">

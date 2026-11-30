@@ -13,11 +13,11 @@ const user = (app_metadata: Record<string, unknown> = {}) =>
 
 const at = (role: string, business_id = "shop-1"): Membership => ({ business_id, role });
 
-test("an owner of one shop lands on its dashboard", () => {
+test("an owner of one place lands on its dashboard", () => {
     assert.equal(landingFor(user(), [at("owner")]), "/business/shop-1");
 });
 
-test("an admin of one shop lands there too: they run it with them", () => {
+test("an admin of one place lands there too: they run it with them", () => {
     assert.equal(landingFor(user(), [at("admin")]), "/business/shop-1");
 });
 
@@ -25,15 +25,15 @@ test("somebody on the team lands at the counter, not on Today", () => {
     assert.equal(landingFor(user(), [at("member")]), "/business/shop-1/redemptions");
 });
 
-test("several shops still need the chooser, whatever the roles", () => {
+test("several places still need the chooser, whatever the roles", () => {
     assert.equal(landingFor(user(), [at("member", "a"), at("owner", "b")]), "/business/dashboard");
 });
 
-test("no shop, and no half-finished sign-up, is the customer area", () => {
+test("no place, and no half-finished sign-up, is the customer area", () => {
     assert.equal(landingFor(user(), []), "/dashboard");
 });
 
-test("signed up to run a shop but never finished goes back to finishing it", () => {
+test("signed up to run a business but never finished goes back to finishing it", () => {
     assert.equal(
         landingFor(user({ business_signup_at: "2026-11-30T09:00:00Z" }), []),
         "/business/setup/new",

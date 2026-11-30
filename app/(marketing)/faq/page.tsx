@@ -18,7 +18,7 @@ const sections = [
             {
                 question: "What is Promotello?",
                 answer:
-                    "One page for your shop that lives in your Instagram bio and behind a poster in your window. Customers grab an offer on it, show it at the counter, and collect stamps that bring them back. You see how many walked in — not just how many clicked.",
+                    "One page for your place that lives in your Instagram bio and behind a poster in your window. Customers grab an offer on it, show it when they pay, and collect stamps that bring them back. You see how many walked in — not just how many clicked.",
             },
             {
                 question: "Is it right for my business?",
@@ -147,7 +147,7 @@ const sections = [
             {
                 question: "What do customers have to give you?",
                 answer:
-                    "A name and an email address to join a stamp card, and an account to claim an offer so the voucher has somewhere to live. Nothing to grab a card at the counter beyond that — there is no app to download.",
+                    "A name and an email address to join a stamp card, and an account to claim an offer so the voucher has somewhere to live. Nothing to grab a card in person beyond that — there is no app to download.",
             },
             {
                 question: "Can customers unsubscribe?",
@@ -242,7 +242,7 @@ export default function BusinessFaqPage() {
                     </h1>
 
                     <p className="mt-5 max-w-2xl text-lg leading-8 text-[#D9D4C8]">
-                        The things shop owners ask before they sign up. If yours isn&apos;t here,
+                        The things business owners ask before they sign up. If yours isn&apos;t here,
                         ask and a person will answer.
                     </p>
 

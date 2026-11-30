@@ -161,7 +161,7 @@ function Gone() {
             <div className="w-full max-w-md rounded-2xl border border-brand-ink/10 bg-white px-7 py-10 text-center shadow-sm">
                 <h1 className="text-2xl font-semibold tracking-tight">That link has gone</h1>
                 <p className="mt-3 leading-7 text-brand-ink/70">
-                    It may have been shared a while ago, or the shop may have stopped running it.
+                    It may have been shared a while ago, or they may have stopped running it.
                     There is plenty else nearby.
                 </p>
 

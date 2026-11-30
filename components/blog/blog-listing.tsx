@@ -7,7 +7,7 @@ import type { PostSummary } from "@/lib/blog";
 
 export const BLOG_TITLE = "Notes from the high street.";
 export const BLOG_INTRO =
-    "Practical ideas for getting people through the door, written for people who run shops.";
+    "Practical ideas for getting people through the door, written for people who run places.";
 
 // The blog home and category pages.
 export function BlogListing({

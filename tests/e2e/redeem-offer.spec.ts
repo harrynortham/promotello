@@ -77,7 +77,7 @@ test("an offer counts its vouchers and leads to them", async ({ page }) => {
         .filter({ hasText: "E2E Redeem Test Offer" })
         .first();
     await expect(ticket.getByText("grabbed it")).toBeVisible({ timeout: 25_000 });
-    await expect(ticket.getByText("used it at the counter")).toBeVisible();
+    await expect(ticket.getByText("used it")).toBeVisible();
 
     // And the list behind the count is this same till page, narrowed to
     // one offer. Nothing on the offers list links to it any anymore --

@@ -249,7 +249,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <section className="mx-auto mt-14 max-w-[1120px] px-5">
                 <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10">
                     <h2 className="min-w-0 flex-[1_1_320px] font-heading text-4xl font-extrabold leading-[1.05] tracking-tight">
-                        Try it on your own shop.
+                        Try it on your own place.
                     </h2>
 
                     <Link

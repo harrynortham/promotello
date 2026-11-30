@@ -121,7 +121,7 @@ async function Demo() {
                 ? {
                       label: "Add a stamp to it",
                       href: `/stamp/${card.card_code}`,
-                      detail: "What your staff see when they scan a card on the shop's phone.",
+                      detail: "What your staff see when they scan a card on your phone.",
                   }
                 : null,
             {

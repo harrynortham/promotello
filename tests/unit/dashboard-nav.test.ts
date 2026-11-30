@@ -38,7 +38,7 @@ test("the names are the ones on the map, not the old ones", () => {
     const labels = (id: DashboardTab["id"]) => tab(owner, id).items.map((item) => item.label);
 
     assert.deepEqual(labels("today"), ["Today"]);
-    assert.deepEqual(labels("offers"), ["Offers", "At the counter"]);
+    assert.deepEqual(labels("offers"), ["Offers", "Used and stamped"]);
     assert.deepEqual(labels("customers"), ["Stamp card", "On autopilot", "How it's going"]);
     assert.deepEqual(labels("page"), ["Your page", "Business profile", "Photos", "QR posters"]);
     assert.deepEqual(labels("more"), ["Team", "Billing", "Settings"]);
@@ -110,7 +110,7 @@ test("a path that is nobody's belongs to nobody", () => {
 test("the pill row belongs to the tab's own screens and no others", () => {
     const here = itemForPath(owner, "/redemptions");
     assert.equal(here?.tab.id, "offers");
-    assert.equal(here?.item.label, "At the counter");
+    assert.equal(here?.item.label, "Used and stamped");
 
     // One level deeper keeps its back link instead.
     assert.equal(itemForPath(owner, "/offers/new"), null);

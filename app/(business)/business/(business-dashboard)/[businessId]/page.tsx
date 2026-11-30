@@ -607,17 +607,18 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 <Alert id="send-for-review" className="scroll-mt-24 border-brand-accent-text/30 bg-brand-accent/5">
                     <AlertTitle>Your page isn&apos;t live yet</AlertTitle>
                     <AlertDescription>
-                        {/* There is nothing to press any more: the page
-                            comes to us on its own once it is a listing
-                            (20270123090000_the_queue_fills_itself.sql).
-                            Saying what makes that happen is the whole of
-                            what the button used to say. */}
+                        {/* There is nothing to press any more, and
+                            nothing to wait for: the page publishes
+                            itself once it is a listing
+                            (20270409090000_a_finished_page_goes_live).
+                            It used to say "nothing is public until
+                            we've checked it", which stopped being true
+                            that day. */}
                         <p>
                             {isWelcome ? "It's yours now. " : ""}Open it to see what a customer
-                            would see, and work down the list below. It comes to us on its own
+                            would see, and work down the list below. It goes live on its own
                             once it has a description, an address and your opening hours —
-                            there&apos;s nothing to send. Nothing is public until we&apos;ve
-                            checked it.
+                            nothing to send, and nobody to wait for. We read it afterwards.
                         </p>
 
                         {/* "This page" read as the dashboard, which is where they

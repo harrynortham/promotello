@@ -44,14 +44,14 @@ function OfferCard({ tilt, className = "" }: { tilt: number; className?: string 
             style={{ transform: `rotate(${tilt}deg)` }}
         >
             <span className="text-[13px] font-semibold uppercase tracking-[1.5px] text-brand-ink/60">
-                Your shop name
+                Your business name
             </span>
 
             <h2 className="mt-3 font-heading text-2xl font-extrabold leading-tight tracking-tight">
                 Free flat white with any breakfast
             </h2>
 
-            <p className="mt-2 text-sm text-brand-ink/65">Show in shop before 11am</p>
+            <p className="mt-2 text-sm text-brand-ink/65">Show when you pay, before 11am</p>
 
             <span className="mt-5 inline-flex rounded-full bg-brand-ink px-4 py-2 font-heading text-sm font-extrabold text-brand-accent">
                 Grab it
@@ -71,7 +71,7 @@ function PhoneMock() {
         >
             <div className="flex flex-col gap-3 rounded-[26px] bg-brand-paper p-3.5">
                 <div className="flex h-24 items-center justify-center rounded-2xl bg-[#24221F] text-xs font-semibold text-brand-paper/50">
-                    Your shopfront
+                    Your frontage
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-2xl bg-brand-ink px-4 py-3.5 text-brand-paper">
@@ -124,9 +124,9 @@ export async function PrelaunchHome() {
                         </h1>
 
                         <p className="mt-5 max-w-xl text-lg leading-8 text-[#D9D4C8]">
-                            One free page for your shop: your offers, your hours and every link
+                            One free page for your place: your offers, your hours and every link
                             you&apos;ve got. Stick it in your Instagram bio and turn followers into
-                            people at the counter.
+                            people who walk in.
                         </p>
 
                         <div className="mt-8 flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ export async function PrelaunchHome() {
                                 href="/demo"
                                 className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
                             >
-                                See a shop page
+                                See a place&rsquo;s page
                             </Link>
                         </div>
                     </div>
@@ -215,7 +215,7 @@ export async function PrelaunchHome() {
                             },
                             {
                                 title: "Stamp them in",
-                                body: "They show the offer at the counter, you tap redeem. You see who came in, and who came back.",
+                                body: "They show the offer when they pay, you tap redeem. You see who came in, and who came back.",
                             },
                         ].map((step, index) => (
                             <li
@@ -259,7 +259,7 @@ export async function PrelaunchHome() {
                                     {FREE_LIVE_OFFER_LIMIT} live{" "}
                                     {FREE_LIVE_OFFER_LIMIT === 1 ? "offer" : "offers"} at a time
                                 </li>
-                                <li>Offers people show at the counter</li>
+                                <li>Offers people show when they pay</li>
                                 <li>A QR poster for your window</li>
                             </ul>
 
@@ -337,11 +337,11 @@ export async function PrelaunchHome() {
                     className="rounded-[28px] border-2 border-brand-paper/20 p-7 sm:p-10"
                 >
                     <h2 className="font-heading text-2xl font-extrabold tracking-tight">
-                        Not a shop? You&apos;re early.
+                        Not a business? You&apos;re early.
                     </h2>
 
                     <p className="mt-3 max-w-xl leading-7 text-[#D9D4C8]">
-                        Offers from the shops near you are on the way. Make a free account and your
+                        Offers from the places near you are on the way. Make a free account and your
                         offers and stamp cards live on your phone.
                     </p>
 

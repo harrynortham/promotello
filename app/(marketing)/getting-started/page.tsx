@@ -32,10 +32,10 @@ const why: Record<SetupStepId, { body: string; tip: string }> = {
     },
     colour: {
         body: "One accent colour, running through your page, your offers and your stamp card.",
-        tip: "Go with the one closest to your shopfront.",
+        tip: "Go with the one closest to your sign.",
     },
     logo: {
-        body: "It's what people recognise from your shopfront and your Instagram, so they know they've landed in the right place.",
+        body: "It's what people recognise from your frontage and your Instagram, so they know they've landed in the right place.",
         tip: "No logo? We'll use your initials on your colour.",
     },
     description: {

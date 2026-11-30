@@ -120,7 +120,7 @@ Two things make this message different from a decline:
 
 - **What is not lost is the point.** Nothing is deleted; offers, loyalty cards
   and the stamps on them survive; posters go on working; claimed vouchers are
-  never cancelled and should still be honoured at the counter. A business that
+  never cancelled and should still be honoured when somebody pays. A business that
   believes it has lost its customers cancels, and a business that understands
   it is paused replies. `tests/unit/review-reasons.test.ts` holds every
   suspension sentence to that — none of them may say deleted, removed for

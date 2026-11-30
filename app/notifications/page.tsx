@@ -102,7 +102,7 @@ export default function NotificationsPage() {
 
                     <p className="mt-3 max-w-2xl text-brand-ink/65">
                         What has happened with your offers, your vouchers and the
-                        businesses you follow. We email you as well &mdash;{" "}
+                        places you follow. We email you as well &mdash;{" "}
                         <Link
                             href="/account/notifications"
                             className="font-medium text-brand-ink underline underline-offset-4 hover:text-brand-accent-text"

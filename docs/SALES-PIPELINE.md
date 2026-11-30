@@ -1,6 +1,6 @@
 # The sales pipeline
 
-Where a business goes between being a shop on a street and a claimed page.
+Where a business goes between being a name on a street and a claimed page.
 `docs/OUTREACH.md` says who may be written to and why; this says what the
 dashboard does with them.
 
@@ -145,7 +145,7 @@ street and the town on an envelope — Horfield — and `area_id` is where they
 are listed for somebody browsing. The two look alike until you notice the
 areas are both kinds of thing at once: Horfield and Redland are places the
 Post Office knows, while Gloucester Road, North Street and Stokes Croft are
-how people say where something is. A shop on Gloucester Road is postally in
+how people say where something is. A business on Gloucester Road is postally in
 Horfield or Bishopston depending which end it is, and neither is what a
 customer means.
 

@@ -199,7 +199,7 @@ export default function FeaturesPage() {
                     <Feature
                         eyebrow="Get them in"
                         title="Offers"
-                        body="A reason to walk in today. You make it in a minute, they grab it on their phone, and your staff scan it at the counter."
+                        body="A reason to walk in today. You make it in a minute, they grab it on their phone, and your staff scan it when they pay."
                         points={[
                             "A freebie, money off or two for one",
                             "Pick the days and hours it can be used",
@@ -319,7 +319,7 @@ export default function FeaturesPage() {
                             {
                                 title: "Followers",
                                 plan: "Pro",
-                                body: "Customers follow your shop and hear when a new offer goes live. It's your list, and nobody's algorithm decides who sees it.",
+                                body: "Customers follow your place and hear when a new offer goes live. It's your list, and nobody's algorithm decides who sees it.",
                             },
                             {
                                 title: "Automations",

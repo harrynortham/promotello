@@ -20,7 +20,7 @@ import { qrSvg } from "@/lib/qr";
 export const metadata: Metadata = {
     title: { absolute: "How It Works | Promotello for Business" },
     description:
-        "One page for your shop, in your bio and in your window. Customers find you, grab an offer, show it at the counter and come back — and you see every step.",
+        "One page for your place, in your bio and in your window. Customers find you, grab an offer, show it when they pay and come back — and you see every step.",
 };
 
 function Section({
@@ -191,7 +191,7 @@ export default async function HowItWorksPage() {
 
                         <Step
                             number={3}
-                            title="They show it at the counter"
+                            title="They show it when they pay"
                             body="Your staff scan the code on their own phone and it's done. There's no till to plug in and no kit to buy."
                             dark
                         >
@@ -324,7 +324,7 @@ export default async function HowItWorksPage() {
                             },
                             {
                                 title: "Followers",
-                                body: "Customers follow your shop and hear when a new offer goes live. Your own list, not an algorithm's.",
+                                body: "Customers follow your place and hear when a new offer goes live. Your own list, not an algorithm's.",
                                 plan: "Pro",
                             },
                             {
@@ -421,7 +421,7 @@ export default async function HowItWorksPage() {
                             </h2>
 
                             <p className="mt-4 max-w-xl text-lg leading-8 text-[#D9D4C8]">
-                                Make a login, add your shop, drop your first offer. That&apos;s the
+                                Make a login, add your place, drop your first offer. That&apos;s the
                                 lot.
                             </p>
                         </div>

@@ -106,7 +106,7 @@ export function DeclineReason({
                     value={value.note}
                     placeholder={
                         of === "business"
-                            ? "e.g. The address is a residential street with no shopfront we could find."
+                            ? "e.g. The address is a residential street with no frontage we could find."
                             : "e.g. “Up to 50% off” reads as half price, but the terms limit it to one line of stock."
                     }
                     onChange={(event) => onChange({ ...value, note: event.target.value })}

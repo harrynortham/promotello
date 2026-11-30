@@ -199,7 +199,7 @@ export function PosterVisual({
 }) {
     return (
         <figure
-            aria-label="A printable QR poster for a shop window"
+            aria-label="A printable QR poster"
             // The width is a number rather than a class because the
             // poster inside has to be told it too — A4 proportions and
             // the type scale both follow from it, so a class alone would

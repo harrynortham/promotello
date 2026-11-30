@@ -131,7 +131,7 @@ export function RepeatVisitsPanel({
                             A visit is a voucher marked used or a loyalty stamp. &ldquo;Sent
                             by Promotello&rdquo; means they claimed an offer or joined your
                             card at least an hour before their first visit — somebody
-                            joining at the counter is already in the shop, so they are not
+                            joining while they are with you is already a visit, so they are not
                             counted.
                         </p>
                     </>

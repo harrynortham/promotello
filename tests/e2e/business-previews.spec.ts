@@ -178,7 +178,7 @@ test("claiming a preview asks for a login to claim, not to start from nothing", 
     // A business arriving cold has nothing built, so it still gets told
     // what is about to happen.
     await page.goto("/business/register");
-    await expect(page.getByRole("heading", { name: "Get your shop on the street.", level: 1 })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Get your place on the street.", level: 1 })).toBeVisible({
         timeout: 30_000,
     });
     await expect(page.getByText("drop your first offer")).toBeVisible();

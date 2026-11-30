@@ -131,7 +131,7 @@ export default async function DemoPage() {
                         </h2>
 
                         <p className="max-w-[520px] text-lg leading-7 text-[#2E2B26]">
-                            Open the demo shop on your phone, grab the offer and watch what
+                            Open the demo page on your phone, grab the offer and watch what
                             happens. Nothing you do there is real, so press everything.
                         </p>
 
@@ -139,13 +139,13 @@ export default async function DemoPage() {
                             href={`/@${DEMO_SHOP}`}
                             className="flex min-h-[54px] items-center rounded-full bg-brand-ink px-7 font-heading text-lg font-extrabold text-brand-paper"
                         >
-                            Open the demo shop
+                            Open the demo page
                         </Link>
                     </div>
 
                     <div
                         role="img"
-                        aria-label="Scan to open the demo shop on your phone"
+                        aria-label="Scan to open the demo page on your phone"
                         className="flex shrink-0 flex-col items-center gap-2 rounded-[18px] border-[3px] border-brand-ink bg-white p-3.5"
                         style={{ transform: "rotate(4deg)" }}
                     >

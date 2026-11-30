@@ -33,7 +33,7 @@ const announcements: readonly (Announcement & {
     {
         id: "add-birthday",
         title: "Get a birthday treat",
-        body: "Businesses you follow can send you a reward on your birthday. It takes a second — the day and the month, never the year.",
+        body: "Places you follow can send you a reward on your birthday. It takes a second — the day and the month, never the year.",
         action: { label: "Add your birthday", opens: "birthday" },
         // Pointless once they have, and the bar disappears by itself.
         applies: (context) => !context.hasBirthday,

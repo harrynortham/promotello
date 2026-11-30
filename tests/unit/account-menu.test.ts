@@ -41,7 +41,7 @@ const hrefOf = (menu: ReturnType<typeof accountMenu>, label: string) => {
     return row && row.kind === "link" ? row.href : null;
 };
 
-test("a customer with no shop is offered their own things, and one way into a shop", () => {
+test("a customer with no place is offered their own things, and one way into running one", () => {
     const menu = accountMenu(reader());
 
     assert.deepEqual(labels(menu), [
@@ -55,7 +55,7 @@ test("a customer with no shop is offered their own things, and one way into a sh
     // The question is the disambiguation: "Claim your free page" alone
     // is what a stranger is told, and to somebody signed in it reads
     // as the page they already have.
-    assert.equal(menu.at(-1)?.label, "Run a shop?");
+    assert.equal(menu.at(-1)?.label, "Run a business?");
     assert.equal(hrefOf(menu, "Claim your free page"), "/business/register");
 
     // Nothing of the owner's menu leaks in.
@@ -63,7 +63,7 @@ test("a customer with no shop is offered their own things, and one way into a sh
     assert.equal(labels(menu).includes("View my page"), false);
 });
 
-test("an owner with one shop gets the shop, named, and their page", () => {
+test("an owner with one place gets it, named, and their page", () => {
     const menu = accountMenu(reader({ shops: [shop()] }));
 
     assert.equal(menu[0].label, "Odd Sock Coffee");
@@ -80,7 +80,7 @@ test("an owner with one shop gets the shop, named, and their page", () => {
     assert.equal(labels(menu).includes("Claim your free page"), false);
 });
 
-test("a shop still being built offers the next thing to do, not a dashboard", () => {
+test("a place still being built offers the next thing to do, not a dashboard", () => {
     const menu = accountMenu(reader({ shops: [shop({ stillSettingUp: true })] }));
 
     assert.deepEqual(menu[0].rows.map((row) => row.label), ["Finish setting up"]);
@@ -91,7 +91,7 @@ test("a shop still being built offers the next thing to do, not a dashboard", ()
     assert.equal(labels(menu).includes("Dashboard"), false);
 });
 
-test("several shops are listed by name, with where each has got to", () => {
+test("several places are listed by name, with where each has got to", () => {
     const menu = accountMenu(
         reader({
             shops: [
@@ -101,11 +101,11 @@ test("several shops are listed by name, with where each has got to", () => {
         }),
     );
 
-    assert.equal(menu[0].label, "Your shops");
+    assert.equal(menu[0].label, "Your places");
     assert.deepEqual(menu[0].rows.map((row) => row.label), [
         "Odd Sock Coffee",
         "Odd Sock Bakehouse",
-        "All my shops",
+        "All my places",
         "And add another",
     ]);
 
@@ -126,17 +126,17 @@ test("somebody on a team goes straight to scanning, and nowhere else", () => {
 
     assert.equal(menu[0].label, "Odd Sock Coffee");
     assert.deepEqual(menu[0].rows.map((row) => row.label), [
-        "Scan at the counter",
+        "Scan a customer",
         "You're on the team",
     ]);
-    assert.equal(hrefOf(menu, "Scan at the counter"), "/business/shop-1/redemptions");
+    assert.equal(hrefOf(menu, "Scan a customer"), "/business/shop-1/redemptions");
 
     // The note is not a link: there is nowhere for it to go.
     assert.equal(menu[0].rows[1].kind, "note");
 
     // None of the owner's rows, and no invitation to claim a page --
     // they are already attached to one.
-    for (const absent of ["Dashboard", "View my page", "All my shops", "Claim your free page"]) {
+    for (const absent of ["Dashboard", "View my page", "All my places", "Claim your free page"]) {
         assert.equal(labels(menu).includes(absent), false, absent);
     }
 });
@@ -192,7 +192,7 @@ test("my page is only ever one page", () => {
 
 // The mockup draws two shops. The sample account runs twenty-one, and
 // a menu that names them all pushes Sign out off the screen.
-test("a long list of shops is capped, and says what it is holding back", () => {
+test("a long list of places is capped, and says what it is holding back", () => {
     const many = Array.from({ length: 21 }, (_, i) =>
         shop({ id: `s${i}`, name: `Shop ${i}` }),
     );
@@ -201,7 +201,7 @@ test("a long list of shops is capped, and says what it is holding back", () => {
 
     assert.equal(names.length, MOST_SHOPS_SHOWN);
 
-    const all = menu[0].rows.find((row) => row.label === "All my shops");
+    const all = menu[0].rows.find((row) => row.label === "All my places");
     assert.equal(all?.kind === "link" ? all.note : null, `${21 - MOST_SHOPS_SHOWN} more`);
 
     // And the tail is still reachable, which is the point of the cap.
@@ -212,6 +212,6 @@ test("a short list is not capped, and says nothing about more", () => {
     const menu = accountMenu(
         reader({ shops: [shop({ id: "a" }), shop({ id: "b", name: "Second" })] }),
     );
-    const all = menu[0].rows.find((row) => row.label === "All my shops");
+    const all = menu[0].rows.find((row) => row.label === "All my places");
     assert.equal(all?.kind === "link" ? (all.note ?? null) : "x", null);
 });

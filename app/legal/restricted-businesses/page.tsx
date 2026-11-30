@@ -135,7 +135,7 @@ const sections: LegalSection[] = [
                     we cover that you travel to. We also aren&apos;t a place to
                     collect donations or campaign funds, so charities, political
                     parties and religious organisations can&apos;t list,
-                    however good the cause — a shop they run can.
+                    however good the cause — a business they run can.
                 </p>
             </>
         ),
@@ -158,7 +158,7 @@ const sections: LegalSection[] = [
                         offers below apply as well.
                     </li>
                     <li>
-                        Shops selling tobacco or vapes: you&apos;re welcome to
+                        Businesses selling tobacco or vapes: you&apos;re welcome to
                         list; the offer just can&apos;t be on those products.
                     </li>
                     <li>
@@ -202,7 +202,7 @@ const sections: LegalSection[] = [
                     </li>
                     <li>
                         Fireworks and other age-restricted goods: the licence
-                        where one is needed, and an age check at the till.
+                        where one is needed, and an age check in person.
                     </li>
                     <li>
                         Second-hand dealers, antiques and anything bought from
