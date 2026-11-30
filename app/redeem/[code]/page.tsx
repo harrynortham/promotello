@@ -286,7 +286,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 ) : null}
 
                 <Button
-                    render={<Link href={`/business/${voucher.business_id}/redemptions`} />}
+                    render={<Link href={`/business/${voucher.business_id}?scan=1`} />}
                     nativeButton={false}
                     variant="ghost"
                     className="mt-4 w-full"

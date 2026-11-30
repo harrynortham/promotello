@@ -156,7 +156,7 @@ export function VoucherUsed({
 
             <div className="flex flex-col gap-2 px-7 pb-7 pt-5">
                 <Button
-                    render={<Link href={`/business/${businessId}/redemptions`} />}
+                    render={<Link href={`/business/${businessId}?scan=1`} />}
                     nativeButton={false}
                     size="lg"
                     className="w-full bg-white text-brand-ink hover:bg-white/90"

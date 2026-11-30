@@ -21,7 +21,7 @@ test("the notification says what happened and where to deal with it", () => {
     assert.equal(claimed.type, "first_customer");
     assert.equal(claimed.title, "Your first customer at Dublin Pub");
     assert.match(claimed.body!, /claimed “Free pastry”/);
-    assert.equal(claimed.href, "/business/b-1/redemptions");
+    assert.equal(claimed.href, "/business/b-1/used-and-stamped");
 
     const joined = firstCustomer(business, card);
 
@@ -39,13 +39,13 @@ test("the key is the business, not the thing they did", () => {
     );
 });
 
-test("the email names the offer and says what happens at the counter", () => {
+test("the email names the offer and says what happens when they come in", () => {
     const email = firstCustomerEmail(business, voucher, false, "owner@example.com");
 
     assert.equal(email.subject, "Someone just claimed an offer at Dublin Pub");
     assert.match(email.text, /claimed “Free pastry”/);
     assert.match(email.text, /show a code on their phone/);
-    assert.ok(email.html.includes("/business/b-1/redemptions"));
+    assert.ok(email.html.includes("/business/b-1/used-and-stamped"));
 });
 
 // The one honest place for the Pro line: they are holding proof the

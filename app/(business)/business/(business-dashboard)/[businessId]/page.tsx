@@ -777,7 +777,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         </ul>
 
                         <Link
-                            href={`${base}/redemptions`}
+                            href={`${base}/used-and-stamped`}
                             className="inline-flex min-h-[44px] items-center self-start text-[15px] font-semibold"
                         >
                             See everything used and stamped

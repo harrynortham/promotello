@@ -34,7 +34,7 @@ export function landingFor(user: User, memberships: Membership[]) {
         // (docs/ACCOUNT-MENU.md, mockup 123).
         return only.role === "owner" || only.role === "admin"
             ? `/business/${only.business_id}`
-            : `/business/${only.business_id}/redemptions`;
+            : `/business/${only.business_id}`;
     }
 
     if (memberships.length > 1) {

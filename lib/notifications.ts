@@ -257,7 +257,7 @@ export function firstCustomer(
             ? `Somebody claimed “${customer.what}”. They'll show a code on their phone — scan it when they're in.`
             : `Somebody joined your stamp card for “${customer.what}”. Scan their phone to add a stamp when they're in.`,
         href: customer.kind === "voucher"
-            ? `/business/${business.id}/redemptions`
+            ? `/business/${business.id}/used-and-stamped`
             : `/business/${business.id}/loyalty`,
         businessId: business.id,
         dedupeKey: `business:${business.id}:first-customer`,

@@ -60,7 +60,7 @@ export function BusinessRecentRedemptions({
                     <Button
                         render={
                             <Link
-                                href={`/business/${businessId}/redemptions`}
+                                href={`/business/${businessId}/used-and-stamped`}
                             />
                         }
                         nativeButton={false}
