@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
 import InviteAcceptance from "./invite-acceptance";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export const metadata: Metadata = {
     title: "Invitation",
@@ -121,10 +122,12 @@ async function InviteContent({ params }: PageProps) {
                     </div>
                 </>
             ) : user.email?.toLowerCase() !== invitation.email.toLowerCase() ? (
-                <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                    This invitation is for <strong>{invitation.email}</strong>, but you&apos;re signed in as{" "}
-                    <strong>{user.email}</strong>. Sign out and sign in with the invited address to accept.
-                </p>
+                <Alert kind="warning" className="mt-6">
+                    <AlertDescription>
+                        This invitation is for <strong>{invitation.email}</strong>, but you&apos;re signed in as{" "}
+                        <strong>{user.email}</strong>. Sign out and sign in with the invited address to accept.
+                    </AlertDescription>
+                </Alert>
             ) : (
                 <InviteAcceptance
                     token={token}

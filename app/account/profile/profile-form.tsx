@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { FiCamera, FiCheckCircle } from "react-icons/fi";
+import { FiCamera } from "react-icons/fi";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -303,7 +303,7 @@ export default function ProfileForm({
 
             <div aria-live="polite" aria-atomic="true">
                 {errorMessage && (
-                    <Alert variant="destructive">
+                    <Alert kind="error">
                         <AlertTitle>Something needs checking</AlertTitle>
                         <AlertDescription>
                             {errorMessage}
@@ -312,9 +312,8 @@ export default function ProfileForm({
                 )}
 
                 {successMessage && (
-                    <Alert>
-                        <FiCheckCircle aria-hidden="true" />
-                        <AlertTitle>All saved</AlertTitle>
+                    <Alert kind="success">
+<AlertTitle>All saved</AlertTitle>
                         <AlertDescription>
                             {successMessage}
                         </AlertDescription>

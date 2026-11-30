@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/client";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type InviteAcceptanceProps = {
     token: string;
@@ -38,9 +39,7 @@ export default function InviteAcceptance({ token, businessId, label }: InviteAcc
     return (
         <>
             {errorMessage && (
-                <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {errorMessage}
-                </p>
+                <Alert kind="error" className="mt-6"><AlertDescription>{errorMessage}</AlertDescription></Alert>
             )}
 
             <Button type="button" onClick={acceptInvitation} disabled={isAccepting} className="mt-8 w-full">

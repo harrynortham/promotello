@@ -119,7 +119,7 @@ async function EditLoyaltyCard({ params }: PageProps) {
                 submitLabel="Save changes"
                 notice={
                     issued ? (
-                        <Alert className="mb-6 border-brand-ink/10 bg-brand-paper">
+                        <Alert kind="info" className="mb-6">
                             <AlertTitle>The deal on this card is settled</AlertTitle>
 
                             <AlertDescription>

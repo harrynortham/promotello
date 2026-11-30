@@ -8,7 +8,7 @@ import { LoyaltyCard } from "@/components/loyalty-card";
 import { StampQr } from "@/components/stamp-qr";
 import { ScanQrButton } from "@/components/scan-qr-button";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -295,14 +295,14 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                 </div>
 
                 {error && errorMessages[error] && (
-                    <Alert variant="destructive" className="mt-8">
+                    <Alert kind="error" className="mt-8">
                         <AlertTitle>Something went wrong</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>
                 )}
 
                 {saved && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="success" className="mt-8">
                         <AlertTitle>Stamp card saved</AlertTitle>
                         {/* The business page is the quiet half of this: it
                             reaches people already looking us up. A poster
@@ -331,7 +331,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                 )}
 
                 {closed && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="warning" className="mt-8">
                         <AlertTitle>That card is no longer handed out</AlertTitle>
                         <AlertDescription>
                             Nobody new can join it. The customers holding one finish it
@@ -342,7 +342,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                 )}
 
                 {reopened && !error && (
-                    <Alert className="mt-8 border-emerald-200 bg-emerald-50 text-emerald-900">
+                    <Alert kind="success" className="mt-8">
                         <AlertTitle>That card is on offer again</AlertTitle>
                         <AlertDescription>
                             It is back on your business page and customers can join it.
@@ -381,26 +381,18 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     A business wondering why nobody new is joining looks
                     here first. */}
                 {program && !hasPro && canManage && (
-                    <Alert className="mt-8 border-amber-200 bg-amber-50">
+                    <Alert kind="plan" className="mt-8">
                         <AlertTitle>Your card is closed to new customers</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-brand-ink/75">
-                                A stamp card is part of Pro. Everyone already collecting
-                                keeps their stamps and you can carry on stamping them —
-                                but nobody new can join until you are back on Pro.
-                            </p>
-
-                            <Button
-                                render={<Link href={`/business/${businessId}/billing`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                See the plans
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
+                            A stamp card is part of Pro. Everyone already collecting
+                            keeps their stamps and you can carry on stamping them —
+                            but nobody new can join until you are back on Pro.
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/billing`}>See the plans</Link>
+                        </AlertAction>
                     </Alert>
                 )}
 
@@ -415,7 +407,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                     so it goes the moment they make one; the dashboard
                     checklist carries it from there to the printer. */}
                 {program && hasPro && !pointedAtCard && !saved && canManage && (
-                    <Alert className="mt-8 border-brand-accent-text/30 bg-[#E8E2D3]">
+                    <Alert kind="info" className="mt-8">
                         <AlertTitle>No poster opens this card yet</AlertTitle>
 
                         <AlertDescription>

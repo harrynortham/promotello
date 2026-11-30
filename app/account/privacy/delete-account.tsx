@@ -26,7 +26,7 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
             </ul>
 
             {blockers.length > 0 && (
-                <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                <Alert kind="info">
                     <AlertTitle>First, sort out these businesses</AlertTitle>
                     <AlertDescription>
                         <ul className="mt-2 space-y-2">

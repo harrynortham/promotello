@@ -162,14 +162,14 @@ export function OfferCorrections({
             )}
 
             {errorMessage && (
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>Unable to save</AlertTitle>
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
             )}
 
             {saved && (
-                <Alert className="border-emerald-200 bg-emerald-50">
+                <Alert kind="success">
                     <AlertTitle>Saved</AlertTitle>
 
                     <AlertDescription>

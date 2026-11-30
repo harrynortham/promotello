@@ -124,7 +124,7 @@ async function FollowView({ params }: PageProps) {
             {failed ? (
                 <>
                     <h1 className="mt-5 text-3xl font-semibold tracking-tight">Follow {business.name}</h1>
-                    <Alert variant="destructive" className="mt-5">
+                    <Alert kind="error" className="mt-5">
                         <AlertTitle>That didn&apos;t work</AlertTitle>
                         <AlertDescription>
                             Open their page and press Follow, and you&apos;ll be on the list.

@@ -304,13 +304,7 @@ export default function NotificationSettingsForm({
 
                         <div aria-live="polite" aria-atomic="true">
                             {feedback && (
-                                <Alert
-                                    variant={
-                                        feedback.type === "error"
-                                            ? "destructive"
-                                            : "default"
-                                    }
-                                >
+                                <Alert kind={feedback.type === "error" ? "error" : "success"}>
                                     <AlertTitle>
                                         {feedback.type === "error"
                                             ? "Preferences not saved"

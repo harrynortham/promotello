@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FiAlertTriangle } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
@@ -243,16 +242,15 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 <OfferDetail description={voucher.offer_description} terms={voucher.offer_terms} />
 
                 {error && (
-                    <Alert variant="destructive" className="mt-5">
+                    <Alert kind="error" className="mt-5">
                         <AlertTitle>Not done</AlertTitle>
                         <AlertDescription>That didn&apos;t work. Please try again.</AlertDescription>
                     </Alert>
                 )}
 
                 {voucher.used_at && !done ? (
-                    <Alert variant="destructive" className="mt-5">
-                        <FiAlertTriangle aria-hidden="true" />
-                        <AlertTitle>Already used</AlertTitle>
+                    <Alert kind="error" className="mt-5">
+<AlertTitle>Already used</AlertTitle>
                         <AlertDescription>
                             This voucher was used on {formatDateTime(voucher.used_at)}. Don&apos;t apply the discount again.
                         </AlertDescription>
@@ -260,7 +258,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 ) : !voucher.used_at ? (
                     <>
                         {expired && (
-                            <Alert className="mt-5 border-amber-200 bg-amber-50 text-amber-900">
+                            <Alert kind="info" className="mt-5">
                                 <AlertTitle>This offer has ended</AlertTitle>
                                 <AlertDescription>
                                     You can still accept it if you choose to.
@@ -269,9 +267,8 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                         )}
 
                         {schedule && !voucher.schedule_open ? (
-                            <Alert className="mt-5 border-amber-200 bg-amber-50 text-amber-900">
-                                <FiAlertTriangle aria-hidden="true" />
-                                <AlertTitle>Not valid right now</AlertTitle>
+                            <Alert kind="info" className="mt-5">
+<AlertTitle>Not valid right now</AlertTitle>
                                 <AlertDescription>
                                     This offer can only be used {formatSchedule(schedule)}. Ask the customer to come back then.
                                 </AlertDescription>

@@ -464,7 +464,7 @@ async function ChooserContent() {
         // run nothing and offering them a free page.
         return (
             <Frame menu={<UserMenu user={profile} area="business" signOutRedirect="/" look="ring" />}>
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>Unable to load your places</AlertTitle>
                     <AlertDescription>Please refresh the page and try again.</AlertDescription>
                 </Alert>

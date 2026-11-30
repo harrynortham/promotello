@@ -349,14 +349,14 @@ export default function TeamManagement({
 
                 <div className="space-y-4 empty:hidden [&:not(:has(*))]:hidden">
                     {errorMessage && (
-                        <Alert variant="destructive">
+                        <Alert kind="error">
                             <AlertTitle>Something went wrong</AlertTitle>
                             <AlertDescription>{errorMessage}</AlertDescription>
                         </Alert>
                     )}
 
                     {shareLink && (
-                        <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                        <Alert kind="success">
                             <AlertTitle>
                                 {shareLink.handOver ? "Hand-over ready" : "Invitation created"}
                             </AlertTitle>
@@ -379,7 +379,7 @@ export default function TeamManagement({
                     )}
 
                     {successMessage && (
-                        <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
+                        <Alert kind="info">
                             <AlertTitle>Success</AlertTitle>
                             <AlertDescription>{successMessage}</AlertDescription>
                         </Alert>

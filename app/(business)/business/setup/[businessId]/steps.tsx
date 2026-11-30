@@ -63,7 +63,7 @@ function StepCard({
             {children}
 
             {error && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>{errorTitle}</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>

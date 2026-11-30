@@ -184,3 +184,50 @@ Favicons, app icons and the share image are in `Claude outputs/promotello-brand-
 | Save error | An error occurred | That didn't save. Try again. |
 | Marketing headline | Promotion solutions for local businesses | Get the street through your door |
 | Pricing headline | Plans and pricing | Free to be found. Pro when it pays. |
+
+## Messages
+
+Every message a person reads is one of five kinds, drawn by
+`components/ui/alert.tsx` (docs/restyle/mockups/131). The component
+renders the icon and the word -- Info, Done, Heads up, Problem, Plan
+-- so no page supplies them, and so the meaning never rests on colour
+alone.
+
+### Choosing the kind
+
+- **error** -- an action failed, input is invalid, or something is
+  blocked and cannot proceed.
+- **success** -- an action just worked. Shown once.
+- **warning** -- a state that is off, limited or about to cause
+  trouble, which the user can fix: a closed business, an offer
+  ending, something they paused, details missing that stop something
+  working.
+- **plan** -- caused by the plan, or fixed by upgrading: a limit
+  reached, paused by the plan, a feature on a higher plan. Always
+  with one button to billing or pricing.
+- **info** -- everything else worth saying. If it is not worth
+  saying, do not say it.
+- A mistake in **one field** becomes an `AlertFieldError` under that
+  field, not a banner at the top of the form.
+
+### One real example of each
+
+| kind | where |
+|---|---|
+| info | `app/(business)/.../[businessId]/page.tsx` -- the page is not live yet |
+| success | `app/(business)/.../offers/page.tsx` -- an offer saved |
+| warning | `app/(business)/.../[businessId]/page.tsx` -- this business is closed |
+| error | `app/(business)/.../automations/page.tsx` -- that didn't save |
+| plan | `app/(business)/.../offers/page.tsx` -- an offer is paused on Free |
+
+### The rules around them
+
+- **One message per event.** The same thing happening twice on one
+  screen is one message.
+- **At most one plan message per page.** If two apply, show the more
+  urgent.
+- **Success goes on the next navigation**, and can be dismissed.
+  **Never auto-hide an error.**
+- **Never style a message by hand.** No `bg-`, `text-` or `border-`
+  colour on an Alert, and no hand-rolled coloured box doing an
+  Alert's job. A test fails the build for both.

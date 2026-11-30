@@ -46,11 +46,7 @@ function FormFeedback({ feedback }: { feedback: Feedback }) {
     if (!feedback) return null;
 
     return (
-        <Alert
-            variant={
-                feedback.type === "error" ? "destructive" : "default"
-            }
-        >
+        <Alert kind={feedback.type === "error" ? "error" : "success"}>
             <AlertTitle>
                 {feedback.type === "error"
                     ? "We couldn’t complete that change"
@@ -192,7 +188,7 @@ export default function SecurityForm({
                     </div>
 
                     {pendingEmail && (
-                        <Alert className="mb-6">
+                        <Alert kind="info" className="mb-6">
                             <AlertTitle>
                                 Email change pending
                             </AlertTitle>

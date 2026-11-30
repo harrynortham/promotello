@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -50,13 +51,11 @@ async function AddLeadContent({ error }: { error?: string }) {
             </div>
 
             {error && (
-                <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-                    {error === "no_name"
+                <Alert kind="error"><AlertDescription>{error === "no_name"
                         ? "Give the business a name."
                         : error === "duplicate"
                             ? "That business is already on the list."
-                            : error}
-                </p>
+                            : error}</AlertDescription></Alert>
             )}
 
             <Card className="border-brand-ink/10">

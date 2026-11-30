@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -95,13 +96,10 @@ export function LegalDocument({
                     </dl>
 
                     {draft && (
-                        <p
-                            role="note"
-                            className="mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
-                        >
+                        <Alert kind="warning" className="mt-6 max-w-2xl"><AlertDescription>
                             Draft template. The sections below are placeholders
                             for the final policy.
-                        </p>
+                        </AlertDescription></Alert>
                     )}
                 </div>
             </section>

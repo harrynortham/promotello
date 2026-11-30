@@ -71,7 +71,7 @@ async function NewLoyaltyCard({ params }: PageProps) {
             </header>
 
             {current && (
-                <Alert className="mt-8 border-brand-ink/10 bg-white">
+                <Alert kind="info" className="mt-8">
                     <AlertTitle>
                         {current.name} stops being handed out
                     </AlertTitle>

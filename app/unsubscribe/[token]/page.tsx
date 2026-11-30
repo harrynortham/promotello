@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { FiCheckCircle } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -57,9 +56,8 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
             return (
                 <Shell>
                     {done || !tips.enabled ? (
-                        <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
-                            <FiCheckCircle aria-hidden="true" />
-                            <AlertTitle>You&apos;re unsubscribed</AlertTitle>
+                        <Alert kind="success">
+<AlertTitle>You&apos;re unsubscribed</AlertTitle>
                             <AlertDescription>
                                 You won&apos;t get any more setup tips. We&apos;ll still email you about your
                                 account, like when your business is approved.
@@ -116,9 +114,8 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
     return (
         <Shell>
             {done ? (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
-                    <FiCheckCircle aria-hidden="true" />
-                    <AlertTitle>You&apos;re unsubscribed</AlertTitle>
+                <Alert kind="success">
+<AlertTitle>You&apos;re unsubscribed</AlertTitle>
                     <AlertDescription>
                         {done === "all"
                             ? "You won't get new-offer emails from any business."
@@ -140,7 +137,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
             )}
 
             {error && (
-                <Alert variant="destructive" className="mt-5">
+                <Alert kind="error" className="mt-5">
                     <AlertTitle>That didn&apos;t work</AlertTitle>
                     <AlertDescription>Please try again.</AlertDescription>
                 </Alert>

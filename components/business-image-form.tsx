@@ -195,7 +195,7 @@ export function BusinessImageForm({
                                 />
 
                                 {errorMessage && (
-                                    <Alert variant="destructive">
+                                    <Alert kind="error">
                                         <AlertTitle>Unable to save your {config.name}</AlertTitle>
                                         <AlertDescription>{errorMessage}</AlertDescription>
                                     </Alert>
@@ -241,7 +241,7 @@ export function BusinessImageForm({
                                 </div>
 
                                 {errorMessage && (
-                                    <Alert variant="destructive" className="text-left">
+                                    <Alert kind="error" className="text-left">
                                         <AlertTitle>Unable to remove your {config.name}</AlertTitle>
                                         <AlertDescription>{errorMessage}</AlertDescription>
                                     </Alert>

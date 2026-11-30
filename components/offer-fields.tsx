@@ -41,6 +41,7 @@ import {
 } from "@/lib/offer-kinds";
 import { availabilityLine, availabilityParts, enforcedSchedule, weekdayOrder } from "@/lib/schedule";
 import { requiredText } from "@/lib/validation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // The fields, rules and image upload shared by the new and edit offer
 // forms.
@@ -738,10 +739,10 @@ export function OfferAvailabilityFields({
     return (
         <div className="space-y-5">
             {currentLine && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6">
+                <Alert kind="info"><AlertDescription>
                     Customers currently see: &ldquo;{currentLine}&rdquo;. Choose the days
                     and times below and saving will replace it.
-                </div>
+                </AlertDescription></Alert>
             )}
 
             <fieldset className="space-y-2">

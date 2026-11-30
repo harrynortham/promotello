@@ -206,7 +206,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
             </div>
 
             {errorMessage && (
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>Message not sent</AlertTitle>
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>

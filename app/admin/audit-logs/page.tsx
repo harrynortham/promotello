@@ -164,7 +164,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
             </Card>
 
             {error ? (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>Unable to load the audit log</AlertTitle>
 
                     <AlertDescription>
@@ -172,7 +172,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                     </AlertDescription>
                 </Alert>
             ) : logs.length === 0 ? (
-                <Alert className="mt-10 border-brand-ink/10 bg-white">
+                <Alert kind="info" className="mt-10">
                     <AlertTitle>No matching activity</AlertTitle>
 
                     <AlertDescription>

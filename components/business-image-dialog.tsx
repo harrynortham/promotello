@@ -173,7 +173,7 @@ export function BusinessImageDialog({
                     </div>
 
                     {errorMessage && (
-                        <Alert variant="destructive" className="mt-4">
+                        <Alert kind="error" className="mt-4">
                             <AlertTitle>That didn&apos;t save</AlertTitle>
                             <AlertDescription>{errorMessage}</AlertDescription>
                         </Alert>

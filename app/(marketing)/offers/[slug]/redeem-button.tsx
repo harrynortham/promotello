@@ -261,7 +261,7 @@ export default function RedeemButton({
                     )}
 
                     {emailWarning && (
-                        <Alert className="mt-5 border-amber-300/30 bg-amber-400/10 text-left text-amber-200">
+                        <Alert kind="info" className="mt-5 text-left">
                             <AlertTitle>
                                 Confirmation email unavailable
                             </AlertTitle>
@@ -278,7 +278,7 @@ export default function RedeemButton({
 
     if (isExpired) {
         return (
-            <Alert className="mt-6 border-amber-200 bg-amber-50 text-amber-800">
+            <Alert kind="warning" className="mt-6">
                 <AlertTitle>This offer has expired</AlertTitle>
 
                 <AlertDescription>
@@ -300,7 +300,7 @@ export default function RedeemButton({
 
     if (isFullyClaimed) {
         return (
-            <Alert className="mt-6 border-amber-200 bg-amber-50 text-amber-800">
+            <Alert kind="info" className="mt-6">
                 <AlertTitle>
                     This offer has been fully claimed
                 </AlertTitle>
@@ -362,7 +362,7 @@ export default function RedeemButton({
             </Button>
 
             {message && (
-                <Alert variant="destructive" className="mt-4">
+                <Alert kind="error" className="mt-4">
                     <AlertTitle>
                         Unable to claim offer
                     </AlertTitle>

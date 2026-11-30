@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { uploadBusinessImage } from "@/lib/business-images";
 import { createClient } from "@/utils/supabase/client";
 import { createPreviewFromLead } from "../actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Building a preview used to be a section of its own that asked
 // again for the name, the category, the address, who to write to and
@@ -123,9 +124,7 @@ export function BuildPreviewForm({
             </div>
 
             {problem && (
-                <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900">
-                    {problem}
-                </p>
+                <Alert kind="error"><AlertDescription>{problem}</AlertDescription></Alert>
             )}
 
             <div className="space-y-2">

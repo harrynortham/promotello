@@ -109,7 +109,7 @@ async function Importer({ searchParams }: PageProps) {
             </p>
 
             {params.error === "no_key" && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>Google has not been given a key</AlertTitle>
 
                     <AlertDescription>
@@ -121,14 +121,14 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.error === "no_area" && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>That area is not one of ours</AlertTitle>
                     <AlertDescription>Pick one from the list.</AlertDescription>
                 </Alert>
             )}
 
             {params.error === "no_trades" && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>Nothing was swept</AlertTitle>
                     <AlertDescription>
                         Tick the trades you want first. An empty list is not taken to
@@ -146,7 +146,7 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.swept && (
-                <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">
+                <Alert kind="success" className="mt-6"><AlertDescription>
                     Swept {params.trades} trades and found {params.swept} businesses we
                     did not already have, in {params.calls} billed searches.
                     {params.left && (
@@ -172,7 +172,7 @@ async function Importer({ searchParams }: PageProps) {
                             happening.
                         </>
                     )}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {/* Sixty is Google's ceiling and there is no way to ask
@@ -181,7 +181,7 @@ async function Importer({ searchParams }: PageProps) {
                 done is ask a narrower question. Saying so beats a
                 sweep that quietly missed half a street. */}
             {params.cappedCount && (
-                <Alert className="mt-6 border-amber-200 bg-amber-50">
+                <Alert kind="info" className="mt-6">
                     <AlertTitle>
                         {params.cappedCount} {params.cappedCount === "1" ? "trade" : "trades"} hit
                         Google&apos;s limit of 60
@@ -239,7 +239,7 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.deepened && (
-                <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">
+                <Alert kind="success" className="mt-6"><AlertDescription>
                     Asked {params.trades} capped{" "}
                     {params.trades === "1" ? "trade" : "trades"} again over{" "}
                     {params.split === "2" ? "each half" : `each of ${params.split} parts`} of the
@@ -249,7 +249,7 @@ async function Importer({ searchParams }: PageProps) {
                         finished. */}
                     {!params.cappedCount &&
                         " Nothing came back full this time, so there is nothing obvious left — cutting finer than this found two more on Gloucester Road and then stopped."}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {params.error === "no_viewport" && (
@@ -260,10 +260,10 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.made && (
-                <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">
+                <Alert kind="success" className="mt-6"><AlertDescription>
                     {params.made} leads made, {params.crawled} with an address read from
                     their own site. The rest want one typed.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {params.skipped && (

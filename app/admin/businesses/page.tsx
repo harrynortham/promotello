@@ -5,11 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiExternalLink } from "react-icons/fi";
 
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -440,7 +436,7 @@ export default function AdminBusinessesPage() {
                 </Card>
 
                 {errorMessage && (
-                    <Alert variant="destructive" className="mt-8">
+                    <Alert kind="error" className="mt-8">
                         <AlertTitle>Unable to load businesses</AlertTitle>
                         <AlertDescription>{errorMessage}</AlertDescription>
                     </Alert>
@@ -478,7 +474,7 @@ export default function AdminBusinessesPage() {
                         ))}
                     </div>
                 ) : businesses.length === 0 ? (
-                    <Alert className="mt-10 border-brand-ink/10 bg-white">
+                    <Alert kind="info" className="mt-10">
                         <AlertTitle>
                             {tab === "pending" ? "No businesses need review" : "No businesses found"}
                         </AlertTitle>
@@ -755,9 +751,7 @@ export default function AdminBusinessesPage() {
                     </div>
 
                     {deleteProblem && (
-                        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-                            {deleteProblem}
-                        </p>
+                        <Alert kind="error"><AlertDescription>{deleteProblem}</AlertDescription></Alert>
                     )}
 
                     <DialogFooter>

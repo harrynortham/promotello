@@ -382,7 +382,7 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
 
                     <CardContent>
                         {offerStats.length === 0 ? (
-                            <Alert>
+                            <Alert kind="info">
                                 <AlertTitle>No offer data yet</AlertTitle>
 
                                 <AlertDescription>

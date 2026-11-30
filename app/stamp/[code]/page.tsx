@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FiArrowLeft, FiCheckCircle, FiGift } from "react-icons/fi";
+import { FiArrowLeft, FiGift } from "react-icons/fi";
 
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { cardState } from "@/lib/loyalty-state";
@@ -201,9 +201,8 @@ async function StampContent({ params, searchParams }: PageProps) {
             <div className="mt-5 rounded-3xl border border-brand-ink/10 bg-white p-6 shadow-sm">
 
                 {done && !error && (
-                    <Alert className="mb-5 border-emerald-200 bg-emerald-50 text-emerald-900">
-                        <FiCheckCircle aria-hidden="true" />
-                        <AlertTitle>{done === "stamp" ? "Stamp added" : "Reward redeemed"}</AlertTitle>
+                    <Alert kind="success" className="mb-5">
+<AlertTitle>{done === "stamp" ? "Stamp added" : "Reward redeemed"}</AlertTitle>
                         <AlertDescription>
                             {done === "stamp"
                                 ? rewardReady
@@ -219,7 +218,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                 )}
 
                 {error && errorMessages[error] && (
-                    <Alert variant="destructive" className="mb-5">
+                    <Alert kind="error" className="mb-5">
                         <AlertTitle>Not done</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>

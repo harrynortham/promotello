@@ -68,7 +68,7 @@ function LoginContent() {
                         </p>
 
                         {hasLinkError && (
-                            <Alert className="mt-6">
+                            <Alert kind="error" className="mt-6">
                                 <AlertTitle>That link couldn’t be completed</AlertTitle>
 
                                 <AlertDescription>
@@ -79,7 +79,7 @@ function LoginContent() {
                         )}
 
                         {hasOAuthError && (
-                            <Alert className="mt-6">
+                            <Alert kind="info" className="mt-6">
                                 <AlertTitle>You weren’t signed in</AlertTitle>
 
                                 <AlertDescription>
@@ -90,7 +90,7 @@ function LoginContent() {
                         )}
 
                         {hasSessionError && (
-                            <Alert className="mt-6">
+                            <Alert kind="info" className="mt-6">
                                 <AlertTitle>That didn’t quite finish</AlertTitle>
 
                                 <AlertDescription>

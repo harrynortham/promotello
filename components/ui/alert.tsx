@@ -1,75 +1,233 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import * as React from "react";
 
-const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-      },
+import { cn } from "cn";
+
+// Five kinds of message, and nothing else (docs/restyle/mockups/131).
+//
+// Every message a person reads is one of these. The component draws
+// the icon and the word -- Info, Done, Heads up, Problem, Plan -- so
+// no page supplies them and so the meaning never rests on colour
+// alone: somebody who cannot tell lime from amber still reads "Heads
+// up".
+//
+// The rules for choosing, in full, are in docs/restyle/DESIGN.md
+// under Messages, and in CLAUDE.md. The short version is on `kind`
+// below, where the choice actually gets made.
+export type AlertKind = "info" | "success" | "warning" | "error" | "plan";
+
+const KINDS: Record<
+    AlertKind,
+    { label: string; box: string; icon: string; body: string; action: string; path: React.ReactNode }
+> = {
+    info: {
+        label: "Info",
+        box: "bg-[#24221F] text-brand-paper border-[#3A3731]",
+        icon: "bg-brand-paper text-brand-ink",
+        body: "text-[#D9D4C8]",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-paper [&_[data-slot=alert-action]>*]:text-brand-ink",
+        path: <path d="M12 11v6M12 7h.01" />,
     },
-    defaultVariants: {
-      variant: "default",
+    success: {
+        label: "Done",
+        box: "bg-brand-accent text-brand-ink border-brand-accent",
+        icon: "bg-brand-ink text-brand-accent",
+        body: "text-brand-ink",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
+        path: <path d="m5 13 4 4L19 7" />,
     },
-  }
-)
+    warning: {
+        label: "Heads up",
+        box: "bg-[#FFD23F] text-brand-ink border-[#FFD23F]",
+        icon: "bg-brand-ink text-[#FFD23F]",
+        body: "text-brand-ink",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
+        path: <path d="M12 8v5M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />,
+    },
+    error: {
+        label: "Problem",
+        box: "bg-[#FF6B4A] text-brand-ink border-[#FF6B4A]",
+        icon: "bg-brand-ink text-[#FF6B4A]",
+        body: "text-brand-ink",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
+        path: <path d="M12 8v5M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" />,
+    },
+    plan: {
+        label: "Plan",
+        box: "bg-brand-paper text-brand-ink border-brand-paper",
+        icon: "bg-brand-ink text-brand-accent",
+        body: "text-brand-ink",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
+        path: <path d="M12 3 4 7v6c0 4.5 3.4 7.7 8 8.5 4.6-.8 8-4 8-8.5V7l-8-4Z" />,
+    },
+};
 
-function Alert({
-  className,
-  variant,
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    />
-  )
+function Mark({ kind }: { kind: AlertKind }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={cn(
+                "flex size-8 flex-none items-center justify-center rounded-full",
+                KINDS[kind].icon,
+            )}
+        >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {KINDS[kind].path}
+            </svg>
+        </span>
+    );
 }
 
-function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-title"
-      className={cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+export function Alert({
+    kind,
+    className,
+    onDismiss,
+    dismissible = false,
+    compact = false,
+    children,
+    ...props
+}: Omit<React.ComponentProps<"div">, "role"> & {
+    /**
+     * Which of the five this is. Required, so a new message cannot
+     * skip the choice.
+     *
+     * - `error`   an action failed, input is invalid, or something is
+     *             blocked and cannot proceed.
+     * - `success` an action just worked. Shown once.
+     * - `warning` a state that is off, limited or about to cause
+     *             trouble, which the reader can fix.
+     * - `plan`    caused by the plan, or fixed by upgrading. Always
+     *             with one button to billing or pricing.
+     * - `info`    everything else worth saying. If it is not worth
+     *             saying, do not say it.
+     */
+    kind: AlertKind;
+    /** Shows a dismiss button. Never put one on an error. */
+    onDismiss?: () => void;
+    /**
+     * Shows the dismiss button without a handler, for a message
+     * rendered on the server: it takes the message off the page and
+     * nothing needs to know.
+     */
+    dismissible?: boolean;
+    /**
+     * The one-line form: a little less padding, and no body. For a
+     * message that is finished in its title -- "Stamp added. 6 of
+     * 8." -- where a second sentence would only pad it out.
+     */
+    compact?: boolean;
+}) {
+    const shape = KINDS[kind];
+
+    return (
+        <div
+            data-slot="alert"
+            data-kind={kind}
+            // Only a problem interrupts a screen reader. Everything
+            // else is read when the reader gets to it.
+            role={kind === "error" ? "alert" : "status"}
+            className={cn(
+                "flex items-start gap-3.5 rounded-[20px] border-2",
+                compact ? "px-4 py-3.5" : "px-5 py-[18px]",
+                shape.box,
+                shape.action,
+                className,
+            )}
+            {...props}
+        >
+            <Mark kind={kind} />
+
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-[1.2px]">
+                    {shape.label}
+                </span>
+
+                {children}
+            </div>
+
+            {(onDismiss || dismissible) && (
+                <button
+                    type="button"
+                    aria-label="Dismiss"
+                    onClick={onDismiss}
+                    {...(!onDismiss && { "data-dismiss": "" })}
+                    className="-mr-2 -mt-2 flex size-11 flex-none items-center justify-center text-[22px] leading-none"
+                >
+                    ×
+                </button>
+            )}
+        </div>
+    );
 }
 
-function AlertDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-description"
-      className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
-        className
-      )}
-      {...props}
-    />
-  )
+export function AlertTitle({ className, ...props }: React.ComponentProps<"strong">) {
+    return (
+        <strong
+            data-slot="alert-title"
+            className={cn(
+                "font-heading text-[20px] font-extrabold leading-[1.1] tracking-[-0.3px]",
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
-function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-action"
-      className={cn("absolute top-2 right-2", className)}
-      {...props}
-    />
-  )
+export function AlertDescription({ className, ...props }: React.ComponentProps<"span">) {
+    return (
+        <span
+            data-slot="alert-description"
+            className={cn("text-[15px] leading-[1.5]", className)}
+            {...props}
+        />
+    );
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction }
+// One button, and only one. A message with two things to press is a
+// message that has not decided what it is for.
+export function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
+    // The pill is shaped here and coloured by the box above, from
+    // the kind already on it. No context, so this still renders in a
+    // server component -- which is most of where it is used.
+    return (
+        <div
+            data-slot="alert-action"
+            className={cn(
+                "mt-1.5 flex [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:self-start [&>*]:rounded-full [&>*]:px-[18px] [&>*]:text-[15px] [&>*]:font-semibold",
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+// A mistake in one field belongs under that field, not in a banner
+// at the top of the form. Wire it up with aria-invalid on the input
+// and aria-describedby pointing here.
+export function AlertFieldError({
+    id,
+    children,
+    className,
+}: {
+    id: string;
+    children: React.ReactNode;
+    className?: string;
+}) {
+    if (!children) return null;
+
+    return (
+        <span
+            id={id}
+            role="alert"
+            className={cn("flex items-center gap-2 text-[14px] font-semibold text-[#FF9C85]", className)}
+        >
+            <span
+                aria-hidden="true"
+                className="flex size-5 flex-none items-center justify-center rounded-full bg-[#FF6B4A] text-brand-ink"
+            >
+                !
+            </span>
+
+            {children}
+        </span>
+    );
+}

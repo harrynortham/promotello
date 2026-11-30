@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FiCheckCircle } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -27,9 +26,8 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
     if (joined) {
         return (
-            <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
-                <FiCheckCircle aria-hidden="true" />
-                <AlertTitle>You&apos;re on the list</AlertTitle>
+            <Alert kind="info">
+<AlertTitle>You&apos;re on the list</AlertTitle>
                 <AlertDescription>
                     We&apos;ll email you as soon as Promotello opens near you. In the meantime, take a look at{" "}
                     <Link href="/demo" className="font-medium underline">the demo</Link>.
@@ -47,7 +45,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
             </p>
 
             {error && (
-                <Alert variant="destructive" className="mt-6">
+                <Alert kind="error" className="mt-6">
                     <AlertTitle>That didn&apos;t work</AlertTitle>
                     <AlertDescription>Check your name, email and town, and try again.</AlertDescription>
                 </Alert>

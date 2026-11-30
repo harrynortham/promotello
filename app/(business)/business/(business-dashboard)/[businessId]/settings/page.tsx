@@ -173,7 +173,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
             </p>
 
             {error && errorMessages[error] && (
-                <Alert variant="destructive" className="mt-8">
+                <Alert kind="error" className="mt-8">
                     <AlertTitle>Something went wrong</AlertTitle>
                     <AlertDescription>{errorMessages[error]}</AlertDescription>
                 </Alert>

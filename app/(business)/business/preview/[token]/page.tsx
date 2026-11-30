@@ -208,7 +208,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                 </p>
 
                 {error && (
-                    <Alert variant="destructive" className="mt-6 max-w-xl">
+                    <Alert kind="error" className="mt-6 max-w-xl">
                         <AlertTitle>Not claimed</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>

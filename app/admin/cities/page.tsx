@@ -100,13 +100,13 @@ async function CitiesContent({ searchParams }: PageProps) {
             </header>
 
             {error && errors[error] && (
-                <Alert variant="destructive">
+                <Alert kind="error">
                     <AlertTitle>Not saved</AlertTitle>
                     <AlertDescription>{errors[error]}</AlertDescription>
                 </Alert>
             )}
             {saved && (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
+                <Alert kind="success">
                     <AlertTitle>Saved</AlertTitle>
                 </Alert>
             )}

@@ -300,7 +300,7 @@ export default function EditOfferForm({
             <div>
                 <Card className="border-red-200">
                     <CardContent className="p-8">
-                        <Alert variant="destructive">
+                        <Alert kind="error">
                             <AlertTitle>Offer unavailable</AlertTitle>
                             <AlertDescription>
                                 {errorMessage || "Offer not found."}
@@ -359,7 +359,7 @@ export default function EditOfferForm({
                         />
 
                             {errorMessage && (
-                                <Alert variant="destructive">
+                                <Alert kind="error">
                                     <AlertTitle>Unable to save changes</AlertTitle>
 
                                     <AlertDescription>

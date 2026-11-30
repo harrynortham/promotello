@@ -25,6 +25,15 @@ or restyling one -- it is the list of what has already gone wrong,
 including the skeleton, which is part of the page and not an
 afterthought)
 
+Messages: every message a person reads is one of five kinds --
+error, success, warning, plan, info -- drawn by the Alert component
+in components/ui/alert.tsx. The rules for choosing are in
+docs/restyle/DESIGN.md under Messages. Whenever you add or change a
+user-facing message: pick the kind by those rules, use Alert or
+AlertFieldError, never style a message by hand, and say which kind
+you chose and why in your summary of the change. A mistake in one
+field goes under that field, not in a banner.
+
 What a business is told when it is approved or turned down:
 docs/APPROVAL-AND-DECLINE.md (read before changing a review decision, the
 words a decline sends, or the help articles it links to)
