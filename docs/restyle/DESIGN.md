@@ -46,6 +46,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | Marketing header and slide menu on a phone, signed out | `116-mobile-menu-closed.html`, `117-mobile-menu-open.html` |
 | Pages | Landing page for Instagram ads and the screen after "Claim my page" (phone) | `118-instagram-ad-landing-page.html`, `119-instagram-ad-landing-step-2.html` |
 | Pages | Marketing header and slide menu when signed in (desktop, phone header, phone menu) | `120-marketing-header-signed-in-desktop.html`, `121-marketing-header-signed-in-phone.html`, `122-mobile-menu-signed-in.html` |
+| Pages | The avatar menu in five situations: customer, owner with one shop, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, redemptions, customers, analytics, desktop | `66` to `69` |
@@ -63,7 +64,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
-Mockups 21 to 122 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 123 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## Known errors in the mockups
 
