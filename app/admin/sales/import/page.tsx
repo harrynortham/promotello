@@ -140,9 +140,9 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.error === "none_picked" && (
-                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="error" className="mt-6"><AlertDescription>
                     Nothing was ticked, so nothing was imported.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {params.swept && (
@@ -253,10 +253,10 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.error === "no_viewport" && (
-                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="error" className="mt-6"><AlertDescription>
                     Google could not say where that area is, so it cannot be split. Ask a
                     narrower trade instead.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {params.made && (
@@ -267,9 +267,9 @@ async function Importer({ searchParams }: PageProps) {
             )}
 
             {params.skipped && (
-                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="success" className="mt-6"><AlertDescription>
                     {params.skipped} set aside. They will not be offered again.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             <Card className="mt-8 border-brand-ink/10">

@@ -102,9 +102,9 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.error === "gone" && (
-                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="info" className="mt-6"><AlertDescription>
                     That one was no longer waiting — sent or discarded somewhere else.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {params.error === "no_sender" && (
@@ -124,9 +124,9 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {params.discarded && (
-                <p className="mt-6 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="success" className="mt-6"><AlertDescription>
                     Discarded. Nothing was sent, and the lead can be queued again.
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {(queued ?? []).length === 0 ? (

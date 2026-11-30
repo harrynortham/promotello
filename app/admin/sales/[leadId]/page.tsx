@@ -353,11 +353,11 @@ async function Lead({ params, searchParams }: PageProps) {
             )}
 
             {filled && (
-                <p className="mt-4 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="info" className="mt-4"><AlertDescription>
                     {filled === "nothing"
                         ? `Nothing to add: ${nohours ?? "nothing new was found"}.`
                         : `Filled in ${filled}.${nohours ? ` No hours: ${nohours}.` : ""}`}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {moved && (
@@ -369,13 +369,13 @@ async function Lead({ params, searchParams }: PageProps) {
             {/* Reading their site takes a few seconds and often finds
                 nothing, which looked like a button that did nothing. */}
             {crawled && (
-                <p className="mt-4 rounded-lg border border-brand-ink/15 bg-white px-4 py-3 text-sm text-brand-ink/75">
+                <Alert kind="success" className="mt-4"><AlertDescription>
                     {crawled === "email"
                         ? "Read their site and found an email."
                         : crawled === "address"
                             ? "Read their site and found an address, but no email."
                             : "Read their site. Nothing on it we could use — add the email by hand."}
-                </p>
+                </AlertDescription></Alert>
             )}
 
             {/* Queueing moves the draft somewhere else, so it needs to
