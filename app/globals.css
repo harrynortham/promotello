@@ -182,6 +182,21 @@
     font-family: var(--font-inter), Arial, sans-serif;
   }
 
+  /* Tailwind v4 dropped the preflight rule that gave buttons a
+     pointer, so every button in the app said "not clickable" with an
+     arrow while every link beside it said the opposite. Fifty-nine of
+     them are raw <button> elements that never go near the Button
+     component, and half carry no className at all, so this belongs
+     here rather than in fifty-nine files -- and it covers the next
+     one somebody writes.
+
+     :not(:disabled) leaves disabled buttons their own cursor, which
+     the Button component already sets with disabled:cursor-*. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   body {
     font-family: var(--font-inter), Arial, sans-serif;
     @apply bg-background text-foreground;

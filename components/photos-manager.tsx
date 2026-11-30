@@ -391,7 +391,7 @@ export function PhotosManager({
                                                 aria-label={`Remove ${photoAlt(photo, businessName, at)}`}
                                                 disabled={busy}
                                                 onClick={() => setConfirming(photo)}
-                                                className="absolute right-0.5 top-0.5 z-10 flex size-11 cursor-pointer items-center justify-center"
+                                                className="absolute right-0.5 top-0.5 z-10 flex size-11 items-center justify-center"
                                             >
                                                 <span
                                                     aria-hidden="true"
@@ -427,7 +427,7 @@ export function PhotosManager({
                                                         setChoosing(false);
                                                         void move(at, 0);
                                                     }}
-                                                    className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-brand-ink/70 p-2 text-center font-heading text-[13px] font-extrabold text-brand-paper hover:bg-brand-ink/85"
+                                                    className="absolute inset-0 z-20 flex items-center justify-center bg-brand-ink/70 p-2 text-center font-heading text-[13px] font-extrabold text-brand-paper hover:bg-brand-ink/85"
                                                 >
                                                     Make this the cover
                                                 </button>
@@ -449,7 +449,7 @@ export function PhotosManager({
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setChoosing((on) => !on)}
-                                    className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-brand-paper hover:bg-brand-paper/10"
+                                    className="inline-flex min-h-[44px] items-center rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-brand-paper hover:bg-brand-paper/10"
                                 >
                                     {choosing ? "Cancel" : "Make another photo the cover"}
                                 </button>
