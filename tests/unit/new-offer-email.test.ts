@@ -51,3 +51,21 @@ test("the subject says the discount once", () => {
         "Free pastry: Thursday is pastry day",
     );
 });
+
+test("a business's own words replace the description, escaped", () => {
+    const { html } = newOfferEmail(
+        offer,
+        "a@example.com",
+        "t",
+        "New at {business}: {offer}. Grab it <script>alert(1)</script>",
+    );
+
+    assert.match(html, /New at /);
+    assert.doesNotMatch(html, /<script>/);
+});
+
+test("without their words the offer's description is used", () => {
+    const { html } = newOfferEmail(offer, "a@example.com", "t", null);
+
+    assert.match(html, new RegExp(offer.description.slice(0, 20)));
+});
