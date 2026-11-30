@@ -341,7 +341,7 @@ export async function PrelaunchHome() {
                     </h2>
 
                     <p className="mt-3 max-w-xl leading-7 text-[#D9D4C8]">
-                        Offers from the shops near you are on the way. Make a free account and your
+                        Offers from the places near you are on the way. Make a free account and your
                         offers and stamp cards live on your phone.
                     </p>
 

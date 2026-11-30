@@ -236,7 +236,7 @@ const guides: HelpGuide[] = [
         id: "notifications",
         category: "Privacy & preferences",
         title: "See what has happened",
-        description: "Your offers, vouchers and the businesses you follow.",
+        description: "Your offers, vouchers and the places you follow.",
         steps: [
             "Open the account menu in the header. A dot on your photo means something is unread.",
             "Choose Notifications.",

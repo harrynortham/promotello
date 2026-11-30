@@ -84,7 +84,7 @@ export function NotificationList({
 
                 <p className="mx-auto mt-4 max-w-md leading-7 text-brand-ink/65">
                     Nothing yet. We&apos;ll tell you here when something happens with your
-                    offers, vouchers and the businesses you follow.
+                    offers, vouchers and the places you follow.
                 </p>
             </div>
         );

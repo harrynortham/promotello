@@ -71,9 +71,16 @@ test("the word for a business is not \"shop\"", () => {
                         if (!BANNED.test(text)) continue;
                         if (LITERAL.test(text)) continue;
                         if (A_LIST_OF_TRADES.test(text)) continue;
-                        // An import path or a class list is not a
-                        // sentence.
-                        if (/^[\w./@$\-{}:[\] ]+$/.test(text) && !/\s\w+\s/.test(text)) continue;
+                        // An import path, a class list or a bare
+                        // identifier is not a sentence. Checked by
+                        // what it looks like rather than by how many
+                        // words it has: the first version skipped
+                        // anything under three words, which quietly
+                        // swallowed "Founding shops" on the pricing
+                        // page.
+                        if (!/\s/.test(text)) continue;
+                        if (/^[\w-]+(\/[\w-]+)+$/.test(text)) continue;
+                        if (/(^|\s)(text|bg|border|rounded|flex|grid|px|py|mt|mb|gap|size|font)-/.test(text)) continue;
 
                         offenders.push(`${path}:${i + 1}  ${text.trim().slice(0, 88)}`);
                     }

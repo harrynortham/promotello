@@ -125,10 +125,10 @@ async function FoundingBanner() {
     return (
         <div className="mt-9 flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10">
             <div className="min-w-0 flex-[2_1_320px]">
-                <p className="text-sm font-semibold uppercase tracking-[1.5px]">Founding shops</p>
+                <p className="text-sm font-semibold uppercase tracking-[1.5px]">Founding businesses</p>
 
                 <h2 className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight">
-                    The first {FOUNDING_MEMBER_LIMIT} shops get Pro for{" "}
+                    The first {FOUNDING_MEMBER_LIMIT} businesses get Pro for{" "}
                     {plans.pro_founding_monthly.price} a month, for life.
                 </h2>
 
