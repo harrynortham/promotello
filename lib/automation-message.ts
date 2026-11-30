@@ -25,7 +25,12 @@ export type MessageValues = Partial<Record<Placeholder, string>>;
 
 // What is wrong with it, or null. One sentence, no jargon: the person
 // reading it is writing a message, not debugging a template.
-export function whatIsWrongWith(message: string): string | null {
+export function whatIsWrongWith(
+    message: string,
+    // The ones that mean something for this message. Left out, any
+    // known placeholder passes.
+    allowed: readonly Placeholder[] = Object.keys(PLACEHOLDERS) as Placeholder[],
+): string | null {
     const trimmed = message.trim();
 
     if (trimmed.length < MESSAGE_MIN) {
@@ -36,16 +41,21 @@ export function whatIsWrongWith(message: string): string | null {
         return `That's too long. Keep it under ${MESSAGE_MAX} characters.`;
     }
 
-    const unknown = [...trimmed.matchAll(TOKEN)]
-        .map((match) => match[1].trim())
-        .filter((name) => !(name in PLACEHOLDERS));
+    const used = [...trimmed.matchAll(TOKEN)].map((match) => match[1].trim());
+    const here = allowed.map((name) => `{${name}}`).join(", ");
+
+    const unknown = used.filter((name) => !(name in PLACEHOLDERS));
 
     if (unknown.length > 0) {
-        const known = Object.keys(PLACEHOLDERS)
-            .map((name) => `{${name}}`)
-            .join(", ");
+        return `We don't know what {${unknown[0]}} means. You can use ${here}.`;
+    }
 
-        return `We don't know what {${unknown[0]}} means. You can use ${known}.`;
+    // Known, but not for this one: {stamps left} in a message that
+    // has nothing to do with a card would come out as a gap.
+    const wrongHere = used.filter((name) => !allowed.includes(name as Placeholder));
+
+    if (wrongHere.length > 0) {
+        return `{${wrongHere[0]}} doesn't mean anything in this message. You can use ${here}.`;
     }
 
     return null;

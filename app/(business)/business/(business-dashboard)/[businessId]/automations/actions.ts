@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { whatIsWrongWith } from "@/lib/automation-message";
-import { automationDetails, type AutomationKind } from "@/lib/automations";
+import { automationDetails, placeholdersFor, type AutomationKind } from "@/lib/automations";
 import { createClient } from "@/utils/supabase/server";
 
 // Every kind the page can save. automationDetails is the list; this
@@ -50,7 +50,7 @@ export async function saveAutomation(formData: FormData) {
     // Their one line. Blank means ours, which is why it is not an
     // error: "Reset to our words" clears the field and saves.
     const message = String(formData.get("message") ?? "").trim();
-    const wrong = message ? whatIsWrongWith(message) : null;
+    const wrong = message ? whatIsWrongWith(message, placeholdersFor(kind as AutomationKind)) : null;
 
     if (wrong) {
         redirect(`${path}?error=${encodeURIComponent(wrong)}&kind=${kind}#${kind}`);

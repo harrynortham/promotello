@@ -1,6 +1,5 @@
 "use client";
 
-import { GiftImageField } from "./gift-image-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,21 +16,13 @@ type Saved = {
 // The reward a message carries, and the rules around it. Lifted out
 // of the card it used to live in, unchanged: same fields, same
 // limits, same names, so saveAutomation reads exactly what it did.
-export function RewardFields({
-    businessId,
-    kind,
-    saved,
-}: {
-    businessId: string;
-    kind: AutomationKind;
-    saved: Saved;
-}) {
+export function RewardFields({ kind, saved }: { kind: AutomationKind; saved: Saved }) {
     const details = automationDetails[kind];
     const automation = saved;
     const canUse = true;
 
     return (
-        <div className="flex flex-col gap-4 text-brand-paper [&_input]:bg-brand-ink [&_textarea]:bg-brand-ink">
+        <div className="flex flex-col gap-4 text-brand-paper [&_input]:border-2 [&_input]:border-[#4A463F] [&_input]:bg-brand-ink [&_input]:text-brand-paper [&_label]:text-brand-paper [&_p]:text-[#A8A39A] [&_textarea]:border-2 [&_textarea]:border-[#4A463F] [&_textarea]:bg-brand-ink [&_textarea]:text-brand-paper">
                 <div className="space-y-2">
                     <Label htmlFor={`${kind}-reward`}>Reward</Label>
                     <Input
@@ -91,12 +82,6 @@ export function RewardFields({
                     </p>
                 </div>
 
-                <GiftImageField
-                    businessId={businessId}
-                    kind={kind}
-                    savedImageUrl={automation?.image_url ?? null}
-                    disabled={!canUse}
-                />
         </div>
     );
 }

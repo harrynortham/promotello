@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { fillIn, whatIsWrongWith, PLACEHOLDERS, MESSAGE_MAX, type Placeholder } from "@/lib/automation-message";
-import { automationDetails, type AutomationKind } from "@/lib/automations";
+import { fillIn, whatIsWrongWith, MESSAGE_MAX, type Placeholder } from "@/lib/automation-message";
+import { automationDetails, placeholdersFor, type AutomationKind } from "@/lib/automations";
 
 // Writing the one line that is theirs (docs/restyle/mockups/70).
 //
@@ -24,7 +24,8 @@ export function MessageField({
     const ours = automationDetails[kind].defaultMessage;
     const [words, setWords] = useState(saved ?? ours);
 
-    const wrong = words.trim() ? whatIsWrongWith(words) : null;
+    const allowed = placeholdersFor(kind);
+    const wrong = words.trim() ? whatIsWrongWith(words, allowed) : null;
     const preview = fillIn(words.trim() || ours, sample);
 
     return (
@@ -48,7 +49,7 @@ export function MessageField({
             <div id={`${kind}-chips`} className="flex flex-wrap items-center gap-2">
                 <span className="text-[13px] text-[#A8A39A]">Drop in:</span>
 
-                {(Object.keys(PLACEHOLDERS) as Placeholder[]).map((name) => (
+                {allowed.map((name) => (
                     <button
                         key={name}
                         type="button"
