@@ -53,12 +53,15 @@ test("no Alert sets its own colours", () => {
         const src = readFileSync(path, "utf8");
 
         for (const match of src.matchAll(/<Alert\b([^>]*)>/g)) {
-            const className = /className="([^"]*)"/.exec(match[1]);
+            // Literal or expression: an Alert that picks its colour
+            // with a ternary is still an Alert picking its colour.
+            const className = /className=(?:"([^"]*)"|\{([^}]*)\})/.exec(match[1]);
+            const given = className && (className[1] ?? className[2]);
 
             const colour = /\b(?:bg|text|border)-(?:white|black|\[#|(?:red|amber|emerald|orange|yellow|green|slate|zinc|gray|neutral|stone|brand-[a-z-]+)\b)/;
 
-            if (className && colour.test(className[1])) {
-                painted.push(`${path}: ${className[1].slice(0, 60)}`);
+            if (given && colour.test(given)) {
+                painted.push(`${path}: ${given.slice(0, 60)}`);
             }
         }
     }

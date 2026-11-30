@@ -224,8 +224,7 @@ export function JustUsed({ code, discount }: { code: string; discount: string | 
     return (
         <Alert kind="success" className="mt-8"><AlertDescription>
             <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                <FiCheck aria-hidden="true" className="size-3.5" />
-            </span>
+</span>
 
             <div>
                 <p className="font-semibold">Voucher {code} is used</p>

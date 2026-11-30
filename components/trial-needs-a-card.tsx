@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 // A trial that took no card ends by stopping rather than by charging
 // (billing/actions.ts sets missing_payment_method: "cancel"). So the one
@@ -44,7 +44,7 @@ export function TrialNeedsACard({
     }).format(new Date(trialEnd));
 
     return (
-        <Alert kind="plan" className={soon ? "border-brand-accent-text/40 bg-brand-accent/5" : "border-brand-ink/15 bg-white"}>
+        <Alert kind="plan">
             <AlertTitle>
                 {soon
                     ? `Add a card to keep Pro past ${ends}`
@@ -67,15 +67,12 @@ export function TrialNeedsACard({
                     stop hearing about new ones.
                 </p>
 
-                <p className="mt-3">
-                    <Link
-                        href={`/business/${businessId}/billing`}
-                        className="font-medium underline underline-offset-4"
-                    >
-                        Add a card
-                    </Link>
-                </p>
+
             </AlertDescription>
+
+            <AlertAction>
+                <Link href={`/business/${businessId}/billing`}>Add a card</Link>
+            </AlertAction>
         </Alert>
     );
 }

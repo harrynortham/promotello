@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FiAlertTriangle, FiExternalLink } from "react-icons/fi";
+import { FiExternalLink } from "react-icons/fi";
 
 import { CategorySelect } from "@/components/category-select";
 import { LocationFields } from "@/components/location-fields";
@@ -81,8 +81,7 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
             {matches && (
                 <Alert kind="warning" className="mb-6"><AlertDescription>
                     <p className="flex items-center gap-2 font-medium text-amber-900">
-                        <FiAlertTriangle aria-hidden="true" />
-                        {matches.length === 1
+{matches.length === 1
                             ? "This might already be written down"
                             : `These might already be written down`}
                     </p>

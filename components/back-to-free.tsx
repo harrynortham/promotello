@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { plans } from "@/lib/billing";
 import type { WhatIsPaused } from "@/lib/what-is-paused";
 
@@ -100,15 +100,11 @@ export function BackToFree({
                     as it was. Nothing has been deleted.
                 </p>
 
-                <p className="mt-3">
-                    <Link
-                        href={`/business/${businessId}/billing`}
-                        className="font-medium underline underline-offset-4"
-                    >
-                        See the plans
-                    </Link>
-                </p>
             </AlertDescription>
+
+            <AlertAction>
+                <Link href={`/business/${businessId}/billing`}>See the plans</Link>
+            </AlertAction>
         </Alert>
     );
 }

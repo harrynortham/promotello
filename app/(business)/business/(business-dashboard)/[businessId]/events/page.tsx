@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { FiCalendar, FiImage, FiTrash2 } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -100,11 +100,9 @@ async function EventsContent({ params, searchParams }: PageProps) {
             {tier !== "growth" && (
                 <Alert kind="plan">
                     <AlertTitle>Events are part of Growth</AlertTitle>
-                    <AlertDescription>
-                        <Button render={<Link href={`/business/${businessId}/billing`} />} nativeButton={false} size="sm" className="mt-2">
-                            See Growth
-                        </Button>
-                    </AlertDescription>
+                    <AlertAction>
+                        <Link href={`/business/${businessId}/billing`}>See Growth</Link>
+                    </AlertAction>
                 </Alert>
             )}
 

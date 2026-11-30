@@ -5,7 +5,6 @@ import {
     FiAlertTriangle,
     FiArrowRight,
     FiBriefcase,
-    FiCheckCircle,
     FiGift,
 } from "react-icons/fi";
 
@@ -234,9 +233,8 @@ async function OverviewContent() {
 
             <Section title="Needs attention">
                 {needsAttention === 0 ? (
-                    <Alert kind="warning">
-                        <FiCheckCircle aria-hidden="true" />
-                        <AlertTitle>All caught up</AlertTitle>
+                    <Alert kind="info">
+<AlertTitle>All caught up</AlertTitle>
                         <AlertDescription>No businesses, offers or billing alerts are waiting.</AlertDescription>
                     </Alert>
                 ) : (

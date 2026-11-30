@@ -739,7 +739,7 @@ export function OfferAvailabilityFields({
     return (
         <div className="space-y-5">
             {currentLine && (
-                <Alert kind="warning"><AlertDescription>
+                <Alert kind="info"><AlertDescription>
                     Customers currently see: &ldquo;{currentLine}&rdquo;. Choose the days
                     and times below and saving will replace it.
                 </AlertDescription></Alert>

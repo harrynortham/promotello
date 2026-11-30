@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiDownload, FiExternalLink, FiPlus, FiPrinter } from "react-icons/fi";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardGridLoading } from "@/components/dashboard-skeletons";
@@ -333,14 +333,11 @@ async function QrContent({ params, searchParams }: PageProps) {
                         <AlertDescription>
                             {qrCodes.length > 1
                                 ? "They all keep working. You cannot make another until you are back on Pro, which gives you one for every spot."
-                                : "Get a poster in every spot, and compare which placements bring people in."}{" "}
-                            <Link
-                                href={`/business/${businessId}/billing`}
-                                className="font-medium text-brand-accent-text"
-                            >
-                                Upgrade to Pro
-                            </Link>
-                        </AlertDescription>
+                                : "Get a poster in every spot, and compare which placements bring people in."}                        </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/billing`}>Upgrade to Pro</Link>
+                        </AlertAction>
                     </Alert>
                 )}
 

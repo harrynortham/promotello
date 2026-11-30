@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { FiCheckCircle } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -58,8 +57,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                 <Shell>
                     {done || !tips.enabled ? (
                         <Alert kind="success">
-                            <FiCheckCircle aria-hidden="true" />
-                            <AlertTitle>You&apos;re unsubscribed</AlertTitle>
+<AlertTitle>You&apos;re unsubscribed</AlertTitle>
                             <AlertDescription>
                                 You won&apos;t get any more setup tips. We&apos;ll still email you about your
                                 account, like when your business is approved.
@@ -117,8 +115,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
         <Shell>
             {done ? (
                 <Alert kind="success">
-                    <FiCheckCircle aria-hidden="true" />
-                    <AlertTitle>You&apos;re unsubscribed</AlertTitle>
+<AlertTitle>You&apos;re unsubscribed</AlertTitle>
                     <AlertDescription>
                         {done === "all"
                             ? "You won't get new-offer emails from any business."

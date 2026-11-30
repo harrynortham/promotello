@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FiArrowLeft, FiCheckCircle, FiGift } from "react-icons/fi";
+import { FiArrowLeft, FiGift } from "react-icons/fi";
 
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { cardState } from "@/lib/loyalty-state";
@@ -202,8 +202,7 @@ async function StampContent({ params, searchParams }: PageProps) {
 
                 {done && !error && (
                     <Alert kind="success" className="mb-5">
-                        <FiCheckCircle aria-hidden="true" />
-                        <AlertTitle>{done === "stamp" ? "Stamp added" : "Reward redeemed"}</AlertTitle>
+<AlertTitle>{done === "stamp" ? "Stamp added" : "Reward redeemed"}</AlertTitle>
                         <AlertDescription>
                             {done === "stamp"
                                 ? rewardReady

@@ -8,7 +8,7 @@ import { LoyaltyCard } from "@/components/loyalty-card";
 import { StampQr } from "@/components/stamp-qr";
 import { ScanQrButton } from "@/components/scan-qr-button";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -342,7 +342,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                 )}
 
                 {reopened && !error && (
-                    <Alert kind="warning" className="mt-8">
+                    <Alert kind="success" className="mt-8">
                         <AlertTitle>That card is on offer again</AlertTitle>
                         <AlertDescription>
                             It is back on your business page and customers can join it.
@@ -385,22 +385,14 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
                         <AlertTitle>Your card is closed to new customers</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-brand-ink/75">
-                                A stamp card is part of Pro. Everyone already collecting
-                                keeps their stamps and you can carry on stamping them —
-                                but nobody new can join until you are back on Pro.
-                            </p>
-
-                            <Button
-                                render={<Link href={`/business/${businessId}/billing`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                See the plans
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
+                            A stamp card is part of Pro. Everyone already collecting
+                            keeps their stamps and you can carry on stamping them —
+                            but nobody new can join until you are back on Pro.
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/billing`}>See the plans</Link>
+                        </AlertAction>
                     </Alert>
                 )}
 

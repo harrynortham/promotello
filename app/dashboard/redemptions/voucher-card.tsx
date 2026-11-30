@@ -4,7 +4,6 @@ import { businessPath } from "@/lib/slugs";
 import Link from "next/link";
 import { useState } from "react";
 import {
-    FiAlertTriangle,
     FiClock,
     FiCopy,
     FiMapPin,
@@ -257,9 +256,7 @@ export function VoucherCard({
                     to find that out than being told here. */}
                 {offer?.window && (
                     <Alert kind="warning" className="mt-3"><AlertDescription>
-                        <FiAlertTriangle aria-hidden="true" className="mt-1 size-4 shrink-0" />
-
-                        <p>
+<p>
                             Only valid {formatSchedule(offer.window)}. Staff can&apos;t
                             mark it used at any other time.
                         </p>

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FiAlertTriangle } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
@@ -251,8 +250,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
 
                 {voucher.used_at && !done ? (
                     <Alert kind="error" className="mt-5">
-                        <FiAlertTriangle aria-hidden="true" />
-                        <AlertTitle>Already used</AlertTitle>
+<AlertTitle>Already used</AlertTitle>
                         <AlertDescription>
                             This voucher was used on {formatDateTime(voucher.used_at)}. Don&apos;t apply the discount again.
                         </AlertDescription>
@@ -270,8 +268,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
 
                         {schedule && !voucher.schedule_open ? (
                             <Alert kind="info" className="mt-5">
-                                <FiAlertTriangle aria-hidden="true" />
-                                <AlertTitle>Not valid right now</AlertTitle>
+<AlertTitle>Not valid right now</AlertTitle>
                                 <AlertDescription>
                                     This offer can only be used {formatSchedule(schedule)}. Ask the customer to come back then.
                                 </AlertDescription>

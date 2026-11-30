@@ -474,7 +474,7 @@ export default function AdminBusinessesPage() {
                         ))}
                     </div>
                 ) : businesses.length === 0 ? (
-                    <Alert kind="warning" className="mt-10">
+                    <Alert kind="info" className="mt-10">
                         <AlertTitle>
                             {tab === "pending" ? "No businesses need review" : "No businesses found"}
                         </AlertTitle>
