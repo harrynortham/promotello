@@ -342,6 +342,15 @@ async function Analytics({ params, searchParams }: PageProps) {
                         London ones, and a week starts on Monday.
                     </li>
                 </ul>
+
+                <div className="flex">
+                    <Link
+                        href="/help#how-its-going"
+                        className="inline-flex min-h-11 items-center self-start rounded-full border-2 border-[#4A463F] px-[18px] text-[15px] font-semibold text-brand-paper"
+                    >
+                        What every number means
+                    </Link>
+                </div>
             </section>
         </div>
     );

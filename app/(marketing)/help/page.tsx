@@ -333,10 +333,50 @@ const guides: HelpGuide[] = [
             "Open your business overview to see how your offers are doing.",
             "Check the claim count on each offer.",
             "Open Redemptions to see which vouchers your team has marked used.",
-            "Open Analytics for the last 30 days against the 30 before.",
+            "Open How it's going, and pick the period you want: this week, this month, the last 3 months, or since you joined.",
         ],
         note:
             "Claims and redemptions count different things, and neither is revenue on its own. Check them against your own takings before drawing conclusions.",
+    },
+    {
+        id: "how-its-going",
+        category: "Notifications & reporting",
+        title: "What the numbers on How it's going mean",
+        description: "Where each figure comes from, and what it does not count.",
+        steps: [
+            "Open How it's going from your dashboard.",
+            "Pick a period: this week, this month, the last 3 months, or since you joined.",
+            "Everything on the page changes to that period, and compares it with the same length of time before it.",
+            "Press \u201cSee these numbers as a table\u201d if you would rather read them than look at bars.",
+        ],
+        lists: [
+            {
+                title: "What each number counts",
+                items: [
+                    "Walked in: offers used plus stamps given. Somebody who uses an offer and collects a stamp on the same visit counts twice \u2014 a stamp belongs to a card and an offer to an account, and a guest card has no account, so there is nothing the two share to join them by.",
+                    "Saw your page: every view of your page and your offers, not every person. One customer who looks three times is three.",
+                    "Tapped something: a press on anything your page offers \u2014 an offer, your directions, your phone number, a link. It appears once there is something in it.",
+                    "Grabbed an offer: a voucher claimed, whether or not it was ever used.",
+                    "Used it: a voucher your staff marked used.",
+                    "Came back for more: somebody who used a second offer or earned a second stamp.",
+                ],
+            },
+            {
+                title: "Where they found you",
+                items: [
+                    "Instagram bio: they arrived from your link-in-bio page.",
+                    "Posters: they scanned one of your QR posters. All your posters count together \u2014 we cannot tell one from another.",
+                    "Shared links: they followed a link somebody shared from Promotello.",
+                    "Everywhere else: a visit we cannot place, including every visit from before we started telling them apart.",
+                ],
+            },
+        ],
+        note:
+            "Days and weeks are London ones and a week starts on Monday. Nothing is shown until the numbers can back it: the busiest days wait for a fortnight, \u201cTry this\u201d waits four weeks, and a turn-up rate waits until ten people have grabbed something, because one person either way would swing it.",
+        link: {
+            label: "Open your dashboard",
+            href: "/business/dashboard",
+        },
     },
     {
         id: "personal-account",
