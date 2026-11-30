@@ -1,4 +1,5 @@
 import { runAutomations } from "@/lib/automations";
+import { reconcileBusinessPlans } from "@/lib/plan-reconcile";
 import { runCardMessages } from "@/lib/card-messages";
 import { sendBusinessSignupReminders, sendLifecycleEmails } from "@/lib/business-lifecycle";
 import { sendDailySummaries } from "@/lib/business-notifications";
@@ -22,6 +23,13 @@ export async function GET(request: Request) {
     if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
         return new Response("Unauthorized", { status: 401 });
     }
+
+    // The plan, for anybody the webhook missed. Logged rather than
+    // thrown, like the rest of this run.
+    const plans = await reconcileBusinessPlans().catch((error) => {
+        console.error("Daily job: could not reconcile plans", error);
+        return null;
+    });
 
     const automations = await runAutomations();
 
@@ -89,6 +97,7 @@ export async function GET(request: Request) {
 
     return Response.json({
         salesDue,
+        plans,
         automations,
         cardMessages,
         lifecycle,
