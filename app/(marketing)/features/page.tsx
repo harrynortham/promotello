@@ -353,6 +353,7 @@ export default async function FeaturesPage() {
                             },
                             {
                                 title: "Automations",
+                                plan: "Pro",
                                 body: "Eight messages that send themselves, in your own words: a welcome when somebody starts your stamp card, a nudge when it is full, your followers told about each new offer. Birthdays, win-backs and one-stamp-to-go are on Growth.",
                             },
                             {
