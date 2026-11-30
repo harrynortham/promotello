@@ -32,6 +32,8 @@ const darkPages = [
     /^\/automations$/,
     // And mockup 69, how it's going.
     /^\/analytics$/,
+    // And mockup 68, the people themselves.
+    /^\/customers$/,
 ];
 
 export function DashboardSurface({

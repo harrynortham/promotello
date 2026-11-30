@@ -30,7 +30,7 @@ test("a tab opens on its first screen, whatever the order says", () => {
     }
 
     assert.equal(tab(owner, "more").path, "/team");
-    assert.equal(tab(owner, "customers").path, "/loyalty");
+    assert.equal(tab(owner, "customers").path, "/customers");
     assert.equal(tab(owner, "today").path, "");
 });
 
@@ -41,18 +41,28 @@ test("the names are the ones on the map, not the old ones", () => {
     // back to the start, and the heading on it says hello by name.
     assert.deepEqual(labels("today"), ["Home"]);
     assert.deepEqual(labels("offers"), ["Offers", "Used and stamped"]);
-    assert.deepEqual(labels("customers"), ["Stamp card", "On autopilot", "How it's going"]);
+    assert.deepEqual(labels("customers"), [
+        "Customers",
+        "Stamp card",
+        "On autopilot",
+        "How it's going",
+    ]);
     assert.deepEqual(labels("page"), ["Your page", "Business profile", "Photos", "QR posters"]);
     assert.deepEqual(labels("more"), ["Team", "Billing", "Settings"]);
 });
 
-test("the Customers list nobody has built yet is not offered", () => {
-    // Mockup 88 draws a "Customers" screen first. There is no such
-    // page, so there is no pill that would 404.
+test("the Customers tab opens on the people, not the card", () => {
+    // Mockup 88 draws a "Customers" screen first, and it exists now.
+    // The tab's own path comes from its first item, so this is also
+    // what the sidebar link and the phone tab open.
     const customers = tab(owner, "customers");
 
-    assert.ok(!customers.items.some((item) => item.label === "Customers"));
-    assert.equal(customers.items[0].label, "Stamp card");
+    assert.equal(customers.items[0].label, "Customers");
+    assert.equal(customers.items[0].path, "/customers");
+    assert.equal(customers.path, "/customers");
+
+    // And the card is still there, second.
+    assert.equal(customers.items[1].label, "Stamp card");
 });
 
 test("Events stays behind its switch", () => {
