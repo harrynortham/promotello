@@ -20,6 +20,8 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 3 | Logo badge, wide logo, no logo | `06-shop-logo-rules.html` |
 | 3 | Accent picker | `source/accent-picker.dc.html` |
 | 4 | Home page, business-led | `04-home-page.html` |
+| Pages | Home page, second version: page, poster and stamp card given equal weight, an example of the numbers, reworded steps and quick answers. Replaces `04-home-page.html` | `124-home-page-v2-desktop.html`, `125-home-page-v2-phone.html` |
+| Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
 | 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
@@ -64,7 +66,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
-Mockups 21 to 123 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 127 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 
