@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { FiArrowRight, FiUsers } from "react-icons/fi";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cohort, monthsLabel, repeatVisitSentence, returnRate, type RepeatVisits } from "@/lib/repeat-visits";
 
 // The number no loyalty app can print: first visits Promotello sent,
@@ -10,10 +9,10 @@ import { cohort, monthsLabel, repeatVisitSentence, returnRate, type RepeatVisits
 
 function Figure({ value, label, hint }: { value: number | string; label: string; hint?: string }) {
     return (
-        <div className="rounded-xl border border-brand-ink/10 bg-white px-5 py-4">
-            <p className="text-sm text-brand-ink/70">{label}</p>
+        <div className="rounded-[24px] bg-[#1B1A17] px-5 py-4">
+            <p className="text-sm text-[#D9D4C8]">{label}</p>
             <p className="mt-1 text-3xl font-semibold">{value}</p>
-            {hint && <p className="mt-1 text-xs leading-5 text-brand-ink/55">{hint}</p>}
+            {hint && <p className="mt-1 text-xs leading-5 text-[#A8A39A]">{hint}</p>}
         </div>
     );
 }
@@ -36,25 +35,25 @@ export function RepeatVisitsPanel({
     const these = report ? cohort(report) : null;
 
     return (
-        <Card className="mt-8 border-brand-ink/10">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+        <section className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px] text-brand-paper">
+            <div>
+                <h2 className="m-0 flex items-center gap-2 font-heading text-[22px] font-extrabold">
                     <FiUsers aria-hidden="true" className="size-5 text-brand-accent-text" />
                     First-timers, and who came back
-                </CardTitle>
-            </CardHeader>
+                </h2>
+            </div>
 
-            <CardContent>
+            <div>
                 {!report || !these ? (
                     <>
-                        <p className="max-w-2xl leading-7 text-brand-ink/70">
+                        <p className="max-w-2xl leading-7 text-[#D9D4C8]">
                             How many people came to you for the first time, how many of
                             them found you on Promotello before they walked in, and how
                             many came back. It is the one thing a loyalty app can&apos;t
                             tell you: it was never there for the first visit.
                         </p>
 
-                        <p className="mt-3 max-w-2xl leading-7 text-brand-ink/55">
+                        <p className="mt-3 max-w-2xl leading-7 text-[#A8A39A]">
                             Nobody has had a first visit through Promotello yet, so there
                             is nothing to count. It fills in on its own.
                         </p>
@@ -90,7 +89,7 @@ export function RepeatVisitsPanel({
                         {detailed && report.byMonth.length > 1 && (
                             <table className="mt-6 w-full text-sm">
                                 <thead>
-                                    <tr className="text-left text-brand-ink/55">
+                                    <tr className="text-left text-[#A8A39A]">
                                         <th scope="col" className="pb-2 font-medium">Month</th>
                                         <th scope="col" className="pb-2 text-right font-medium">First visits</th>
                                         <th scope="col" className="pb-2 text-right font-medium">Sent by us</th>
@@ -127,7 +126,7 @@ export function RepeatVisitsPanel({
                             </Link>
                         )}
 
-                        <p className="mt-5 text-xs leading-5 text-brand-ink/55">
+                        <p className="mt-5 text-xs leading-5 text-[#A8A39A]">
                             A visit is a voucher marked used or a loyalty stamp. &ldquo;Sent
                             by Promotello&rdquo; means they claimed an offer or joined your
                             card at least an hour before their first visit — somebody
@@ -136,7 +135,7 @@ export function RepeatVisitsPanel({
                         </p>
                     </>
                 )}
-            </CardContent>
-        </Card>
+            </div>
+        </section>
     );
 }
