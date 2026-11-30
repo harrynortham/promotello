@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { businessHasPro } from "@/lib/billing";
 import { BusinessGallery } from "@/components/business-gallery";
-import { photoUrl } from "@/lib/business-photos";
+import { coverFor, photoUrl } from "@/lib/business-photos";
 import { SocialLinks } from "@/components/social-links";
 import { socialsOf } from "@/lib/social-links";
 import Image from "next/image";
@@ -451,7 +451,8 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
 
     // The business's own cover photo, or else its newest offer photo.
     const coverImageUrl = storedImage(
-        business.cover_image_url ?? offers?.find((offer) => offer.image_url)?.image_url,
+        coverFor(photos, business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
+            offers?.find((offer) => offer.image_url)?.image_url,
     );
     const placeName = [location?.region, location?.city]
         .filter((part, index, parts) => part && parts.indexOf(part) === index)
@@ -581,8 +582,8 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
 
                         {canEdit && (
                             <OwnerEdit
-                                href={`${dashboard}/cover`}
-                                label="Edit your cover photo"
+                                href={`${dashboard}/photos`}
+                                label="Edit your photos"
                                 className="absolute right-4 top-4 z-10"
                             />
                         )}

@@ -24,10 +24,14 @@ const order = (list: BusinessPhoto[]) => list.map((photo) => photo.id).join(" ")
 test("the plan decides how many", () => {
     assert.equal(photoLimit(false), FREE_PHOTO_LIMIT);
     assert.equal(photoLimit(true), PRO_PHOTO_LIMIT);
-    // Must match photo_plan_limit() in 20270222090000. Spelled out
-    // rather than derived, so changing one without the other fails
-    // here rather than in production.
-    assert.equal(FREE_PHOTO_LIMIT, 5);
+    // Must match photo_plan_limit(), last set in 20270415090000.
+    // Spelled out rather than derived, so changing one without the
+    // other fails here rather than in production.
+    //
+    // Six, not five: the cover became the first photo, and a business
+    // already holding five would have been over the line the moment
+    // theirs was moved in.
+    assert.equal(FREE_PHOTO_LIMIT, 6);
     assert.equal(PRO_PHOTO_LIMIT, 25);
 });
 

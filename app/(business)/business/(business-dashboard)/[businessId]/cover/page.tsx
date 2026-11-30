@@ -1,69 +1,17 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
-import { FormPageLoading } from "@/components/dashboard-skeletons";
-import { createClient } from "@/utils/supabase/server";
-import { BusinessImageForm } from "@/components/business-image-form";
+type PageProps = { params: Promise<{ businessId: string }> };
 
-type PageProps = {
-    params: Promise<{
-        businessId: string;
-    }>;
-    searchParams: Promise<{ from?: string }>;
-};
-
-
-// Just the cover photo, from Edit business. Everything else is on /edit.
-async function CoverContent({ params, searchParams }: PageProps) {
-    await connection();
-
+// The cover used to be uploaded here, on its own, separately from the
+// photos. It is the first photo now (20270415090000), so there is
+// nothing to do on this page and one fewer picture to think about.
+//
+// A redirect rather than a deletion: this address is in sent emails,
+// in the setup checklist's own history and in whatever anybody
+// bookmarked, and all of them meant "the picture on my page", which
+// is what Photos is.
+export default async function BusinessCoverPage({ params }: PageProps) {
     const { businessId } = await params;
-    // Back to Edit business when that's where they came from, otherwise the overview.
-    const fromEdit = (await searchParams).from === "edit";
-    const supabase = await createClient();
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-        redirect("/login");
-    }
-
-    const [{ data: membership }, { data: business }] = await Promise.all([
-        supabase
-            .from("business_members")
-            .select("role")
-            .eq("business_id", businessId)
-            .eq("user_id", user.id)
-            .single(),
-        supabase
-            .from("businesses")
-            .select("name, cover_image_url")
-            .eq("id", businessId)
-            .single(),
-    ]);
-
-    if (!membership || !["owner", "admin"].includes(membership.role) || !business) {
-        notFound();
-    }
-
-    return (
-        <BusinessImageForm
-            kind="cover"
-            businessId={businessId}
-            businessName={business.name}
-            imageUrl={business.cover_image_url}
-            returnTo={fromEdit ? `/business/${businessId}/edit` : undefined}
-        />
-    );
-}
-
-export default function CoverPage({ params, searchParams }: PageProps) {
-    return (
-        <Suspense fallback={<FormPageLoading back fields={2} eyebrow={false} />}>
-            <CoverContent params={params} searchParams={searchParams} />
-        </Suspense>
-    );
+    redirect(`/business/${businessId}/photos`);
 }
