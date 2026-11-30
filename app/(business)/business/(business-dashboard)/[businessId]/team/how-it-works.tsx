@@ -121,6 +121,7 @@ const steps = [
 export function TeamHowItWorks() {
     return (
         <HowItWorksDialog
+            triggerClassName="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
             title="How your team works"
             description="Inviting people, what each role can do, and changing it later."
             steps={steps}

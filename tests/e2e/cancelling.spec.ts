@@ -76,7 +76,7 @@ test("the way out says what it costs, in the business's own numbers", async ({ b
         // The only route to cancelling is the Stripe portal button, so
         // this link is the one chance to say anything at all.
         await page.goto(`/business/${businessId}/billing`, { timeout: 120_000 });
-        await page.getByRole("link", { name: "Thinking of cancelling?" }).click({ timeout: 90_000 });
+        await page.getByRole("link", { name: "Cancel my plan" }).click({ timeout: 90_000 });
         await page.waitForURL(/\/billing\/cancel$/, { timeout: 30_000 });
 
         await expect(page.getByRole("heading", { name: "Before you cancel", level: 1 })).toBeVisible({

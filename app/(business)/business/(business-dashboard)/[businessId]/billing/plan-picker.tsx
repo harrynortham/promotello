@@ -118,6 +118,16 @@ export function PlanPicker({
                                         ? `a ${plan.interval}`
                                         : ""}
                               </p>
+
+                              {/* "Locked for life", "2 months free" --
+                                  the note lib/billing.ts keeps beside
+                                  each price, which is the part of the
+                                  offer a price alone does not say. */}
+                              {plan?.note && (
+                                  <p className="mt-2 text-sm font-semibold text-brand-accent">
+                                      {plan.note}.
+                                  </p>
+                              )}
                             </div>
 
                             <ul className="flex min-w-0 flex-[2_1_280px] flex-col gap-2">

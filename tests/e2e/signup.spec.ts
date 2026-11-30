@@ -33,6 +33,7 @@ test.describe("Sign up", () => {
         // make an account.
         const email = `delivered+e2e-signup-${Date.now()}@resend.dev`;
 
+        await page.locator("#signup-name").fill("E2E Tester");
         await page.locator("#signup-email").fill(email);
         await page.getByRole("button", { name: "Email me a code" }).click();
 

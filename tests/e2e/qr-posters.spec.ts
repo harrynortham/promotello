@@ -1081,6 +1081,7 @@ test("scanning a card poster signed out: sign up, and the card is waiting", asyn
         await page.route(/\/auth\/v1\/otp/, (route) =>
             route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
         );
+        await page.locator("#signup-name").fill("E2E Tester");
         await page.locator("#signup-email").fill(email);
         await page.getByRole("button", { name: "Email me a code" }).click();
         await page.locator("#signup-code").waitFor({ timeout: 15_000 });

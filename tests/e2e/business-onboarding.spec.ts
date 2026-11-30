@@ -129,7 +129,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // which is no longer anybody's job. What replaces it is the
         // sentence saying what does put the page in front of us.
         await expect(page.getByText("Send your page for review")).toHaveCount(0);
-        await expect(page.getByText(/comes to us on its own/)).toBeVisible();
+        await expect(page.getByText(/goes live on its own/)).toBeVisible();
     } finally {
         await admin.from("businesses").delete().eq("created_by", userId);
         await admin.auth.admin.deleteUser(userId);

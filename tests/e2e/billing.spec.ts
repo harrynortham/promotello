@@ -31,7 +31,7 @@ test("business owner can start a founding member trial and open the billing port
     ).toHaveCount(1);
 
     await page.goto(`/business/${businessId}/billing`);
-    await expect(page.getByRole("heading", { name: "Choose a plan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plans" })).toBeVisible();
 
     // The founding price is offered. The count beside it is deliberately
     // withheld until some places have gone — "50 of 50 left" tells a
@@ -160,12 +160,12 @@ test("business owner can start a founding member trial and open the billing port
     await expect(async () => {
         await page.reload();
         await expect(
-            page.getByText("when your first payment is taken"),
+            page.getByText(/first payment.*is taken on /),
             "a card was added but the record never heard: is payment_method.attached in the listener's --events?",
         ).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 60_000 });
 
-    await expect(page.getByRole("button", { name: "Add a card to keep Pro" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add a card" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Manage billing" }).click();
     await page.waitForURL(/billing\.stripe\.com/, { timeout: 30_000 });
@@ -211,14 +211,14 @@ test("the dashboard says when a trial has no card, and stops when it has one", a
         // In the last week the useful fact is the date.
         await move({ trial_end: new Date(Date.now() + 3 * 86_400_000).toISOString() });
         await page.reload({ timeout: 120_000 });
-        await expect(page.getByText(/^Add a card to keep Pro past /), "and then it is the date").toBeVisible({
+        await expect(page.getByText(/no card on this yet/), "and then it is the date").toBeVisible({
             timeout: 60_000,
         });
 
         // Once there is a card there is nothing to say.
         await move({ has_payment_method: true });
         await page.reload({ timeout: 120_000 });
-        await expect(page.getByText(/Pro is free until |Add a card to keep Pro past /)).toHaveCount(0);
+        await expect(page.getByText(/free until |no card on this yet/)).toHaveCount(0);
     } finally {
         await move({
             status: before!.status,
@@ -268,11 +268,11 @@ test("a trial with no card is told it stops, and given the way to keep it", asyn
         await expect(page.getByText(/There's no card on this yet/), "says what will happen").toBeVisible({
             timeout: 60_000,
         });
-        await expect(page.getByText("when your first payment is taken")).toHaveCount(0);
+        await expect(page.getByText(/first payment.*is taken on /)).toHaveCount(0);
 
         // Where the trial-ending email's "Add a card and keep it" lands.
         await expect(
-            page.getByRole("button", { name: "Add a card to keep Pro" }),
+            page.getByRole("button", { name: "Add a card" }),
             "and the way to do it",
         ).toBeVisible();
 
@@ -280,8 +280,8 @@ test("a trial with no card is told it stops, and given the way to keep it", asyn
         await move({ has_payment_method: true });
         await page.reload({ timeout: 120_000 });
 
-        await expect(page.getByText("when your first payment is taken")).toBeVisible({ timeout: 60_000 });
-        await expect(page.getByRole("button", { name: "Add a card to keep Pro" })).toHaveCount(0);
+        await expect(page.getByText(/first payment.*is taken on /)).toBeVisible({ timeout: 60_000 });
+        await expect(page.getByRole("button", { name: "Add a card" })).toHaveCount(0);
     } finally {
         await move({
             status: before!.status,
@@ -370,11 +370,11 @@ test("the founding price says there are only ever fifty", async ({ page }) => {
     // The badge on the plan, not the sentence below it that names the
     // same price while explaining the yearly one.
     await expect(
-        page.getByText("Founding price", { exact: true }),
+        page.getByText("a month, founding price", { exact: true }),
         "the price is offered",
     ).toBeVisible({ timeout: 60_000 });
     await expect(
-        page.getByText(/Only the first \d+ businesses get it/),
+        page.getByText(/founding places left|Pro is .* without the founding price/),
         "and says how few there are",
     ).toBeVisible();
 });

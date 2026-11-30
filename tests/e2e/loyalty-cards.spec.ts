@@ -377,7 +377,7 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         // to the customer side is one link in the account menu now
         // (components/site/user-menu.tsx), not a button in the footer.
         await staff.getByRole("banner").getByRole("button", { name: /^Open account menu/ }).click();
-        await expect(staff.getByRole("menuitem", { name: "Customer area" })).toBeVisible();
+        await expect(staff.getByRole("menuitem", { name: "My stamp cards and offers" })).toBeVisible();
         await expect(staff.getByRole("menuitem", { name: "Business dashboard" })).toBeVisible();
     } finally {
         await client.from("loyalty_programs").delete().eq("id", program!.id);

@@ -24,6 +24,8 @@ const darkPages = [
     /^\/settings$/,
     // And mockup 73, the same.
     /^\/billing$/,
+    // And mockup 72.
+    /^\/team$/,
 ];
 
 export function DashboardSurface({

@@ -406,7 +406,12 @@ async function BillingContent({ params, searchParams }: PageProps) {
                     </section>
 
                     {/* 5. */}
-                    {current && !current.cancel_at_period_end && (
+                    {/* Shown while it is ending too, worded for
+                        that: somebody who has already pressed cancel
+                        still wants to know what stops, and the page
+                        behind this link is the only place that says
+                        so. */}
+                    {current && (
                         <section className="rounded-[24px] bg-[#24221F] p-6 sm:p-7">
                             <h2 className="font-heading text-xl font-extrabold tracking-[-0.4px]">Leaving</h2>
                             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D9D4C8]">
@@ -421,7 +426,9 @@ async function BillingContent({ params, searchParams }: PageProps) {
                                 variant="outline"
                                 className="mt-5 border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                             >
-                                Cancel my plan
+                                {current.cancel_at_period_end
+                                    ? "See what stops when it ends"
+                                    : "Cancel my plan"}
                             </Button>
                         </section>
                     )}
