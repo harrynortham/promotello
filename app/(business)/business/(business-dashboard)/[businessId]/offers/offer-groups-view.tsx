@@ -8,6 +8,7 @@ import { TearLine } from "@/components/brand-shapes";
 import { Button } from "@/components/ui/button";
 import { WhyNotApproved } from "@/components/why-not-approved";
 
+import { Ticket } from "@/components/brand-shapes";
 import { whyNotLive, type GroupableOffer } from "./offer-groups";
 import { PauseButton, RunAgainButton } from "./offer-buttons";
 
@@ -66,11 +67,12 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
     const stopped = whyNotLive(offer);
 
     return (
-        <article className="rounded-3xl bg-brand-paper px-6 py-6 text-brand-ink sm:px-[34px] sm:py-[26px]">
+        <Ticket notch={11} className="bg-brand-paper text-brand-ink">
+        <article className="px-6 py-6 sm:px-[34px] sm:py-[26px]">
             <div className="flex flex-wrap items-center gap-3">
                 <Status label={stopped ?? "Live now"} />
                 {offer.expires_at && (
-                    <span className="text-sm text-brand-ink/60">Ends {day(offer.expires_at)}</span>
+                    <span className="text-sm font-semibold text-brand-ink">Ends {day(offer.expires_at)}</span>
                 )}
             </div>
 
@@ -79,7 +81,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
             </h3>
 
             {offer.availability && (
-                <p className="mt-2 text-brand-ink/70">{offer.availability}</p>
+                <p className="mt-2 text-brand-ink">{offer.availability}</p>
             )}
 
             {/* The reason, where the mockup has nothing: a business
@@ -112,9 +114,18 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                     Edit
                 </Button>
 
+                {/* Both of these send somebody to the offer, and a
+                    plan-paused offer is not public: RLS keeps it out
+                    of anon reads, so the page says it cannot be
+                    found. Sharing that is a dead link, and a poster
+                    is a dead link somebody printed and stuck in the
+                    window. Edit stays: it sends nobody anywhere, and
+                    it is the one useful thing left while the offer
+                    is down. */}
                 <Button
-                    render={<Link href={`/offers/${offer.slug}`} />}
-                    nativeButton={false}
+                    render={offer.plan_paused_at ? undefined : <Link href={`/offers/${offer.slug}`} />}
+                    nativeButton={!offer.plan_paused_at ? false : true}
+                    disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
                     className={ticketOutline}
                 >
@@ -122,17 +133,35 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                 </Button>
 
                 <Button
-                    render={<Link href={`${base}/qr?for=${offer.id}`} />}
-                    nativeButton={false}
+                    render={offer.plan_paused_at ? undefined : <Link href={`${base}/qr?for=${offer.id}`} />}
+                    nativeButton={!offer.plan_paused_at ? false : true}
+                    disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
                     className={ticketOutline}
                 >
                     Make a poster
                 </Button>
 
-                <PauseButton offerId={offer.id} paused={Boolean(offer.paused_at)} />
+                {/* Pausing an offer the plan has already stopped
+                    does nothing a business can see, and sets
+                    paused_at as well -- so it would still be down
+                    after they upgraded, for a reason they had
+                    forgotten. The way out is the plan. */}
+                {offer.plan_paused_at ? (
+                    <Button
+                        render={<Link href={`${base}/billing`} />}
+                        nativeButton={false}
+                        variant="outline"
+                        className={ticketOutline}
+                    >
+                        Go Pro to run it
+                    </Button>
+                ) : (
+                    <PauseButton offerId={offer.id} paused={Boolean(offer.paused_at)} />
+                )}
             </div>
         </article>
+        </Ticket>
     );
 }
 
@@ -236,29 +265,38 @@ export function OfferGroups({
     base: string;
     groups: Record<TabId, Offer[]>;
 }) {
-    const [tab, setTab] = useState<TabId>("live");
+    // Nothing picked to begin with, and everything on the page:
+    // live first, then what is coming, what has ended and what was
+    // never finished. A pill narrows it to one pile, and pressing the
+    // same one again puts the rest back.
+    //
+    // It used to open on Live with Live filled in, which said the
+    // other three were somewhere else -- and for a business with two
+    // drafts and nothing live, the page looked empty.
+    const [only, setOnly] = useState<TabId | null>(null);
+    const showing = (id: TabId) => only === null || only === id;
 
     return (
         <>
-            {/* The pills are the tabs: one pile at a time, with the
-                one you are looking at filled. */}
+            {/* Filters, not tabs: none pressed shows the lot. A
+                tablist would have to have one selected, and the
+                honest state here is "all of it". */}
             <div
-                role="tablist"
-                aria-label="Which offers to show"
+                role="group"
+                aria-label="Narrow the offers down"
                 className="flex flex-wrap items-center gap-2"
             >
                 <span className="text-sm font-semibold text-[#A8A39A]">Show</span>
 
                 {TABS.map(([id, label]) => {
-                    const current = tab === id;
+                    const current = only === id;
 
                     return (
                         <button
                             key={id}
                             type="button"
-                            role="tab"
-                            aria-selected={current}
-                            onClick={() => setTab(id)}
+                            aria-pressed={current}
+                            onClick={() => setOnly(current ? null : id)}
                             className={`flex min-h-[46px] items-center rounded-full border-2 border-brand-paper px-[18px] text-[15px] font-semibold transition-colors ${
                                 current
                                     ? "bg-brand-paper text-brand-ink"
@@ -271,8 +309,8 @@ export function OfferGroups({
                 })}
             </div>
 
-            <div role="tabpanel" className="mt-6 flex flex-col gap-5">
-            {tab === "live" && (
+            <div className="mt-6 flex flex-col gap-5">
+            {showing("live") && (
             <section>
                 {groups.live.length === 0 ? (
                     <p className="rounded-3xl border-2 border-dashed border-[#4A463F] p-8 text-center text-[#A8A39A]">
@@ -288,7 +326,7 @@ export function OfferGroups({
             </section>
             )}
 
-            {tab === "upcoming" && (
+            {showing("upcoming") && (
                 <Group id="upcoming" title="Coming up" empty={groups.upcoming.length === 0}>
                     <ul className="mt-2">
                         {groups.upcoming.map((offer) => (
@@ -298,7 +336,7 @@ export function OfferGroups({
                 </Group>
             )}
 
-            {tab === "ended" && (
+            {showing("ended") && (
                 <Group id="ended" title="Ended" empty={groups.ended.length === 0}>
                     <ul className="mt-2">
                         {groups.ended.map((offer) => (
@@ -308,7 +346,7 @@ export function OfferGroups({
                 </Group>
             )}
 
-            {tab === "drafts" && (
+            {showing("drafts") && (
                 <Group id="drafts" title="Drafts" empty={groups.drafts.length === 0}>
                     <ul className="mt-2">
                         {groups.drafts.map((offer) => (
