@@ -590,7 +590,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900">
                     <AlertTitle>{business.name} is open again</AlertTitle>
                     <AlertDescription>
-                        It is back in the directory exactly as it was, with its offers and
+                        Its page is back exactly as it was, with its offers and
                         its stamp card.
                     </AlertDescription>
                 </Alert>

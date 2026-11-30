@@ -12,7 +12,10 @@ type ComparisonRow = Record<PlanTier, Availability> & {
 // What each plan includes. The features page and the billing page both show
 // this, so it's the one place to change when a plan changes.
 export const planComparison: ComparisonRow[] = [
-    { feature: "Business page in the Promotello directory", free: true, pro: true, growth: true },
+    // No directory row: DIRECTORY_ENABLED is false, so there is no
+    // listing to be in and saying otherwise sells something that does
+    // not exist. The page itself is the link-in-bio row below, which
+    // is what a business actually gets.
     { feature: "Live offers", free: String(FREE_LIVE_OFFER_LIMIT), pro: "Unlimited", growth: "Unlimited", plus: "Unlimited live offers" },
     { feature: "Scan-to-redeem vouchers", free: true, pro: true, growth: true },
     { feature: "QR posters with scan counts", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
@@ -74,4 +77,32 @@ export function freeIncludes() {
                 ? `${row.feature}: ${row.free}`
                 : row.feature,
         );
+}
+
+// The three columns of "What's on which plan", built from the table
+// above rather than written out beside it. The features page used to
+// keep its own list and drifted: it sold Team as Pro when every plan
+// has had it, and offered Free "a QR poster for your window" when
+// what Free gets is a poster that counts its scans.
+//
+// Free lists what it has. Pro and Growth list what they add, which
+// is what planAdds() already answers.
+export function planColumns() {
+    const say = (row: ComparisonRow, tier: PlanTier) => {
+        const value = row[tier];
+
+        return typeof value === "string" && value !== "true"
+            ? `${row.feature}: ${value}`
+            : row.feature;
+    };
+
+    return [
+        {
+            tier: "free" as const,
+            name: "Free",
+            items: planComparison.filter((row) => row.free !== false).map((row) => say(row, "free")),
+        },
+        { tier: "pro" as const, name: "Pro", items: planAdds("pro") },
+        { tier: "growth" as const, name: "Growth", items: planAdds("growth") },
+    ];
 }

@@ -33,7 +33,7 @@ const guides: HelpGuide[] = [
         title: "Check a business before visiting",
         description: "Find its location, opening hours and contact details.",
         steps: [
-            "Find the business in the directory.",
+            "Open the place's page, from their link or a poster.",
             "Open its page to read about it and see what it's offering.",
             "Check the address and opening hours before you set off.",
             "Use its website or contact details for anything you need to ask first.",

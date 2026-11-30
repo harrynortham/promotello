@@ -114,7 +114,7 @@ export function whatSurvives(standing: Standing): Consequence[] {
     const survives: Consequence[] = [
         {
             heading: "Your page stays up",
-            body: "Your listing, your photos, your hours and one live offer. You are still in the directory, your city and your category.",
+            body: "Your page, your photos, your hours and one live offer. Your handle still works, and so does every poster pointing at it.",
         },
     ];
 

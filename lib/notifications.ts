@@ -199,7 +199,7 @@ export function offerRestored(offer: Offer, at: string): NotificationContent {
         // The directory is hidden (lib/features.ts), so saying an
         // offer is back in it is saying something that is not true.
         body: DIRECTORY_ENABLED
-            ? "It's on your page and in the directory again, and anything printed with its QR code works again too."
+            ? "Your page is back, and anything printed with its QR code works again too."
             : "It's back on your page, and anything printed with its QR code works again too.",
         href: `/business/${offer.businessId}/offers`,
         businessId: offer.businessId,

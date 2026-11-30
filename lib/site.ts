@@ -14,7 +14,7 @@ export const siteUrl = (
 // them offers near them is promising a page that redirects home.
 export const siteDescription = DIRECTORY_ENABLED
     ? "Discover discounts and offers from local shops, cafés and businesses near you."
-    : "One link for your Instagram bio, with your offers, your stamp card and your hours on it. Free for local businesses.";
+    : "One page for your place, a QR poster for your window and a stamp card your regulars keep in their phone. Free to start.";
 
 export const siteTagline = DIRECTORY_ENABLED
     ? "Local offers from businesses near you"
