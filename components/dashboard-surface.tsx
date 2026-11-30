@@ -34,6 +34,8 @@ const darkPages = [
     /^\/how-its-going$/,
     // And mockup 68, the people themselves.
     /^\/customers$/,
+    // And mockup 67, the record of what happened.
+    /^\/used-and-stamped$/,
 ];
 
 export function DashboardSurface({

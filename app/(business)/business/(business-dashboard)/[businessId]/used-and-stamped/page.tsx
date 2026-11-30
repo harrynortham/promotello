@@ -1,507 +1,340 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { FiArrowLeft, FiArrowRight, FiCamera, FiPrinter, FiSearch } from "react-icons/fi";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { ScanVoucherIllustration } from "@/components/scan-voucher-illustration";
-import { RedemptionsHowItWorks } from "./how-it-works";
-import { ScanQrButton } from "@/components/scan-qr-button";
-import { createClient } from "@/utils/supabase/server";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { JustUsed, Redemption, type RedemptionRow } from "./redemption-rows";
-import { tellThemTheVoucherWasUsed } from "@/lib/receipts";
+import {
+    byDay,
+    dayHeading,
+    londonDay,
+    rangeFor,
+    timeOfDay,
+    TAG,
+    whatFrom,
+    whats,
+    whenFrom,
+    whens,
+    type ScanRow,
+    type What,
+    type When,
+} from "@/lib/scan-log";
+import { createClient } from "@/utils/supabase/server";
+import { TakeItBack } from "./take-it-back";
 
-type Filter = "all" | "to-use" | "used" | "expired";
+// Used and stamped (docs/restyle/mockups/67-dashboard-redemptions.html).
+//
+// A record of what has already happened. Scanning is on Today: a
+// person with a customer in front of them should not be on a page
+// that is mostly history.
 
 type PageProps = {
-    params: Promise<{
-        businessId: string;
-    }>;
-    searchParams: Promise<{ show?: string; code?: string; page?: string; used?: string; offer?: string }>;
+    params: Promise<{ businessId: string }>;
+    searchParams: Promise<{ when?: string; what?: string; page?: string }>;
 };
 
-// Ten at a time: a till is not a place to scroll.
-const PER_PAGE = 10;
+const PAGE_SIZE = 50;
 
-const filters: { id: Filter; label: string }[] = [
-    { id: "to-use", label: "To use" },
-    { id: "used", label: "Used" },
-    { id: "expired", label: "Offer ended" },
-    { id: "all", label: "All" },
-];
-
-function isFilter(value: string | undefined): value is Filter {
-    return filters.some((filter) => filter.id === value);
-}
-
-function today() {
-    return new Date().toISOString().slice(0, 10);
-}
-
-// One row of business_voucher_history: a voucher claimed from an offer,
-// or a gift an automation sent. The page treats them alike -- a gift's
-// reward is its title and its kind reads where a discount would.
-type Row = {
-    id: string;
-    source: "offer" | "gift";
-    code: string;
-    claimed_at: string;
-    used_at: string | null;
-    expires_on: string;
-    title: string;
-    discount: string;
-    description: string | null;
-    terms: string | null;
-};
-
-async function markRedemptionUsed(formData: FormData) {
-    "use server";
-
-    const redemptionId = formData.get("redemptionId");
-    const businessId = formData.get("businessId");
-
-    if (
-        typeof redemptionId !== "string" ||
-        typeof businessId !== "string" ||
-        !redemptionId ||
-        !businessId
-    ) {
-        return;
-    }
-
-    const supabase = await createClient();
-
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-        redirect("/login");
-    }
-
-    const { error } = await supabase.rpc("mark_redemption_used", {
-        requested_redemption_id: redemptionId,
-    });
-
-    if (error) {
-        throw new Error(error.message);
-    }
-
-    // The customer's own record of it (lib/receipts.ts).
-    await tellThemTheVoucherWasUsed(redemptionId);
-
-    // Back to the list, which says what just happened at the top of it.
-    const code = String(formData.get("code") ?? "");
-
-    redirect(`/business/${businessId}/redemptions?used=${encodeURIComponent(code)}`);
-}
+const CARD = "flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]";
+const HEADING = "m-0 font-heading text-[22px] font-extrabold";
+const CAPTION = "m-0 text-[15px] leading-[1.5] text-[#D9D4C8]";
+const QUIET = "text-[13px] text-[#A8A39A]";
 
 function LoadingState() {
     return (
-        <div>
-            <div>
-                <div className="flex items-end justify-between">
-                    <div>
-                        <Skeleton className="h-5 w-40 rounded-lg" />
-                        <Skeleton className="mt-3 h-10 w-72 rounded-lg" />
-                        <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-lg" />
-                    </div>
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <Skeleton className="h-12 w-80 rounded-2xl bg-brand-paper/10" />
+            <Skeleton className="h-5 w-[420px] max-w-full rounded-lg bg-brand-paper/10" />
 
-                    <Skeleton className="hidden h-9 w-40 rounded-lg sm:block" />
-                </div>
+            <div className="flex flex-wrap gap-3">
+                {[1, 2, 3].map((one) => (
+                    <Skeleton key={one} className="h-[112px] flex-[1_1_150px] rounded-[22px] bg-brand-paper/10" />
+                ))}
+            </div>
 
-                <div className="mt-10 space-y-4">
-                    {[1, 2, 3].map((item) => (
-                        <div
-                            key={item}
-                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
-                        >
-                            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                                <div className="space-y-3">
-                                    <Skeleton className="h-7 w-56 rounded-lg" />
-                                    <Skeleton className="h-4 w-24 rounded-full" />
-                                    <Skeleton className="h-4 w-40 rounded-lg" />
-                                    <Skeleton className="h-4 w-32 rounded-lg" />
-                                </div>
+            <Skeleton className="h-11 w-full max-w-[560px] rounded-full bg-brand-paper/10" />
 
-                                <Skeleton className="h-24 w-48 rounded-xl" />
-                            </div>
-
-                            <Skeleton className="mt-6 h-9 w-32 rounded-lg" />
-                        </div>
-                    ))}
-                </div>
+            <div className="flex flex-wrap items-start gap-6">
+                <Skeleton className="h-[520px] flex-[3_1_460px] rounded-[24px] bg-brand-paper/15" />
+                <Skeleton className="h-[220px] flex-[1_1_260px] rounded-[24px] bg-brand-paper/10" />
             </div>
         </div>
     );
 }
-async function RedemptionsContent({ params, searchParams }: PageProps) {
+
+function Tile({ value, label, paper }: { value: number; label: string; paper?: boolean }) {
+    return (
+        <li
+            className={`flex min-w-0 flex-[1_1_150px] flex-col gap-1.5 rounded-[22px] px-[22px] py-5 ${
+                paper ? "bg-brand-paper text-brand-ink" : "bg-[#24221F] text-brand-paper"
+            }`}
+        >
+            <span className="font-heading text-[44px] font-extrabold leading-[0.95] tracking-[-1.5px] tabular-nums">
+                {value}
+            </span>
+            <span className="text-[15px] font-semibold">{label}</span>
+        </li>
+    );
+}
+
+function Chip({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
+    return (
+        <Link
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={`inline-flex min-h-[46px] items-center rounded-full border-2 px-[18px] text-[15px] font-semibold ${
+                on ? "border-brand-paper bg-brand-paper text-brand-ink" : "border-brand-paper text-brand-paper"
+            }`}
+        >
+            {children}
+        </Link>
+    );
+}
+
+export default function UsedAndStampedPage(props: PageProps) {
+    return (
+        <Suspense fallback={<LoadingState />}>
+            <UsedAndStamped {...props} />
+        </Suspense>
+    );
+}
+
+async function UsedAndStamped({ params, searchParams }: PageProps) {
     await connection();
 
-    const [{ businessId }, query] = await Promise.all([params, searchParams]);
+    const { businessId } = await params;
+    const { when: whenParam, what: whatParam, page } = await searchParams;
+    const when: When = whenFrom(whenParam);
+    const what: What = whatFrom(whatParam);
+    const pageNumber = Math.max(Number(page) || 1, 1);
+
     const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    if (!user) redirect("/login");
 
-    if (!user) {
-        redirect("/login");
-    }
+    const { data: membership } = await supabase
+        .from("business_members")
+        .select("role")
+        .eq("business_id", businessId)
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-    const { data: business, error: businessError } = await supabase
+    if (!membership) redirect("/business/dashboard");
+
+    const canManage = membership.role === "owner" || membership.role === "admin";
+
+    const { data: business } = await supabase
         .from("businesses")
         .select("id, name")
         .eq("id", businessId)
-        .maybeSingle();
+        .single();
 
-    if (businessError || !business) {
-        notFound();
-    }
+    if (!business) notFound();
 
-    // One offer's vouchers, arrived at from the offers page. Everything
-    // else on this page — tabs, counts, pages — narrows with it.
-    const offerId = /^[0-9a-f-]{36}$/i.test(query.offer ?? "") ? query.offer! : null;
+    const today = londonDay(new Date());
+    const range = rangeFor(when, today);
 
-    const show: Filter = isFilter(query.show) ? query.show : "to-use";
-    const code = (query.code ?? "").trim().toUpperCase().slice(0, 16);
-    const page = Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1);
-    const from = (page - 1) * PER_PAGE;
-
-    const columns = "id, source, code, claimed_at, used_at, expires_on, title, discount, description, terms";
-
-    // Which of them, in each of the three states a voucher can be in. A
-    // searched code ignores the tabs: somebody holding a code wants that
-    // voucher, wherever it has got to.
-    function forFilter(filter: Filter, select: string, options?: { head?: boolean }) {
-        let rows = supabase
-            .from("business_voucher_history")
-            .select(select, options?.head ? { count: "exact", head: true } : undefined)
-            .eq("business_id", businessId);
-
-        if (offerId) {
-            rows = rows.eq("offer_id", offerId);
-        }
-
-        if (filter === "to-use") {
-            rows = rows.is("used_at", null).gte("expires_on", today());
-        } else if (filter === "used") {
-            rows = rows.not("used_at", "is", null);
-        } else if (filter === "expired") {
-            rows = rows.is("used_at", null).lt("expires_on", today());
-        }
-
-        return rows;
-    }
-
-    const [listed, counts, justUsed] = await Promise.all([
-        code
-            ? supabase
-                .from("business_voucher_history")
-                .select(columns)
-                .eq("business_id", businessId)
-                .eq("code", code)
-                .order("claimed_at", { ascending: false })
-            : forFilter(show, columns)
-                .order("claimed_at", { ascending: false })
-                .range(from, from + PER_PAGE - 1),
-
-        Promise.all(
-            filters.map(async (filter) => ({
-                id: filter.id,
-                // The join has to be in the select for a filter on it to
-                // mean anything, even when only the count is wanted.
-                count: (await forFilter(filter.id, "id", { head: true })).count ?? 0,
-            })),
-        ),
-
-        // What was just marked used, for the line at the top. It may not
-        // be on this page of the list, so it is asked for by name.
-        query.used
-            ? supabase
-                .from("business_voucher_history")
-                .select("code, discount")
-                .eq("business_id", businessId)
-                .eq("code", String(query.used).toUpperCase())
-                .maybeSingle()
-            : Promise.resolve({ data: null }),
+    const [{ data: log, error }, { data: programs }, scanners] = await Promise.all([
+        supabase.rpc("business_scan_log", {
+            requested_business_id: businessId,
+            from_day: range.from,
+            to_day: range.to,
+            what,
+            page_size: PAGE_SIZE,
+            page_offset: (pageNumber - 1) * PAGE_SIZE,
+        }),
+        supabase.from("loyalty_programs").select("id").eq("business_id", businessId).limit(1),
+        canManage
+            ? supabase.rpc("business_scanners_this_week", { requested_business_id: businessId })
+            : Promise.resolve({ data: [] as { name: string; scans: number }[] }),
     ]);
 
-    if (listed.error) {
-        throw new Error("Unable to load redemptions.");
-    }
+    if (error) console.error("Used and stamped: failed to load", error);
 
-    const { data: chosenOffer } = offerId
-        ? await supabase
-            .from("offers")
-            .select("id, title")
-            .eq("id", offerId)
-            .eq("business_id", businessId)
-            .maybeSingle()
-        : { data: null };
+    const rows = (log?.rows ?? []) as ScanRow[];
+    const total = (log?.total ?? 0) as number;
+    const counts = (log?.counts ?? {}) as Record<string, number>;
+    const hasCard = (programs ?? []).length > 0;
+    const team = ((scanners?.data ?? scanners ?? []) as { name: string; scans: number }[]) ?? [];
 
-    const rows: RedemptionRow[] = ((listed.data ?? []) as unknown as Row[]).map((row) => ({
-        id: row.id,
-        code: row.code,
-        claimedAt: row.claimed_at,
-        usedAt: row.used_at,
-        expired: row.expires_on < today(),
-        offer: {
-            title: row.title,
-            discount: row.discount,
-            description: row.description,
-            terms: row.terms,
-            expiresAt: row.expires_on,
-        },
-    }));
-
-    // Who claimed each of them. Names live in auth.users, which a
-    // business can't read, so they come back from a function that checks
-    // the business owns these vouchers — a first name, as everywhere else
-    // a business sees a customer.
-    const { data: customers } = rows.length
-        ? await supabase.rpc("staff_redemption_customers", {
-            requested_business_id: businessId,
-            requested_ids: rows.map((row) => row.id),
-        })
-        : { data: null };
-
-    const nameFor = new Map(
-        ((customers ?? []) as { redemption_id: string; customer_name: string | null }[]).map((row) => [
-            row.redemption_id,
-            row.customer_name,
-        ]),
-    );
-
-    const withCustomers = rows.map((row) => ({ ...row, customerName: nameFor.get(row.id) ?? null }));
-
-    const countFor = (id: Filter) => counts.find((count) => count.id === id)?.count ?? 0;
-    const total = countFor(show);
-    const pages = Math.max(Math.ceil(total / PER_PAGE), 1);
-    const usedRow = (justUsed as { data: { code: string; discount: string } | null }).data;
-
-    const linkTo = (next: { show?: Filter; page?: number; offer?: string | null }) => {
-        const params = new URLSearchParams();
-        if (next.show && next.show !== "to-use") params.set("show", next.show);
-        if (next.page && next.page > 1) params.set("page", String(next.page));
-        const keepOffer = next.offer === undefined ? offerId : next.offer;
-        if (keepOffer) params.set("offer", keepOffer);
-        const search = params.toString();
-
-        return `/business/${businessId}/redemptions${search ? `?${search}` : ""}`;
+    const here = (next: Record<string, string | undefined>) => {
+        const query = new URLSearchParams();
+        const merged = { when, what, ...next };
+        for (const [key, value] of Object.entries(merged)) {
+            if (value && value !== "today" && value !== "everything") query.set(key, value);
+        }
+        const text = query.toString();
+        return `/business/${businessId}/used-and-stamped${text ? `?${text}` : ""}`;
     };
 
+    const days = byDay(rows);
+    const shownSoFar = (pageNumber - 1) * PAGE_SIZE + rows.length;
+
     return (
-        <div>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        {business.name}
-                    </p>
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <div className="flex flex-col gap-2">
+                <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
+                    Used and stamped
+                </h1>
+                <p className={CAPTION}>Every offer used, stamp given and reward handed over.</p>
 
-                    <h1 className="mt-3 text-4xl font-semibold tracking-tight">Used and stamped</h1>
-
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        Every voucher your customers are holding, and the one in front of
-                        you right now. Search the code they read out, mark it used in a
-                        tap, and nobody can use it twice.
-                    </p>
-                </div>
-
-                {/* Stacked on a phone, the guide under "How it works";
-                    side by side on anything wider, with the guide to its
-                    left — which is what the reversed row is for. */}
-                <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row-reverse sm:items-center sm:gap-3">
-                    <RedemptionsHowItWorks />
-
-                    {/* For whoever is on the counter rather than on this
-                        page: one sheet, printed once, stuck up. */}
-                    <Button
-                        render={<Link href={`/staff-guide/${businessId}`} />}
-                        nativeButton={false}
-                        variant="ghost"
-                        size="lg"
-                    >
-                        <FiPrinter aria-hidden="true" />
-                        Print the staff guide
-                    </Button>
-                </div>
-            </div>
-
-            {usedRow && <JustUsed code={usedRow.code} discount={usedRow.discount ?? null} />}
-
-            {chosenOffer && (
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-ink/10 bg-white px-4 py-3">
-                    <p className="text-sm">
-                        <span className="text-brand-ink/60">Vouchers for</span>{" "}
-                        <span className="font-semibold">{chosenOffer.title}</span>
-                    </p>
-
-                    <Button
-                        render={<Link href={linkTo({ show, offer: null })} />}
-                        nativeButton={false}
-                        variant="ghost"
-                        size="sm"
-                    >
-                        All offers
-                    </Button>
-                </div>
-            )}
-
-            <div className="mt-8 grid gap-6 rounded-xl border border-brand-ink/10 bg-white p-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-8 sm:p-8">
-                <ScanVoucherIllustration className="mx-auto w-36 sm:w-40" />
-
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        Quickest when they pay
-                    </p>
-
-                    <h2 className="mt-2 text-xl font-semibold text-brand-ink">
-                        Scan the customer&apos;s voucher
-                    </h2>
-
-                    <p className="mt-2 text-sm leading-6 text-brand-ink/70">
-                        Point your phone camera at the QR code on their voucher. It opens the
-                        voucher here, so you can mark it used in one tap.
-                    </p>
-
-                    <ScanQrButton
-                        kind="redeem"
-                        label="Scan a voucher"
-                        title="Scan the customer's voucher"
-                        description="Point the camera at the QR code on their voucher. It opens the voucher here, so you can mark it used in one tap."
-                        className="mt-4 w-full sm:w-auto"
-                    />
-
-                    <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-brand-ink/55">
-                        <FiCamera aria-hidden="true" className="mt-1 size-4 shrink-0 text-brand-accent-text" />
-                        No camera to hand? Type the code below, or find the offer in the list.
-                    </p>
-                </div>
-            </div>
-
-            {/* A code read off a phone or a printout, which is the other
-                half of "no camera to hand". */}
-            <form method="get" className="mt-8 flex flex-wrap items-end gap-3">
-                <div className="min-w-0 flex-1">
-                    <label htmlFor="code" className="text-sm font-medium">
-                        Find a code
-                    </label>
-                    <Input
-                        id="code"
-                        name="code"
-                        defaultValue={code}
-                        placeholder="e.g. 5280613F90"
-                        autoComplete="off"
-                        spellCheck={false}
-                        className="mt-1.5 font-mono tracking-[0.12em] uppercase"
-                    />
-                </div>
-
-                <Button type="submit" size="lg">
-                    <FiSearch aria-hidden="true" />
-                    Find
-                </Button>
-
-                {code && (
-                    <Button render={<Link href={linkTo({ show })} />} nativeButton={false} variant="ghost" size="lg">
-                        Clear
-                    </Button>
-                )}
-            </form>
-
-            {code ? (
-                <p className="mt-6 text-sm text-brand-ink/65">
-                    {rows.length === 0
-                        ? `No voucher of yours has the code ${code}. Check the code with the customer.`
-                        : `One voucher with the code ${code}.`}
+                <p className={QUIET}>
+                    Need to scan a code?{" "}
+                    <Link href={`/business/${businessId}?scan=1`} className="underline underline-offset-4">
+                        Go to Home
+                    </Link>
+                    .
                 </p>
-            ) : (
-                <nav aria-label="Which vouchers" className="mt-8 flex flex-wrap gap-2">
-                    {filters.map((filter) => (
-                        <Button
-                            key={filter.id}
-                            render={<Link href={linkTo({ show: filter.id })} />}
-                            nativeButton={false}
-                            variant={show === filter.id ? "default" : "outline"}
-                            size="sm"
-                        >
-                            {filter.label}
-                            <span className={show === filter.id ? "text-white/70" : "text-brand-ink/50"}>
-                                {countFor(filter.id)}
-                            </span>
-                        </Button>
-                    ))}
-                </nav>
-            )}
+            </div>
 
-            {rows.length === 0 ? (
-                <div className="mt-6 rounded-2xl border border-dashed border-brand-ink/20 bg-white px-6 py-14 text-center">
-                    <h2 className="text-xl font-semibold">
-                        {code ? "Nothing with that code" : "Nothing here"}
-                    </h2>
-                    <p className="mx-auto mt-2 max-w-md text-brand-ink/65">
-                        {code
-                            ? "Codes are ten characters. Check it with the customer, or scan their voucher instead."
-                            : "Vouchers appear here when customers claim your offers."}
-                    </p>
+            <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
+                <Tile paper value={counts.offers ?? 0} label="offers used" />
+                {hasCard && <Tile value={counts.stamps ?? 0} label="stamps given" />}
+                {hasCard && <Tile value={counts.rewards ?? 0} label="rewards handed over" />}
+            </ul>
+
+            <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
+                        When
+                    </span>
+                    {whens.map((one) => (
+                        <Chip key={one.id} href={here({ when: one.id, page: undefined })} on={one.id === when}>
+                            {one.label}
+                        </Chip>
+                    ))}
                 </div>
-            ) : (
-                <ul className="mt-6 space-y-3">
-                    {withCustomers.map((row) => (
-                        <Redemption
-                            key={row.id}
-                            redemption={row}
-                            businessId={businessId}
-                            markUsed={markRedemptionUsed}
-                        />
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
+                        What
+                    </span>
+                    {whats.map((one) => (
+                        <Chip key={one.id} href={here({ what: one.id, page: undefined })} on={one.id === what}>
+                            {one.label}
+                        </Chip>
                     ))}
-                </ul>
-            )}
+                </div>
+            </div>
 
-            {!code && pages > 1 && (
-                <nav
-                    aria-label="More vouchers"
-                    className="mt-6 flex items-center justify-between gap-4 text-sm"
-                >
-                    <Button
-                        render={<Link href={linkTo({ show, page: page - 1 })} />}
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
-                        disabled={page <= 1}
-                    >
-                        <FiArrowLeft aria-hidden="true" />
-                        Newer
-                    </Button>
+            <div className="flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-6">
+                    {days.length === 0 ? (
+                        <section className={CARD}>
+                            <h2 className={HEADING}>Nothing yet</h2>
+                            <p className={CAPTION}>
+                                {when === "today"
+                                    ? "Nothing scanned today. Everything your staff mark used or stamp lands here."
+                                    : "Nothing in that stretch. Try a longer one, or a different kind."}
+                            </p>
+                        </section>
+                    ) : (
+                        days.map((group) => (
+                            <section key={group.day} className={CARD}>
+                                <h2 className={HEADING}>{dayHeading(group.day, today)}</h2>
 
-                    <p className="text-brand-ink/65">
-                        Page {Math.min(page, pages)} of {pages}
-                    </p>
+                                <ul className="m-0 list-none p-0">
+                                    {group.rows.map((row) => (
+                                        <li
+                                            key={`${row.kind}-${row.id}`}
+                                            className="flex min-h-[56px] flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-[#3A3731] py-2"
+                                        >
+                                            <span className="flex-[0_0_86px] min-w-0 text-[15px] text-[#A8A39A] [overflow-wrap:anywhere]">
+                                                {timeOfDay(row.at)}
+                                            </span>
 
-                    <Button
-                        render={<Link href={linkTo({ show, page: page + 1 })} />}
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
-                        disabled={page >= pages}
-                    >
-                        Older
-                        <FiArrowRight aria-hidden="true" />
-                    </Button>
-                </nav>
-            )}
+                                            <span className="flex min-w-0 flex-[1_1_180px] flex-col">
+                                                <span
+                                                    className={`text-[16px] font-semibold ${
+                                                        row.taken_back_at ? "line-through" : ""
+                                                    }`}
+                                                >
+                                                    {row.who}
+                                                </span>
+                                                <span className={`text-[13px] text-[#A8A39A] ${row.taken_back_at ? "line-through" : ""}`}>
+                                                    {row.what}
+                                                </span>
+                                                {row.taken_back_at && (
+                                                    <span className="text-[13px] text-[#A8A39A]">
+                                                        Taken back by {row.taken_back_by ?? "somebody"}
+                                                    </span>
+                                                )}
+                                            </span>
+
+                                            <span className="flex-none rounded-full border-2 border-brand-paper px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[1px]">
+                                                {TAG[row.kind]}
+                                            </span>
+
+                                            <span className="flex-[0_0_120px] min-w-0 text-[15px] text-[#A8A39A] [overflow-wrap:anywhere]">
+                                                {row.scanned_by ?? ""}
+                                            </span>
+
+                                            {canManage && !row.taken_back_at && (
+                                                <TakeItBack
+                                                    businessId={businessId}
+                                                    kind={row.kind}
+                                                    id={row.id}
+                                                    who={row.who}
+                                                    what={row.what}
+                                                />
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        ))
+                    )}
+
+                    {shownSoFar < total && (
+                        <div className="flex">
+                            <Link
+                                href={here({ page: String(pageNumber + 1) })}
+                                className="inline-flex min-h-11 items-center self-start rounded-full border-2 border-[#4A463F] px-[18px] text-[15px] font-semibold text-brand-paper"
+                            >
+                                Show more
+                            </Link>
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-6">
+                    {canManage && (
+                        <section className={CARD}>
+                            <h2 className={HEADING}>Something look wrong?</h2>
+                            <p className={CAPTION}>
+                                If a scan was a mistake, take it back within seven days. A voucher
+                                goes back to unused and a stamp comes off the card. A reward
+                                already handed over stays — it is in the customer&apos;s hand.
+                            </p>
+                        </section>
+                    )}
+
+                    {canManage && team.length > 1 && (
+                        <section className={CARD}>
+                            <h2 className={HEADING}>Who&apos;s scanning</h2>
+
+                            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                                {team.map((one) => (
+                                    <li key={one.name} className="flex flex-col">
+                                        <span className="text-[16px] font-semibold">{one.name}</span>
+                                        <span className={QUIET}>Scanned {one.scans} this week</span>
+                                    </li>
+                                ))}
+                            </ul>
+
+                            <div className="flex">
+                                <Link
+                                    href={`/business/${businessId}/team`}
+                                    className="inline-flex min-h-11 items-center self-start rounded-full border-2 border-[#4A463F] px-[18px] text-[15px] font-semibold text-brand-paper"
+                                >
+                                    Manage your team
+                                </Link>
+                            </div>
+                        </section>
+                    )}
+                </div>
+            </div>
         </div>
-    );
-}
-
-export default function BusinessRedemptionsPage(props: PageProps) {
-    return (
-        <Suspense fallback={<LoadingState />}>
-            <RedemptionsContent {...props} />
-        </Suspense>
     );
 }
