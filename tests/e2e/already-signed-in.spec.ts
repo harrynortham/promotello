@@ -52,8 +52,10 @@ test.describe("a customer signed in", () => {
         await page.goto("/business/register");
 
         await expect(page).toHaveURL(/\/business\/dashboard/, { timeout: 15_000 });
+        // The chooser's no-shop state (docs/restyle/mockups/115): their
+        // name and the one thing to do, not a form.
         await expect(
-            page.getByRole("heading", { name: "Promotello for Business", level: 1 }),
+            page.getByRole("heading", { name: /Let.s get your shop on the street/, level: 1 }),
         ).toBeVisible();
     });
 });

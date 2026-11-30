@@ -47,6 +47,8 @@ type Business = {
     contact_email: string | null;
     approval_status: "pending" | "approved" | "rejected" | "suspended";
     review_requested_at: string | null;
+    // Null means it went live without anybody here reading it.
+    checked_at?: string | null;
     closed_at: string | null;
     created_at: string;
     business_locations:
@@ -92,8 +94,10 @@ export default function AdminBusinessesPage() {
     const router = useRouter();
 
     const [businesses, setBusinesses] = useState<Business[]>([]);
-    // Waiting is the queue, in the order they arrived. Everything else is
-    // the directory, newest first, for looking something up.
+    // The first tab is no longer a gate. A finished page publishes
+    // itself (20270409090000), so this is the pages that went live
+    // without anybody here reading them yet, oldest first. Everything
+    // else is the directory, newest first, for looking something up.
     const [tab, setTab] = useState<"pending" | "all">("pending");
     const [status, setStatus] = useState<Status | "all">("all");
     // What is typed, and what the list is filtered by: the box changes on
@@ -161,6 +165,7 @@ export default function AdminBusinessesPage() {
           contact_email,
           approval_status,
           review_requested_at,
+          checked_at,
           closed_at,
           created_at,
           business_locations (
@@ -179,10 +184,12 @@ export default function AdminBusinessesPage() {
             .range(from, to);
 
         if (requestedTab === "pending") {
-            // Pending only means nobody has approved it. The queue is the
-            // businesses that have asked and are still here.
+            // Live, and nobody here has read it yet. Pending is kept in
+            // the same list: a page can still be sitting short of the
+            // three, and it is the same thing worth a look.
             query = query
-                .eq("approval_status", "pending")
+                .in("approval_status", ["approved", "pending"])
+                .is("checked_at", null)
                 .not("review_requested_at", "is", null)
                 .is("closed_at", null);
         } else if (requestedStatus !== "all") {
@@ -330,7 +337,7 @@ export default function AdminBusinessesPage() {
 
                         <p className="mt-3 text-brand-ink/65">
                             {tab === "pending"
-                                ? "Businesses waiting to join Promotello, oldest first."
+                                ? "Already live, and nobody here has read them yet. Oldest first."
                                 : "Every business on Promotello, newest first."}
                         </p>
                     </div>
@@ -366,7 +373,7 @@ export default function AdminBusinessesPage() {
                 </header>
 
                 <div className="mt-8 flex flex-wrap gap-2">
-                    {([["pending", "Waiting for review"], ["all", "All businesses"]] as const).map(([key, label]) => (
+                    {([["pending", "New, not checked yet"], ["all", "All businesses"]] as const).map(([key, label]) => (
                         <Button
                             key={key}
                             type="button"

@@ -168,6 +168,7 @@ export function UserMenu({
     dashboard = null,
     myPage = null,
     situation = null,
+    look,
 }: {
     user: UserProfile;
     area?: AccountArea;
@@ -181,6 +182,16 @@ export function UserMenu({
     // Who is reading, for the five-situation menu. Passing it turns
     // the list below into that menu.
     situation?: MenuReader | null;
+    // How the trigger is drawn. "ring" is the marketing header's
+    // avatar: a lime ring round a paper circle, standing on its own
+    // (docs/restyle/mockups/120). "inline" is the name and address
+    // with a small avatar beside them.
+    //
+    // It used to be inferred from `dashboard`, which happened to
+    // correlate while only two headers existed. On a third -- an ink
+    // page passing no dashboard -- that gave an ink circle on ink and
+    // initials floating in the dark, so the caller says instead.
+    look?: "ring" | "inline";
 }) {
     const { signOut, isSigningOut, error } = useSignOut(signOutRedirect);
     const isAdmin = useIsPlatformAdmin();
@@ -194,6 +205,7 @@ export function UserMenu({
     // there, because the cases that are not your own account are the
     // ones that go wrong. Everywhere else keeps the list it had.
     const situational = situation ? accountMenu(situation) : null;
+    const ringed = look ? look === "ring" : Boolean(dashboard);
 
     const top: AccountLink[] = [
         ...(dashboard ? [{ label: "My dashboard", href: dashboard.href, icon: FiGrid }] : []),
@@ -242,7 +254,7 @@ export function UserMenu({
                                 : `Open account menu for ${user.displayName}`
                         }
                         className={
-                            dashboard
+                            ringed
                                 // The marketing header: a lime ring
                                 // round a paper circle, the height of
                                 // the button beside it
@@ -260,7 +272,7 @@ export function UserMenu({
                     crowd in behind it -- mockup 120 is the avatar on
                     its own. Also: that text is ink-coloured, and the
                     marketing header is ink. */}
-                <span className={`hidden min-w-0 text-right ${dashboard ? "" : "xl:block"}`}>
+                <span className={`hidden min-w-0 text-right ${ringed ? "" : "xl:block"}`}>
                     <span className="block max-w-40 truncate text-sm font-semibold text-brand-ink">
                         {user.displayName}
                     </span>
@@ -278,8 +290,8 @@ export function UserMenu({
                     <UserAvatar
                         src={user.avatarUrl}
                         initials={user.initials}
-                        size={dashboard ? 42 : 36}
-                        tone={dashboard ? "paper" : "ink"}
+                        size={ringed ? 42 : 36}
+                        tone={ringed ? "paper" : "ink"}
                     />
 
                     {unread > 0 && (

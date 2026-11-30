@@ -35,10 +35,19 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // No business yet: what this side of Promotello is, who they
         // are, and one clear next step.
         await expect(
-            page.getByRole("heading", { name: "Promotello for Business", level: 1 }),
+            page.getByRole("heading", { name: /Let.s get your shop on the street/, level: 1 }),
         ).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByText(/Welcome, Jo\./)).toBeVisible();
-        await page.getByRole("button", { name: "Add your business" }).click();
+        await expect(
+            page.getByRole("heading", { name: /^Welcome, Jo\./ }),
+        ).toBeVisible();
+
+        // And the promise under it is one the product keeps: a finished
+        // page publishes itself (20270409090000).
+        await expect(
+            page.getByText(/Your page goes live the moment you finish setting it up/),
+        ).toBeVisible();
+
+        await page.getByRole("link", { name: "Set up my shop" }).click();
 
         // The first screen of the same flow a claimed page starts in: a
         // name, a kind of business, and the page beside it taking the name

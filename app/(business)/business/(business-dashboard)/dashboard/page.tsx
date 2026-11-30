@@ -1,288 +1,422 @@
 import Image from "next/image";
-import { stillRunning } from "@/lib/offers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import {
-    FiArrowRight,
-    FiAward,
-    FiCheck,
-    FiPlus,
-    FiPrinter,
-    FiShoppingBag,
-    FiTag,
-} from "react-icons/fi";
-import type { IconType } from "react-icons";
+import { FiArrowRight, FiCheck, FiPlus } from "react-icons/fi";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BusinessStatusBadge } from "@/components/business-status-badge";
-import { cn } from "@/lib/utils";
-import { unclaimedPreview } from "@/lib/previews";
-import { storedImage } from "@/lib/images";
+import { AppFooter } from "@/components/site/footers";
+import { UserMenu } from "@/components/site/user-menu";
+import { BIO_DEFAULT_ACCENT, inkOn } from "@/lib/bio-sections";
 import { freeFor } from "@/lib/billing";
+import { daysAgo } from "@/lib/dates";
 import { trialOnOffer } from "@/lib/founding-places";
+import { storedImage } from "@/lib/images";
+import { stillRunning } from "@/lib/offers";
+import { unclaimedPreview } from "@/lib/previews";
+import {
+    nextStep,
+    setupFlowSteps,
+    setupProgress,
+    setupSteps,
+    type SetupState,
+} from "@/lib/setup-steps";
+import { profileFromUser } from "@/lib/user-profile";
 import { createClient } from "@/utils/supabase/server";
 
-type Business = {
+// The shop chooser (docs/restyle/mockups/113, 114 and 115). Only
+// somebody with no shop or several ever sees it: one shop goes
+// straight to its overview, which is the redirect below.
+
+type Membership = { role: string; businesses: Row | Row[] | null };
+
+type Row = {
     id: string;
     name: string;
     logo_url: string | null;
+    bio_accent: string | null;
+    description: string | null;
     approval_status: string;
     closed_at: string | null;
-    // One object, not an array: business_id is the primary key of
-    // business_previews, so PostgREST embeds it to-one.
+    review_note: string | null;
+    review_requested_at: string | null;
+    handle_chosen_at: string | null;
+    bio_link_copied_at: string | null;
+    business_handles: { handle: string; is_current: boolean }[] | null;
     business_previews: { claimed_at: string | null } | { claimed_at: string | null }[] | null;
 };
 
-type BusinessSummary = Business & {
+type Shop = Row & {
+    handle: string | null;
     liveOffers: number;
-    redemptions: number;
+    usedThisWeek: number;
+    setup: SetupState;
 };
 
-// Only people with no business or several see this page; one business goes
-// straight to its overview.
-function Page({ children }: { children: React.ReactNode }) {
+// No sidebar and no bottom tabs: nothing is chosen yet, so there is
+// nothing for them to be about. A logo and the menu under your name,
+// and the slim footer the rest of the signed-in screens wear.
+function Frame({
+    children,
+    menu,
+}: {
+    children: React.ReactNode;
+    menu?: React.ReactNode;
+}) {
     return (
-        <main className="bg-brand-paper px-6 py-12 text-brand-ink sm:py-16">
-            <div className="mx-auto max-w-2xl">{children}</div>
-        </main>
-    );
-}
+        <div className="flex min-h-screen flex-col bg-brand-ink text-brand-paper">
+            {/* The same bar as the marketing header: the same wordmark
+                at the same size, the same 80px height, the same
+                gutter. Somebody arriving here from /pricing should not
+                see the logo move. */}
+            <header className="px-6">
+              <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4">
+                <Link href="/" aria-label="Promotello home" className="shrink-0">
+                    <Image
+                        src="/brand/promotello-horizontal-white.svg"
+                        alt="Promotello"
+                        width={180}
+                        height={48}
+                        priority
+                        className="h-auto w-36 sm:w-44"
+                    />
+                </Link>
 
-// The same coral tile the account menu and the checklist use, so an icon
-// on this page belongs to the same product as the ones behind it.
-function IconTile({ icon: Icon, className }: { icon: IconType; className?: string }) {
-    return (
-        <span
-            aria-hidden="true"
-            // cn, not a template string: the first step's tile swaps both
-            // of these colours, and which one wins can't be left to the
-            // order the classes happen to land in the stylesheet.
-            className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E8E2D3] text-brand-accent-text",
-                className,
-            )}
-        >
-            <Icon className="size-5" />
-        </span>
+                {menu}
+              </div>
+            </header>
+
+            <main className="flex-1 px-6 pb-16 pt-8 sm:pt-12">
+              <div className="mx-auto max-w-7xl">
+                {children}
+              </div>
+            </main>
+
+            {/* AppFooter draws no gutter of its own -- the dashboard
+                layout gives it one -- so it gets the same one the
+                header and the page have. */}
+            <div className="px-6 pb-5">
+              <div className="mx-auto max-w-7xl">
+                <AppFooter />
+              </div>
+            </div>
+        </div>
     );
 }
 
 function LoadingState() {
     return (
-        <Page>
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="mt-4 h-10 w-72" />
-            <Skeleton className="mt-4 h-5 w-full max-w-xl" />
-            <Skeleton className="mt-10 h-72 rounded-xl" />
-        </Page>
+        <Frame>
+            <Skeleton className="h-11 w-80 bg-white/10" />
+            <Skeleton className="mt-4 h-6 w-64 bg-white/10" />
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((one) => (
+                    <Skeleton key={one} className="h-60 rounded-[26px] bg-white/10" />
+                ))}
+            </div>
+        </Frame>
     );
 }
 
-// What to say under the name while a business isn't live yet. The badge
-// beside it carries the status itself.
-const statuses: Record<string, { note?: string }> = {
-    approved: {},
-    pending: { note: "You can finish setting up while our team checks it." },
-    rejected: { note: "Update your details so we can approve it." },
-    suspended: {},
-};
+// The line under the name: what this shop is doing, in its own
+// numbers. Nothing invented -- a shop with nothing yet says so.
+function lineFor(shop: Shop) {
+    if (shop.closed_at) {
+        return "Hidden from customers. Open it to switch it back on.";
+    }
 
-function BusinessCard({ business }: { business: BusinessSummary }) {
-    const status = statuses[business.approval_status] ?? statuses.pending;
-    const href = `/business/${business.id}`;
+    if (shop.approval_status === "suspended") {
+        return shop.review_note?.trim()
+            ? `Paused by us. ${shop.review_note.trim()}`
+            : "Paused by us. Check your email for why.";
+    }
+
+    const live = shop.approval_status === "approved";
+
+    if (!live) {
+        const { done, total } = setupProgress(setupSteps(shop.setup));
+
+        return `${done} of ${total} setup steps done`;
+    }
+
+    const offers = `${shop.liveOffers} live ${shop.liveOffers === 1 ? "offer" : "offers"}`;
+
+    return `${offers} · ${shop.usedThisWeek} used this week`;
+}
+
+function pillFor(shop: Shop) {
+    if (shop.closed_at) return "Closed for now";
+    if (shop.approval_status === "suspended") return "Paused";
+    if (shop.approval_status === "approved") return "Live";
+
+    return "Still setting up";
+}
+
+// Where the card goes, and what its button says. A shop still being
+// built opens on the next thing to do rather than on a dashboard of
+// empty screens.
+function openingFor(shop: Shop) {
+    const live = shop.approval_status === "approved" || shop.closed_at;
+
+    if (live) {
+        return { href: `/business/${shop.id}`, action: "Open" };
+    }
+
+    const step = nextStep(setupFlowSteps(shop.setup));
+
+    return {
+        href: step ? `/business/setup/${shop.id}?step=${step.id}` : `/business/${shop.id}`,
+        action: "Carry on",
+    };
+}
+
+function ShopCard({ shop }: { shop: Shop }) {
+    const quiet = Boolean(shop.closed_at) || shop.approval_status === "suspended";
+    const accent = shop.bio_accent ?? BIO_DEFAULT_ACCENT;
+    const { href, action } = openingFor(shop);
+    const logo = storedImage(shop.logo_url);
 
     return (
-        <li className="group relative flex items-center gap-4 rounded-xl border border-brand-ink/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:gap-5 sm:p-6">
-            {storedImage(business.logo_url) ? (
-                <Image
-                    src={storedImage(business.logo_url)!}
-                    alt=""
-                    width={64}
-                    height={64}
-                    className="size-14 shrink-0 rounded-xl border border-brand-ink/10 object-cover sm:size-16"
-                />
-            ) : (
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#E8E2D3] text-2xl font-semibold text-brand-accent-text sm:size-16">
-                    {business.name.charAt(0).toUpperCase()}
+        <li
+            className={`group relative flex flex-col gap-5 rounded-[26px] p-6 transition hover:-translate-y-0.5 ${
+                quiet ? "border-2 border-dashed border-white/20 bg-[#24221F]" : ""
+            }`}
+            // Its own colour, which is how a shop is told apart at a
+            // glance. Ink on all eight (docs/restyle/DESIGN.md), and
+            // inkOn() is the arithmetic that agrees rather than a rule
+            // typed in beside it.
+            style={quiet ? undefined : { backgroundColor: accent, color: inkOn(accent) }}
+        >
+            <div className="flex items-start justify-between gap-4">
+                {logo ? (
+                    <Image
+                        src={logo}
+                        alt=""
+                        width={56}
+                        height={56}
+                        className="size-14 shrink-0 rounded-full border border-black/10 object-cover"
+                    />
+                ) : (
+                    <span
+                        aria-hidden="true"
+                        className={`flex size-14 shrink-0 items-center justify-center rounded-full font-heading text-2xl font-extrabold ${
+                            quiet ? "bg-white/10 text-brand-paper" : "bg-black/10"
+                        }`}
+                    >
+                        {shop.name.charAt(0).toUpperCase()}
+                    </span>
+                )}
+
+                <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        quiet ? "bg-white/10 text-brand-paper/80" : "bg-black/10"
+                    }`}
+                >
+                    {pillFor(shop)}
                 </span>
-            )}
-
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-lg font-semibold sm:text-xl">
-                        {/* The whole card opens the business. */}
-                        <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
-                            {business.name}
-                        </Link>
-                    </h2>
-                    {business.closed_at ? (
-                        <Badge variant="outline" className="border-brand-accent-text/40 bg-brand-accent/5 text-brand-accent-text">
-                            Closed
-                        </Badge>
-                    ) : (
-                        /* The same badge as the sidebar: pending wears a clock. */
-                        <BusinessStatusBadge status={business.approval_status} />
-                    )}
-                </div>
-
-                <p className="mt-1 text-sm text-brand-ink/65">
-                    {business.closed_at
-                        ? "Off the directory. Open it to reopen it."
-                        : status.note ??
-                            `${business.liveOffers} live ${business.liveOffers === 1 ? "offer" : "offers"} · ${business.redemptions} redeemed`}
-                </p>
             </div>
 
-            <span className="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-brand-ink/70 transition group-hover:text-brand-ink sm:inline-flex">
-                Open
+            <div className="min-w-0">
+                <h2 className="font-heading text-[26px] font-extrabold leading-[1.05] tracking-[-0.8px]">
+                    {/* The whole card is the link. */}
+                    <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
+                        {shop.name}
+                    </Link>
+                </h2>
+
+                {shop.handle && (
+                    <p className={`mt-1 text-sm ${quiet ? "text-brand-paper/55" : "opacity-65"}`}>
+                        @{shop.handle}
+                    </p>
+                )}
+            </div>
+
+            <p className={`text-sm leading-6 ${quiet ? "text-brand-paper/70" : "opacity-80"}`}>
+                {lineFor(shop)}
+            </p>
+
+            <span
+                className={`mt-auto inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+                    quiet ? "bg-brand-paper text-brand-ink" : "bg-brand-ink text-brand-paper"
+                }`}
+            >
+                {action}
                 <FiArrowRight aria-hidden="true" className="transition group-hover:translate-x-0.5" />
             </span>
         </li>
     );
 }
 
-// The same four the checklist works down once a business exists, in the
-// same order, so the first screen and the second agree about what
-// setting up means.
-// Built per request rather than as a module constant: how long the
-// trial is depends on whether founding places are left, which is a
-// thing that changes while the app is running.
-const welcomeSteps = (trialLength: string) => [
-    {
-        icon: FiShoppingBag,
-        title: "Your profile page",
-        description:
-            "Your name, where to find you, your hours and a photo. This is the page a customer lands on.",
-        time: "About five minutes",
-    },
-    {
-        icon: FiTag,
-        title: "Your first offer",
-        description:
-            "Something small is plenty: a discount, a free side, a second coffee. It is the reason somebody walks in today.",
-        time: "Free on every plan",
-    },
-    {
-        icon: FiPrinter,
-        title: "A QR poster for your window",
-        description:
-            "Every scan opens your offers, and you can see which spot is earning its place.",
-        time: "A4 or A5, from your own printer",
-    },
-    {
-        icon: FiAward,
-        title: "Your stamp card",
-        description:
-            "Digital stamps that live in a phone rather than the bottom of a bag, so the next one is worth walking past somewhere else for.",
-        time: `On Pro, free for ${trialLength}`,
-    },
-];
-
-const reassurances = [
-    "Free to start, no card needed",
-    "Nothing is public until we've checked your page, usually the same day",
-    "Add your team, your other locations and more offers whenever you like",
-];
-
-function NewBusinessWelcome({
-    firstName,
-    trialLength,
-}: {
-    firstName: string | null;
-    trialLength: string;
-}) {
+function AddAnother() {
     return (
-        <Page>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                Getting started
-            </p>
+        <li className="group relative flex min-h-[220px] flex-col items-start justify-center gap-3 rounded-[26px] border-2 border-dashed border-white/20 p-6 transition hover:border-white/35">
+            <span
+                aria-hidden="true"
+                className="flex size-12 items-center justify-center rounded-full bg-white/10"
+            >
+                <FiPlus className="size-5" />
+            </span>
 
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-                Promotello for Business
-            </h1>
-
-            <p className="mt-4 text-lg leading-8 text-brand-ink/70">
-                {firstName ? `Welcome, ${firstName}. The` : "The"} customers Promotello
-                works on first are the ones already walking past your door. Give them a
-                reason to come in, and a reason to come back.
-            </p>
-
-            <div className="mt-10 rounded-xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
-                <h2 className="text-xl font-semibold">Four steps to your first regulars</h2>
-                <p className="mt-2 text-sm leading-6 text-brand-ink/65">
-                    Start at the top. Nothing here is permanent, and nothing is public
-                    until you say so.
-                </p>
-
-                <ol className="mt-7 space-y-6">
-                    {welcomeSteps(trialLength).map((step, index) => (
-                        <li key={step.title} className="flex gap-4">
-                            <div className="relative shrink-0">
-                                <IconTile
-                                    icon={step.icon}
-                                    className={index === 0 ? "bg-brand-accent text-brand-on-accent" : ""}
-                                />
-
-                                {/* A line down the margin, through the gap
-                                    below, so the four read as one run
-                                    rather than four cards. */}
-                                {index < welcomeSteps(trialLength).length - 1 && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -bottom-6 left-1/2 top-13 w-px -translate-x-1/2 bg-brand-ink/10"
-                                    />
-                                )}
-                            </div>
-
-                            <div className="pb-1">
-                                <p className="font-semibold">
-                                    <span className="text-brand-ink/40">{index + 1}.</span>{" "}
-                                    {step.title}
-                                </p>
-                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
-                                    {step.description}
-                                </p>
-                                <p className="mt-2 text-xs font-medium uppercase tracking-[0.12em] text-brand-ink/50">
-                                    {step.time}
-                                </p>
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-
-                <Button
-                    render={<Link href="/business/setup/new" />}
-                    nativeButton={false}
-                    size="lg"
-                    className="mt-8 w-full sm:w-auto"
+            <h2 className="font-heading text-[22px] font-extrabold tracking-[-0.6px]">
+                <Link
+                    href="/business/setup/new"
+                    className="after:absolute after:inset-0 focus-visible:outline-none"
                 >
-                    Add your business
-                    <FiArrowRight aria-hidden="true" />
-                </Button>
+                    Add another shop
+                </Link>
+            </h2>
 
-                <ul className="mt-7 space-y-2.5 border-t border-brand-ink/10 pt-6">
-                    {reassurances.map((line) => (
-                        <li key={line} className="flex gap-2.5 text-sm leading-6 text-brand-ink/70">
-                            <FiCheck aria-hidden="true" className="mt-1 shrink-0 text-brand-accent-text" />
+            <p className="text-sm leading-6 text-brand-paper/60">
+                A second branch, or a different business altogether.
+            </p>
+        </li>
+    );
+}
+
+// Each one has to be true today.
+//
+// The middle line used to say nothing was public until we had checked
+// the page, usually the same day. That stopped being how it works in
+// 20270409090000: a page with a description, an address and hours
+// publishes itself, and we read it afterwards.
+//
+// The mockup words it "as soon as you finish the three questions",
+// which assumes you already know which three. Nothing on this screen
+// says, and somebody who has not started cannot know -- so it says
+// what finishing means instead.
+const promises = [
+    "Free to start. No card needed.",
+    "Your page goes live the moment you finish setting it up. No waiting on us.",
+    "Add staff, more offers and a second shop whenever you like.",
+];
+
+const firstSteps = (trialLength: string) => [
+    {
+        title: "Your page",
+        description: "Name, handle and colour. One link for your Instagram bio.",
+        note: null,
+    },
+    {
+        title: "Your first offer",
+        description: "Something small is plenty: a free side, a second coffee.",
+        note: null,
+    },
+    {
+        title: "A poster for your window",
+        description: "People scan it, grab the offer and walk in.",
+        note: null,
+    },
+    {
+        title: "Your stamp card",
+        description: "Stamps that live in their phone, so they come back.",
+        note: `On Pro · free for ${trialLength}`,
+    },
+];
+
+function NoShopYet({ firstName, trialLength }: { firstName: string | null; trialLength: string }) {
+    return (
+        // Two columns on anything wide enough, the cream card on the
+        // right (docs/restyle/mockups/115). It wraps underneath on a
+        // phone, which is what the mockup's own flex-wrap does.
+        <div className="flex flex-wrap items-start gap-8">
+            <div className="flex min-w-0 flex-[1.1_1_380px] flex-col gap-[22px]">
+                <div className="flex flex-col gap-2">
+                    <h1 className="font-heading text-[clamp(38px,5.4vw,56px)] font-extrabold leading-[0.95] tracking-[-1.8px]">
+                        {firstName ? `Welcome, ${firstName}. ` : "Welcome. "}
+                        Let&rsquo;s get your shop on the street.
+                    </h1>
+
+                    <p className="text-[17px] leading-7 text-[#D9D4C8]">
+                        Tell us what you do, where you are and when you&rsquo;re open, and
+                        your page is live. The rest you can do with a coffee.
+                    </p>
+                </div>
+
+                <div>
+                    <Link
+                        href="/business/setup/new"
+                        className="inline-flex min-h-[58px] items-center rounded-full bg-brand-accent px-[30px] font-heading text-xl font-extrabold text-brand-on-accent"
+                    >
+                        Set up my shop
+                    </Link>
+                </div>
+
+                <ul className="flex flex-col gap-2.5">
+                    {promises.map((line) => (
+                        <li key={line} className="flex items-start gap-2.5 text-[15px] leading-[1.4]">
+                            {/* A filled lime disc, which is the same tick
+                                the stamp card fills in. */}
+                            <span
+                                aria-hidden="true"
+                                className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-brand-accent"
+                            >
+                                <FiCheck className="size-3 stroke-[4] text-brand-on-accent" />
+                            </span>
                             {line}
                         </li>
                     ))}
                 </ul>
+
+                {/* The mockup offers "Been sent a preview of your shop?
+                    Claim it here" here. Left out on purpose: the only
+                    way in is /business/preview/<token>, and the token is
+                    in their email. There is no page to send somebody who
+                    has not got the link, so the line would be an
+                    invitation to nowhere. */}
+                <p className="text-[15px] text-[#D9D4C8]">
+                    Been invited to join a team? Open the link in your invitation email.
+                </p>
             </div>
 
-            <p className="mt-8 text-center text-sm text-brand-ink/65">
-                Been invited to join a team? Open the link in your invitation email.
-            </p>
-        </Page>
+            <section className="flex min-w-0 flex-[1_1_380px] flex-col rounded-[26px] bg-brand-paper p-[26px] text-brand-ink">
+                <h2 className="mb-2 font-heading text-[26px] font-extrabold leading-none tracking-[-0.6px]">
+                    From sign-up to your first regulars
+                </h2>
+
+                <ol className="flex flex-col">
+                    {firstSteps(trialLength).map((step, index) => (
+                        <li
+                            key={step.title}
+                            className="flex items-start gap-3.5 border-t border-[#CFC8B8] py-3.5"
+                        >
+                            {/* Dashed, like a stamp not yet collected
+                                (docs/restyle/DESIGN.md). */}
+                            <span
+                                aria-hidden="true"
+                                className="flex size-[34px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-brand-ink text-sm font-semibold"
+                            >
+                                {index + 1}
+                            </span>
+
+                            <div className="flex min-w-0 flex-col">
+                                <p className="font-heading text-lg font-extrabold tracking-[-0.4px]">
+                                    {step.title}
+                                </p>
+                                <p className="mt-1 text-sm leading-6 text-[#4F4A42]">
+                                    {step.description}
+                                </p>
+                                {step.note && (
+                                    // Ink pill, lime text
+                                    // (docs/restyle/mockups/115), which is
+                                    // the one place lime is text: on ink it
+                                    // reads, and DESIGN.md allows it there.
+                                    <span className="mt-2 inline-flex self-start rounded-full bg-brand-ink px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-accent">
+                                        {step.note}
+                                    </span>
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        </div>
     );
 }
 
-async function BusinessDashboardContent() {
+async function ChooserContent() {
     await connection();
 
     const supabase = await createClient();
@@ -297,110 +431,207 @@ async function BusinessDashboardContent() {
 
     const { data: memberships, error } = await supabase
         .from("business_members")
-        .select("businesses ( id, name, logo_url, approval_status, closed_at, business_previews ( claimed_at ) )")
+        .select(
+            `
+                role,
+                businesses (
+                    id,
+                    name,
+                    logo_url,
+                    bio_accent,
+                    description,
+                    approval_status,
+                    closed_at,
+                    review_note,
+                    review_requested_at,
+                    handle_chosen_at,
+                    bio_link_copied_at,
+                    business_handles ( handle, is_current ),
+                    business_previews ( claimed_at )
+                )
+            `,
+        )
         .eq("user_id", user.id);
 
+    const profile = profileFromUser(
+        user,
+        (path) => supabase.storage.from("profile-images").getPublicUrl(path).data.publicUrl,
+    );
+
     if (error) {
+        // No list, so no five situations to build one from: the menu
+        // falls back to its plain form rather than guessing that they
+        // run nothing and offering them a free page.
         return (
-            <Page>
+            <Frame menu={<UserMenu user={profile} area="business" signOutRedirect="/" look="ring" />}>
                 <Alert variant="destructive">
-                    <AlertTitle>Unable to load your businesses</AlertTitle>
+                    <AlertTitle>Unable to load your shops</AlertTitle>
                     <AlertDescription>Please refresh the page and try again.</AlertDescription>
                 </Alert>
-            </Page>
+            </Frame>
         );
     }
 
-    // A preview nobody has claimed belongs to whoever built it only in the
-    // sense that someone has to own the row. It is managed on the lead it
-    // and listing it here would bury the businesses they actually run.
-    const businesses: Business[] =
-        memberships
-            ?.map(
-                (membership) =>
-                    // PostgREST's inferred shape says business_previews is an
-                    // array; business_id is its primary key, so it is really
-                    // one object or nothing.
-                    (Array.isArray(membership.businesses)
-                        ? membership.businesses[0]
-                        : membership.businesses) as unknown as Business | null,
-            )
-            .filter((business): business is Business => Boolean(business?.id && business?.name))
-            .filter((business) => !unclaimedPreview(business)) ?? [];
+    // A preview nobody has claimed is managed on the lead, not here:
+    // listing it would bury the shops they actually run.
+    const seats = (memberships ?? []) as unknown as Membership[];
 
-    const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+    const mine = seats
+        .map((seat) => ({
+            role: seat.role,
+            row: (Array.isArray(seat.businesses) ? seat.businesses[0] : seat.businesses) as Row | null,
+        }))
+        .filter((one): one is { role: string; row: Row } => Boolean(one.row?.id && one.row?.name))
+        .filter((one) => !unclaimedPreview(one.row));
+
+    const rows: Row[] = mine.map((one) => one.row);
+
+    // The same menu the marketing header shows, built from the same
+    // five situations (docs/ACCOUNT-MENU.md, mockup 123). It used to
+    // be the older two-list menu, whose first row was "Business
+    // dashboard" -- the page you are already standing on.
+    const [{ count: cardsHeld }, { count: vouchersHeld }] = await Promise.all([
+        supabase.from("loyalty_cards").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+        supabase
+            .from("offer_redemptions")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", user.id),
+    ]);
+
+    const menu = (
+        <UserMenu
+            user={profile}
+            area="business"
+            signOutRedirect="/"
+            look="ring"
+            situation={{
+                shops: mine.map((one) => ({
+                    id: one.row.id,
+                    name: one.row.name,
+                    role: one.role,
+                    handle:
+                        (one.row.business_handles ?? []).find((handle) => handle.is_current)?.handle ??
+                        null,
+                    stillSettingUp:
+                        one.row.approval_status === "pending" && !one.row.review_requested_at,
+                })),
+                holdsCards: (cardsHeld ?? 0) > 0,
+                holdsVouchers: (vouchersHeld ?? 0) > 0,
+            }}
+        />
+    );
+
+    const fullName =
+        typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
     const firstName = fullName.split(" ")[0] || null;
 
-    // First visit: one clear next step instead of an empty dashboard.
-    if (businesses.length === 0) {
+    if (rows.length === 0) {
         return (
-            <NewBusinessWelcome
-                firstName={firstName}
-                trialLength={freeFor(await trialOnOffer())}
-            />
+            <Frame menu={menu}>
+                <NoShopYet firstName={firstName} trialLength={freeFor(await trialOnOffer())} />
+            </Frame>
         );
     }
 
-    // Most people have one business: its overview is their dashboard. Adding
-    // another is in the business switcher.
-    if (businesses.length === 1) {
-        redirect(`/business/${businesses[0].id}`);
+    // One shop is not a choice: its overview is their dashboard.
+    if (rows.length === 1) {
+        redirect(`/business/${rows[0].id}`);
     }
 
     const today = new Date().toISOString().slice(0, 10);
+    const weekAgo = daysAgo(7);
 
-    const summaries: BusinessSummary[] = await Promise.all(
-        businesses.map(async (business) => {
-            const [{ count: liveOffers }, { count: redemptions }] = await Promise.all([
+    const shops: Shop[] = await Promise.all(
+        rows.map(async (row) => {
+            const [
+                { count: liveOffers },
+                { count: usedThisWeek },
+                { count: locations },
+                { count: hours },
+                { count: posters },
+                { count: offers },
+            ] = await Promise.all([
                 supabase
                     .from("offers")
                     .select("id", { count: "exact", head: true })
-                    .eq("business_id", business.id)
+                    .eq("business_id", row.id)
                     .eq("approval_status", "approved")
                     .or(stillRunning(today)),
                 supabase
                     .from("offer_redemptions")
                     .select("id, offers!inner ( business_id )", { count: "exact", head: true })
-                    .eq("offers.business_id", business.id),
+                    .eq("offers.business_id", row.id)
+                    .gte("redeemed_at", weekAgo),
+                supabase
+                    .from("business_locations")
+                    .select("id", { count: "exact", head: true })
+                    .eq("business_id", row.id),
+                supabase
+                    .from("business_hours")
+                    .select("id", { count: "exact", head: true })
+                    .eq("business_id", row.id),
+                // Printed, not made: a code in the dashboard has never
+                // been in a window.
+                supabase
+                    .from("qr_codes")
+                    .select("id", { count: "exact", head: true })
+                    .eq("business_id", row.id)
+                    .is("archived_at", null)
+                    .not("poster_printed_at", "is", null),
+                supabase
+                    .from("offers")
+                    .select("id", { count: "exact", head: true })
+                    .eq("business_id", row.id),
             ]);
 
-            return { ...business, liveOffers: liveOffers ?? 0, redemptions: redemptions ?? 0 };
+            return {
+                ...row,
+                handle: (row.business_handles ?? []).find((one) => one.is_current)?.handle ?? null,
+                liveOffers: liveOffers ?? 0,
+                usedThisWeek: usedThisWeek ?? 0,
+                // The same eight the checklist works down, read the same
+                // way (lib/setup-steps.ts), so this screen and Today
+                // never disagree about how far along a shop is.
+                setup: {
+                    choseHandle: Boolean(row.handle_chosen_at),
+                    choseColour: Boolean(row.bio_accent),
+                    hasLogo: Boolean(row.logo_url),
+                    hasDescription: Boolean(row.description?.trim()),
+                    hasAddress: Boolean(locations),
+                    hasHours: Boolean(hours),
+                    copiedLink: Boolean(row.bio_link_copied_at),
+                    hasOffer: Boolean(offers),
+                    hasPoster: Boolean(posters),
+                    sentForReview:
+                        Boolean(row.review_requested_at) || row.approval_status === "approved",
+                },
+            };
         }),
     );
 
     return (
-        <Page>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {firstName ? `Good to see you, ${firstName}` : "Good to see you"}
+        <Frame menu={menu}>
+            <h1 className="font-heading text-[clamp(32px,5vw,46px)] font-extrabold leading-[0.98] tracking-[-1.4px]">
+                {firstName ? `Good to see you, ${firstName}.` : "Good to see you."}
             </h1>
-            <p className="mt-3 text-brand-ink/65">
-                Choose a business to manage.
-            </p>
 
-            <ul className="mt-10 space-y-4">
-                {summaries.map((business) => (
-                    <BusinessCard key={business.id} business={business} />
+            <p className="mt-3 text-lg text-brand-paper/70">Which shop are you working on?</p>
+
+            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {shops.map((shop) => (
+                    <ShopCard key={shop.id} shop={shop} />
                 ))}
-            </ul>
 
-            <Button
-                size="lg"
-                render={<Link href="/business/setup/new" />}
-                nativeButton={false}
-                variant="ghost"
-                className="mt-6 text-brand-ink/70 hover:text-brand-ink"
-            >
-                <FiPlus aria-hidden="true" />
-                Add another business
-            </Button>
-        </Page>
+                <AddAnother />
+            </ul>
+        </Frame>
     );
 }
 
 export default function BusinessDashboardPage() {
     return (
         <Suspense fallback={<LoadingState />}>
-            <BusinessDashboardContent />
+            <ChooserContent />
         </Suspense>
     );
 }

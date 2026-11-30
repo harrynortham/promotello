@@ -176,3 +176,33 @@ export async function deleteBusinessCompletely(businessId: string, confirmName: 
 
     return { summary: data as Record<string, string | number> };
 }
+
+// Says somebody here has read this page. It never gates anything: a
+// finished page is already live by the time it appears in the list
+// (20270409090000), and this is only how it leaves it.
+export async function markBusinessChecked(businessId: string) {
+    const supabase = await createClient();
+
+    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
+
+    if (!isAdmin) {
+        return { error: "Only platform admins can do that." };
+    }
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    const { error } = await supabase
+        .from("businesses")
+        .update({ checked_at: new Date().toISOString(), checked_by: user?.id ?? null })
+        .eq("id", businessId);
+
+    if (error) {
+        return { error: "That didn't save. Try again." };
+    }
+
+    revalidatePath("/admin/businesses");
+
+    return { error: null };
+}
