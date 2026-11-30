@@ -3,123 +3,102 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
-import { businessHasPro, businessTier } from "@/lib/billing";
-import { readRepeatVisits } from "@/lib/repeat-visits";
-import { RepeatVisitsPanel } from "./repeat-visits-panel";
-import { createClient } from "@/utils/supabase/server";
-import { AnalyticsHowItWorks } from "./how-it-works";
 import { Skeleton } from "@/components/ui/skeleton";
+import { businessTier } from "@/lib/billing";
+import {
+    comparedWithBefore,
+    londonDay,
+    periodFrom,
+    periods,
+    quietestDay,
+    rangeFor,
+    turnUpLine,
+    type PeriodId,
+} from "@/lib/how-its-going";
+import { readRepeatVisits } from "@/lib/repeat-visits";
+import { createClient } from "@/utils/supabase/server";
+import { Charts, type Step } from "./how-its-going";
+import { RepeatVisitsPanel } from "./repeat-visits-panel";
 
-import { PeriodSummary, type BusinessAnalytics } from "@/components/business-period-summary";
+// How it's going (docs/restyle/mockups/69-dashboard-analytics.html).
+//
+// The rule the whole page is built on: never show a number the data
+// cannot back. Where a figure would be a guess the section says so in
+// plain words instead, and a business with nothing yet sees a page
+// that looks finished rather than a wall of zeros.
 
-type AnalyticsPageProps = {
-    params: Promise<{
-        businessId: string;
-    }>;
+type PageProps = {
+    params: Promise<{ businessId: string }>;
+    searchParams: Promise<{ show?: string }>;
 };
 
 type OfferRow = {
     id: string;
     title: string;
-    max_redemptions: number | null;
     redemption_count: number;
     approval_status: string;
 };
 
-type RedemptionRow = {
-    offer_id: string;
-    used_at: string | null;
-};
+const CARD = "flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]";
+const HEADING = "m-0 font-heading text-[22px] font-extrabold";
+const CAPTION = "m-0 text-[15px] leading-[1.5] text-[#D9D4C8]";
 
 function LoadingState() {
     return (
-        <div>
-            <div>
-                <div className="flex items-end justify-between">
-                    <div>
-                        <Skeleton className="h-5 w-40 rounded-lg" />
-                        <Skeleton className="mt-3 h-10 w-64 rounded-lg" />
-                        <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-lg" />
-                    </div>
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <div className="flex flex-col gap-3">
+                <Skeleton className="h-10 w-72 rounded-2xl" />
+                <Skeleton className="h-5 w-96 max-w-full rounded-lg" />
+                <Skeleton className="h-11 w-full max-w-[460px] rounded-full" />
+            </div>
 
-                    <Skeleton className="hidden h-9 w-40 rounded-lg sm:block" />
-                </div>
+            {/* The hero, which is the shape people wait for. */}
+            <Skeleton className="h-[176px] w-full rounded-[28px]" />
 
-                <div className="mt-10 grid gap-5 md:grid-cols-3">
-                    {[1, 2, 3].map((item) => (
-                        <div
-                            key={item}
-                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
-                        >
-                            <Skeleton className="h-4 w-32 rounded-lg" />
-                            <Skeleton className="mt-4 h-12 w-20 rounded-lg" />
-                        </div>
-                    ))}
-                </div>
+            {[1, 2, 3].map((one) => (
+                <Skeleton key={one} className="h-[240px] w-full rounded-[24px]" />
+            ))}
 
-                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
-                    <Skeleton className="h-6 w-48 rounded-lg" />
-                    <Skeleton className="mt-5 h-2 w-full rounded-full" />
-                    <Skeleton className="mt-3 h-4 w-72 rounded-lg" />
-                </div>
-
-                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
-                    <Skeleton className="h-6 w-64 rounded-lg" />
-
-                    <div className="mt-6 space-y-5">
-                        {[1, 2, 3].map((item) => (
-                            <div key={item}>
-                                <div className="flex items-center justify-between">
-                                    <Skeleton className="h-5 w-48 rounded-lg" />
-                                    <Skeleton className="h-5 w-20 rounded-lg" />
-                                </div>
-
-                                <Skeleton className="mt-4 h-2 w-full rounded-full" />
-                                <Skeleton className="mt-3 h-4 w-80 max-w-full rounded-lg" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
+            <div className="flex flex-wrap gap-6">
+                {[1, 2, 3].map((one) => (
+                    <Skeleton key={one} className="h-[104px] flex-[1_1_180px] rounded-[24px]" />
+                ))}
             </div>
         </div>
     );
 }
 
-function statusBadgeClass(status: string) {
-    if (status === "approved") {
-        return "border-emerald-200 bg-emerald-100 text-emerald-800";
-    }
-
-    if (status === "rejected") {
-        return "border-red-200 bg-red-100 text-red-800";
-    }
-
-    if (status === "suspended") {
-        return "border-slate-200 bg-slate-100 text-slate-700";
-    }
-
-    return "border-amber-200 bg-amber-100 text-amber-800";
+function Tile({ value, label, note }: { value: number; label: string; note?: string }) {
+    return (
+        <div className="flex flex-[1_1_180px] flex-col gap-1.5 rounded-[24px] bg-[#24221F] p-6">
+            <span className="font-heading text-[44px] font-extrabold leading-[0.95] tracking-[-1.5px] tabular-nums">
+                {value}
+            </span>
+            <span className="text-[15px] font-semibold">{label}</span>
+            {note && <span className="text-[13px] text-[#A8A39A]">{note}</span>}
+        </div>
+    );
 }
 
-async function AnalyticsContent({ params }: AnalyticsPageProps) {
+export default function AnalyticsPage(props: PageProps) {
+    return (
+        <Suspense fallback={<LoadingState />}>
+            <Analytics {...props} />
+        </Suspense>
+    );
+}
+
+async function Analytics({ params, searchParams }: PageProps) {
     await connection();
 
     const { businessId } = await params;
+    const { show } = await searchParams;
+    const period: PeriodId = periodFrom(show);
+
     const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-        redirect("/login");
-    }
+    if (!user) redirect("/login");
 
     const { data: membership } = await supabase
         .from("business_members")
@@ -134,398 +113,236 @@ async function AnalyticsContent({ params }: AnalyticsPageProps) {
 
     const { data: business } = await supabase
         .from("businesses")
-        .select("id, name")
+        .select("id, name, created_at")
         .eq("id", businessId)
         .single();
 
-    if (!business) {
-        notFound();
-    }
+    if (!business) notFound();
 
-    const { data: analytics, error: analyticsError } = await supabase.rpc("business_analytics", {
-        requested_business_id: businessId,
-        days: 30,
-    });
+    const today = londonDay(new Date());
+    const joined = londonDay(new Date(business.created_at));
+    const range = rangeFor(period, today, joined);
+    const word = periods.find((p) => p.id === period)?.word ?? "";
 
-    const [{ data: followerCount }, hasPro, tier, { data: repeatRows }] = await Promise.all([
-        supabase.rpc("business_follower_count", { requested_business_id: businessId }),
-        businessHasPro(supabase, businessId).catch(() => false),
-        businessTier(supabase, businessId).catch(() => "free" as const),
-        // The one number a loyalty app can't print. Three months is the
-        // quarter a business talks in.
-        supabase.rpc("business_repeat_visits", { requested_business_id: businessId, months: 3 }),
-    ]);
+    const [{ data: figures, error }, tier, { data: repeatRows }, { data: programs }] =
+        await Promise.all([
+            supabase.rpc("business_analytics_range", {
+                requested_business_id: businessId,
+                from_day: range.from,
+                to_day: range.to,
+            }),
+            businessTier(supabase, businessId).catch(() => "free" as const),
+            supabase.rpc("business_repeat_visits", { requested_business_id: businessId, months: 3 }),
+            supabase
+                .from("loyalty_programs")
+                .select("id")
+                .eq("business_id", businessId)
+                .limit(1),
+        ]);
+
+    if (error) console.error("How it's going: failed to load", error);
+
+    const totals = (figures?.totals ?? {}) as Record<string, { current: number; previous: number }>;
+    const sources = (figures?.sources ?? {}) as Record<string, number>;
+    const byDay = (figures?.busiest ?? {}) as Record<number, number>;
+
+    const of = (metric: string) => totals[metric]?.current ?? 0;
+    const before = (metric: string) => totals[metric]?.previous ?? 0;
+
+    // Who came in because of Promotello: an offer used, or a stamp
+    // given. Not deduplicated per person -- a stamp is per card and a
+    // redemption per user, and a guest card has no account at all, so
+    // there is no key the two share. "How we count" says so.
+    const cameIn = of("used") + of("loyalty_stamps");
+    const cameInBefore = before("used") + before("loyalty_stamps");
+
+    const sawYourPage = of("profile_views") + of("offer_views");
+    const grabbed = of("claims");
+    const tapped = of("taps");
+
+    const hasCard = (programs ?? []).length > 0;
+    const thisPeriod = period === "joined" ? "since you joined" : `this ${word}`;
+
+    // Taps have only been recorded since the tracking was added, so
+    // the step is left out until there is something in it rather than
+    // shown as a flat zero between two real numbers.
+    const steps: Step[] = [
+        { label: "Saw your page", value: sawYourPage },
+        ...(tapped > 0 ? [{ label: "Tapped something", value: tapped }] : []),
+        { label: "Grabbed an offer", value: grabbed },
+        { label: "Used it", value: of("used") },
+    ];
+
+    const found: Step[] = [
+        { label: "Instagram bio", value: sources.bio ?? 0 },
+        { label: "Posters", value: sources.posters ?? 0 },
+        { label: "Shared links", value: sources.share ?? 0 },
+        { label: "Everywhere else", value: sources.elsewhere ?? 0 },
+    ];
+
+    const quiet = quietestDay(byDay, range.days);
+    const comparison = comparedWithBefore(cameIn, cameInBefore, word, range.comparable);
+
+    const offers = ((await supabase
+        .from("offers")
+        .select("id, title, redemption_count, approval_status")
+        .eq("business_id", businessId)
+        .order("redemption_count", { ascending: false })).data ?? []) as OfferRow[];
 
     const repeatVisits = readRepeatVisits(repeatRows);
 
-    if (analyticsError) {
-        console.error("Analytics: failed to load summary", analyticsError);
-    }
-
-    const { count: activeOffers } = await supabase
-        .from("offers")
-        .select("id", { count: "exact", head: true })
-        .eq("business_id", businessId)
-        .eq("approval_status", "approved");
-
-    const { data: offerRows } = await supabase
-        .from("offers")
-        .select(
-            "id, title, max_redemptions, redemption_count, approval_status",
-        )
-        .eq("business_id", businessId)
-        .order("redemption_count", { ascending: false });
-
-    const offers = (offerRows ?? []) as OfferRow[];
-    const offerIds = offers.map((offer) => offer.id);
-
-    let redemptions: RedemptionRow[] = [];
-
-    if (offerIds.length > 0) {
-        const { data: redemptionRows } = await supabase
-            .from("offer_redemptions")
-            .select("offer_id, used_at")
-            .in("offer_id", offerIds);
-
-        redemptions = (redemptionRows ?? []) as RedemptionRow[];
-    }
-
-    const totalRedemptions = redemptions.length;
-
-    const usedRedemptions = redemptions.filter(
-        (redemption) => redemption.used_at !== null,
-    ).length;
-
-    const unusedRedemptions = totalRedemptions - usedRedemptions;
-
-    const usageRate =
-        totalRedemptions > 0
-            ? Math.round((usedRedemptions / totalRedemptions) * 100)
-            : 0;
-
-    const offerStats = offers.map((offer) => {
-        const offerRedemptions = redemptions.filter(
-            (redemption) => redemption.offer_id === offer.id,
-        );
-
-        const usedCount = offerRedemptions.filter(
-            (redemption) => redemption.used_at !== null,
-        ).length;
-
-        const remaining =
-            offer.max_redemptions === null
-                ? null
-                : Math.max(
-                    offer.max_redemptions - offer.redemption_count,
-                    0,
-                );
-
-        const offerUsageRate =
-            offer.max_redemptions && offer.max_redemptions > 0
-                ? Math.min(
-                    Math.round(
-                        (offer.redemption_count / offer.max_redemptions) * 100,
-                    ),
-                    100,
-                )
-                : 0;
-
-        return {
-            ...offer,
-            totalRedemptions: offerRedemptions.length,
-            usedCount,
-            remaining,
-            offerUsageRate,
-        };
-    });
-
     return (
-        <div className="text-brand-ink">
-            <div>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            How it&apos;s going
-                        </p>
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <div className="flex flex-col gap-3">
+                <h1 className="m-0 font-heading text-[40px] font-extrabold leading-[1] tracking-[-1.5px]">
+                    How it&apos;s going
+                </h1>
+                <p className={CAPTION}>Linktree counts clicks. This counts who walked in.</p>
 
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                            {business.name}
-                        </h1>
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
+                        Show
+                    </span>
 
-                        <p className="mt-3 max-w-2xl text-brand-ink/65">
-                            Who found you, what they claimed and what they came back for.
-                            It is how you tell which offer is worth repeating and which
-                            poster spot has earned its place.
-                        </p>
-                    </div>
-
-                    <div className="shrink-0">
-                        <AnalyticsHowItWorks />
-                    </div>
+                    {periods.map((one) => (
+                        <Link
+                            key={one.id}
+                            href={`/business/${businessId}/analytics?show=${one.id}`}
+                            aria-current={one.id === period ? "page" : undefined}
+                            className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-[15px] font-semibold ${
+                                one.id === period
+                                    ? "border-brand-paper bg-brand-paper text-brand-ink"
+                                    : "border-[#4A463F] text-brand-paper"
+                            }`}
+                        >
+                            {one.label}
+                        </Link>
+                    ))}
                 </div>
+            </div>
 
-                {analytics && <PeriodSummary analytics={analytics as BusinessAnalytics} />}
+            <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[28px] bg-brand-accent px-9 py-8 text-brand-ink">
+                <span className="font-heading text-[120px] font-extrabold leading-[0.82] tracking-[-5px] tabular-nums">
+                    {cameIn}
+                </span>
 
-                <h2 className="mt-12 text-xl font-semibold">All time</h2>
+                <div className="flex flex-[1_1_280px] flex-col gap-1.5">
+                    <h2 className="m-0 font-heading text-[34px] font-extrabold leading-[1] tracking-[-1px]">
+                        {cameIn === 1 ? "person" : "people"} walked in because of Promotello{" "}
+                        {thisPeriod}.
+                    </h2>
 
-                <section className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="border-brand-ink/10">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-brand-ink/70">
-                                Active offers
-                            </CardTitle>
-                        </CardHeader>
+                    <span className="text-[16px] font-medium">
+                        That&apos;s offers used and stamps given.{comparison ? ` ${comparison}` : ""}
+                    </span>
+                </div>
+            </section>
 
-                        <CardContent>
-                            <p className="text-4xl font-semibold">
-                                {activeOffers ?? 0}
-                            </p>
-                        </CardContent>
-                    </Card>
+            <Charts
+                steps={steps}
+                stepsCaption={`How many people got to each step ${thisPeriod}.`}
+                turnUp={turnUpLine(grabbed, of("used"))}
+                found={found}
+                foundCaption={`Visits to your page ${thisPeriod}, by where the visit started.`}
+                foundNote={
+                    (sources.bio ?? 0) === 0
+                        ? "Instagram visits have only been told apart since 30 November 2026. Before that they are in Everywhere else."
+                        : null
+                }
+                byDay={byDay}
+                daysCaption={`People through the door ${thisPeriod}, by day of the week.`}
+                enoughDays={range.days >= 14}
+            />
 
-                    <Card className="border-brand-ink/10">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-brand-ink/70">
-                                Total claims
-                            </CardTitle>
-                        </CardHeader>
-
-                        <CardContent>
-                            <p className="text-4xl font-semibold">
-                                {totalRedemptions}
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-brand-ink/10">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-brand-ink/70">
-                                Used claims
-                            </CardTitle>
-                        </CardHeader>
-
-                        <CardContent>
-                            <p className="text-4xl font-semibold">
-                                {usedRedemptions}
-                            </p>
-
-                            <p className="mt-2 text-sm text-brand-ink/70">
-                                {unusedRedemptions} awaiting use
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-brand-ink/10">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-brand-ink/70">
-                                Followers
-                            </CardTitle>
-                        </CardHeader>
-
-                        <CardContent>
-                            <p className="text-4xl font-semibold">
-                                {followerCount ?? 0}
-                            </p>
-
-                            <p className="mt-2 text-sm text-brand-ink/70">
-                                {hasPro ? (
-                                    "Emailed when a new offer goes live"
-                                ) : (
-                                    <Link href={`/business/${businessId}/billing`} className="font-medium text-brand-accent-text hover:underline">
-                                        Email them new offers on Pro
-                                    </Link>
-                                )}
-                            </p>
-                        </CardContent>
-                    </Card>
-                </section>
-
-                <RepeatVisitsPanel
-                    report={repeatVisits}
-                    businessId={businessId}
-                    detailed={tier === "growth"}
+            <div className="flex flex-wrap gap-6">
+                <Tile
+                    value={repeatVisits?.returned ?? 0}
+                    label="came back for more"
+                    note="Used a second offer or stamp"
                 />
 
-                <Card className="mt-8 border-brand-ink/10">
-                    <CardHeader>
-                        <CardTitle>Redemption completion</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-brand-ink/70">
-                                Used claims
-                            </span>
-
-                            <span className="font-semibold">
-                                {usageRate}%
-                            </span>
-                        </div>
-
-                        <Progress value={usageRate} className="mt-3 h-2" />
-
-                        <p className="mt-3 text-sm text-brand-ink/70">
-                            {usedRedemptions} of {totalRedemptions} claims have been
-                            marked as used.
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card className="mt-8 border-brand-ink/10">
-                    <CardHeader>
-                        <p className="text-sm font-medium text-brand-accent-text">
-                            Offer performance
-                        </p>
-
-                        <CardTitle>Your offers</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        {offerStats.length === 0 ? (
-                            <Alert kind="info">
-                                <AlertTitle>No offer data yet</AlertTitle>
-
-                                <AlertDescription>
-                                    Create an offer to start tracking its performance.
-                                </AlertDescription>
-                            </Alert>
-                        ) : (
-                            <div className="space-y-5">
-                                {offerStats.map((offer) => (
-                                    <div key={offer.id}>
-                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                            <div>
-                                                <h3 className="font-semibold">
-                                                    {offer.title}
-                                                </h3>
-
-                                                <Badge
-                                                    variant="outline"
-                                                    className={`mt-2 capitalize ${statusBadgeClass(
-                                                        offer.approval_status,
-                                                    )}`}
-                                                >
-                                                    {offer.approval_status}
-                                                </Badge>
-                                            </div>
-
-                                            <p className="font-semibold text-brand-accent-text">
-                                                {offer.totalRedemptions}{" "}
-                                                {offer.totalRedemptions === 1
-                                                    ? "claim"
-                                                    : "claims"}
-                                            </p>
-                                        </div>
-
-                                        <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
-                                            <div>
-                                                <p className="text-brand-ink/70">Used</p>
-                                                <p className="mt-1 font-semibold">
-                                                    {offer.usedCount}
-                                                </p>
-                                            </div>
-
-                                            <div>
-                                                <p className="text-brand-ink/70">
-                                                    Awaiting use
-                                                </p>
-                                                <p className="mt-1 font-semibold">
-                                                    {offer.totalRedemptions - offer.usedCount}
-                                                </p>
-                                            </div>
-
-                                            <div>
-                                                <p className="text-brand-ink/70">
-                                                    Remaining
-                                                </p>
-                                                <p className="mt-1 font-semibold">
-                                                    {offer.remaining === null
-                                                        ? "Unlimited"
-                                                        : offer.remaining}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {offer.max_redemptions !== null && (
-                                            <div className="mt-4">
-                                                <div className="flex justify-between text-xs text-brand-ink/70">
-                                                    <span>Usage limit</span>
-                                                    <span>
-                                                        {offer.redemption_count} of{" "}
-                                                        {offer.max_redemptions}
-                                                    </span>
-                                                </div>
-
-                                                <Progress
-                                                    value={offer.offerUsageRate}
-                                                    className="mt-2 h-2"
-                                                />
-                                            </div>
-                                        )}
-
-                                        <Separator className="mt-5" />
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                <Card className="mt-8 border-brand-ink/10">
-                    <CardHeader>
-                        <CardTitle>Quick actions</CardTitle>
-                    </CardHeader>
-
-                    <CardContent className="flex flex-wrap gap-3">
-                        <Button
-                            render={
-                                <Link
-                                    href={`/business/${businessId}/offers/new`}
-                                />
-                            }
-                            nativeButton={false}
-                            variant="default"
-                            size="sm"
-                        >
-                            Create offer
-                        </Button>
-
-                        <Button
-                            render={
-                                <Link
-                                    href={`/business/${businessId}/redemptions`}
-                                />
-                            }
-                            nativeButton={false}
-                            variant="outline"
-                            size="sm"
-                        >
-                            View redemptions
-                        </Button>
-
-                        <Button
-                            render={
-                                <Link href={`/business/${businessId}/offers`} />
-                            }
-                            nativeButton={false}
-                            variant="outline"
-                            size="sm"
-                        >
-                            Manage offers
-                        </Button>
-                    </CardContent>
-                </Card>
+                {hasCard && (
+                    <>
+                        <Tile value={of("loyalty_stamps")} label="stamps given" />
+                        <Tile value={of("rewards")} label="rewards earned" />
+                    </>
+                )}
             </div>
-        </div>
-    );
-}
 
-export default function AnalyticsPage({
-    params,
-}: AnalyticsPageProps) {
-    return (
-        <Suspense fallback={<LoadingState />}>
-            <AnalyticsContent params={params} />
-        </Suspense>
+            {quiet && (
+                <section className="flex flex-col gap-3.5 rounded-[24px] bg-[#24221F] p-6 text-brand-paper">
+                    <h2 className="m-0 font-heading text-[24px] font-extrabold leading-[1.02] tracking-[-0.5px]">
+                        Try this
+                    </h2>
+                    <p className={CAPTION}>
+                        {quiet.day}s are one of your quietest days. An offer that only runs
+                        on {quiet.day}s could fill it.
+                    </p>
+
+                    <div className="flex">
+                        <Link
+                            href={`/business/${businessId}/offers/new?day=${quiet.index}`}
+                            className="inline-flex min-h-11 items-center self-start rounded-full bg-brand-paper px-[18px] text-[15px] font-semibold text-brand-ink"
+                        >
+                            Drop a {quiet.day} offer
+                        </Link>
+                    </div>
+                </section>
+            )}
+
+            <section className={CARD}>
+                <h2 className={HEADING}>Offer by offer</h2>
+
+                {offers.length === 0 ? (
+                    <p className={CAPTION}>
+                        No offers yet. The first one is what gives the rest of this page
+                        something to count.
+                    </p>
+                ) : (
+                    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                        {offers.map((offer) => (
+                            <li key={offer.id} className="flex items-center justify-between gap-4">
+                                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                                    {offer.title}
+                                </span>
+                                <span className="whitespace-nowrap text-[15px] text-[#D9D4C8] tabular-nums">
+                                    {offer.redemption_count} grabbed
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
+
+            <RepeatVisitsPanel report={repeatVisits} businessId={businessId} detailed={tier === "growth"} />
+
+            <section className={CARD}>
+                <h2 className={HEADING}>How we count</h2>
+
+                <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                    <li>
+                        <strong className="text-brand-paper">Walked in</strong> is offers
+                        used plus stamps given. Somebody who uses an offer and collects a
+                        stamp on the same visit counts twice — a stamp belongs to a card
+                        and an offer to an account, and a guest card has no account, so
+                        there is nothing the two share to join them by.
+                    </li>
+                    <li>
+                        <strong className="text-brand-paper">Saw your page</strong> counts
+                        every view of your page and your offers, not every person.
+                    </li>
+                    <li>
+                        <strong className="text-brand-paper">Where they found you</strong>{" "}
+                        is read from the link they arrived on: a poster scan, a shared
+                        link, or your link-in-bio. A visit we cannot place goes in
+                        Everywhere else.
+                    </li>
+                    <li>
+                        <strong className="text-brand-paper">Days and weeks</strong> are
+                        London ones, and a week starts on Monday.
+                    </li>
+                </ul>
+            </section>
+        </div>
     );
 }
