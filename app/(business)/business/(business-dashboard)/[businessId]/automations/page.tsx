@@ -22,11 +22,21 @@ export const metadata: Metadata = { title: "On autopilot", robots: { index: fals
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
-    searchParams?: Promise<{ saved?: string; error?: string }>;
+    searchParams?: Promise<{ saved?: string; error?: string; kind?: string }>;
 };
 
 // Named, because calling Date.now() straight from a render is an
 // impure call and the linter says so.
+// The error, in words. The query carries a message for a bad
+// placeholder and a code for the rest.
+function problemWas(error: string | undefined) {
+    if (!error) return null;
+    if (error === "save") return "That didn't save. Try it once more.";
+    if (error === "invalid") return "Check the reward and the days.";
+    if (error === "terms") return "Those terms are too long.";
+    return error;
+}
+
 function thirtyDaysAgo() {
     return new Date(Date.now() - 30 * 86_400_000).toISOString();
 }
@@ -59,7 +69,7 @@ function MessageCard({
     allowed,
     needsCard,
     sample,
-    open,
+    saidIt,
 }: {
     businessId: string;
     kind: AutomationKind;
@@ -69,7 +79,8 @@ function MessageCard({
     allowed: boolean;
     needsCard: boolean;
     sample: Partial<Record<Placeholder, string>>;
-    open: boolean;
+    // What just happened to this one, if anything.
+    saidIt: { saved: boolean; problem: string | null };
 }) {
     const shape = automationDetails[kind];
     const on = isOn(kind, saved);
@@ -134,6 +145,16 @@ function MessageCard({
                 </form>
             </div>
 
+            {saidIt.saved && (
+                <p className="text-[15px] leading-[1.45] text-brand-accent">Saved.</p>
+            )}
+
+            {saidIt.problem && (
+                <p role="alert" className="text-[15px] leading-[1.45] text-[#FFD9D2]">
+                    {saidIt.problem}
+                </p>
+            )}
+
             {needsCard ? (
                 <p className="text-[15px] leading-[1.45] text-[#A8A39A]">
                     Needs a stamp card.{" "}
@@ -151,14 +172,14 @@ function MessageCard({
                         {words}
                     </span>
 
-                    <details open={open} className="flex-none">
+                    <details className="flex-none open:w-full open:basis-full">
                         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold">
                             Change the words
                         </summary>
 
                         <form
                             action={saveAutomation}
-                            className="mt-3 flex w-full flex-col gap-3.5 rounded-[18px] bg-brand-ink p-4"
+                            className="mt-3 flex w-full min-w-0 flex-col gap-3.5 rounded-[18px] bg-brand-ink p-4"
                         >
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="kind" value={kind} />
@@ -287,24 +308,6 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
                 </p>
             </header>
 
-            {search?.saved && (
-                <p className="rounded-[14px] bg-[#24221F] px-4 py-3 text-[15px] text-brand-paper">
-                    Saved.
-                </p>
-            )}
-
-            {search?.error && (
-                <p role="alert" className="rounded-[14px] bg-[#4A1F1A] px-4 py-3 text-[15px] text-[#FFD9D2]">
-                    {search.error === "save"
-                        ? "That didn't save. Try it once more."
-                        : search.error === "invalid"
-                            ? "Check the reward and the days."
-                            : search.error === "terms"
-                                ? "Those terms are too long."
-                                : search.error}
-                </p>
-            )}
-
             <div className="flex flex-wrap items-start gap-6">
                 <div className="flex min-w-0 flex-[3_1_440px] flex-col gap-4">
                     <section className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
@@ -331,7 +334,10 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
                                         allowed={allows(kind)}
                                         needsCard={shape.card && !hasStampCard}
                                         sample={sample}
-                                        open={search?.saved === kind}
+                                        saidIt={{
+                                            saved: search?.saved === kind,
+                                            problem: search?.kind === kind ? problemWas(search?.error) : null,
+                                        }}
                                     />
                                 );
                             })}

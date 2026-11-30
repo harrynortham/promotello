@@ -34,7 +34,7 @@ export async function saveAutomation(formData: FormData) {
     const wrong = message ? whatIsWrongWith(message) : null;
 
     if (wrong) {
-        redirect(`${path}?error=${encodeURIComponent(wrong)}#${kind}`);
+        redirect(`${path}?error=${encodeURIComponent(wrong)}&kind=${kind}#${kind}`);
     }
     const imageUrl = String(formData.get("imageUrl") ?? "").trim();
 
@@ -45,11 +45,11 @@ export async function saveAutomation(formData: FormData) {
             !(validDays >= 7 && validDays <= 90) ||
             !(inactiveDays >= 30 && inactiveDays <= 365))
     ) {
-        redirect(`${path}?error=invalid#${kind}`);
+        redirect(`${path}?error=invalid&kind=${kind}#${kind}`);
     }
 
     if (terms.length > 500) {
-        redirect(`${path}?error=terms#${kind}`);
+        redirect(`${path}?error=terms&kind=${kind}#${kind}`);
     }
 
     // RLS checks the caller is an admin. It does not check the plan, and
@@ -76,5 +76,5 @@ export async function saveAutomation(formData: FormData) {
         updated_at: new Date().toISOString(),
     });
 
-    redirect(error ? `${path}?error=save#${kind}` : `${path}?saved=${kind}#${kind}`);
+    redirect(error ? `${path}?error=save&kind=${kind}#${kind}` : `${path}?saved=${kind}#${kind}`);
 }
