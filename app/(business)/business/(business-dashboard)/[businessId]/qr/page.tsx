@@ -299,7 +299,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {pointed && !error && (
-                    <Alert kind="info" className="mt-8">
+                    <Alert kind="success" className="mt-8">
                         <AlertTitle>That poster works again</AlertTitle>
                         <AlertDescription>
                             The code now opens what you picked. Nothing to reprint &mdash; the
@@ -309,7 +309,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                 )}
 
                 {restored && !error && (
-                    <Alert kind="info" className="mt-8">
+                    <Alert kind="success" className="mt-8">
                         <AlertTitle>Poster brought back</AlertTitle>
                         <AlertDescription>
                             It is back in your posters below, and you can point it at

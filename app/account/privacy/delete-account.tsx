@@ -26,7 +26,7 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
             </ul>
 
             {blockers.length > 0 && (
-                <Alert kind="info">
+                <Alert kind="warning">
                     <AlertTitle>First, sort out these businesses</AlertTitle>
                     <AlertDescription>
                         <ul className="mt-2 space-y-2">
@@ -59,8 +59,8 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
 
             {deleted.length > 0 && (
                 <p className="rounded-xl bg-destructive/5 p-4 text-sm leading-6">
-                    These businesses only you run will be closed: they come off the
-                    directory, nobody new can join their stamp cards, and the stamps
+                    These businesses only you run will be closed: their pages come
+                    down, nobody new can join their stamp cards, and the stamps
                     and vouchers their customers hold stay intact.{" "}
                     <strong>{deleted.map((item) => item.business_name).join(", ")}</strong>.
                 </p>

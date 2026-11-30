@@ -49,15 +49,28 @@ test("no copy promises a directory while it is switched off", () => {
     for (const path of [...filesUnder("app"), ...filesUnder("components")]) {
         if (INTERNAL(path)) continue;
 
+        // A JSX comment runs over several lines and only the first
+        // carries the /*, so the rest have to be tracked rather than
+        // matched -- that is where two of these were hiding.
+        let inComment = false;
+
         for (const line of readFileSync(path, "utf8").split("\n")) {
+            if (inComment) {
+                if (line.includes("*/")) inComment = false;
+                continue;
+            }
+
+            if (/\/\*/.test(line) && !line.includes("*/")) inComment = true;
             const code = line.replace(/\/\/.*$/, "").replace(/\/\*.*$/, "");
             if (!/directory/i.test(code)) continue;
             // The flag itself, and the routes it guards, are not copy.
             if (/DIRECTORY_ENABLED|from "@\/lib\/features"/.test(code)) continue;
-            // Only words a person reads: inside quotes or a template,
-            // and "directory" as a word rather than the start of an
-            // identifier like directorySheet.
-            if (!/["'`][^"'`]*\bdirectory\b/i.test(code)) continue;
+            // Prose in JSX is not quoted, which is how "We check
+            // every page before it goes on the directory" survived
+            // the first pass. Any line that still says the word
+            // counts; \b at both ends keeps identifiers like
+            // directorySheet out of it.
+            if (!/\bdirectory\b/i.test(code)) continue;
 
             promises.push(`${path}: ${code.trim().slice(0, 72)}`);
         }

@@ -77,7 +77,7 @@ async function Outbox({ searchParams }: PageProps) {
             )}
 
             {!sender && (
-                <Alert kind="info" className="mt-6">
+                <Alert kind="warning" className="mt-6">
                     <AlertTitle>Outreach has no sender yet</AlertTitle>
                     <AlertDescription>
                         Set <code>{OUTREACH_FROM}</code> to an address on its own

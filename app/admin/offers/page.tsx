@@ -487,7 +487,7 @@ export default function AdminOffersPage() {
 
                                         <CardContent>
                                             {!businessLive && (
-                                                <Alert kind="info" className="mb-5">
+                                                <Alert kind="warning" className="mb-5">
                                                     <AlertTitle>Approve the business first</AlertTitle>
 
                                                     <AlertDescription>

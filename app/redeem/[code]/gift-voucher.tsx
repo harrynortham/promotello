@@ -92,7 +92,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
             )}
 
             {done && gift.used_at && (
-                <Alert kind="info" className="mt-5">
+                <Alert kind="success" className="mt-5">
 <AlertTitle>Gift used</AlertTitle>
                     <AlertDescription>Give them: {gift.reward}.</AlertDescription>
                 </Alert>

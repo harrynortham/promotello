@@ -26,7 +26,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
     if (joined) {
         return (
-            <Alert kind="info">
+            <Alert kind="success">
 <AlertTitle>You&apos;re on the list</AlertTitle>
                 <AlertDescription>
                     We&apos;ll email you as soon as Promotello opens near you. In the meantime, take a look at{" "}

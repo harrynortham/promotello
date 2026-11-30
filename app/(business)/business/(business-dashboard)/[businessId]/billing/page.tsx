@@ -201,7 +201,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
             {checkout === "success" && !current && <WaitingForStripe />}
 
             {changed && (
-                <Alert kind="info" className="mt-8">
+                <Alert kind="success" className="mt-8">
                     <AlertTitle>Plan changed</AlertTitle>
                     <AlertDescription>
                         You&apos;re moving to {plans[changed as PlanKey]?.name ?? "your new plan"}. Stripe
