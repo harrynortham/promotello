@@ -109,7 +109,7 @@ it cannot be read two ways before reusing the words.
 been here, and it matches the home page hero. Offered unchanged to a
 signed-in customer it stops being plain — they have an account, so
 "your free page" can read as the page they already have rather than one
-for a shop they may not run.
+for a business they may not run.
 
 The fix is a label above it rather than different words in it:
 

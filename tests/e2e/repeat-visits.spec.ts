@@ -258,7 +258,7 @@ test("the panel says the sentence on Growth, and sells it on Pro", async ({ brow
             timeout: 60_000,
         });
         await expect(staff.getByText("Sent by Promotello", { exact: true })).toBeVisible();
-        await expect(staff.getByText(/joining at the counter is already in the shop/)).toBeVisible();
+        await expect(staff.getByText(/joining while they are with you is already a visit/)).toBeVisible();
     } finally {
         await client.from("subscriptions").update({ tier: null }).eq("business_id", businessId);
         for (const id of made.programs) await client.from("loyalty_programs").delete().eq("id", id);

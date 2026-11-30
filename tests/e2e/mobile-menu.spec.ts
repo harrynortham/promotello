@@ -104,7 +104,7 @@ test("signed out, the menu ends with the sticker, the main button and a way back
     await expect(menu.getByRole("link", { name: "View my page" })).toHaveCount(0);
 });
 
-test("signed in, the menu ends with who you are and a way to your shop", async ({ page, browser }) => {
+test("signed in, the menu ends with who you are and a way to your place", async ({ page, browser }) => {
     await page.goto("/pricing");
     await page.getByRole("button", { name: "Menu", exact: true }).click();
 

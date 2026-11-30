@@ -492,11 +492,11 @@ export function lifecycleEmail(
             title,
             paragraphs: [
                 unsent
-                    ? `${hello}Nothing on your page is public yet. It comes to us on its own once it has a description, an address and your opening hours — there is a little to finish first: ${list}.`
+                    ? `${hello}Nothing on your page is public yet. It goes live on its own once it has a description, an address and your opening hours — there is a little to finish first: ${list}.`
                     : remaining.length === 1
                         ? `Your page is set up apart from one thing: ${remaining[0]}.`
                         : `Your page is set up, but it stays quiet until the rest is done: ${list}.`,
-                "Each one takes a few minutes, and you can stop after any of them. New offers are checked by our team before they appear, usually the same day.",
+                "Each one takes a few minutes, and you can stop after any of them. Your offers go up the moment you publish them.",
             ],
             action: { label: next.action, url: absoluteUrl(next.path) },
             ...tipsFooter(optOutToken),

@@ -105,7 +105,7 @@ Do not copy these.
 
 Lime is a fill and a highlight. It is never text on a light background and never has white text on it. On dark backgrounds lime text is fine.
 
-Shop accent colours (ink text on all of them): Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. The stamp card uses the same eight. The dashboard always uses lime.
+Accent colours (ink text on all of them): Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. The stamp card uses the same eight. The dashboard always uses lime.
 
 ## Type and shape
 

@@ -112,7 +112,11 @@ test("the nudge names what is missing rather than a button to press", () => {
     assert.doesNotMatch(notReady!.subject, /one click/);
     assert.doesNotMatch(notReady!.text, /send it to us/i);
     assert.match(notReady!.text, /a little to finish first/);
-    assert.match(notReady!.text, /comes to us on its own/);
+    // It goes live on its own now rather than coming to us
+    // (20270409090000), and the nudge has to say the true one.
+    assert.match(notReady!.text, /goes live on its own/);
+    assert.doesNotMatch(notReady!.text, /until we.ve checked/i);
+    assert.doesNotMatch(notReady!.text, /checked by our team/i);
 });
 
 // A stamp card is part of Pro, and enforce_loyalty_plan will not let a

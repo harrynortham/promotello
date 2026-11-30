@@ -71,7 +71,7 @@ function PhoneMock() {
         >
             <div className="flex flex-col gap-3 rounded-[26px] bg-brand-paper p-3.5">
                 <div className="flex h-24 items-center justify-center rounded-2xl bg-[#24221F] text-xs font-semibold text-brand-paper/50">
-                    Your shopfront
+                    Your frontage
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-2xl bg-brand-ink px-4 py-3.5 text-brand-paper">

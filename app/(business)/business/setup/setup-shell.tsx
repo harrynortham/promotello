@@ -147,7 +147,7 @@ export function SetupShell({
                             ? "This is live. Everything you change here shows on it straight away."
                             : page.description && page.logoUrl && page.coverImageUrl
                                 ? "This is what customers see when they find you."
-                                : "It fills in as you go. Nothing is public until we've checked it."}
+                                : "It fills in as you go. It goes live once it has a description, an address and your hours."}
                     </p>
 
                     {pageHref && (

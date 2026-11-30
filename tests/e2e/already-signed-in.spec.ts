@@ -55,7 +55,7 @@ test.describe("a customer signed in", () => {
         // The chooser's no-shop state (docs/restyle/mockups/115): their
         // name and the one thing to do, not a form.
         await expect(
-            page.getByRole("heading", { name: /Let.s get your shop on the street/, level: 1 }),
+            page.getByRole("heading", { name: /Let.s get your place on the street/, level: 1 }),
         ).toBeVisible();
     });
 });
