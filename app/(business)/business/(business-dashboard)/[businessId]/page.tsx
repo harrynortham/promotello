@@ -487,7 +487,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
     const canScan = isLive && Boolean(posterOffer || loyaltyCount);
     const checklistDone = stepsLeft === 0;
-    const showScan = canScan && (checklistDone || search?.scan === "1");
+    // Always open for somebody on the team: scanning is the whole
+    // reason they are here, and the checklist it otherwise waits for
+    // is the owner's to finish, not theirs.
+    const showScan = canScan && (checklistDone || !canManage || search?.scan === "1");
 
     // Beside the checklist for an owner, and on its own for somebody
     // on the team, who gets no checklist -- it used to be nested
@@ -688,7 +691,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             </Button>
                         )}
 
-                        {stillSettingUp ? (
+                        {/* Nothing here for somebody on the team: a new
+                            offer is the owner's to write, and /offers/new
+                            turns them away anyway (docs/ACCOUNT-MENU.md). */}
+                        {canManage && (stillSettingUp ? (
                             bioLink && (
                                 <Button
                                     render={<Link href={bioLink} target="_blank" rel="noreferrer" />}
@@ -707,7 +713,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             >
                                 Drop an offer
                             </Button>
-                        )}
+                        ))}
                     </div>
                 </div>
 
