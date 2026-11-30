@@ -48,17 +48,27 @@ export function dashboardTabs({
         },
         {
             id: "offers",
-            label: "Offers",
-            items: [
-                { label: "Offers", path: "/offers" },
-                { label: "Used and stamped", path: "/redemptions" },
-                ...(eventsEnabled ? [{ label: "Events", path: "/events" }] : []),
-            ],
+            // Somebody on the team gets the counter and nothing else.
+            // Every write on this side of the dashboard is gated on
+            // 'admin' in the database -- offers, the stamp card, the
+            // business row, QR codes -- so the screens behind the
+            // other tabs are screens where every button fails. Mockup
+            // 123 says the same thing in words: straight to scanning,
+            // none of the settings they cannot change.
+            label: canManage ? "Offers" : "Used and stamped",
+            items: canManage
+                ? [
+                      { label: "Offers", path: "/offers" },
+                      { label: "Used and stamped", path: "/redemptions" },
+                      ...(eventsEnabled ? [{ label: "Events", path: "/events" }] : []),
+                  ]
+                : [{ label: "Used and stamped", path: "/redemptions" }],
         },
         {
             id: "customers",
             label: "Customers",
-            items: [
+            manageOnly: true,
+            items: canManage ? [
                 // "Stamp card", always (docs/RESTYLE-PLAN.md, item 6).
                 //
                 // Mockup 88 draws a "Customers" screen first -- a list
@@ -68,12 +78,13 @@ export function dashboardTabs({
                 { label: "Stamp card", path: "/loyalty" },
                 { label: "On autopilot", path: "/automations" },
                 { label: "How it's going", path: "/analytics" },
-            ],
+            ] : [],
         },
         {
             id: "page",
             label: "My page",
-            items: [
+            manageOnly: true,
+            items: canManage ? [
                 { label: "Your page", path: "/bio" },
                 {
                     label: "Business profile",
@@ -83,7 +94,7 @@ export function dashboardTabs({
                 },
                 { label: "Photos", path: "/photos" },
                 { label: "QR posters", path: "/qr" },
-            ],
+            ] : [],
         },
         {
             id: "more",

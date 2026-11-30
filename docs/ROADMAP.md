@@ -89,7 +89,7 @@ Three rules follow from this:
 
 1. **Standalone value first.** Every Phase 1 feature has to work for a business even if no other business in Bristol uses Promotello.
 2. **Density over reach.** 50 businesses on Gloucester Road beat 500 scattered across the UK. A customer who joins at one café needs to see ten more nearby.
-3. **Sell to groups as well as shops.** Business Improvement Districts and traders' associations can bring dozens of members in one deal.
+3. **Sell to groups as well as single places.** Business Improvement Districts and traders' associations can bring dozens of members in one deal.
 
 ## Positioning: what a loyalty app can't copy
 
@@ -100,7 +100,7 @@ wrong one, and this section says why and what follows from it.
 ### The asymmetry
 
 Every one of those tools sells software to **one shop**. The card only ever
-reaches people who already walked in; the shop brings its own customers and the
+reaches people who already walked in; the place brings its own customers and the
 software counts them. None of them has a demand side, and none of them can
 easily get one, because a demand side is local density — slow, unglamorous, and
 not something a competitor ships in a quarter.
@@ -117,7 +117,7 @@ to cheaper specialists. Split that list in two:
 
 - **Friction, not features — build these.** Wallet passes and joining without an
   account. Neither is a spec-sheet item: they decide whether the card is used at
-  all, because a signup form at a busy till kills the product. Card design,
+  all, because a signup form at a busy counter kills the product. Card design,
   multi-stamp and the switching kit come with them: cheap, and they close deals.
 - **Feature depth — park it.** Scratch-to-win, SMS credits, NFC hardware,
   spend-based points, VIP tiers, reward ladders, multiple cards, Zapier. Every
@@ -133,7 +133,7 @@ to cheaper specialists. Split that list in two:
    window — so someone deciding whether to try a café can see "5 stamps = a free
    coffee" and join **before** their first visit. Half built already
    (`loyalty-callout.tsx`, `loyalty-join.tsx`, the loyalty poster). What's
-   missing is loyalty in the listings and filters: *shops near you with a card
+   missing is loyalty in the listings and filters: *places near you with a card
    worth joining*.
 2. **One wallet for the street.** The customer pain in digital loyalty is
    fragmentation — a pass per shop, an app per chain. One place holding every
@@ -157,8 +157,8 @@ points that go into prize draws.
 
 That validates the appetite and warns against walking into Bristol BID pitching
 the same thing. Theirs is card-linked prize draws sold to councils; ours is
-stamps, offers and a directory sold to shops, with the BID as a route to many
-shops at once. Different buyer, different mechanic — say so explicitly in that
+stamps, offers and a directory sold to places, with the BID as a route to many
+places at once. Different buyer, different mechanic — say so explicitly in that
 meeting.
 
 ### The honest caveat
@@ -252,8 +252,8 @@ Said plainly so it is a decision rather than a drift:
 - **The whole loyalty parity list** — multiple cards, reward ladders,
   double-stamp days, spend-based points, VIP tiers, SMS, NFC, Zapier — stays
   parked, as before.
-- **Till integrations** stay in the far column. They matter to shops already on
-  Square, and we have no shops at all.
+- **Point-of-sale integrations** stay in the far column. They matter to businesses already on
+  Square, and we have no businesses at all.
 - **The passport trail and group/BID accounts** move behind track B's gate. A
   trail across businesses nobody visits is a feature with no users; it becomes
   obvious the moment cross-visits are non-zero.
@@ -356,7 +356,7 @@ Stamp Me, Square Loyalty and Loopy Loyalty are the loyalty tools a Bristol café
 | --- | --- | --- | --- | --- |
 | UK price per month | £39 Lite, £49 Pro, £129 Elite | £25 to £65 per location, by loyalty visits, plus Square POS | US$25, $69 or $95 | Free, £24 Pro, £39 Growth |
 | Free plan | No, 30-day trial | No, 30-day trial | No, 15-day trial | Yes |
-| Where the card lives | Stamp Me app | Phone number at the till; Apple Wallet pass | Apple and Google Wallet | Promotello web account |
+| Where the card lives | Stamp Me app | Phone number at the counter; Apple Wallet pass | Apple and Google Wallet | Promotello web account |
 | Join without an app or account | No | Yes | Yes | No |
 | How customers earn | Stamps | Points by visit, spend, item or category | Stamps | Stamps |
 | Cards per business | Multiple | One programme, several reward levels | 1, 3 or 10 designs by plan | One |
@@ -454,7 +454,7 @@ Move from one £19 plan to a free tier plus two paid tiers, with a founding pric
 Every paid tier starts with a 30-day free trial (three months on a founding place), and **starting one takes no
 card** — it stops by itself unless they add one before the end
 (docs/LAUNCH-FUNNEL.md). Card-up-front converts better per trial started and
-worse per business emailed, and on one road with fifty shops the second number
+worse per business emailed, and on one road with fifty businesses the second number
 is the one we have.
 
 ## Bristol go-to-market
@@ -490,7 +490,7 @@ product problem; if it is good and they still cancel we have a reporting problem
 
 **The number that says the network is real: cross-visits.** A customer active at
 two Promotello businesses is the only evidence that any of this is more than
-fifty separate shops with the same software. It is zero today.
+fifty separate businesses with the same software. It is zero today.
 
 | Metric | Definition | Target |
 | --- | --- | --- |
@@ -571,11 +571,11 @@ The biggest risk is building too long before selling. Start sending Gloucester R
 | Risk                                                            | Mitigation                                                                                               |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Remote previews convert too slowly                              | Test new preview messages and subject lines; Meta ads to self-serve previews; partner newsletters; referral credit |
-| Businesses sign up but staff never use it at the till           | Pre-built previews and guided onboarding emails; the staff scanner must work in under 5 seconds; weekly-active alerts in admin           |
+| Businesses sign up but staff never use it at the counter           | Pre-built previews and guided onboarding emails; the staff scanner must work in under 5 seconds; weekly-active alerts in admin           |
 | Loyalty stamp fraud (customers stamping themselves)             | Staff scan the customer's card, never the other way round; rate-limit stamps per card per day            |
 | Customer data and UK GDPR                                       | Explicit opt-in for marketing emails, an unsubscribe on every email, a privacy policy covering followers |
 | Solo founder bandwidth                                          | Strict phase gates; one feature per week; Claude Code for build, your time for sales                     |
-| Square, Shopify POS or other till systems already offer loyalty | Position on local network and offers, not loyalty alone; Square till integration in Phase 3 so Square shops can use both            |
+| Square, Shopify POS or other point-of-sale systems already offer loyalty | Position on local network and offers, not loyalty alone; Square integration in Phase 3 so Square businesses can use both            |
 
 **Open questions**
 

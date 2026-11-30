@@ -61,9 +61,21 @@ test("Events stays behind its switch", () => {
     assert.ok(on.items.some((item) => item.path === "/events"));
 });
 
-test("somebody who cannot manage the shop is not shown More at all", () => {
-    assert.ok(!staff.some((item) => item.id === "more"));
-    assert.equal(staff.length, 4);
+// Every write on the business side is gated on 'admin' in the
+// database, so the tabs a member used to be shown were screens where
+// every button fails. They get the day and the counter.
+test("somebody who cannot manage the place gets Today and the counter, and nothing else", () => {
+    assert.deepEqual(staff.map((tab) => tab.id), ["today", "offers"]);
+
+    // And the one tab they keep opens on the counter, named for what
+    // it is rather than for the offers they cannot write.
+    const counter = staff.find((tab) => tab.id === "offers");
+    assert.equal(counter?.label, "Used and stamped");
+    assert.deepEqual(counter?.items.map((item) => item.path), ["/redemptions"]);
+
+    for (const gone of ["more", "customers", "page"]) {
+        assert.ok(!staff.some((tab) => tab.id === gone), gone);
+    }
 });
 
 test("the rail lights up the right tab on a screen deeper than the pills", () => {

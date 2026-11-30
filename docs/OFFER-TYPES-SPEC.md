@@ -62,7 +62,7 @@ Shape checks (one table constraint, `offers_kind_shape`):
 - `kind_item`, where present, at most 24 characters
 
 `discount` stays. It remains the headline every other surface reads —
-cards, offer page, emails, posters, vouchers, the till page, admin — and
+cards, offer page, emails, posters, vouchers, the counter page, admin — and
 **none of those change**. The form now writes it from the type fields.
 
 Index: `create index offers_kind on public.offers (kind);`

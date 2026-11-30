@@ -16,7 +16,7 @@ That decides what kind of work is worth doing. With fifty businesses on
 one road there will never be enough volume to A/B anything — a 10%
 difference in a conversion step is five businesses, which is noise. The
 only winning move is to take friction out before it costs anything,
-because a shop that bounces off the first email is not coming back for
+because a business that bounces off the first email is not coming back for
 the second version of it.
 
 ## The shape of the problem
@@ -163,7 +163,7 @@ makes it safe is in the database rather than in a page, and
   item 4 put that number on every plan. The first names on the wall go
   up when they exist.
 - ~~**No concierge offer anywhere.**~~ Done: on the preview page under
-  the plans, and in the welcome email. "Send us a photo of your shop and
+  the plans, and in the welcome email. "Send us a photo of your place and
   your hours and we'll finish it for you." At fifty businesses it costs
   an afternoon a week and converts better than any feature.
 - **Free is the weak half of the pitch**: a listing in a directory that

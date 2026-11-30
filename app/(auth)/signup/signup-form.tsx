@@ -57,6 +57,14 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                             mode="sign-up"
                             next={requestedNext ?? undefined}
                             idPrefix="signup"
+                            // Asked here, where somebody is already
+                            // filling a form in, rather than caught
+                            // later on the dashboard. A business is
+                            // asked the same way on /business/register
+                            // and always was; the customer side was the
+                            // half that never got round to it, and the
+                            // prompt that stood in for it is gone.
+                            collectName
                             // Prefilled from team invitations (?email=),
                             // or by the page itself, which is how a guest
                             // card's address gets here without travelling

@@ -77,7 +77,7 @@ a business already on Promotello. It uses `compare()` from
 `lib/lead-enrichment.ts` — the same normalisation the Companies House matcher
 uses, so the two answers to "are these the same shop" cannot disagree.
 
-It warns rather than refuses. Two shops can share a name and only the person
+It warns rather than refuses. Two businesses can share a name and only the person
 looking can tell, so it shows what it found, where each one is, and a link to
 open it; pressing **Add it anyway** is the answer, and nothing typed is lost
 while they look. The one worth catching is a business already on Promotello,
@@ -162,7 +162,7 @@ Creating it links the preview back to the lead and moves it to **Preview**,
 rather than leaving somebody to remember.
 
 A typed address outranks both and the crawler leaves it alone. Wherever
-somebody found it — the shop's own site, a search, the front of the building
+somebody found it — the business's own site, a search, the front of the building
 — a business's address is a fact about a street, and writing it down is not
 keeping anybody's API response.
 

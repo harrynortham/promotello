@@ -178,7 +178,7 @@ npm run db:seed
 
 Both read `.env.local`, and refuse to run against anything that is not
 on this machine — the seeder takes a `--local-only` flag that checks the
-host before it writes a thing. Nineteen fake Bristol shops arriving in
+host before it writes a thing. Nineteen fake Bristol businesses arriving in
 the real directory is exactly the accident this whole document exists to
 prevent.
 

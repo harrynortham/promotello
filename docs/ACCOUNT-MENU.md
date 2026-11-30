@@ -20,10 +20,10 @@ touched, the cases that are not the author's own account go unnoticed:
 - Adding two rows to it produced **three** dashboards on one menu --
   "My dashboard", "Dashboard" and "Business dashboard".
 - Deduplicating them by address removed the wrong one, because an
-  owner with several shops has a "My dashboard" that points at the
+  owner with several places has a "My dashboard" that points at the
   chooser, which is the same address as the row it was meant to
   replace.
-- Somebody on a shop's **team** has never been considered at all. They
+- Somebody on a place's **team** has never been considered at all. They
   get the customer menu, with no way to the one screen they are there
   for.
 
@@ -47,7 +47,7 @@ What sits above it:
 ### Customer, no shop
 
 Nothing above the tail. Just before Sign out, the one offer that is
-not for them yet: the label **"Run a shop?"** over the action
+not for them yet: the label **"Run a business?"** over the action
 **"Claim your free page"** → `/business/register`.
 
 The label is doing real work. "Claim your free page" alone is the main
@@ -57,7 +57,7 @@ shop they may not run. See `docs/VOICE.md`.
 
 ### Owner, one shop
 
-The shop's name as a label, then:
+The place's name as a label, then:
 
 | Row | Where it goes |
 |---|---|
@@ -75,17 +75,17 @@ is the bar `queue_business_if_ready()` holds it to
 (`20270123090000_the_queue_fills_itself.sql`) -- the description, the
 address and the hours. Do not invent a second definition of finished.
 
-### Owner, several shops
+### Owner, several places
 
-A label reading **"Your shops"**, then each shop by name with its
+A label reading **"Your places"**, then each place by name with its
 state beside it -- **Live** or **Still setting up** -- then:
 
 | Row | Where it goes |
 |---|---|
-| All my shops | `/business/dashboard`, with "N more" when the list is capped |
+| All my places | `/business/dashboard`, with "N more" when the list is capped |
 | And add another | `/business/setup/new` |
 
-No "View my page": with several shops there is no "my page" to open,
+No "View my page": with several places there is no "my page" to open,
 and picking one would be picking wrong most of the time.
 
 At most `MOST_SHOPS_SHOWN` are named. The mockup draws two; the sample
@@ -94,16 +94,16 @@ Sign out off the bottom of the screen.
 
 ### Staff on someone's team
 
-A member of a shop who does not own it. The shop's name, then:
+A member of a place who does not own it. The place's name, then:
 
 | Row | Where it goes |
 |---|---|
-| Scan at the counter | `/business/<id>/redemptions` |
+| Scan a customer | `/business/<id>/redemptions` |
 | You're on the team | not a link -- a note saying why the rest is missing |
 
 Straight to the one thing they are there for, and none of the settings
 they cannot change. Owner is `business_members.role = 'owner'`;
-anything else is staff, and `admin` counts as running the shop
+anything else is staff, and `admin` counts as running the place
 wherever that distinction is drawn.
 
 The menu is not the only place this applies:
@@ -124,15 +124,15 @@ question, not a decided one.
 
 ## Before changing it
 
-The shops query must be scoped to the person
+The places query must be scoped to the person
 (`.eq("user_id", …)`). A member may read the whole team under the RLS
-policy, so without it the list comes back with everybody's row: a shop
+policy, so without it the list comes back with everybody's row: a place
 appears once per member, and somebody on the team inherits the owner's
 row and the owner's menu with it. That is not a theoretical worry --
 it is what happened the first time this was built.
 
 Sign in as each of the five and look. The data for four of them is a
-`business_members` row and a shop, which
+`business_members` row and a place, which
 `node --env-file=.env.local` can make in a few lines against the local
 stack. A screenshot of one account proves nothing about the others --
 that is how every bug listed at the top of this file got in.
