@@ -11,7 +11,8 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 import { useCurrentUser } from "./use-current-user";
 import { useRunsABusiness } from "./use-runs-a-business";
 import { MarketingMenu } from "./marketing-menu";
-import { RUN_A_SHOP, dashboardAction, myPagePath, useMyShops } from "./use-my-shops";
+import { useMyShops, useWhatTheyHold } from "./use-my-shops";
+import { dashboardFor, myPageFor } from "@/lib/account-menu";
 import { navIcons, type NavIconName } from "./nav-icons";
 import { UserMenu, useSignOut, type AccountArea } from "./user-menu";
 
@@ -123,8 +124,13 @@ function HeaderContent({
     // and where it goes, and whether there is a page of their own to
     // offer (components/site/use-my-shops.ts).
     const { shops, isLoading: shopsLoading } = useMyShops();
-    const dashboard = marketing ? dashboardAction(shops) : null;
-    const myPage = marketing ? myPagePath(shops) : null;
+    const holds = useWhatTheyHold();
+    const situation = marketing
+        ? { shops, holdsCards: holds.cards, holdsVouchers: holds.vouchers }
+        : null;
+    const owned = shops.filter((shop) => shop.role === "owner");
+    const dashboard = marketing ? dashboardFor(owned) : null;
+    const myPage = marketing ? myPageFor(owned) : null;
     const settling = isLoading || (marketing && Boolean(user) && shopsLoading);
 
     // The main button and the quiet one beside it, as the header is
@@ -259,21 +265,13 @@ function HeaderContent({
                                 </Link>
                             )}
 
-                            {marketing && shops.length === 0 && (
-                                <Link
-                                    href={RUN_A_SHOP.href}
-                                    className="hidden min-h-[52px] items-center rounded-full px-4 text-[15px] font-semibold text-brand-paper/75 underline-offset-4 hover:text-brand-paper hover:underline lg:flex"
-                                >
-                                    {RUN_A_SHOP.label}
-                                </Link>
-                            )}
-
                             <UserMenu
                                 user={user}
                                 signOutRedirect={signOutRedirect}
                                 area={accountArea}
                                 dashboard={marketing ? dashboard : null}
                                 myPage={myPage}
+                                situation={situation}
                             />
                         </div>
                     ) : (

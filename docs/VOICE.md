@@ -109,19 +109,21 @@ it cannot be read two ways before reusing the words.
 been here, and it matches the home page hero. Offered unchanged to a
 signed-in customer it stops being plain — they have an account, so
 "your free page" can read as the page they already have rather than one
-for a shop they may not run. So the quiet version of it names the
-condition instead:
+for a shop they may not run.
 
-| Who is reading | What the button says |
+The fix is a label above it rather than different words in it:
+
+| Who is reading | What they are offered |
 | --- | --- |
-| Signed out | Claim your free page |
-| Signed in, runs a shop | Go to my dashboard |
-| Signed in, no shop | My stamp cards and offers, and beside it: Run a shop? Claim your page |
+| Signed out | **Claim your free page** |
+| Signed in, runs a shop | **Go to my dashboard** |
+| Signed in, no shop | **My stamp cards and offers**, and lower down, under the label **Run a shop?**, the same **Claim your free page** |
 
-The question does the work: it disambiguates in three words, and it
-stops a bare imperative telling most customers to do something that is
-not for them. "Free" comes off because by then the ask is whether this
-applies to me, not what it costs.
+The question disambiguates in three words and stops a bare imperative
+telling most customers to do something that is not for them — while
+the action itself keeps one wording everywhere, which is the rule
+above. Two strings for one action would have been the smaller problem
+solved by making a bigger one.
 
 ## Two things that are true, whatever the tone
 

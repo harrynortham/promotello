@@ -7,16 +7,19 @@ import {
     FiAward,
     FiBell,
     FiBriefcase,
+    FiCamera,
     FiCompass,
     FiExternalLink,
     FiGrid,
     FiLogOut,
+    FiPlus,
     FiSettings,
     FiShield,
     FiTag,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 
+import { accountMenu, type MenuReader } from "@/lib/account-menu";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -75,6 +78,21 @@ const accountLinks = {
 } satisfies Record<string, AccountLink[][]>;
 
 export type AccountArea = keyof typeof accountLinks;
+
+// The icon each row of the five-situation menu wears. Named by what
+// the row is for rather than by the glyph, so the set can change
+// without the names becoming lies (lib/account-menu.ts).
+const rowIcons = {
+    grid: FiGrid,
+    page: FiExternalLink,
+    card: FiAward,
+    tag: FiTag,
+    bell: FiBell,
+    cog: FiSettings,
+    scan: FiCamera,
+    plus: FiPlus,
+    shop: FiBriefcase,
+} as const;
 
 // Platform admins also get a link to /admin. The check runs once per menu
 // and only grants a link: /admin itself enforces access.
@@ -149,6 +167,7 @@ export function UserMenu({
     area = "customer",
     dashboard = null,
     myPage = null,
+    situation = null,
 }: {
     user: UserProfile;
     area?: AccountArea;
@@ -159,6 +178,9 @@ export function UserMenu({
     // customer, business and admin menus are unchanged.
     dashboard?: { label: string; href: string } | null;
     myPage?: string | null;
+    // Who is reading, for the five-situation menu. Passing it turns
+    // the list below into that menu.
+    situation?: MenuReader | null;
 }) {
     const { signOut, isSigningOut, error } = useSignOut(signOutRedirect);
     const isAdmin = useIsPlatformAdmin();
@@ -167,6 +189,12 @@ export function UserMenu({
 
     // A group that empties out goes with its divider, rather than
     // leaving a line with nothing under it.
+    // The marketing header asks for the menu in docs/ACCOUNT-MENU.md:
+    // five situations, built by lib/account-menu.ts and unit-tested
+    // there, because the cases that are not your own account are the
+    // ones that go wrong. Everywhere else keeps the list it had.
+    const situational = situation ? accountMenu(situation) : null;
+
     const top: AccountLink[] = [
         ...(dashboard ? [{ label: "My dashboard", href: dashboard.href, icon: FiGrid }] : []),
         ...(myPage ? [{ label: "View my page", href: myPage, icon: FiExternalLink }] : []),
@@ -278,7 +306,64 @@ export function UserMenu({
                     </div>
                 </div>
 
-                {groups.map((group, index) => (
+                {situational
+                    ? situational.map((group, index) => (
+                          <Fragment key={group.label ?? String(index)}>
+                              {index > 0 && <DropdownMenuSeparator />}
+
+                              {group.label && (
+                                  <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/50">
+                                      {group.label}
+                                  </p>
+                              )}
+
+                              <DropdownMenuGroup>
+                                  {group.rows.map((row) =>
+                                      row.kind === "note" ? (
+                                          <p
+                                              key={row.label}
+                                              className="px-3 py-2 text-xs text-brand-ink/55"
+                                          >
+                                              {row.label}
+                                          </p>
+                                      ) : (
+                                          <DropdownMenuItem
+                                              key={row.href}
+                                              render={<Link href={row.href} />}
+                                          >
+                                              <MenuIcon icon={rowIcons[row.icon ?? "grid"]} />
+
+                                              <span className="flex min-w-0 flex-col">
+                                                  <span className="truncate">{row.label}</span>
+                                                  {row.note && (
+                                                      <span className="truncate text-xs text-brand-ink/55">
+                                                          {row.note}
+                                                      </span>
+                                                  )}
+                                              </span>
+
+                                              {row.unread && unread > 0 && (
+                                                  <span
+                                                      data-slot="unread-count"
+                                                      className="ml-auto rounded-full bg-brand-accent px-2 py-0.5 text-xs font-semibold text-brand-on-accent"
+                                                  >
+                                                      {unread > 9 ? "9+" : unread}
+                                                  </span>
+                                              )}
+                                          </DropdownMenuItem>
+                                      ),
+                                  )}
+
+                                  {index === situational.length - 1 && isAdmin && (
+                                      <DropdownMenuItem render={<Link href="/admin" />}>
+                                          <MenuIcon icon={FiShield} />
+                                          Platform admin
+                                      </DropdownMenuItem>
+                                  )}
+                              </DropdownMenuGroup>
+                          </Fragment>
+                      ))
+                    : groups.map((group, index) => (
                     <Fragment key={group[0].href}>
                         {index > 0 && <DropdownMenuSeparator />}
 

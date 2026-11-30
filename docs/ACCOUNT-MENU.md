@@ -82,11 +82,15 @@ state beside it -- **Live** or **Still setting up** -- then:
 
 | Row | Where it goes |
 |---|---|
-| All my shops | `/business/dashboard` |
+| All my shops | `/business/dashboard`, with "N more" when the list is capped |
 | And add another | `/business/setup/new` |
 
 No "View my page": with several shops there is no "my page" to open,
 and picking one would be picking wrong most of the time.
+
+At most `MOST_SHOPS_SHOWN` are named. The mockup draws two; the sample
+account runs twenty-one, and naming them all pushes Notifications and
+Sign out off the bottom of the screen.
 
 ### Staff on someone's team
 
@@ -102,6 +106,13 @@ they cannot change. Owner is `business_members.role = 'owner'`;
 anything else is staff.
 
 ## Before changing it
+
+The shops query must be scoped to the person
+(`.eq("user_id", …)`). A member may read the whole team under the RLS
+policy, so without it the list comes back with everybody's row: a shop
+appears once per member, and somebody on the team inherits the owner's
+row and the owner's menu with it. That is not a theoretical worry --
+it is what happened the first time this was built.
 
 Sign in as each of the five and look. The data for four of them is a
 `business_members` row and a shop, which

@@ -16,6 +16,9 @@ export type MyShop = {
     id: string;
     name: string;
     handle: string | null;
+    // Owner, or somebody on their team. The menu is a different menu
+    // for each (docs/ACCOUNT-MENU.md).
+    role: string;
     // Still being built. The page reaches our queue the moment it has a
     // description, an address and hours -- that is
     // queue_business_if_ready() in 20270123090000, and review_requested_at
@@ -26,6 +29,7 @@ export type MyShop = {
 };
 
 type Row = {
+    role: string;
     businesses: {
         id: string;
         name: string;
@@ -44,11 +48,24 @@ export function useMyShops() {
 
     useEffect(() => {
         let isMounted = true;
+        const supabase = createClient();
 
-        createClient()
+        // Scoped to this person. A member of a shop may read the whole
+        // team (is_business_member in the RLS policy), so without this
+        // the list comes back with everybody's row: the shop appears
+        // once per member, and somebody on the team inherits the
+        // owner's row and the owner's menu with it.
+        supabase.auth.getUser().then(({ data: { user } }) => {
+            if (!user) {
+                if (isMounted) setIsLoading(false);
+                return;
+            }
+
+            supabase
             .from("business_members")
             .select(
                 `
+                    role,
                     businesses (
                         id,
                         name,
@@ -58,6 +75,7 @@ export function useMyShops() {
                     )
                 `,
             )
+            .eq("user_id", user.id)
             .then(({ data }) => {
                 if (!isMounted) return;
 
@@ -65,20 +83,22 @@ export function useMyShops() {
 
                 setShops(
                     rows
-                        .map((row) => row.businesses)
-                        .filter((shop): shop is NonNullable<Row["businesses"]> => Boolean(shop))
-                        .map((shop) => ({
-                            id: shop.id,
-                            name: shop.name,
+                        .filter((row) => Boolean(row.businesses))
+                        .map((row) => ({
+                            id: row.businesses!.id,
+                            name: row.businesses!.name,
+                            role: row.role,
                             handle:
-                                (shop.business_handles ?? []).find((one) => one.is_current)?.handle ??
-                                null,
+                                (row.businesses!.business_handles ?? []).find((one) => one.is_current)
+                                    ?.handle ?? null,
                             stillSettingUp:
-                                shop.approval_status === "pending" && !shop.review_requested_at,
+                                row.businesses!.approval_status === "pending" &&
+                                !row.businesses!.review_requested_at,
                         })),
                 );
                 setIsLoading(false);
             });
+        });
 
         return () => {
             isMounted = false;
@@ -88,42 +108,33 @@ export function useMyShops() {
     return { shops, isLoading };
 }
 
-// What the one button in the header should say and open.
-//
-// No shop: the customer area, because a person who made an account to
-// claim an offer has vouchers and stamp cards, not a dashboard. One
-// shop: that shop, or its setup if the page is not finished. Several:
-// the chooser, because picking for them is picking wrong half the time.
-export function dashboardAction(shops: MyShop[]) {
-    if (shops.length === 0) {
-        return { label: "My stamp cards and offers", href: "/dashboard" };
-    }
+// Whether they hold a stamp card or a voucher of their own. An owner
+// who has never collected one is not offered two empty screens
+// (docs/ACCOUNT-MENU.md); somebody with no shop always is, because
+// that is what their account is for.
+export function useWhatTheyHold() {
+    const [holds, setHolds] = useState({ cards: false, vouchers: false });
 
-    if (shops.length === 1) {
-        const [shop] = shops;
+    useEffect(() => {
+        let isMounted = true;
+        const supabase = createClient();
 
-        return shop.stillSettingUp
-            ? { label: "Finish setting up", href: `/business/setup/${shop.id}` }
-            : { label: "Go to my dashboard", href: `/business/${shop.id}` };
-    }
+        Promise.all([
+            supabase.from("loyalty_cards").select("id", { count: "exact", head: true }),
+            supabase.from("offer_redemptions").select("id", { count: "exact", head: true }),
+        ]).then(([cards, vouchers]) => {
+            if (!isMounted) return;
 
-    return { label: "Go to my dashboard", href: "/business/dashboard" };
-}
+            setHolds({
+                cards: (cards.count ?? 0) > 0,
+                vouchers: (vouchers.count ?? 0) > 0,
+            });
+        });
 
-// The quiet offer beside it for somebody who is signed in and runs no
-// shop. Not "Claim your free page", which is what a stranger is told:
-// to a person who already has an account "your free page" can read as
-// the page they have rather than one for a shop they may not run, so
-// the question does the disambiguating (docs/VOICE.md).
-export const RUN_A_SHOP = { label: "Run a shop? Claim your page", href: "/business/register" };
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
-// Their page, for "View my page". Only with exactly one shop: with
-// several there is no "my page" to open, and guessing is worse than
-// leaving it out.
-export function myPagePath(shops: MyShop[]) {
-    if (shops.length !== 1) return null;
-
-    const [shop] = shops;
-
-    return shop.handle ? `/@${shop.handle}` : null;
+    return holds;
 }
