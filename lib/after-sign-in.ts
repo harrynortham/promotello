@@ -2,6 +2,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { after } from "next/server";
 
 import { accountWelcomeEmail } from "@/lib/account-emails";
+import { firstNameOf } from "@/lib/person-name";
 import { claimOffer, offerBeingClaimed, sendVoucherFor } from "@/lib/claim-offer";
 import { cardBeingJoined, joinLoyaltyCard } from "@/lib/join-loyalty";
 import { claimPreview } from "@/lib/claim-preview";
@@ -174,9 +175,7 @@ async function welcomeNewCustomer(user: User) {
             throw error;
         }
 
-        const name =
-            user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.user_metadata?.given_name;
-        const firstName = typeof name === "string" ? name.trim().split(/\s+/)[0] || null : null;
+        const firstName = firstNameOf(user);
 
         await sendEmails([accountWelcomeEmail({ to: user.email, firstName })]);
     } catch (error) {

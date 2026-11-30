@@ -31,6 +31,8 @@ import { TrialNeedsACard } from "@/components/trial-needs-a-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { businessHasPro, isLiveOffer } from "@/lib/billing";
+import { helloLine } from "@/lib/hello-line";
+import { firstNameOf } from "@/lib/person-name";
 import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
 import { createClient } from "@/utils/supabase/server";
@@ -125,6 +127,11 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         .maybeSingle();
     const canManage = seat?.role === "owner" || seat?.role === "admin";
 
+    // Who is looking, for the greeting. firstNameOf() is the same rule
+    // the welcome email uses, so a person is called one thing by the
+    // whole product.
+    const firstName = firstNameOf(viewer);
+
     const { data: business } = await supabase
         .from("businesses")
         .select(
@@ -175,8 +182,8 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { count: pageViews },
         { count: stampsGiven },
         hasPro,
-        { data: usedToday },
-        { data: stampedToday },
+        { data: usedToday, count: usedTodayCount },
+        { data: stampedToday, count: stampedTodayCount },
         starter,
         { data: trial },
     ] = await Promise.all([
@@ -277,7 +284,9 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         // all and links to the full list.
         supabase
             .from("offer_redemptions")
-            .select("id, used_at, redemption_code, offers!inner ( title, business_id ), profiles ( full_name )")
+            .select("id, used_at, redemption_code, offers!inner ( title, business_id ), profiles ( full_name )", {
+                count: "exact",
+            })
             .eq("offers.business_id", businessId)
             .not("used_at", "is", null)
             .gte("used_at", startOfToday)
@@ -288,6 +297,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .from("loyalty_events")
             .select(
                 "id, created_at, kind, loyalty_cards!inner ( card_code, stamps, customer_name, loyalty_programs!inner ( business_id, stamps_required ) )",
+                { count: "exact" },
             )
             .eq("kind", "stamp")
             .eq("loyalty_cards.loyalty_programs.business_id", businessId)
@@ -523,6 +533,69 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, 3);
 
+    // The week in three numbers.
+    //
+    // Defined once and placed twice rather than written out
+    // twice: on a wide screen they sit under the heading where
+    // they always have, and on a phone they go below the
+    // checklist. A business still working through its setup opens
+    // Today to do the next thing, and three zeros above it is a
+    // screen answering a question nobody has asked yet.
+    //
+    // The hidden copy is display:none, so a screen reader is read
+    // the one that is showing and not both.
+    // Three zeros are not a dashboard, they are a reminder that
+    // nothing has happened yet -- which the checklist underneath is
+    // already saying, better. So the numbers wait for two things: a
+    // finished setup, and something to count.
+    //
+    // Once both are true they are the first thing under the greeting,
+    // which is where a business that is actually trading wants them.
+    const hasNumbers =
+        (weekRedemptions ?? 0) > 0 ||
+        (weekFollowers ?? 0) > 0 ||
+        Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0) > 0;
+
+    const numbers = isLive && stepsLeft === 0 && hasNumbers ? (
+                <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+                    {[
+                        {
+                            value: weekRedemptions ?? 0,
+                            label: "walked in and used it",
+                        },
+                        {
+                            value: weekFollowers ?? 0,
+                            label: "new faces this week",
+                        },
+                        {
+                            // Claimed and not yet spent: people who
+                            // mean to come in and have not yet.
+                            value: Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0),
+                            label: "still holding a coupon",
+                        },
+                    ].map((tile) => (
+                        <div
+                            key={tile.label}
+                            className="rounded-[22px] bg-[#24221F] px-6 py-5"
+                        >
+                            <dt className="sr-only">{tile.label}</dt>
+                            <dd>
+                                <span className="block font-heading text-4xl font-extrabold tracking-tight">
+                                    {tile.value}
+                                </span>
+                                <span className="mt-1 block text-sm text-brand-paper/60">
+                                    {tile.label}
+                                </span>
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+    ) : null;
+
+    // What the line under the greeting says, from the counts already
+    // read above (lib/hello-line.ts).
+    const cameInToday = (usedTodayCount ?? 0) + (stampedTodayCount ?? 0);
+
     const soFar = (
                     <section
             aria-labelledby="so-far"
@@ -578,7 +651,13 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                         <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                            {stillSettingUp ? "Welcome in." : !isLive ? "Your page is nearly ready." : "Today"}
+                            {stillSettingUp
+                                ? "Welcome in."
+                                : !isLive
+                                    ? "Your page is nearly ready."
+                                    : firstName
+                                        ? `Hello, ${firstName}.`
+                                        : "Hello."}
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-[17px] text-brand-muted-on-ink">
@@ -586,7 +665,11 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                 ? "Nothing live yet. Your street's waiting."
                                 : !isLive
                                     ? "We are reading your page. Nothing to do but wait."
-                                    : `${today}. Here's who came in.`}
+                                    : `${today}. ${helloLine({
+                                          cameInToday,
+                                          somethingLive: canScan,
+                                          pageIsLive: isLive,
+                                      })}`}
                         </p>
                     </div>
 
@@ -696,41 +779,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     </section>
                 )}
 
-                {isLive && !stillSettingUp && (
-                    <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-                        {[
-                            {
-                                value: weekRedemptions ?? 0,
-                                label: "walked in and used it",
-                            },
-                            {
-                                value: weekFollowers ?? 0,
-                                label: "new faces this week",
-                            },
-                            {
-                                // Claimed and not yet spent: people who
-                                // mean to come in and have not yet.
-                                value: Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0),
-                                label: "still holding a coupon",
-                            },
-                        ].map((tile) => (
-                            <div
-                                key={tile.label}
-                                className="rounded-[22px] bg-[#24221F] px-6 py-5"
-                            >
-                                <dt className="sr-only">{tile.label}</dt>
-                                <dd>
-                                    <span className="block font-heading text-4xl font-extrabold tracking-tight">
-                                        {tile.value}
-                                    </span>
-                                    <span className="mt-1 block text-sm text-brand-paper/60">
-                                        {tile.label}
-                                    </span>
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                )}
+                {numbers}
             </section>
 
             {isWelcome && !awaitingSend && (
