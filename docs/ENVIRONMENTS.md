@@ -128,7 +128,7 @@ never look at an empty directory. It takes about a minute, most of it
 downloading the offer photographs. A photograph Unsplash has since made
 paid is skipped with a warning rather than failing the run.
 
-`db:reset` replays all 111 migration files into an empty database. That
+`db:reset` replays every migration file into an empty database. That
 is worth understanding, because it is the quiet benefit of working this
 way: **every reset re-proves that your migration files can build a
 working database from nothing.** Nobody has ever checked that — the live
@@ -138,6 +138,37 @@ months.
 If a reset fails, the migration it stops on is genuinely broken, and the
 live database just never noticed. Fix the **file**, not the database,
 and reset again.
+
+#### What a reset does not prove
+
+**From nothing** is the whole of it. The seed runs *after* the
+migrations, so every table is empty while they apply: a migration that
+rewrites existing rows touches none of them here, and a constraint that
+existing rows would fail has no rows to fail it. A green reset says
+nothing about either.
+
+`20270325090000_the_new_colours.sql` shipped that way. It moved every
+stored card and poster colour onto the new palette and it had the two
+steps the wrong way round — the data first, then the constraints —
+which is fine against empty tables and rejected on the first row of a
+database that has cards in it. Resets had passed it dozens of times.
+`npm run db:ship` found it, on the live database, which is the worst
+place to find anything.
+
+So when a migration transforms rows rather than only adding to the
+schema, prove it against rows before shipping it:
+
+- **Read what is actually there.** The live values, and how many of
+  each. A `select` that applies the migration's own `case` expression
+  and checks the result against the new constraint costs nothing and
+  changes nothing.
+- **Then rehearse it.** Put the local database into the shape the live
+  one is in — the old constraint, rows wearing the old values — and run
+  the migration file against it. That is the step a reset cannot do for
+  you, because a reset always starts empty.
+
+Adding a nullable column needs none of this. Rewriting a column's
+values, or tightening a check, needs all of it.
 
 Your storage buckets come with it, since
 `20261022090000_sync_remote_schema.sql` creates all three.

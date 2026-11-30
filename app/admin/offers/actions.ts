@@ -1,15 +1,12 @@
 "use server";
 
 import {
-    emailOfferEditReviewed,
     emailOfferReviewed,
     type ReviewDecision,
 } from "@/lib/business-review-emails";
 import { emailFollowersAboutOffer } from "@/lib/new-offer-email";
 import {
     offerApproved,
-    offerEditApproved,
-    offerEditRejected,
     offerRejected,
     offerRestored,
     offerSuspended,
@@ -79,51 +76,6 @@ export async function notifyBusinessOfOfferReview(
     return { sent };
 }
 
-// Called after an admin answers a change to a live offer.
-export async function notifyBusinessOfOfferEditReview(editId: string, decision: ReviewDecision) {
-    const supabase = await createClient();
-    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
-
-    if (!isAdmin) {
-        return { sent: 0 };
-    }
-
-    const { sent } = await emailOfferEditReviewed(editId, decision);
-
-    const { data: edit } = await createAdminClient()
-        .from("offer_edits")
-        .select("id, business_id, review_reason, review_note, offers ( title )")
-        .eq("id", editId)
-        .maybeSingle();
-
-    const edited = Array.isArray(edit?.offers) ? edit.offers[0] : edit?.offers;
-
-    if (edit && edited) {
-        const content = { id: edit.id, offerTitle: edited.title, businessId: edit.business_id };
-        const review = { reason: edit.review_reason, note: edit.review_note };
-
-        await notifyBusinessManagers(
-            edit.business_id,
-            decision === "approved" ? offerEditApproved(content) : offerEditRejected(content, review),
-        );
-    }
-
-    return { sent };
-}
-
-// Putting an offer's type and availability right by hand, from
-// /admin/offers/[offerId]. This is how the backfills' leftovers — the
-// headlines and the availability lines the rules couldn't read — get a
-// type that joins the customer's filter and a line like every other.
-//
-// Written through admin_correct_offer(), with the admin's own session
-// rather than the service key: there is no update policy on offers for
-// platform admins, but the service key has no auth.uid(), so the review
-// trigger couldn't see an admin and corrected offers went back to
-// 'pending' — off the site until somebody re-approved them.
-//
-// Both lines are rebuilt here from the answers rather than taken from
-// the browser, so they can only ever be what lib/offer-kinds.ts and
 // lib/schedule.ts would write.
 export async function correctOffer(
     offerId: string,

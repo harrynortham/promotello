@@ -37,7 +37,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { storedImage } from "@/lib/images";
 
 import {
-    notifyBusinessOfOfferEditReview,
     notifyBusinessOfOfferReview,
     notifyFollowersOfApprovedOffer,
 } from "./actions";
@@ -74,13 +73,6 @@ type ReviewAction = {
     // What it is coming from. "Approve" on a suspended offer is a
     // restoration, and reads nothing like a first approval.
     previous: Status;
-} | null;
-
-// Turning a change down is a decision like any other, so it is asked
-// the same way: a reason, and the dialog won't send without one.
-type EditAction = {
-    editId: string;
-    decision: "approved" | "rejected";
 } | null;
 
 // A change to a live offer, waiting to be read. The offer beside it is
@@ -130,7 +122,6 @@ export default function AdminOffersPage() {
     // Waiting is the queue, in the order they arrived. Everything else is
     // the catalogue, newest first, for looking an offer up.
     const [tab, setTab] = useState<Tab>("changed");
-    const [activeEditId, setActiveEditId] = useState("");
     const [status, setStatus] = useState<Status | "all">("all");
     // What is typed, and what the list is actually filtered by. They are
     // two things: the box changes on every keystroke, the query on submit.
@@ -145,7 +136,6 @@ export default function AdminOffersPage() {
     const [activeOfferId, setActiveOfferId] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [reviewAction, setReviewAction] = useState<ReviewAction>(null);
-    const [editAction, setEditAction] = useState<EditAction>(null);
     // Why it wasn't approved. Cleared when either dialog closes, so a
     // reason never carries over to the next one in the queue.
     const [decline, setDecline] = useState<Decline>(emptyDecline);
@@ -277,39 +267,6 @@ export default function AdminOffersPage() {
 
         void loadOffers(appliedSearch, page, tab, status);
     }, [isAllowed, appliedSearch, page, tab, status, refreshKey, loadOffers]);
-
-    async function reviewEdit(editId: string, decision: "approved" | "rejected") {
-        if (decision === "rejected" && !declineReady("offer", "rejected", decline)) {
-            setErrorMessage("Choose why the new wording wasn't approved.");
-            return;
-        }
-
-        setActiveEditId(editId);
-        setErrorMessage("");
-
-        const { error } = await createClient().rpc("apply_offer_edit", {
-            edit_id: editId,
-            decision,
-            reason: decision === "rejected" ? decline.reason : null,
-            note: decision === "rejected" ? decline.note.trim() : null,
-        });
-
-        if (error) {
-            setErrorMessage(error.message);
-            setActiveEditId("");
-            return;
-        }
-
-        await notifyBusinessOfOfferEditReview(editId, decision).catch((notifyError) =>
-            console.error("Could not email the business", notifyError),
-        );
-
-        setEditAction(null);
-        setDecline(emptyDecline);
-        setRefreshKey((key) => key + 1);
-        setActiveEditId("");
-    }
-
     async function reviewOffer(
         offerId: string,
         decision: "approved" | "rejected" | "suspended",
@@ -861,65 +818,6 @@ export default function AdminOffersPage() {
                                         : reviewAction?.previous === "suspended"
                                             ? "Put it back"
                                             : "Approve offer"}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Turning down a change to a live offer. The offer itself
-                stays up either way, which is the part the business is
-                told first — this says what was wrong with the words. */}
-            <Dialog
-                open={editAction !== null}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setEditAction(null);
-                        setDecline(emptyDecline);
-                    }
-                }}
-            >
-                <DialogContent className="max-h-[85dvh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>Keep the old wording?</DialogTitle>
-
-                        <DialogDescription>
-                            The offer stays live exactly as it is. The business
-                            is told what we couldn&apos;t approve in the new
-                            version.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <DeclineReason
-                        of="offer"
-                        action="rejected"
-                        value={decline}
-                        onChange={setDecline}
-                        disabled={activeEditId !== ""}
-                    />
-
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setEditAction(null)}
-                            disabled={activeEditId !== ""}
-                        >
-                            Cancel
-                        </Button>
-
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            onClick={() => {
-                                if (editAction) {
-                                    reviewEdit(editAction.editId, editAction.decision);
-                                }
-                            }}
-                            disabled={
-                                activeEditId !== "" || !declineReady("offer", "rejected", decline)
-                            }
-                        >
-                            {activeEditId !== "" ? "Saving…" : "Keep the old wording"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
