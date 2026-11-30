@@ -89,7 +89,7 @@ test("a voucher can be scanned from the redemptions page", async ({ browser }) =
 
     // This file signs in per test rather than for the whole file.
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-    await page.goto(`/business/${businessId}/redemptions`);
+    await page.goto(`/business/${businessId}/used-and-stamped`);
     await expect(page.getByRole("button", { name: "Scan a voucher" })).toBeVisible({
         timeout: 20_000,
     });

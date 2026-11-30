@@ -127,7 +127,7 @@ async function Demo() {
             {
                 label: "The dashboard",
                 href: `/business/${business.id}`,
-                detail: "Their side of it: offers, redemptions, posters and the card.",
+                detail: "Their side of it: offers, what has been used and stamped, posters and the card.",
             },
             {
                 label: "The report",

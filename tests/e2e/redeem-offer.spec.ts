@@ -1,22 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 
-const admin = () =>
-    createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-        auth: { autoRefreshToken: false, persistSession: false },
-    });
-
 test.use({ storageState: BUSINESS_AUTH });
 
-// The till page: find the code somebody is holding, check what the offer
+// Scanning: find the code somebody is holding, check what the offer
 // actually is, and mark it used once — with a question in between,
 // because it can't be undone.
 test("a code is found, checked, and marked used once", async ({ page }) => {
     const { businessId, preClaimedCode } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/redemptions`);
+    await page.goto(`/business/${businessId}/used-and-stamped`);
 
     // Searching for a code that isn't theirs says so rather than showing
     // an empty list.
@@ -55,7 +49,7 @@ test("a code is found, checked, and marked used once", async ({ page }) => {
     await expect(page.getByText(`Voucher ${preClaimedCode} is used`)).toBeVisible({ timeout: 20_000 });
 
     // It has moved out of "to use" and into "used".
-    await page.goto(`/business/${businessId}/redemptions?show=used`);
+    await page.goto(`/business/${businessId}/used-and-stamped?what=offers`);
     await expect(page.getByText(preClaimedCode).first()).toBeVisible({ timeout: 15_000 });
     await expect(
         page.locator("li").filter({ hasText: preClaimedCode }).getByRole("button", { name: "Mark as used" }),
@@ -79,24 +73,22 @@ test("an offer counts its vouchers and leads to them", async ({ page }) => {
     await expect(ticket.getByText("grabbed it")).toBeVisible({ timeout: 25_000 });
     await expect(ticket.getByText("used it")).toBeVisible();
 
-    // And the list behind the count is this same till page, narrowed to
-    // one offer. Nothing on the offers list links to it any anymore --
-    // mockup 66 draws Edit, Share it, Make a poster and Pause, and the
-    // vouchers are reached from At the counter -- but the narrowing
-    // itself still works and is still what the page is built for.
-    const { data: offer } = await admin()
-        .from("offers")
-        .select("id")
-        .eq("business_id", businessId)
-        .eq("title", "E2E Redeem Test Offer")
-        .single();
-
-    await page.goto(`/business/${businessId}/redemptions?show=all&offer=${offer!.id}`);
-    await expect(page.getByText("Vouchers for")).toBeVisible();
+    // And the voucher shows up in the record. Narrowing to one offer
+    // used to live here; mockup 67 has When and What instead, and the
+    // per-offer counts are the ticket on the Offers page above.
+    await page.goto(`/business/${businessId}/used-and-stamped?when=month`);
+    await expect(page.getByRole("heading", { name: "Used and stamped" })).toBeVisible();
     await expect(page.getByText("E2E Redeem Test Offer").first()).toBeVisible();
-    await expect(page.getByText(preClaimedCode).first()).toBeVisible();
 
-    // And a way back out to everything.
-    await page.getByRole("button", { name: "All offers" }).click();
-    await expect(page.getByText("Vouchers for")).toHaveCount(0);
+    // Narrowed to offers, it is still there; narrowed to stamps it is not.
+    await page.goto(`/business/${businessId}/used-and-stamped?when=month&what=offers`);
+    await expect(page.getByText("E2E Redeem Test Offer").first()).toBeVisible();
+
+    await page.goto(`/business/${businessId}/used-and-stamped?when=month&what=rewards`);
+    await expect(page.getByText("E2E Redeem Test Offer")).toHaveCount(0);
+
+    // The record says who and what, not the code. A code is for
+    // finding a voucher, and finding one is on Home now.
+    await page.goto(`/business/${businessId}/used-and-stamped?when=month`);
+    await expect(page.getByText(preClaimedCode)).toHaveCount(0);
 });
