@@ -14,7 +14,7 @@ export async function GET() {
 
     const text = `# Promotello
 
-> Promotello is a marketplace for local businesses in the UK${cityNames.length ? `, live in ${listPlaces(cityNames)}` : ""}. Businesses use it to turn first-time visitors into regulars: customers keep a digital stamp card on their phone (no app to download), claim offers, and follow businesses for new-offer emails. Customers find businesses in a local directory.
+> Promotello is a marketplace for local businesses in the UK${cityNames.length ? `, live in ${listPlaces(cityNames)}` : ""}. Businesses use it to turn first-time visitors into regulars: customers keep a digital stamp card on their phone (no app to download), claim offers, and follow businesses for new-offer emails. Customers find businesses by their page, a poster or a link.
 
 Promotello is for local cafés, bakeries, restaurants, pubs, barbers, hair and beauty salons, gyms and studios and shops. Staff stamp stamp cards and redeem vouchers by scanning a QR code with their phone camera, so there's no card reader or till integration.
 

@@ -243,7 +243,7 @@ function BusinessProfile() {
     return (
         <Panel
             title="Your page, written beside what customers see"
-            description="Four tabs: your details, photos, where you are and when you're open. The card beside them is the one the Promotello directory shows, and it changes as you type."
+            description="Four tabs: your details, photos, where you are and when you're open. The card beside them is the one customers see, and it changes as you type."
         >
             <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
                 <div className="rounded-2xl border border-brand-ink/10 bg-white p-6">
@@ -283,7 +283,7 @@ function BusinessProfile() {
                         <BusinessCard business={listing} />
                     </div>
                     <p className="mt-3 text-sm text-brand-ink/70">
-                        Your logo and cover photo go on here too, so the directory shows your place rather than a
+                        Your logo and cover photo go on here too, so a customer sees your place rather than a
                         placeholder.
                     </p>
                 </div>

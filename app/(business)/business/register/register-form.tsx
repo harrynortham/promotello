@@ -183,9 +183,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                             </p>
 
                             <p className="mt-4 text-lg leading-8 text-[#D9D4C8]">
-                                {preview.category && preview.city
-                                    ? `Your page is built and waiting, in the ${preview.city} directory under ${preview.category}.`
-                                    : "Your page is built and waiting."}
+                                Your page is built and waiting.
                             </p>
 
                             <div className="mt-8">

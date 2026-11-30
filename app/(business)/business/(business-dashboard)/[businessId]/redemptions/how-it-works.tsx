@@ -53,7 +53,7 @@ const steps = [
     {
         art: <ClaimArt />,
         title: "A customer claims an offer",
-        body: "They tap claim on your offer, in the directory or on your business page. Nothing is paid up front.",
+        body: "They tap claim on your offer, on your business page. Nothing is paid up front.",
     },
     {
         art: <ShowArt />,

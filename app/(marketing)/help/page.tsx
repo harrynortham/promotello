@@ -195,7 +195,7 @@ const guides: HelpGuide[] = [
             {
                 title: "What a suspension does and doesn't do",
                 items: [
-                "Your page or offer comes off the directory, and a poster pointing at a suspended offer sends people to your page instead of nowhere.",
+                "Your page or offer comes down, and a poster pointing at a suspended offer sends people to your page instead of nowhere.",
                 "Vouchers customers already claimed are not cancelled. Somebody turning up with one is holding something real, and you should honour it.",
                 "Stamp cards keep running: stamps already collected stay collected, and nobody loses a reward over this.",
                 "Nothing is deleted. Your profile, offers, photos, followers and analytics are all exactly as you left them.",

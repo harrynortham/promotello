@@ -62,12 +62,12 @@ const steps = [
     {
         art: <ReviewArt />,
         title: "We check it over",
-        body: "Every offer is read by our team before customers see it, usually the same day. It keeps the directory worth browsing, so your offer sits in good company.",
+        body: "Every offer is read by our team before customers see it, usually the same day. It keeps what customers are offered worth having.",
     },
     {
         art: <OfferListedArt />,
         title: "It goes live",
-        body: "Your offer appears on your business page and in the Promotello directory, where people nearby are browsing for something to try.",
+        body: "Your offer appears on your business page — the one your link, your poster and your followers' email all point at.",
     },
     {
         art: <ClaimArt />,
