@@ -522,8 +522,8 @@ function BusinessForm({
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-brand-ink/65">
-                            This is where customers land from the directory, your
-                            offers and your posters. What you put here is what they
+                            This is where customers land from your link, your offers
+                            and your posters. What you put here is what they
                             read while they decide whether to come in &mdash; the
                             card beside it is how you look to them.
                         </p>
@@ -1024,7 +1024,7 @@ function BusinessForm({
                         </div>
 
                         <p className="mt-3 text-xs leading-5 text-brand-ink/65">
-                            Your card in the Promotello directory. It updates as
+                            Your card as a customer sees it. It updates as
                             you type; the logo and cover photo save on their own
                             pages.
                         </p>

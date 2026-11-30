@@ -27,8 +27,8 @@ function countLine({ pausedOffers, followers }: WhatIsPaused) {
     if (pausedOffers > 0) {
         parts.push(
             pausedOffers === 1
-                ? "1 offer is off the directory"
-                : `${pausedOffers} offers are off the directory`,
+                ? "1 offer is off your page"
+                : `${pausedOffers} offers are off your page`,
         );
     }
 
@@ -66,7 +66,7 @@ export function BackToFree({
                 ) : (
                     <p>
                         Your page is still up and free for as long as you like — Pro is
-                        what puts more than one offer on the directory
+                        what puts more than one offer on your page
                         {standing.hasCard ? ", lets new customers join your stamp card," : ""} and
                         emails your followers when you post one.
                     </p>

@@ -78,14 +78,31 @@ test("nothing outside components/ui builds a banner by hand", () => {
     // holding a message. An icon circle in a message colour has no
     // padding, and a status chip is a Badge -- neither is a banner,
     // and neither should fail this.
-    const byHand = /<(?:p|div)[^>]*className="([^"]*)"/g;
+    const byHand = /<(p|div)[^>]*className="([^"]*)"/g;
 
     for (const path of pages) {
         const src = readFileSync(path, "utf8");
 
         for (const match of src.matchAll(byHand)) {
-            const classes = match[1];
-            const coloured = /\bbg-(?:red|amber|emerald|orange|yellow|green)-\d{2,3}\b/.test(classes);
+            const tag = match[1];
+            const classes = match[2];
+            // A message does not have to be loud. Seven of these were
+            // built in white with a thin border, which the first
+            // sweep walked past because it only looked for colour.
+            // A white box with a border is usually a card, so the
+            // quiet shape only counts as a message on a <p>: one
+            // paragraph of words, which is what all seven were.
+            // A dashed outline is how an empty place says it is
+            // empty -- "Nothing scheduled yet" is the absence of
+            // content, not a message about anybody's state.
+            const emptyState = /\bborder-dashed\b/.test(classes);
+
+            const coloured =
+                /\bbg-(?:red|amber|emerald|orange|yellow|green)-\d{2,3}\b/.test(classes) ||
+                (tag === "p" &&
+                    !emptyState &&
+                    /\bbg-white\b/.test(classes) &&
+                    /\bborder-brand-ink\/\d+\b/.test(classes));
             const padded = /\bp[xy]?-\d/.test(classes);
             // A pill says what something is, not what just happened.
             const pill = /\brounded-full\b/.test(classes) && /\binline-flex\b/.test(classes);

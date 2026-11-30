@@ -33,7 +33,7 @@ const KINDS = {
         allowSpace: false,
         maxSize: 1600,
         intro: (business: string) =>
-            `The big photo at the top of ${business}'s page and on its card in the directory. Your frontage, your room or your best dish works well.`,
+            `The big photo at the top of ${business}'s page, and on its offer cards. Your frontage, your room or your best dish works well.`,
         hint: "A landscape JPG, PNG or WebP photo. You can zoom and reposition it next.",
     },
 } as const;

@@ -130,7 +130,7 @@ const sections: LegalSection[] = [
 
                 <p>
                     <strong>Anything that isn&apos;t a local business.</strong>{" "}
-                    Promotello is a directory of places near you. A listing
+                    Promotello is for local places near you. A listing
                     needs somewhere a customer can walk into, or a service area
                     we cover that you travel to. We also aren&apos;t a place to
                     collect donations or campaign funds, so charities, political

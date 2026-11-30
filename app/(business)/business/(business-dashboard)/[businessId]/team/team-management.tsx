@@ -379,7 +379,7 @@ export default function TeamManagement({
                     )}
 
                     {successMessage && (
-                        <Alert kind="info">
+                        <Alert kind="success">
                             <AlertTitle>Success</AlertTitle>
                             <AlertDescription>{successMessage}</AlertDescription>
                         </Alert>

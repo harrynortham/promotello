@@ -800,7 +800,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     <AlertTitle>This business is closed</AlertTitle>
                     <AlertDescription>
                         <p>
-                            It has left the directory, its offers aren&apos;t showing and
+                            Its page is down, its offers aren&apos;t showing and
                             nobody new can join its stamp card. Nothing has been deleted,
                             and the stamps and vouchers your customers are holding are
                             still theirs. Anything else you run is unaffected.
@@ -817,7 +817,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             )}
 
             {search?.reopened && !business.closed_at && (
-                <Alert kind="info">
+                <Alert kind="success">
                     <AlertTitle>{business.name} is open again</AlertTitle>
                     <AlertDescription>
                         Its page is back exactly as it was, with its offers and
@@ -873,8 +873,8 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 <Alert kind="info">
                     <AlertTitle>{business.name} is with us</AlertTitle>
                     <AlertDescription>
-                        We check every page before it goes on the directory — usually the
-                        same day — and we&apos;ll email you the moment yours does. Carry
+                        We check every page before it goes live — usually the same
+                        day — and we&apos;ll email you the moment yours does. Carry
                         on in the meantime: everything here works, and your offers are
                         read one by one as you write them.
                     </AlertDescription>
@@ -954,7 +954,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             ) : null}
 
             {lowInventoryOffers.length > 0 && (
-                <Alert kind="info">
+                <Alert kind="warning">
                     <AlertTitle>
                         Offers nearing their limits
                     </AlertTitle>

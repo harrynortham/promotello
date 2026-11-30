@@ -45,7 +45,7 @@ export function WaitingForStripe() {
 
     if (waitedTooLong) {
         return (
-            <Alert kind="info" className="mt-8">
+            <Alert kind="warning" className="mt-8">
                 <AlertTitle>This is taking longer than it should</AlertTitle>
                 <AlertDescription>
                     <p>
@@ -71,7 +71,7 @@ export function WaitingForStripe() {
     // neutral box at the moment somebody has just subscribed reads as
     // "something is unresolved" when the honest answer is "that worked".
     return (
-        <Alert kind="info" className="mt-8">
+        <Alert kind="success" className="mt-8">
             <AlertTitle>You&apos;re signed up</AlertTitle>
             <AlertDescription>
                 Stripe has confirmed your details. Your plan will appear here in a

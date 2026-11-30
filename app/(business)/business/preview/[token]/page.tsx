@@ -154,10 +154,6 @@ async function PreviewContent({ params, searchParams }: PageProps) {
     // than not mentioning it.
     const founding = placesLeft !== null && placesLeft > 0;
 
-    // The section of the directory this page would be listed in. Already
-    // loaded for the page mock below, and never shown in words until now.
-    const section = preview.category?.trim() || null;
-
     const claim = (
         // The header's button points here, so it needs somewhere to land.
         <div id="claim" className="flex scroll-mt-24 flex-col items-start gap-3">
@@ -197,14 +193,6 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                 <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ink/70">
                     We&apos;ve set up your page, a digital stamp card and a QR poster for your window, to show how
                     Promotello turns first-time visitors into regulars.
-                    {/* The section, not just the directory. "The Bristol
-                        directory" is a place in general; "under Bakeries"
-                        is their place, and it is a page that already
-                        exists with their competitors on it. */}
-                    {town &&
-                        (section
-                            ? ` Your page sits in the ${town} directory, under ${section}, where people look for somewhere to go.`
-                            : ` Your page sits in the ${town} directory, where people look for somewhere to go.`)}
                 </p>
 
                 {error && (
@@ -254,9 +242,8 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                             Your offer
                         </h2>
                         <p className="mt-2 text-sm leading-6 text-brand-ink/65">
-                            {town && section
-                                ? `This is how it looks to someone browsing ${section.toLowerCase()} in ${town}. They claim it on their phone and show the code when they pay.`
-                                : "This is how it looks to someone browsing the directory. They claim it on their phone and show the code when they pay."}
+                            This is how your offer looks to a customer. They claim it on
+                            their phone and show the code when they pay.
                         </p>
                         {/* The card the directory draws, not a drawing
                             of one — the same component /offers lists.

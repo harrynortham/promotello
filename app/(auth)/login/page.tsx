@@ -79,7 +79,7 @@ function LoginContent() {
                         )}
 
                         {hasOAuthError && (
-                            <Alert kind="info" className="mt-6">
+                            <Alert kind="error" className="mt-6">
                                 <AlertTitle>You weren’t signed in</AlertTitle>
 
                                 <AlertDescription>
@@ -90,7 +90,7 @@ function LoginContent() {
                         )}
 
                         {hasSessionError && (
-                            <Alert kind="info" className="mt-6">
+                            <Alert kind="error" className="mt-6">
                                 <AlertTitle>That didn’t quite finish</AlertTitle>
 
                                 <AlertDescription>

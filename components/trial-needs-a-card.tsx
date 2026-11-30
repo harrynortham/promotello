@@ -63,7 +63,7 @@ export function TrialNeedsACard({
                 <p className="mt-2">
                     On Free your page stays up and your stamp card keeps working for
                     everyone already on it — but you can&apos;t start another card,
-                    offers past the first come off the directory, and your followers
+                    offers past the first come off your page, and your followers
                     stop hearing about new ones.
                 </p>
 

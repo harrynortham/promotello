@@ -261,7 +261,7 @@ export default function RedeemButton({
                     )}
 
                     {emailWarning && (
-                        <Alert kind="info" className="mt-5 text-left">
+                        <Alert kind="warning" className="mt-5 text-left">
                             <AlertTitle>
                                 Confirmation email unavailable
                             </AlertTitle>
@@ -300,7 +300,7 @@ export default function RedeemButton({
 
     if (isFullyClaimed) {
         return (
-            <Alert kind="info" className="mt-6">
+            <Alert kind="error" className="mt-6">
                 <AlertTitle>
                     This offer has been fully claimed
                 </AlertTitle>
