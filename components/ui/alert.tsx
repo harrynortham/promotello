@@ -15,21 +15,16 @@ import { cn } from "cn";
 // below, where the choice actually gets made.
 export type AlertKind = "info" | "success" | "warning" | "error" | "plan";
 
-// Which kind the message is, so the button inside it does not have
-// to be told. A page that styles its own action button is a page
-// that stops matching the other four the day one of them changes.
-const Kind = React.createContext<AlertKind>("info");
-
 const KINDS: Record<
     AlertKind,
-    { label: string; box: string; icon: string; body: string; action: string; actionChild: string; path: React.ReactNode }
+    { label: string; box: string; icon: string; body: string; action: string; path: React.ReactNode }
 > = {
     info: {
         label: "Info",
         box: "bg-[#24221F] text-brand-paper border-[#3A3731]",
         icon: "bg-brand-paper text-brand-ink",
         body: "text-[#D9D4C8]",
-        action: "", actionChild: "[&>*]:bg-brand-paper [&>*]:text-brand-ink",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-paper [&_[data-slot=alert-action]>*]:text-brand-ink",
         path: <path d="M12 11v6M12 7h.01" />,
     },
     success: {
@@ -37,7 +32,7 @@ const KINDS: Record<
         box: "bg-brand-accent text-brand-ink border-brand-accent",
         icon: "bg-brand-ink text-brand-accent",
         body: "text-brand-ink",
-        action: "", actionChild: "[&>*]:bg-brand-ink [&>*]:text-brand-paper",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
         path: <path d="m5 13 4 4L19 7" />,
     },
     warning: {
@@ -45,7 +40,7 @@ const KINDS: Record<
         box: "bg-[#FFD23F] text-brand-ink border-[#FFD23F]",
         icon: "bg-brand-ink text-[#FFD23F]",
         body: "text-brand-ink",
-        action: "", actionChild: "[&>*]:bg-brand-ink [&>*]:text-brand-paper",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
         path: <path d="M12 8v5M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />,
     },
     error: {
@@ -53,7 +48,7 @@ const KINDS: Record<
         box: "bg-[#FF6B4A] text-brand-ink border-[#FF6B4A]",
         icon: "bg-brand-ink text-[#FF6B4A]",
         body: "text-brand-ink",
-        action: "", actionChild: "[&>*]:bg-brand-ink [&>*]:text-brand-paper",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
         path: <path d="M12 8v5M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" />,
     },
     plan: {
@@ -61,7 +56,7 @@ const KINDS: Record<
         box: "bg-brand-paper text-brand-ink border-brand-paper",
         icon: "bg-brand-ink text-brand-accent",
         body: "text-brand-ink",
-        action: "", actionChild: "[&>*]:bg-brand-ink [&>*]:text-brand-paper",
+        action: "[&_[data-slot=alert-action]>*]:bg-brand-ink [&_[data-slot=alert-action]>*]:text-brand-paper",
         path: <path d="M12 3 4 7v6c0 4.5 3.4 7.7 8 8.5 4.6-.8 8-4 8-8.5V7l-8-4Z" />,
     },
 };
@@ -86,6 +81,7 @@ export function Alert({
     kind,
     className,
     onDismiss,
+    dismissible = false,
     compact = false,
     children,
     ...props
@@ -108,6 +104,12 @@ export function Alert({
     /** Shows a dismiss button. Never put one on an error. */
     onDismiss?: () => void;
     /**
+     * Shows the dismiss button without a handler, for a message
+     * rendered on the server: it takes the message off the page and
+     * nothing needs to know.
+     */
+    dismissible?: boolean;
+    /**
      * The one-line form: a little less padding, and no body. For a
      * message that is finished in its title -- "Stamp added. 6 of
      * 8." -- where a second sentence would only pad it out.
@@ -117,7 +119,6 @@ export function Alert({
     const shape = KINDS[kind];
 
     return (
-        <Kind.Provider value={kind}>
         <div
             data-slot="alert"
             data-kind={kind}
@@ -128,6 +129,7 @@ export function Alert({
                 "flex items-start gap-3.5 rounded-[20px] border-2",
                 compact ? "px-4 py-3.5" : "px-5 py-[18px]",
                 shape.box,
+                shape.action,
                 className,
             )}
             {...props}
@@ -142,18 +144,18 @@ export function Alert({
                 {children}
             </div>
 
-            {onDismiss && (
+            {(onDismiss || dismissible) && (
                 <button
                     type="button"
                     aria-label="Dismiss"
                     onClick={onDismiss}
+                    {...(!onDismiss && { "data-dismiss": "" })}
                     className="-mr-2 -mt-2 flex size-11 flex-none items-center justify-center text-[22px] leading-none"
                 >
                     ×
                 </button>
             )}
         </div>
-        </Kind.Provider>
     );
 }
 
@@ -183,18 +185,14 @@ export function AlertDescription({ className, ...props }: React.ComponentProps<"
 // One button, and only one. A message with two things to press is a
 // message that has not decided what it is for.
 export function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-    const kind = React.useContext(Kind);
-
-    // The button is styled from here rather than at the call site:
-    // paper on the dark box, ink on every light one, and the same
-    // pill in all five.
+    // The pill is shaped here and coloured by the box above, from
+    // the kind already on it. No context, so this still renders in a
+    // server component -- which is most of where it is used.
     return (
         <div
             data-slot="alert-action"
             className={cn(
                 "mt-1.5 flex [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:self-start [&>*]:rounded-full [&>*]:px-[18px] [&>*]:text-[15px] [&>*]:font-semibold",
-                KINDS[kind].action,
-                KINDS[kind].actionChild,
                 className,
             )}
             {...props}

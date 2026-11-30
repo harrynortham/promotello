@@ -3,13 +3,14 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
     FREE_LIVE_OFFER_LIMIT,
     businessHasPro,
     businessTier,
     isLiveOffer,
+    plans,
 } from "@/lib/billing";
 import { FiPlus } from "react-icons/fi";
 
@@ -256,7 +257,7 @@ async function OffersContent({ params }: PageProps) {
             </header>
 
             {pausedOfferCount > 0 && (
-                <Alert kind="warning" className="mt-6">
+                <Alert kind="plan" className="mt-6">
                     <AlertTitle>
                         {pausedOfferCount === 1
                             ? "An offer is paused"
@@ -267,6 +268,10 @@ async function OffersContent({ params }: PageProps) {
                         Free keeps your newest offer live and pauses the rest. They go back up
                         the moment you are on a paid plan again — nothing is deleted.
                     </AlertDescription>
+
+                    <AlertAction>
+                        <Link href={`/business/${businessId}/billing`}>See {plans.pro_monthly.name}</Link>
+                    </AlertAction>
                 </Alert>
             )}
 

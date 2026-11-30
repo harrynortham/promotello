@@ -1,5 +1,3 @@
-"use client";
-
 import { Alert, AlertAction, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 
 // A page that renders all five, for comparing against mockup 131.
@@ -16,7 +14,7 @@ export default function KindsPage() {
     return (
         <main className="mx-auto flex max-w-[760px] flex-col gap-4 bg-brand-ink p-6 text-brand-paper">
             {ALL.map((one) => (
-                <Alert key={one.kind} kind={one.kind} onDismiss={one.dismiss ? () => {} : undefined}>
+                <Alert key={one.kind} kind={one.kind} dismissible={one.dismiss}>
                     <AlertTitle>{one.title}</AlertTitle>
                     <AlertDescription>{one.body}</AlertDescription>
 
@@ -29,7 +27,7 @@ export default function KindsPage() {
             ))}
 
             {/* The one-line form: finished in its title. */}
-            <Alert kind="success" compact onDismiss={() => {}}>
+            <Alert kind="success" compact dismissible>
                 <AlertTitle>Stamp added. 6 of 8.</AlertTitle>
             </Alert>
 
