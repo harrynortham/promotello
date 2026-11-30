@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
     CURRENT_SUBSCRIPTION_STATUSES,
     FOUNDING_MEMBER_LIMIT,
@@ -19,7 +18,7 @@ import { PlanPicker, type PlanCard } from "./plan-picker";
 import { PlanComparison } from "@/components/plan-comparison";
 import { createClient } from "@/utils/supabase/server";
 import { BillingHelp } from "./help";
-import { Button } from "@/components/ui/button";
+import { DarkPageLoading } from "@/components/dashboard-skeletons";
 import { HelpAndLegalLinks } from "@/components/site/footers";
 import { daysAgo } from "@/lib/dates";
 import { billingFromStripe, cardLine, expiryLine } from "@/lib/billing-from-stripe";
@@ -68,19 +67,6 @@ function formatDate(value: string | null) {
               year: "numeric",
           })
         : null;
-}
-
-function LoadingState() {
-    return (
-        <div>
-            <div>
-                <Skeleton className="h-5 w-40 rounded-lg" />
-                <Skeleton className="mt-3 h-12 w-64 rounded-lg" />
-                <Skeleton className="mt-3 h-5 w-96 max-w-full rounded-lg" />
-                <Skeleton className="mt-10 h-64 w-full rounded-xl" />
-            </div>
-        </div>
-    );
 }
 
 async function BillingContent({ params, searchParams }: PageProps) {
@@ -256,9 +242,12 @@ async function BillingContent({ params, searchParams }: PageProps) {
                         {action && !headline.pastDue && (
                             <div className="mt-5">
                                 {headline.action === "see_pro" ? (
-                                    <Button render={<Link href="#plans" />} nativeButton={false}>
+                                    <Link
+                                        href="#plans"
+                                        className="inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-on-accent"
+                                    >
                                         {action}
-                                    </Button>
+                                    </Link>
                                 ) : (
                                     <form action={openBillingPortal}>
                                         <input type="hidden" name="businessId" value={businessId} />
@@ -420,16 +409,21 @@ async function BillingContent({ params, searchParams }: PageProps) {
                                 plan adds.
                             </p>
 
-                            <Button
-                                render={<Link href={`/business/${businessId}/billing/cancel`} />}
-                                nativeButton={false}
-                                variant="outline"
-                                className="mt-5 border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                            {/* A plain link, styled like a button.
+                                Button renders an anchor with
+                                role="button" when it is not a native
+                                button, which tells a screen reader
+                                this presses something when it goes
+                                somewhere -- and makes it invisible to
+                                anything looking for a link. */}
+                            <Link
+                                href={`/business/${businessId}/billing/cancel`}
+                                className="mt-5 inline-flex min-h-11 items-center rounded-full border border-brand-paper/25 px-4 text-sm font-medium text-brand-paper hover:bg-brand-paper/10"
                             >
                                 {current.cancel_at_period_end
                                     ? "See what stops when it ends"
                                     : "Cancel my plan"}
-                            </Button>
+                            </Link>
                         </section>
                     )}
 
@@ -508,7 +502,7 @@ function ComparePlans({ current }: { current: "free" | "pro" | "growth" }) {
 
 export default function BillingPage({ params, searchParams }: PageProps) {
     return (
-        <Suspense fallback={<LoadingState />}>
+        <Suspense fallback={<DarkPageLoading wide cards={4} side={2} />}>
             <BillingContent params={params} searchParams={searchParams} />
         </Suspense>
     );

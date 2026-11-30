@@ -427,3 +427,59 @@ export function BusinessProfileLoading() {
         </div>
     );
 }
+
+// The three pages rebuilt to the dark shell -- team, billing and
+// settings (docs/restyle/mockups/72, 73, 74) -- share a shape: a
+// title, a line under it, a column of cards, and a narrower column
+// beside them. So they share a skeleton.
+//
+// Skeleton's own bg-muted is a light-theme grey and shows as a pale
+// block on #151412, so the pieces are tinted from the paper instead:
+// the same colour the cards use, at the weight a thing that is not
+// there yet should have.
+export function DarkPageLoading({
+    cards = 3,
+    side = 2,
+    wide = false,
+}: {
+    // How many cards down the main column.
+    cards?: number;
+    // And down the side one. Zero leaves it out.
+    side?: number;
+    // Billing's first card is the current plan, which is taller and
+    // paler than the rest.
+    wide?: boolean;
+}) {
+    return (
+        <div>
+            <Skeleton className="h-10 w-48 rounded-xl bg-brand-paper/10" />
+            <Skeleton className="mt-3 h-5 w-80 max-w-full rounded-lg bg-brand-paper/10" />
+
+            <div className="mt-8 flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-6">
+                    {wide && (
+                        <Skeleton className="h-36 w-full rounded-[24px] bg-brand-paper/15" />
+                    )}
+
+                    {Array.from({ length: cards }).map((_, index) => (
+                        <Skeleton
+                            key={index}
+                            className="h-44 w-full rounded-[24px] bg-brand-paper/10"
+                        />
+                    ))}
+                </div>
+
+                {side > 0 && (
+                    <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-4">
+                        {Array.from({ length: side }).map((_, index) => (
+                            <Skeleton
+                                key={index}
+                                className="h-40 w-full rounded-[24px] bg-brand-paper/10"
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

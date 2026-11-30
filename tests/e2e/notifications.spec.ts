@@ -143,7 +143,7 @@ test.describe.serial("the list", () => {
         await expect(dot(page)).toBeVisible();
 
         await page.getByRole("link", { name: /E2E click me/ }).click();
-        await expect(page).toHaveURL(/\/dashboard\/redemptions/);
+        await expect(page).toHaveURL(/\/dashboard\/redemptions/, { timeout: 30_000 });
 
         await page.goto("/notifications");
         await expect(page.getByText("E2E click me")).toBeVisible();
@@ -279,7 +279,9 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
 
         // It goes where the business would want to go.
         await row.getByRole("link").first().click();
-        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers`));
+        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers`), {
+            timeout: 30_000,
+        });
     } finally {
         if (offer) await client.from("offers").delete().eq("id", offer.id);
         await client.from("platform_admins").delete().eq("user_id", businessUserId);

@@ -347,7 +347,7 @@ export default function TeamManagement({
                 <div className="mt-8 flex flex-wrap items-start gap-6">
                   <div className="flex min-w-0 flex-[3_1_460px] flex-col">
 
-                <div className="mt-8 space-y-4">
+                <div className="space-y-4 empty:hidden [&:not(:has(*))]:hidden">
                     {errorMessage && (
                         <Alert variant="destructive">
                             <AlertTitle>Something went wrong</AlertTitle>
@@ -386,7 +386,7 @@ export default function TeamManagement({
                     )}
                 </div>
 
-                <Card className="mt-10 border-brand-paper/10 bg-[#24221F] text-brand-paper">
+                <Card className="border-brand-paper/10 bg-[#24221F] text-brand-paper">
                     <CardHeader>
                         <CardTitle>Invite a team member</CardTitle>
                     </CardHeader>

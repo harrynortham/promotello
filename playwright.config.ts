@@ -17,6 +17,11 @@ export default defineConfig({
     use: {
         baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
         trace: "on-first-retry",
+        // Retries are off locally, so "on-first-retry" means nothing
+        // is ever kept from a local failure -- not a trace, not a
+        // picture. A failing assertion left only its own text, and
+        // what the page actually showed had to be guessed at.
+        screenshot: "only-on-failure",
     },
     projects: [
         { name: "setup", testMatch: /auth\.setup\.ts/ },

@@ -6,8 +6,7 @@ import { FiArrowRight, FiBriefcase, FiCreditCard, FiUsers } from "react-icons/fi
 
 import { HelpAndLegalLinks } from "@/components/site/footers";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { CardStackLoading } from "@/components/dashboard-skeletons";
+import { DarkPageLoading } from "@/components/dashboard-skeletons";
 import { CURRENT_SUBSCRIPTION_STATUSES } from "@/lib/billing";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
@@ -227,15 +226,13 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                             </div>
                         </dl>
 
-                        <Button
-                            render={<Link href="/account/profile" />}
-                            nativeButton={false}
-                            variant="outline"
-                            className="mt-5 border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                        <Link
+                            href="/account/profile"
+                            className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-11 px-4 text-sm font-medium"
                         >
                             Change these
                             <FiArrowRight aria-hidden="true" />
-                        </Button>
+                        </Link>
                     </section>
 
                     {/* 2. The three the product sends. */}
@@ -367,7 +364,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
 
 export default function BusinessSettingsPage(props: PageProps) {
     return (
-        <Suspense fallback={<CardStackLoading cards={2} eyebrow={false} action={false} />}>
+        <Suspense fallback={<DarkPageLoading cards={4} side={1} />}>
             <SettingsContent {...props} />
         </Suspense>
     );

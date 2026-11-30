@@ -42,16 +42,18 @@ export function StaffGuideCard({ businessId }: { businessId: string }) {
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                    render={<Link href={path} target="_blank" />}
-                    nativeButton={false}
-                    variant="outline"
-                    size="sm"
-                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                {/* A link, not a Button rendering one: Button
+                    stamps role="button" on the anchor, which tells a
+                    screen reader this presses something when it goes
+                    somewhere. */}
+                <Link
+                    href={path}
+                    target="_blank"
+                    className="inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-9 px-3 text-sm font-medium"
                 >
                     Open it
                     <FiExternalLink aria-hidden="true" />
-                </Button>
+                </Link>
 
                 <Button
                     type="button"

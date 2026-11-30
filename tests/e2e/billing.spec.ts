@@ -108,13 +108,13 @@ test("business owner can start a founding member trial and open the billing port
     await expect(async () => {
         await page.reload();
         await expect(
-            page.getByText("Free trial", { exact: true }),
+            page.getByText(/free until /),
             "Checkout was paid but no plan appeared. Is `stripe listen --forward-to localhost:3000/api/stripe/webhook` running, with the whsec_ it prints in STRIPE_WEBHOOK_SECRET?",
         ).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
 
-    await expect(page.getByText("Pro · founding member")).toBeVisible();
-    await expect(page.getByText(/Your free trial ends on/)).toBeVisible();
+    await expect(page.getByText("Founding member").first()).toBeVisible();
+    await expect(page.getByText(/free until |first payment/)).toBeVisible();
 
     // Upgrading restores paused offers and removes the Free plan banner.
     await page.goto(`/business/${businessId}/offers`);
@@ -167,7 +167,10 @@ test("business owner can start a founding member trial and open the billing port
 
     await expect(page.getByRole("button", { name: "Add a card" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Manage billing" }).click();
+    // "Manage billing" is gone: the portal is reached from the thing
+    // you want to do there -- the card section opens it on the card,
+    // receipts opens it on the invoices (docs/restyle/mockups/73).
+    await page.getByRole("button", { name: "Update your card" }).first().click();
     await page.waitForURL(/billing\.stripe\.com/, { timeout: 30_000 });
 });
 
@@ -211,14 +214,14 @@ test("the dashboard says when a trial has no card, and stops when it has one", a
         // In the last week the useful fact is the date.
         await move({ trial_end: new Date(Date.now() + 3 * 86_400_000).toISOString() });
         await page.reload({ timeout: 120_000 });
-        await expect(page.getByText(/no card on this yet/), "and then it is the date").toBeVisible({
+        await expect(page.getByText(/^Add a card to keep Pro past /), "and then it is the date").toBeVisible({
             timeout: 60_000,
         });
 
         // Once there is a card there is nothing to say.
         await move({ has_payment_method: true });
         await page.reload({ timeout: 120_000 });
-        await expect(page.getByText(/free until |no card on this yet/)).toHaveCount(0);
+        await expect(page.getByText(/Pro is free until |Add a card to keep Pro past /)).toHaveCount(0);
     } finally {
         await move({
             status: before!.status,
