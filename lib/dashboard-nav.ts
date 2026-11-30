@@ -42,9 +42,12 @@ export function dashboardTabs({
 }): DashboardTab[] {
     const tabs: Omit<DashboardTab, "path">[] = [
         {
+            // "Home" rather than "Today": it is the screen somebody
+            // presses to get back to the start, and the heading on it
+            // greets them by name rather than naming the day.
             id: "today",
-            label: "Today",
-            items: [{ label: "Today", path: "" }],
+            label: "Home",
+            items: [{ label: "Home", path: "" }],
         },
         {
             id: "offers",

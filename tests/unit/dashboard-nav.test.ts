@@ -37,7 +37,9 @@ test("a tab opens on its first screen, whatever the order says", () => {
 test("the names are the ones on the map, not the old ones", () => {
     const labels = (id: DashboardTab["id"]) => tab(owner, id).items.map((item) => item.label);
 
-    assert.deepEqual(labels("today"), ["Today"]);
+    // Home, not Today: it is the screen somebody presses to get
+    // back to the start, and the heading on it says hello by name.
+    assert.deepEqual(labels("today"), ["Home"]);
     assert.deepEqual(labels("offers"), ["Offers", "Used and stamped"]);
     assert.deepEqual(labels("customers"), ["Stamp card", "On autopilot", "How it's going"]);
     assert.deepEqual(labels("page"), ["Your page", "Business profile", "Photos", "QR posters"]);

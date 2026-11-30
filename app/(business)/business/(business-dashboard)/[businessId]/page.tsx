@@ -31,6 +31,7 @@ import { TrialNeedsACard } from "@/components/trial-needs-a-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { businessHasPro, isLiveOffer } from "@/lib/billing";
+import { firstNameOf } from "@/lib/person-name";
 import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
 import { createClient } from "@/utils/supabase/server";
@@ -124,6 +125,11 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         .eq("user_id", viewer?.id ?? "")
         .maybeSingle();
     const canManage = seat?.role === "owner" || seat?.role === "admin";
+
+    // Who is looking, for the greeting. firstNameOf() is the same rule
+    // the welcome email uses, so a person is called one thing by the
+    // whole product.
+    const firstName = firstNameOf(viewer);
 
     const { data: business } = await supabase
         .from("businesses")
@@ -628,7 +634,13 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                         <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                            {stillSettingUp ? "Welcome in." : !isLive ? "Your page is nearly ready." : "Today"}
+                            {stillSettingUp
+                                ? "Welcome in."
+                                : !isLive
+                                    ? "Your page is nearly ready."
+                                    : firstName
+                                        ? `Hello, ${firstName}.`
+                                        : "Hello."}
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-[17px] text-brand-muted-on-ink">
