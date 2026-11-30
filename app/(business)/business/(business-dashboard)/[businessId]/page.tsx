@@ -31,6 +31,7 @@ import { TrialNeedsACard } from "@/components/trial-needs-a-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { businessHasPro, isLiveOffer } from "@/lib/billing";
+import { helloLine } from "@/lib/hello-line";
 import { firstNameOf } from "@/lib/person-name";
 import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
@@ -181,8 +182,8 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { count: pageViews },
         { count: stampsGiven },
         hasPro,
-        { data: usedToday },
-        { data: stampedToday },
+        { data: usedToday, count: usedTodayCount },
+        { data: stampedToday, count: stampedTodayCount },
         starter,
         { data: trial },
     ] = await Promise.all([
@@ -283,7 +284,9 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         // all and links to the full list.
         supabase
             .from("offer_redemptions")
-            .select("id, used_at, redemption_code, offers!inner ( title, business_id ), profiles ( full_name )")
+            .select("id, used_at, redemption_code, offers!inner ( title, business_id ), profiles ( full_name )", {
+                count: "exact",
+            })
             .eq("offers.business_id", businessId)
             .not("used_at", "is", null)
             .gte("used_at", startOfToday)
@@ -294,6 +297,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .from("loyalty_events")
             .select(
                 "id, created_at, kind, loyalty_cards!inner ( card_code, stamps, customer_name, loyalty_programs!inner ( business_id, stamps_required ) )",
+                { count: "exact" },
             )
             .eq("kind", "stamp")
             .eq("loyalty_cards.loyalty_programs.business_id", businessId)
@@ -540,7 +544,19 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     //
     // The hidden copy is display:none, so a screen reader is read
     // the one that is showing and not both.
-    const numbers = isLive && !stillSettingUp ? (
+    // Three zeros are not a dashboard, they are a reminder that
+    // nothing has happened yet -- which the checklist underneath is
+    // already saying, better. So the numbers wait for two things: a
+    // finished setup, and something to count.
+    //
+    // Once both are true they are the first thing under the greeting,
+    // which is where a business that is actually trading wants them.
+    const hasNumbers =
+        (weekRedemptions ?? 0) > 0 ||
+        (weekFollowers ?? 0) > 0 ||
+        Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0) > 0;
+
+    const numbers = isLive && stepsLeft === 0 && hasNumbers ? (
                 <dl className="mt-8 grid gap-4 sm:grid-cols-3">
                     {[
                         {
@@ -576,8 +592,9 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 </dl>
     ) : null;
 
-    // Only worth moving while there is a checklist to move it under.
-    const checklistComesFirst = stepsLeft > 0;
+    // What the line under the greeting says, from the counts already
+    // read above (lib/hello-line.ts).
+    const cameInToday = (usedTodayCount ?? 0) + (stampedTodayCount ?? 0);
 
     const soFar = (
                     <section
@@ -648,7 +665,11 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                 ? "Nothing live yet. Your street's waiting."
                                 : !isLive
                                     ? "We are reading your page. Nothing to do but wait."
-                                    : `${today}. Here's who came in.`}
+                                    : `${today}. ${helloLine({
+                                          cameInToday,
+                                          somethingLive: canScan,
+                                          pageIsLive: isLive,
+                                      })}`}
                         </p>
                     </div>
 
@@ -758,11 +779,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     </section>
                 )}
 
-                {numbers && (
-                    <div className={checklistComesFirst ? "hidden lg:block" : ""}>
-                        {numbers}
-                    </div>
-                )}
+                {numbers}
             </section>
 
             {isWelcome && !awaitingSend && (
@@ -935,10 +952,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     {soFar}
                 </div>
             ) : null}
-
-            {/* The phone's copy of the numbers, under the checklist
-                rather than above it. */}
-            {numbers && checklistComesFirst && <div className="lg:hidden">{numbers}</div>}
 
             {lowInventoryOffers.length > 0 && (
                 <Alert className="border-orange-200 bg-orange-50 text-orange-800">
