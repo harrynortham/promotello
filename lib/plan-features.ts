@@ -21,6 +21,17 @@ export const planComparison: ComparisonRow[] = [
     { feature: "QR posters with scan counts", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
     { feature: "Team members for your staff", free: true, pro: true, growth: true },
     { feature: "Digital stamp card", free: false, pro: true, growth: true, plus: "A digital stamp card, stamped by your staff" },
+    // The page opens on every plan, but what it lists is the people
+    // on the stamp card, and the card is Pro. On Free it shows a
+    // follower count and an invitation to make one, which is not a
+    // feature worth claiming.
+    {
+        feature: "Your customers by name",
+        free: false,
+        pro: true,
+        growth: true,
+        plus: "Who is on your card, who is one stamp away, and who has gone quiet",
+    },
     { feature: "Followers emailed every new offer", free: false, pro: true, growth: true },
     { feature: "Google review prompts", free: false, pro: true, growth: true, plus: "Google review prompts after a visit" },
     { feature: "Share links, Instagram images and captions", free: true, pro: true, growth: true },

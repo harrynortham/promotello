@@ -387,7 +387,6 @@ const guides: HelpGuide[] = [
             "Open Customers from your dashboard.",
             "Use the chips to narrow the list: everyone, the stamp card, the people one stamp away, or the ones who have gone quiet.",
             "Search by first name to find somebody.",
-            "Press \u201cDownload as a spreadsheet\u201d for the same list as a file.",
         ],
         lists: [
             {
@@ -404,15 +403,15 @@ const guides: HelpGuide[] = [
                 title: "What you can and cannot see",
                 items: [
                     "First names only. Not surnames, and not an initial.",
-                    "Never an email address, a phone number or a birthday \u2014 not on the page and not in the spreadsheet.",
+                    "Never an email address, a phone number or a birthday.",
                     "How many people follow you is a number. Who they are is not something we show you, and the policy says so.",
                     "Somebody with an account who never set a name shows as \u201cCard ending\u201d and the last four of their card number.",
-                    "Only owners and admins can open this page or download the file.",
+                    "Only owners and admins can open this page.",
                 ],
             },
         ],
         note:
-            "Dates are London ones. The spreadsheet holds whatever the filter and search are showing when you press the button, so narrow the list first if you only want part of it.",
+            "Dates are London ones, and a month without a stamp or a used voucher is what counts as gone quiet.",
         link: {
             label: "Open your dashboard",
             href: "/business/dashboard",

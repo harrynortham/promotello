@@ -209,23 +209,13 @@ async function Customers({ params, searchParams }: PageProps) {
 
     return (
         <div className="flex flex-col gap-6 text-brand-paper">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex flex-col gap-2">
-                    <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
-                        Customers
-                    </h1>
-                    <p className={CAPTION}>
-                        The people who keep coming back, and the ones who nearly are.
-                    </p>
-                </div>
-
-                <Link
-                    href={`/business/${businessId}/customers/download?show=${filter}${search ? `&find=${encodeURIComponent(search)}` : ""}`}
-                    prefetch={false}
-                    className="inline-flex min-h-[46px] items-center rounded-full border-2 border-brand-paper px-[18px] text-[15px] font-semibold text-brand-paper"
-                >
-                    Download as a spreadsheet
-                </Link>
+            <div className="flex flex-col gap-2">
+                <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
+                    Customers
+                </h1>
+                <p className={CAPTION}>
+                    The people who keep coming back, and the ones who nearly are.
+                </p>
             </div>
 
             <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
