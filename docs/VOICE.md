@@ -116,14 +116,63 @@ The fix is a label above it rather than different words in it:
 | Who is reading | What they are offered |
 | --- | --- |
 | Signed out | **Claim your free page** |
-| Signed in, runs a shop | **Go to my dashboard** |
-| Signed in, no shop | **My stamp cards and offers**, and lower down, under the label **Run a shop?**, the same **Claim your free page** |
+| Signed in, runs a place | **Go to my dashboard** |
+| Signed in, no place | **My stamp cards and offers**, and lower down, under the label **Run a business?**, the same **Claim your free page** |
 
 The question disambiguates in three words and stops a bare imperative
 telling most customers to do something that is not for them — while
 the action itself keeps one wording everywhere, which is the rule
 above. Two strings for one action would have been the smaller problem
 solved by making a bigger one.
+
+## Promotello is not only for shops
+
+A shop is one of the trades we are for. The others are restaurants,
+pubs, cafes, salons, gyms, barbers, garages and everything else on a
+high street, and "your shop" tells every one of them that the product
+was built for somebody else.
+
+**This rule overrides the wording in any mockup.** The mockups were
+drawn before it and say "shop" throughout; take the look from them
+and the words from here.
+
+| Where | Say |
+| --- | --- |
+| To an owner, about theirs | **your place** — "Set up your place", "Get people into your place" |
+| When you know the name | **the name** — "Odd Sock Coffee's page", never "this shop's page" |
+| Billing, legal, settings, account deletion, admin, money emails | **business** — "Business profile" stays |
+| Choosing between several | "Which one are you working on?", "Add another place", "All my places", "Switch place" |
+| Customer side | "Places you follow", and the tab is **Places** |
+| Inviting an owner | **Run a business?** |
+| Listing trades | shops may appear as one of several: "cafes, restaurants, barbers, salons and shops" |
+
+Keep "shop" where it is literally one: coffee shop, barber shop, print
+shop, a sample business that is a shop, and anything a business typed
+itself. Never "venue", "store", "outlet" or "establishment".
+
+### The counter
+
+Staff know what the counter is; a customer reading "at the counter" on
+their phone is being told where to stand by a stranger.
+
+| Before | After |
+| --- | --- |
+| Show it at the counter | **Show it when you pay** |
+| used it at the counter | **used it** |
+| "At the counter" as a screen title | **Used and stamped** |
+| Staff "Scan at the counter" | **Scan a customer** |
+
+Never "at the till".
+
+### And
+
+"A poster for your window" is just **a poster**, unless the sentence is
+about a window on purpose. Keep "Your street's waiting" and "Get the
+street through your door" — the street is the place, not the trade.
+Keep "stamp card", "offer", "team" and "staff".
+
+`tests/unit/the-word-is-place.test.ts` enforces the banned phrasings
+and holds the allow-list for the literal cases.
 
 ## Two things that are true, whatever the tone
 
