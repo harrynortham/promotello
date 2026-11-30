@@ -1,3 +1,4 @@
+import type { Placeholder } from "@/lib/automation-message";
 import { brandedEmail, sendEmails, type Email } from "@/lib/email";
 import { absoluteUrl } from "@/lib/site";
 import { createAdminClient } from "@/utils/supabase/admin";
@@ -405,4 +406,28 @@ export function messageFor(
     saved: { message?: string | null } | null | undefined,
 ) {
     return saved?.message?.trim() || automationDetails[kind].defaultMessage;
+}
+
+// Which placeholders mean anything for a given message.
+//
+// Offering all four everywhere is how {stamps left} ended up on
+// "bring a friend", where there is no card and no number to put in
+// it: the chip would drop in something that renders as nothing.
+//
+//   business     always. Every message is from somebody.
+//   reward       wherever there is one -- the stamp card's reward for
+//                the three card messages, the voucher's for the four
+//                that issue one. New offer has neither.
+//   stamps left  only where there are stamps still to collect. A full
+//                card has none left, so reward_ready is out.
+//   offer        only the message that is about an offer.
+export function placeholdersFor(kind: AutomationKind): Placeholder[] {
+    const shape = automationDetails[kind];
+    const list: Placeholder[] = ["business"];
+
+    if (kind !== "new_offer") list.push("reward");
+    if (shape.card && kind !== "reward_ready") list.push("stamps left");
+    if (kind === "new_offer") list.push("offer");
+
+    return list;
 }

@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fillIn, whatIsWrongWith } from "@/lib/automation-message";
-import { automationDetails, isOn, messageFor, type AutomationKind } from "@/lib/automations";
+import {
+    automationDetails,
+    isOn,
+    messageFor,
+    placeholdersFor,
+    type AutomationKind,
+} from "@/lib/automations";
 
 const kinds = Object.keys(automationDetails) as AutomationKind[];
 
@@ -120,5 +126,65 @@ test("the defaults read properly with a real reward", () => {
 
         // A capitalised phrase dropped mid-sentence is the tell.
         assert.doesNotMatch(line, /\w\s+A free coffee/, `${kind}: ${line}`);
+    }
+});
+
+// The switch is its own small form and sends only the switch. A
+// reward kind toggled on for the first time has no saved reward and
+// no reward field, and the save used to reject it as invalid -- so
+// none of the four could be turned on from the switch at all.
+//
+// The rule that fixes it: a reward kind always has a reward to fall
+// back on.
+test("every reward kind has a default to fall back on", () => {
+    for (const kind of kinds) {
+        const shape = automationDetails[kind];
+
+        if (!shape.reward) continue;
+
+        assert.ok(shape.defaultReward, kind);
+        assert.ok(shape.defaultReward!.trim().length >= 3, kind);
+        assert.ok(shape.defaultReward!.trim().length <= 120, kind);
+    }
+});
+
+// Offering every placeholder on every message is how {stamps left}
+// turned up on "bring a friend", where there is no card and no
+// number to put in it.
+test("each message offers only the placeholders that mean something", () => {
+    assert.deepEqual(placeholdersFor("card_welcome"), ["business", "reward", "stamps left"]);
+    assert.deepEqual(placeholdersFor("nearly_there"), ["business", "reward", "stamps left"]);
+
+    // A full card has none left to collect.
+    assert.deepEqual(placeholdersFor("reward_ready"), ["business", "reward"]);
+
+    // No card, so no stamps.
+    assert.deepEqual(placeholdersFor("brought_a_friend"), ["business", "reward"]);
+    assert.deepEqual(placeholdersFor("welcome"), ["business", "reward"]);
+    assert.deepEqual(placeholdersFor("birthday"), ["business", "reward"]);
+    assert.deepEqual(placeholdersFor("winback"), ["business", "reward"]);
+
+    // And the one with no reward, which has an offer instead.
+    assert.deepEqual(placeholdersFor("new_offer"), ["business", "offer"]);
+});
+
+test("a placeholder that means nothing here is refused", () => {
+    const wrong = whatIsWrongWith(
+        "Thanks for bringing a friend. {stamps left} more to go for you.",
+        placeholdersFor("brought_a_friend"),
+    );
+
+    assert.match(wrong!, /\{stamps left\} doesn't mean anything/);
+    assert.match(wrong!, /\{business\}/);
+});
+
+// Every default has to pass its own message's check, not the loose one.
+test("our words only use the placeholders their own message allows", () => {
+    for (const kind of kinds) {
+        assert.equal(
+            whatIsWrongWith(automationDetails[kind].defaultMessage, placeholdersFor(kind)),
+            null,
+            kind,
+        );
     }
 });

@@ -210,7 +210,7 @@ function MessageCard({
                             {/* Only the four that give something away
                                 have a reward to set. */}
                             {shape.reward && (
-                                <RewardFields businessId={businessId} kind={kind} saved={saved} />
+                                <RewardFields kind={kind} saved={saved} />
                             )}
 
                             <button
