@@ -629,8 +629,12 @@ export function OfferStep({
                 </p>
             )}
 
+            {/* Not "we check every offer first" any more: an offer goes
+                up when the shop presses publish (20270401090000). We
+                read it afterwards, and it stays up while we do. */}
             <p className="mt-4 text-sm leading-6 text-brand-ink/60">
-                We check every offer before customers see it, the same way we check your page.
+                Your offer goes up the moment you publish it. We read it afterwards, and it
+                stays up while we do.
             </p>
         </StepCard>
     );

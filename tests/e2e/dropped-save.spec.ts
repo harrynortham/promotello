@@ -29,6 +29,18 @@ async function seedBusiness(name: string) {
         role: "owner",
     });
 
+    // The address is the first half of the place step
+    // (20270408090000), so without one the flow opens on the address
+    // form and the hours are never reached.
+    await admin().from("business_locations").insert({
+        business_id: business!.id,
+        address_line_1: "1 Test Street",
+        city: "Bristol",
+        region: "Cotham",
+        postal_code: "BS6 6DF",
+        country_code: "GB",
+    });
+
     // A page we built already has hours on it, so saving them is an update
     // of seven rows rather than an insert of seven.
     await admin().from("business_hours").insert(
@@ -64,15 +76,15 @@ test("a save that gets dropped on the way is sent again", async ({ browser }) =>
             return writes === 1 ? route.abort("failed") : route.continue();
         });
 
-        await page.goto(`/business/setup/${businessId}?step=hours`);
-        await expect(page.getByRole("heading", { name: "When you're open", level: 2 })).toBeVisible({ timeout: 15_000 });
+        await page.goto(`/business/setup/${businessId}?step=place`);
+        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
 
         await page.getByRole("button", { name: "Save and continue" }).click();
 
         // It lands, and they never hear about it: the next step opens.
-        await expect(page.getByRole("heading", { name: "The photo across the top", level: 2 })).toBeVisible({
-            timeout: 20_000,
-        });
+        await expect(
+            page.getByRole("heading", { name: "Drop your first offer", level: 2 }),
+        ).toBeVisible({ timeout: 20_000 });
         expect(writes, "the dropped save was sent again").toBeGreaterThan(1);
         await expect(page.getByText("Unable to save your hours")).toHaveCount(0);
 
@@ -103,8 +115,8 @@ test("a connection that stays down says so in words, and keeps their answers", a
             route.request().method() === "POST" ? route.abort("failed") : route.continue(),
         );
 
-        await page.goto(`/business/setup/${businessId}?step=hours`);
-        await expect(page.getByRole("heading", { name: "When you're open", level: 2 })).toBeVisible({ timeout: 15_000 });
+        await page.goto(`/business/setup/${businessId}?step=place`);
+        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
 
         // Something of theirs to lose.
         const monday = page.getByRole("group", { name: "Monday open or closed" });
@@ -118,7 +130,7 @@ test("a connection that stays down says so in words, and keeps their answers", a
 
         // Still on the step, with Monday still closed: pressing the button
         // again is all it takes.
-        await expect(page.getByRole("heading", { name: "When you're open", level: 2 })).toBeVisible();
+        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible();
         await expect(monday.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-pressed", "true");
 
         await page.close();
