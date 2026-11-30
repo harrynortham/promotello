@@ -4,51 +4,166 @@ import { createAdminClient } from "@/utils/supabase/admin";
 import { voucherIssued } from "@/lib/notifications";
 import { notifyUsers } from "@/lib/notify";
 
-export type AutomationKind = "welcome" | "birthday" | "winback" | "brought_a_friend";
+export type AutomationKind =
+    | "card_welcome"
+    | "nearly_there"
+    | "reward_ready"
+    | "winback"
+    | "new_offer"
+    | "welcome"
+    | "birthday"
+    | "brought_a_friend";
+
+// What each one is, beyond its words.
+//
+// reward: it issues a voucher, so it has reward settings and a used
+// count. The three stamp card messages do not -- the card is the
+// thing they are about.
+//
+// service: it is about something the customer already has, so it goes
+// to everyone with an address, guest cards included, and is never
+// held back by the one-a-day rule. A nudge is the opposite: consent
+// first, unsubscribe always, one a day.
+//
+// card: it is about a stamp card, so there has to be one.
+export type RewardAutomationKind = "welcome" | "birthday" | "winback" | "brought_a_friend";
+
+export type AutomationShape = {
+    title: string;
+    // The line under the title: when it sends.
+    when: string;
+    description: string;
+    defaultMessage: string;
+    defaultReward: string | null;
+    plan: "pro" | "growth";
+    reward: boolean;
+    service: boolean;
+    card: boolean;
+    defaultOn: boolean;
+};
 
 // Which plan each one belongs to. Three of them run without anybody at
 // the business thinking about it, which is Growth's rule. Bring a
 // friend is not that: it only ever fires because a customer did
 // something, and what it buys is a new customer through the door, which
 // is Pro's.
-export const automationDetails: Record<
-    AutomationKind,
-    { title: string; description: string; defaultReward: string; plan: "pro" | "growth" }
-> = {
+// In the order the page shows them (docs/restyle/mockups/70).
+export const automationDetails: Record<AutomationKind, AutomationShape> = {
+    card_welcome: {
+        title: "Welcome",
+        when: "When someone starts your stamp card",
+        description:
+            "The first thing they get after joining: what the card is for and how far along they are.",
+        defaultMessage:
+            "Welcome to {business}. Your first stamp's on the card. {stamps left} more and the next one's on the house.",
+        defaultReward: null,
+        plan: "pro",
+        reward: false,
+        // About the card they just started, so it goes to everyone
+        // holding one, guest cards included.
+        service: true,
+        card: true,
+        defaultOn: true,
+    },
+    nearly_there: {
+        title: "Nearly there",
+        when: "When they're one stamp from a reward",
+        description: "A nudge when the next visit is the one that pays off.",
+        defaultMessage: "One more stamp and your next {reward} is free. See you soon?",
+        defaultReward: null,
+        plan: "growth",
+        reward: false,
+        // This one is us asking them to come in, so it waits for a yes.
+        service: false,
+        card: true,
+        defaultOn: false,
+    },
+    reward_ready: {
+        title: "Reward ready",
+        when: "When their card is full",
+        description: "They have earned it; this is the telling. No voucher -- the card is the reward.",
+        defaultMessage: "Your card's full. Your {reward} is waiting when you pay.",
+        defaultReward: null,
+        plan: "pro",
+        reward: false,
+        service: true,
+        card: true,
+        defaultOn: true,
+    },
+    winback: {
+        title: "We miss you",
+        when: "When they haven't been in for a while",
+        description: "Customers who haven't visited for a while get a nudge to come back.",
+        defaultMessage: "It's been a while. Pop in this week and we'll add an extra stamp.",
+        defaultReward: "A free coffee when you pop back in",
+        plan: "growth",
+        reward: true,
+        service: false,
+        card: false,
+        defaultOn: false,
+    },
+    new_offer: {
+        title: "New offer",
+        when: "When you drop an offer, to people who follow you",
+        description: "Your followers hear about it the day it goes live.",
+        defaultMessage: "New at {business}: {offer}. Grab it while it's on.",
+        defaultReward: null,
+        plan: "pro",
+        reward: false,
+        service: false,
+        card: false,
+        // On already, and has been since before it was a card on this
+        // page. The migration writes the rows rather than letting a
+        // default turn it off for everybody.
+        defaultOn: true,
+    },
     welcome: {
         title: "Welcome new followers",
+        when: "When someone follows you",
         description: "When someone follows you, they get a thank-you reward to bring them in.",
+        defaultMessage: "Thanks for following {business}. Here's {reward} to get you started.",
         defaultReward: "10% off your first visit",
         plan: "growth",
+        reward: true,
+        service: false,
+        card: false,
+        defaultOn: false,
     },
     birthday: {
         title: "Birthday treat",
+        when: "On their birthday",
         description: "Followers who've added their birthday get a treat from you on the day.",
+        defaultMessage: "Happy birthday from {business}. Here's {reward}, on us.",
         defaultReward: "A free slice of cake on us",
         plan: "growth",
+        reward: true,
+        service: false,
+        card: false,
+        defaultOn: false,
     },
-    winback: {
-        title: "Win back lapsed customers",
-        description: "Customers who haven't visited for a while get a nudge to come back.",
-        defaultReward: "A free coffee when you pop back in",
-        plan: "growth",
-    },
+
     // The one that pays out on somebody else's visit. Said plainly,
     // because a business reading this is deciding whether to give away
     // a coffee and needs to know what it buys: nothing is issued until
     // the friend has actually been in and staff have scanned them.
     brought_a_friend: {
         title: "Bring a friend",
+        when: "When somebody they brought has been in",
         description:
             "A customer who brings somebody new gets a reward, once that friend has been in and you've scanned them.",
+        defaultMessage: "Thanks for bringing a friend to {business}. Here's {reward} for you.",
         defaultReward: "A free coffee, on us",
         plan: "pro",
+        reward: true,
+        service: false,
+        card: false,
+        defaultOn: false,
     },
 };
 
 export type IssuedVoucher = {
     voucher_id: string;
-    kind: AutomationKind;
+    kind: RewardAutomationKind;
     reward: string;
     code: string;
     expires_at: string;
@@ -69,7 +184,7 @@ export type IssuedVoucher = {
 // (lib/notifications.ts). These three were the only ones in lib, and a
 // welcome or a birthday is warm because of what it carries — a reward
 // with their name on it — not because of the punctuation.
-const copy: Record<AutomationKind, (v: IssuedVoucher) => { subject: string; title: string; intro: string }> = {
+const copy: Record<RewardAutomationKind, (v: IssuedVoucher) => { subject: string; title: string; intro: string }> = {
     welcome: (v) => ({
         subject: `Thanks for following ${v.business_name}`,
         title: `Welcome${v.first_name ? `, ${v.first_name}` : ""}`,
@@ -263,4 +378,31 @@ export async function runAutomations(scope?: { businessId: string; userId: strin
     }
 
     return { issued: vouchers.length, sent };
+}
+
+// Is this one on for this business?
+//
+// A missing row means the kind's own default, not off. The backfill
+// in 20270416090000 writes new_offer rows for the businesses that
+// existed the day it ran, and a migration cannot write rows for
+// businesses that do not exist yet -- so a business signing up
+// afterwards would have had its new-offer emails switched off by a
+// column default nobody chose.
+//
+// Reading it this way means the answer is the same for a business
+// that joined last year and one that joined this morning, and the
+// default lives in one place beside the words.
+export function isOn(
+    kind: AutomationKind,
+    saved: { enabled: boolean } | null | undefined,
+) {
+    return saved?.enabled ?? automationDetails[kind].defaultOn;
+}
+
+// The words this business sends, theirs or ours.
+export function messageFor(
+    kind: AutomationKind,
+    saved: { message?: string | null } | null | undefined,
+) {
+    return saved?.message?.trim() || automationDetails[kind].defaultMessage;
 }

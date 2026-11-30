@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { FiGift, FiHeart, FiRefreshCw, FiUsers } from "react-icons/fi";
+import { FiGift, FiHeart, FiRefreshCw, FiTag, FiUsers } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -44,9 +44,13 @@ function thirtyDaysAgo() {
 }
 
 const icons: Record<AutomationKind, typeof FiHeart> = {
+    card_welcome: FiHeart,
+    nearly_there: FiRefreshCw,
+    reward_ready: FiGift,
+    winback: FiRefreshCw,
+    new_offer: FiTag,
     welcome: FiHeart,
     birthday: FiGift,
-    winback: FiRefreshCw,
     brought_a_friend: FiUsers,
 };
 
@@ -107,7 +111,7 @@ function AutomationCard({
                             required
                             minLength={3}
                             maxLength={120}
-                            defaultValue={automation?.reward ?? details.defaultReward}
+                            defaultValue={automation?.reward ?? details.defaultReward ?? ""}
                             disabled={!canUse}
                         />
                     </div>

@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { automationDetails, isOn, messageFor, type AutomationKind } from "@/lib/automations";
+
+const kinds = Object.keys(automationDetails) as AutomationKind[];
+
+// A migration can only write rows for businesses that already exist.
+// A business that signs up tomorrow has no row, and "no row" must not
+// mean "off" for something that was on for everybody else.
+test("no row means the kind's own default, not off", () => {
+    assert.equal(isOn("new_offer", null), true);
+    assert.equal(isOn("card_welcome", undefined), true);
+    assert.equal(isOn("reward_ready", null), true);
+
+    // And the ones a business opts into stay off until they do.
+    assert.equal(isOn("nearly_there", null), false);
+    assert.equal(isOn("winback", null), false);
+    assert.equal(isOn("birthday", null), false);
+});
+
+test("a saved row wins over the default, both ways", () => {
+    assert.equal(isOn("new_offer", { enabled: false }), false);
+    assert.equal(isOn("winback", { enabled: true }), true);
+});
+
+test("every kind has words, and a saved line replaces them", () => {
+    for (const kind of kinds) {
+        assert.ok(messageFor(kind, null).length >= 20, kind);
+    }
+
+    assert.equal(
+        messageFor("winback", { message: "Pop back in and the next one's on us." }),
+        "Pop back in and the next one's on us.",
+    );
+
+    // Blank is not a message.
+    assert.equal(messageFor("winback", { message: "   " }), automationDetails.winback.defaultMessage);
+});
+
+// The three stamp card messages are about a card somebody already
+// holds, so they go out as service messages and are never held back.
+test("the shapes agree with what each kind is", () => {
+    assert.deepEqual(
+        kinds.filter((kind) => automationDetails[kind].service),
+        ["card_welcome", "reward_ready"],
+    );
+
+    assert.deepEqual(
+        kinds.filter((kind) => automationDetails[kind].card),
+        ["card_welcome", "nearly_there", "reward_ready"],
+    );
+
+    assert.deepEqual(
+        kinds.filter((kind) => automationDetails[kind].reward),
+        ["winback", "welcome", "birthday", "brought_a_friend"],
+    );
+});
+
+// Only a kind that issues a voucher has a reward to issue.
+test("a reward exists exactly where one is given", () => {
+    for (const kind of kinds) {
+        const shape = automationDetails[kind];
+        assert.equal(shape.reward, shape.defaultReward !== null, kind);
+    }
+});
