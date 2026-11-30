@@ -83,7 +83,14 @@ function MessageCard({
     saidIt: { saved: boolean; problem: string | null };
 }) {
     const shape = automationDetails[kind];
-    const on = isOn(kind, saved);
+    // What they chose, which is kept whatever plan they are on.
+    const chosen = isOn(kind, saved);
+
+    // What is actually happening. A business that drops to Free keeps
+    // its settings and sends nothing, so a lime switch would be
+    // telling them something is running when it is not. The pill
+    // beside it says why.
+    const on = allowed && !needsCard && chosen;
     const words = fillIn(messageFor(kind, saved), sample);
 
     return (
@@ -118,7 +125,7 @@ function MessageCard({
                 <form action={saveAutomation} className="flex-none">
                     <input type="hidden" name="businessId" value={businessId} />
                     <input type="hidden" name="kind" value={kind} />
-                    <input type="hidden" name="enabled" value={on ? "off" : "on"} />
+                    <input type="hidden" name="enabled" value={chosen ? "off" : "on"} />
                     {saved?.reward && <input type="hidden" name="reward" value={saved.reward} />}
                     {saved?.message && <input type="hidden" name="message" value={saved.message} />}
 
@@ -172,6 +179,19 @@ function MessageCard({
                         {words}
                     </span>
 
+                    {/* Nothing to write for a message that cannot
+                        send. The switch beside it is locked for the
+                        same reason, and the pill says which plan
+                        unlocks both. */}
+                    {!allowed ? (
+                        <button
+                            type="button"
+                            disabled
+                            className="inline-flex min-h-11 flex-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold opacity-40"
+                        >
+                            Change the words
+                        </button>
+                    ) : (
                     <details className="flex-none open:w-full open:basis-full">
                         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold">
                             Change the words
@@ -183,7 +203,7 @@ function MessageCard({
                         >
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="kind" value={kind} />
-                            <input type="hidden" name="enabled" value={on ? "on" : "off"} />
+                            <input type="hidden" name="enabled" value={chosen ? "on" : "off"} />
 
                             <MessageField kind={kind} saved={saved?.message ?? null} sample={sample} />
 
@@ -201,6 +221,7 @@ function MessageCard({
                             </button>
                         </form>
                     </details>
+                    )}
                 </div>
             )}
         </li>
