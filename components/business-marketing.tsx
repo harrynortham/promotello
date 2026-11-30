@@ -101,7 +101,7 @@ export const planSummaries = [
         price: "£0",
         note: "forever",
         description: "Get listed and run your first offer.",
-        features: ["Business profile in the directory", "1 live offer", "1 QR poster with scan counts", "Scan-to-redeem vouchers"],
+        features: ["Your own page at your handle", "1 live offer", "1 QR poster with scan counts", "Scan-to-redeem vouchers"],
     },
     {
         name: "Pro",

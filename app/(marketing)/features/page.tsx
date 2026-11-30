@@ -36,6 +36,11 @@ function Section({ children, className = "" }: { children: React.ReactNode; clas
     return <section className={`py-10 sm:py-14 ${className}`}>{children}</section>;
 }
 
+// A heading's own name, turned into something an anchor can hold.
+function slug(title: string) {
+    return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 // One tool: what it is, what it does, and a drawing of the thing.
 function Feature({
     eyebrow,
@@ -53,7 +58,10 @@ function Feature({
     children: React.ReactNode;
 }) {
     return (
-        <article className="flex flex-wrap items-center gap-x-12 gap-y-9 rounded-[28px] bg-[#24221F] p-7 sm:p-10 lg:p-12">
+        <article
+            id={slug(title)}
+            // Clear of the header a pill scrolls under.
+            className="scroll-mt-24 flex flex-wrap items-center gap-x-12 gap-y-9 rounded-[28px] bg-[#24221F] p-7 sm:p-10 lg:p-12">
             <div className="min-w-0 flex-[3_1_340px]">
                 <div className="flex flex-wrap items-center gap-3">
                     <p className="text-sm font-semibold uppercase tracking-[1.5px] text-brand-accent">
@@ -138,6 +146,12 @@ export default async function FeaturesPage() {
                         get them back. Here&apos;s what each one does.
                     </p>
 
+                    {/* Each pill goes to the thing it names. They
+                        were labels before -- the shape of a link with
+                        nowhere to go, which is worse than plain text
+                        because it looks pressable. The labels match
+                        the headings exactly, so slug() lands on the
+                        right one without a second list to keep. */}
                     <ul className="mt-8 flex flex-wrap gap-2">
                         {[
                             "Your page",
@@ -147,18 +161,21 @@ export default async function FeaturesPage() {
                             "Followers",
                             "Automations",
                             "Team",
-                            "Google reviews",
+                            "Google review prompts",
                             "Sharing",
                             "Reports",
                         ].map((label) => (
-                            <li
-                                key={label}
-                                className="rounded-full bg-[#24221F] px-4 py-2 text-sm font-semibold"
-                            >
-                                {label}
+                            <li key={label}>
+                                <a
+                                    href={`#${slug(label)}`}
+                                    className="inline-flex rounded-full bg-[#24221F] px-4 py-2 text-sm font-semibold hover:bg-[#3A3731]"
+                                >
+                                    {label}
+                                </a>
                             </li>
                         ))}
                     </ul>
+
                 </Section>
 
                 <div className="flex flex-col gap-5">
@@ -357,7 +374,11 @@ export default async function FeaturesPage() {
                                 body: "Who found you, who came in and who came back, in plain words, for the last 30 days. A daily summary by email if you want one, and a monthly report every month -- the whole month's numbers on Growth.",
                             },
                         ].map((item) => (
-                            <li key={item.title} className="rounded-[22px] bg-[#24221F] p-7">
+                            <li
+                                key={item.title}
+                                id={slug(item.title)}
+                                className="scroll-mt-24 rounded-[22px] bg-[#24221F] p-7"
+                            >
                                 <div className="flex flex-wrap items-center gap-3">
                                     <h3 className="font-heading text-2xl font-extrabold tracking-tight">
                                         {item.title}

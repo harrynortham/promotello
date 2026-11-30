@@ -12,7 +12,10 @@ type ComparisonRow = Record<PlanTier, Availability> & {
 // What each plan includes. The features page and the billing page both show
 // this, so it's the one place to change when a plan changes.
 export const planComparison: ComparisonRow[] = [
-    { feature: "Business page in the Promotello directory", free: true, pro: true, growth: true },
+    // No directory row: DIRECTORY_ENABLED is false, so there is no
+    // listing to be in and saying otherwise sells something that does
+    // not exist. The page itself is the link-in-bio row below, which
+    // is what a business actually gets.
     { feature: "Live offers", free: String(FREE_LIVE_OFFER_LIMIT), pro: "Unlimited", growth: "Unlimited", plus: "Unlimited live offers" },
     { feature: "Scan-to-redeem vouchers", free: true, pro: true, growth: true },
     { feature: "QR posters with scan counts", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
