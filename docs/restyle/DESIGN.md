@@ -53,7 +53,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
-| Dashboard | Offers list, redemptions, customers, analytics, desktop | `66` to `69` |
+| Dashboard | Offers list, redemptions, customers, how it's going, desktop | `66` to `69` |
 | Dashboard | Automations, photos, team, desktop | `70` to `72` |
 | Dashboard | Billing and settings, desktop | `73-dashboard-billing.html`, `74-dashboard-settings.html` |
 | Customer | The customer's own area on a phone: home, stamp cards, offers, places, what's new, you | `75` to `80` |
@@ -89,6 +89,11 @@ button, all measured and matching.
 
 ### Mockup 69, How it's going: what was built differently
 
+At `/business/<id>/how-its-going`. The folder was `analytics`
+until the address was made to match the heading; `/analytics`
+still redirects, because the monthly report email has been
+putting it in inboxes since it was built.
+
 The mockup draws numbers the database could not back, so three
 things on it are not what it shows.
 
@@ -115,6 +120,27 @@ counter" is "Used it". The numbers are not deduplicated per person
 -- a stamp belongs to a card, an offer to an account, and a guest
 card has no account, so there is no key the two share. "How we
 count" says that in as many words.
+
+### Mockup 68, Customers: what was built differently
+
+**The Followers list is not built.** The privacy policy says twice
+that a business sees "statistics about their followers, such as how
+many there are, but not who they are", and `business_followers` has
+exactly one select policy -- the follower's own. The count tile is a
+statistic and stays. The "Followers" filter chip is gone with the
+list, so the chips are Everyone, Stamp card, Nearly there, Gone
+quiet.
+
+**Names are first names, not "Chris P."** The policy says a business
+sees a first name, and `staff_redemption_customers` has returned
+`split_part(full_name, ' ', 1)` since vouchers were built. An
+initial is most of a surname in a small town.
+
+**"Card ending 1234" is for an account holder, not a guest.** The
+mockup assumes a nameless guest card; the database will not allow
+one -- `loyalty_cards_owner_check` wants a token, a name and an
+email together. The fallback earns its place for an account holder
+who never set a name, which is the common case.
 
 Mockups 21 to 131 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 

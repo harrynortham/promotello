@@ -244,7 +244,7 @@ test("the panel says the sentence on Growth, and sells it on Pro", async ({ brow
 
     try {
         // The test business is on Pro, which is the locked half.
-        await staff.goto(`/business/${businessId}/analytics`);
+        await staff.goto(`/business/${businessId}/how-its-going`);
         await expect(staff.getByText("First-timers, and who came back")).toBeVisible({
             timeout: 60_000,
         });

@@ -379,6 +379,45 @@ const guides: HelpGuide[] = [
         },
     },
     {
+        id: "customers-page",
+        category: "Notifications & reporting",
+        title: "Your Customers list",
+        description: "Who is on your stamp card, and what you can and cannot see.",
+        steps: [
+            "Open Customers from your dashboard.",
+            "Use the chips to narrow the list: everyone, the stamp card, the people one stamp away, or the ones who have gone quiet.",
+            "Search by first name to find somebody.",
+        ],
+        lists: [
+            {
+                title: "What each thing means",
+                items: [
+                    "Nearly there: one stamp from their reward.",
+                    "Reward ready: their card is full and they have not taken the reward yet.",
+                    "Gone quiet: on your stamp card, with no stamp and no used voucher for 30 days.",
+                    "Last visit: the later of their last stamp and their last used voucher.",
+                    "Joined: the month they started their card, or \u201cthis week\u201d if it was the last seven days.",
+                ],
+            },
+            {
+                title: "What you can and cannot see",
+                items: [
+                    "First names only. Not surnames, and not an initial.",
+                    "Never an email address, a phone number or a birthday.",
+                    "How many people follow you is a number. Who they are is not something we show you, and the policy says so.",
+                    "Somebody with an account who never set a name shows as \u201cCard ending\u201d and the last four of their card number.",
+                    "Only owners and admins can open this page.",
+                ],
+            },
+        ],
+        note:
+            "Dates are London ones, and a month without a stamp or a used voucher is what counts as gone quiet.",
+        link: {
+            label: "Open your dashboard",
+            href: "/business/dashboard",
+        },
+    },
+    {
         id: "personal-account",
         category: "Your account",
         title: "Update your own account",

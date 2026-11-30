@@ -131,7 +131,7 @@ async function Demo() {
             },
             {
                 label: "The report",
-                href: `/business/${business.id}/analytics`,
+                href: `/business/${business.id}/how-its-going`,
                 detail: "First-time customers we sent, and how many came back — counted, not typed.",
             },
             {

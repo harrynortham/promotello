@@ -72,15 +72,11 @@ export function dashboardTabs({
             label: "Customers",
             manageOnly: true,
             items: canManage ? [
-                // "Stamp card", always (docs/RESTYLE-PLAN.md, item 6).
-                //
-                // Mockup 88 draws a "Customers" screen first -- a list
-                // of the people themselves. It does not exist, so the
-                // tab opens on the stamp card and there is no pill for
-                // a screen you cannot reach.
+                // The people themselves, first (mockup 88).
+                { label: "Customers", path: "/customers" },
                 { label: "Stamp card", path: "/loyalty" },
                 { label: "On autopilot", path: "/automations" },
-                { label: "How it's going", path: "/analytics" },
+                { label: "How it's going", path: "/how-its-going" },
             ] : [],
         },
         {
