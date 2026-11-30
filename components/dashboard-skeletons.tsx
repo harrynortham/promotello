@@ -190,59 +190,68 @@ export function FormAndPreviewLoading() {
     );
 }
 
-// One offer card: a picture across the top, then its words.
-function OfferCardSkeleton() {
-    return (
-        <div className="overflow-hidden rounded-xl border border-brand-ink/10 bg-white">
-            <Skeleton className="aspect-[3/1] w-full rounded-none" />
-
-            <div className="p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <Skeleton className="h-4 w-20 rounded-lg" />
-                        <Skeleton className="mt-2 h-7 w-56 max-w-full rounded-lg" />
-                        <Skeleton className="mt-2 h-4 w-28 rounded-lg" />
-                    </div>
-
-                    <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
-                </div>
-
-                <Skeleton className="mt-5 h-5 w-full rounded-lg" />
-
-                <div className="mt-6 grid gap-3 border-t border-brand-ink/10 pt-5 sm:grid-cols-2">
-                    <Skeleton className="h-4 w-32 rounded-lg" />
-                    <Skeleton className="h-4 w-40 rounded-lg" />
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                    <Skeleton className="h-8 w-24 rounded-lg" />
-                    <Skeleton className="h-8 w-20 rounded-lg" />
-                    <Skeleton className="h-8 w-24 rounded-lg" />
-                </div>
-            </div>
-        </div>
-    );
-}
 
 // The list: the tile that makes another offer, then the offers.
+// Offers, while it is arriving.
+//
+// The old one was drawn for the light page this used to be: brand-ink
+// text, PageHeading, and an xl:grid-cols-2 holding a dashed "no
+// offers yet" box beside one card. The page is on the dark shell now
+// (dashboard-surface's darkPages) and lists its offers down one
+// column, so what loaded replaced a pale two-column grid with a dark
+// single one.
+//
+// The boxes are the measured ones: a 40px heading over a 28px line,
+// the 52px pill on the right, the Show row of four filters at 46px,
+// and offer cards at 346px in the same flex-[3_1_460px] column with
+// the same gap-x-8 beside the aside, so nothing moves sideways.
+//
+// Two cards, because a business with none gets the empty state
+// instead and never sees this, and a business with one sees a card
+// appear where a card already was.
 export function OffersLoading() {
     return (
-        <div className="text-brand-ink">
-            <div>
-                <PageHeading />
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <header className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <Skeleton className="h-10 w-40 rounded-xl bg-brand-paper/10" />
+                    <Skeleton className="mt-2 h-7 w-80 max-w-full rounded-lg bg-brand-paper/10" />
+                </div>
 
-                <section className="mt-10">
-                    <div className="grid gap-5 xl:grid-cols-2">
-                        <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8">
-                            <Skeleton className="size-10 rounded-full" />
-                            <Skeleton className="mt-4 h-6 w-40 rounded-lg" />
-                            <Skeleton className="mt-3 h-4 w-64 max-w-full rounded-lg" />
-                            <Skeleton className="mt-5 h-11 w-36 rounded-lg" />
-                        </div>
+                <Skeleton className="h-[52px] w-44 shrink-0 rounded-full bg-brand-paper/10" />
+            </header>
 
-                        <OfferCardSkeleton />
+            <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-8">
+                <div className="min-w-0 flex-[3_1_460px]">
+                    {/* Show, and the four groups it switches between.
+                        The widths are the words': Live, Coming up,
+                        Ended, Drafts, each with its count. */}
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Skeleton className="h-5 w-11 rounded-md bg-brand-paper/10" />
+
+                        {[94, 143, 111, 109].map((width) => (
+                            <Skeleton
+                                key={width}
+                                className="h-[46px] rounded-full bg-brand-paper/10"
+                                style={{ width }}
+                            />
+                        ))}
                     </div>
-                </section>
+
+                    <div className="mt-6 flex flex-col gap-5">
+                        {[0, 1].map((card) => (
+                            <Skeleton
+                                key={card}
+                                className="h-[346px] w-full rounded-3xl bg-brand-paper/15"
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* The aside is empty on Pro with nothing to say, and
+                    holds a card or two otherwise. It keeps its width
+                    either way, which is why it is here at all. */}
+                <aside className="min-w-0 flex-[1_1_260px]" />
             </div>
         </div>
     );
