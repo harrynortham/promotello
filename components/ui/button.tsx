@@ -15,6 +15,18 @@ const buttonVariants = cva(
         // for rather than the thing a form does.
         submit:
           "w-full rounded-full bg-brand-ink font-heading font-extrabold text-brand-paper hover:bg-brand-ink/90",
+        // On the dark shell. "outline" cannot be used there: it ends
+        // hover:text-foreground, and on #151412 the foreground token
+        // is the light theme's ink, so the label turns black against
+        // a dark background the moment a cursor touches it.
+        //
+        // So the hover here says text-brand-paper out loud rather
+        // than leaving it to a token that means the other thing on
+        // this surface. Every dashboard page is dark now, which is
+        // why this is a variant and not three more classes at the
+        // call site.
+        onInk:
+          "border-2 border-brand-paper/30 bg-brand-ink font-heading font-extrabold text-brand-paper hover:border-brand-paper/60 hover:bg-brand-paper/10 hover:text-brand-paper aria-expanded:bg-brand-paper/10 aria-expanded:text-brand-paper",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

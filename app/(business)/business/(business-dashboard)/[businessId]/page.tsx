@@ -13,7 +13,7 @@ import {
 import { absoluteUrl } from "@/lib/site";
 import { handlePath } from "@/lib/slugs";
 import { notFound } from "next/navigation";
-import { FiExternalLink } from "react-icons/fi";
+import { FiCamera, FiExternalLink } from "react-icons/fi";
 
 import {
     BusinessOnboardingChecklist,
@@ -39,7 +39,7 @@ type PageProps = {
     params: Promise<{
         businessId: string;
     }>;
-    searchParams?: Promise<{ welcome?: string; reopened?: string; sent?: string; error?: string }>;
+    searchParams?: Promise<{ welcome?: string; reopened?: string; sent?: string; error?: string; scan?: string }>;
 };
 
 type OfferSummary = {
@@ -475,6 +475,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // and "Welcome in." over a real number would be daft.
     const stillSettingUp = stepsLeft > 0 && !weekRedemptions && !offers.length;
 
+    const canScan = isLive && Boolean(posterOffer || loyaltyCount);
+    const checklistDone = stepsLeft === 0;
+    const showScan = canScan && (checklistDone || search?.scan === "1");
+
     // Beside the checklist for an owner, and on its own for somebody
     // on the team, who gets no checklist -- it used to be nested
     // inside it, so hiding one hid both.
@@ -589,6 +593,18 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     {/* One thing to press, and which one depends on
                         whether there is a page to look at yet. */}
                     <div className="flex flex-wrap gap-2.5">
+                        {canScan && !showScan && (
+                            <Button
+                                render={<Link href="?scan=1" scroll={false} />}
+                                nativeButton={false}
+                                variant="onInk"
+                                className="min-h-[52px] shrink-0 rounded-full px-[26px] text-base"
+                            >
+                                <FiCamera aria-hidden="true" />
+                                Scan a code
+                            </Button>
+                        )}
+
                         {stillSettingUp ? (
                             bioLink && (
                                 <Button
@@ -612,7 +628,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     </div>
                 </div>
 
-                {isLive && !stillSettingUp && (posterOffer || loyaltyCount) ? (
+                {showScan ? (
                     <div className="mt-8">
                         <ScanAndLookUp
                             businessId={businessId}

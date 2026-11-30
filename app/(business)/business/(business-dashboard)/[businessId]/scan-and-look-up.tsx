@@ -178,6 +178,7 @@ export function ScanAndLookUp({
                         value={typed}
                         onChange={(event) => setTyped(event.target.value)}
                         aria-describedby="look-up-hint"
+                        placeholder="7F3A9C2E10"
                         autoComplete="off"
                         autoCapitalize="characters"
                         spellCheck={false}
