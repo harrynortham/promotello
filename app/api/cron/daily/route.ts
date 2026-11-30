@@ -1,4 +1,5 @@
 import { runAutomations } from "@/lib/automations";
+import { runCardMessages } from "@/lib/card-messages";
 import { sendBusinessSignupReminders, sendLifecycleEmails } from "@/lib/business-lifecycle";
 import { sendDailySummaries } from "@/lib/business-notifications";
 import {
@@ -23,6 +24,13 @@ export async function GET(request: Request) {
     }
 
     const automations = await runAutomations();
+
+    // The three stamp card messages. Logged rather than thrown, like
+    // the rest of this run: one failing job must not stop the others.
+    const cardMessages = await runCardMessages().catch((error) => {
+        console.error("Daily job: stamp card messages failed", error);
+        return null;
+    });
     const lifecycle = await sendLifecycleEmails();
     // Logged, not thrown, so one failing job doesn't stop the rest.
     const signupReminders = await sendBusinessSignupReminders().catch((error) => {
@@ -82,6 +90,7 @@ export async function GET(request: Request) {
     return Response.json({
         salesDue,
         automations,
+        cardMessages,
         lifecycle,
         signupReminders,
         dailySummaries,

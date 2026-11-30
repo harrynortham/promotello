@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { fillIn, whatIsWrongWith } from "@/lib/automation-message";
 import { automationDetails, isOn, messageFor, type AutomationKind } from "@/lib/automations";
 
 const kinds = Object.keys(automationDetails) as AutomationKind[];
@@ -62,5 +63,33 @@ test("a reward exists exactly where one is given", () => {
     for (const kind of kinds) {
         const shape = automationDetails[kind];
         assert.equal(shape.reward, shape.defaultReward !== null, kind);
+    }
+});
+
+// Our own words have to survive being filled in. A default that
+// leaves "{stamps left}" in somebody's inbox is a default nobody
+// checked.
+test("every default message renders with real values and keeps no braces", () => {
+    const values = {
+        business: "Odd Sock Coffee",
+        reward: "a free coffee",
+        "stamps left": "3",
+        offer: "Free flat white with any breakfast",
+    };
+
+    for (const kind of kinds) {
+        const line = fillIn(automationDetails[kind].defaultMessage, values);
+
+        assert.doesNotMatch(line, /[{}]/, kind);
+        assert.ok(line.length >= 20, `${kind}: ${line}`);
+        // No double spaces or a space before a full stop.
+        assert.doesNotMatch(line, /\s{2}|\s[.,]/, `${kind}: ${line}`);
+    }
+});
+
+// And they have to pass the validator a business is held to.
+test("our words would pass our own check", () => {
+    for (const kind of kinds) {
+        assert.equal(whatIsWrongWith(automationDetails[kind].defaultMessage), null, kind);
     }
 });
