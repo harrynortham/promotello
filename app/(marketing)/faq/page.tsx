@@ -157,7 +157,7 @@ const sections = [
             {
                 question: "What are automations?",
                 answer:
-                    "On Growth, welcome, birthday and win-back emails go to your followers automatically, each with a personal reward voucher your staff redeem like any other. You choose the reward and switch each one on once.",
+                    "Messages that send themselves. On Pro: a welcome when somebody starts your stamp card, a nudge when their card is full, your followers told about each new offer, and a reward when a customer brings somebody new in. Growth adds birthdays, win-backs, a welcome for new followers and a nudge when somebody is one stamp away. You write the words each one sends, and nobody gets more than one of your nudges in a day.",
             },
             {
                 question: "How do Google review prompts work?",

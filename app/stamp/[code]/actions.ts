@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { runCardMessages } from "@/lib/card-messages";
 import { tellThemAboutTheNewCard, tellThemTheRewardIsReady } from "@/lib/loyalty-handover";
 import { tellThemTheRewardWasGiven } from "@/lib/receipts";
 import { createClient } from "@/utils/supabase/server";
@@ -64,6 +65,14 @@ export async function runCard(
     // putting their coat on. This is the line they find afterwards.
     if (rpc === "add_loyalty_stamp" && result?.card_full) {
         await tellThemTheRewardIsReady(code);
+
+        // And the email, which the notification above cannot be: a
+        // guest card has no account to notify. Scoped to this
+        // business so a stamp does not sweep every card on the
+        // platform, and safe to fire here as well as in the daily
+        // run -- automation_sends has a unique index per card per
+        // fill, so the second one finds nothing to do.
+        await sendCardMessagesFor(code);
     }
 
     // And when it is actually handed over, the receipt for it: six
@@ -98,4 +107,22 @@ export async function addStamp(formData: FormData) {
 
 export async function redeemReward(formData: FormData) {
     await runCardAction("redeem_loyalty_reward", formData);
+}
+
+// The business behind a card code, so the card messages can be run
+// for them alone. Failure is logged and swallowed: the stamp is the
+// thing that mattered and it is already saved.
+async function sendCardMessagesFor(code: string) {
+    try {
+        const supabase = await createClient();
+        const { data } = await supabase
+            .rpc("staff_get_loyalty_card", { requested_code: code })
+            .maybeSingle<{ business_id: string }>();
+
+        if (data?.business_id) {
+            await runCardMessages({ businessId: data.business_id });
+        }
+    } catch (error) {
+        console.error("Stamp: the reward-ready email did not go", error);
+    }
 }

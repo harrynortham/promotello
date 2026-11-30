@@ -454,16 +454,30 @@ const guides: HelpGuide[] = [
     },
     {
         id: "automations",
-        category: "Growth",
-        title: "Switch on automations",
-        description: "Welcome, birthday and win-back rewards.",
+        category: "Pro and Growth",
+        title: "Messages that send themselves",
+        description: "Eight of them, in your own words.",
         steps: [
-            "Open your business and choose Automations.",
-            "Write the reward for each automation, like A free coffee.",
-            "Choose how long the reward voucher lasts, and for win-back, how long since their last visit.",
-            "Tick Send this automatically and save.",
+            "Open your business and choose Customers, then On autopilot.",
+            "Switch on the ones you want. Welcome and Reward ready are already on.",
+            "Press Change the words on any of them to write your own line. The chips drop in your business name, the reward, how many stamps are left or the offer title.",
+            "For the four that carry a reward, set what it is and how long it lasts.",
         ],
-        note: "Automations go to followers only, once a day. Reward vouchers are redeemed by scanning, like any voucher.",
+        note:
+            "On Pro: a welcome when somebody starts your stamp card, a nudge when it is full, your followers told about each new offer, and a reward when a customer brings somebody new in. Growth adds a welcome for new followers, birthdays, win-backs and a nudge when somebody is one stamp away. Nobody gets more than one of your nudges in a day — if two are due, the one with a reward goes first and the other waits. The two stamp card messages are never held back, because they are about a card somebody is already holding, and they go to everyone with a card including people who joined without an account. Every other message carries a way to unsubscribe from your business.",
+    },
+    {
+        id: "stamp-card-messages",
+        category: "Pro and Growth",
+        title: "What your stamp card sends",
+        description: "Three messages, without you doing anything.",
+        steps: [
+            "Welcome goes out when somebody starts a card with you.",
+            "Reward ready goes out the moment their card fills.",
+            "Nearly there is the optional one: switch it on and it goes when somebody is one stamp away.",
+        ],
+        note:
+            "Welcome and Reward ready are on by default and go to everyone holding a card, including people who joined without an account. Nearly there is off until you switch it on, and goes only to customers who said yes to hearing from you. Each one sends once per card per fill: a stamp taken off and put back on does not send it again.",
     },
     {
         id: "quiet-hours",

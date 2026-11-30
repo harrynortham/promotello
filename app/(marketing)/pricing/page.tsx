@@ -78,7 +78,7 @@ const planCards: PlanCard[] = [
         trial: `${freeFor(TRIAL_DAYS)} free to try`,
         points: [
             "Everything in Pro",
-            "Welcome, birthday and win-back rewards",
+            "Welcome, birthday, win-back and nearly-there messages",
             "Offers that only work in the hours you set",
             "A monthly report in plain words",
         ],

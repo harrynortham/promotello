@@ -67,6 +67,25 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Brand | QR code with the new "p." badge in the middle, and the rules for it (`lib/qr.ts`) | `105-qr-code-new-badge.html` |
 | Email | Emails the product sends, each shown in light and dark mode: sign-in code, customer voucher, offer is live, month in numbers | `106` to `109` |
 
+### Mockup 70, on autopilot
+
+Built with eight messages where the mockup draws five. The three it
+leaves out are the ones that already existed and still had to appear:
+welcome for new followers, birthday and bring a friend.
+
+Two panels were rewritten rather than copied. "How they arrive" said
+every message goes to customers who said yes and carries a way to
+stop it; that is true of the six nudges and wrong about the two stamp
+card messages, which go to everyone holding a card, guest cards
+included, and carry no unsubscribe because they are the thing
+somebody is waiting for. "Keep it rare" asked for the limit to be
+confirmed, and it is one nudge per business per day, London time,
+with the reward-carrying one going first.
+
+Everything else is the mockup's: the panel, the row, the title, the
+bubble with its 14px 14px 14px 4px corner, the 56x30 switch and the
+button, all measured and matching.
+
 Mockups 21 to 130 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business

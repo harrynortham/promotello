@@ -258,15 +258,38 @@ const sections: LegalSection[] = [
                     <li>
                         <strong>Service emails (contract):</strong> voucher
                         confirmations, the codes you sign in with, team
-                        invitations and important account notices. You
-                        can&apos;t turn these off while you have an account.
+                        invitations and important account notices. Also the
+                        two emails about a stamp card you hold: one when you
+                        start a card, and one when it is full. These are
+                        about something you have asked a business for, so
+                        they have no unsubscribe link, and you can&apos;t
+                        turn them off while you have the card or the account.
+                        Close the card or leave the business and they stop.
                     </li>
                     <li>
-                        <strong>New-offer emails (consent):</strong> when you
-                        follow a business, you ask us to email you when it
-                        posts a new offer. Other optional emails, such as deals,
-                        product news and feedback requests, are off unless you
-                        turn them on. You can withdraw consent at any time; see
+                        <strong>If you joined a stamp card without an
+                        account (contract):</strong> you gave a business your
+                        email address so they could send you the card. We use
+                        it to send you that card and the two stamp card
+                        emails above, and nothing else. There is no account
+                        to turn them off in, so ask the business to close the
+                        card, or write to us.
+                    </li>
+                    <li>
+                        <strong>Emails from a business you follow
+                        (consent):</strong> when you follow a business, you
+                        ask us to email you when it posts a new offer, and
+                        when it has something for you &mdash; a welcome, a
+                        birthday treat, a nudge when you have not been in for
+                        a while, or when you are one stamp from a reward. The
+                        business chooses which of these to send and writes
+                        the wording; we send them on their behalf and never
+                        give them your email address. Every one has an
+                        unsubscribe link for that business, and nobody gets
+                        more than one of them from the same business in a
+                        day. Other optional emails, such as deals, product
+                        news and feedback requests, are off unless you turn
+                        them on. You can withdraw consent at any time; see
                         below.
                     </li>
                     <li>
@@ -334,7 +357,9 @@ const sections: LegalSection[] = [
                 </ul>
                 <p>
                     Unsubscribing takes effect straight away and doesn&apos;t
-                    affect service emails.
+                    affect service emails &mdash; including the two about a
+                    stamp card you hold, one when you start it and one when
+                    it is full. Those stop when the card does.
                 </p>
             </>
         ),

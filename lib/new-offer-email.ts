@@ -3,6 +3,8 @@ import { EMAIL_WIDTH, emailShell, escapeHtml, sendEmails, type Email } from "@/l
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
 import { releaseClaims } from "@/lib/email-claims";
+import { fillIn } from "@/lib/automation-message";
+import { isOn } from "@/lib/automations";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { newOfferFromFollowed } from "@/lib/notifications";
 import { notifyUsers } from "@/lib/notify";
@@ -26,7 +28,14 @@ function expiryLabel(expiresAt: string | null) {
 
 import { stillRunning } from "@/lib/offers";
 
-export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken: string): Email {
+export function newOfferEmail(
+    offer: OfferForEmail,
+    to: string,
+    unsubscribeToken: string,
+    // The business's own line, or null for the offer's description.
+    // Escaped with everything else: they write a sentence, not HTML.
+    theirWords?: string | null,
+): Email {
     const business = offer.businesses?.name ?? "A business you follow";
     const offerUrl = absoluteUrl(`/offers/${offer.slug}`);
     const unsubscribeUrl = absoluteUrl(`/unsubscribe/${unsubscribeToken}`);
@@ -35,12 +44,17 @@ export function newOfferEmail(offer: OfferForEmail, to: string, unsubscribeToken
     const until = expiryLabel(offer.expires_at);
     const e = escapeHtml;
 
+    // Their sentence with the real values in it, if they wrote one.
+    const theirLine = theirWords
+        ? fillIn(theirWords, { business, offer: offer.title })
+        : null;
+
     const html = emailShell({
         rows: `<tr><td style="padding:16px 0 8px">
 <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">New from ${e(business)}</p>
 <h1 style="margin:12px 0 0;font-size:24px;line-height:1.25">${e(offer.title)}</h1>
 <p style="margin:12px 0 0;display:inline-block;background:${BRAND_ACCENT};color:${BRAND_INK};font-weight:700;font-size:15px;padding:6px 12px;border-radius:999px">${e(offer.discount)}</p>
-<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${e(offer.description)}</p>
+<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${e(theirLine ?? offer.description)}</p>
 ${until ? `<p style="margin:12px 0 0;font-size:13px;color:${BRAND_FAINT}">Available until ${e(until)}.</p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 0 8px">
@@ -56,7 +70,7 @@ You're getting this because you follow ${e(business)} on Promotello.<br>
         `New from ${business}: ${offer.title}`,
         offer.discount,
         "",
-        offer.description,
+        theirLine ?? offer.description,
         until ? `Available until ${until}.` : "",
         "",
         `Claim it: ${offerUrl}`,
@@ -130,6 +144,7 @@ async function notifyFollowersAboutOffer(offerId: string) {
 // approve offers.
 export async function emailFollowersAboutOffer(offerId: string) {
     const admin = createAdminClient();
+    let theirWords: string | null = null;
 
     // Before the email, and on its own list. claim_new_offer_email_recipients
     // returns only followers whose emails are on, and claims them so the
@@ -138,6 +153,35 @@ export async function emailFollowersAboutOffer(offerId: string) {
     // early return below, or a business whose followers all turned emails
     // off would tell nobody anything.
     await notifyFollowersAboutOffer(offerId);
+
+    // Whether this business sends it at all. Asked before the claim,
+    // not after: claiming marks the followers emailed, so a switch
+    // read a line later would burn the send and tell nobody.
+    //
+    // No row means on, which is this kind's default -- a migration
+    // cannot write rows for businesses that do not exist yet, and
+    // this has been going out since before it was a switch
+    // (isOn() in lib/automations.ts).
+    const { data: whose } = await admin
+        .from("offers")
+        .select("business_id")
+        .eq("id", offerId)
+        .maybeSingle<{ business_id: string }>();
+
+    if (whose?.business_id) {
+        const { data: setting } = await admin
+            .from("business_automations")
+            .select("enabled, message")
+            .eq("business_id", whose.business_id)
+            .eq("kind", "new_offer")
+            .maybeSingle<{ enabled: boolean; message: string | null }>();
+
+        if (!isOn("new_offer", setting)) {
+            return { sent: 0, failed: 0, skipped: 0 };
+        }
+
+        theirWords = setting?.message?.trim() || null;
+    }
 
     const { data: recipients, error } = await admin.rpc("claim_new_offer_email_recipients", {
         requested_offer_id: offerId,
@@ -164,7 +208,9 @@ export async function emailFollowersAboutOffer(offerId: string) {
         return { sent: 0, failed: 0, skipped: 0 };
     }
 
-    const result = await sendEmails(rows.map((row) => newOfferEmail(offer, row.email, row.unsubscribe_token)));
+    const result = await sendEmails(
+        rows.map((row) => newOfferEmail(offer, row.email, row.unsubscribe_token, theirWords)),
+    );
 
     if (result.failedTo.length > 0) {
         const lost = new Set(result.failedTo);
