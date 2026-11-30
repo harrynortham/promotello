@@ -66,9 +66,11 @@ test("admins can browse every business and open one", async ({ browser }) => {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/businesses");
 
-        // The queue first, because that is the job with a deadline.
+        // Not a queue any more: a finished page publishes itself
+        // (20270409090000), so the first tab is the pages nobody here
+        // has read yet. It gates nothing; it is a read-later list.
         await expect(page.getByRole("heading", { name: "Businesses", level: 1 })).toBeVisible();
-        await expect(page.getByText("waiting to join Promotello")).toBeVisible();
+        await expect(page.getByText("nobody here has read them yet")).toBeVisible();
 
         await page.getByRole("button", { name: "All businesses" }).click();
         await expect(page.getByText("Every business on Promotello")).toBeVisible();
