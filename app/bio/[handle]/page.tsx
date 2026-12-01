@@ -242,6 +242,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // is how you lose them on a phone.
 // Named, because calling Date.now() straight from a render is an
 // impure call and the linter says so.
+// Mockup 144's two columns: the left tells you about the place, the
+// right is what you can do there. Every kind is in exactly one, so
+// nothing is hidden or doubled between the sizes.
+const LEFT_ON_DESKTOP = new Set<BioKind>(["notice", "hours", "find_us", "socials"]);
+
 function rightNow() {
     return Date.now();
 }
@@ -836,6 +841,26 @@ async function BioContent({ params, searchParams }: PageProps) {
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
     const now = rightNow();
+    const shown = sections.filter((section) => section.enabled);
+    const blockFor = (section: (typeof shown)[number]) => (
+        <Block
+            key={section.kind}
+            kind={section.kind}
+            business={page}
+            offers={offers ?? []}
+            card={card}
+            cardClosedToNewMembers={cardClosedToNewMembers}
+            held={held}
+            links={links ?? []}
+            directions={directions}
+            addressLine={lines.join(", ")}
+            notice={notice}
+            noticeUntil={noticeUntil}
+            now={now}
+            accent={accent}
+            onward={onward}
+        />
+    );
     const justJoined =
         !business.description && (offers ?? []).length === 0 && !cards?.[0];
     const notice = noticeShowing(business.bio_notice, business.bio_notice_until, new Date(now));
@@ -958,7 +983,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                 />
             ))}
 
-            <div className="mx-auto w-full max-w-lg px-5">
+            <div className="mx-auto w-full max-w-lg px-5 lg:max-w-[1040px] lg:px-8">
                 {/* Somebody scanned a poster for something that has
                     gone. The reason rides in on the address from
                     proxy.ts, and this is where it gets answered -- the
@@ -1060,28 +1085,24 @@ async function BioContent({ params, searchParams }: PageProps) {
                     never touched it. Every block is optional and every
                     one knows how to render nothing, so a page with one
                     offer on it and nothing else is still a page. */}
-                <div className="mt-7 space-y-3">
-                    {sections
-                        .filter((section) => section.enabled)
-                        .map((section) => (
-                            <Block
-                                key={section.kind}
-                                kind={section.kind}
-                                business={page}
-                                offers={offers ?? []}
-                                card={card}
-                                cardClosedToNewMembers={cardClosedToNewMembers}
-                                held={held}
-                                links={links ?? []}
-                                directions={directions}
-                                addressLine={lines.join(", ")}
-                                notice={notice}
-                                noticeUntil={noticeUntil}
-                                now={now}
-                                accent={accent}
-                                onward={onward}
-                            />
-                        ))}
+                {/* Mockup 144: one column up to the breakpoint, two
+                    above it, capped at 1040 and centred. Nothing is
+                    hidden or added between the sizes -- the same
+                    sections, in the business's order, dealt into two
+                    piles. The left carries what tells you about the
+                    place, the right what you can do. */}
+                <div className="mt-7 flex flex-col gap-[18px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-7">
+                    <div className="flex min-w-0 flex-col gap-[18px] lg:flex-[1_1_340px]">
+                        {shown
+                            .filter((section) => LEFT_ON_DESKTOP.has(section.kind))
+                            .map(blockFor)}
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.2_1_400px]">
+                        {shown
+                            .filter((section) => !LEFT_ON_DESKTOP.has(section.kind))
+                            .map(blockFor)}
+                    </div>
                 </div>
 
                 {/* Ours, at the bottom, the size of a credit. Anything
