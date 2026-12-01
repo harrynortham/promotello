@@ -24,6 +24,7 @@ type PageProps = {
         created?: string;
         pointed?: string;
         restored?: string;
+        restyled?: string;
         // "stamp_card", or an offer's id: what the business said it wanted a
         // poster for on the way here. Sent by the stamp card page, the
         // dashboard checklist and the screen after a new offer.
@@ -101,7 +102,7 @@ function describeTarget(target: ReturnType<typeof qrTarget>) {
 async function QrContent({ params, searchParams }: PageProps) {
     await connection();
 
-    const [{ businessId }, { error, created, pointed, restored, for: openOn }] = await Promise.all([
+    const [{ businessId }, { error, created, pointed, restored, restyled, for: openOn }] = await Promise.all([
         params,
         searchParams,
     ]);
@@ -251,7 +252,13 @@ async function QrContent({ params, searchParams }: PageProps) {
         ? { kind: "success" as const, title: "Poster saved", body: "Print it and put it up. The code works the moment it is on the wall." }
         : pointed
             ? { kind: "success" as const, title: "Pointed somewhere new", body: "Nothing to reprint — the code on the paper never changes." }
-            : restored
+            : restyled
+                ? {
+                      kind: "success" as const,
+                      title: "The new look is saved",
+                      body: "The code and the link are the same, so the sheet on the wall still works. Print it again only if you want the new look on paper.",
+                  }
+                : restored
                 ? { kind: "success" as const, title: "That poster works again", body: "The same code, back in your list and counting scans." }
                 : error
                     ? { kind: "error" as const, title: "That didn't work", body: errorMessages[error] ?? errorMessages.create }
