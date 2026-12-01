@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { businessHasPro } from "@/lib/billing";
 import { BusinessGallery } from "@/components/business-gallery";
-import { coverFor, photoUrl } from "@/lib/business-photos";
+import { previewImageFor, photoUrl } from "@/lib/business-photos";
 import { SocialLinks } from "@/components/social-links";
 import { socialsOf } from "@/lib/social-links";
 import Image from "next/image";
@@ -451,7 +451,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
 
     // The business's own cover photo, or else its newest offer photo.
     const coverImageUrl = storedImage(
-        coverFor(photos, business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
+        previewImageFor(photos, business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
             offers?.find((offer) => offer.image_url)?.image_url,
     );
     const placeName = [location?.region, location?.city]
@@ -567,46 +567,18 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                     aria-labelledby="business-name"
                     className="overflow-hidden rounded-2xl border border-brand-ink/10 bg-white shadow-sm"
                 >
-                    <div
-                        className={`relative overflow-hidden bg-brand-ink ${coverImageUrl ? "h-44 sm:h-64" : "h-24 sm:h-28"}`}
-                    >
-                        {!canEdit && (
-                            <CoverBackLink
-                                href={directoryPath}
-                                label={cityPage ? cityPage.name : "All businesses"}
-                                city={cityPage ? cityPage.name : "your area"}
-                            />
-                        )}
-
+                    {/* No banner. Mockups 142 to 144 open the page on
+                        cream with the logo and the name, and photos
+                        appear only in the photos section, in the order
+                        the business put them in. The back link and the
+                        sample badge sat on the cover and move up here. */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 sm:px-8">
+                        <CoverBackLink
+                            href={directoryPath}
+                            label={cityPage ? cityPage.name : "All businesses"}
+                            city={cityPage ? cityPage.name : "your area"}
+                        />
                         {business.is_sample && <CoverExampleBadge />}
-
-                        {canEdit && (
-                            <OwnerEdit
-                                href={`${dashboard}/photos`}
-                                label="Edit your photos"
-                                className="absolute right-4 top-4 z-10"
-                            />
-                        )}
-
-                        {coverImageUrl ? (
-                            <>
-                                <Image
-                                    src={coverImageUrl}
-                                    alt=""
-                                    fill
-                                    priority
-                                    sizes="(min-width: 1280px) 1200px, 100vw"
-                                    className="object-cover"
-                                />
-                                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-ink/50 to-transparent" />
-                            </>
-                        ) : (
-                            <div aria-hidden="true">
-                                <div className="absolute -right-8 -top-24 size-64 rounded-full border-[32px] border-white/5" />
-                                <div className="absolute right-44 top-12 size-32 rounded-full bg-brand-accent/20" />
-                            </div>
-                        )}
-
                     </div>
 
                     <div className="px-6 pb-7 sm:px-8">

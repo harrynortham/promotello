@@ -1,4 +1,4 @@
-import { coverFor } from "@/lib/business-photos";
+import { previewImageFor } from "@/lib/business-photos";
 import { rewardWording } from "@/lib/stamp-card-design";
 import { shareImage, type ShareImageFormat } from "@/lib/story-image";
 import { createPublicClient } from "@/utils/supabase/public";
@@ -74,11 +74,11 @@ async function shareImageFor(
                 business.business_handles?.find((row) => row.is_current)?.handle ?? ""
             }`,
             // Their first photo, the drawn cover, then the logo.
-            // coverFor() is the only thing that answers this, so a
+            // previewImageFor() is the only thing that answers this, so a
             // share image cannot show a different picture from the
             // page it links to.
             imageUrl:
-                coverFor(
+                previewImageFor(
                     business.business_photos,
                     business,
                     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",

@@ -64,22 +64,24 @@ export function photoUrl(supabaseUrl: string, path: string) {
     return `${supabaseUrl}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
 }
 
-// The cover of a business is its first photo.
+// The one picture that stands for a business where a picture is
+// needed and there is no room to show its photos: a link preview, a
+// share image, a listing card, an email.
 //
-// One helper, and every place that draws a cover calls it: the public
-// page, the listing card, the share image, the preview email, Today,
-// the my-page editor, admin. There is no second answer to find and no
-// cover to keep in step with the photos -- changing the first photo
-// changes the cover everywhere, because there is nowhere else to look.
+// Not the page. The page opens with the logo and the name on cream
+// (mockups 142 to 144) and shows photos only in the photos section,
+// in the order the business put them in. Nothing a business reads
+// calls this a cover, because there is no longer such a thing.
 //
-// businesses.cover_image_url still exists and still holds the colour
-// cover we draw for a business with no photos. It no longer holds one
-// they uploaded: 20270415090000 turned those into first photos.
+// Its first photo by sort order, or the image we draw in their own
+// colour when they have none. businesses.cover_image_url holds that
+// drawn image and nothing else now: 20270415090000 turned every
+// uploaded one into a first photo.
 //
-// A paused photo is not a cover. It is not on the page at all -- a
-// plan change put it away -- and a cover nobody can open is worse
-// than the drawn one.
-export function coverFor(
+// A paused photo is not used. A plan change put it away, so it is not
+// on the page at all, and a preview nobody can open is worse than the
+// drawn one.
+export function previewImageFor(
     photos: Pick<BusinessPhoto, "storage_path" | "sort_order" | "plan_paused_at">[] | null | undefined,
     business: { cover_image_url?: string | null } | null | undefined,
     supabaseUrl: string,

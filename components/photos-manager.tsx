@@ -213,7 +213,7 @@ export function PhotosManager({
     }
 
     // Which photo is the cover: the first one the plan is still
-    // showing. Same rule as coverFor() on the server, because a page
+    // showing. Same rule as previewImageFor() on the server, because a page
     // that marks a different photo from the one on their page is worse
     // than not marking one at all.
     const coverId = shown[0]?.id ?? null;

@@ -247,46 +247,6 @@ export function LogoStep({
     );
 }
 
-export function CoverStep({
-    businessId,
-    businessName,
-    draft,
-    setDraft,
-    onDone,
-    onSkip,
-}: StepProps & { businessName: string; onSkip: () => void }) {
-    return (
-        <ImageStep
-            businessId={businessId}
-            kind="cover"
-            businessName={businessName}
-            label="Cover photo"
-            hint="A landscape JPG, PNG or WebP photo. You can zoom and reposition it next."
-            aspect={16 / 9}
-            allowSpace={false}
-            maxSize={1600}
-            convertToJpeg
-            column="cover_image_url"
-            currentUrl={draft.coverImageUrl}
-            onSaved={(url) => {
-                setDraft((current) => ({ ...current, coverImageUrl: url }));
-                onDone();
-            }}
-            onSkip={onSkip}
-            skipLabel="I'll add one later"
-            // A cover we drew sits in the box looking like a job already
-            // done, while the step it belongs to stays unticked. Saying
-            // which it is costs a sentence and stops the two
-            // contradicting each other.
-            ourNote={
-                isGeneratedCover(draft.coverImageUrl)
-                    ? "This one is a stand-in we made from your colours. A photo of the place — the front, the counter, a dish — does more."
-                    : undefined
-            }
-        />
-    );
-}
-
 const descriptionSchema = z.object({
     description: z
         .string()

@@ -34,7 +34,6 @@ import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
 import { addressParts, directionsUrl } from "@/lib/address";
 import { storedImage } from "@/lib/images";
-import { coverFor } from "@/lib/business-photos";
 import { cardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
@@ -848,12 +847,6 @@ async function BioContent({ params, searchParams }: PageProps) {
     const tokenClaims = Boolean(
         exampleRows && (Array.isArray(exampleRows) ? exampleRows.length > 0 : true),
     );
-    // The first photo, or the colour cover we drew if there are none
-    // (lib/business-photos.ts). The query above has already dropped
-    // the paused ones and ordered by sort_order.
-    const cover = storedImage(
-        coverFor(photos ?? [], business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
-    );
     // Every link out carries where it came from, so the business can be
     // told whether its bio is worth the slot it takes up.
     const onward = (path: string) => `${path}?ref=bio`;
@@ -883,13 +876,10 @@ async function BioContent({ params, searchParams }: PageProps) {
                     </div>
                 )}
 
-                {cover && (
-                    <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-2xl">
-                        <Image src={cover} alt="" fill sizes="(min-width: 640px) 32rem, 100vw" className="object-cover" />
-                    </div>
-                )}
-
-                <header className={`relative text-center ${cover ? "-mt-10" : "mt-10"}`}>
+                {/* No banner. Mockups 142 to 144 open on cream with
+                    the logo and the name; photos appear only in the
+                    photos section, in the order the business set. */}
+                <header className="relative mt-10 text-center">
                     {/* Fits, never crops, and falls back to initials
                         (docs/restyle/mockups/06-shop-logo-rules.html).
                         A wide logo used to lose its ends to a square
