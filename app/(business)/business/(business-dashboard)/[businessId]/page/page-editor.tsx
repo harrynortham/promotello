@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
-    FiArrowDown,
-    FiArrowUp,
+    FiChevronDown,
+    FiChevronUp,
+    FiMoreVertical,
     FiBookOpen,
     FiCalendar,
     FiCheck,
@@ -59,19 +60,24 @@ const LINK_ROW =
 const NUDGE =
     "flex h-[30px] w-9 items-center justify-center text-[#A8A39A] transition-colors hover:text-[#F4F0E6] disabled:opacity-35 disabled:hover:text-[#A8A39A]";
 
-// min-height 44, 14px, 600.
 const QUIET_LINK =
     "inline-flex min-h-11 shrink-0 items-center text-[14px] font-semibold text-[#F4F0E6] underline underline-offset-4";
 
-const QUIET_BUTTON =
-    "inline-flex min-h-11 shrink-0 items-center gap-2 text-[14px] font-semibold text-[#F4F0E6] underline underline-offset-4";
+// An outlined pill: 2px of #4A463F, 14px 600. Copy, Open it, Remove.
+const PILL =
+    "inline-flex h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-[#F4F0E6] transition-colors hover:border-[#F4F0E6] disabled:opacity-50";
 
-// min-height 52, padding 0 16, 2px border, radius 14, paper on ink.
-const LOUD_BUTTON =
-    "flex min-h-[52px] w-full items-center justify-center rounded-[14px] border-2 border-[#F4F0E6] bg-[#F4F0E6] px-4 font-heading text-[16px] font-extrabold text-[#151412]";
+// The lime one that does the thing: Add it, Save notice.
+const GO =
+    "inline-flex h-[42px] shrink-0 items-center justify-center self-start rounded-full bg-[#C8F53C] px-5 font-heading text-[15px] font-extrabold text-[#151412] disabled:opacity-50";
 
+// 52 high, radius 14, paper on ink.
 const FIELD =
-    "min-h-[52px] w-full rounded-[14px] border-2 border-[#F4F0E6] bg-[#F4F0E6] px-4 text-[16px] text-[#151412] placeholder:text-[#151412]/50";
+    "h-[52px] w-full rounded-[14px] bg-[#F4F0E6] px-4 text-[16px] text-[#151412] placeholder:text-[#151412]/45";
+
+const FIELD_LABEL = "text-[14px] font-semibold text-[#F4F0E6]";
+
+const PANEL_NOTE = "text-[15px] leading-[1.5] text-[#D9D4C8]";
 
 function Panel({ children }: { children: React.ReactNode }) {
     return <section className={PANEL}>{children}</section>;
@@ -121,6 +127,18 @@ function PageSwitch({
         </button>
     );
 }
+
+// The six dots at the left of every row. Decoration: the arrows beside
+// it are what actually moves a row, and they are reachable.
+function DragDots() {
+    return (
+        <span aria-hidden="true" className="flex w-6 shrink-0 justify-center text-[#A8A39A]">
+            <FiMoreVertical className="size-4" />
+            <FiMoreVertical className="-ml-2 size-4" />
+        </span>
+    );
+}
+
 
 export function PageEditor({
     businessId,
@@ -227,29 +245,36 @@ export function PageEditor({
         // preview column and the colour panel that used to sit here
         // are gone, and so is the save button at the top -- the order
         // and the switches save as you change them.
-        <div className="flex flex-col gap-4">
+        // Mockup 59: the editor at 549 and the live page at 380
+        // beside it, 24 apart. One column below the breakpoint, where
+        // "See my page" takes the preview's place.
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 lg:max-w-[549px]">
             <Panel>
                 <PanelHeading>Your link</PanelHeading>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[#F4F0E6]">
+                <div className="flex flex-wrap items-center gap-2">
+                    {/* The address sits in a field of its own: ink on
+                        ink, 52 high, radius 14. It is the thing they
+                        came to copy. */}
+                    <span className="flex h-[52px] min-w-0 flex-1 items-center truncate rounded-[14px] bg-[#151412] px-4 text-[16px] font-semibold text-[#F4F0E6]">
                         {bioLabel}
                     </span>
 
-                    <button type="button" onClick={copy} className={QUIET_BUTTON}>
+                    <button type="button" onClick={copy} className={PILL}>
                         {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                         {copied ? "Copied" : "Copy"}
                     </button>
 
-                    <a
-                        href={bioUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={QUIET_BUTTON}
-                    >
+                    <a href={bioUrl} target="_blank" rel="noopener noreferrer" className={PILL}>
                         Open it
                     </a>
                 </div>
+
+                <p className="text-[13px] text-[#A8A39A]">
+                    The address itself, your colour and your contact details are in Business
+                    profile.
+                </p>
             </Panel>
 
             <Panel>
@@ -261,10 +286,16 @@ export function PageEditor({
                     {/* "Saving…" while it is in flight, "Saved" after.
                         There is no button: this is the only thing that
                         tells them it went anywhere. */}
-                    <span className="shrink-0 text-[13px] text-[#A8A39A]">
+                    <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-[#A8A39A]">
+                        {!saving && <FiCheck aria-hidden="true" className="size-4 text-[#C8F53C]" />}
                         {saving ? "Saving…" : "Saved"}
                     </span>
                 </div>
+
+                <p className={PANEL_NOTE}>
+                    Use the arrows or drag to change the order. Switch off anything you don&apos;t
+                    want. It saves as you go.
+                </p>
 
                 {problem && (
                     <Alert kind="error">
@@ -289,6 +320,8 @@ export function PageEditor({
                                 key={section.kind}
                                 className={`${ROW} ${waiting ? "opacity-55" : ""}`}
                             >
+                                <DragDots />
+
                                 <span className="flex shrink-0 flex-col">
                                     <button
                                         type="button"
@@ -299,7 +332,7 @@ export function PageEditor({
                                         }
                                         className={NUDGE}
                                     >
-                                        <FiArrowUp aria-hidden="true" className="size-4" />
+                                        <FiChevronUp aria-hidden="true" className="size-4" />
                                     </button>
                                     <button
                                         type="button"
@@ -310,7 +343,7 @@ export function PageEditor({
                                         }
                                         className={NUDGE}
                                     >
-                                        <FiArrowDown aria-hidden="true" className="size-4" />
+                                        <FiChevronDown aria-hidden="true" className="size-4" />
                                     </button>
                                 </span>
 
@@ -365,9 +398,40 @@ export function PageEditor({
                 noticeUntil={noticeUntil}
             />
 
-            <a href={bioUrl} target="_blank" rel="noopener noreferrer" className={LOUD_BUTTON}>
+            <a
+                href={bioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${PILL} w-full lg:hidden`}
+            >
                 See my page
             </a>
+        </div>
+
+        <aside className="hidden w-[380px] shrink-0 flex-col gap-3 lg:flex">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
+                Your page, live
+            </span>
+
+            <PagePreviewPane
+                accent={accent}
+                businessName={businessName}
+                sections={sections}
+                rows={rows}
+                names={names}
+                icons={icons}
+                links={links}
+                notice={notice}
+            />
+
+            <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
+                This is the real page. It changes as you change things here.
+            </p>
+
+            <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
+                Taps are counted from Monday.
+            </p>
+        </aside>
         </div>
     );
 }
@@ -415,7 +479,7 @@ function LinksEditor({
                                     onClick={() => run(() => moveLink(businessId, link.id, -1))}
                                     className={NUDGE}
                                 >
-                                    <FiArrowUp aria-hidden="true" className="size-4" />
+                                    <FiChevronUp aria-hidden="true" className="size-4" />
                                 </button>
                                 <button
                                     type="button"
@@ -424,7 +488,7 @@ function LinksEditor({
                                     onClick={() => run(() => moveLink(businessId, link.id, 1))}
                                     className={NUDGE}
                                 >
-                                    <FiArrowDown aria-hidden="true" className="size-4" />
+                                    <FiChevronDown aria-hidden="true" className="size-4" />
                                 </button>
                             </span>
 
@@ -459,28 +523,36 @@ function LinksEditor({
                 action={(data: FormData) => run(() => addLink(businessId, data))}
                 className="flex flex-col gap-3 border-t border-[#3A3731] pt-4"
             >
-                <label htmlFor="link-label" className="sr-only">
-                    What it says
-                </label>
-                <input
-                    id="link-label"
-                    name="label"
-                    maxLength={40}
-                    placeholder="What it says"
-                    className={FIELD}
-                />
+                {/* Two fields side by side above the breakpoint, each
+                    under its own label, as mockup 59 draws them. */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="link-label" className={FIELD_LABEL}>
+                            What it says
+                        </label>
+                        <input
+                            id="link-label"
+                            name="label"
+                            maxLength={40}
+                            placeholder="Order a wholesale bag"
+                            className={FIELD}
+                        />
+                    </div>
 
-                <label htmlFor="link-url" className="sr-only">
-                    Where it goes
-                </label>
-                <input
-                    id="link-url"
-                    name="url"
-                    placeholder="Where it goes"
-                    className={FIELD}
-                />
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="link-url" className={FIELD_LABEL}>
+                            Where it goes
+                        </label>
+                        <input
+                            id="link-url"
+                            name="url"
+                            placeholder="yourplace.co.uk/wholesale"
+                            className={FIELD}
+                        />
+                    </div>
+                </div>
 
-                <button type="submit" disabled={busy} className={LOUD_BUTTON}>
+                <button type="submit" disabled={busy} className={GO}>
                     Add it
                 </button>
             </form>
@@ -523,6 +595,11 @@ function DetailsEditor({
         <Panel>
             <PanelHeading id="details-heading">A notice</PanelHeading>
 
+            <p className={PANEL_NOTE}>
+                One line at the top of your page. It comes down by itself after the date you
+                pick.
+            </p>
+
             {problem && (
                 <Alert kind="error">
                     <AlertDescription>{problem}</AlertDescription>
@@ -533,31 +610,37 @@ function DetailsEditor({
                 action={(data: FormData) => run(() => saveBioDetails(businessId, data))}
                 className="flex flex-col gap-3"
             >
-                <label htmlFor="notice" className="sr-only">
-                    What do people need to know?
-                </label>
-                <input
-                    id="notice"
-                    name="notice"
-                    defaultValue={notice}
-                    maxLength={140}
-                    placeholder="What do people need to know?"
-                    className={FIELD}
-                />
+                <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="notice" className={FIELD_LABEL}>
+                            What do people need to know?
+                        </label>
+                        <input
+                            id="notice"
+                            name="notice"
+                            defaultValue={notice}
+                            maxLength={140}
+                            placeholder="Closed this Sunday for a wedding"
+                            className={FIELD}
+                        />
+                    </div>
 
-                <label htmlFor="noticeUntil" className="text-[13px] text-[#A8A39A]">
-                    Up until
-                </label>
-                <input
-                    id="noticeUntil"
-                    name="noticeUntil"
-                    type="date"
-                    defaultValue={noticeUntil}
-                    className={FIELD}
-                />
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="noticeUntil" className={FIELD_LABEL}>
+                            Up until
+                        </label>
+                        <input
+                            id="noticeUntil"
+                            name="noticeUntil"
+                            type="date"
+                            defaultValue={noticeUntil}
+                            className={FIELD}
+                        />
+                    </div>
+                </div>
 
                 <div className="flex items-center gap-3">
-                    <button type="submit" disabled={busy} className={LOUD_BUTTON}>
+                    <button type="submit" disabled={busy} className={GO}>
                         {busy ? "Saving…" : "Save notice"}
                     </button>
                 </div>

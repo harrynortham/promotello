@@ -239,12 +239,27 @@ async function BioContent({ params }: PageProps) {
                 line saying what it is. The four paragraphs that were
                 here explained the feature to somebody who had already
                 found it. */}
-            <h1 className="font-heading text-[22px] font-extrabold tracking-[-0.4px]">Your page</h1>
-            <p className="mt-1 text-[14px] text-[#A8A39A]">
-                What people find when they tap your link.
+            {/* Mockup 59's top: the name of the screen at 48, one
+                line under it, and the way to see the real thing. */}
+            <h1 className="font-heading text-[32px] font-extrabold leading-[1.05] tracking-[-1px] lg:text-[48px]">
+                Your page
+            </h1>
+
+            <p className="mt-3 max-w-[874px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                One address for your Instagram bio, your posters and your tables. Everything
+                below is what people find on it.
             </p>
 
-            <div className="mt-8">
+            <a
+                href={absoluteUrl(`/@${handle.handle}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex h-[52px] items-center justify-center rounded-full border-2 border-[#F4F0E6] px-[26px] font-heading text-[17px] font-extrabold text-[#F4F0E6]"
+            >
+                View my page
+            </a>
+
+            <div className="mt-6">
                 <PageEditor
                     businessId={businessId}
                     businessName={business.name}
