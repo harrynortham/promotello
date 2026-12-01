@@ -295,6 +295,7 @@ function Block({
     directions,
     addressLine,
     notice,
+    noticeUntil,
     accent,
     onward,
 }: {
@@ -309,18 +310,22 @@ function Block({
     directions: string | null;
     addressLine: string;
     notice: string | null;
+    noticeUntil: string | null;
     accent: string;
     onward: (path: string) => string;
 }) {
     switch (kind) {
         case "notice":
+            // Mockup 142: plain words between the thin lines, with the
+            // day it comes down. Not a tinted box -- colour on this
+            // page is the offer and the stamp card, nothing else.
             return notice ? (
-                <p
-                    className="rounded-2xl border px-5 py-3 text-center text-sm font-medium leading-6"
-                    style={{ borderColor: `${accent}40`, backgroundColor: `${accent}10` }}
-                >
-                    {notice}
-                </p>
+                <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        {noticeUntil ? `Notice · until ${noticeUntil}` : "Notice"}
+                    </span>
+                    <span className="text-[16px] leading-[1.45] text-[#151412]">{notice}</span>
+                </section>
             ) : null;
 
         case "offers":
@@ -798,6 +803,20 @@ async function BioContent({ params, searchParams }: PageProps) {
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
     const notice = noticeShowing(business.bio_notice, business.bio_notice_until);
+    // The day it comes down, as somebody would say it: a weekday
+    // within the week, a date beyond it.
+    const noticeUntil = (() => {
+        if (!notice || !business.bio_notice_until) return null;
+
+        const ends = new Date(`${business.bio_notice_until}T12:00:00Z`);
+        if (Number.isNaN(ends.getTime())) return null;
+
+        const days = Math.round((ends.getTime() - Date.now()) / 86_400_000);
+
+        return days <= 6
+            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
+            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+    })();
 
     const location = business.business_locations?.[0] ?? null;
     const lines = addressParts(location);
@@ -1015,6 +1034,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                                 directions={directions}
                                 addressLine={lines.join(", ")}
                                 notice={notice}
+                                noticeUntil={noticeUntil}
                                 accent={accent}
                                 onward={onward}
                             />
