@@ -97,6 +97,11 @@ A competitor's product name is not covered by this: Square Loyalty is
 called Square Loyalty, and `docs/ROADMAP.md` names it. So is the industry
 category, where the market is being described rather than this product.
 
+Nor is the blog. `content/blog/digital-vs-paper-loyalty-cards.mdoc` and
+`how-many-stamps-loyalty-card.mdoc` are named after what somebody types
+into Google, and nobody searches for "stamp card". The product does not
+say "loyalty"; the blog answers the people who do.
+
 A unit test fails the build if the word appears under `app`, `lib` or
 `components`.
 

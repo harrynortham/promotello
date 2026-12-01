@@ -223,7 +223,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
     }
 });
 
-test("both lists on the loyalty page turn a page at a time", async ({ browser }) => {
+test("both lists on the stamp card page turn a page at a time", async ({ browser }) => {
     test.setTimeout(180_000);
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1156,7 +1156,7 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
 // A poster aimed at the card puts it straight on the phone of somebody
 // standing at the counter. Any other poster of theirs lands on the
 // business page, where the card is there to join — a longer walk, and
-// most people don't take it. The loyalty page said nothing either way.
+// most people don't take it. The stamp card page said nothing either way.
 test("a card with no poster pointing at it says so, and stops once one does", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {

@@ -382,7 +382,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
         });
         await expect(page.getByText("7 down, 1 to go.")).toBeVisible();
         await expect(
-            page.locator(`a[href="/business/${businessId}/qr/new?for=loyalty"]`),
+            page.locator(`a[href="/business/${businessId}/qr/new?for=stamp_card"]`),
         ).toBeVisible();
 
         // With no card to hand out it opens on the offer instead.

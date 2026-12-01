@@ -269,7 +269,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
 // existing.length === 0). Every place that offers Pro inside the
 // dashboard has to know that, or it promises "free for 30 days and no
 // card to start" to somebody who will meet a card form one click later.
-test("the loyalty publish gate offers a trial only to a business that can have one", async ({ page }) => {
+test("the stamp card publish gate offers a trial only to a business that can have one", async ({ page }) => {
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     const admin = createClient(

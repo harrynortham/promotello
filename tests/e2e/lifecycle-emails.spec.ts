@@ -149,7 +149,7 @@ test.describe("business setup and trial emails", () => {
             "a@b.c",
         )!;
         expect(withCard.subject).toMatch(/^Put your stamp card in the window/);
-        expect(withCard.text).toContain(`/business/${businessId}/qr/new?for=loyalty`);
+        expect(withCard.text).toContain(`/business/${businessId}/qr/new?for=stamp_card`);
     });
 
     test("the welcome email explains approval only while the business is waiting", async () => {
@@ -248,7 +248,7 @@ test.describe("business setup and trial emails", () => {
         // Every email that asks a business to pay says what it costs.
         // Three of them used to leave the price out entirely.
         for (const [name, email] of [
-            ["loyalty pitch", pitch],
+            ["stamp card pitch", pitch],
             ["founding places", founding],
             ["Pro summary", lifecycleEmail(due("founding_places"), "a@b.c", { foundingPlacesLeft: 0 })!],
             ["results", results],

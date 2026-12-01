@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// docs/VOICE.md: the word "loyalty" is not used in this project.
+// docs/VOICE.md: the word "stamp card" is not used in this project.
 //
 // It used to be a wording rule with the database left to call it
-// what it liked, which is how "loyalty card" kept turning up in
+// what it liked, which is how "stamp card card" kept turning up in
 // copy: a developer who reads loyalty_cards all day writes it
 // eventually. The names and the words are the same words now.
 
@@ -22,8 +22,8 @@ function filesUnder(dir: string, out: string[] = []) {
 
 // Two places may say it, and only these two.
 //
-// The reserved list must keep "loyalty" or somebody can claim
-// @loyalty, which is exactly what that list exists to stop. And a
+// The reserved list must keep "stamp card" or somebody can claim
+// @stamp card, which is exactly what that list exists to stop. And a
 // migration already written is history: the file really is called
 // 20261025100000_loyalty_cards.sql, so a comment citing it has to
 // use its name.
@@ -44,7 +44,7 @@ test("the word is not in the code", () => {
         });
     }
 
-    assert.deepEqual(found, [], `"loyalty" is not a word we use:\n${found.join("\n")}`);
+    assert.deepEqual(found, [], `"stamp card" is not a word we use:\n${found.join("\n")}`);
 });
 
 // A file named after it is the same problem one level up.

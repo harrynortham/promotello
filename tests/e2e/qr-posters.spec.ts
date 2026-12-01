@@ -680,7 +680,7 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // layout that draws it. Choosing "stampCard" from the dropdown
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
-        await page.goto(`/business/${state.businessId}/qr/new?for=loyalty`);
+        await page.goto(`/business/${state.businessId}/qr/new?for=stamp_card`);
         await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
 
         await expect(page.locator("#qr-target")).toHaveValue("stampCard");
@@ -1049,7 +1049,7 @@ test("scanning a closed card signed out explains it without asking for an accoun
         // is /@handle now, and /businesses/<slug> redirects to it.
         await page.waitForURL(/\/@[^?]+\?ref=qr/, { timeout: 20_000 });
         expect(page.url()).not.toContain("/signup");
-        expect(page.url()).toContain(`#loyalty-${program.id}`);
+        expect(page.url()).toContain(`#stamp-card-${program.id}`);
 
         await expect(page.getByText("Not taking new members.")).toBeVisible({ timeout: 15_000 });
         await expect(page.getByText("keep every stamp they have")).toBeVisible();
@@ -1090,7 +1090,7 @@ test("scanning a card poster signed out: sign up, and the card is waiting", asyn
 
         // Straight to the card, already theirs.
         // The card on its own page, in the first screenful.
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+/, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 25_000 });
         await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
 
         const { data: card } = await client
@@ -1115,7 +1115,7 @@ test("scanning it signed in: no form, just the card", async ({ browser }) => {
 
     try {
         await page.goto(`/q/${code.code}`);
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+/, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 25_000 });
 
         const { data: card } = await client
             .from("stamp_cards")
@@ -1213,7 +1213,7 @@ test("the poster's description is balanced across its lines", async ({ page }) =
 
 // A poster that opens a stamp card can draw the card. "Get a free
 // coffee" on a window says nothing about how: a row of stamps does.
-test("a loyalty code is offered layouts that draw the card", async ({ browser }) => {
+test("a stamp card code is offered layouts that draw the card", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { autoRefreshToken: false, persistSession: false },
