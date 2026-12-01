@@ -206,6 +206,9 @@ async function BioContent({ params }: PageProps) {
         },
         photos: {
             note: photoCount ? "Your photos, six at a time" : "Needs at least one photo",
+            // Mockup 149 sends them to Photos to add one, rather than
+            // offering to edit a row that has nothing in it.
+            editLabel: photoCount ? undefined : "Add some",
             edit: `${dashboard}/photos`,
             empty: photoCount === 0,
         },
