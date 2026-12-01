@@ -87,14 +87,55 @@ test("every target a poster can point at opens what the dashboard says", async (
             `/follow/${businessId}`,
         );
 
-        // A review poster. record_qr_scan has no branch for one, so
-        // this is here to say what actually happens rather than what
-        // anybody assumed.
+        // A review poster goes through /review/<id>, which counts the
+        // click and then sends them to Google. The Google address is
+        // not in record_qr_scan: that returns paths on our own site.
         const toReview = await poster(businessId, "E2E Target Review", { reviews: true });
         made.push(toReview);
         const review = await scan(request, toReview.code);
         expect(review.status, "a review poster resolves").toBe(307);
-        expect(review.to, "and lands on the business page").toContain(page);
+        expect(review.to, "and goes by way of the review link").toContain(
+            `/review/${businessId}?source=poster`,
+        );
+
+        // And that link really does reach the reviews. With one set,
+        // the next hop is Google; the click is counted on the way.
+        const { data: had } = await db
+            .from("businesses")
+            .select("google_review_url")
+            .eq("id", businessId)
+            .single();
+
+        await db
+            .from("businesses")
+            .update({ google_review_url: "https://g.page/r/e2e-review-test/review" })
+            .eq("id", businessId);
+
+        const onward = await request.get(`/review/${businessId}?source=poster`, {
+            maxRedirects: 0,
+        });
+
+        expect(onward.status()).toBe(307);
+        expect(onward.headers()["location"], "the next hop is the review link").toBe(
+            "https://g.page/r/e2e-review-test/review",
+        );
+
+        // And with no link set -- which is how a poster can exist at
+        // all, since the picker only blocks making a new one -- the
+        // scan still lands somewhere useful rather than nowhere.
+        await db.from("businesses").update({ google_review_url: null }).eq("id", businessId);
+
+        const without = await request.get(`/review/${businessId}?source=poster`, {
+            maxRedirects: 0,
+        });
+
+        expect(without.status()).toBe(307);
+        expect(without.headers()["location"], "it falls back to the page").toContain(page);
+
+        await db
+            .from("businesses")
+            .update({ google_review_url: had?.google_review_url ?? null })
+            .eq("id", businessId);
 
         // The stamp card, when one is being handed out: the page,
         // scrolled to the card.
@@ -189,9 +230,20 @@ test("the team may look and print; changing one is the owner's", async ({ browse
     const db = admin();
     const made = await poster(businessId, "E2E Role Poster", {});
 
+    // Put them on the team, whatever they were before. An insert that
+    // quietly failed because a row already existed would leave this
+    // test asking an owner whether owners see owner buttons.
+    await db
+        .from("business_members")
+        .delete()
+        .eq("business_id", businessId)
+        .eq("user_id", customerUserId);
+
     const { error: joined } = await db
         .from("business_members")
         .insert({ business_id: businessId, user_id: customerUserId, role: "member" });
+
+    expect(joined, "the customer is on the team for this test").toBeNull();
 
     const page = await (
         await browser.newContext({ storageState: CUSTOMER_AUTH })
@@ -236,12 +288,10 @@ test("the team may look and print; changing one is the owner's", async ({ browse
         expect(after!.label, "and the poster is as it was").toBe("E2E Role Poster");
     } finally {
         await db.from("qr_codes").delete().eq("id", made.id);
-        if (!joined) {
-            await db
-                .from("business_members")
-                .delete()
-                .eq("business_id", businessId)
-                .eq("user_id", customerUserId);
-        }
+        await db
+            .from("business_members")
+            .delete()
+            .eq("business_id", businessId)
+            .eq("user_id", customerUserId);
     }
 });
