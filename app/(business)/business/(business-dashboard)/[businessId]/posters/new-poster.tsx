@@ -120,7 +120,7 @@ export function NewPoster({
     const suggested = suggestedWords({
         target,
         businessName,
-        offerTitle: target === "offer" ? offers.find((one) => one.id === offerId)?.title : null,
+        offerTitle: target === "offer" ? offerWords[offerId]?.discount ?? null : null,
         card,
     });
 
@@ -223,6 +223,9 @@ export function NewPoster({
                             bioHref={`/business/${businessId}/bio`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
                             suggested={suggested}
+                            detailPlaceholder={
+                                target === "offer" ? offerWords[offerId]?.description ?? null : null
+                            }
                         />
                         </div>
 

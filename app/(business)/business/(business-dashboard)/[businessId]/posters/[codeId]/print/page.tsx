@@ -43,7 +43,7 @@ async function PrintItAgainPage({ params, searchParams }: PageProps) {
     const words = suggestedWords({
         target,
         businessName: data.businessName,
-        offerTitle: offer?.title ?? null,
+        offerTitle: offer?.discount ?? null,
         card: data.stampCard,
     });
 
@@ -54,7 +54,7 @@ async function PrintItAgainPage({ params, searchParams }: PageProps) {
                 businessName={data.businessName}
                 place={data.place}
                 logoUrl={data.logoUrl}
-                offer={offer ? { discount: offer.title, description: offer.description ?? null } : null}
+                offer={offer ? { discount: offer.discount, description: offer.description ?? null } : null}
                 card={null}
                 qrMarkup={await qrSvg(qrLink(origin, poster.code as string))}
                 link={qrLink(origin, poster.code as string)}

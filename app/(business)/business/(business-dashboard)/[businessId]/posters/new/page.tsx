@@ -112,7 +112,7 @@ async function NewPosterPage({ params }: PageProps) {
         place: data.place,
         logoUrl: data.logoUrl,
         offer: chosenOffer
-            ? { discount: chosenOffer.title, description: chosenOffer.description ?? null }
+            ? { discount: chosenOffer.discount, description: chosenOffer.description ?? null }
             : null,
         card: data.stampCard
             ? {
@@ -144,7 +144,7 @@ async function NewPosterPage({ params }: PageProps) {
             businessName={data.businessName}
             previewCard={previewCard}
             offerWords={Object.fromEntries(
-                data.offers.map((one) => [one.id, { discount: one.title, description: one.description ?? null }]),
+                data.offers.map((one) => [one.id, { discount: one.discount, description: one.description ?? null }]),
             )}
             card={
                 data.stampCard

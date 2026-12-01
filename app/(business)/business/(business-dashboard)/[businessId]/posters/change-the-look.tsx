@@ -109,6 +109,7 @@ export function ChangeTheLook({
                     bioHref={`/business/${businessId}/bio`}
                     wordsHint={null}
                     suggested={suggested}
+                    detailPlaceholder={previewOffer?.description ?? null}
                 />
                 </div>
 

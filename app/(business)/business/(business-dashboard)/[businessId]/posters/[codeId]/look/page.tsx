@@ -53,7 +53,7 @@ async function ChangeTheLookPage({ params }: PageProps) {
         place: data.place,
         logoUrl: data.logoUrl,
         offer: chosenOffer
-            ? { discount: chosenOffer.title, description: chosenOffer.description ?? null }
+            ? { discount: chosenOffer.discount, description: chosenOffer.description ?? null }
             : null,
         card: data.stampCard
             ? {
@@ -81,13 +81,13 @@ async function ChangeTheLookPage({ params }: PageProps) {
             previewCard={target === "stamp_card" ? previewCard : null}
             previewOffer={
                 chosenOffer
-                    ? { discount: chosenOffer.title, description: chosenOffer.description ?? null }
+                    ? { discount: chosenOffer.discount, description: chosenOffer.description ?? null }
                     : null
             }
             suggested={suggestedWords({
                 target,
                 businessName: data.businessName,
-                offerTitle: chosenOffer?.title ?? null,
+                offerTitle: chosenOffer?.discount ?? null,
                 card: data.stampCard
                     ? {
                           stamps_required: data.stampCard.stamps_required,

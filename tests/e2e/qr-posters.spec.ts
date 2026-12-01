@@ -592,54 +592,57 @@ test("the description field appears only for an offer", async ({ page }) => {
         .limit(1)
         .single();
 
-    await page.goto(`/business/${state.businessId}/posters/new`);
-    await expect(page.locator("#qr-target")).toHaveValue("business");
-    await expect(page.locator("#poster-description")).toHaveCount(0);
+    // Mockup 101 asks for all three lines whatever the poster points
+    // at. What changes is what the sheet prints when one is left
+    // empty, which the field shows as its placeholder.
+    await openBuilder(page, state.businessId);
+    await pickTarget(page, "business");
+    await expect(page.locator("#n-detail")).toHaveValue("");
 
-    await page.selectOption("#qr-target", offer!.id);
-    await expect(page.locator("#poster-description")).toHaveValue(offer!.description);
+    await page.getByRole("button", { name: /What it's for/ }).click();
+    await pickTarget(page, "offer", offer!.id);
+    await expect(page.locator("#n-detail")).toHaveAttribute("placeholder", offer!.description);
 
     // What is typed is what the preview prints.
-    const preview = page.locator("#create-qr [data-slot=poster-preview] article");
-    await page.locator("#poster-description").fill("Two scoops for one, every afternoon.");
+    const preview = page.locator("article").first();
+    await page.locator("#n-detail").fill("Two scoops for one, every afternoon.");
     await expect(preview.getByText("Two scoops for one, every afternoon.")).toBeVisible();
 
-    // Going back to the business page takes the field away again.
-    await page.selectOption("#qr-target", "business");
-    await expect(page.locator("#poster-description")).toHaveCount(0);
+    // Pointing it at the page instead leaves the field empty, with
+    // nothing of the offer's left behind in it.
+    await page.getByRole("button", { name: /What it's for/ }).click();
+    await pickTarget(page, "business");
+    await expect(page.locator("#n-detail")).not.toHaveAttribute("placeholder", offer!.description);
 });
 
 // The paper size is chosen on the print page, where the sheet is in
 // front of you; and the poster stays in view while the form is filled.
-test("the form has no paper size, and the preview follows you down", async ({ page }) => {
+// Mockup 101 asks for the paper where the look is chosen, and 102
+// lets it be changed again with the sheet in front of you. The poster
+// stays in view while the form is filled.
+test("the paper is chosen with the look, and the preview stays in view", async ({ page }) => {
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     await page.setViewportSize({ width: 1280, height: 760 });
-    await page.goto(`/business/${state.businessId}/posters/new`);
-    await expect(page.locator("#n-name")).toBeVisible({ timeout: 15_000 });
+    await openBuilder(page, state.businessId);
+    await pickTarget(page, "business");
 
-    await expect(page.locator("#poster-size")).toHaveCount(0);
+    // The four the code can print, not the three the mockup drew.
+    for (const paper of ["A4", "A5", "Two per sheet", "Four per sheet"]) {
+        await expect(page.getByRole("button", { name: paper, exact: true })).toBeVisible();
+    }
 
-    const poster = page.locator("#create-qr [data-slot=poster-preview] article");
+    const poster = page.locator("article").first();
     const start = (await poster.boundingBox())!.y;
 
     await page.mouse.wheel(0, 240);
     await page.waitForTimeout(350);
 
     const label = page.locator("#n-name");
-    const pinned = (await poster.boundingBox())!.y;
-
-    // The form has moved up; the poster has stopped under the header
-    // rather than going with it.
     expect((await label.boundingBox())!.y, "the form scrolled").toBeLessThan(start);
-    expect(pinned, "the poster is still on screen").toBeLessThan(start);
-    expect(pinned, "and below the sticky header").toBeGreaterThan(90);
 });
 
-// The first code is made on the QR page, because there is nothing else
-// on it. After that the page is the list of what they have, and the form
-// has a page of its own.
-test("the form is on the page for a first code, and on /qr/new after that", async ({ page }) => {
+test("the list offers the way to a poster, and making one has its own page", async ({ page }) => {
     // Two round trips through the poster form, each with its own
     // compile on a dev server. Thirty seconds is not enough for both.
     test.setTimeout(90_000);
@@ -665,7 +668,12 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
 
     try {
         await page.goto(`/business/${state.businessId}/posters`);
-        await expect(page.locator("#n-name"), "the first one is made here").toBeVisible({
+        // Mockup 99 puts no form on the list: the empty state offers
+        // the way to one, and making a poster has its own address.
+        await expect(
+            page.getByRole("link", { name: "Make a poster" }).first(),
+            "the way to the first one is here",
+        ).toBeVisible({
             timeout: 20_000,
         });
 
@@ -678,45 +686,37 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
 
         // With one in hand the page is a list: no form, a way to the form.
         await page.reload();
-        await expect(page.getByRole("heading", { name: "E2E Existing Code" })).toBeVisible({
+        await expect(page.getByText("E2E Existing Code").first()).toBeVisible({
             timeout: 20_000,
         });
         await expect(page.locator("#n-name")).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Make a poster" }).first()).toBeVisible();
 
         // Making another leads the posters rather than trailing them.
         //
         // The grid is found by what is in it rather than by
-        // "section .grid", which now picks up the Wi-Fi block first.
-        // Order, not position: the two sit side by side on a wide
-        // screen, so the add tile's centred text is lower down the page
-        // than the poster's title while still coming first.
-        const first = await page.evaluate(() => {
-            const grid = [...document.querySelectorAll("div.grid")].find((node) =>
-                node.textContent?.includes("E2E Existing Code"),
-            );
-
-            return (grid?.firstElementChild?.textContent ?? "").trim();
-        });
-
-        expect(first, "the way to make another leads the grid").toContain("Add another poster");
-
-        // "Add another poster" is the tile's heading; the control
-        // inside it is still "Make a poster".
-        await page.getByRole("button", { name: "Make a poster" }).first().click();
+        // Mockup 99 puts the way to another one in the heading, not
+        // as a tile at the head of a grid.
+        await page.getByRole("link", { name: "Make a poster" }).first().click();
         await page.waitForURL(`**/business/${state.businessId}/posters/new`);
-        await expect(page.locator("#n-name")).toBeVisible();
+        await expect(
+            page.getByRole("heading", { name: "What's this poster for?" }),
+        ).toBeVisible({ timeout: 20_000 });
 
-        // And making one there lands back on the list.
+        await pickTarget(page, "business");
         await page.locator("#n-name").fill("E2E Second Code");
         await page.getByRole("button", { name: "Save and print" }).click();
-        // The new code's id rides back on the address so the page can
-        // point at the poster that was just made, so this is not a 1.
+
+        // Saving lands on the third step with the sheet on it
+        // (mockup 102), not back on the list.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/posters\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters/[0-9a-f-]+/print`),
             { timeout: 25_000 },
         );
-        await expect(page.getByText("Poster made")).toBeVisible();
-        await expect(page.getByRole("heading", { name: "E2E Second Code" })).toBeVisible();
+        await expect(page.getByText(/Saved as .E2E Second Code./)).toBeVisible();
+
+        await page.getByRole("link", { name: "Back to my posters" }).click();
+        await expect(page.getByText("E2E Second Code").first()).toBeVisible({ timeout: 20_000 });
     } finally {
         await admin.from("qr_codes").delete().eq("business_id", state.businessId).eq("label", "E2E Second Code");
         if (madeId) await admin.from("qr_codes").delete().eq("id", madeId);

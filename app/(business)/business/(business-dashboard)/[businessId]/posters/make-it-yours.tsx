@@ -83,6 +83,7 @@ export function MakeItYours({
     bioHref,
     wordsHint,
     suggested,
+    detailPlaceholder,
 }: {
     name: string;
     setName: (v: string) => void;
@@ -108,6 +109,9 @@ export function MakeItYours({
     wordsHint: string | null;
     // What the sheet prints when a field is left empty.
     suggested: { eyebrow: string; headline: string } | null;
+    // An offer's own words, which the sheet prints when this is
+    // left empty.
+    detailPlaceholder: string | null;
 }) {
     return (
         <div className="flex flex-col gap-6">
@@ -156,6 +160,7 @@ export function MakeItYours({
                 <Counted
                     id="n-detail"
                     label="Line underneath"
+                    placeholder={detailPlaceholder ?? undefined}
                     value={detail}
                     max={DETAIL_MAX}
                     onChange={setDetail}
