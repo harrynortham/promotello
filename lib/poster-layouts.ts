@@ -60,25 +60,25 @@ export const POSTER_LAYOUTS = [
         value: "stamp_card",
         label: "Stamp card",
         hint: "The card itself, so people see what they are collecting.",
-        forLoyalty: true,
+        forStampCard: true,
     },
     {
         value: "stamp_strip",
         label: "Stamp strip",
         hint: "A line of stamps across the sheet, with the reward above it.",
-        forLoyalty: true,
+        forStampCard: true,
     },
 ] as const;
 
 export type PosterLayout = (typeof POSTER_LAYOUTS)[number]["value"];
 
 // The two that draw a card are offered only where there is one to draw.
-export const LOYALTY_LAYOUTS = POSTER_LAYOUTS.filter(
-    (option) => "forLoyalty" in option && option.forLoyalty,
+export const STAMP_CARD_LAYOUTS = POSTER_LAYOUTS.filter(
+    (option) => "forStampCard" in option && option.forStampCard,
 ).map((option) => option.value) as readonly PosterLayout[];
 
-export function isLoyaltyLayout(value: string | null | undefined) {
-    return LOYALTY_LAYOUTS.includes(value as PosterLayout);
+export function isStampCardLayout(value: string | null | undefined) {
+    return STAMP_CARD_LAYOUTS.includes(value as PosterLayout);
 }
 
 // Offered only on a code that follows, and the only one offered there:

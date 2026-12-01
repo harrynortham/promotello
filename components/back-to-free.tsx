@@ -12,7 +12,7 @@ import type { WhatIsPaused } from "@/lib/what-is-paused";
 // offers sat off the directory and its followers heard nothing.
 //
 // The argument is its own numbers, not ours. The strongest of them is
-// the stamp card: enforce_loyalty_plan lets a business on Free keep
+// the stamp card: enforce_stamp_card_plan lets a business on Free keep
 // stamping the cards people already hold, and never start another one.
 // So the people holding a card are both the thing it would lose by
 // walking away and the thing it cannot grow without coming back.

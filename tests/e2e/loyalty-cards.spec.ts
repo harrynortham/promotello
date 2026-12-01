@@ -18,7 +18,7 @@ async function joinFromShopPage(page: Page, address: string) {
     // carries a ?ref= and is not matched to the end.
     await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
     await page.getByRole("button", { name: "Get my card" }).click();
-    await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+    await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 20_000 });
 }
 
 test("business sets up a stamp card, customer joins, staff stamp it", async ({ browser }) => {
@@ -34,7 +34,7 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     // Owner starts a programme (the test business is on Pro).
-    await business.goto(`/business/${businessId}/loyalty`, { waitUntil: "networkidle" });
+    await business.goto(`/business/${businessId}/stamp-card`, { waitUntil: "networkidle" });
     // A card is named now that a business can run more than one.
     await business.locator("#card-name:visible").fill(cardName);
     await business.locator("#stamps-required:visible").selectOption("5");
@@ -61,7 +61,7 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     await customer.getByRole("button", { name: "Get my card" }).click();
 
     // Joining lands on that card's own page, with the code on it.
-    await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 10_000 });
+    await customer.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 10_000 });
 
     const code = (await customer.locator("p.font-mono").first().textContent())?.trim() ?? "";
     expect(code).toMatch(/^[A-Z0-9]{10}$/);
@@ -80,14 +80,14 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     await customer.reload();
     await expect(customer.getByText("1 of 5 stamps")).toBeVisible();
 
-    await admin.from("loyalty_programs").delete().eq("business_id", businessId).eq("name", cardName);
+    await admin.from("stamp_card_programs").delete().eq("business_id", businessId).eq("name", cardName);
 });
 
 test("a Free business can build a stamp card, but publishing it needs Pro", async ({ browser }) => {
     const { freeBusinessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
-    await page.goto(`/business/${freeBusinessId}/loyalty`);
+    await page.goto(`/business/${freeBusinessId}/stamp-card`);
 
     // The card is the thing being sold, so the editor is open to everyone:
     // a Free business can design one and see what it looks like.
@@ -108,17 +108,17 @@ test("a visitor who isn't signed in is offered the two doors, not a form", async
 
     // Its own card, so this doesn't stand on one another test left behind.
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: seeded } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Visitor card ${Date.now()}`,
@@ -156,7 +156,7 @@ test("a visitor who isn't signed in is offered the two doors, not a form", async
             "carries ?join=1, so signing in finishes the join",
         ).toMatch(/next=\/businesses\/[a-z0-9-]+\?join=1$/);
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", seeded!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", seeded!.id);
     }
 });
 
@@ -168,14 +168,14 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
     });
 
     const { data: open } = await client
-        .from("loyalty_programs").select("id")
+        .from("stamp_card_programs").select("id")
         .eq("business_id", businessId).eq("is_active", true).is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Card page ${Date.now()}`,
@@ -191,7 +191,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
 
     const { data: code } = await client
         .from("qr_codes")
-        .insert({ business_id: businessId, label: `E2E card page ${Date.now()}`, loyalty_program_id: program!.id })
+        .insert({ business_id: businessId, label: `E2E card page ${Date.now()}`, stamp_card_program_id: program!.id })
         .select("code")
         .single();
 
@@ -202,7 +202,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         ).newPage();
 
         await page.goto(`/q/${code!.code}`);
-        await page.waitForURL(/\/loyalty\//, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\//, { timeout: 25_000 });
 
         const card = page.locator("article").first();
         await expect(card).toBeVisible({ timeout: 20_000 });
@@ -219,11 +219,11 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         await expect(page.getByRole("link", { name: "All my stamp cards" })).toBeVisible();
     } finally {
         await client.from("qr_codes").delete().eq("code", code!.code);
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
-test("both lists on the loyalty page turn a page at a time", async ({ browser }) => {
+test("both lists on the stamp card page turn a page at a time", async ({ browser }) => {
     test.setTimeout(180_000);
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -231,10 +231,10 @@ test("both lists on the loyalty page turn a page at a time", async ({ browser })
     });
 
     const { data: open } = await client
-        .from("loyalty_programs").select("id")
+        .from("stamp_card_programs").select("id")
         .eq("business_id", businessId).eq("is_active", true).is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const stamp = Date.now();
@@ -243,7 +243,7 @@ test("both lists on the loyalty page turn a page at a time", async ({ browser })
     // Seven closed cards and one on offer, so both lists have pages.
     for (let index = 0; index < 7; index += 1) {
         const { data } = await client
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 name: `E2E Old card ${stamp}-${index}`,
@@ -258,7 +258,7 @@ test("both lists on the loyalty page turn a page at a time", async ({ browser })
     }
 
     const { data: live } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Live card ${stamp}`,
@@ -277,13 +277,13 @@ test("both lists on the loyalty page turn a page at a time", async ({ browser })
         guest_name: `E2E holder ${index}`,
         guest_email: `e2e_holder_${stamp}_${index}@test.internal`,
     }));
-    const { error: seeded } = await client.from("loyalty_cards").insert(holders);
+    const { error: seeded } = await client.from("stamp_cards").insert(holders);
     expect(seeded, "the holders were seeded").toBeNull();
 
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        await page.goto(`/business/${businessId}/loyalty`);
+        await page.goto(`/business/${businessId}/stamp-card`);
 
         const issued = page.locator("#issued");
         await expect(issued).toBeVisible({ timeout: 20_000 });
@@ -294,22 +294,16 @@ test("both lists on the loyalty page turn a page at a time", async ({ browser })
         await expect(issued.getByText("Page 1 of 2")).toBeVisible();
         await expect(issued.getByText(/^Issued \d+ \w+$/).first()).toBeVisible();
 
-        const collecting = page.locator("#collecting");
-        await expect(collecting.getByRole("listitem")).toHaveCount(5);
-        await expect(collecting.getByText("Page 1 of 2")).toBeVisible();
-
-        // Turning one page leaves the other where it was.
+        // The cards themselves are not paged any more. Mockup 94 draws
+        // them in three sections, and ten active cards is the ceiling
+        // the database enforces, so the list cannot run long enough to
+        // need turning. The cards customers are carrying still can.
         await issued.getByRole("button", { name: "Next" }).click();
         await page.waitForURL(/issued=2/, { timeout: 15_000 });
         await expect(page.locator("#issued").getByRole("listitem")).toHaveCount(2);
-        await expect(page.locator("#collecting").getByText("Page 1 of 2")).toBeVisible();
-
-        await page.locator("#collecting").getByRole("button", { name: "Next" }).click();
-        await page.waitForURL(/collecting=2/, { timeout: 15_000 });
-        await expect(page.locator("#collecting").getByRole("listitem")).toHaveCount(2);
-        await expect(page.locator("#issued").getByText("Page 2 of 2"), "and keeps the first").toBeVisible();
+        await expect(page.locator("#issued").getByText("Page 2 of 2")).toBeVisible();
     } finally {
-        for (const id of made) await client.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }
 });
 
@@ -323,17 +317,17 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
     });
 
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Staff view ${Date.now()}`,
@@ -358,7 +352,7 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
 
     try {
         // The dashboard lists it, with a way to open it.
-        await staff.goto(`/business/${businessId}/loyalty`);
+        await staff.goto(`/business/${businessId}/stamp-card`);
         const row = staff.getByRole("listitem").filter({ hasText: code });
         await expect(row).toBeVisible({ timeout: 20_000 });
         await row.getByRole("button", { name: "Show card" }).click();
@@ -380,7 +374,7 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         await expect(staff.getByRole("menuitem", { name: "My stamp cards and offers" })).toBeVisible();
         await expect(staff.getByRole("menuitem", { name: "Business dashboard" })).toBeVisible();
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -395,17 +389,17 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
     });
 
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Twice ${Date.now()}`,
@@ -425,17 +419,17 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
         // to /join/<id>, which still has the button on it.
         await page.goBack();
         await page.getByRole("button", { name: "Get my card" }).click();
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 20_000 });
         await expect(page.getByText(/isn't available right now/)).toHaveCount(0);
 
         const { count } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id", { count: "exact", head: true })
             .eq("program_id", program!.id)
             .eq("user_id", customerUserId);
         expect(count, "one card, not two").toBe(1);
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -449,17 +443,17 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
     });
 
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Join on sign-in ${Date.now()}`,
@@ -491,18 +485,18 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
         await enterSignInCode(page, email);
 
         // Straight to the card, already theirs.
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+$/, { timeout: 25_000 });
         await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
 
         const { data: card } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id")
             .eq("program_id", program!.id)
             .eq("user_id", created.user!.id)
             .maybeSingle();
         expect(card, "the card was made for them").not.toBeNull();
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
         await admin.auth.admin.deleteUser(created.user!.id);
     }
 });
@@ -518,7 +512,7 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
     });
 
     const { data: seeded } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E One card ${Date.now()}`,
@@ -531,7 +525,7 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
 
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto(`/business/${businessId}/loyalty`);
+        await page.goto(`/business/${businessId}/stamp-card`);
 
     // Where another card used to be offered, staff stamp one. The panel
     // is the first thing under the page's own heading now: "Your
@@ -539,15 +533,17 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
     await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({
         timeout: 20_000,
     });
-    await expect(page.getByText("Stamp a card")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Find card" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
 
     // The camera, for staff already holding a phone. Whether it opens
     // depends on the device, so what is checked here is that asking for
     // it says something either way rather than failing silently.
-    await page.getByRole("button", { name: "Scan a card" }).click();
+    // The scanner is on Home now (mockups 128 to 130), where somebody
+    // with a customer in front of them already is.
+    await page.goto(`/business/${businessId}?scan=1`);
+    await page.getByRole("button", { name: "Scan a code" }).click();
     const scanner = page.getByRole("dialog");
-    await expect(scanner.getByText("Scan the customer's card")).toBeVisible();
+    await expect(scanner.getByText("Point at the code on their phone.")).toBeVisible();
 
         // Either the viewfinder or the reason there isn't one — what is
         // not allowed is a dialog that opens on nothing.
@@ -556,18 +552,19 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
         expect(viewfinder + refused).toBeGreaterThan(0);
 
         await page.keyboard.press("Escape");
+    await page.goto(`/business/${businessId}/stamp-card`);
     await expect(page.getByText("Add another card")).toHaveCount(0);
 
         // The page that makes a card is where the deal is changed, and
         // it says what that costs the people already collecting.
-        await page.goto(`/business/${businessId}/loyalty/new`);
-        await expect(page.getByRole("heading", { name: "Start a new card" })).toBeVisible({
+        await page.goto(`/business/${businessId}/stamp-card/new`);
+        await expect(page.getByRole("heading", { name: "The deal" })).toBeVisible({
             timeout: 20_000,
         });
         await expect(page.getByText(`${seeded!.name} stops being handed out`)).toBeVisible();
 
         // The card itself is changed on its own page.
-        await page.goto(`/business/${businessId}/loyalty/${seeded!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${seeded!.id}/edit`);
         await expect(page.getByRole("heading", { name: seeded!.name, level: 1 })).toBeVisible({
             timeout: 20_000,
         });
@@ -575,7 +572,7 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
         // either way the people holding one keep collecting.
         await expect(page.getByRole("button", { name: "Stop handing this out" })).toBeVisible();
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", seeded!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", seeded!.id);
     }
 });
 
@@ -598,7 +595,7 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
     try {
         // A card on offer, with somebody collecting it.
         const { data: first } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 name: firstName,
@@ -623,20 +620,25 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         await expect(business.getByText("Stamp added")).toBeVisible({ timeout: 15_000 });
 
         // The business changes the deal.
-        await business.goto(`/business/${businessId}/loyalty/new`);
+        await business.goto(`/business/${businessId}/stamp-card/new`);
         await expect(business.getByText(`${firstName} stops being handed out`)).toBeVisible({
             timeout: 20_000,
         });
         await expect(business.getByText(/1 customer is collecting 5 stamps/)).toBeVisible();
 
+        // Mockups 96 to 98: the deal, the look, the check, and then
+        // mockup 95 asks about the card this one would stop.
         await business.locator("#card-name:visible").fill(secondName);
-        await business.locator("#stamps-required:visible").selectOption("8");
-        await business.locator("#reward:visible").fill("A free lunch");
-        await business.getByRole("button", { name: "Start the new card" }).click();
-        await business.waitForURL(`**/business/${businessId}/loyalty?saved=1`, { timeout: 25_000 });
+        await business.getByRole("button", { name: "8", exact: true }).click();
+        await business.locator("#card-reward:visible").fill("A free lunch");
+        await business.getByRole("button", { name: "Next: the look" }).click();
+        await business.getByRole("button", { name: "Next: check it" }).click();
+        await business.getByRole("button", { name: "Start handing it out" }).click();
+        await business.getByRole("button", { name: "Swap them" }).click();
+        await business.waitForURL(`**/business/${businessId}/stamp-card?saved=1`, { timeout: 25_000 });
 
         const { data: cards } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, name, closed_at, is_active")
             .eq("business_id", businessId)
             .in("name", [firstName, secondName]);
@@ -650,19 +652,19 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         expect(fresh.closed_at, "the new card is the one on offer").toBeNull();
 
         // The dashboard says which is which.
-        await expect(business.getByText("Still being collected")).toBeVisible({ timeout: 20_000 });
+        await expect(business.getByText("Still being finished")).toBeVisible({ timeout: 20_000 });
         // In the list of closed cards. The name is also on each card
         // somebody holds, under "Stamp cards issued", now that a
         // business can be seeing more than one out at a time.
         await expect(
-            business.locator("#collecting li").filter({ hasText: firstName }),
+            business.locator("li").filter({ hasText: firstName }).first(),
         ).toBeVisible();
-        await expect(business.getByText("On offer")).toBeVisible();
+        await expect(business.getByText("On offer").first()).toBeVisible();
 
         // The old holder is stamped exactly as before.
         await business.goto(`/stamp/${code}`);
         await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .update({ last_stamped_at: new Date(Date.now() - 20 * 60_000).toISOString() })
             .eq("card_code", code);
         await business.reload();
@@ -690,19 +692,19 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         await owner.auth.signInWithPassword({ email: state.businessEmail, password: state.testPassword });
 
         const rewritten = await owner
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .update({ stamps_required: 20 })
             .eq("id", old.id);
         expect(rewritten.error?.code, "the deal is frozen in the database").toBe("P0006");
 
         // Its name is not the promise, so that still moves.
         const renamed = await owner
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .update({ name: `${firstName} (old)` })
             .eq("id", old.id);
         expect(renamed.error, "the name is not the promise").toBeNull();
     } finally {
-        for (const id of made) await admin.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made) await admin.from("stamp_card_programs").delete().eq("id", id);
     }
 });
 
@@ -716,17 +718,17 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
 
     // One card per business takes joiners, so make room for this one.
     const { data: onOffer } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of onOffer ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Live preview ${Date.now()}`,
@@ -742,7 +744,7 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        await page.goto(`/business/${businessId}/loyalty/${program!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
 
         const preview = page.locator("aside").filter({ hasText: "The card customers carry" });
         await expect(preview).toContainText("9 stamps for a free coffee", { timeout: 20_000 });
@@ -762,13 +764,13 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
 
         // Nothing is saved until it is saved.
         const { data: unchanged } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("reward, stamps_required")
             .eq("id", program!.id)
             .single();
         expect(unchanged).toEqual({ reward: "A free coffee", stamps_required: 9 });
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -784,18 +786,18 @@ test("a name a closed card is still using is refused", async ({ browser }) => {
     const made: string[] = [];
 
     const { data: onOffer } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of onOffer ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     // One closed card holding the name, and one on offer to rename.
     const { data: retired } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: taken,
@@ -809,7 +811,7 @@ test("a name a closed card is still using is refused", async ({ browser }) => {
     made.push(retired!.id);
 
     const { data: current } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `${taken} two`,
@@ -825,25 +827,25 @@ test("a name a closed card is still using is refused", async ({ browser }) => {
 
     try {
         // The database refuses it outright.
-        const clash = await admin.from("loyalty_programs").update({ name: taken }).eq("id", current!.id);
+        const clash = await admin.from("stamp_card_programs").update({ name: taken }).eq("id", current!.id);
         expect(clash.error?.code, "one name per business, closed cards included").toBe("23505");
 
         // And the dashboard says so in words rather than failing quietly.
-        await page.goto(`/business/${businessId}/loyalty/${current!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${current!.id}/edit`);
         await page.locator("#card-name").fill(taken);
         await page.getByRole("button", { name: "Save changes" }).click();
 
-        await page.waitForURL(`**/business/${businessId}/loyalty?error=name`, { timeout: 20_000 });
+        await page.waitForURL(`**/business/${businessId}/stamp-card?error=name`, { timeout: 20_000 });
         await expect(page.getByText(/You have had a card with that name before/)).toBeVisible();
 
         const { data: kept } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("name")
             .eq("id", current!.id)
             .single();
         expect(kept!.name, "the card kept its own name").toBe(`${taken} two`);
     } finally {
-        for (const id of made) await admin.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made) await admin.from("stamp_card_programs").delete().eq("id", id);
     }
 });
 
@@ -856,17 +858,17 @@ test("a card can be saved in the business's own colours, with any stamp", async 
     });
 
     const { data: onOffer } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of onOffer ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Own colours ${Date.now()}`,
@@ -882,7 +884,7 @@ test("a card can be saved in the business's own colours, with any stamp", async 
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        await page.goto(`/business/${businessId}/loyalty/${program!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
 
         await page.getByRole("button", { name: "Your own colours" }).click();
         const dialog = page.getByRole("dialog");
@@ -902,10 +904,10 @@ test("a card can be saved in the business's own colours, with any stamp", async 
         );
 
         await page.getByRole("button", { name: "Save changes" }).click();
-        await page.waitForURL(`**/business/${businessId}/loyalty?saved=1`, { timeout: 20_000 });
+        await page.waitForURL(`**/business/${businessId}/stamp-card?saved=1`, { timeout: 20_000 });
 
         const { data: saved } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("card_colour, card_header, card_accent, stamp_icon")
             .eq("id", program!.id)
             .single();
@@ -918,7 +920,10 @@ test("a card can be saved in the business's own colours, with any stamp", async 
 
         // And the card a customer would see is drawn in them — the same
         // card as the preview, down to the sample code and its QR.
-        await page.goto(`/business/${businessId}/loyalty`);
+        // The whole card, with its sample code and QR, is drawn where
+        // it is being decided: mockup 94 shows a tile on the list and
+        // the full thing on the edit and build screens.
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
         const card = page.locator("article").filter({ hasText: "stamps for a free trim" }).first();
         await expect(card.locator("div").first()).toHaveCSS("background-color", "rgb(11, 95, 255)");
         await expect(card).toContainText("4F8A2C91D0");
@@ -926,19 +931,19 @@ test("a card can be saved in the business's own colours, with any stamp", async 
 
         // Back on one of the eight, the hexes are cleared rather than
         // left behind for a card that is no longer custom.
-        await page.goto(`/business/${businessId}/loyalty/${program!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
         await page.getByRole("button", { name: "Mint" }).click();
         await page.getByRole("button", { name: "Save changes" }).click();
-        await page.waitForURL(`**/business/${businessId}/loyalty?saved=1`, { timeout: 20_000 });
+        await page.waitForURL(`**/business/${businessId}/stamp-card?saved=1`, { timeout: 20_000 });
 
         const { data: named } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("card_colour, card_header, card_accent")
             .eq("id", program!.id)
             .single();
         expect(named).toEqual({ card_colour: "mint", card_header: null, card_accent: null });
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -954,17 +959,17 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
     });
 
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Live stamp ${Date.now()}`,
@@ -976,7 +981,7 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
         .single();
 
     const { data: card } = await admin
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: customerUserId })
         .select("card_code")
         .single();
@@ -986,7 +991,7 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
 
     try {
         // The customer's card, open and left alone from here on.
-        await customer.goto(`/loyalty/${program!.id}`);
+        await customer.goto(`/stamp-card/${program!.id}`);
         await expect(customer.getByText("0 of 6 stamps")).toBeVisible({ timeout: 20_000 });
 
         await staff.goto(`/stamp/${card!.card_code}`);
@@ -1004,7 +1009,7 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
         // And it is a moment, not a sticker: the message clears itself.
         await expect(customer.getByText("Stamp added")).toBeHidden({ timeout: 20_000 });
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -1018,17 +1023,17 @@ test("the card in the list opens its own page, and the name still opens the busi
     });
 
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Opens ${Date.now()}`,
@@ -1039,12 +1044,12 @@ test("the card in the list opens its own page, and the name still opens the busi
         .select("id")
         .single();
 
-    await admin.from("loyalty_cards").insert({ program_id: program!.id, user_id: customerUserId });
+    await admin.from("stamp_cards").insert({ program_id: program!.id, user_id: customerUserId });
 
     const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     try {
-        await page.goto("/dashboard/loyalty");
+        await page.goto("/dashboard/stamp-cards");
 
         // A real press on the stamps themselves, which is anywhere on
         // the card but the name. Nothing there is a link of its own,
@@ -1052,14 +1057,14 @@ test("the card in the list opens its own page, and the name still opens the busi
         const stamps = page.getByRole("img", { name: "0 of 6 stamps collected" });
         const box = await stamps.boundingBox();
         await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-        await expect(page).toHaveURL(new RegExp(`/loyalty/${program!.id}$`), { timeout: 20_000 });
+        await expect(page).toHaveURL(new RegExp(`/stamp-card/${program!.id}$`), { timeout: 20_000 });
 
         await page.goBack();
         await page.getByRole("link", { name: "E2E Test Business", exact: true }).click();
         // A shop's page is its handle now (20270327090000).
         await expect(page).toHaveURL(/\/@[a-z0-9-]+$/, { timeout: 20_000 });
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -1078,17 +1083,17 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
     });
 
     const { data: open } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await admin.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Late answer ${Date.now()}`,
@@ -1100,7 +1105,7 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
         .single();
 
     const { data: card } = await admin
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: customerUserId })
         .select("card_code")
         .single();
@@ -1115,7 +1120,7 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
         let delivered = 0;
 
         await customer.route(
-            (url) => url.pathname.includes("/rest/v1/loyalty_cards") && url.search.includes("stamps"),
+            (url) => url.pathname.includes("/rest/v1/stamp_cards") && url.search.includes("stamps"),
             async (route) => {
                 const response = await route.fetch();
                 const body = await response.text();
@@ -1126,7 +1131,7 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
             },
         );
 
-        await customer.goto(`/loyalty/${program!.id}`);
+        await customer.goto(`/stamp-card/${program!.id}`);
         await expect(customer.getByText("0 of 6 stamps")).toBeVisible({ timeout: 20_000 });
 
         await staff.goto(`/stamp/${card!.card_code}`);
@@ -1149,14 +1154,14 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
         await expect(customer.getByText("1 of 6 stamps"), "and ignored every one").toBeVisible();
         await expect(customer.getByText("0 of 6 stamps"), "never going back").toHaveCount(0);
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
 // A poster aimed at the card puts it straight on the phone of somebody
 // standing at the counter. Any other poster of theirs lands on the
 // business page, where the card is there to join — a longer walk, and
-// most people don't take it. The loyalty page said nothing either way.
+// most people don't take it. The stamp card page said nothing either way.
 test("a card with no poster pointing at it says so, and stops once one does", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1168,7 +1173,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
 
     try {
         const { data: program, error } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 name: cardName,
@@ -1182,7 +1187,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         programId = program!.id;
 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto(`/business/${businessId}/loyalty`);
+        await page.goto(`/business/${businessId}/stamp-card`);
 
         const prompt = page.getByText("No poster opens this card yet");
         await expect(prompt).toBeVisible({ timeout: 20_000 });
@@ -1191,7 +1196,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         // before this one existed sends them to a form set to the
         // business page, which is the choice they just made.
         await expect(
-            page.locator(`a[href="/business/${businessId}/qr/new?for=loyalty"]`),
+            page.locator(`a[href="/business/${businessId}/qr/new?for=stampCard"]`),
         ).toBeVisible();
 
         // A poster aimed at the business page is not a way into the card,
@@ -1208,7 +1213,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         // Pointed at the card, it is. Keyed on the poster existing rather
         // than being printed: the dashboard checklist carries it from
         // here to the printer.
-        await admin.from("qr_codes").update({ loyalty_program_id: programId }).eq("id", code!.id);
+        await admin.from("qr_codes").update({ stamp_card_program_id: programId }).eq("id", code!.id);
 
         await page.reload();
         await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({ timeout: 20_000 });
@@ -1216,7 +1221,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
 
         await admin.from("qr_codes").delete().eq("id", code!.id);
     } finally {
-        if (programId) await admin.from("loyalty_programs").delete().eq("id", programId);
+        if (programId) await admin.from("stamp_card_programs").delete().eq("id", programId);
     }
 });
 
@@ -1244,7 +1249,7 @@ test("the card page says when the plan has closed the card", async ({ browser })
 
     try {
         const { data: program, error } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 name: `E2E Plan Closed ${Date.now()}`,
@@ -1261,8 +1266,8 @@ test("the card page says when the plan has closed the card", async ({ browser })
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
         // On Pro it says what it always said.
-        await page.goto(`/business/${businessId}/loyalty`);
-        await expect(page.getByText("On offer ·", { exact: false })).toBeVisible({ timeout: 20_000 });
+        await page.goto(`/business/${businessId}/stamp-card`);
+        await expect(page.getByText("On offer", { exact: false }).first()).toBeVisible({ timeout: 20_000 });
         await expect(page.getByText("Your card is closed to new customers")).toHaveCount(0);
 
         for (const row of paying) {
@@ -1281,16 +1286,17 @@ test("the card page says when the plan has closed the card", async ({ browser })
             page.getByText("Your card is closed to new customers"),
         ).toBeVisible({ timeout: 20_000 });
 
-        await expect(page.getByText("Not taking new members ·", { exact: false })).toBeVisible();
+        await expect(page.getByText("Not taking new members", { exact: false }).first()).toBeVisible();
 
-        // Stamping is not what Pro buys: the holders already collecting
-        // carry on, and the box they are stamped with stays.
-        await expect(page.getByText("Stamp a card")).toBeVisible();
+        // Stamping is not what Pro buys: the holders already
+        // collecting carry on, and the way to stamp them -- Home --
+        // stays.
+        await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
     } finally {
         for (const row of paying) {
             await admin.from("subscriptions").update({ status: row.status }).eq("id", row.id);
         }
 
-        if (programId) await admin.from("loyalty_programs").delete().eq("id", programId);
+        if (programId) await admin.from("stamp_card_programs").delete().eq("id", programId);
     }
 });

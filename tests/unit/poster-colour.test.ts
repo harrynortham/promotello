@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardColourChoice, cardTheme } from "@/lib/loyalty-design";
+import { cardColourChoice, cardTheme } from "@/lib/stamp-card-design";
 import {
     isHexColour,
     lightnessOf,

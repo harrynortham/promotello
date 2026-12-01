@@ -35,7 +35,7 @@ export type NotificationType =
     | "offer_low_stock"
     | "new_offer_from_followed"
     | "voucher_issued"
-    | "loyalty_card_issued"
+    | "stamp_card_issued"
     | "offers_paused"
     | "offer_expiring"
     | "payment_failed"
@@ -258,7 +258,7 @@ export function firstCustomer(
             : `Somebody joined your stamp card for “${customer.what}”. Scan their phone to add a stamp when they're in.`,
         href: customer.kind === "voucher"
             ? `/business/${business.id}/used-and-stamped`
-            : `/business/${business.id}/loyalty`,
+            : `/business/${business.id}/stamp-card`,
         businessId: business.id,
         dedupeKey: `business:${business.id}:first-customer`,
     };
@@ -440,7 +440,7 @@ export function rewardReady(card: {
         type: "reward_ready",
         title: `Your card at ${card.businessName} is full`,
         body: `Ask for ${reward.charAt(0).toLowerCase() + reward.slice(1)} next time you're in. Show them the card and they'll do the rest.`,
-        href: `/loyalty/${card.programId}`,
+        href: `/stamp-card/${card.programId}`,
         dedupeKey: `reward-ready:${card.id}:${card.round}`,
     };
 }
@@ -516,7 +516,7 @@ export function rewardGiven(card: {
                 ? "That was the last of this card."
                 : "Your card starts again from the next stamp."
         }`,
-        href: `/loyalty/${card.programId}`,
+        href: `/stamp-card/${card.programId}`,
         dedupeKey: `reward-given:${card.id}:${card.round}`,
     };
 }
@@ -587,7 +587,7 @@ export function voucherIssued(voucher: {
 // The card a business ran has ended, and the customer filled theirs just
 // as it did. The new one is already in their wallet — this is them being
 // told, not being asked.
-export function newLoyaltyCard(card: {
+export function newStampCardCard(card: {
     id: string;
     programId: string;
     stampsRequired: number;
@@ -597,12 +597,12 @@ export function newLoyaltyCard(card: {
     const reward = card.reward.trim();
 
     return {
-        type: "loyalty_card_issued",
+        type: "stamp_card_issued",
         title: `${card.businessName} has a new card: ${card.stampsRequired} stamps for ${
             reward.charAt(0).toLowerCase() + reward.slice(1)
         }`,
         body: "It's in your stamp cards, with your next stamp waiting to go on it.",
-        href: `/loyalty/${card.programId}`,
-        dedupeKey: `loyalty-card:${card.id}`,
+        href: `/stamp-card/${card.programId}`,
+        dedupeKey: `stamp-card:${card.id}`,
     };
 }

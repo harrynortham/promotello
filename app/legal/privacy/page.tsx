@@ -424,7 +424,7 @@ const sections: LegalSection[] = [
         content: (
             <ul>
                 <li>
-                    Account, voucher, loyalty and follow information: while your
+                    Account, voucher, stampCard and follow information: while your
                     account is open. When you delete your account, we delete it
                     or make it anonymous within 30 days.
                 </li>

@@ -108,7 +108,7 @@ const sections = [
         ],
     },
     {
-        id: "loyalty",
+        id: "stamp_card",
         title: "Stamp cards",
         description: "Bringing customers back and getting found.",
         questions: [

@@ -66,9 +66,9 @@ test("a row we no longer have is ignored rather than rendered", () => {
 
 test("moving renumbers from zero, so positions cannot drift", () => {
     const start = arrangement([]);
-    const after = moved(start, "loyalty", -1);
+    const after = moved(start, "stamp_card", -1);
 
-    assert.equal(after[1].kind, "loyalty");
+    assert.equal(after[1].kind, "stamp_card");
     assert.equal(after[2].kind, "offers");
     assert.deepEqual(
         after.map((section) => section.position),

@@ -185,7 +185,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                     description={voucher.offer_description}
                     terms={voucher.offer_terms}
                     businessId={voucher.business_id}
-                    showLoyaltyNudge={!hasPro}
+                    showStampCardNudge={!hasPro}
                     proCallToAction={trialSpent ? "See what Pro adds" : "Try Pro free"}
                 />
             </Shell>

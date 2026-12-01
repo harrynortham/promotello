@@ -166,7 +166,7 @@ function MessageCard({
                 <p className="text-[15px] leading-[1.45] text-[#A8A39A]">
                     Needs a stamp card.{" "}
                     <Link
-                        href={`/business/${businessId}/loyalty`}
+                        href={`/business/${businessId}/stamp-card`}
                         className="font-semibold text-brand-paper underline underline-offset-4"
                     >
                         Set one up
@@ -276,7 +276,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
             // The three that carry no voucher keep their own tally.
             supabase.rpc("automation_send_counts", { requested_business_id: businessId }),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("reward, stamps_required")
                 .eq("business_id", businessId)
                 .is("closed_at", null)

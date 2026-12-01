@@ -52,7 +52,7 @@ export function firstCustomerEmail(
         paragraphs: [`${greeting(name)}${what}`, next],
         action: {
             label: customer.kind === "voucher" ? "See your vouchers" : "See your stamp card",
-            url: absoluteUrl(customer.kind === "voucher" ? `${base}/used-and-stamped` : `${base}/loyalty`),
+            url: absoluteUrl(customer.kind === "voucher" ? `${base}/used-and-stamped` : `${base}/stamp-card`),
         },
         footer: `You're getting this because you run ${business.name} on Promotello. We only send it once.`,
     });
@@ -123,7 +123,7 @@ export async function firstCustomerFromVoucher(offerId: string) {
 export async function firstCustomerFromCard(programId: string) {
     try {
         const { data: program } = await createAdminClient()
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("business_id, reward")
             .eq("id", programId)
             .maybeSingle();

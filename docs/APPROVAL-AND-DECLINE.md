@@ -118,7 +118,7 @@ list. The database requires a reason for `suspended` exactly as it does for
 
 Two things make this message different from a decline:
 
-- **What is not lost is the point.** Nothing is deleted; offers, loyalty cards
+- **What is not lost is the point.** Nothing is deleted; offers, stamp cards
   and the stamps on them survive; posters go on working; claimed vouchers are
   never cancelled and should still be honoured when somebody pays. A business that
   believes it has lost its customers cancels, and a business that understands

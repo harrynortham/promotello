@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiCheck, FiMinus } from "react-icons/fi";
 
-import { LoyaltyCard } from "@/components/loyalty-card";
+import { StampCard } from "@/components/stamp-card";
 import { QrPoster } from "@/components/qr-poster";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plans } from "@/lib/billing";
@@ -45,7 +45,7 @@ import { PrintToolbar } from "./print-toolbar";
 type PageProps = { params: Promise<{ businessId: string }> };
 
 import { stillRunning } from "@/lib/offers";
-import { DEFAULT_CARD_COLOUR } from "@/lib/loyalty-design";
+import { DEFAULT_CARD_COLOUR } from "@/lib/stamp-card-design";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const robots = { index: false, follow: false };
@@ -223,7 +223,7 @@ async function Pack({ params }: PageProps) {
                 .eq("id", businessId)
                 .maybeSingle(),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("id, name, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon")
                 .eq("business_id", businessId)
                 .eq("is_active", true)
@@ -273,7 +273,7 @@ async function Pack({ params }: PageProps) {
     // where the business is the demo and invisible without us.
     const cardQr =
         program && !business.demo_at
-            ? await qrSvg(`${origin}/loyalty/${program.id}`)
+            ? await qrSvg(`${origin}/stamp-card/${program.id}`)
             : qr;
 
     const logo = storedImage(business.logo_url);
@@ -521,7 +521,7 @@ async function Pack({ params }: PageProps) {
 
                         <div className="w-full max-w-xs">
                             {program ? (
-                                <LoyaltyCard
+                                <StampCard
                                     businessName={business.name}
                                     logoUrl={business.logo_url}
                                     stampsRequired={program.stamps_required}
@@ -540,7 +540,7 @@ async function Pack({ params }: PageProps) {
                                 />
                             ) : (
                                 <>
-                                    <LoyaltyCard
+                                    <StampCard
                                         businessName={EXAMPLE.card.businessName}
                                         stampsRequired={EXAMPLE.card.stampsRequired}
                                         reward={EXAMPLE.card.reward}

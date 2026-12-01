@@ -41,7 +41,7 @@ Files added to the repo on 25 Nov, untracked: `public/brand/restyle/` (new logos
 3. **New accent colours.** Businesses choose from the eight bright colours: Lime `#C8F53C`, Coral `#FF6B4A`, Sunshine `#FFD23F`, Mint `#7CE0D3`, Bubblegum `#FF8FC7`, Sky `#6CB8FF`, Lilac `#B79CFF`, Tangerine `#FF9A3D`. They replace the six dark ones.
 4. **The directory stops being the first thing a visitor meets.**
 5. **The "mate" voice overrides `docs/VOICE.md`.** Its tone and its wording rules go, including: never "at the till", "local" not "independent", sentence-case headings and no place names for reasons of style. Done in phase 7: `docs/VOICE.md` now holds the mate voice. One change on the way through — "never at the till" survived as a rule about what is true rather than one about taste, because there is still no till integration and copy may not claim otherwise. Two things stay because they are how the code works, not how it sounds: numbers come from `lib/billing.ts` (a unit test fails otherwise), and copy does not claim the product does something it does not do. `docs/MULTI-CITY.md` still governs how pages are built per city.
-6. **"Stamp card", always.** Never "loyalty card". This reverses the rule in `design-restyle-brief.md` and renames the dashboard's "Loyalty card".
+6. **"Stamp card", always.** Never "stamp card". This reverses the rule in `design-restyle-brief.md` and renames the dashboard's "Stamp card".
 7. **The home page becomes the business-led page.** The directory is retired from view but kept in the code for later: Explore, Offers, Businesses, Categories and Events listings.
 8. **The reserved handle list is extended** to the longer list.
 9. **Setup gains a handle step and a colour step.**
@@ -74,7 +74,7 @@ The old colours are typed into class names about 2,600 times across roughly 250 
 **1a. Name the colours, change nothing.**
 - Add named tokens to the `@theme` block in `app/globals.css` for the three brand colours and map them to the current values.
 - Replace typed `#17233B`, `#FF593F` and `#FFF8F0` in class names with the tokens, by script, then by hand for inline styles, emails and generated images.
-- Leave data-driven colours alone: `bio_accent`, loyalty card colours, `lib/cover-colours.ts`.
+- Leave data-driven colours alone: `bio_accent`, stamp card colours, `lib/cover-colours.ts`.
 - Done when the site looks identical, the tests pass, and a search finds the old hex values only in the token definitions and in data.
 
 **1b. Switch the look.**

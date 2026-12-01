@@ -97,7 +97,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
                 archived_at,
                 former_target,
                 offers ( title, approval_status, expires_at, plan_paused_at ),
-                loyalty_programs ( name, is_active, closed_at )
+                stamp_card_programs ( name, is_active, closed_at )
             `)
             .eq("business_id", businessId)
             .is("archived_at", null)
@@ -118,7 +118,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
             {
                 former_target: code.former_target,
                 offers: one(code.offers),
-                loyalty_programs: one(code.loyalty_programs),
+                stamp_card_programs: one(code.stamp_card_programs),
             },
             todayInUk(),
             false,

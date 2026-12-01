@@ -7,7 +7,7 @@
 // changed here. These are the words, not the permissions.
 //
 // Every line below is what the code actually enforces:
-//   - add_loyalty_stamp is is_business_member(..., 'member')
+//   - add_stamp is is_business_member(..., 'member')
 //   - every other business-side write is is_business_member(..., 'admin')
 //   - the team page, and create_business_invitation,
 //     remove_business_member and revoke_business_invitation are

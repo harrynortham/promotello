@@ -20,7 +20,7 @@ and it is no longer the spine of the roadmap.
 **What is:** can we prove we sent them, is there anyone to send, and do they come
 back. See [The four tracks](#the-four-tracks).
 
-**What we are not:** a digital loyalty card app. That category is a dozen vendors
+**What we are not:** a digital stamp card app. That category is a dozen vendors
 deep, several under £15 a month and some free. A feature-for-feature fight there
 is unwinnable, and winning it would only earn the right to sell a £24 product
 into a £10 market.
@@ -93,7 +93,7 @@ Three rules follow from this:
 
 ## Positioning: what a loyalty app can't copy
 
-Added 9 November 2026, after searching "digital loyalty card" and finding
+Added 9 November 2026, after searching "digital stamp card" and finding
 Promotello behind a dozen cheaper tools on features. That comparison is the
 wrong one, and this section says why and what follows from it.
 
@@ -132,7 +132,7 @@ to cheaper specialists. Split that list in two:
    is on a public business page, in area and category pages, on a poster in the
    window — so someone deciding whether to try a café can see "5 stamps = a free
    coffee" and join **before** their first visit. Half built already
-   (`loyalty-callout.tsx`, `loyalty-join.tsx`, the loyalty poster). What's
+   (`stamp-card-callout.tsx`, `stamp-card-join.tsx`, the loyalty poster). What's
    missing is loyalty in the listings and filters: *places near you with a card
    worth joining*.
 2. **One wallet for the street.** The customer pain in digital loyalty is
@@ -261,8 +261,8 @@ Said plainly so it is a decision rather than a drift:
 ## Beyond the card: what goes in which plan
 
 Added 24 November 2026, the day the first previews went out. Indistamp has sold
-a loyalty card to Bristol's local businesses since 2024. Read side by side, our
-Pro plan was a loyalty card with the limits taken off, which is the comparison
+a stamp card to Bristol's local businesses since 2024. Read side by side, our
+Pro plan was a stamp card with the limits taken off, which is the comparison
 the Positioning section says to refuse. This section is how the plans stop
 inviting it.
 
@@ -350,7 +350,7 @@ is made they mostly cannot fire, the same as win-back.
 
 ## Competitor analysis (October 2026)
 
-Stamp Me, Square Loyalty and Loopy Loyalty are the loyalty tools a Bristol café is most likely to have heard of. All three sell loyalty only. None of them has a directory, public offers, events, QR posters or review prompts, and none has a free plan. That bundle is Promotello's edge. The gaps are all in the loyalty card itself: where the card lives, how fast a customer can join, and how flexible the card is.
+Stamp Me, Square Loyalty and Loopy Loyalty are the loyalty tools a Bristol café is most likely to have heard of. All three sell loyalty only. None of them has a directory, public offers, events, QR posters or review prompts, and none has a free plan. That bundle is Promotello's edge. The gaps are all in the stamp card itself: where the card lives, how fast a customer can join, and how flexible the card is.
 
 | | Stamp Me | Square Loyalty | Loopy Loyalty | Promotello today |
 | --- | --- | --- | --- | --- |
@@ -376,7 +376,7 @@ sell instead.
 
 The one thing worth taking from the table: **none of the three has a directory,
 public offers, events, QR posters or review prompts, and none has a free plan.**
-That bundle is the edge. Every gap it shows is inside the loyalty card, which is
+That bundle is the edge. Every gap it shows is inside the stamp card, which is
 the part we have decided not to compete on.
 
 **What not to copy, and what to park.** Not Stamp Me's native app (Wallet passes cover it), not Square's per-location pricing based on visits (owners dislike unpredictable bills), and no paid hardware before there's demand. **Parked outright**, as feature depth that only invites a spec-sheet comparison we lose: scratch-to-win, SMS credits, NFC tags, spend-based points, VIP tiers, reward ladders, multiple cards and Zapier. Build any of them when a paying business asks twice, not to fill a column in the table above.
@@ -424,7 +424,7 @@ who came back. `bio_taps` counts every row, written only by
 | Sections, order, on and off | all | all |
 | Their own links | yes | yes |
 | Taps per row | 30 days | full history |
-| The loyalty card row | — | Pro, as the card already is |
+| The stamp card row | — | Pro, as the card already is |
 
 **Not for sale:** the "on Promotello" credit at the foot of the page.
 Every bio link is an advert for the directory, and charging to remove it
@@ -445,7 +445,7 @@ Move from one £19 plan to a free tier plus two paid tiers, with a founding pric
 | Tier   | Price (ex. VAT)             | What's included                                                                                                                       | Available from             |
 | ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | Free   | £0                          | Page in the directory, 1 live offer, scan-to-redeem vouchers, 1 QR poster with scan counts, team members, share links and Instagram images, 30-day analytics, **the short monthly report and who came back**. Planned: the review poster, print kit, offer templates, link-in-bio page, Wi-Fi poster, refer a neighbour | Now |
-| Pro    | £24/month, or £240/year     | Unlimited offers, loyalty card, a QR poster for every spot with scans compared, followers and offer emails, review prompts, the short monthly report. Planned: bring a friend, a private feedback option, the staff board | Now (card design and import in track C) |
+| Pro    | £24/month, or £240/year     | Unlimited offers, stamp card, a QR poster for every spot with scans compared, followers and offer emails, review prompts, the short monthly report. Planned: bring a friend, a private feedback option, the staff board | Now (card design and import in track C) |
 | Growth | £39/month                   | Everything in Pro plus automations, quiet-hours offers, the **full** monthly report with every number against last month, first-timers month by month. Planned: offers that relaunch themselves, a weekly post ready to share, a second location, customer list and export, joint offers with a neighbour, events (built, hidden). See [What Growth gets](#what-growth-gets) | Now (grows with track C) |
 | Groups | Custom, per member business | Group dashboard, passport trail, shared campaigns for BIDs and associations                                                           | Behind track B's gate      |
 
@@ -465,15 +465,15 @@ Start on Gloucester Road and win it street by street before moving across the ci
 
 **How to sell it: remote and preview-first.** Every sale happens in writing. There are no shop visits and no phone calls.
 
-1. **Build the preview before making contact.** Use the admin preview tool to create the business's profile, a sample loyalty card and a first offer from public information.
-2. **Send it in writing.** Email or Instagram DM with the preview link: "Here's your loyalty card, ready to go. Want to try it free?"
+1. **Build the preview before making contact.** Use the admin preview tool to create the business's profile, a sample stamp card and a first offer from public information.
+2. **Send it in writing.** Email or Instagram DM with the preview link: "Here's your stamp card, ready to go. Want to try it free?"
 3. **Post the poster.** Businesses that reply get a printed QR poster with their name on it, posted to the shop.
 4. **Let the product onboard them.** Setup reminders, conversion emails and the trial-ending email move free businesses to a trial and then to paid. Offer a short screen-share only if the owner asks for one.
 5. **Use the founding-member deadline.** £19/month for life, for the first 50 businesses only, with a live count of places left.
 6. **Launch the street together, online.** Once 10 Gloucester Road businesses are live, run a "Gloucester Road loyalty week" on Instagram and pitch it by email to local press such as Bristol24/7.
 7. **Add the next area.** Pick a second high street (for example North Street in Bedminster or Clifton Village) once Gloucester Road has 25 live businesses.
 8. **Open talks with Bristol BID early, by email and video call.** It formed in November 2025 from the Broadmead, Redcliffe & Temple and City Centre BIDs. It represents over 1,000 businesses from Cabot Circus to Temple Meads, with a term running to October 2030 ([source](https://www.visitwest.co.uk/news/read/2025/10/bristols-unified-business-improvement-district-officially-launches-this-week-b6364)). Bring your Phase 1 numbers and pitch a city-centre passport trail pilot for Phase 3.
-9. **Let search do some selling.** Auto-generate pages like "coffee offers in Bristol" and "Gloucester Road loyalty cards" from live offers, and put a "Claim this business" link on every pre-built profile.
+9. **Let search do some selling.** Auto-generate pages like "coffee offers in Bristol" and "Gloucester Road stamp cards" from live offers, and put a "Claim this business" link on every pre-built profile.
 
 **Market size (official figures).** ONS UK Business Counts 2026 list 18,295 enterprises in Bristol, 86.8% of them micro (0 to 9 staff) ([Nomis](https://www.nomisweb.co.uk/reports/lmp/lad/1778384919/report.aspx)). About 3,585 local units fit Promotello: 1,090 cafés, restaurants and takeaways, 395 hair, beauty and well-being, 1,680 in-store retail, 355 pubs and bars, and 65 gyms. 2,610 of those are micro, the closest official proxy for independents ([Nomis, local units by industry](https://www.nomisweb.co.uk/datasets/idbrlu)). 100 paying businesses is under 3% of the segment.
 
@@ -502,7 +502,7 @@ fifty separate businesses with the same software. It is zero today.
 | Trial to paid | Trials that convert after 30 days | 40% — expect it to fall now the trial takes no card, and the number of trials started to rise by more |
 | Claim-to-visit rate | Claimed vouchers that get used | 60%. It is 40% today on tiny numbers, and every unused claim is an attributed visit we nearly had |
 | Repeat visit rate | Customers with 2+ visits in 30 days | 35% |
-| Customers per business | Followers plus loyalty card holders | 150 |
+| Customers per business | Followers plus stamp card holders | 150 |
 
 The targets are starting assumptions. Reset them after the first 25 businesses
 have been live for two months — and treat the first two rows as the only ones

@@ -84,7 +84,7 @@ export function groupVouchers(vouchers: WalletRedemption[], today = todayInUk())
 
 // The wallet as one list: the one they just claimed, then the ones
 // running out, then everything they can no longer use. The same shape
-// the loyalty wallet is in (lib/loyalty-state.ts) — a list somebody
+// the stamp card wallet is in (lib/stamp-card-state.ts) — a list somebody
 // reads from the top rather than a page of headings to get past.
 //
 // The newest goes first on its own. Somebody who has just scanned a

@@ -287,8 +287,8 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             .select("id, title")
             .single();
 
-        const { data: program, error: loyaltyError } = await admin
-            .from("loyalty_programs")
+        const { data: program, error: stampCardError } = await admin
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 stamps_required: 9,
@@ -297,7 +297,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             })
             .select("id")
             .single();
-        expect(loyaltyError, "the stamp card was set up").toBeNull();
+        expect(stampCardError, "the stamp card was set up").toBeNull();
 
         // Printed, not made: the step ticks on poster_printed_at, which
         // the poster page sets when somebody prints it or saves the PDF.
@@ -314,7 +314,7 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             .insert({
                 business_id: businessId,
                 label: "Till",
-                loyalty_program_id: program!.id,
+                stamp_card_program_id: program!.id,
                 poster_printed_at: printed,
             })
             .select("id")
@@ -382,11 +382,11 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
         });
         await expect(page.getByText("7 down, 1 to go.")).toBeVisible();
         await expect(
-            page.locator(`a[href="/business/${businessId}/qr/new?for=loyalty"]`),
+            page.locator(`a[href="/business/${businessId}/qr/new?for=stamp_card"]`),
         ).toBeVisible();
 
         // With no card to hand out it opens on the offer instead.
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
 
         await page.reload();
 

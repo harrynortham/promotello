@@ -1,0 +1,259 @@
+import Link from "next/link";
+
+import { CardTile } from "./card-tile";
+
+// The stamp card page, as mockup 94 draws it: the card on offer
+// with its numbers, then the ones still being finished, then the
+// ones nobody is on any more.
+
+export type CardAtAGlance = {
+    id: string;
+    name: string;
+    reward: string;
+    stamps_required: number;
+    card_colour: string | null;
+    card_header: string | null;
+    card_accent: string | null;
+    is_active: boolean;
+    closed_at: string | null;
+    holding: number;
+    stamps_this_week: number;
+    rewards_given: number;
+};
+
+const CARD = "flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]";
+const HEADING = "m-0 font-heading text-[22px] font-extrabold";
+const QUIET = "m-0 text-[15px] leading-[1.5] text-[#D9D4C8]";
+
+function Pill({ href, lead, children }: { href: string; lead?: boolean; children: React.ReactNode }) {
+    return (
+        <Link
+            href={href}
+            className={`inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-semibold ${
+                lead
+                    ? "bg-brand-accent text-brand-ink"
+                    : "border-2 border-[#4A463F] text-brand-paper"
+            }`}
+        >
+            {children}
+        </Link>
+    );
+}
+
+function Number({ value, label }: { value: number; label: string }) {
+    return (
+        <span className="flex flex-col">
+            <span className="font-heading text-[32px] font-extrabold leading-none tracking-[-1px] tabular-nums">
+                {value}
+            </span>
+            <span className="text-[14px] text-[#D9D4C8]">{label}</span>
+        </span>
+    );
+}
+
+function stoppedWhen(at: string | null): string {
+    if (!at) return "Stopped";
+
+    const when = new Date(at);
+    const months = Math.round((Date.now() - when.getTime()) / 2_592_000_000);
+
+    // Recently stopped is a date; long ago is just the month, which
+    // is all anybody remembers of it.
+    return months < 2
+        ? `Stopped ${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" })}`
+        : `Stopped in ${when.toLocaleDateString("en-GB", { month: "long", timeZone: "Europe/London" })}`;
+}
+
+export function CardsAtAGlance({
+    businessId,
+    businessName,
+    canManage,
+    takingJoiners,
+    cards,
+}: {
+    businessId: string;
+    businessName: string;
+    // Owner or admin. Somebody on the team may look and print, not
+    // change -- docs/ACCOUNT-MENU.md.
+    canManage: boolean;
+    // The card is on, but the plan has stopped anyone joining it.
+    // Saying "On offer" then is a lie the business acts on.
+    takingJoiners: boolean;
+    cards: CardAtAGlance[];
+}) {
+    const onOffer = cards.find((card) => card.is_active && !card.closed_at) ?? null;
+    const stopped = cards.filter((card) => card !== onOffer);
+    const finishing = stopped.filter((card) => card.holding > 0);
+    const finished = stopped.filter((card) => card.holding === 0);
+
+    const base = `/business/${businessId}/stamp-card`;
+
+    return (
+        <div className="flex flex-col gap-6">
+            {/* With nothing on offer the page would otherwise open on
+                a list of closed cards and no word about why. The old
+                page said so, and a business that has stopped its card
+                has not necessarily meant to. */}
+            {!onOffer && cards.length > 0 && (
+                <section className="rounded-[24px] border-2 border-[#3A3731] p-[26px]">
+                    <h2 className="m-0 font-heading text-[22px] font-bold">
+                        You aren&apos;t handing anything out at the moment
+                    </h2>
+                    <p className="mt-2 text-[15px] leading-[1.5] text-[#A8A39A]">
+                        Nobody new can join a card until one is on offer. People
+                        holding one carry on collecting.
+                    </p>
+                </section>
+            )}
+
+            {onOffer && (
+                <section className="flex flex-wrap items-start gap-6 rounded-[24px] bg-[#24221F] p-[26px]">
+                    <div className="min-w-[240px] flex-[0_1_300px]">
+                        <CardTile
+                            name={onOffer.name}
+                            stampsRequired={onOffer.stamps_required}
+                            reward={onOffer.reward}
+                            colour={onOffer.card_colour}
+                            header={onOffer.card_header}
+                            accent={onOffer.card_accent}
+                            filled={3}
+                        />
+                        <span className="mt-2 block text-[13px] text-[#A8A39A]">{businessName}</span>
+                    </div>
+
+                    <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[12px] font-semibold uppercase tracking-[1px] text-brand-accent">
+                                {takingJoiners ? "On offer" : "Not taking new members"}
+                            </span>
+                            <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
+                                {onOffer.name}
+                            </h2>
+                            <span className="text-[13px] text-[#A8A39A]">New customers get this one</span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-8 gap-y-3.5">
+                            <Number value={onOffer.holding} label="people holding it" />
+                            <Number value={onOffer.stamps_this_week} label="stamps this week" />
+                            <Number value={onOffer.rewards_given} label="rewards handed over" />
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {canManage && (
+                                <>
+                                    <Pill lead href={`${base}/${onOffer.id}/edit`}>Edit</Pill>
+                                    <Pill href={`${base}/${onOffer.id}/edit#look`}>Change the look</Pill>
+                                </>
+                            )}
+                            <Pill href={`/business/${businessId}/qr/new?for=stamp_card`}>Get the poster</Pill>
+                            {canManage && (
+                                <Pill href={`${base}/${onOffer.id}/edit#stop`}>Stop handing it out</Pill>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {finishing.length > 0 && (
+                <section className={CARD}>
+                    <h2 className={HEADING}>Still being finished</h2>
+                    <p className={QUIET}>
+                        You&apos;ve stopped handing these out. Nobody new can join, but people
+                        holding one keep collecting until their card is full.
+                    </p>
+
+                    <ul className="m-0 list-none p-0">
+                        {finishing.map((card) => (
+                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            {finished.length > 0 && (
+                <section className={CARD}>
+                    <h2 className={HEADING}>Finished with</h2>
+
+                    <ul className="m-0 list-none p-0">
+                        {finished.map((card) => (
+                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
+                        ))}
+                    </ul>
+
+                    <p className={QUIET}>
+                        A card keeps its name for good, so a new card needs a new name.
+                    </p>
+                </section>
+            )}
+        </div>
+    );
+}
+
+function Older({
+    card,
+    base,
+    onOffer,
+    canManage,
+}: {
+    card: CardAtAGlance;
+    base: string;
+    onOffer: CardAtAGlance | null;
+    canManage: boolean;
+}) {
+    return (
+        <li className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-t border-[#3A3731] py-4">
+            {/* Half size, as the mockup draws it. */}
+            <div className="flex-[0_0_150px] [zoom:0.5]">
+                <CardTile
+                    name={card.name}
+                    stampsRequired={card.stamps_required}
+                    reward={card.reward}
+                    colour={card.card_colour}
+                    header={card.card_header}
+                    accent={card.card_accent}
+                    filled={2}
+                />
+            </div>
+
+            <span className="flex min-w-0 flex-[1_1_180px] flex-col">
+                {/* The way into the card. Without it a closed card is
+                    unreachable whenever another one is on offer,
+                    because the only other link -- Hand it out again --
+                    is hidden in exactly that case. There is no page at
+                    /<id>, only /<id>/edit. */}
+                {canManage ? (
+                    <Link
+                        href={`${base}/${card.id}/edit`}
+                        className="text-[16px] font-semibold underline-offset-4 hover:underline"
+                    >
+                        {card.name}
+                    </Link>
+                ) : (
+                    <span className="text-[16px] font-semibold">{card.name}</span>
+                )}
+                <span className="text-[13px] text-[#A8A39A]">
+                    {card.stamps_required} stamps for {card.reward}
+                </span>
+            </span>
+
+            <span className="flex min-w-0 flex-col text-[13px] text-[#A8A39A]">
+                <span>{stoppedWhen(card.closed_at)}</span>
+                <span>
+                    {card.holding > 0 ? `${card.holding} still collecting` : "Nobody left on it"}
+                </span>
+            </span>
+
+            {/* Only one card takes new joiners, so the offer has to
+                stop before another can start. The rule is in the
+                database; this is it said out loud. */}
+            {onOffer ? (
+                <span className="flex-[1_1_200px] text-[13px] text-[#A8A39A]">
+                    Stop the {onOffer.name} first.
+                    {" "}Only one card takes new joiners.
+                </span>
+            ) : canManage ? (
+                <Pill href={`${base}/${card.id}/edit#reopen`}>Hand it out again</Pill>
+            ) : null}
+        </li>
+    );
+}

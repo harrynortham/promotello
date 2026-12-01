@@ -59,7 +59,7 @@ test("admins can browse every business and open one", async ({ browser }) => {
     // An email history to read.
     await admin().from("business_lifecycle_sends").upsert([
         { business_id: businessId, kind: "welcome", sent_at: "2026-10-01T09:00:00Z" },
-        { business_id: businessId, kind: "loyalty_pitch", sent_at: "2026-10-08T09:00:00Z" },
+        { business_id: businessId, kind: "stamp_card_pitch", sent_at: "2026-10-08T09:00:00Z" },
     ]);
 
     try {

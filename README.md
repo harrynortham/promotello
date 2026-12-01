@@ -2,7 +2,7 @@
 
 **A local network that turns first-time visitors into regulars.** A directory customers browse, offers they claim on their phone, a stamp card that brings them back, and QR posters in the window tying the shop to all three. Launching in Bristol first.
 
-Promotello is **not a digital loyalty card app**, and that difference is the whole business — see [How we sell it](#how-we-sell-it).
+Promotello is **not a digital stamp card app**, and that difference is the whole business — see [How we sell it](#how-we-sell-it).
 
 - **Businesses** sign up, post offers, run a digital stamp card, print QR posters, and see who follows them. Paid plans (Pro, Growth) add unlimited offers, automations, quiet-hours offers and monthly reports.
 - **Customers** browse by city, area and category, claim vouchers, collect stamps and follow businesses for new-offer emails.
@@ -25,7 +25,7 @@ it.
 
 ### Who we are not
 
-Searching "digital loyalty card" returns a dozen vendors — Stamp Me, Loopy
+Searching "digital stamp card" returns a dozen vendors — Stamp Me, Loopy
 Loyalty, Square Loyalty, LoyBee, TapStamp, Loyaltify, Passcard, UpCard, Inkmark,
 Lovely Loyalty, Oappso — several of them under £15 a month and some free. Every
 one of them sells software to **one shop**, and the card only ever reaches people
@@ -132,14 +132,14 @@ isn't argued again each time.
 | Plan   | Has today                                                                                                                                                                              | Planned                                                                                                  |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Free   | Page in the directory, 1 live offer, scan-to-redeem vouchers, 1 QR poster with scan counts, team members, share links and Instagram images, a link-in-bio page they arrange, offer templates, 30-day analytics, the short monthly report | The review poster, the print kit, a Wi-Fi poster, refer a neighbour |
-| Pro    | Unlimited live offers, the loyalty card, a poster for every spot with scans compared, followers emailed every new offer, review prompts after a visit                                  | Bring a friend, a private feedback option, the staff board                                               |
+| Pro    | Unlimited live offers, the stamp card, a poster for every spot with scans compared, followers emailed every new offer, review prompts after a visit                                  | Bring a friend, a private feedback option, the staff board                                               |
 | Growth | Welcome, birthday and win-back emails, quiet hours, the full monthly report, first-timers month by month                                                                               | Offers that relaunch themselves, a weekly post ready to share, a second location, the customer list and export, joint offers with a neighbour, events (built, hidden) |
 
 `planComparison` in `lib/plan-features.ts` is what the site prints, and it is
 the source for "Has today". The "Planned" column is intent. Move a feature into
 that file in the same commit that ships it, never ahead of it.
 
-**Why this matters now.** Pro today is a loyalty card with the limits taken
+**Why this matters now.** Pro today is a stamp card with the limits taken
 off, which is what a loyalty app sells. Bring a friend is the first Pro feature
 no loyalty app has, and the free column is what puts our code in a window
 whether or not the business ever pays. The order they get built in is in
@@ -247,7 +247,7 @@ Stripe prices are found by lookup key (`pro_monthly`, `growth_monthly` and so on
 | `app/(customer-marketing)/`                                  | Public site: home, offers, businesses, explore, categories, city and area pages                 |
 | `app/(business)/business/(business-marketing)/`              | Pages for businesses: features, pricing, demo, waitlist, previews                               |
 | `app/(business)/business/(business-dashboard)/[businessId]/` | A business's dashboard                                                                          |
-| `app/dashboard`, `app/account`                               | A customer's vouchers, loyalty cards and settings                                               |
+| `app/dashboard`, `app/account`                               | A customer's vouchers, stamp cards and settings                                               |
 | `app/admin`                                                  | Platform admin                                                                                  |
 | `app/api/cron/daily`                                         | Daily job: automations, stamp card messages, setup and trial emails, monthly reports, preview clean-up |
 | `components/`                                                | App components; `components/ui/` are shadcn primitives                                          |
@@ -412,7 +412,7 @@ Things get deleted when they're done rather than ticked.
 **Where it actually stands.** 1,156 commits since October. 113 leads, 56 of
 them cleared to email, 1 written to. 19 sample businesses, **one real
 customer** (Quayside Coffee) and Dublin Pub closed. 2 claims ever, 1 of them
-used. 2 followers. 14 loyalty cards, 12 of them held by someone with no
+used. 2 followers. 14 stamp cards, 12 of them held by someone with no
 account.
 
 Nothing is in the way of the next email. The two test businesses that were
@@ -433,10 +433,10 @@ underway.
   claimed means the preview is not convincing; nobody opening means the subject
   is wrong. The previews page tells those apart, and they need different fixes.
 
-### Alongside stage 1 — More than a loyalty card
+### Alongside stage 1 — More than a stamp card
 
-Added 24 November 2026. Indistamp has sold a loyalty card to Bristol's local
-businesses since 2024, so a pitch that reads as "a loyalty card with a
+Added 24 November 2026. Indistamp has sold a stamp card to Bristol's local
+businesses since 2024, so a pitch that reads as "a stamp card with a
 directory attached" loses to the name they already know. These are the
 features that make the difference visible, ranked by how much work each is.
 Where each one sits follows [What each plan is for](#what-each-plan-is-for).
@@ -486,7 +486,7 @@ rough.
   caption exist on every plan; Growth is not having to remember.
 - **G8 · A second location included.** Medium to large. The reason to pay for
   Growth that isn't more emails. Needs the multi-location decisions in stage 5
-  first: how the page, the offers and the loyalty card split between two shops.
+  first: how the page, the offers and the stamp card split between two shops.
 
 **Then, as they are wanted**
 
@@ -604,7 +604,7 @@ Kept, not forgotten. Nothing here stops a business paying.
   to" above.
 - **Multi-location businesses.** One business on Gloucester Road may not want
   the same offer at both shops. Needs a view on how the profile page, offers
-  and the loyalty card split.
+  and the stamp card split.
 - **Discounted subscription for two or more businesses.**
 - **Wallet passes (Apple and Google), and the developer accounts for them.**
   Track C2: weeks of work for parity on a comparison we refuse, and it moves

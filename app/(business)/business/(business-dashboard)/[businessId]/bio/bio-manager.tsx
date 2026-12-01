@@ -77,7 +77,7 @@ export function BioManager({
     const icons: Record<BioKind, typeof FiGift> = {
         notice: FiVolume2,
         offers: FiGift,
-        loyalty: FiGift,
+        stamp_card: FiGift,
         links: FiLink,
         booking: FiCalendar,
         menu: FiBookOpen,
@@ -94,7 +94,7 @@ export function BioManager({
     const names: Record<BioKind, string> = {
         notice: "A notice",
         offers: "Your offers",
-        loyalty: "Your stamp card",
+        stamp_card: "Your stamp card",
         links: "Your own links",
         booking: "Book with us",
         menu: "See the menu",

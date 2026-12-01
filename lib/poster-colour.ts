@@ -2,7 +2,7 @@
 //
 // Six named palettes cover most businesses, and a seventh — "custom" —
 // is the two colours out of their own logo. A name resolves through
-// lib/loyalty-design.ts, which the stamp card shares; a custom palette
+// lib/stamp-card-design.ts, which the stamp card shares; a custom palette
 // is two hex values stored on the code itself.
 //
 // Imports nothing from Next.js or Supabase, so it unit tests on its own
@@ -15,7 +15,7 @@ import {
     isHexColour,
     lightnessOf,
     readableInk,
-} from "@/lib/loyalty-design";
+} from "@/lib/stamp-card-design";
 
 // A poster and a card are coloured the same way, so the hex helpers
 // live with the palette and are re-exported here for everything that
@@ -69,6 +69,6 @@ export function posterTheme({
 // A starting pair for somebody who has never opened the picker: the
 // palette they were already looking at. The card picker asks the same
 // question, so the answer lives with the palette.
-export { startingCustomColours as startingCustom } from "@/lib/loyalty-design";
+export { startingCustomColours as startingCustom } from "@/lib/stamp-card-design";
 
 export const NAMED_COLOURS = Object.keys(CARD_COLOURS);

@@ -60,17 +60,17 @@ export async function tellThemTheRewardWasGiven(cardCode: string) {
         const admin = createAdminClient();
 
         const { data: card } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select(
                 `
                     id, user_id, rewards_redeemed, finished_at,
-                    loyalty_programs ( id, reward, businesses ( name ) )
+                    stamp_card_programs ( id, reward, businesses ( name ) )
                 `,
             )
             .eq("card_code", cardCode)
             .maybeSingle();
 
-        const program = card?.loyalty_programs as
+        const program = card?.stamp_card_programs as
             | { id: string; reward: string; businesses: { name: string } | { name: string }[] | null }
             | null
             | undefined;

@@ -1,4 +1,4 @@
-import { contrastRatio } from "@/lib/loyalty-design";
+import { contrastRatio } from "@/lib/stamp-card-design";
 
 // What colour a generated cover is, and why.
 //

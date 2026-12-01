@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { joinLoyaltyCard } from "@/lib/join-loyalty";
+import { joinStampCardCard } from "@/lib/join-stamp-card";
 import { deviceFromUserAgent } from "@/lib/qr";
 import { createClient } from "@/utils/supabase/server";
 import { createPublicClient } from "@/utils/supabase/public";
@@ -9,7 +9,7 @@ import { createPublicClient } from "@/utils/supabase/public";
 // should end with the card in somebody's phone rather than on a page
 // describing it. record_qr_scan answers with the business and the card
 // it is still handing out, in that shape.
-const CARD_SCAN = /^\/businesses\/([^#?]+)#loyalty-([0-9a-f-]+)$/i;
+const CARD_SCAN = /^\/businesses\/([^#?]+)#stamp-card-([0-9a-f-]+)$/i;
 
 // Short link printed on QR posters: records the scan, then sends the visitor
 // to the business or offer the code points at.
@@ -43,7 +43,7 @@ export async function GET(
         }
 
         if (typeof path === "string" && path.startsWith("/")) {
-            // A loyalty code resolves to a path with an anchor on it, and a
+            // A stamp card code resolves to a path with an anchor on it, and a
             // code whose target has gone resolves to one with a query on it.
             // Assigning either to pathname escapes the # or ? — a path that
             // doesn't exist rather than a place on the page. Each part is
@@ -97,15 +97,15 @@ async function cardDestination(business: string, programId: string, requestUrl: 
         } = await supabase.auth.getUser();
 
         if (user) {
-            const { joined } = await joinLoyaltyCard(supabase, business, user);
+            const { joined } = await joinStampCardCard(supabase, business, user);
 
             if (joined) {
-                return new URL(`/loyalty/${programId}?ref=qr`, requestUrl);
+                return new URL(`/stamp-card/${programId}?ref=qr`, requestUrl);
             }
 
             // The card has gone since the poster went up: the business
             // page says so, which is where a scan used to land anyway.
-            return new URL(`/businesses/${business}?ref=qr#loyalty-${programId}`, requestUrl);
+            return new URL(`/businesses/${business}?ref=qr#stamp-card-${programId}`, requestUrl);
         }
     } catch (error) {
         // Reading the session is not worth failing a scan over: the
@@ -138,7 +138,7 @@ async function cardDestination(business: string, programId: string, requestUrl: 
     })();
 
     if (!open) {
-        return new URL(`/businesses/${business}?ref=qr#loyalty-${programId}`, requestUrl);
+        return new URL(`/businesses/${business}?ref=qr#stamp-card-${programId}`, requestUrl);
     }
 
     const destination = new URL("/signup", requestUrl);

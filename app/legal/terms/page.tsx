@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const summary = [
-    "Promotello is free for customers. Offers and loyalty rewards are provided by the businesses that list them, not by us.",
+    "Promotello is free for customers. Offers and stamp card rewards are provided by the businesses that list them, not by us.",
     "Businesses can use the Free plan for as long as they like. Paid plans start with a free trial, renew automatically and can be cancelled any time.",
     "Use Promotello honestly: one account each, no fake claims or stamps, and only offers you can honour.",
     "Nothing in these terms affects your legal rights as a consumer.",
@@ -67,7 +67,7 @@ const sections: LegalSection[] = [
         content: (
             <>
                 <p>
-                    Offers and loyalty rewards are made by the businesses that
+                    Offers and stampCard rewards are made by the businesses that
                     list them. The business is responsible for honouring them and
                     for the goods and services you buy; we provide the platform.
                     Each offer shows its own terms, such as when it&apos;s

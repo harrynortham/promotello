@@ -61,7 +61,7 @@ async function Demo() {
                 .limit(1)
                 .maybeSingle(),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("id")
                 .eq("business_id", business.id)
                 .eq("is_active", true)
@@ -81,7 +81,7 @@ async function Demo() {
         // its reward is the moment worth demonstrating.
         const { data: card } = program
             ? await supabase
-                  .from("loyalty_cards")
+                  .from("stamp_cards")
                   .select("guest_name, guest_token, card_code, stamps")
                   .eq("program_id", program.id)
                   .not("guest_token", "is", null)

@@ -320,11 +320,11 @@ test("the lapsed banner names the stamp card, joined or not", async ({ page }) =
         admin.from("subscriptions").update({ status }).eq("stripe_subscription_id", before!.stripe_subscription_id);
 
     // A card of its own, started while the business is still on Pro —
-    // enforce_loyalty_plan would refuse it afterwards, which is the
+    // enforce_stamp_card_plan would refuse it afterwards, which is the
     // point. Nobody joins it: the empty card is the case that was
     // getting no mention at all.
     const { data: program, error: started } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Banner card ${Date.now()}`,
@@ -348,7 +348,7 @@ test("the lapsed banner names the stamp card, joined or not", async ({ page }) =
         // And a line of its own about who can join.
         await expect(page.getByText(/can join .*on Free|can join your stamp card on Free/)).toBeVisible();
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
         await move(before!.status);
     }
 });

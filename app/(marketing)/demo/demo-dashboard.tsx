@@ -19,8 +19,8 @@ import {
 
 import { BusinessCard } from "@/components/business-card";
 import { PeriodSummary, type BusinessAnalytics } from "@/components/business-period-summary";
-import { LoyaltyCard } from "@/components/loyalty-card";
-import { LoyaltyStamps } from "@/components/loyalty-stamps";
+import { StampCard } from "@/components/stamp-card";
+import { StampCardStamps } from "@/components/stamp-card-stamps";
 import { OfferCard } from "@/components/offer-card";
 import { QrPoster } from "@/components/qr-poster";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +37,7 @@ const tabs = [
     { id: "profile", label: "Business profile", icon: FiShoppingBag },
     { id: "offers", label: "Offers", icon: FiGift },
     { id: "posters", label: "QR posters", icon: FiGrid },
-    { id: "loyalty", label: "Stamp card", icon: FiAward },
+    { id: "stamp_card", label: "Stamp card", icon: FiAward },
     { id: "redemptions", label: "Redemptions", icon: FiCheckCircle },
     { id: "results", label: "Analytics", icon: FiBarChart2 },
     { id: "customer", label: "What customers see", icon: FiSmartphone },
@@ -140,7 +140,7 @@ function Overview() {
     );
 }
 
-function Loyalty({ stampQr }: { stampQr: string }) {
+function DemoStampCard({ stampQr }: { stampQr: string }) {
     return (
         <Panel
             title="A stamp card that lives on their phone"
@@ -148,7 +148,7 @@ function Loyalty({ stampQr }: { stampQr: string }) {
         >
             <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
                 <div>
-                    <LoyaltyCard
+                    <StampCard
                         businessName={business}
                         stampsRequired={10}
                         reward="a free coffee"
@@ -428,7 +428,7 @@ function CustomerView() {
                         <p className="text-sm text-brand-ink/70">{business}</p>
                         <p className="mt-1 font-semibold">Free coffee after 9</p>
                         <div className="mt-4">
-                            <LoyaltyStamps stamps={6} required={10} size="sm" />
+                            <StampCardStamps stamps={6} required={10} size="sm" />
                         </div>
                         <p className="mt-3 text-xs text-brand-ink/70">4 more to go</p>
                     </div>
@@ -488,7 +488,7 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
                         {tab === "profile" && <BusinessProfile />}
                         {tab === "offers" && <Offers />}
                         {tab === "posters" && <Posters posterQr={posterQr} />}
-                        {tab === "loyalty" && <Loyalty stampQr={stampQr} />}
+                        {tab === "stamp_card" && <DemoStampCard stampQr={stampQr} />}
                         {tab === "redemptions" && <Redemptions />}
                         {tab === "results" && (
                             <Panel

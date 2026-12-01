@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { runCardMessages } from "@/lib/card-messages";
-import { tellThemAboutTheNewCard, tellThemTheRewardIsReady } from "@/lib/loyalty-handover";
+import { tellThemAboutTheNewCard, tellThemTheRewardIsReady } from "@/lib/stamp-card-handover";
 import { tellThemTheRewardWasGiven } from "@/lib/receipts";
 import { createClient } from "@/utils/supabase/server";
 
@@ -39,10 +39,10 @@ export type CardActionResult =
     | { ok: false; reason: string };
 
 export async function runCard(
-    rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
+    rpc: "add_stamp" | "redeem_stamp_card_reward",
     code: string,
 ): Promise<CardActionResult> {
-    const done = rpc === "add_loyalty_stamp" ? "stamp" : "reward";
+    const done = rpc === "add_stamp" ? "stamp" : "reward";
 
     const supabase = await createClient();
     const { data, error } = await supabase.rpc(rpc, { requested_code: code });
@@ -63,7 +63,7 @@ export async function runCard(
     // The screen says "reward ready" to whoever is holding the phone,
     // which is usually not the person whose card it is -- they are
     // putting their coat on. This is the line they find afterwards.
-    if (rpc === "add_loyalty_stamp" && result?.card_full) {
+    if (rpc === "add_stamp" && result?.card_full) {
         await tellThemTheRewardIsReady(code);
 
         // And the email, which the notification above cannot be: a
@@ -78,14 +78,14 @@ export async function runCard(
     // And when it is actually handed over, the receipt for it: six
     // visits of stamps turning into the thing they were collecting for
     // (lib/receipts.ts).
-    if (rpc === "redeem_loyalty_reward") {
+    if (rpc === "redeem_stamp_card_reward") {
         await tellThemTheRewardWasGiven(code);
     }
 
     return { ok: true, done, card: result };
 }
 
-async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward", formData: FormData) {
+async function runCardAction(rpc: "add_stamp" | "redeem_stamp_card_reward", formData: FormData) {
     const code = String(formData.get("code") ?? "");
     const outcome = await runCard(rpc, code);
 
@@ -102,11 +102,11 @@ async function runCardAction(rpc: "add_loyalty_stamp" | "redeem_loyalty_reward",
 }
 
 export async function addStamp(formData: FormData) {
-    await runCardAction("add_loyalty_stamp", formData);
+    await runCardAction("add_stamp", formData);
 }
 
 export async function redeemReward(formData: FormData) {
-    await runCardAction("redeem_loyalty_reward", formData);
+    await runCardAction("redeem_stamp_card_reward", formData);
 }
 
 // The business behind a card code, so the card messages can be run
@@ -116,7 +116,7 @@ async function sendCardMessagesFor(code: string) {
     try {
         const supabase = await createClient();
         const { data } = await supabase
-            .rpc("staff_get_loyalty_card", { requested_code: code })
+            .rpc("staff_get_stamp_card", { requested_code: code })
             .maybeSingle<{ business_id: string }>();
 
         if (data?.business_id) {

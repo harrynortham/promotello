@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardLine } from "@/lib/loyalty-state";
+import { cardLine } from "@/lib/stamp-card-state";
 
 // "8 stamps, then a free coffee" left the first half doing two jobs:
 // is eight what I have, or what I need? Both verbs are said now.

@@ -14,11 +14,11 @@ import {
 } from "react-icons/fi";
 
 import { cn } from "@/lib/utils";
-import { LoyaltyCard } from "@/components/loyalty-card";
+import { StampCard } from "@/components/stamp-card";
 import { StampQr } from "@/components/stamp-qr";
-import { DEFAULT_CARD_COLOUR, SAMPLE_CARD_CODE } from "@/lib/loyalty-design";
+import { DEFAULT_CARD_COLOUR, SAMPLE_CARD_CODE } from "@/lib/stamp-card-design";
 import { DailyBars } from "@/components/daily-bars";
-import { LoyaltyStamps } from "@/components/loyalty-stamps";
+import { StampCardStamps } from "@/components/stamp-card-stamps";
 import { QrPoster } from "@/components/qr-poster";
 import { VoucherQr } from "@/components/voucher-qr";
 
@@ -77,14 +77,14 @@ export function BrowserFrame({ children, url, label, className = "" }: { childre
 // The real card, not a drawing of it. There used to be a second design
 // here — a smaller card laid out by hand — which meant the thing shown
 // on the marketing pages and in a preview could drift from the thing a
-// customer actually holds, and had. components/loyalty-card.tsx is the
-// one card design (it is the one /dashboard/loyalty and the business's
-// own loyalty page render), and `narrow` is how it fits somewhere this
+// customer actually holds, and had. components/stampCard-card.tsx is the
+// one card design (it is the one /dashboard/stamp-cards and the business's
+// own stamp card page render), and `narrow` is how it fits somewhere this
 // size: balanced stamp rows, smaller type, a stacked scan panel.
 //
 // One component for all of it, so what is on the marketing pages and
 // what a business is sent in a preview cannot say different things.
-export function LoyaltyCardScreen({
+export function StampCardCardScreen({
     stamps = 7,
     businessName = business,
     required = 10,
@@ -112,7 +112,7 @@ export function LoyaltyCardScreen({
             // phone-width screen still fits it.
             className="w-[17rem] max-w-full"
         >
-            <LoyaltyCard
+            <StampCard
                 narrow
                 businessName={businessName}
                 logoUrl={logoUrl}
@@ -160,7 +160,7 @@ export function StaffScanScreen() {
                 <p className="text-xs text-brand-ink/70">Stamp card</p>
                 <p className="mt-0.5 font-semibold">Ellie · 7 of 10 stamps</p>
                 <div className="mt-3">
-                    <LoyaltyStamps stamps={7} required={10} size="sm" />
+                    <StampCardStamps stamps={7} required={10} size="sm" />
                 </div>
                 <div className="mt-4 rounded-xl bg-brand-accent py-2.5 text-center text-sm font-semibold text-brand-on-accent">Add stamp</div>
             </div>

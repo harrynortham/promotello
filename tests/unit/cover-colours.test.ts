@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { contrastRatio } from "@/lib/loyalty-design";
+import { contrastRatio } from "@/lib/stamp-card-design";
 import {
     CATEGORY_COLOURS,
     COVER_FALLBACK,

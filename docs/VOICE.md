@@ -33,7 +33,7 @@ A number on its own makes the reader do the work.
 is a page nobody trusts with their money.
 
 **Lead with the problem, not the mechanism.** "A stamp card that never gets
-lost in a coat pocket", not "digital loyalty card functionality".
+lost in a coat pocket", not "digital stamp card functionality".
 
 **Say why.** Every instruction earns its place by naming what it gets you:
 "Put it in your window, so passers-by find your offers." A step with no
@@ -77,7 +77,7 @@ One name per thing. Copy that appears twice is copy that will disagree.
 
 | Say | Not |
 | --- | --- |
-| stamp card | loyalty card, loyalty programme, points card |
+| stamp card | stamp card, loyalty programme, points card |
 | offer | promotion, deal, voucher (the thing a business creates) |
 | your page (the public one) | your profile |
 | staff guide | till guide |
@@ -86,10 +86,24 @@ One name per thing. Copy that appears twice is copy that will disagree.
 | by the counter | by the till |
 | No new hardware | No new till |
 
-**"Stamp card", always** (`docs/RESTYLE-PLAN.md`, item 6). Never "loyalty
-card", anywhere a person reads it. Table names, routes, columns and the
-`loyalty_programs` API keep their own names — this is about words, not
-code.
+**"Stamp card", always, and "loyalty" nowhere.** Not in copy, not in a
+route, not in a table, a column, a function, a variable or a comment. It
+used to be only a wording rule, with the database left to call it what it
+liked; that is over. The names a developer reads are the words a customer
+reads, and a developer who sees `loyalty_cards` all day writes "loyalty
+card" into a page eventually.
+
+A competitor's product name is not covered by this: Square Loyalty is
+called Square Loyalty, and `docs/ROADMAP.md` names it. So is the industry
+category, where the market is being described rather than this product.
+
+Nor is the blog. `content/blog/digital-vs-paper-loyalty-cards.mdoc` and
+`how-many-stamps-loyalty-card.mdoc` are named after what somebody types
+into Google, and nobody searches for "stamp card". The product does not
+say "loyalty"; the blog answers the people who do.
+
+A unit test fails the build if the word appears under `app`, `lib` or
+`components`.
 
 **Social icons go in one order, everywhere:** Instagram, Facebook, X,
 YouTube, LinkedIn, TikTok. `SOCIAL_ORDER` in `lib/social-links.ts` is the

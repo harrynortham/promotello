@@ -9,7 +9,7 @@ import { FiArrowRight, FiCheckCircle, FiGift, FiTag } from "react-icons/fi";
 import { ExpiredPreview } from "./expired-preview";
 import { BusinessPagePreview } from "@/components/business-page-preview";
 import { OfferCard } from "@/components/offer-card";
-import { LoyaltyCardScreen, PosterVisual } from "@/components/product-visuals";
+import { StampCardCardScreen, PosterVisual } from "@/components/product-visuals";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -299,7 +299,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
                         {/* The same component the marketing pages use,
                             which is the same card a customer holds. */}
                         <div className="mt-6 flex justify-center">
-                            <LoyaltyCardScreen
+                            <StampCardCardScreen
                                 businessName={preview.business_name}
                                 logoUrl={preview.logo_url}
                                 required={preview.sample_stamps}

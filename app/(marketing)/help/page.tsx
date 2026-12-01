@@ -437,7 +437,7 @@ const guides: HelpGuide[] = [
         },
     },
     {
-        id: "loyalty-card",
+        id: "stamp-card",
         category: "Stamp cards",
         title: "Start a stamp card",
         description: "Set up a digital stamp card on Pro.",

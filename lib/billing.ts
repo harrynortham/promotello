@@ -216,7 +216,7 @@ export async function hasEverSubscribed(
 // (20270126090000_a_customer_can_see_the_card_is_open.sql).
 //
 // business_has_pro is SECURITY DEFINER and answers from inside, which
-// is also what join_loyalty_program is gated on — so the page and the
+// is also what join_stamp_card is gated on — so the page and the
 // gate now read the same sentence instead of two copies of it that
 // could disagree.
 export async function businessHasPro(

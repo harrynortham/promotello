@@ -51,6 +51,8 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | Landing page for Instagram ads and the screen after "Claim my page" (phone) | `118-instagram-ad-landing-page.html`, `119-instagram-ad-landing-step-2.html` |
 | Pages | Marketing header and slide menu when signed in (desktop, phone header, phone menu) | `120-marketing-header-signed-in-desktop.html`, `121-marketing-header-signed-in-phone.html`, `122-mobile-menu-signed-in.html` |
 | Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
+| Customer | The stamp card on a customer's phone: coloured header, reward line, stamps, QR and code, Terms link. Four states (new, in progress, full, closed), the eight colours with the seven stamp icons, the terms sheet, a custom colour and the Apple Wallet layout. The QR in these is a sample pattern, not a real code | `132-customer-stamp-card-states.html`, `133-customer-stamp-card-colours.html`, `134-customer-stamp-card-terms-custom-wallet.html` |
+| Customer | The stamp card link on a place's page: a small card under the offer that opens the full card. Three states: someone new, already has a card, card is full. No QR on it | `135-page-stamp-card-link.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, used and stamped, customers, how it's going, desktop | `66` to `69` |
@@ -138,7 +140,7 @@ initial is most of a surname in a small town.
 
 **"Card ending 1234" is for an account holder, not a guest.** The
 mockup assumes a nameless guest card; the database will not allow
-one -- `loyalty_cards_owner_check` wants a token, a name and an
+one -- `stamp_cards_owner_check` wants a token, a name and an
 email together. The fallback earns its place for an account holder
 who never set a name, which is the common case.
 
@@ -155,7 +157,7 @@ already happened, so the only thing pointing back is one line under
 the heading.
 
 **"Who scanned it" is blank for older vouchers.** A stamp has
-carried `created_by` since loyalty_events was built; a voucher only
+carried `created_by` since stamp_card_events was built; a voucher only
 got `used_by` with this work, and nothing about an older row says
 who it was.
 
@@ -170,7 +172,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 131 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 135 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 
@@ -189,7 +191,7 @@ were drawn before the rule. Copy the look, not the nouns.
 
 Do not copy these.
 
-- **"Loyalty card" appears in places.** It is "stamp card", always.
+- **"Stamp card" appears in places.** It is "stamp card", always.
 - **Prices, trial lengths and limits are typed in**, and some are wrong ("first month free" for founding members). Use `lib/billing.ts`.
 - **Placeholders** such as `[XX] of 50`, `[trial length]`, `[Your business name]`.
 - **All names, numbers, menus and hours are sample data.** "Odd Sock Coffee", "Harlow & Finch" and "Fade Room" are invented.

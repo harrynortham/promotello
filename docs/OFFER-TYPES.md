@@ -80,7 +80,7 @@ optional at first: a kind with no number still filters.
 | `app/admin/offers` | kind shown and filterable in review | S |
 | `tests/` | unit tests for the backfill parser and the filter; e2e for the picker and the filter | M |
 
-Not needed: the emails, the posters, the QR flow, the loyalty card. They
+Not needed: the emails, the posters, the QR flow, the stamp card. They
 all use the headline, which doesn't change.
 
 ## Backfilling what we have

@@ -135,7 +135,7 @@ async function Analytics({ params, searchParams }: PageProps) {
             businessTier(supabase, businessId).catch(() => "free" as const),
             supabase.rpc("business_repeat_visits", { requested_business_id: businessId, months: 3 }),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("id")
                 .eq("business_id", businessId)
                 .limit(1),
@@ -154,8 +154,8 @@ async function Analytics({ params, searchParams }: PageProps) {
     // given. Not deduplicated per person -- a stamp is per card and a
     // redemption per user, and a guest card has no account at all, so
     // there is no key the two share. "How we count" says so.
-    const cameIn = of("used") + of("loyalty_stamps");
-    const cameInBefore = before("used") + before("loyalty_stamps");
+    const cameIn = of("used") + of("stamp_card_stamps");
+    const cameInBefore = before("used") + before("stamp_card_stamps");
 
     const sawYourPage = of("profile_views") + of("offer_views");
     const grabbed = of("claims");
@@ -264,7 +264,7 @@ async function Analytics({ params, searchParams }: PageProps) {
 
                 {hasCard && (
                     <>
-                        <Tile value={of("loyalty_stamps")} label="stamps given" />
+                        <Tile value={of("stamp_card_stamps")} label="stamps given" />
                         <Tile value={of("rewards")} label="rewards earned" />
                     </>
                 )}

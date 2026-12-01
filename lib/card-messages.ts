@@ -75,7 +75,7 @@ export function cardMessageEmail(due: DueMessage): Email {
                 }: ${due.reward}.`,
             },
         ],
-        action: { label: "Open my card", url: absoluteUrl("/dashboard/loyalty") },
+        action: { label: "Open my card", url: absoluteUrl("/dashboard/stamp-cards") },
         footer: unsubscribeUrl
             ? `You're getting this because you follow ${due.business_name} on Promotello.`
             : `You're getting this because you have a stamp card at ${due.business_name}.`,

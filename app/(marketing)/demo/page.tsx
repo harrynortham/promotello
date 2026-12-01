@@ -48,7 +48,7 @@ async function sampleAnalytics(): Promise<BusinessAnalytics> {
             claims: { current: daily.reduce((n, d) => n + d.claims, 0), previous: 121 },
             used: { current: daily.reduce((n, d) => n + d.used, 0), previous: 84 },
             qr_scans: { current: 403, previous: 288 },
-            loyalty_stamps: { current: 612, previous: 455 },
+            stamp_card_stamps: { current: 612, previous: 455 },
             review_clicks: { current: 21, previous: 9 },
             shared_views: { current: 187, previous: 96 },
         },

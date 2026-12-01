@@ -7,12 +7,12 @@ import type { PlanTier } from "@/lib/billing";
 // business finds out we exaggerated, nothing else we say counts.
 //
 //  - offers      apply_business_plan() pauses all but the newest live one
-//  - the card    enforce_loyalty_plan() gates starting or reopening a
-//                programme, and since 20270120090000 join_loyalty_program
+//  - the card    enforce_stamp_card_plan() gates starting or reopening a
+//                programme, and since 20270120090000 join_stamp_card
 //                turns away anybody who is not already holding one. A
 //                card already running keeps being stamped, deliberately,
 //                so customers never lose stamps they collected
-//                (20261025100000_loyalty_cards.sql)
+//                (20261025100000_loyalty_cards.sql, now stamp_cards)
 //  - posters     enforce_qr_plan_limit() fires on insert and update, so
 //                the ones already in windows keep scanning
 //  - followers   business_has_pro() gates the new-offer email
@@ -101,7 +101,7 @@ export function whatStops(standing: Standing): Consequence[] {
 
         stops.push({
             heading: "You stop being told whether any of it worked",
-            body: "The monthly report, and the number no loyalty app can print: first-time customers we sent you, how many came back, how many turned into regulars. Both are Growth.",
+            body: "The monthly report, and the number no stamp card app can print: first-time customers we sent you, how many came back, how many turned into regulars. Both are Growth.",
         });
     }
 

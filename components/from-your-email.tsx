@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cardLine } from "@/lib/loyalty-state";
+import { cardLine } from "@/lib/stamp-card-state";
 import { FiGift, FiTag } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ export function FromYourEmail({
                         </div>
 
                         <Button
-                            render={<Link href={`/business/${businessId}/loyalty?from=email`} />}
+                            render={<Link href={`/business/${businessId}/stamp-card?from=email`} />}
                             nativeButton={false}
                             size="sm"
                             variant="outline"

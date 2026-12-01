@@ -74,7 +74,7 @@ export function dashboardTabs({
             items: canManage ? [
                 // The people themselves, first (mockup 88).
                 { label: "Customers", path: "/customers" },
-                { label: "Stamp card", path: "/loyalty" },
+                { label: "Stamp card", path: "/stamp-card" },
                 { label: "On autopilot", path: "/automations" },
                 { label: "How it's going", path: "/how-its-going" },
             ] : [],

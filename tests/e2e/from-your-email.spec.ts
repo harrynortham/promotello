@@ -4,7 +4,7 @@ import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { throwawayBusinesses } from "../throwaway";
-import { cardLine } from "../../lib/loyalty-state";
+import { cardLine } from "../../lib/stamp-card-state";
 
 // The offer we put in their preview email, handed back on the first
 // screen after claiming.
@@ -164,12 +164,12 @@ test("a first stamp card opens on the reward from the email", async ({ browser }
 
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto(`/business/${businessId}/loyalty`, { timeout: 120_000 });
+        await page.goto(`/business/${businessId}/stamp-card`, { timeout: 120_000 });
 
         await expect(page.getByLabel("Reward")).toHaveValue(SAMPLE_REWARD, { timeout: 90_000 });
 
         const { data: programs } = await admin()
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id")
             .eq("business_id", businessId);
 

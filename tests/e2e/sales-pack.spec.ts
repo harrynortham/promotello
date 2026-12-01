@@ -250,7 +250,7 @@ test("the pack is not for strangers, and the link is not for owners", async ({ b
     const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
     await owner.goto(`/business/${businessId}`, { timeout: 120_000 });
     await expect(
-        owner.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Today" }),
+        owner.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Home" }).first(),
     ).toBeVisible({ timeout: 90_000 });
     await expect(owner.getByRole("button", { name: "Sales pack" })).toHaveCount(0);
     await expect(owner.getByRole("link", { name: "Sales pack" })).toHaveCount(0);
@@ -327,14 +327,14 @@ test("building it stocks a business nobody else can see", async () => {
         expect(offers).toBe(3);
 
         const { data: program } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, stamps_required")
             .eq("business_id", demoId!)
             .single();
         expect(program?.stamps_required).toBe(6);
 
         const { data: cards } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id, stamps, guest_token, guest_name, created_at")
             .eq("program_id", program!.id);
 
@@ -348,7 +348,7 @@ test("building it stocks a business nobody else can see", async () => {
         // the card was joined — which is the whole claim the report
         // makes about who we sent.
         const { data: events } = await admin
-            .from("loyalty_events")
+            .from("stamp_card_events")
             .select("card_id, created_at")
             .in("card_id", cards!.map((card) => card.id));
 

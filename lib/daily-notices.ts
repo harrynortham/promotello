@@ -127,7 +127,7 @@ export async function flagPostersPointingNowhere() {
     const { data: codes, error } = await admin
         .from("qr_codes")
         .select(
-            "id, label, business_id, archived_at, former_target, offers ( title, approval_status, expires_at, plan_paused_at ), loyalty_programs ( name, is_active, closed_at )",
+            "id, label, business_id, archived_at, former_target, offers ( title, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
         )
         .is("archived_at", null)
         .not("poster_printed_at", "is", null);
@@ -148,7 +148,7 @@ export async function flagPostersPointingNowhere() {
                 archived_at: code.archived_at,
                 former_target: code.former_target,
                 offers: one(code.offers),
-                loyalty_programs: one(code.loyalty_programs),
+                stamp_card_programs: one(code.stamp_card_programs),
             },
             today,
         );

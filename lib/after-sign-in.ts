@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { accountWelcomeEmail } from "@/lib/account-emails";
 import { firstNameOf } from "@/lib/person-name";
 import { claimOffer, offerBeingClaimed, sendVoucherFor } from "@/lib/claim-offer";
-import { cardBeingJoined, joinLoyaltyCard } from "@/lib/join-loyalty";
+import { cardBeingJoined, joinStampCardCard } from "@/lib/join-stamp-card";
 import { claimPreview } from "@/lib/claim-preview";
 import { sendEmails } from "@/lib/email";
 import { customerWelcomeDue, isNewAccount } from "@/lib/customer-welcome";
@@ -119,7 +119,7 @@ export async function afterSignIn(
     const business = cardBeingJoined(next);
 
     if (business) {
-        const { joined, programId, error } = await joinLoyaltyCard(supabase, business, user);
+        const { joined, programId, error } = await joinStampCardCard(supabase, business, user);
 
         if (error) {
             console.error("After sign-in: joining the stamp card failed", error);
@@ -129,7 +129,7 @@ export async function afterSignIn(
         // poster is standing at a counter, and a list to scroll is the
         // wrong answer. Not joined means it has gone or was never
         // there, and the business page says so.
-        return joined ? `/loyalty/${programId}` : `/businesses/${business}`;
+        return joined ? `/stamp-card/${programId}` : `/businesses/${business}`;
     }
 
     return unasked ? landingFor(user, memberships) : next;

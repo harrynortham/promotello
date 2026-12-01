@@ -57,7 +57,7 @@ test("followers are counted, singular and plural", () => {
 
 // The whole argument. A card already running is deliberately left alone
 // on Free — holders keep collecting and staff keep stamping
-// (20261025100000_loyalty_cards.sql) — so the loss is who can join it
+// (20261025100000_loyalty_cards.sql, now stamp_cards) — so the loss is who can join it
 // from now on (20270120090000_a_card_on_free_takes_no_new_members.sql).
 test("the card is never said to stop — the loss is that nobody else can join", () => {
     const stops = whatStops(standing({ hasCard: true, cardHolders: 12 }));
@@ -93,7 +93,7 @@ test("what carries on is said beside what doesn't, and nobody loses a stamp", ()
     ]);
     assert.match(survives[1].body, /keep stamping/);
     // A card that fills is still swapped for a fresh one, and that
-    // handover inserts straight into loyalty_cards rather than going
+    // handover inserts straight into stamp_cards rather than going
     // through the join the Free plan now gates.
     assert.match(survives[1].body, /swapped for a fresh one/);
 });

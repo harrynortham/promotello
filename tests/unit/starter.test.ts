@@ -58,7 +58,7 @@ test("a stamp count the builder can't hold is dropped", () => {
 const starter = { offer: "2 for 1 on coffee", reward: "A free flat white", stamps: 9 };
 
 test("both halves are offered to a business that has neither", () => {
-    const shown = starterToShow(starter, { hasOffer: false, hasLoyalty: false });
+    const shown = starterToShow(starter, { hasOffer: false, hasStampCard: false });
 
     assert.equal(shown.offer, "2 for 1 on coffee");
     assert.deepEqual(shown.card, { reward: "A free flat white", stamps: 9 });
@@ -69,13 +69,13 @@ test("both halves are offered to a business that has neither", () => {
 // they have already done, and a prompt that keeps showing reads as us
 // not noticing.
 test("a half they have done themselves stops being offered", () => {
-    assert.equal(starterToShow(starter, { hasOffer: true, hasLoyalty: false }).offer, null);
-    assert.equal(starterToShow(starter, { hasOffer: false, hasLoyalty: true }).card, null);
-    assert.ok(!starterToShow(starter, { hasOffer: true, hasLoyalty: true }).any);
+    assert.equal(starterToShow(starter, { hasOffer: true, hasStampCard: false }).offer, null);
+    assert.equal(starterToShow(starter, { hasOffer: false, hasStampCard: true }).card, null);
+    assert.ok(!starterToShow(starter, { hasOffer: true, hasStampCard: true }).any);
 });
 
 test("nothing is offered when there was no preview", () => {
-    const shown = starterToShow(NO_STARTER, { hasOffer: false, hasLoyalty: false });
+    const shown = starterToShow(NO_STARTER, { hasOffer: false, hasStampCard: false });
 
     assert.equal(shown.offer, null);
     assert.equal(shown.card, null);
@@ -88,7 +88,7 @@ test("nothing is offered when there was no preview", () => {
 test("a reward with no usable stamp count still makes a card", () => {
     const shown = starterToShow(
         { offer: null, reward: "A free flat white", stamps: null },
-        { hasOffer: false, hasLoyalty: false },
+        { hasOffer: false, hasStampCard: false },
     );
 
     assert.deepEqual(shown.card, { reward: "A free flat white", stamps: 9 });

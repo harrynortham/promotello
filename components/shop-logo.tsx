@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import { storedImage } from "@/lib/images";
-import { readableInk } from "@/lib/loyalty-design";
+import { readableInk } from "@/lib/stamp-card-design";
 import { initialsOf } from "@/lib/shop-initials";
 import { cn } from "@/lib/utils";
 

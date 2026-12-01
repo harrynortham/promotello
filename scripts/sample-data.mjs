@@ -155,7 +155,7 @@ async function getSampleOwner() {
 
 // Creates one sample business, in the city it's given: the business row,
 // its owner, a placeholder Pro subscription, its location, hours, logo,
-// loyalty card and offers. `index` only spreads the offer expiry dates.
+// stampCard card and offers. `index` only spreads the offer expiry dates.
 async function createSampleBusiness({ sample, index, cityName, categoryIds, ownerId }) {
     let offers = 0;
 
@@ -238,12 +238,12 @@ async function createSampleBusiness({ sample, index, cityName, categoryIds, owne
         `logo for ${sample.name}`,
     );
 
-    if (sample.loyalty) {
+    if (sample.stampCard) {
         check(
-            await supabase.from("loyalty_programs").insert({
+            await supabase.from("stamp_card_programs").insert({
                 business_id: business.id,
-                stamps_required: sample.loyalty.stampsRequired,
-                reward: sample.loyalty.reward,
+                stamps_required: sample.stampCard.stampsRequired,
+                reward: sample.stampCard.reward,
                 terms: "One stamp per visit.",
             }),
             `loyalty card for ${sample.name}`,

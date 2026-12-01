@@ -76,7 +76,7 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         // 3. The owner opens the link, signed out.
         await visitor.goto(previewPath);
         await expect(visitor.getByRole("heading", { name: `Hi Sam, here's ${name} on Promotello.` })).toBeVisible();
-        // The card on the preview is LoyaltyCardScreen, which says it
+        // The card on the preview is StampCardCardScreen, which says it
         // this way; the business page's callout says "Collect 9 stamps,
         // get a free loaf".
         await expect(visitor.getByText("9 stamps for a free loaf")).toBeVisible();
