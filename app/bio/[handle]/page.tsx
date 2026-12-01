@@ -338,7 +338,21 @@ function Block({
             ) : null;
 
         case "offers":
-            if (offers.length === 0) return null;
+            // Mockup 142's second phone: one plain line rather than an
+            // empty box, and the stamp card moves up behind it.
+            if (offers.length === 0) {
+                return (
+                    <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                        <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                            Offers
+                        </span>
+                        <span className="text-[16px] leading-[1.45] text-[#4F4A42]">
+                            Nothing on right now. Follow and you&apos;ll hear the moment something
+                            drops.
+                        </span>
+                    </section>
+                );
+            }
 
             // Mockup 142: the first live offer is the big colour box,
             // the rest are the slim one. One thing to look at rather
@@ -822,6 +836,8 @@ async function BioContent({ params, searchParams }: PageProps) {
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
     const now = rightNow();
+    const justJoined =
+        !business.description && (offers ?? []).length === 0 && !cards?.[0];
     const notice = noticeShowing(business.bio_notice, business.bio_notice_until, new Date(now));
     // The day it comes down, as somebody would say it: a weekday
     // within the week, a date beyond it.
@@ -977,14 +993,20 @@ async function BioContent({ params, searchParams }: PageProps) {
                         </span>
                     </div>
 
-                    {/* The headline and the description. With no
-                        description there is nothing here: the mockup
-                        does not invent one. */}
-                    {business.description && (
+                    {/* The description, or -- for a place with
+                        nothing on it yet -- the one line mockup 142's
+                        third phone carries in its place. Never both,
+                        and never an empty box. */}
+                    {business.description ? (
                         <p className="m-0 text-[15px] leading-[1.45] text-[#4F4A42]">
                             {truncate(business.description, 160)}
                         </p>
-                    )}
+                    ) : justJoined ? (
+                        <p className="m-0 text-[15px] leading-[1.45] text-[#4F4A42]">
+                            This place is just getting set up. Follow and you&apos;ll hear when
+                            there&apos;s something on.
+                        </p>
+                    ) : null}
 
                     <div className="flex gap-2">
                         <span className="flex flex-1 [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">
