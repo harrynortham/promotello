@@ -24,6 +24,7 @@ import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { BusinessClosedNotice } from "@/components/closed-notice";
 import { ScannedNote } from "@/components/scanned-note";
+import { PlaceOfferBox } from "@/components/place-offer-box";
 import { ShopLogo } from "@/components/shop-logo";
 import { FollowButton } from "@/components/follow-button";
 import { Button } from "@/components/ui/button";
@@ -238,14 +239,36 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // written to by name and has already been asked -- the form beside this
 // one is for a stranger who found the page, and asking somebody twice
 // is how you lose them on a phone.
+function offerLabel(expires: string | null) {
+    if (!expires) return "On right now";
+
+    const ends = new Date(`${expires}T12:00:00Z`);
+    if (Number.isNaN(ends.getTime())) return "On right now";
+
+    const days = Math.round((ends.getTime() - Date.now()) / 86_400_000);
+    if (days < 0) return "On right now";
+
+    // Within the week it is a day name, which is how somebody standing
+    // in the street would say it. Beyond that it is a date.
+    const when =
+        days <= 6
+            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
+            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+
+    return `On right now · ends ${when}`;
+}
+
 type BioOffer = {
     id: string;
     slug: string;
     title: string;
     discount: string;
     // The line availabilityLine() builds: when it can be used, and who
-    // for. The tilted label on the ticket.
+    // for. The terms line under the headline.
     availability: string | null;
+    // For the label on the box: mockup 142 writes "On right now ·
+    // ends Sunday", and Sunday has to be the real last day.
+    expires_at: string | null;
 };
 type BioCard = { id: string; stamps_required: number; reward: string };
 type BioLink = { id: string; label: string; url: string };
@@ -299,25 +322,20 @@ function Block({
         case "offers":
             if (offers.length === 0) return null;
 
+            // Mockup 142: the first live offer is the big colour box,
+            // the rest are the slim one. One thing to look at rather
+            // than four things shouting.
             return (
-                <section className="flex flex-col gap-3">
-                    <h2 className="font-heading text-[22px] font-extrabold tracking-tight">
-                        On right now
-                    </h2>
-
+                <section className="flex flex-col gap-2.5">
                     {offers.map((offer, index) => (
                         <BioTap key={offer.id} businessId={business.id} kind="offers">
-                            <OfferTicket
-                                href={onward(offerPath(offer))}
-                                discount={offer.discount}
-                                title={offer.title}
-                                when={offer.availability}
-                                // One loud one. A shop with four offers
-                                // should have one thing to look at
-                                // rather than four things shouting.
-                                loud={index === 0}
+                            <PlaceOfferBox
                                 accent={accent}
-                                onAccentInk={inkOn(accent)}
+                                label={offerLabel(offer.expires_at)}
+                                title={offer.discount}
+                                terms={offer.availability}
+                                href={onward(offerPath(offer))}
+                                slim={index > 0}
                             />
                         </BioTap>
                     ))}
@@ -716,7 +734,7 @@ async function BioContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("offers")
-            .select("id, slug, title, discount, availability")
+            .select("id, slug, title, discount, availability, expires_at")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
             .or(stillRunning(today))
