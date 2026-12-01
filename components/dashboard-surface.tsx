@@ -26,6 +26,9 @@ const darkPages = [
     /^\/billing$/,
     // And mockup 72.
     /^\/team$/,
+    // And mockups 59 and 149: the page editor's panels sit straight
+    // on the shell, with no paper card behind them.
+    /^\/page$/,
     // And mockup 71, where the first photo is the cover.
     /^\/photos$/,
     // And mockup 70, the eight messages.
