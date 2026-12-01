@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 
 // Everything the poster designer needs, loaded the same way wherever it
 // is shown: inline on the QR page for a business making its first code,
-// and on /qr/new for one that already has some.
+// and on /posters/new for one that already has some.
 import { stillRunning } from "@/lib/offers";
 
 export async function loadDesigner(businessId: string) {

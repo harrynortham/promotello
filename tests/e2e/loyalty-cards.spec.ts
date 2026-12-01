@@ -1226,7 +1226,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
 });
 
 // A card that outlived the plan that bought it. Every other screen knew:
-// customers were told "Not taking new members", /qr explained it per
+// customers were told "Not taking new members", /posters explained it per
 // poster. The page named after the card said "On offer", counted its
 // members and offered a stamp box — so a business wondering why nobody
 // new was joining looked here first and was told everything was fine.

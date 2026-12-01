@@ -27,10 +27,10 @@ const CHECKS = [
 
 export function PrintIt({
     name,
-    justMade = false,
     codeId,
     businessId,
     size,
+    justMade = false,
     sheet,
 }: {
     name: string;
@@ -68,68 +68,79 @@ export function PrintIt({
                 </p>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
-                <Link href={printHref} className={LEAD}>
-                    Print
-                </Link>
-                <Link href={`${base}/${codeId}/image?size=${size}`} className={QUIET}>
-                    Download as an image
-                </Link>
-            </div>
-
-            <div className="flex flex-col gap-2">
-                <span className="text-[14px] font-semibold">Paper</span>
-                <div className="flex flex-wrap gap-2">
-                    {POSTER_SIZES.map((one) => (
-                        <Link
-                            key={one.value}
-                            href={`${base}/${codeId}/print?size=${one.value}`}
-                            className={`${SIZE_PILL} inline-flex items-center ${
-                                size === one.value
-                                    ? "border-brand-paper bg-brand-paper text-[#151412]"
-                                    : "border-[#4A463F] text-brand-paper"
-                            }`}
-                        >
-                            {one.label}
+            {/* Two columns, as the mockup draws them: the sheet and
+                what to do with it on the left, the notes beside it. */}
+            <div className="flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-4">
+                    <div className="flex flex-wrap gap-2.5">
+                        <Link href={printHref} className={LEAD}>
+                            Print
                         </Link>
-                    ))}
+                        <Link href={`${base}/${codeId}/image?size=${size}`} className={QUIET}>
+                            Download as an image
+                        </Link>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <span className="text-[14px] font-semibold">Paper</span>
+                        <div className="flex flex-wrap gap-2">
+                            {POSTER_SIZES.map((one) => (
+                                <Link
+                                    key={one.value}
+                                    href={`${base}/${codeId}/print?size=${one.value}`}
+                                    className={`${SIZE_PILL} inline-flex items-center ${
+                                        size === one.value
+                                            ? "border-brand-paper bg-brand-paper text-[#151412]"
+                                            : "border-[#4A463F] text-brand-paper"
+                                    }`}
+                                >
+                                    {one.label}
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+
+                    {sheet}
                 </div>
-            </div>
 
-            {/* Mockup 102 draws the sheet here: the thing being
-                printed, between choosing the paper and the checks. */}
-            {sheet}
+                <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-4">
+                    {/* Paper, not ink: the mockup gives the checks the
+                        light panel, so they read as the thing to do
+                        rather than another note. */}
+                    <section className="flex flex-col gap-3 rounded-[24px] bg-brand-paper p-6 text-[#151412]">
+                        <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">
+                            Before it goes up
+                        </h2>
+                        <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.5]">
+                            {CHECKS.map((line) => (
+                                <li key={line}>{line}</li>
+                            ))}
+                        </ul>
+                    </section>
 
-            <section className="flex flex-col gap-3 rounded-[24px] bg-[#24221F] p-6">
-                <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">
-                    Before it goes up
-                </h2>
-                <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
-                    {CHECKS.map((line) => (
-                        <li key={line}>{line}</li>
-                    ))}
-                </ul>
-            </section>
+                    <section className="flex flex-col gap-3 rounded-[24px] bg-[#24221F] p-6">
+                        <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">
+                            No printer?
+                        </h2>
+                        <p className="m-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                            Download the image and take it to any print shop, or send it
+                            to a friend who has one.
+                        </p>
+                    </section>
 
-            <section className="flex flex-col gap-2 rounded-[24px] bg-[#24221F] p-6">
-                <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">
-                    No printer?
-                </h2>
-                <p className="m-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
-                    Download the image and take it to any print shop, or send it to a
-                    friend who has one.
-                </p>
-            </section>
-
-            <div className="flex flex-col gap-2 border-t-2 border-[#3A3731] pt-6">
-                <span className="text-[14px] font-semibold text-[#A8A39A]">What&apos;s next</span>
-                <div className="flex flex-wrap gap-2.5">
-                    <Link href={`${base}/new`} className={QUIET}>
-                        Make another poster
-                    </Link>
-                    <Link href={base} className={QUIET}>
-                        Back to my posters
-                    </Link>
+                    <section className="flex flex-col gap-3 rounded-[24px] bg-[#24221F] p-6">
+                        <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">
+                            What&apos;s next
+                        </h2>
+                        <div className="flex flex-wrap gap-2.5">
+                            <Link href={`${base}/new`} className={QUIET}>
+                                Make another poster
+                            </Link>
+                            <Link href={base} className={QUIET}>
+                                Back to my posters
+                            </Link>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
