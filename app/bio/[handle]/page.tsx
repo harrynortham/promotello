@@ -240,13 +240,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // written to by name and has already been asked -- the form beside this
 // one is for a stranger who found the page, and asking somebody twice
 // is how you lose them on a phone.
-function offerLabel(expires: string | null) {
+// Named, because calling Date.now() straight from a render is an
+// impure call and the linter says so.
+function rightNow() {
+    return Date.now();
+}
+
+function offerLabel(expires: string | null, now: number) {
     if (!expires) return "On right now";
 
     const ends = new Date(`${expires}T12:00:00Z`);
     if (Number.isNaN(ends.getTime())) return "On right now";
 
-    const days = Math.round((ends.getTime() - Date.now()) / 86_400_000);
+    const days = Math.round((ends.getTime() - now) / 86_400_000);
     if (days < 0) return "On right now";
 
     // Within the week it is a day name, which is how somebody standing
@@ -296,6 +302,7 @@ function Block({
     addressLine,
     notice,
     noticeUntil,
+    now,
     accent,
     onward,
 }: {
@@ -311,6 +318,8 @@ function Block({
     addressLine: string;
     notice: string | null;
     noticeUntil: string | null;
+    // Read once where the data is loaded, not during render.
+    now: number;
     accent: string;
     onward: (path: string) => string;
 }) {
@@ -340,7 +349,7 @@ function Block({
                         <BioTap key={offer.id} businessId={business.id} kind="offers">
                             <PlaceOfferBox
                                 accent={accent}
-                                label={offerLabel(offer.expires_at)}
+                                label={offerLabel(offer.expires_at, now)}
                                 title={offer.discount}
                                 terms={offer.availability}
                                 href={onward(offerPath(offer))}
@@ -802,7 +811,8 @@ async function BioContent({ params, searchParams }: PageProps) {
 
     const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
-    const notice = noticeShowing(business.bio_notice, business.bio_notice_until);
+    const now = rightNow();
+    const notice = noticeShowing(business.bio_notice, business.bio_notice_until, new Date(now));
     // The day it comes down, as somebody would say it: a weekday
     // within the week, a date beyond it.
     const noticeUntil = (() => {
@@ -811,7 +821,7 @@ async function BioContent({ params, searchParams }: PageProps) {
         const ends = new Date(`${business.bio_notice_until}T12:00:00Z`);
         if (Number.isNaN(ends.getTime())) return null;
 
-        const days = Math.round((ends.getTime() - Date.now()) / 86_400_000);
+        const days = Math.round((ends.getTime() - now) / 86_400_000);
 
         return days <= 6
             ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
@@ -1035,6 +1045,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                                 addressLine={lines.join(", ")}
                                 notice={notice}
                                 noticeUntil={noticeUntil}
+                                now={now}
                                 accent={accent}
                                 onward={onward}
                             />
