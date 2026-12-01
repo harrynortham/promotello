@@ -84,7 +84,7 @@ export function dashboardTabs({
             label: "My page",
             manageOnly: true,
             items: canManage ? [
-                { label: "Your page", path: "/bio" },
+                { label: "Your page", path: "/page" },
                 {
                     label: "Business profile",
                     path: "/edit",

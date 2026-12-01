@@ -182,9 +182,9 @@ Rules are the brief's, applied to the title and the body:
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/page.tsx:204` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/waiting-for-stripe.tsx:48` | `mt-8 border-amber-300 bg-amber-50 text-amber-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/billing/waiting-for-stripe.tsx:74` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/bio/bio-manager.tsx:178` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/bio/bio-manager.tsx:315` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/bio/bio-manager.tsx:423` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/page/page-editor.tsx:178` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/page/page-editor.tsx:315` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/page/page-editor.tsx:423` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/edit/edit-business-form.tsx:994` | `border-emerald-200 bg-emerald-50 text-emerald-800"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/events/page.tsx:119` | `border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:305` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |

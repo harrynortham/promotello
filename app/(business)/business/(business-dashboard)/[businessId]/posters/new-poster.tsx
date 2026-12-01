@@ -251,7 +251,7 @@ export function NewPoster({
                             size={size}
                             setSize={setSize}
                             placeColourName={placeColourName}
-                            bioHref={`/business/${businessId}/bio`}
+                            bioHref={`/business/${businessId}/page`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
                             suggested={suggested}
                             header={header}

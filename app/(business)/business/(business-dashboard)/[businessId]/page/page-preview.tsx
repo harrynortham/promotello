@@ -15,7 +15,7 @@ import { inkOn, type BioKind, type BioSection } from "@/lib/bio-sections";
 // -- because a preview full of placeholder text answers the one
 // question it exists to answer with a lie.
 
-export function BioPreview({
+export function PagePreviewPane({
     accent,
     businessName,
     sections,

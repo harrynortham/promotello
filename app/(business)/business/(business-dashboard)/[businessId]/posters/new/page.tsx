@@ -79,7 +79,7 @@ async function NewPosterPage({ params, searchParams }: PageProps) {
                 : {
                       blocked: {
                           reason: "Add your Google review link first.",
-                          fix: { label: "Add it", href: `/business/${businessId}/bio` },
+                          fix: { label: "Add it", href: `/business/${businessId}/page` },
                       },
                   }),
         },

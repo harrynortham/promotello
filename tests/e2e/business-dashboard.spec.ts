@@ -22,7 +22,7 @@ test("the rail links to the page the shop edits", async ({ page }) => {
         await expect(
             page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "My page" }),
             path,
-        ).toHaveAttribute("href", `/business/${businessId}/bio`);
+        ).toHaveAttribute("href", `/business/${businessId}/page`);
     }
 });
 

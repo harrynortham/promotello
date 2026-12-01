@@ -29,7 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { BIO_ACCENTS, moved, type BioKind, type BioSection } from "@/lib/bio-sections";
-import { BioPreview } from "./bio-preview";
+import { PagePreviewPane } from "./page-preview";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -43,7 +43,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 // what is switched on, their own links and the notice -- is editable
 // right here.
 
-export function BioManager({
+export function PageEditor({
     businessId,
     businessName,
     bioUrl,
@@ -255,7 +255,7 @@ export function BioManager({
                 </ul>
             </section>
 
-            <BioPreview
+            <PagePreviewPane
                 accent={accent}
                 businessName={businessName}
                 sections={sections}

@@ -9,7 +9,7 @@ import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { absoluteUrl } from "@/lib/site";
 import { socialsOf } from "@/lib/social-links";
 import { createClient } from "@/utils/supabase/server";
-import { BioManager } from "./bio-manager";
+import { PageEditor } from "./page-editor";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
@@ -236,7 +236,7 @@ async function BioContent({ params }: PageProps) {
             </div>
 
             <div className="mt-8">
-                <BioManager
+                <PageEditor
                     businessId={businessId}
                     businessName={business.name}
                     bioUrl={absoluteUrl(`/@${handle.handle}`)}
