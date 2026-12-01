@@ -1015,7 +1015,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                     />
 
                     <div className="flex gap-2">
-                        <span className="flex flex-1 [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">
+                        <span className="flex flex-1 rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#151412] [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">
                             <FollowButton
                                 businessId={business.id}
                                 initialFollowing={Boolean(follow)}
