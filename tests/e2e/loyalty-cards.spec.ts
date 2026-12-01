@@ -18,7 +18,7 @@ async function joinFromShopPage(page: Page, address: string) {
     // carries a ?ref= and is not matched to the end.
     await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
     await page.getByRole("button", { name: "Get my card" }).click();
-    await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+    await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 20_000 });
 }
 
 test("business sets up a stamp card, customer joins, staff stamp it", async ({ browser }) => {
@@ -61,7 +61,7 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     await customer.getByRole("button", { name: "Get my card" }).click();
 
     // Joining lands on that card's own page, with the code on it.
-    await customer.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 10_000 });
+    await customer.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 10_000 });
 
     const code = (await customer.locator("p.font-mono").first().textContent())?.trim() ?? "";
     expect(code).toMatch(/^[A-Z0-9]{10}$/);
@@ -202,7 +202,7 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         ).newPage();
 
         await page.goto(`/q/${code!.code}`);
-        await page.waitForURL(/\/loyalty\//, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\//, { timeout: 25_000 });
 
         const card = page.locator("article").first();
         await expect(card).toBeVisible({ timeout: 20_000 });
@@ -425,7 +425,7 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
         // to /join/<id>, which still has the button on it.
         await page.goBack();
         await page.getByRole("button", { name: "Get my card" }).click();
-        await page.waitForURL(/\/loyalty\/[0-9a-f-]+$/, { timeout: 20_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 20_000 });
         await expect(page.getByText(/isn't available right now/)).toHaveCount(0);
 
         const { count } = await admin

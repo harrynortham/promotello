@@ -20,7 +20,7 @@ test("a post has its takeaways, contents, answers and structured data", async ({
     await expect(page.getByRole("navigation", { name: "In this guide" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Questions and answers" })).toBeVisible();
     await expect(page.getByRole("table")).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/blog\/digital-vs-paper-stampCard-cards$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/blog\/digital-vs-paper-loyalty-cards$/);
 
     const types = await page
         .locator('script[type="application/ld+json"]')

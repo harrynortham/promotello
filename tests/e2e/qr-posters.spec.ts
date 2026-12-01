@@ -677,13 +677,13 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
     try {
         // Arriving with the card already named — which is what every
         // link to this form for a card does — opens on it, and on a
-        // layout that draws it. Choosing "stampCard" from the dropdown
+        // layout that draws it. Choosing "stamp_card" from the dropdown
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
         await page.goto(`/business/${state.businessId}/qr/new?for=stamp_card`);
         await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
 
-        await expect(page.locator("#qr-target")).toHaveValue("stampCard");
+        await expect(page.locator("#qr-target")).toHaveValue("stamp_card");
         await expect(page.locator("input[name=posterLayout]")).toHaveValue("stamp_card");
 
         await page.locator("#qr-label").fill("By the till");
