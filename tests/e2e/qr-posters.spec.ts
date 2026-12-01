@@ -16,7 +16,7 @@ const rgbOf = (hex: string) => {
 test("business owner can create a QR code, print its poster and see scans", async ({ page, request }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/qr`);
+    await page.goto(`/business/${businessId}/posters`);
     await page.locator("#qr-label").fill("Front window");
     await page.getByRole("button", { name: "Make this poster" }).click();
 
@@ -124,8 +124,8 @@ test("a business can download its code as an image, and nobody else can", async 
     try {
         const before = await countCodes();
 
-        await page.goto(`/business/${businessId}/qr`);
-        const href = `/business/${businessId}/qr/${code!.id}/image`;
+        await page.goto(`/business/${businessId}/posters`);
+        const href = `/business/${businessId}/posters/${code!.id}/image`;
         await expect(page.locator(`a[href="${href}"]`)).toBeVisible();
 
         const png = await page.request.get(href);
@@ -190,7 +190,7 @@ test("a business waiting for approval makes its poster anyway, and a scan says s
             role: "owner",
         });
 
-        await page.goto(`/business/${waiting!.id}/qr`);
+        await page.goto(`/business/${waiting!.id}/posters`);
         await expect(page.getByText("Make it now, put it up when your page is live")).toBeVisible({
             timeout: 10_000,
         });
@@ -274,7 +274,7 @@ test("an offer waiting for approval is listed, and can't be chosen", async ({ pa
         .single();
 
     try {
-        await page.goto(`/business/${state.businessId}/qr/new`);
+        await page.goto(`/business/${state.businessId}/posters/new`);
         const option = page.locator(`#qr-target option[value="${offer!.id}"]`);
         await expect(option).toHaveText(`Offer: ${title} — waiting for approval`, { timeout: 10_000 });
         await expect(option).toBeDisabled();
@@ -436,7 +436,7 @@ test("the designer previews what the chosen target will print", async ({ page })
         .limit(1)
         .single();
 
-    await page.goto(`/business/${state.businessId}/qr/new`);
+    await page.goto(`/business/${state.businessId}/posters/new`);
 
     // It opens on the business page, so that is what is previewed.
     await expect(page.locator("#qr-target")).toHaveValue("business");
@@ -518,7 +518,7 @@ test("the description field appears only for an offer", async ({ page }) => {
         .limit(1)
         .single();
 
-    await page.goto(`/business/${state.businessId}/qr/new`);
+    await page.goto(`/business/${state.businessId}/posters/new`);
     await expect(page.locator("#qr-target")).toHaveValue("business");
     await expect(page.locator("#poster-description")).toHaveCount(0);
 
@@ -541,7 +541,7 @@ test("the form has no paper size, and the preview follows you down", async ({ pa
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     await page.setViewportSize({ width: 1280, height: 760 });
-    await page.goto(`/business/${state.businessId}/qr/new`);
+    await page.goto(`/business/${state.businessId}/posters/new`);
     await expect(page.locator("#qr-label")).toBeVisible({ timeout: 15_000 });
 
     await expect(page.locator("#poster-size")).toHaveCount(0);
@@ -590,7 +590,7 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
     let madeId: string | undefined;
 
     try {
-        await page.goto(`/business/${state.businessId}/qr`);
+        await page.goto(`/business/${state.businessId}/posters`);
         await expect(page.locator("#qr-label"), "the first one is made here").toBeVisible({
             timeout: 20_000,
         });
@@ -629,7 +629,7 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
         // "Add another poster" is the tile's heading; the control
         // inside it is still "Make a poster".
         await page.getByRole("button", { name: "Make a poster" }).first().click();
-        await page.waitForURL(`**/business/${state.businessId}/qr/new`);
+        await page.waitForURL(`**/business/${state.businessId}/posters/new`);
         await expect(page.locator("#qr-label")).toBeVisible();
 
         // And making one there lands back on the list.
@@ -638,7 +638,7 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
         // The new code's id rides back on the address so the page can
         // point at the poster that was just made, so this is not a 1.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters\\?created=`),
             { timeout: 25_000 },
         );
         await expect(page.getByText("Poster made")).toBeVisible();
@@ -680,7 +680,7 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // layout that draws it. Choosing "stamp_card" from the dropdown
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
-        await page.goto(`/business/${state.businessId}/qr/new?for=stamp_card`);
+        await page.goto(`/business/${state.businessId}/posters/new?for=stamp_card`);
         await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
 
         await expect(page.locator("#qr-target")).toHaveValue("stamp_card");
@@ -697,7 +697,7 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // The new code's id rides back on the address so the page can
         // point at the poster that was just made, so this is not a 1.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters\\?created=`),
             { timeout: 25_000 },
         );
 
@@ -884,7 +884,7 @@ test("a poster for a deleted offer still lands somewhere, and both sides are tol
         await expect(page.getByRole("link", { name: /See what/ })).toBeVisible();
 
         // And the business is told, with the repair in reach.
-        await page.goto(`/business/${state.businessId}/qr`);
+        await page.goto(`/business/${state.businessId}/posters`);
         const card = page.locator('[data-slot="card"]').filter({ hasText: "E2E Ended Poster" });
         await expect(card.getByText(/You deleted this offer/)).toBeVisible({ timeout: 10_000 });
         await expect(card.getByText(/no reprint/)).toBeVisible();
@@ -907,7 +907,7 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
     );
     const label = `E2E layout ${Date.now()}`;
 
-    await page.goto(`/business/${businessId}/qr/new`);
+    await page.goto(`/business/${businessId}/posters/new`);
     await expect(page.locator("#qr-label")).toBeVisible({ timeout: 20_000 });
     await page.locator("#qr-label").fill(label);
 
@@ -1169,7 +1169,7 @@ test("every poster and every code file has its own name", async ({ page, request
         // And the code on its own, where two spots can share a name.
         const files = await Promise.all(
             made.map(async (id) => {
-                const response = await request.get(`/business/${businessId}/qr/${id}/image`);
+                const response = await request.get(`/business/${businessId}/posters/${id}/image`);
                 return response.headers()["content-disposition"] ?? "";
             }),
         );
@@ -1187,7 +1187,7 @@ test("every poster and every code file has its own name", async ({ page, request
 test("the poster's description is balanced across its lines", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/qr/new`);
+    await page.goto(`/business/${businessId}/posters/new`);
 
     const target = page.getByLabel("What should it open?");
     await expect(target).toBeVisible({ timeout: 20_000 });
@@ -1249,7 +1249,7 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        await page.goto(`/business/${businessId}/qr/new`);
+        await page.goto(`/business/${businessId}/posters/new`);
         const target = page.getByLabel("What should it open?");
         await expect(target).toBeVisible({ timeout: 20_000 });
 

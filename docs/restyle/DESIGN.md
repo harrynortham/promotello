@@ -53,6 +53,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Customer | The stamp card on a customer's phone: coloured header, reward line, stamps, QR and code, Terms link. Four states (new, in progress, full, closed), the eight colours with the seven stamp icons, the terms sheet, a custom colour and the Apple Wallet layout. The QR in these is a sample pattern, not a real code | `132-customer-stamp-card-states.html`, `133-customer-stamp-card-colours.html`, `134-customer-stamp-card-terms-custom-wallet.html` |
 | Customer | The stamp card link on a place's page: a small card under the offer that opens the full card. Three states: someone new, already has a card, card is full. No QR on it | `135-page-stamp-card-link.html` |
+| Account | The shared account area at /account, for customers and people running a place. Three pages in place of five: You (photo, details, how you sign in), Emails, Privacy and data (copy of data, policies, delete). Dark rail with "Go to" links back to the dashboard and the customer area; pills on a phone | `136-account-you-desktop.html`, `137-account-emails-desktop.html`, `138-account-privacy-desktop.html`, `139-account-you-phone.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, used and stamped, customers, how it's going, desktop | `66` to `69` |
@@ -172,7 +173,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 135 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 139 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 

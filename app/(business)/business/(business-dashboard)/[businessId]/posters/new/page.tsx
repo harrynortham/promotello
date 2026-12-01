@@ -29,7 +29,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
 
     const [{ businessId }, { for: openOn }] = await Promise.all([params, searchParams]);
     const designer = await loadDesigner(businessId);
-    const back = `/business/${businessId}/qr`;
+    const back = `/business/${businessId}/posters`;
     // This page is reachable with nothing made yet, which is where the
     // nudges send everybody so one link works whatever they have.
     const another = designer.codeCount > 0;

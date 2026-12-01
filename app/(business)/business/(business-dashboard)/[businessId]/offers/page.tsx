@@ -344,7 +344,7 @@ async function OffersContent({ params }: PageProps) {
 
                             <div>
                                 <Link
-                                    href={newestLive ? `${base}/qr?for=${newestLive.id}` : `${base}/qr`}
+                                    href={newestLive ? `${base}/posters?for=${newestLive.id}` : `${base}/posters`}
                                     className={primaryPill}
                                 >
                                     {newestLive ? "Make a poster for it" : "Make a poster"}

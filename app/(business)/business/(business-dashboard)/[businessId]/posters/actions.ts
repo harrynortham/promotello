@@ -58,7 +58,7 @@ export async function createQrCode(formData: FormData) {
     const posterHeadline = String(formData.get("posterHeadline") ?? "").trim();
     const posterDescription = String(formData.get("posterDescription") ?? "").trim();
     const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     if (label.length < 2 || label.length > 60) {
         redirect(`${page}?error=label`);
@@ -124,10 +124,10 @@ export async function deleteQrCode(formData: FormData) {
         .eq("business_id", businessId);
 
     if (error) {
-        redirect(`/business/${businessId}/qr?error=delete`);
+        redirect(`/business/${businessId}/posters?error=delete`);
     }
 
-    revalidatePath(`/business/${businessId}/qr`);
+    revalidatePath(`/business/${businessId}/posters`);
 }
 
 // Point a printed code at something else. The poster in the window is the
@@ -138,7 +138,7 @@ export async function pointQrCode(formData: FormData) {
     const codeId = String(formData.get("codeId") ?? "");
     const target = String(formData.get("target") ?? "business");
     const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     const { supabase } = await requireUser();
 
@@ -170,7 +170,7 @@ export async function pointQrCode(formData: FormData) {
 export async function restoreQrCode(formData: FormData) {
     const businessId = String(formData.get("businessId") ?? "");
     const codeId = String(formData.get("codeId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     const { supabase } = await requireUser();
 
@@ -206,7 +206,7 @@ export async function saveWifi(businessId: string, formData: FormData) {
     if (!ssid && !password) {
         const supabase = await createClient();
         await supabase.from("business_wifi").delete().eq("business_id", businessId);
-        revalidatePath(`/business/${businessId}/qr`);
+        revalidatePath(`/business/${businessId}/posters`);
         return { error: undefined };
     }
 
@@ -228,6 +228,6 @@ export async function saveWifi(businessId: string, formData: FormData) {
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/qr`);
+    revalidatePath(`/business/${businessId}/posters`);
     return { error: undefined };
 }

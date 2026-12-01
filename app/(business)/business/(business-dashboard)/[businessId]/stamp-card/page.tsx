@@ -295,7 +295,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             </p>
 
                             <Button
-                                render={<Link href={`/business/${businessId}/qr/new?for=stampCard`} />}
+                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
                                 nativeButton={false}
                                 size="sm"
                                 className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
@@ -396,7 +396,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             </p>
 
                             <Button
-                                render={<Link href={`/business/${businessId}/qr/new?for=stampCard`} />}
+                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
                                 nativeButton={false}
                                 size="sm"
                                 className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"

@@ -187,7 +187,7 @@ async function BioContent({ params }: PageProps) {
         },
         review: {
             note: business.google_review_url || nothing,
-            edit: `${dashboard}/qr`,
+            edit: `${dashboard}/posters`,
             empty: !business.google_review_url,
         },
         photos: {

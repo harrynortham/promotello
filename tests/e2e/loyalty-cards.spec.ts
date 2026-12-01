@@ -1196,7 +1196,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         // before this one existed sends them to a form set to the
         // business page, which is the choice they just made.
         await expect(
-            page.locator(`a[href="/business/${businessId}/qr/new?for=stampCard"]`),
+            page.locator(`a[href="/business/${businessId}/posters/new?for=stampCard"]`),
         ).toBeVisible();
 
         // A poster aimed at the business page is not a way into the card,

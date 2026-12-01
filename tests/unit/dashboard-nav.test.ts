@@ -102,7 +102,7 @@ test("the rail lights up the right tab on a screen deeper than the pills", () =>
     assert.equal(tabForPath(owner, "/stamp-card/new"), "customers");
     assert.equal(tabForPath(owner, "/stamp-card/abc-123/edit"), "customers");
 
-    assert.equal(tabForPath(owner, "/qr/new"), "page");
+    assert.equal(tabForPath(owner, "/posters/new"), "page");
     assert.equal(tabForPath(owner, "/settings/notifications"), "more");
     assert.equal(tabForPath(owner, "/billing/cancel"), "more");
 });

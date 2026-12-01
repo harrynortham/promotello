@@ -18,9 +18,7 @@ import { qrTarget, todayInUk, type QrStampCardProgram, type QrOffer } from "@/li
 import { restoreQrCode } from "./actions";
 import { DeleteQrCode } from "./delete-qr-code";
 import { PointQrCode } from "./point-qr-code";
-import { QrHowItWorks } from "./how-it-works";
 import { PosterDesigner } from "./poster-designer";
-import { WifiForm } from "./wifi-form";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -178,11 +176,6 @@ async function QrContent({ params, searchParams }: PageProps) {
 
     // Recent scans for the 7 and 30 day counts, plus an all-time count per code.
     // Team-only, so this is the business reading its own row.
-    const { data: wifi } = await supabase
-        .from("business_wifi")
-        .select("ssid, password, security, hidden")
-        .eq("business_id", businessId)
-        .maybeSingle();
 
     const [{ data: recentScans }, totals] = await Promise.all([
         codeIds.length
@@ -255,9 +248,6 @@ async function QrContent({ params, searchParams }: PageProps) {
                         </p>
                     </div>
 
-                    <div className="shrink-0">
-                        <QrHowItWorks />
-                    </div>
                 </div>
 
                 {error && errorMessages[error] && (
@@ -366,7 +356,6 @@ async function QrContent({ params, searchParams }: PageProps) {
                         </CardHeader>
                         <CardContent>
                             <PosterDesigner
-                                hasWifi={Boolean(wifi?.ssid)}
                                 businessId={businessId}
                                 businessName={business?.name ?? "Your business"}
                                 place={location?.region || location?.city}
@@ -383,14 +372,6 @@ async function QrContent({ params, searchParams }: PageProps) {
                         </CardContent>
                     </Card>
                 )}
-
-                <WifiForm
-                    businessId={businessId}
-                    ssid={wifi?.ssid ?? ""}
-                    security={wifi?.security ?? "WPA"}
-                    password={wifi?.password ?? ""}
-                    hidden={Boolean(wifi?.hidden)}
-                />
 
                 <section className="mt-10">
                     {qrCodes.length === 0 ? (
@@ -443,7 +424,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                             </p>
 
                                             <Button
-                                                render={<Link href={`/business/${businessId}/qr/new`} />}
+                                                render={<Link href={`/business/${businessId}/posters/new`} />}
                                                 nativeButton={false}
                                                 size="lg"
                                                 className="mt-5 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
@@ -582,7 +563,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     <Button
                                                         render={
                                                             <a
-                                                                href={`/business/${businessId}/qr/${code.id}/image`}
+                                                                href={`/business/${businessId}/posters/${code.id}/image`}
                                                                 download
                                                             />
                                                         }
@@ -597,7 +578,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                     <Button
                                                         render={
                                                             <a
-                                                                href={`/business/${businessId}/qr/${code.id}/image?format=svg`}
+                                                                href={`/business/${businessId}/posters/${code.id}/image?format=svg`}
                                                                 download
                                                             />
                                                         }
@@ -680,7 +661,7 @@ async function QrContent({ params, searchParams }: PageProps) {
     );
 }
 
-export default function QrPage(props: PageProps) {
+export default function PostersPage(props: PageProps) {
     return (
         <Suspense fallback={<CardGridLoading />}>
             <QrContent {...props} />

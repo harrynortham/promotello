@@ -414,7 +414,7 @@ export function posterPointingNowhere(poster: {
         type: "poster_pointing_nowhere",
         title: `The poster “${poster.label}” is advertising something that has ended`,
         body: `${poster.problem} Whoever scans it lands on your page instead. Print a new one, or take it down.`,
-        href: `/business/${poster.businessId}/qr`,
+        href: `/business/${poster.businessId}/posters`,
         businessId: poster.businessId,
         dedupeKey: `poster-nowhere:${poster.id}`,
     };

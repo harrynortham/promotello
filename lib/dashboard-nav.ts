@@ -92,7 +92,7 @@ export function dashboardTabs({
                     also: ["/address", "/cover", "/description", "/hours", "/logo"],
                 },
                 { label: "Photos", path: "/photos" },
-                { label: "QR posters", path: "/qr" },
+                { label: "QR posters", path: "/posters" },
             ] : [],
         },
         {
