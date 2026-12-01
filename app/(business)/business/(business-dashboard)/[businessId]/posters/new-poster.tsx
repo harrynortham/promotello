@@ -112,7 +112,7 @@ export function NewPoster({
                 ‹ QR posters
             </Link>
 
-            <StepBar at={step} />
+            <StepBar at={step} onGo={(to) => setStep(to === 0 ? 0 : 1)} />
 
             {step === 0 ? (
                 <>

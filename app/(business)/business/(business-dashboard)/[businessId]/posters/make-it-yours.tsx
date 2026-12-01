@@ -28,6 +28,7 @@ function Counted({
     max,
     onChange,
     placeholder,
+    className = "",
 }: {
     id: string;
     label: string;
@@ -36,9 +37,10 @@ function Counted({
     max: number;
     onChange: (next: string) => void;
     placeholder?: string;
+    className?: string;
 }) {
     return (
-        <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+        <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
             <div className="flex justify-between gap-2">
                 <label htmlFor={id} className="text-[14px] font-semibold">
                     {label}
@@ -128,6 +130,7 @@ export function MakeItYours({
 
                 <div className="flex flex-wrap gap-4">
                     <Counted
+                        className="flex-[1_1_200px]"
                         id="n-eyebrow"
                         label="Small line on top"
                         value={eyebrow}
@@ -135,6 +138,7 @@ export function MakeItYours({
                         onChange={setEyebrow}
                     />
                     <Counted
+                        className="flex-[1_1_200px]"
                         id="n-headline"
                         label="Headline"
                         hint={wordsHint ?? undefined}
