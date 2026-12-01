@@ -549,3 +549,129 @@ export function PhotosLoading() {
         </div>
     );
 }
+
+// The QR posters section, mockups 99 to 104. Each of these is laid out
+// from the screen it stands in for, so nothing jumps when the real
+// thing arrives.
+
+// Mockup 99: the heading, the button opposite, and one card per poster
+// inside the one panel.
+export function PostersLoading({ posters = 3 }: { posters?: number }) {
+    return (
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <Skeleton className="h-12 w-56 rounded-xl bg-brand-paper/10" />
+                    <Skeleton className="h-6 w-[22rem] max-w-full rounded-lg bg-brand-paper/10" />
+                </div>
+                <Skeleton className="h-[52px] w-36 rounded-full bg-brand-paper/10" />
+            </div>
+
+            <div className="flex flex-col gap-[18px] rounded-[24px] bg-[#24221F] p-[26px]">
+                <Skeleton className="h-7 w-40 rounded-lg bg-brand-paper/10" />
+
+                {Array.from({ length: posters }, (_, index) => (
+                    <div
+                        key={index}
+                        className="flex flex-col gap-3 border-t border-[#3A3731] py-[18px]"
+                    >
+                        <div className="flex flex-wrap items-center gap-4">
+                            <Skeleton className="h-[81px] w-[57px] flex-none rounded-[8px] bg-brand-paper/10" />
+
+                            <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[3px]">
+                                <Skeleton className="h-6 w-44 rounded-lg bg-brand-paper/10" />
+                                <Skeleton className="h-5 w-32 rounded-lg bg-brand-paper/10" />
+                                <Skeleton className="h-5 w-64 max-w-full rounded-lg bg-brand-paper/10" />
+                            </div>
+
+                            <div className="flex flex-col items-end gap-1">
+                                <Skeleton className="h-8 w-12 rounded-lg bg-brand-paper/10" />
+                                <Skeleton className="h-4 w-24 rounded bg-brand-paper/10" />
+                                <Skeleton className="h-4 w-16 rounded bg-brand-paper/10" />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {[108, 164, 132, 110].map((width) => (
+                                <Skeleton
+                                    key={width}
+                                    className="h-11 rounded-full bg-brand-paper/10"
+                                    style={{ width }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// Mockups 100 and 101: the back link, the step bar, the heading, and
+// then either the list of targets or the fields beside the sheet.
+export function NewPosterLoading() {
+    return (
+        <div className="flex max-w-[1100px] flex-col gap-6 text-brand-paper">
+            <Skeleton className="h-11 w-28 rounded-lg bg-brand-paper/10" />
+
+            <div className="flex flex-wrap gap-2">
+                {[150, 148, 108].map((width) => (
+                    <Skeleton
+                        key={width}
+                        className="h-10 rounded-full bg-brand-paper/10"
+                        style={{ width }}
+                    />
+                ))}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+                <Skeleton className="h-10 w-[26rem] max-w-full rounded-xl bg-brand-paper/10" />
+                <Skeleton className="h-6 w-[32rem] max-w-full rounded-lg bg-brand-paper/10" />
+            </div>
+
+            <div className="flex flex-col gap-3">
+                {Array.from({ length: 5 }, (_, index) => (
+                    <div
+                        key={index}
+                        className="flex items-center gap-3.5 rounded-[20px] border-[3px] border-transparent bg-[#24221F] p-4"
+                    >
+                        <Skeleton className="size-6 flex-none rounded-full bg-brand-paper/10" />
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <Skeleton className="h-6 w-40 rounded-lg bg-brand-paper/10" />
+                            <Skeleton className="h-5 w-72 max-w-full rounded-lg bg-brand-paper/10" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// Mockups 103 and 104, and the print step: one column of prose and a
+// pair of buttons under a rule.
+export function PosterActionLoading({ rows = 5 }: { rows?: number }) {
+    return (
+        <div className="flex max-w-[720px] flex-col gap-6 text-brand-paper">
+            <Skeleton className="h-11 w-28 rounded-lg bg-brand-paper/10" />
+
+            <div className="flex flex-col gap-1.5">
+                <Skeleton className="h-10 w-[28rem] max-w-full rounded-xl bg-brand-paper/10" />
+                <Skeleton className="h-6 w-[30rem] max-w-full rounded-lg bg-brand-paper/10" />
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+                {Array.from({ length: rows }, (_, index) => (
+                    <Skeleton
+                        key={index}
+                        className="h-[76px] rounded-[20px] bg-[#24221F]"
+                    />
+                ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 border-t-2 border-[#3A3731] pt-6">
+                <Skeleton className="h-[52px] w-28 rounded-full bg-brand-paper/10" />
+                <Skeleton className="h-[52px] w-28 rounded-full bg-brand-paper/10" />
+            </div>
+        </div>
+    );
+}

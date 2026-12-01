@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FormPageLoading } from "@/components/dashboard-skeletons";
+import { NewPosterLoading } from "@/components/dashboard-skeletons";
 import { CARD_COLOURS, startsAsPlaceColour } from "@/lib/stamp-card-design";
 import { loadDesigner } from "../designer-data";
 import { NewPoster } from "../new-poster";
@@ -134,7 +134,7 @@ async function NewPosterPage({ params }: PageProps) {
 
 export default function Page(props: PageProps) {
     return (
-        <Suspense fallback={<FormPageLoading />}>
+        <Suspense fallback={<NewPosterLoading />}>
             <NewPosterPage {...props} />
         </Suspense>
     );

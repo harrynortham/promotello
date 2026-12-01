@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { deleteQrCode } from "../../actions";
+import { PosterActionLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
 
 // Mockup 104. Every sentence here is checked against what the code
@@ -17,7 +19,7 @@ import { loadPoster } from "../poster-data";
 
 type PageProps = { params: Promise<{ businessId: string; codeId: string }> };
 
-export default async function TakeItDownPage({ params }: PageProps) {
+async function TakeItDownPage({ params }: PageProps) {
     await connection();
     const { businessId, codeId } = await params;
     const poster = await loadPoster(businessId, codeId);
@@ -80,5 +82,13 @@ export default async function TakeItDownPage({ params }: PageProps) {
                 </Link>
             </div>
         </div>
+    );
+}
+
+export default function Page(props: PageProps) {
+    return (
+        <Suspense fallback={<PosterActionLoading rows={4} />}>
+            <TakeItDownPage {...props} />
+        </Suspense>
     );
 }

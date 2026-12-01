@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { loadDesigner } from "../../designer-data";
 import { ChangeTheLook } from "../../change-the-look";
+import { NewPosterLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
 import { LAYOUTS } from "../../layouts";
 
@@ -9,7 +11,7 @@ import { LAYOUTS } from "../../layouts";
 
 type PageProps = { params: Promise<{ businessId: string; codeId: string }> };
 
-export default async function ChangeTheLookPage({ params }: PageProps) {
+async function ChangeTheLookPage({ params }: PageProps) {
     await connection();
     const { businessId, codeId } = await params;
     const [poster, data] = await Promise.all([
@@ -73,5 +75,13 @@ export default async function ChangeTheLookPage({ params }: PageProps) {
                 size: poster.poster_size ?? "a4",
             }}
         />
+    );
+}
+
+export default function Page(props: PageProps) {
+    return (
+        <Suspense fallback={<NewPosterLoading  />}>
+            <ChangeTheLookPage {...props} />
+        </Suspense>
     );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
-import { CardGridLoading } from "@/components/dashboard-skeletons";
+import { PostersLoading } from "@/components/dashboard-skeletons";
 import { REVIEW_POSTER_LIMIT, businessHasPro } from "@/lib/billing";
 import { followPromises } from "@/lib/follow-promises";
 import { qrLink, qrSvg } from "@/lib/qr";
@@ -326,7 +326,7 @@ async function QrContent({ params, searchParams }: PageProps) {
 
 export default function PostersPage(props: PageProps) {
     return (
-        <Suspense fallback={<CardGridLoading />}>
+        <Suspense fallback={<PostersLoading />}>
             <QrContent {...props} />
         </Suspense>
     );
