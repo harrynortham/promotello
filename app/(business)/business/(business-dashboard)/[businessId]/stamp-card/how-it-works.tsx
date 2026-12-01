@@ -106,6 +106,9 @@ const steps = [
 export function StampCardHowItWorks() {
     return (
         <HowItWorksDialog
+            // The outline button draws itself on paper. This page
+            // sits on the dark surface now, so it needs saying.
+            triggerClassName="rounded-full border-2 border-[#4A463F] bg-transparent text-brand-paper hover:bg-white/5"
             title="How stamp cards work"
             description="From setting up a stamp card to handing over the reward."
             steps={steps}

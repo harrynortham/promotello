@@ -4,23 +4,16 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiArrowRight, FiPrinter } from "react-icons/fi";
 
-import { StampCard } from "@/components/stamp-card";
-import { StampQr } from "@/components/stamp-qr";
-import { ScanQrButton } from "@/components/scan-qr-button";
-import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { FormAndPreviewLoading } from "@/components/dashboard-skeletons";
 import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
 import { readStarter, starterToShow } from "@/lib/starter";
-import { SAMPLE_CARD_CODE } from "@/lib/stamp-card-design";
-import { ukDate } from "@/lib/uk-time";
 import { freeFor } from "@/lib/billing";
 import { trialOnOffer } from "@/lib/founding-places";
+import { CardsAtAGlance, type CardAtAGlance } from "./cards-at-a-glance";
 import { createClient } from "@/utils/supabase/server";
-import { lookUpStampCardCard } from "./actions";
 import { StampCardHowItWorks } from "./how-it-works";
 import { StampCardCardBuilder } from "./program-form";
 
@@ -73,9 +66,6 @@ const errorMessages: Record<string, string> = {
     another: "Another card is on offer, and only one at a time can take new joiners. Stop handing that one out first.",
 };
 
-function weekAgo() {
-    return new Date(Date.now() - 7 * 86_400_000).toISOString();
-}
 
 // A page of a list, and what to say underneath it. Both lists on this
 // page are short enough to hold in memory — the stats above them are
@@ -122,7 +112,7 @@ function Pager({
                 <span />
             )}
 
-            <span className="text-sm text-brand-ink/65">
+            <span className="text-sm text-[#A8A39A]">
                 Page {page} of {totalPages}
             </span>
 
@@ -202,6 +192,12 @@ async function StampCardContent({ params, searchParams }: PageProps) {
             .not("stamp_card_program_id", "is", null),
     ]);
 
+    const { data: glance } = await supabase.rpc("business_stamp_cards", {
+        requested_business_id: businessId,
+    });
+
+    const atAGlance = ((glance?.cards ?? []) as CardAtAGlance[]);
+
     const allCards = (programs ?? []) as Program[];
 
     const fromEmail = starterToShow(starter, {
@@ -219,11 +215,9 @@ async function StampCardContent({ params, searchParams }: PageProps) {
     const pointedAtCard = (cardPosters ?? []).some(
         (poster) => poster.stamp_card_program_id === program?.id,
     );
-    const cards = program ? [program] : [];
     const stillCollecting = allCards.filter((card) => card.id !== program?.id);
     const collectingPage = pageOf(stillCollecting, collecting, PER_PAGE.collecting);
 
-    let stats = { members: 0, stampsThisWeek: 0, rewards: 0 };
     let cardList: StampCardCardRow[] = [];
 
     if (allCards.length > 0) {
@@ -235,38 +229,21 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
         cardList = (holders ?? []) as StampCardCardRow[];
 
-        const holderIds = cardList.map((holder) => holder.id);
-        const { count } = holderIds.length
-            ? await supabase
-                .from("stamp_card_events")
-                .select("id", { count: "exact", head: true })
-                .in("card_id", holderIds)
-                .eq("kind", "stamp")
-                .gte("created_at", weekAgo())
-            : { count: 0 };
 
-        stats = {
-            members: holderIds.length,
-            stampsThisWeek: count ?? 0,
-            rewards: cardList.reduce((sum, holder) => sum + holder.rewards_redeemed, 0),
-        };
     }
 
     const issuedPage = pageOf(cardList, issued, PER_PAGE.issued);
     const basePath = `/business/${businessId}/stamp-card`;
 
     return (
-        <div className="text-brand-ink">
+        <div className="text-brand-paper">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Stamp card
-                        </p>
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+                    <div className="flex flex-col gap-2">
+                        <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
                             Reward your regulars
                         </h1>
-                        <p className="mt-3 max-w-2xl text-brand-ink/65">
+                        <p className="max-w-2xl text-[15px] leading-[1.5] text-[#A8A39A]">
                             A digital stamp card customers keep on their phone.
                             Staff scan the customer&apos;s card to add a stamp,
                             so nobody can stamp their own.
@@ -366,7 +343,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                 trialSpent={trialSpent}
                         />
                     ) : (
-                        <p className="mt-8 text-brand-ink/65">Ask a business owner or admin to set up the stamp card.</p>
+                        <p className="mt-8 text-[#A8A39A]">Ask a business owner or admin to set up the stamp card.</p>
                     )
                 ) : (
                     <>
@@ -437,194 +414,26 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     back on offer. */}
                 {allCards.length > 0 && (
                     <section className="mt-10">
-                        <div className={`grid gap-5 ${cards.length > 0 ? "md:grid-cols-2" : ""}`}>
-                            {/* One card each for now. The database can hold
-                                more and the screens can show more, so the way
-                                to a second is a decision rather than a build.
-                                The slot is better spent on the thing staff do
-                                every day. */}
-                            <Card className="border-brand-ink/10">
-                                <CardHeader>
-                                    <CardTitle>Stamp a card</CardTitle>
-                                </CardHeader>
+                        <CardsAtAGlance
+                            businessId={businessId}
+                            businessName={business?.name ?? "Your place"}
+                            cards={atAGlance}
+                        />
 
-                                <CardContent>
-                                    <p className="text-sm leading-6 text-brand-ink/65">
-                                        Scan the QR code on the customer&apos;s card, or
-                                        type the code shown under it.
-                                    </p>
-
-                                    <ScanQrButton className="mt-5 w-full sm:w-auto" />
-
-                                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
-                                        Or type the code
-                                    </p>
-
-                                    <form action={lookUpStampCardCard} className="mt-2 flex gap-2">
-                                        <input type="hidden" name="businessId" value={businessId} />
-                                        <Input
-                                            name="code"
-                                            required
-                                            placeholder="e.g. 4F8A2C91D0"
-                                            aria-label="Card code"
-                                            className="font-mono uppercase"
-                                            autoComplete="off"
-                                        />
-                                        <SubmitButton size="lg" pendingLabel="Finding…">
-                                            Find card
-                                        </SubmitButton>
-                                    </form>
-
-                                </CardContent>
-                            </Card>
-
-                            {cards.map((card) => {
-                                const holders = cardList.filter((holder) => holder.program_id === card.id);
-
-                                return (
-                                    <div key={card.id} className="flex flex-col">
-                                        <StampCard
-                                            businessName={business?.name ?? "Your business"}
-                                            logoUrl={business?.logo_url}
-                                            stampsRequired={card.stamps_required}
-                                            reward={card.reward}
-                                            stamps={Math.min(3, card.stamps_required - 1)}
-                                            terms={card.terms}
-                                            code={SAMPLE_CARD_CODE}
-                                            qr={<StampQr code={SAMPLE_CARD_CODE} />}
-                                            colour={card.card_colour}
-                                            header={card.card_header}
-                                            accent={card.card_accent}
-                                            stampIcon={card.stamp_icon}
-                                            active={card.is_active}
-                                            className="border-brand-ink/10"
-                                        />
-
-                                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                                            <p className="mr-auto text-sm font-medium">
-                                                {card.name}
-                                                <span className="ml-2 text-xs font-normal text-brand-ink/65">
-                                                    {/* "On offer" was said whatever the plan, so
-                                                        the one screen named after the card was the
-                                                        one screen that did not know it was shut. */}
-                                                    {hasPro ? "On offer" : "Not taking new members"} ·{" "}
-                                                    {holders.length} collecting
-                                                </span>
-                                            </p>
-
-                                            {canManage && (
-                                                <>
-                                                    <Button
-                                                        render={<Link href={`/business/${businessId}/stamp-card/${card.id}/edit`} />}
-                                                        nativeButton={false}
-                                                        variant="outline"
-                                                        size="sm"
-                                                    >
-                                                        {/* "Name and look" was honest about what
-                                                            the terms do once somebody holds the
-                                                            card, and wrong about the page: that is
-                                                            also where the card is taken off offer.
-                                                            The page says what is frozen. */}
-                                                        Edit card
-                                                    </Button>
-
-                                                    {/* Changing the deal means a new card, so
-                                                        the people holding this one keep what
-                                                        they were promised. */}
-                                                    <Button
-                                                        render={<Link href={`/business/${businessId}/stamp-card/new`} />}
-                                                        nativeButton={false}
-                                                        size="sm"
-                                                    >
-                                                        Change the deal
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-
-                        <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-                            {[
-                                ["Members", stats.members],
-                                ["Stamps this week", stats.stampsThisWeek],
-                                ["Rewards given", stats.rewards],
-                            ].map(([label, value]) => (
-                                <div key={label} className="rounded-xl border border-brand-ink/10 bg-white px-5 py-4">
-                                    <dt className="text-sm text-brand-ink/70">{label}</dt>
-                                    <dd className="mt-1 text-3xl font-semibold">{value}</dd>
-                                </div>
-                            ))}
-                        </dl>
-
-                        {stillCollecting.length > 0 && (
-                            <div id="collecting" className="mt-8 scroll-mt-24">
-                                <h3 className="text-lg font-semibold">Still being collected</h3>
-
-                                <p className="mt-1 max-w-2xl text-sm text-brand-ink/65">
-                                    Cards you no longer hand out. The customers holding one
-                                    fill it and claim what they were promised, once — then
-                                    it&rsquo;s finished
-                                    {program
-                                        ? " and they carry on with your current card."
-                                        : ". You aren't handing anything out at the moment: start a card above, or open one of these and hand it out again."}
-                                </p>
-
-                                <ul className="mt-4 space-y-2">
-                                    {collectingPage.rows.map((card) => {
-                                        const holders = cardList.filter(
-                                            (holder) => holder.program_id === card.id,
-                                        );
-                                        const unfinished = holders.filter(
-                                            (holder) => holder.stamps > 0 || holder.rewards_redeemed === 0,
-                                        ).length;
-
-                                        return (
-                                            <li
-                                                key={card.id}
-                                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-ink/10 bg-white px-5 py-4"
-                                            >
-                                                <div>
-                                                    <p className="font-medium">{card.name}</p>
-                                                    <p className="text-sm text-brand-ink/65">
-                                                        {card.stamps_required} stamps for{" "}
-                                                        {card.reward.charAt(0).toLowerCase() + card.reward.slice(1)} ·{" "}
-                                                        {holders.length}{" "}
-                                                        {holders.length === 1 ? "holder" : "holders"}
-                                                        {unfinished > 0 && `, ${unfinished} still going`}
-                                                        {/* When it stopped, so two cards of a kind
-                                                            are told apart by more than position. */}
-                                                        {card.closed_at && ` · stopped ${ukDate(card.closed_at)}`}
-                                                    </p>
-                                                </div>
-
-                                                {canManage && (
-                                                    <Button
-                                                        render={<Link href={`/business/${businessId}/stamp-card/${card.id}/edit`} />}
-                                                        nativeButton={false}
-                                                        variant="outline"
-                                                        size="sm"
-                                                    >
-                                                        Open
-                                                    </Button>
-                                                )}
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-
-                                <Pager
-                                    label="Cards still being collected"
-                                    basePath={basePath}
-                                    param="collecting"
-                                    page={collectingPage.page}
-                                    totalPages={collectingPage.totalPages}
-                                    keep={issuedPage.page > 1 ? `&issued=${issuedPage.page}` : ""}
-                                />
-                            </div>
-                        )}
+                        {/* Scanning lives on Home now (mockups 128 to
+                            130). A person with a customer in front of
+                            them should not be on the page that is
+                            mostly history. */}
+                        <p className="mt-6 text-[13px] text-[#A8A39A]">
+                            Need to stamp a card?{" "}
+                            <Link
+                                href={`/business/${businessId}?scan=1`}
+                                className="underline underline-offset-4"
+                            >
+                                Go to Home
+                            </Link>
+                            .
+                        </p>
                     </section>
                 )}
 
@@ -634,19 +443,19 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             <div>
                                 <h3 className="text-lg font-semibold">Stamp cards issued</h3>
 
-                                <p className="mt-1 max-w-2xl text-sm text-brand-ink/65">
+                                <p className="mt-1 max-w-2xl text-sm text-[#A8A39A]">
                                     Every card a customer is carrying, on any of your
                                     cards, with how far along it is. The code is what
                                     they show you to be stamped.
                                 </p>
                             </div>
 
-                            <p className="text-sm text-brand-ink/65">
+                            <p className="text-sm text-[#A8A39A]">
                                 {cardList.length} {cardList.length === 1 ? "card" : "cards"}
                             </p>
                         </div>
 
-                        <Card className="mt-4 border-brand-ink/10">
+                        <Card className="mt-4 border-[#3A3731]">
                             <CardContent>
                             <ul className="divide-y divide-brand-ink/10">
                                 {issuedPage.rows.map((card) => {
@@ -675,7 +484,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                                                 )}
 
                                                 {finished && (
-                                                    <span className="rounded-full bg-brand-ink/5 px-2.5 py-0.5 text-xs font-semibold text-brand-ink/70">
+                                                    <span className="rounded-full bg-brand-ink/5 px-2.5 py-0.5 text-xs font-semibold text-[#A8A39A]">
                                                         Finished
                                                     </span>
                                                 )}
@@ -683,17 +492,17 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                                                 {/* Which of them it is on, once there is
                                                     more than one to be on. */}
                                                 {allCards.length > 1 && its && (
-                                                    <span className="text-xs text-brand-ink/65">{its.name}</span>
+                                                    <span className="text-xs text-[#A8A39A]">{its.name}</span>
                                                 )}
 
                                                 {card.rewards_redeemed > 0 && (
-                                                    <span className="text-xs text-brand-ink/65">
+                                                    <span className="text-xs text-[#A8A39A]">
                                                         {card.rewards_redeemed} redeemed
                                                     </span>
                                                 )}
                                             </div>
 
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-ink/65">
+                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#A8A39A]">
                                                 <span className="font-medium text-brand-ink">
                                                     {card.stamps} of {its?.stamps_required ?? "?"} stamps
                                                 </span>
