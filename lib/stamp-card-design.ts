@@ -190,8 +190,32 @@ export function stampIcon(value: string | null | undefined): StampIcon {
 // one of the six — so a card saved as "custom" would come back navy.
 export function cardColourChoice(
     value: string | null | undefined,
+    placeColour?: string | null,
 ): CardColour | typeof CUSTOM_COLOUR {
-    return value === CUSTOM_COLOUR ? CUSTOM_COLOUR : cardColourName(value);
+    if (value === CUSTOM_COLOUR) return CUSTOM_COLOUR;
+
+    // A card that has not picked a colour starts as the place's,
+    // which is what mockup 97 says on the screen. The place keeps a
+    // hex and the card keeps a name, so a hex that is one of the
+    // eight is that one, and anything else is the card's own colour.
+    if (!value && placeColour) {
+        const named = startsAsPlaceColour(placeColour);
+        if (named) return named;
+    }
+
+    return cardColourName(value);
+}
+
+/** The palette name for a place's hex, where there is one. */
+export function startsAsPlaceColour(hex: string | null | undefined): CardColour | null {
+    if (!hex) return null;
+
+    const wanted = hex.trim().toLowerCase();
+    const found = (Object.keys(CARD_COLOURS) as CardColour[]).find(
+        (name) => CARD_COLOURS[name].header.toLowerCase() === wanted,
+    );
+
+    return found ?? null;
 }
 
 // The stored name, or the default when it is missing or retired.

@@ -28,6 +28,12 @@ async function EditStampCardCard({ params }: PageProps) {
         redirect(back);
     }
 
+    const { data: place } = await editor.supabase
+        .from("businesses")
+        .select("bio_accent")
+        .eq("id", businessId)
+        .maybeSingle();
+
     const [{ data }, { count: holders }, { data: onOffer }] = await Promise.all([
         editor.supabase
             .from("stamp_card_programs")
@@ -111,6 +117,7 @@ async function EditStampCardCard({ params }: PageProps) {
             </header>
 
             <ProgramSettingsForm
+                placeColour={place?.bio_accent ?? null}
                 businessId={businessId}
                 businessName={editor.businessName}
                 businessLogoUrl={editor.businessLogoUrl}

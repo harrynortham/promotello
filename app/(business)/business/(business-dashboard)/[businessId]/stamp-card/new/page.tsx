@@ -32,6 +32,12 @@ async function NewStampCardCard({ params }: PageProps) {
     // The card being offered, if there is one. Starting a new card
     // closes that one to new joiners rather than changing it: the people
     // holding it were promised what it says.
+    const { data: place } = await editor.supabase
+        .from("businesses")
+        .select("bio_accent")
+        .eq("id", businessId)
+        .maybeSingle();
+
     const { data: current } = await editor.supabase
         .from("stamp_card_programs")
         .select("id, name, stamps_required, reward")
@@ -85,6 +91,7 @@ async function NewStampCardCard({ params }: PageProps) {
             )}
 
             <StampCardCardBuilder
+                placeColour={place?.bio_accent ?? null}
                 businessId={businessId}
                 businessName={editor.businessName}
                 businessLogoUrl={editor.businessLogoUrl}

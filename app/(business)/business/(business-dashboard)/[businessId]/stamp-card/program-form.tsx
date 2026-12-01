@@ -65,6 +65,7 @@ export function ProgramFields({
     icon,
     setIcon,
 }: {
+    placeColour?: string | null;
     businessId: string;
     program: Program | null;
     // Saving closes the card on offer and opens this one in its place.
@@ -215,6 +216,7 @@ function CardPreview({
     custom,
     icon,
 }: {
+    placeColour?: string | null;
     businessName: string;
     businessLogoUrl: string | null;
     stampsRequired: number;
@@ -259,6 +261,7 @@ function CardPreview({
 // Saving is a Pro feature, but anyone can build the card and see it, so
 // the upgrade is a decision about something they have already made.
 export function StampCardCardBuilder({
+    placeColour,
     businessId,
     businessName,
     replacing = false,
@@ -270,6 +273,7 @@ export function StampCardCardBuilder({
     trialLength,
     suggested = null,
 }: {
+    placeColour?: string | null;
     businessId: string;
     businessName: string;
     businessLogoUrl: string | null;
@@ -299,7 +303,7 @@ export function StampCardCardBuilder({
     );
     const [reward, setReward] = useState(program?.reward ?? suggested?.reward ?? "");
     const [terms, setTerms] = useState(program?.terms ?? "");
-    const [colour, setColour] = useState<CardChoice>(cardColourChoice(program?.card_colour));
+    const [colour, setColour] = useState<CardChoice>(cardColourChoice(program?.card_colour, placeColour));
     const [custom, setCustom] = useState<CustomColours>(
         isHexColour(program?.card_header) && isHexColour(program?.card_accent)
             ? { header: program.card_header, accent: program.card_accent }
@@ -403,6 +407,7 @@ export function StampCardCardBuilder({
 // fields and changes as they do, because a colour and a stamp are
 // choices nobody can make from their names alone.
 export function ProgramSettingsForm({
+    placeColour,
     businessId,
     businessName,
     businessLogoUrl,
@@ -413,6 +418,7 @@ export function ProgramSettingsForm({
     // are already collecting this one.
     notice,
 }: {
+    placeColour?: string | null;
     businessId: string;
     businessName: string;
     businessLogoUrl: string | null;
@@ -427,7 +433,7 @@ export function ProgramSettingsForm({
     const [stampsRequired, setStampsRequired] = useState(program?.stamps_required ?? 8);
     const [reward, setReward] = useState(program?.reward ?? "");
     const [terms, setTerms] = useState(program?.terms ?? "");
-    const [colour, setColour] = useState<CardChoice>(cardColourChoice(program?.card_colour));
+    const [colour, setColour] = useState<CardChoice>(cardColourChoice(program?.card_colour, placeColour));
     const [custom, setCustom] = useState<CustomColours>(
         isHexColour(program?.card_header) && isHexColour(program?.card_accent)
             ? { header: program.card_header, accent: program.card_accent }
