@@ -24,7 +24,7 @@ async function requireUser() {
 
 // Read from the palette, not written out again. This was copied here
 // "so this server file does not pull in the palette's React side" --
-// lib/stampCard-design.ts has no React in it, and lib/poster-colour.ts
+// lib/stamp-card-design.ts has no React in it, and lib/poster-colour.ts
 // already resolves a poster's colour name through it. The copy still
 // listed navy, forest, plum, ocean and charcoal, so after the restyle
 // a poster in any of the eight shop accents was refused as invalid

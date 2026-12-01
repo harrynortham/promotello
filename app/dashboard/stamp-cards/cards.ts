@@ -50,7 +50,7 @@ export type CustomerStampCardCard = {
     closed: boolean;
     finished: boolean;
     // When the wallet was last used, and when this card was done with:
-    // what the list is put in order by (lib/stampCard-state.ts).
+    // what the list is put in order by (lib/stamp-card-state.ts).
     lastStampedAt: string | null;
     finishedAt: string | null;
     // The card they hold now at the same business, where the closed one

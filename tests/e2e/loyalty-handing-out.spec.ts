@@ -215,7 +215,7 @@ test("handing a closed card out again revives the cards that finished on it", as
         await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
         await page.getByRole("button", { name: "Start handing this out again" }).click();
         await page.getByRole("button", { name: "Hand it out again" }).click();
-        await page.waitForURL(/\/stampCard\?reopened=1/, { timeout: 20_000 });
+        await page.waitForURL(/\/stamp-card\?reopened=1/, { timeout: 20_000 });
 
         const { data: revived } = await client
             .from("stamp_cards")

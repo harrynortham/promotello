@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 
 // Read from the palette rather than written out again. They were
 // copied here "so this server file does not pull in the palette's
-// React-facing helpers" -- lib/stampCard-design.ts has no React in it,
+// React-facing helpers" -- lib/stamp-card-design.ts has no React in it,
 // and the copy went stale the moment the restyle changed the colours:
 // it still listed navy, forest, plum, ocean and charcoal, so every
 // card saved in one of the new eight was refused as invalid. Only

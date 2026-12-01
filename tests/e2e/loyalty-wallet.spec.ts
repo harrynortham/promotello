@@ -106,7 +106,7 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         // The filter is how somebody with a lot of them narrows it.
         await customer.getByRole("button", { name: /Filter/ }).click();
         await customer.getByRole("link", { name: /Ready to claim/ }).click();
-        await customer.waitForURL(/\/dashboard\/stampCard\/ready$/, { timeout: 60_000 });
+        await customer.waitForURL(/\/dashboard\/stamp-cards\/ready$/, { timeout: 60_000 });
 
         await expect(customer.getByRole("heading", { name: /Ready to claim \(2\)/ })).toBeVisible({
             timeout: 60_000,

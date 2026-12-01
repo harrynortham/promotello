@@ -87,7 +87,7 @@ test("a Free business can build a stamp card, but publishing it needs Pro", asyn
     const { freeBusinessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
-    await page.goto(`/business/${freeBusinessId}/loyalty`);
+    await page.goto(`/business/${freeBusinessId}/stamp-card`);
 
     // The card is the thing being sold, so the editor is open to everyone:
     // a Free business can design one and see what it looks like.
@@ -491,7 +491,7 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
         await enterSignInCode(page, email);
 
         // Straight to the card, already theirs.
-        await page.waitForURL(/\/stampCard\/[0-9a-f-]+$/, { timeout: 25_000 });
+        await page.waitForURL(/\/stamp-card\/[0-9a-f-]+$/, { timeout: 25_000 });
         await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
 
         const { data: card } = await admin

@@ -215,7 +215,7 @@ function Body({ children, dark }: { children: string; dark: boolean }) {
 // from one root font size — the same markup has to hold at A4, at A5
 // and in a 72px thumbnail — while the card in the app is sized in
 // pixels for a phone. The palette and the icons come from
-// lib/stampCard-design.ts either way, so the two can't drift apart on the
+// lib/stamp-card-design.ts either way, so the two can't drift apart on the
 // thing that matters: what the stamps look like.
 function StampRow({
     required,

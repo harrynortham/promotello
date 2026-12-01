@@ -63,8 +63,8 @@ export function StampCardCallout({
 
     return (
         <section
-            id={`stampCard-${program.id}`}
-            aria-labelledby={`stampCard-heading-${program.id}`}
+            id={`stamp-card-${program.id}`}
+            aria-labelledby={`stamp-card-heading-${program.id}`}
             className="scroll-mt-28 overflow-hidden rounded-2xl bg-brand-ink text-white"
         >
             <div className="flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
@@ -73,7 +73,7 @@ export function StampCardCallout({
                         {program.name?.trim() || "Stamp card"}
                     </p>
                     <h2
-                        id={`stampCard-heading-${program.id}`}
+                        id={`stamp-card-heading-${program.id}`}
                         className="mt-2 text-2xl font-semibold tracking-tight"
                     >
                         Collect {program.stamps_required} stamps, get {reward}

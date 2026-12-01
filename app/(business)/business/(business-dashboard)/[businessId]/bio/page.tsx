@@ -139,7 +139,7 @@ async function BioContent({ params }: PageProps) {
         },
         stampCard: {
             note: card ? `${card.stamps_required} stamps for ${card.reward.toLowerCase()}` : nothing,
-            edit: `${dashboard}/stampCard`,
+            edit: `${dashboard}/stamp-card`,
             locked: hasPro ? undefined : "A stamp card comes with Pro",
             empty: !card,
         },
