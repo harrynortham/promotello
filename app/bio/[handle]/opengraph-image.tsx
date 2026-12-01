@@ -14,5 +14,5 @@ export default async function BioOpenGraphImage({
 }) {
     const { handle } = await params;
 
-    return handleShareImage(handle, "og");
+    return handleShareImage(handle, "place");
 }
