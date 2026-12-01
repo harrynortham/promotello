@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FiChevronLeft, FiMove } from "react-icons/fi";
+import { FiMove } from "react-icons/fi";
 
 import { ImagePicker } from "@/components/image-picker";
 import { Button } from "@/components/ui/button";
@@ -226,14 +226,6 @@ export function PhotosManager({
         <div className="flex flex-col gap-6 text-brand-paper">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
-                    <Link
-                        href={`/business/${businessId}/bio`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#A8A39A] hover:text-brand-paper"
-                    >
-                        <FiChevronLeft aria-hidden="true" size={16} />
-                        My page
-                    </Link>
-
                     <h1 className="font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
                         Photos
                     </h1>
