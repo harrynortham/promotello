@@ -25,6 +25,7 @@ import { PageViewTracker } from "@/components/page-view-tracker";
 import { BusinessClosedNotice } from "@/components/closed-notice";
 import { ScannedNote } from "@/components/scanned-note";
 import { PlaceOfferBox } from "@/components/place-offer-box";
+import { PlaceStampCardBox } from "@/components/place-stamp-card-box";
 import { ShopLogo } from "@/components/shop-logo";
 import { FollowButton } from "@/components/follow-button";
 import { Button } from "@/components/ui/button";
@@ -289,6 +290,7 @@ function Block({
     offers,
     card,
     cardClosedToNewMembers,
+    held,
     links,
     directions,
     addressLine,
@@ -301,6 +303,8 @@ function Block({
     offers: BioOffer[];
     card: BioCard | null;
     cardClosedToNewMembers: boolean;
+    // The visitor's own card, when they hold one.
+    held: { id: string; stamps: number } | null;
     links: BioLink[];
     directions: string | null;
     addressLine: string;
@@ -343,20 +347,34 @@ function Block({
             );
 
         case "stamp_card":
-            // Straight to the card rather than to the page it sits on.
-            // Somebody who pressed this was promised stamps.
-            return card ? (
+            // Mockup 142's three states. Somebody holding a card is
+            // shown theirs and never offered a second; somebody new is
+            // invited to start one. A card closed to new members shows
+            // nothing to press, because pressing it would refuse them.
+            if (!card) return null;
+            if (!held && cardClosedToNewMembers) return null;
+
+            return (
                 <BioTap businessId={business.id} kind="stamp_card">
-                    <StampCardBlock
-                        required={card.stamps_required}
-                        reward={card.reward}
-                        href={onward(`/join/${card.id}`)}
+                    <PlaceStampCardBox
                         accent={accent}
-                        onAccentInk={inkOn(accent)}
-                        closedToNewMembers={cardClosedToNewMembers}
+                        headline={card.reward}
+                        blurb="Collect a stamp every visit. No app to download."
+                        stampsRequired={card.stamps_required}
+                        state={
+                            held
+                                ? held.stamps >= card.stamps_required
+                                    ? { kind: "ready", href: onward(`/card/${held.id}`) }
+                                    : {
+                                          kind: "holding",
+                                          stamps: held.stamps,
+                                          href: onward(`/card/${held.id}`),
+                                      }
+                                : { kind: "new", href: onward(`/join/${card.id}`) }
+                        }
                     />
                 </BioTap>
-            ) : null;
+            );
 
         case "links":
             return (
@@ -803,6 +821,20 @@ async function BioContent({ params, searchParams }: PageProps) {
     // than showing a way in that would refuse them.
     const cardClosedToNewMembers =
         Boolean(card) && !(await businessHasPro(supabase, business.id).catch(() => true));
+
+    // Whether this visitor already holds one. Mockup 142's three
+    // states turn on this: somebody new is invited to start a card,
+    // somebody holding one is shown theirs, and nobody is ever
+    // offered a second.
+    const { data: held } = viewer && card
+        ? await supabase
+            .from("stamp_cards")
+            .select("id, stamps, finished_at")
+            .eq("program_id", card.id)
+            .eq("user_id", viewer.id)
+            .is("finished_at", null)
+            .maybeSingle()
+        : { data: null };
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
 
@@ -988,6 +1020,7 @@ async function BioContent({ params, searchParams }: PageProps) {
                                 offers={offers ?? []}
                                 card={card}
                                 cardClosedToNewMembers={cardClosedToNewMembers}
+                                held={held}
                                 links={links ?? []}
                                 directions={directions}
                                 addressLine={lines.join(", ")}
