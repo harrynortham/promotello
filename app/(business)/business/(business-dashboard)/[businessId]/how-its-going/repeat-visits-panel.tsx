@@ -3,7 +3,7 @@ import { FiArrowRight, FiUsers } from "react-icons/fi";
 
 import { cohort, monthsLabel, repeatVisitSentence, returnRate, type RepeatVisits } from "@/lib/repeat-visits";
 
-// The number no stampCard app can print: first visits Promotello sent,
+// The number no stamp card app can print: first visits Promotello sent,
 // and who came back. The maths is in business_repeat_visits() and the
 // words are in lib/repeat-visits.ts; this is the panel.
 

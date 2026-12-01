@@ -88,7 +88,7 @@ export function PosterDesigner({
     previewSvg: string;
     previewLink: string;
 }) {
-    // "Make a poster for this card" on the stampCard page means this card,
+    // "Make a poster for this card" on the stamp card page means this card,
     // and the link from a new offer means that offer, so the form opens
     // on it rather than making them choose again what they just said. An
     // id that is not theirs, or an offer that has since gone, falls back

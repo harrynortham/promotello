@@ -97,7 +97,7 @@ export function monthlyReportEmail(
         })
         .join("");
 
-    // The one thing no stampCard app can say, where there is something
+    // The one thing no stamp card app can say, where there is something
     // to say: whose first visit it was, and who came back.
     const firstTimers = repeatVisits && repeatVisits.newCustomers > 0
         ? repeatVisitSentence(repeatVisits)

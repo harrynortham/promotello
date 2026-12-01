@@ -96,7 +96,15 @@ export async function saveStampCardProgram(formData: FormData) {
                 new_card_header: fields.card_header,
                 new_card_accent: fields.card_accent,
             })
-            : await supabase.from("stamp_card_programs").insert({ ...fields, business_id: businessId });
+            // Mockup 98 ends on a choice: hand it out now, or keep
+            // it for later. On goes through the same trigger as the
+            // switch on the page, so a Free plan is turned down there
+            // rather than here.
+            : await supabase.from("stamp_card_programs").insert({
+                ...fields,
+                business_id: businessId,
+                is_active: formData.get("startNow") === "yes",
+            });
 
     if (error) {
         const reason =

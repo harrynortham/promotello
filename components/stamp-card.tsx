@@ -75,7 +75,7 @@ export function StampCard({
     qrSize?: string;
     narrow?: boolean;
     qr: ReactNode;
-    // The business's chosen look, from its stampCard programme.
+    // The business's chosen look, from its stamp card programme.
     colour?: string | null;
     // Their own two colours, where colour is "custom".
     header?: string | null;

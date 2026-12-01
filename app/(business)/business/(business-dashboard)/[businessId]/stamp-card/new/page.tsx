@@ -10,10 +10,10 @@ import { FormPageLoading } from "@/components/dashboard-skeletons";
 import { freeFor } from "@/lib/billing";
 import { trialOnOffer } from "@/lib/founding-places";
 import { loadStampCardEditor } from "../stamp-card-data";
-import { StampCardCardBuilder } from "../program-form";
+import { NewCardSteps } from "../new-card-steps";
 
 // Another card, for a business that already has one. The first is still
-// built on the stampCard page itself, where there is nothing else to see.
+// built on the stamp card page itself, where there is nothing else to see.
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
@@ -54,27 +54,12 @@ async function NewStampCardCard({ params }: PageProps) {
         : { count: 0 };
 
     return (
-        <div className="text-brand-ink">
+        <div className="text-brand-paper">
             <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Stamp cards
             </Button>
 
-            <header className="mt-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                    {current ? "Change the deal" : "New stamp card"}
-                </p>
-
-                <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                    {current ? "Start a new card" : "Start your stamp card"}
-                </h1>
-
-                <p className="mt-3 max-w-2xl text-brand-ink/65">
-                    {current
-                        ? "A card in someone's wallet is a promise, so its stamps and reward don't change. A new one takes its place for anyone joining from now on."
-                        : "A digital stamp card customers keep on their phone. Decide what it takes and what they get."}
-                </p>
-            </header>
 
             {current && (
                 <Alert kind="info" className="mt-8">
@@ -90,17 +75,17 @@ async function NewStampCardCard({ params }: PageProps) {
                 </Alert>
             )}
 
-            <StampCardCardBuilder
-                placeColour={place?.bio_accent ?? null}
+            <NewCardSteps
                 businessId={businessId}
                 businessName={editor.businessName}
                 businessLogoUrl={editor.businessLogoUrl}
-                program={null}
-                replacing={Boolean(current)}
-                submitLabel={current ? "Start the new card" : "Start this card"}
-                locked={!editor.hasPro}
-                trialLength={freeFor(await trialOnOffer())}
+                placeColour={place?.bio_accent ?? null}
+                canPublish={editor.hasPro}
                 trialSpent={editor.trialSpent}
+                trialLength={freeFor(await trialOnOffer())}
+                swapping={
+                    current ? { name: current.name, holding: holders ?? 0 } : null
+                }
             />
         </div>
     );

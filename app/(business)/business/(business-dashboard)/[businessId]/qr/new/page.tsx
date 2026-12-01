@@ -18,7 +18,7 @@ import { PosterDesigner } from "../poster-designer";
 type PageProps = {
     params: Promise<{ businessId: string }>;
     // "stamp_card", or an offer's id: what the business said it wanted a
-    // poster for on the way here. Sent by the stampCard page, the dashboard
+    // poster for on the way here. Sent by the stamp card page, the dashboard
     // checklist and the screen after a new offer.
     searchParams: Promise<{ for?: string }>;
 };

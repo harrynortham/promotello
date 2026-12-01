@@ -30,7 +30,7 @@ type PageProps = {
         pointed?: string;
         restored?: string;
         // "stamp_card", or an offer's id: what the business said it wanted a
-        // poster for on the way here. Sent by the stampCard page, the
+        // poster for on the way here. Sent by the stamp card page, the
         // dashboard checklist and the screen after a new offer.
         for?: string;
     }>;

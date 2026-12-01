@@ -27,7 +27,7 @@ type StampCardCalloutProps = {
     };
     card: { stamps: number } | null;
     isSignedIn: boolean;
-    // Why the last attempt to join didn't work, from ?stampCard=.
+    // Why the last attempt to join didn't work, from ?stamp card=.
     problem?: string;
     // The business's team previewing its page before approval: nothing to join yet.
     preview?: boolean;

@@ -97,7 +97,7 @@ export const planComparison: ComparisonRow[] = [
     // Every plan says when an offer runs; Growth is the voucher
     // itself refusing outside those hours when staff scan it.
     { feature: "Quiet hours enforced when scanned", free: false, pro: false, growth: true, plus: "Quiet hours: outside an offer's times the voucher won't mark as used" },
-    // The one a stampCard app can't print: it was never there for the
+    // The one a stamp card app can't print: it was never there for the
     // first visit.
     {
         feature: "First-time customers and who came back",
