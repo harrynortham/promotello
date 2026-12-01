@@ -18,13 +18,24 @@ const staticPaths = [
     // The directory's own addresses go in only when it is shown
     // (lib/features.ts). While it is hidden they redirect home, and a
     // sitemap that lists redirects is a sitemap asking to be ignored.
-    ...(DIRECTORY_ENABLED ? ["/offers", "/businesses", "/explore", "/categories"] : []),
-    "/categories/food-drink",
-    "/categories/things-to-do",
-    "/categories/shopping",
-    "/categories/health-beauty",
-    "/categories/services",
-    "/categories/travel-stays",
+    ...(DIRECTORY_ENABLED
+        ? [
+              "/offers",
+              "/businesses",
+              "/explore",
+              "/categories",
+              // The six the directory lists. They were outside the
+              // check, so while it is hidden the sitemap offered
+              // Google six more redirects -- the thing the comment
+              // above says a sitemap must not do.
+              "/categories/food-drink",
+              "/categories/things-to-do",
+              "/categories/shopping",
+              "/categories/health-beauty",
+              "/categories/services",
+              "/categories/travel-stays",
+          ]
+        : []),
     ...(EVENTS_ENABLED ? ["/events"] : []),
     // The marketing pages, at the top level since they moved out from
     // under /business (lib/marketing-moves.ts). /business itself is a
@@ -37,7 +48,6 @@ const staticPaths = [
     "/demo",
     "/faq",
     "/getting-started",
-    "/why-promotello",
     "/about",
     "/contact",
     "/help",

@@ -97,7 +97,7 @@ export default function NewOfferForm({
     // The page poster has no such gap: it shows whatever is on.
     const posterHref = spentPoster
         ? `/business/${businessId}/billing`
-        : `/business/${businessId}/qr/new`;
+        : `/business/${businessId}/posters/new`;
     const [errorMessage, setErrorMessage] = useState("");
 
 

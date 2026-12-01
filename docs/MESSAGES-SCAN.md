@@ -50,13 +50,13 @@ Rules are the brief's, applied to the title and the body:
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:873` | {business.name} is with us ⚑ | default | **info** |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:886` | {business.approval_status === "rejected" ? "Your business wasn't | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:957` | Offers nearing their limits | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/new/page.tsx:67` | No live offers to point at | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:264` | Something went wrong | destructive | **error** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:271` | {madeCode ? `“${madeCode.label}” poster made` : "Poster made"} | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:302` | That poster works again | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:312` | Poster brought back | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:322` | {qrCodes.length > 1 ? `Free plan · one poster included, and you  | default | **plan** |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:348` | Make it now, put it up when your page is live | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/new/page.tsx:67` | No live offers to point at | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:264` | Something went wrong | destructive | **error** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:271` | {madeCode ? `“${madeCode.label}” poster made` : "Poster made"} | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:302` | That poster works again | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:312` | Poster brought back | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:322` | {qrCodes.length > 1 ? `Free plan · one poster included, and you  | default | **plan** |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:348` | Make it now, put it up when your page is live | default | **info** |
 | `app/(business)/business/(business-dashboard)/[businessId]/settings/page.tsx:176` | Something went wrong | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/team/team-management.tsx:352` | Something went wrong | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/team/team-management.tsx:359` | {shareLink.handOver ? "Hand-over ready" : "Invitation created"} | default | **success** |
@@ -195,10 +195,10 @@ Rules are the brief's, applied to the title and the body:
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:820` | `border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:873` | `border-amber-200 bg-amber-50 text-amber-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:957` | `border-orange-200 bg-orange-50 text-orange-800"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:271` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:302` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/page.tsx:312` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/qr/wifi-form.tsx:62` | `mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:271` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:302` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/page.tsx:312` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/posters/wifi-form.tsx:62` | `mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/redemptions/redemption-rows.tsx:75` | `bg-emerald-100 text-emerald-800 hover:bg-emerald-100"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/redemptions/redemption-rows.tsx:77` | `bg-amber-100 text-amber-900 hover:bg-amber-100"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/redemptions/redemption-rows.tsx:226` | `mt-8 flex items-start gap-3 rounded-2xl border border-emera` |

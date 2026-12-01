@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 
 // Everything the poster designer needs, loaded the same way wherever it
 // is shown: inline on the QR page for a business making its first code,
-// and on /qr/new for one that already has some.
+// and on /posters/new for one that already has some.
 import { stillRunning } from "@/lib/offers";
 
 export async function loadDesigner(businessId: string) {
@@ -46,7 +46,7 @@ export async function loadDesigner(businessId: string) {
             .order("created_at", { ascending: false }),
         supabase
             .from("businesses")
-            .select("name, slug, logo_url, approval_status, google_review_url, business_locations ( region, city )")
+            .select("name, slug, logo_url, approval_status, google_review_url, bio_accent, business_locations ( region, city )")
             .eq("id", businessId)
             .maybeSingle(),
         supabase
@@ -85,7 +85,7 @@ export async function loadDesigner(businessId: string) {
         place: location?.region || location?.city,
         logoUrl: business?.logo_url,
         offers: offers ?? [],
-        // The card being handed out: a poster by the till is the
+        // The card being handed out: a poster by the door is the
         // strongest thing a business has for it.
         stampCard: stampCard ?? null,
         // A code can only be made once the business is live.
@@ -96,6 +96,9 @@ export async function loadDesigner(businessId: string) {
         // Without one there is nothing for a review poster to open, so
         // the target is not offered.
         reviewUrl: business?.google_review_url ?? null,
+        // The colour the page already runs on, so a poster can start
+        // as the place rather than as a stranger.
+        bioAccent: business?.bio_accent ?? null,
         previewLink,
         previewSvg: await qrSvg(previewLink),
     };

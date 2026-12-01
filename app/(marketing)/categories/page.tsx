@@ -131,7 +131,7 @@ async function Categories({ city }: { city: City | null }) {
 
     return (
         <main className="min-h-screen bg-brand-paper pb-24 text-brand-ink">
-            <section className="mx-auto max-w-7xl px-6 py-14 text-center sm:px-10 sm:py-20">
+            <section className="mx-auto max-w-7xl px-6 py-10 text-center sm:px-10 sm:py-14">
                 <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
                     Browse by category
                 </p>

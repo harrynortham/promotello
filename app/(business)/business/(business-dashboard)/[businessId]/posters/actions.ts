@@ -1,4 +1,5 @@
 "use server";
+import { POSTER_SIZES } from "@/lib/poster-sizes";
 import { wifiProblem, type WifiSecurity } from "@/lib/wifi";
 
 import { revalidatePath } from "next/cache";
@@ -49,6 +50,13 @@ export async function createQrCode(formData: FormData) {
     const target = String(formData.get("target") ?? "business");
     const posterColour = String(formData.get("posterColour") ?? DEFAULT_CARD_COLOUR);
     const posterLayout = String(formData.get("posterLayout") ?? "classic");
+    // The paper it is meant for, so the list can say so later. The
+    // database holds the same list as lib/poster-sizes.ts.
+    const posterSizeValue = POSTER_SIZES.some(
+        (one) => one.value === formData.get("posterSize"),
+    )
+        ? String(formData.get("posterSize"))
+        : "a4";
     const posterHeader = String(formData.get("posterHeader") ?? "");
     const posterAccent = String(formData.get("posterAccent") ?? "");
     // Their own palette only counts when both halves arrived.
@@ -58,7 +66,7 @@ export async function createQrCode(formData: FormData) {
     const posterHeadline = String(formData.get("posterHeadline") ?? "").trim();
     const posterDescription = String(formData.get("posterDescription") ?? "").trim();
     const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     if (label.length < 2 || label.length > 60) {
         redirect(`${page}?error=label`);
@@ -89,6 +97,7 @@ export async function createQrCode(formData: FormData) {
         reviews: target === "review",
         poster_colour: posterColour,
         poster_layout: posterLayout,
+        poster_size: posterSizeValue,
         poster_header: ownColours ? posterHeader : null,
         poster_accent: ownColours ? posterAccent : null,
         // Empty means the poster works the words out from the offer.
@@ -109,7 +118,9 @@ export async function createQrCode(formData: FormData) {
     revalidatePath(page);
     // Which one: a business with several posters up needs to be told
     // what it just made, not that it made something.
-    redirect(`${page}?created=${data?.id ?? "1"}`);
+    // Mockup 102 is the third step, not the list: a poster that has
+    // just been made is one somebody is about to print.
+    redirect(data?.id ? `${page}/${data.id}/print?created=1` : `${page}?created=1`);
 }
 
 export async function deleteQrCode(formData: FormData) {
@@ -124,10 +135,10 @@ export async function deleteQrCode(formData: FormData) {
         .eq("business_id", businessId);
 
     if (error) {
-        redirect(`/business/${businessId}/qr?error=delete`);
+        redirect(`/business/${businessId}/posters?error=delete`);
     }
 
-    revalidatePath(`/business/${businessId}/qr`);
+    revalidatePath(`/business/${businessId}/posters`);
 }
 
 // Point a printed code at something else. The poster in the window is the
@@ -138,7 +149,7 @@ export async function pointQrCode(formData: FormData) {
     const codeId = String(formData.get("codeId") ?? "");
     const target = String(formData.get("target") ?? "business");
     const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     const { supabase } = await requireUser();
 
@@ -170,7 +181,7 @@ export async function pointQrCode(formData: FormData) {
 export async function restoreQrCode(formData: FormData) {
     const businessId = String(formData.get("businessId") ?? "");
     const codeId = String(formData.get("codeId") ?? "");
-    const page = `/business/${businessId}/qr`;
+    const page = `/business/${businessId}/posters`;
 
     const { supabase } = await requireUser();
 
@@ -206,7 +217,7 @@ export async function saveWifi(businessId: string, formData: FormData) {
     if (!ssid && !password) {
         const supabase = await createClient();
         await supabase.from("business_wifi").delete().eq("business_id", businessId);
-        revalidatePath(`/business/${businessId}/qr`);
+        revalidatePath(`/business/${businessId}/posters`);
         return { error: undefined };
     }
 
@@ -228,6 +239,53 @@ export async function saveWifi(businessId: string, formData: FormData) {
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/qr`);
+    revalidatePath(`/business/${businessId}/posters`);
     return { error: undefined };
+}
+
+// Change the look of a poster that already exists (mockup 101, opened
+// from the list). The code and the link never change, so nothing needs
+// reprinting unless the business wants the new look on paper.
+//
+// The same checks as making one: RLS limits writing to the business's
+// own row, and only an owner or admin gets here. No plan check, because
+// this makes no new poster -- the limit counts posters, not edits.
+export async function savePosterLook(formData: FormData) {
+    const businessId = String(formData.get("businessId") ?? "");
+    const codeId = String(formData.get("codeId") ?? "");
+    const label = String(formData.get("label") ?? "").trim();
+    const page = `/business/${businessId}/posters`;
+
+    if (label.length < 2 || label.length > 60) {
+        redirect(`${page}/${codeId}/look?error=label`);
+    }
+
+    const posterColour = String(formData.get("posterColour") ?? DEFAULT_CARD_COLOUR);
+    const posterLayout = String(formData.get("posterLayout") ?? "classic");
+    const posterSizeValue = POSTER_SIZES.some((one) => one.value === formData.get("posterSize"))
+        ? String(formData.get("posterSize"))
+        : "a4";
+
+    const { supabase } = await requireUser();
+
+    const { error } = await supabase
+        .from("qr_codes")
+        .update({
+            label,
+            poster_colour: posterColour,
+            poster_layout: posterLayout,
+            poster_size: posterSizeValue,
+            poster_eyebrow: String(formData.get("posterEyebrow") ?? "").trim() || null,
+            poster_headline: String(formData.get("posterHeadline") ?? "").trim() || null,
+            poster_description: String(formData.get("posterDescription") ?? "").trim() || null,
+        })
+        .eq("id", codeId)
+        .eq("business_id", businessId);
+
+    if (error) {
+        redirect(`${page}/${codeId}/look?error=save`);
+    }
+
+    revalidatePath(page);
+    redirect(`${page}?restyled=1`);
 }

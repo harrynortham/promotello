@@ -44,7 +44,6 @@ test("the pages that moved are all listed", () => {
         "/business/product",
         "/business/testimonials",
         "/business/waitlist",
-        "/business/why-promotello",
     ]) {
         assert.ok(listed.has(page), `${page} moved without a redirect`);
     }

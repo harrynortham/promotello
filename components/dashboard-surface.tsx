@@ -38,6 +38,8 @@ const darkPages = [
     /^\/used-and-stamped$/,
     // And mockups 94 to 98, the stamp card.
     /^\/stamp-card/,
+    // And mockups 99 to 104, the posters.
+    /^\/posters/,
 ];
 
 export function DashboardSurface({

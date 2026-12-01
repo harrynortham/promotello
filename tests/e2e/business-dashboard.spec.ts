@@ -16,7 +16,7 @@ test("the rail links to the page the shop edits", async ({ page }) => {
     // public listing (mockups 66, 84 to 86). The listing is linked
     // from the QR screen and the business's own edit form; the rail
     // deliberately carries one link per place, not two.
-    for (const path of [`/business/${businessId}`, `/business/${businessId}/offers`, `/business/${businessId}/qr`]) {
+    for (const path of [`/business/${businessId}`, `/business/${businessId}/offers`, `/business/${businessId}/posters`]) {
         await page.goto(path);
 
         await expect(

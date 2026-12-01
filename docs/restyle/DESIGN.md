@@ -13,10 +13,10 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 
 | Phase | Design | File |
 |---|---|---|
-| 1b | Colours, type and shapes in use | any of them; start with `05-shop-page-example.html` |
+| 1b | Colours, type and shapes in use | any of them; start with `142-place-page-full-design-phone.html` |
 | 1b | Logo set | `07-logo-variations.html`, files in `public/brand/restyle/` |
-| 3 | Shop page (`/@handle`), filled in | `05-shop-page-example.html` |
-| 3 | Shop page with nothing uploaded | `03-shop-page-empty.html` |
+| 3 | Shop page (`/@handle`), filled in | `142-place-page-full-design-phone.html`, `143-place-page-eight-colours.html`, `144-place-page-desktop.html` |
+| 3 | Shop page with nothing uploaded | `142-place-page-full-design-phone.html` (the "just joined" state) |
 | 3 | Logo badge, wide logo, no logo | `06-shop-logo-rules.html` |
 | 3 | Accent picker | `source/accent-picker.dc.html` |
 | 4 | Home page, business-led | `04-home-page.html` |
@@ -33,7 +33,6 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 7 | Letter | `08-letter-front.html`, `09-letter-back.html` |
 | 7 | Email signature | `10-email-signature.html` |
 | 7 | Instagram posts, 1080 × 1350 | `11` to `16` |
-| Later | Calmer page style | `17-shop-page-classic-later.html` |
 | Pages | How it works, Features, Pricing | `21-how-it-works.html`, `22-features.html`, `23-pricing.html` |
 | Pages | Preview page, Demo, FAQ, Getting started | `24-preview-page.html`, `25-demo.html`, `26-faq.html`, `27-getting-started.html` |
 | Pages | About, Contact, Help centre, Help article, Legal | `28-about.html` to `32-legal-page.html` |
@@ -52,7 +51,9 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | Marketing header and slide menu when signed in (desktop, phone header, phone menu) | `120-marketing-header-signed-in-desktop.html`, `121-marketing-header-signed-in-phone.html`, `122-mobile-menu-signed-in.html` |
 | Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Customer | The stamp card on a customer's phone: coloured header, reward line, stamps, QR and code, Terms link. Four states (new, in progress, full, closed), the eight colours with the seven stamp icons, the terms sheet, a custom colour and the Apple Wallet layout. The QR in these is a sample pattern, not a real code | `132-customer-stamp-card-states.html`, `133-customer-stamp-card-colours.html`, `134-customer-stamp-card-terms-custom-wallet.html` |
-| Customer | The stamp card link on a place's page: a small card under the offer that opens the full card. Three states: someone new, already has a card, card is full. No QR on it | `135-page-stamp-card-link.html` |
+| Account | The shared account area at /account, for customers and people running a place. Three pages in place of five: You (photo, details, how you sign in), Emails, Privacy and data (copy of data, policies, delete). Dark rail with "Go to" links back to the dashboard and the customer area; pills on a phone | `136-account-you-desktop.html`, `137-account-emails-desktop.html`, `138-account-privacy-desktop.html`, `139-account-you-phone.html` |
+| Pages | A place's page, the chosen design (option D from 141) in full: cream throughout, colour only on offers and the stamp card, other sections split by thin lines. Every section, the no-offer and just-joined states, the eight colours and desktop. Replaces the earlier page mockups | `142-place-page-full-design-phone.html`, `143-place-page-eight-colours.html`, `144-place-page-desktop.html` |
+| Print | The full poster set in the flat style shared with the stamp card and the place's page: all eleven layouts (offer: classic, code first, bold, minimal; your page: classic, code first, minimal, Wi-Fi; stamp card: card, strip; follow; review: quiet, bold, code first), the four sizes, the eight colours and a custom header and accent pair. Supersedes the look of `37` to `41`. QR codes are sample patterns | `145-posters-offer-and-page-layouts.html`, `146-posters-stamp-follow-review-layouts.html`, `147-posters-four-sizes.html`, `148-posters-colours.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, used and stamped, customers, how it's going, desktop | `66` to `69` |
@@ -172,7 +173,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 135 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 148 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 

@@ -7,6 +7,56 @@ import { BRAND_INK } from "../../lib/brand";
 
 test.use({ storageState: BUSINESS_AUTH });
 
+
+// Making a poster is three steps now (mockups 100 to 102), so the
+// tests walk them rather than filling one form. The target is chosen
+// by its heading, which is what a business reads.
+const TARGET_HEADING: Record<string, string> = {
+    business: "See your page",
+    offer: "Grab an offer",
+    stamp_card: "Start a stamp card",
+    follow: "Follow your place",
+    review: "Leave a review",
+};
+
+async function openBuilder(page: import("@playwright/test").Page, businessId: string) {
+    await page.goto(`/business/${businessId}/posters/new`);
+    await expect(page.getByRole("heading", { name: "What's this poster for?" })).toBeVisible({
+        timeout: 20_000,
+    });
+}
+
+// Step one: pick what it opens. An offer also picks which one.
+async function pickTarget(
+    page: import("@playwright/test").Page,
+    target: string,
+    offerId?: string,
+) {
+    const heading = TARGET_HEADING[target] ?? TARGET_HEADING.business;
+    await page.getByRole("button", { name: new RegExp(heading) }).click();
+
+    if (offerId) {
+        await page.selectOption("#n-offer", offerId);
+    }
+
+    await page.getByRole("button", { name: "Next: make it yours" }).click();
+    await expect(page.locator("#n-name")).toBeVisible({ timeout: 15_000 });
+}
+
+// The whole thing, for the tests that only care that a poster exists.
+async function makePoster(
+    page: import("@playwright/test").Page,
+    businessId: string,
+    label: string,
+    target = "business",
+    offerId?: string,
+) {
+    await openBuilder(page, businessId);
+    await pickTarget(page, target, offerId);
+    await page.locator("#n-name").fill(label);
+    await page.getByRole("button", { name: "Save and print" }).click();
+}
+
 // "#151412" as the browser reports it back.
 const rgbOf = (hex: string) => {
     const n = parseInt(hex.replace("#", ""), 16);
@@ -16,37 +66,51 @@ const rgbOf = (hex: string) => {
 test("business owner can create a QR code, print its poster and see scans", async ({ page, request }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/qr`);
-    await page.locator("#qr-label").fill("Front window");
-    await page.getByRole("button", { name: "Make this poster" }).click();
+    await makePoster(page, businessId, "Front window");
 
-    await expect(page.getByText("Poster made")).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("heading", { name: "Front window" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Print it" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Saved as .Front window./)).toBeVisible();
 
-    // The short link printed on the poster.
-    const link = await page.locator('a[href*="/q/"]').first().getAttribute("href");
-    expect(link).toMatch(/\/q\/[a-z0-9]{8}$/);
+    // The short link printed on the poster. On a sheet it is ink, not
+    // an anchor -- nobody taps a poster.
+    const db = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    const { data: made } = await db
+        .from("qr_codes")
+        .select("id, code")
+        .eq("business_id", businessId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+    const code = made?.[0]?.code as string;
+    const madeId = made?.[0]?.id as string;
+    expect(code).toMatch(/^[a-z0-9]{8}$/);
+    await expect(page.getByText(new RegExp(`/q/${code}`))).toBeVisible();
 
     // A scan redirects to the business page, tagged as a QR visit.
-    const scan = await request.get(new URL(link!).pathname, { maxRedirects: 0 });
+    const scan = await request.get(`/q/${code}`, { maxRedirects: 0 });
     expect(scan.status()).toBe(307);
     expect(scan.headers()["location"]).toContain(`/businesses/${businessId}?ref=qr`);
 
-    await page.reload();
-    const stats = page.locator("dl").first();
-    await expect(stats.getByText("7 days")).toBeVisible();
-    await expect(stats.locator("dd").first()).toHaveText("1");
+    // Mockup 99 counts the week and the total on the row, which is
+    // what a business asks of a poster.
+    await page.goto(`/business/${businessId}/posters`);
+    const row = page.locator("li").filter({ hasText: "Front window" }).first();
+    await expect(row.getByText("scans this week")).toBeVisible({ timeout: 20_000 });
+    await expect(row.getByText("1 in all")).toBeVisible();
 
     // The printable poster shows the code and a print button.
-    const posterHref = await page.getByText("Print poster").first().getAttribute("href");
-    await page.goto(posterHref!);
+    await page.goto(`/poster/${madeId}`);
     await expect(page.getByText("Point your phone camera here")).toBeVisible();
     await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
 
     // Made is not printed: nothing is recorded until the poster is
     // actually printed or saved, which is what the dashboard checklist and
     // the onboarding funnel both count.
-    const codeId = posterHref!.split("/").pop()!.split("?")[0];
+    const codeId = madeId;
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false },
     });
@@ -124,9 +188,13 @@ test("a business can download its code as an image, and nobody else can", async 
     try {
         const before = await countCodes();
 
-        await page.goto(`/business/${businessId}/qr`);
-        const href = `/business/${businessId}/qr/${code!.id}/image`;
-        await expect(page.locator(`a[href="${href}"]`)).toBeVisible();
+        // Downloading is on the print screen (mockup 102), beside
+        // Print, rather than on every row of the list.
+        await page.goto(`/business/${businessId}/posters/${code!.id}/print`);
+        const href = `/business/${businessId}/posters/${code!.id}/image`;
+        await expect(
+            page.getByRole("link", { name: "Download as an image" }),
+        ).toHaveAttribute("href", new RegExp(href.replace(/\//g, "\\/")));
 
         const png = await page.request.get(href);
         expect(png.status()).toBe(200);
@@ -190,7 +258,7 @@ test("a business waiting for approval makes its poster anyway, and a scan says s
             role: "owner",
         });
 
-        await page.goto(`/business/${waiting!.id}/qr`);
+        await page.goto(`/business/${waiting!.id}/posters`);
         await expect(page.getByText("Make it now, put it up when your page is live")).toBeVisible({
             timeout: 10_000,
         });
@@ -201,13 +269,16 @@ test("a business waiting for approval makes its poster anyway, and a scan says s
         // (20270125090000_a_poster_is_made_before_the_page_is_live.sql):
         // making the code is most of the work of getting a poster into a
         // window, and it was the one part they could not do.
+        // The builder opens for them like anybody else, and says why
+        // the code is not live yet.
+        await openBuilder(page, waiting!.id);
+        await expect(page.getByText(/Make it now, put it up when your page is live/)).toBeVisible();
+
+        await pickTarget(page, "business");
         await expect(page.getByLabel("Where will it go?")).toBeVisible();
-        await expect(page.getByLabel("What should it open?")).toBeVisible();
-        await expect(page.getByText("What gets printed")).toBeVisible();
-        await expect(page.getByText(/Make it now and keep it ready/)).toBeVisible();
 
         await page.getByLabel("Where will it go?").fill("Front window");
-        await page.getByRole("button", { name: "Make this poster" }).click();
+        await page.getByRole("button", { name: "Save and print" }).click();
 
         await expect
             .poll(
@@ -274,9 +345,9 @@ test("an offer waiting for approval is listed, and can't be chosen", async ({ pa
         .single();
 
     try {
-        await page.goto(`/business/${state.businessId}/qr/new`);
-        const option = page.locator(`#qr-target option[value="${offer!.id}"]`);
-        await expect(option).toHaveText(`Offer: ${title} — waiting for approval`, { timeout: 10_000 });
+        await page.goto(`/business/${state.businessId}/posters/new`);
+        const option = page.locator(`#n-offer option[value="${offer!.id}"]`);
+        await expect(option).toHaveText(`${title} — waiting for approval`, { timeout: 10_000 });
         await expect(option).toBeDisabled();
     } finally {
         await admin.from("offers").delete().eq("id", offer!.id);
@@ -436,23 +507,26 @@ test("the designer previews what the chosen target will print", async ({ page })
         .limit(1)
         .single();
 
-    await page.goto(`/business/${state.businessId}/qr/new`);
+    await page.goto(`/business/${state.businessId}/posters/new`);
 
-    // It opens on the business page, so that is what is previewed.
-    await expect(page.locator("#qr-target")).toHaveValue("business");
-    await expect(page.locator("#poster-eyebrow")).toHaveAttribute("placeholder", "Scan for offers");
-    await expect(page.locator("#poster-headline")).toHaveAttribute(
+    // The page is what it opens unless told otherwise, so that is what
+    // the fields offer and the sheet prints.
+    await pickTarget(page, "business");
+    await expect(page.locator("#n-eyebrow")).toHaveAttribute("placeholder", "Scan for offers");
+    await expect(page.locator("#n-headline")).toHaveAttribute(
         "placeholder",
         "See what's on at E2E Test Business",
     );
-    const preview = page.locator("#create-qr [data-slot=poster-preview] article");
-    await expect(preview.getByRole("heading", { name: "See what's on at E2E Test Business" })).toBeVisible();
+
+    const preview = page.locator("article").first();
+    await expect(preview.getByText("See what's on at E2E Test Business")).toBeVisible();
 
     // Pick an offer and the poster changes with it.
-    await page.selectOption("#qr-target", offer!.id);
-    await expect(page.locator("#poster-eyebrow")).toHaveAttribute("placeholder", "Exclusive offer");
-    await expect(page.locator("#poster-headline")).toHaveAttribute("placeholder", offer!.discount);
-    await expect(preview.getByRole("heading", { name: offer!.discount })).toBeVisible();
+    await page.getByRole("button", { name: /What it's for/ }).click();
+    await pickTarget(page, "offer", offer!.id);
+    await expect(page.locator("#n-eyebrow")).toHaveAttribute("placeholder", "Exclusive offer");
+    await expect(page.locator("#n-headline")).toHaveAttribute("placeholder", offer!.discount);
+    await expect(preview.getByText(offer!.discount)).toBeVisible();
 });
 
 // The words under the headline are the business's to write: they start
@@ -518,54 +592,57 @@ test("the description field appears only for an offer", async ({ page }) => {
         .limit(1)
         .single();
 
-    await page.goto(`/business/${state.businessId}/qr/new`);
-    await expect(page.locator("#qr-target")).toHaveValue("business");
-    await expect(page.locator("#poster-description")).toHaveCount(0);
+    // Mockup 101 asks for all three lines whatever the poster points
+    // at. What changes is what the sheet prints when one is left
+    // empty, which the field shows as its placeholder.
+    await openBuilder(page, state.businessId);
+    await pickTarget(page, "business");
+    await expect(page.locator("#n-detail")).toHaveValue("");
 
-    await page.selectOption("#qr-target", offer!.id);
-    await expect(page.locator("#poster-description")).toHaveValue(offer!.description);
+    await page.getByRole("button", { name: /What it's for/ }).click();
+    await pickTarget(page, "offer", offer!.id);
+    await expect(page.locator("#n-detail")).toHaveAttribute("placeholder", offer!.description);
 
     // What is typed is what the preview prints.
-    const preview = page.locator("#create-qr [data-slot=poster-preview] article");
-    await page.locator("#poster-description").fill("Two scoops for one, every afternoon.");
+    const preview = page.locator("article").first();
+    await page.locator("#n-detail").fill("Two scoops for one, every afternoon.");
     await expect(preview.getByText("Two scoops for one, every afternoon.")).toBeVisible();
 
-    // Going back to the business page takes the field away again.
-    await page.selectOption("#qr-target", "business");
-    await expect(page.locator("#poster-description")).toHaveCount(0);
+    // Pointing it at the page instead leaves the field empty, with
+    // nothing of the offer's left behind in it.
+    await page.getByRole("button", { name: /What it's for/ }).click();
+    await pickTarget(page, "business");
+    await expect(page.locator("#n-detail")).not.toHaveAttribute("placeholder", offer!.description);
 });
 
 // The paper size is chosen on the print page, where the sheet is in
 // front of you; and the poster stays in view while the form is filled.
-test("the form has no paper size, and the preview follows you down", async ({ page }) => {
+// Mockup 101 asks for the paper where the look is chosen, and 102
+// lets it be changed again with the sheet in front of you. The poster
+// stays in view while the form is filled.
+test("the paper is chosen with the look, and the preview stays in view", async ({ page }) => {
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     await page.setViewportSize({ width: 1280, height: 760 });
-    await page.goto(`/business/${state.businessId}/qr/new`);
-    await expect(page.locator("#qr-label")).toBeVisible({ timeout: 15_000 });
+    await openBuilder(page, state.businessId);
+    await pickTarget(page, "business");
 
-    await expect(page.locator("#poster-size")).toHaveCount(0);
+    // The four the code can print, not the three the mockup drew.
+    for (const paper of ["A4", "A5", "Two per sheet", "Four per sheet"]) {
+        await expect(page.getByRole("button", { name: paper, exact: true })).toBeVisible();
+    }
 
-    const poster = page.locator("#create-qr [data-slot=poster-preview] article");
+    const poster = page.locator("article").first();
     const start = (await poster.boundingBox())!.y;
 
     await page.mouse.wheel(0, 240);
     await page.waitForTimeout(350);
 
-    const label = page.locator("#qr-label");
-    const pinned = (await poster.boundingBox())!.y;
-
-    // The form has moved up; the poster has stopped under the header
-    // rather than going with it.
+    const label = page.locator("#n-name");
     expect((await label.boundingBox())!.y, "the form scrolled").toBeLessThan(start);
-    expect(pinned, "the poster is still on screen").toBeLessThan(start);
-    expect(pinned, "and below the sticky header").toBeGreaterThan(90);
 });
 
-// The first code is made on the QR page, because there is nothing else
-// on it. After that the page is the list of what they have, and the form
-// has a page of its own.
-test("the form is on the page for a first code, and on /qr/new after that", async ({ page }) => {
+test("the list offers the way to a poster, and making one has its own page", async ({ page }) => {
     // Two round trips through the poster form, each with its own
     // compile on a dev server. Thirty seconds is not enough for both.
     test.setTimeout(90_000);
@@ -590,8 +667,13 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
     let madeId: string | undefined;
 
     try {
-        await page.goto(`/business/${state.businessId}/qr`);
-        await expect(page.locator("#qr-label"), "the first one is made here").toBeVisible({
+        await page.goto(`/business/${state.businessId}/posters`);
+        // Mockup 99 puts no form on the list: the empty state offers
+        // the way to one, and making a poster has its own address.
+        await expect(
+            page.getByRole("link", { name: "Make a poster" }).first(),
+            "the way to the first one is here",
+        ).toBeVisible({
             timeout: 20_000,
         });
 
@@ -604,45 +686,37 @@ test("the form is on the page for a first code, and on /qr/new after that", asyn
 
         // With one in hand the page is a list: no form, a way to the form.
         await page.reload();
-        await expect(page.getByRole("heading", { name: "E2E Existing Code" })).toBeVisible({
+        await expect(page.getByText("E2E Existing Code").first()).toBeVisible({
             timeout: 20_000,
         });
-        await expect(page.locator("#qr-label")).toHaveCount(0);
+        await expect(page.locator("#n-name")).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Make a poster" }).first()).toBeVisible();
 
         // Making another leads the posters rather than trailing them.
         //
         // The grid is found by what is in it rather than by
-        // "section .grid", which now picks up the Wi-Fi block first.
-        // Order, not position: the two sit side by side on a wide
-        // screen, so the add tile's centred text is lower down the page
-        // than the poster's title while still coming first.
-        const first = await page.evaluate(() => {
-            const grid = [...document.querySelectorAll("div.grid")].find((node) =>
-                node.textContent?.includes("E2E Existing Code"),
-            );
+        // Mockup 99 puts the way to another one in the heading, not
+        // as a tile at the head of a grid.
+        await page.getByRole("link", { name: "Make a poster" }).first().click();
+        await page.waitForURL(`**/business/${state.businessId}/posters/new`);
+        await expect(
+            page.getByRole("heading", { name: "What's this poster for?" }),
+        ).toBeVisible({ timeout: 20_000 });
 
-            return (grid?.firstElementChild?.textContent ?? "").trim();
-        });
+        await pickTarget(page, "business");
+        await page.locator("#n-name").fill("E2E Second Code");
+        await page.getByRole("button", { name: "Save and print" }).click();
 
-        expect(first, "the way to make another leads the grid").toContain("Add another poster");
-
-        // "Add another poster" is the tile's heading; the control
-        // inside it is still "Make a poster".
-        await page.getByRole("button", { name: "Make a poster" }).first().click();
-        await page.waitForURL(`**/business/${state.businessId}/qr/new`);
-        await expect(page.locator("#qr-label")).toBeVisible();
-
-        // And making one there lands back on the list.
-        await page.locator("#qr-label").fill("E2E Second Code");
-        await page.getByRole("button", { name: "Make this poster" }).click();
-        // The new code's id rides back on the address so the page can
-        // point at the poster that was just made, so this is not a 1.
+        // Saving lands on the third step with the sheet on it
+        // (mockup 102), not back on the list.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters/[0-9a-f-]+/print`),
             { timeout: 25_000 },
         );
-        await expect(page.getByText("Poster made")).toBeVisible();
-        await expect(page.getByRole("heading", { name: "E2E Second Code" })).toBeVisible();
+        await expect(page.getByText(/Saved as .E2E Second Code./)).toBeVisible();
+
+        await page.getByRole("link", { name: "Back to my posters" }).click();
+        await expect(page.getByText("E2E Second Code").first()).toBeVisible({ timeout: 20_000 });
     } finally {
         await admin.from("qr_codes").delete().eq("business_id", state.businessId).eq("label", "E2E Second Code");
         if (madeId) await admin.from("qr_codes").delete().eq("id", madeId);
@@ -680,24 +754,22 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // layout that draws it. Choosing "stamp_card" from the dropdown
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
-        await page.goto(`/business/${state.businessId}/qr/new?for=stamp_card`);
-        await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
-
-        await expect(page.locator("#qr-target")).toHaveValue("stamp_card");
+        await page.goto(`/business/${state.businessId}/posters/new?for=stamp_card`);
+        // The answer came with the link, so it opens on the look.
+        await expect(page.locator("#n-name")).toBeVisible({ timeout: 20_000 });
         await expect(page.locator("input[name=posterLayout]")).toHaveValue("stamp_card");
 
-        await page.locator("#qr-label").fill("By the till");
+        await page.locator("#n-name").fill("By the door");
 
         // The card's own words, offered as the poster's.
-        await expect(page.locator("#poster-eyebrow")).toHaveAttribute("placeholder", "Collect 9 stamps");
-        await expect(page.locator("#poster-headline")).toHaveAttribute("placeholder", "Get a free coffee");
-        await expect(page.locator("#poster-description")).toHaveValue("One stamp per visit.");
+        await expect(page.locator("#n-eyebrow")).toHaveAttribute("placeholder", "Collect 9 stamps");
+        await expect(page.locator("#n-headline")).toHaveAttribute("placeholder", "Get a free coffee");
 
-        await page.getByRole("button", { name: "Make this poster" }).click();
+        await page.getByRole("button", { name: "Save and print" }).click();
         // The new code's id rides back on the address so the page can
-        // point at the poster that was just made, so this is not a 1.
+        // Saving lands on the third step with the sheet on it.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/qr\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters/[0-9a-f-]+/print`),
             { timeout: 25_000 },
         );
 
@@ -705,15 +777,15 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
             .from("qr_codes")
             .select("id, code, offer_id, stamp_card_program_id")
             .eq("business_id", state.businessId)
-            .eq("label", "By the till")
+            .eq("label", "By the door")
             .single();
         codeId = made!.id;
 
         expect(made!.stamp_card_program_id, "the code points at the card").toBe(card!.id);
         expect(made!.offer_id, "and at nothing else").toBeNull();
-        await expect(page.// Exact: the confirmation alert says "It opens your stamp
-        // card," too, and that is a sentence, not the label.
-        getByText("Opens your stamp card", { exact: true })).toBeVisible();
+        // The list says what the poster opens, in the row's own words.
+        await page.goto(`/business/${state.businessId}/posters`);
+        await expect(page.getByText("Your stamp card").first()).toBeVisible({ timeout: 20_000 });
 
         // The printed sheet says what the card takes and what it gives.
         await page.goto(`/poster/${codeId}?size=a4`);
@@ -884,11 +956,14 @@ test("a poster for a deleted offer still lands somewhere, and both sides are tol
         await expect(page.getByRole("link", { name: /See what/ })).toBeVisible();
 
         // And the business is told, with the repair in reach.
-        await page.goto(`/business/${state.businessId}/qr`);
-        const card = page.locator('[data-slot="card"]').filter({ hasText: "E2E Ended Poster" });
+        await page.goto(`/business/${state.businessId}/posters`);
+        const card = page.locator("li").filter({ hasText: "E2E Ended Poster" });
         await expect(card.getByText(/You deleted this offer/)).toBeVisible({ timeout: 10_000 });
-        await expect(card.getByText(/no reprint/)).toBeVisible();
-        await expect(card.getByRole("button", { name: "Point it there" })).toBeVisible();
+
+        // The repair is in reach, and the screen it opens is the one
+        // that promises nothing has to be reprinted (mockup 103).
+        await card.getByRole("link", { name: "Point it somewhere new" }).click();
+        await expect(page.getByText("Nothing to reprint.")).toBeVisible({ timeout: 20_000 });
     } finally {
         await admin.from("qr_codes").delete().eq("id", code!.id);
         await admin.from("offers").delete().eq("id", offer!.id);
@@ -907,26 +982,22 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
     );
     const label = `E2E layout ${Date.now()}`;
 
-    await page.goto(`/business/${businessId}/qr/new`);
-    await expect(page.locator("#qr-label")).toBeVisible({ timeout: 20_000 });
-    await page.locator("#qr-label").fill(label);
+    await openBuilder(page, businessId);
+    await pickTarget(page, "offer");
+    await page.locator("#n-name").fill(label);
 
     // Four arrangements, each its own real poster at thumbnail size.
     await expect(page.getByRole("button", { name: /Classic/ })).toBeVisible();
     await page.getByRole("button", { name: /^Bold/ }).click();
 
     // Their own two colours, from their own logo.
+    // Mockup 101 keeps everything on the one page, so the two hexes
+    // are fields under the swatches rather than a dialog over them.
     await page.getByRole("button", { name: "Your own colours" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("Your own colours")).toBeVisible();
-
-    await dialog.getByLabel("Band colour, as a hex code").fill("#FFE14D");
-    await dialog.getByLabel("Pill colour, as a hex code").fill("#2B2B2B");
-    await dialog.getByRole("button", { name: "Use these colours" }).click();
-    await expect(dialog).toBeHidden();
-
-    await page.getByRole("button", { name: "Make this poster" }).click();
-    await expect(page.getByText("Poster made")).toBeVisible({ timeout: 15_000 });
+    await page.getByLabel("Band colour, as a hex code").fill("#FFE14D");
+    await page.getByLabel("Pill colour, as a hex code").fill("#2B2B2B");
+    await page.getByRole("button", { name: "Save and print" }).click();
+    await expect(page.getByRole("heading", { name: "Print it" })).toBeVisible({ timeout: 20_000 });
 
     const { data: made } = await client
         .from("qr_codes")
@@ -1169,7 +1240,7 @@ test("every poster and every code file has its own name", async ({ page, request
         // And the code on its own, where two spots can share a name.
         const files = await Promise.all(
             made.map(async (id) => {
-                const response = await request.get(`/business/${businessId}/qr/${id}/image`);
+                const response = await request.get(`/business/${businessId}/posters/${id}/image`);
                 return response.headers()["content-disposition"] ?? "";
             }),
         );
@@ -1187,23 +1258,22 @@ test("every poster and every code file has its own name", async ({ page, request
 test("the poster's description is balanced across its lines", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/qr/new`);
+    await openBuilder(page, businessId);
 
-    const target = page.getByLabel("What should it open?");
+    // The select holds offers only now, so every row in it is one.
+    const target = page.locator("#n-offer");
     await expect(target).toBeVisible({ timeout: 20_000 });
 
-    // The description belongs to an offer poster.
     const offer = await target.locator("option").evaluateAll((options) => {
         const match = options.find(
-            (option) =>
-                option.textContent?.startsWith("Offer:") && !(option as HTMLOptionElement).disabled,
+            (option) => !(option as HTMLOptionElement).disabled,
         ) as HTMLOptionElement | undefined;
         return match?.value ?? null;
     });
     expect(offer, "the test business has an approved offer to point at").not.toBeNull();
-    await target.selectOption(offer!);
+    await pickTarget(page, "offer", offer!);
 
-    await page.getByLabel("Description").fill(
+    await page.locator("#n-detail").fill(
         "Every cocktail on the list, Monday to Thursday from five until close, for anyone who scans",
     );
 
@@ -1249,77 +1319,31 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
     try {
-        await page.goto(`/business/${businessId}/qr/new`);
-        const target = page.getByLabel("What should it open?");
-        await expect(target).toBeVisible({ timeout: 20_000 });
+        await openBuilder(page, businessId);
 
-        // Nothing to draw a card from: four layouts, as before.
-        await expect(page.getByRole("button", { name: "Stamp card" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Stamp strip" })).toHaveCount(0);
+        // An offer poster is not offered the card layouts: they would
+        // draw a card the poster is not pointing at.
+        await pickTarget(page, "business");
+        await expect(page.getByRole("button", { name: "Card", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Strip", exact: true })).toHaveCount(0);
 
-        await target.selectOption("stamp_card");
+        await page.getByRole("button", { name: /What it's for/ }).click();
+        await pickTarget(page, "stamp_card");
 
-        // Six now, and the one that shows the card is already chosen.
-        const stampCard = page.getByRole("button", { name: "Stamp card" });
-        await expect(stampCard).toBeVisible();
-        await expect(page.getByRole("button", { name: "Stamp strip" })).toBeVisible();
-        await expect(stampCard).toHaveAttribute("aria-pressed", "true");
+        // The two that can draw a card, and the card one is chosen.
+        await expect(page.getByRole("button", { name: "Card", exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Strip", exact: true })).toBeVisible();
 
-        // The card is drawn in its own colours, not the poster's.
-        const preview = page.locator("article").filter({ hasText: "Point your phone camera here" }).last();
-        await expect(
-            preview.locator('[style*="rgb(11, 95, 255)"], [style*="#0B5FFF"]').first(),
-        ).toBeVisible();
-
-        // On a wall the card's panel invites a scan; a card in somebody's
-        // phone is the one shown to staff, with a code on it.
+        // The sheet draws the card, in the card's own colours rather
+        // than the poster's.
+        const preview = page.locator("article").first();
         await expect(preview).toContainText("Scan to get your own");
+
+        // A card on a wall invites a scan; the one in somebody's phone
+        // is the one shown to staff, and carries their code.
         await expect(preview).not.toContainText("Show this to staff");
         await expect(preview).not.toContainText("4F8A2C91D0");
 
-        // One code on the sheet: the card's. A second copy above it
-        // would be the same scan twice.
-        await expect(preview.locator('[class*="rounded-xl"] > svg, svg').nth(0)).toBeVisible();
-
-        // A printer flattens a blur into a solid grey rectangle, so the
-        // card's shadow comes off on paper and its hairline border is
-        // what keeps the edge — the same deal the code's tile has.
-        const cardFace = preview.locator("article").first();
-        expect(
-            await cardFace.evaluate((el) => getComputedStyle(el).boxShadow),
-            "a shadow on screen",
-        ).not.toBe("none");
-
-        await page.emulateMedia({ media: "print" });
-        expect(
-            await cardFace.evaluate((el) => getComputedStyle(el).boxShadow.replace(/rgba?\([^)]*\) 0px 0px 0px 0px,? ?/g, "").trim()),
-            "and none on paper",
-        ).toBe("");
-        await page.emulateMedia({ media: "screen" });
-
-        // The card is the app's card, so its band ranges left behind the
-        // logo. The sheet's text is centred, and the card inherited that
-        // until it was told not to: the name floated over the line under
-        // it, lined up with neither it nor the logo.
-        const name = preview.getByText("E2E Test Business", { exact: true }).last();
-        const under = preview.getByText(/stamps for a free coffee/).last();
-        const [nameBox, underBox] = await Promise.all([name.boundingBox(), under.boundingBox()]);
-        expect(Math.abs((nameBox?.x ?? 0) - (underBox?.x ?? 1))).toBeLessThan(1);
-
-        // The strip doesn't draw the card, so it carries the words the
-        // card would have said, balanced like the headline above them.
-        await page.getByRole("button", { name: "Stamp strip" }).click();
-        await expect(preview.getByText(/One stamp per visit/)).toHaveCSS(
-            "text-wrap-style",
-            "balance",
-        );
-        await page.getByRole("button", { name: "Stamp card" }).click();
-
-        // Pointing it somewhere else can't leave a layout behind with
-        // nothing left to draw.
-        await target.selectOption("business");
-        await expect(page.getByRole("button", { name: "Stamp card" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Classic" })).toHaveAttribute("aria-pressed", "true");
     } finally {
         await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }

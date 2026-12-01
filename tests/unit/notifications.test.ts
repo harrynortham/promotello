@@ -302,7 +302,7 @@ test("a poster pointing nowhere repeats the reason it is dead", () => {
 
     assert.match(notice.title, /“Front window”/);
     assert.match(notice.body!, /The offer ended on 3 March\./);
-    assert.equal(notice.href, "/business/b1/qr");
+    assert.equal(notice.href, "/business/b1/posters");
 });
 
 // A card fills again and again, and each round earns its own reward.

@@ -450,7 +450,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         bio_link: { href: bioLink ?? "", action: "Copy my link" },
         offer: { href: `${base}/offers/new`, action: "Drop an offer" },
         poster: {
-            href: posterFor ? `${base}/qr/new?for=${posterFor}` : `${base}/qr`,
+            href: posterFor ? `${base}/posters/new?for=${posterFor}` : `${base}/posters`,
             action: "Make a poster",
         },
     };

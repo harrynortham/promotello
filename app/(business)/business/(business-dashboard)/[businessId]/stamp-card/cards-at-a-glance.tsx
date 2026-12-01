@@ -145,7 +145,7 @@ export function CardsAtAGlance({
                                     <Pill href={`${base}/${onOffer.id}/edit#look`}>Change the look</Pill>
                                 </>
                             )}
-                            <Pill href={`/business/${businessId}/qr/new?for=stamp_card`}>Get the poster</Pill>
+                            <Pill href={`/business/${businessId}/posters/new?for=stamp_card`}>Get the poster</Pill>
                             {canManage && (
                                 <Pill href={`${base}/${onOffer.id}/edit#stop`}>Stop handing it out</Pill>
                             )}

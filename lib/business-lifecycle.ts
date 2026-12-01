@@ -190,14 +190,14 @@ function setupSteps(businessId: string, hasPro: boolean, hasStampCard = false): 
                 key: "poster" as const,
                 label: "Put your stamp card in the window",
                 why: "A poster by the counter puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
-                path: `${base}/qr/new?for=stamp_card`,
+                path: `${base}/posters/new?for=stamp_card`,
                 action: "Get your poster",
             }
             : {
                 key: "poster" as const,
                 label: "Put up your QR poster",
                 why: "A poster in your window or by the counter is how passers-by find your offers. Printing it is the step that counts — a code in your dashboard has never been in a window.",
-                path: `${base}/qr`,
+                path: `${base}/posters`,
                 action: "Get your poster",
             },
     ];
@@ -741,7 +741,7 @@ export function lifecycleEmail(
             ],
             action: d.has_poster
                 ? { label: "Open your dashboard", url: dashboard }
-                : { label: "Get your poster", url: absoluteUrl(`/business/${due.business_id}/qr`) },
+                : { label: "Get your poster", url: absoluteUrl(`/business/${due.business_id}/posters`) },
             ...tipsFooter(optOutToken),
         });
 
@@ -952,7 +952,7 @@ export function trialStartedEmail(
                 : "Start with your stamp card: choose a reward, like a free coffee after nine, then put your QR poster by the counter so customers can join.",
         ],
         action: hasStampCard
-            ? { label: "Get your poster", url: absoluteUrl(`${base}/qr`) }
+            ? { label: "Get your poster", url: absoluteUrl(`${base}/posters`) }
             : { label: "Set up your stamp card", url: absoluteUrl(`${base}/stamp-card`) },
         footer: `You're getting this because ${business.name} started a Promotello free trial.`,
     });

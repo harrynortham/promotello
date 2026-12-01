@@ -133,7 +133,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                 </Button>
 
                 <Button
-                    render={offer.plan_paused_at ? undefined : <Link href={`${base}/qr?for=${offer.id}`} />}
+                    render={offer.plan_paused_at ? undefined : <Link href={`${base}/posters?for=${offer.id}`} />}
                     nativeButton={!offer.plan_paused_at ? false : true}
                     disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"

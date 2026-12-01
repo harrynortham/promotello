@@ -202,7 +202,7 @@ async function Poster({ params, searchParams }: PageProps) {
             `}</style>
 
             <PrintToolbar
-                backHref={`/business/${qr.business_id}/qr`}
+                backHref={`/business/${qr.business_id}/posters`}
                 codeId={qr.id}
                 size={size.value}
                 sizeHrefs={{

@@ -1196,7 +1196,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         // before this one existed sends them to a form set to the
         // business page, which is the choice they just made.
         await expect(
-            page.locator(`a[href="/business/${businessId}/qr/new?for=stampCard"]`),
+            page.locator(`a[href="/business/${businessId}/posters/new?for=stampCard"]`),
         ).toBeVisible();
 
         // A poster aimed at the business page is not a way into the card,
@@ -1226,7 +1226,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
 });
 
 // A card that outlived the plan that bought it. Every other screen knew:
-// customers were told "Not taking new members", /qr explained it per
+// customers were told "Not taking new members", /posters explained it per
 // poster. The page named after the card said "On offer", counted its
 // members and offered a stamp box — so a business wondering why nobody
 // new was joining looked here first and was told everything was fine.

@@ -149,7 +149,7 @@ test.describe("business setup and trial emails", () => {
             "a@b.c",
         )!;
         expect(withCard.subject).toMatch(/^Put your stamp card in the window/);
-        expect(withCard.text).toContain(`/business/${businessId}/qr/new?for=stamp_card`);
+        expect(withCard.text).toContain(`/business/${businessId}/posters/new?for=stamp_card`);
     });
 
     test("the welcome email explains approval only while the business is waiting", async () => {
@@ -238,7 +238,7 @@ test.describe("business setup and trial emails", () => {
         expect(interest.text).toContain("3 vouchers have been claimed");
         expect(interest.text).not.toContain("40 page views");
         const quiet = lifecycleEmail(due("results", { has_poster: false }), "a@b.c")!;
-        expect(quiet.text).toContain(`/business/${businessId}/qr`);
+        expect(quiet.text).toContain(`/business/${businessId}/posters`);
 
         const checkIn = lifecycleEmail(due("check_in"), "a@b.c")!;
         expect(checkIn.senderName).toBe("Harry");
@@ -282,7 +282,7 @@ test.describe("business setup and trial emails", () => {
         const growth = trialStartedEmail(business, { tier: "growth", trialEnd: "2026-12-01T12:00:00Z", hasStampCard: true }, "a@b.c");
         expect(growth.subject).toBe("Your Growth trial has started");
         expect(growth.text).toContain("With Growth");
-        expect(growth.text).toContain(`/business/${businessId}/qr`);
+        expect(growth.text).toContain(`/business/${businessId}/posters`);
     });
 
     test("businesses that signed up long ago get no setup emails", async () => {
