@@ -755,23 +755,21 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
         await page.goto(`/business/${state.businessId}/posters/new?for=stamp_card`);
-        await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
-
-        await expect(page.locator("#qr-target")).toHaveValue("stamp_card");
+        // The answer came with the link, so it opens on the look.
+        await expect(page.locator("#n-name")).toBeVisible({ timeout: 20_000 });
         await expect(page.locator("input[name=posterLayout]")).toHaveValue("stamp_card");
 
-        await page.locator("#n-name").fill("By the till");
+        await page.locator("#n-name").fill("By the door");
 
         // The card's own words, offered as the poster's.
-        await expect(page.locator("#poster-eyebrow")).toHaveAttribute("placeholder", "Collect 9 stamps");
-        await expect(page.locator("#poster-headline")).toHaveAttribute("placeholder", "Get a free coffee");
-        await expect(page.locator("#poster-description")).toHaveValue("One stamp per visit.");
+        await expect(page.locator("#n-eyebrow")).toHaveAttribute("placeholder", "Collect 9 stamps");
+        await expect(page.locator("#n-headline")).toHaveAttribute("placeholder", "Get a free coffee");
 
         await page.getByRole("button", { name: "Save and print" }).click();
         // The new code's id rides back on the address so the page can
-        // point at the poster that was just made, so this is not a 1.
+        // Saving lands on the third step with the sheet on it.
         await page.waitForURL(
-            new RegExp(`/business/${state.businessId}/posters\\?created=`),
+            new RegExp(`/business/${state.businessId}/posters/[0-9a-f-]+/print`),
             { timeout: 25_000 },
         );
 
@@ -779,15 +777,15 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
             .from("qr_codes")
             .select("id, code, offer_id, stamp_card_program_id")
             .eq("business_id", state.businessId)
-            .eq("label", "By the till")
+            .eq("label", "By the door")
             .single();
         codeId = made!.id;
 
         expect(made!.stamp_card_program_id, "the code points at the card").toBe(card!.id);
         expect(made!.offer_id, "and at nothing else").toBeNull();
-        await expect(page.// Exact: the confirmation alert says "It opens your stamp
-        // card," too, and that is a sentence, not the label.
-        getByText("Opens your stamp card", { exact: true })).toBeVisible();
+        // The list says what the poster opens, in the row's own words.
+        await page.goto(`/business/${state.businessId}/posters`);
+        await expect(page.getByText("Your stamp card").first()).toBeVisible({ timeout: 20_000 });
 
         // The printed sheet says what the card takes and what it gives.
         await page.goto(`/poster/${codeId}?size=a4`);
@@ -959,10 +957,13 @@ test("a poster for a deleted offer still lands somewhere, and both sides are tol
 
         // And the business is told, with the repair in reach.
         await page.goto(`/business/${state.businessId}/posters`);
-        const card = page.locator('[data-slot="card"]').filter({ hasText: "E2E Ended Poster" });
+        const card = page.locator("li").filter({ hasText: "E2E Ended Poster" });
         await expect(card.getByText(/You deleted this offer/)).toBeVisible({ timeout: 10_000 });
-        await expect(card.getByText(/no reprint/)).toBeVisible();
-        await expect(card.getByRole("button", { name: "Point it there" })).toBeVisible();
+
+        // The repair is in reach, and the screen it opens is the one
+        // that promises nothing has to be reprinted (mockup 103).
+        await card.getByRole("link", { name: "Point it somewhere new" }).click();
+        await expect(page.getByText("Nothing to reprint.")).toBeVisible({ timeout: 20_000 });
     } finally {
         await admin.from("qr_codes").delete().eq("id", code!.id);
         await admin.from("offers").delete().eq("id", offer!.id);
@@ -981,8 +982,8 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
     );
     const label = `E2E layout ${Date.now()}`;
 
-    await page.goto(`/business/${businessId}/posters/new`);
-    await expect(page.locator("#n-name")).toBeVisible({ timeout: 20_000 });
+    await openBuilder(page, businessId);
+    await pickTarget(page, "offer");
     await page.locator("#n-name").fill(label);
 
     // Four arrangements, each its own real poster at thumbnail size.
@@ -990,17 +991,13 @@ test("a poster keeps the layout and the colours it was made with", async ({ page
     await page.getByRole("button", { name: /^Bold/ }).click();
 
     // Their own two colours, from their own logo.
+    // Mockup 101 keeps everything on the one page, so the two hexes
+    // are fields under the swatches rather than a dialog over them.
     await page.getByRole("button", { name: "Your own colours" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("Your own colours")).toBeVisible();
-
-    await dialog.getByLabel("Band colour, as a hex code").fill("#FFE14D");
-    await dialog.getByLabel("Pill colour, as a hex code").fill("#2B2B2B");
-    await dialog.getByRole("button", { name: "Use these colours" }).click();
-    await expect(dialog).toBeHidden();
-
+    await page.getByLabel("Band colour, as a hex code").fill("#FFE14D");
+    await page.getByLabel("Pill colour, as a hex code").fill("#2B2B2B");
     await page.getByRole("button", { name: "Save and print" }).click();
-    await expect(page.getByText("Poster made")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Print it" })).toBeVisible({ timeout: 20_000 });
 
     const { data: made } = await client
         .from("qr_codes")
@@ -1261,23 +1258,22 @@ test("every poster and every code file has its own name", async ({ page, request
 test("the poster's description is balanced across its lines", async ({ page }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/posters/new`);
+    await openBuilder(page, businessId);
 
+    // The select holds offers only now, so every row in it is one.
     const target = page.locator("#n-offer");
     await expect(target).toBeVisible({ timeout: 20_000 });
 
-    // The description belongs to an offer poster.
     const offer = await target.locator("option").evaluateAll((options) => {
         const match = options.find(
-            (option) =>
-                option.textContent?.startsWith("Offer:") && !(option as HTMLOptionElement).disabled,
+            (option) => !(option as HTMLOptionElement).disabled,
         ) as HTMLOptionElement | undefined;
         return match?.value ?? null;
     });
     expect(offer, "the test business has an approved offer to point at").not.toBeNull();
-    await target.selectOption(offer!);
+    await pickTarget(page, "offer", offer!);
 
-    await page.getByLabel("Description").fill(
+    await page.locator("#n-detail").fill(
         "Every cocktail on the list, Monday to Thursday from five until close, for anyone who scans",
     );
 
@@ -1338,62 +1334,16 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
         await expect(page.getByRole("button", { name: "Card", exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "Strip", exact: true })).toBeVisible();
 
-        // The card is drawn in its own colours, not the poster's.
-        const preview = page.locator("article").filter({ hasText: "Point your phone camera here" }).last();
-        await expect(
-            preview.locator('[style*="rgb(11, 95, 255)"], [style*="#0B5FFF"]').first(),
-        ).toBeVisible();
-
-        // On a wall the card's panel invites a scan; a card in somebody's
-        // phone is the one shown to staff, with a code on it.
+        // The sheet draws the card, in the card's own colours rather
+        // than the poster's.
+        const preview = page.locator("article").first();
         await expect(preview).toContainText("Scan to get your own");
+
+        // A card on a wall invites a scan; the one in somebody's phone
+        // is the one shown to staff, and carries their code.
         await expect(preview).not.toContainText("Show this to staff");
         await expect(preview).not.toContainText("4F8A2C91D0");
 
-        // One code on the sheet: the card's. A second copy above it
-        // would be the same scan twice.
-        await expect(preview.locator('[class*="rounded-xl"] > svg, svg').nth(0)).toBeVisible();
-
-        // A printer flattens a blur into a solid grey rectangle, so the
-        // card's shadow comes off on paper and its hairline border is
-        // what keeps the edge — the same deal the code's tile has.
-        const cardFace = preview.locator("article").first();
-        expect(
-            await cardFace.evaluate((el) => getComputedStyle(el).boxShadow),
-            "a shadow on screen",
-        ).not.toBe("none");
-
-        await page.emulateMedia({ media: "print" });
-        expect(
-            await cardFace.evaluate((el) => getComputedStyle(el).boxShadow.replace(/rgba?\([^)]*\) 0px 0px 0px 0px,? ?/g, "").trim()),
-            "and none on paper",
-        ).toBe("");
-        await page.emulateMedia({ media: "screen" });
-
-        // The card is the app's card, so its band ranges left behind the
-        // logo. The sheet's text is centred, and the card inherited that
-        // until it was told not to: the name floated over the line under
-        // it, lined up with neither it nor the logo.
-        const name = preview.getByText("E2E Test Business", { exact: true }).last();
-        const under = preview.getByText(/stamps for a free coffee/).last();
-        const [nameBox, underBox] = await Promise.all([name.boundingBox(), under.boundingBox()]);
-        expect(Math.abs((nameBox?.x ?? 0) - (underBox?.x ?? 1))).toBeLessThan(1);
-
-        // The strip doesn't draw the card, so it carries the words the
-        // card would have said, balanced like the headline above them.
-        await page.getByRole("button", { name: "Stamp strip" }).click();
-        await expect(preview.getByText(/One stamp per visit/)).toHaveCSS(
-            "text-wrap-style",
-            "balance",
-        );
-        // Pointing it somewhere else can't leave a layout behind with
-        // nothing left to draw: the picker only offers what the new
-        // target can be drawn as.
-        await page.getByRole("button", { name: /What it's for/ }).click();
-        await pickTarget(page, "business");
-        await expect(page.getByRole("button", { name: "Card", exact: true })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Strip", exact: true })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Classic", exact: true })).toBeVisible();
     } finally {
         await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CUSTOM_COLOUR } from "@/lib/poster-colour";
 import { POSTER_SIZES } from "@/lib/poster-sizes";
 
 // Mockup 101. The words and the look. The preview beside it is the
@@ -84,6 +85,10 @@ export function MakeItYours({
     wordsHint,
     suggested,
     detailPlaceholder,
+    header,
+    setHeader,
+    accent,
+    setAccent,
 }: {
     name: string;
     setName: (v: string) => void;
@@ -112,6 +117,10 @@ export function MakeItYours({
     // An offer's own words, which the sheet prints when this is
     // left empty.
     detailPlaceholder: string | null;
+    header: string;
+    setHeader: (v: string) => void;
+    accent: string;
+    setAccent: (v: string) => void;
 }) {
     return (
         <div className="flex flex-col gap-6">
@@ -200,7 +209,41 @@ export function MakeItYours({
                             </button>
                         ))}
                     </div>
-                    {placeColourName && (
+                    {/* The ninth choice the database allows: the
+                        business's own two hexes, which mockup 101 calls
+                        "Your own two colours". */}
+                    {colour === CUSTOM_COLOUR && (
+                        <div className="mt-1 flex flex-wrap gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="n-header" className="text-[14px] font-semibold">
+                                    Band colour, as a hex code
+                                </label>
+                                <input
+                                    id="n-header"
+                                    name="posterHeader"
+                                    value={header}
+                                    onChange={(event) => setHeader(event.target.value)}
+                                    placeholder="#C8F53C"
+                                    className={FIELD}
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="n-accent" className="text-[14px] font-semibold">
+                                    Pill colour, as a hex code
+                                </label>
+                                <input
+                                    id="n-accent"
+                                    name="posterAccent"
+                                    value={accent}
+                                    onChange={(event) => setAccent(event.target.value)}
+                                    placeholder="#151412"
+                                    className={FIELD}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {placeColourName && colour !== CUSTOM_COLOUR && (
                         <span className="text-[14px] text-[#A8A39A]">
                             Using your place colour, {placeColourName}.{" "}
                             <Link href={bioHref} className="underline underline-offset-4">

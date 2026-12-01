@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CUSTOM_COLOUR } from "@/lib/poster-colour";
 import { CARD_COLOURS } from "@/lib/stamp-card-design";
 import { createQrCode } from "./actions";
 import { MakeItYours, type LayoutChoice } from "./make-it-yours";
@@ -32,8 +33,10 @@ export function NewPoster({
     wordsFor,
     preview,
     businessName,
+    asked,
     notLiveYet,
     card,
+    cardId,
     previewCard,
     offerWords,
 }: {
@@ -51,8 +54,11 @@ export function NewPoster({
     // the work of getting one into a window, and it was the one part a
     // business waiting could not do
     // (20270125090000_a_poster_is_made_before_the_page_is_live.sql).
+    // What the link that opened this already decided.
+    asked: string | null;
     notLiveYet: boolean;
     card: { stamps_required: number; reward: string } | null;
+    cardId: string | null;
     // The card as the stamp layouts draw it, and each offer's own
     // words, so the sheet changes with the choice rather than always
     // showing the first offer.
@@ -61,9 +67,16 @@ export function NewPoster({
 }) {
     const base = `/business/${businessId}/posters`;
 
-    const [step, setStep] = useState<0 | 1>(0);
-    const [target, setTarget] = useState(options.find((one) => !one.blocked)?.value ?? "business");
-    const [offerId, setOfferId] = useState(offers[0]?.id ?? "");
+    // Arriving with the answer means the first step is already
+    // answered, so the builder opens on the look.
+    const askedOffer = asked && offers.some((one) => one.id === asked) ? asked : null;
+    const askedTarget = askedOffer ? "offer" : asked;
+
+    const [step, setStep] = useState<0 | 1>(askedTarget ? 1 : 0);
+    const [target, setTarget] = useState(
+        askedTarget ?? options.find((one) => !one.blocked)?.value ?? "business",
+    );
+    const [offerId, setOfferId] = useState(askedOffer ?? offers[0]?.id ?? "");
     const [name, setName] = useState("");
     const [eyebrow, setEyebrow] = useState("");
     const [headline, setHeadline] = useState("");
@@ -71,6 +84,8 @@ export function NewPoster({
     const [layout, setLayout] = useState("classic");
     const [colour, setColour] = useState("lime");
     const [size, setSize] = useState("a4");
+    const [header, setHeader] = useState("#C8F53C");
+    const [accent, setAccent] = useState("#151412");
 
     // Restore a draft. Wrapped because a private window, blocked site
     // data or a thumbnail capture can all make this throw.
@@ -130,6 +145,9 @@ export function NewPoster({
     const colours: LayoutChoice[] = (Object.entries(CARD_COLOURS) as [string, { label: string }][]).map(
         ([value, one]) => ({ value, label: one.label }),
     );
+
+    // The ninth the database allows: the business's own two hexes.
+    colours.push({ value: CUSTOM_COLOUR, label: "Your own colours" });
 
     return (
         <div className="flex max-w-[1100px] flex-col gap-6 text-brand-paper">
@@ -192,8 +210,21 @@ export function NewPoster({
                     <form action={createQrCode} className="flex flex-col gap-6">
                         <input type="hidden" name="businessId" value={businessId} />
                         <input type="hidden" name="target" value={target === "offer" ? offerId : target} />
+                        {/* Which card, when that is what it opens.
+                            Without this the poster points at nothing
+                            and record_qr_scan sends the scan to the
+                            business page instead. */}
+                        {target === "stamp_card" && cardId && (
+                            <input type="hidden" name="stampCardProgramId" value={cardId} />
+                        )}
                         <input type="hidden" name="posterLayout" value={chosenLayout} />
                         <input type="hidden" name="posterColour" value={colour} />
+                        {colour === CUSTOM_COLOUR && (
+                            <>
+                                <input type="hidden" name="posterHeader" value={header} />
+                                <input type="hidden" name="posterAccent" value={accent} />
+                            </>
+                        )}
                         <input type="hidden" name="posterSize" value={size} />
                         <input type="hidden" name="label" value={name} />
                         <input type="hidden" name="posterEyebrow" value={eyebrow} />
@@ -223,7 +254,11 @@ export function NewPoster({
                             bioHref={`/business/${businessId}/bio`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
                             suggested={suggested}
-                            detailPlaceholder={
+                            header={header}
+                    setHeader={setHeader}
+                    accent={accent}
+                    setAccent={setAccent}
+                    detailPlaceholder={
                                 target === "offer" ? offerWords[offerId]?.description ?? null : null
                             }
                         />

@@ -103,6 +103,8 @@ async function ChangeTheLookPage({ params }: PageProps) {
                 layout: poster.poster_layout ?? "classic",
                 colour: poster.poster_colour ?? "lime",
                 size: poster.poster_size ?? "a4",
+                header: poster.poster_header,
+                accent: poster.poster_accent,
             }}
         />
     );

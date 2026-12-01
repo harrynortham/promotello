@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CUSTOM_COLOUR } from "@/lib/poster-colour";
 import { CARD_COLOURS, startsAsPlaceColour } from "@/lib/stamp-card-design";
 import { savePosterLook } from "./actions";
 import { MakeItYours, type LayoutChoice } from "./make-it-yours";
@@ -38,6 +39,8 @@ export function ChangeTheLook({
         layout: string;
         colour: string;
         size: string;
+        header: string | null;
+        accent: string | null;
     };
 }) {
     const base = `/business/${businessId}/posters`;
@@ -49,12 +52,16 @@ export function ChangeTheLook({
     const [layout, setLayout] = useState(poster.layout);
     const [colour, setColour] = useState(poster.colour);
     const [size, setSize] = useState(poster.size);
+    const [header, setHeader] = useState(poster.header ?? "#C8F53C");
+    const [accent, setAccent] = useState(poster.accent ?? "#151412");
 
     const placeColour = startsAsPlaceColour(bioAccent);
 
     const colours: LayoutChoice[] = (
         Object.entries(CARD_COLOURS) as [string, { label: string }][]
     ).map(([value, one]) => ({ value, label: one.label }));
+
+    colours.push({ value: CUSTOM_COLOUR, label: "Your own colours" });
 
     return (
         <div className="flex max-w-[1100px] flex-col gap-6 text-brand-paper">
@@ -84,6 +91,12 @@ export function ChangeTheLook({
                 <input type="hidden" name="posterDescription" value={detail} />
                 <input type="hidden" name="posterLayout" value={layout} />
                 <input type="hidden" name="posterColour" value={colour} />
+                        {colour === CUSTOM_COLOUR && (
+                            <>
+                                <input type="hidden" name="posterHeader" value={header} />
+                                <input type="hidden" name="posterAccent" value={accent} />
+                            </>
+                        )}
                 <input type="hidden" name="posterSize" value={size} />
 
                 <div className="flex flex-wrap items-start gap-8">
@@ -109,6 +122,10 @@ export function ChangeTheLook({
                     bioHref={`/business/${businessId}/bio`}
                     wordsHint={null}
                     suggested={suggested}
+                    header={header}
+                    setHeader={setHeader}
+                    accent={accent}
+                    setAccent={setAccent}
                     detailPlaceholder={previewOffer?.description ?? null}
                 />
                 </div>

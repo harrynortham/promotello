@@ -8,11 +8,16 @@ import { NewPoster } from "../new-poster";
 import { LAYOUTS } from "../layouts";
 import type { OfferChoice, TargetOption } from "../what-its-for";
 
-type PageProps = { params: Promise<{ businessId: string }> };
+type PageProps = {
+    params: Promise<{ businessId: string }>;
+    // Offers, the stamp card and Home all link here with what the
+    // poster is for already decided.
+    searchParams: Promise<{ for?: string }>;
+};
 
-async function NewPosterPage({ params }: PageProps) {
+async function NewPosterPage({ params, searchParams }: PageProps) {
     await connection();
-    const { businessId } = await params;
+    const [{ businessId }, { for: asked }] = await Promise.all([params, searchParams]);
     const data = await loadDesigner(businessId);
     const back = `/business/${businessId}/posters`;
 
@@ -139,9 +144,17 @@ async function NewPosterPage({ params }: PageProps) {
             layoutsFor={LAYOUTS}
             placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
             wordsFor={wordsFor}
+            // An offer id or one of the named targets, and only when
+            // it is a target this business can actually use.
+            asked={
+                asked && (asked === "stamp_card" ? Boolean(data.stampCard) : true)
+                    ? asked
+                    : null
+            }
             notLiveYet={!data.isLive}
             preview={preview}
             businessName={data.businessName}
+            cardId={data.stampCard?.id ?? null}
             previewCard={previewCard}
             offerWords={Object.fromEntries(
                 data.offers.map((one) => [one.id, { discount: one.discount, description: one.description ?? null }]),
