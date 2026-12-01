@@ -3,13 +3,14 @@ import { csvCell } from "@/lib/csv";
 // The words round the log on Used and stamped
 // (docs/restyle/mockups/67-dashboard-redemptions.html).
 
-export type When = "today" | "week" | "month";
+export type When = "today" | "week" | "month" | "dates";
 export type What = "everything" | "offers" | "stamps" | "rewards";
 
 export const whens: { id: When; label: string }[] = [
     { id: "today", label: "Today" },
     { id: "week", label: "This week" },
     { id: "month", label: "This month" },
+    { id: "dates", label: "Pick dates" },
 ];
 
 export const whats: { id: What; label: string }[] = [
@@ -36,7 +37,26 @@ function minusDays(day: string, n: number): string {
     return at.toISOString().slice(0, 10);
 }
 
-export function rangeFor(when: When, today: string): { from: string; to: string } {
+const A_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The days the log covers. "Pick dates" takes them from the URL, and
+ * falls back to today where one is missing or malformed rather than
+ * asking the database for a range it cannot read.
+ */
+export function rangeFor(
+    when: When,
+    today: string,
+    picked?: { from?: string; to?: string },
+): { from: string; to: string } {
+    if (when === "dates") {
+        const from = picked?.from && A_DAY.test(picked.from) ? picked.from : today;
+        const to = picked?.to && A_DAY.test(picked.to) ? picked.to : today;
+
+        // Back to front is a typo, not a question.
+        return from <= to ? { from, to } : { from: to, to: from };
+    }
+
     if (when === "today") return { from: today, to: today };
 
     if (when === "week") {

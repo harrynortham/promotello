@@ -21,6 +21,28 @@ test("the periods are the business's own days, and a week starts on Monday", () 
     assert.deepEqual(rangeFor("month", TODAY), { from: "2026-11-01", to: TODAY });
 });
 
+// "Pick dates" reads two days off the URL, where anybody can type
+// anything.
+test("picked dates are used, and nonsense falls back to today", () => {
+    assert.deepEqual(
+        rangeFor("dates", TODAY, { from: "2026-11-01", to: "2026-11-15" }),
+        { from: "2026-11-01", to: "2026-11-15" },
+    );
+
+    // Back to front is a typo, not a question.
+    assert.deepEqual(
+        rangeFor("dates", TODAY, { from: "2026-11-15", to: "2026-11-01" }),
+        { from: "2026-11-01", to: "2026-11-15" },
+    );
+
+    // Missing, malformed, or an injection attempt: today, not a crash.
+    assert.deepEqual(rangeFor("dates", TODAY, {}), { from: TODAY, to: TODAY });
+    assert.deepEqual(
+        rangeFor("dates", TODAY, { from: "yesterday", to: "'; drop table" }),
+        { from: TODAY, to: TODAY },
+    );
+});
+
 test("the day heading names today, says yesterday, then gives the date", () => {
     assert.equal(dayHeading("2026-11-27", TODAY), "Today, Friday 27 November");
     assert.equal(dayHeading("2026-11-26", TODAY), "Yesterday");

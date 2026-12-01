@@ -258,7 +258,7 @@ async function LoyaltyContent({ params, searchParams }: PageProps) {
     return (
         <div className="text-brand-ink">
             <div>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                             Stamp card

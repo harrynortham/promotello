@@ -10,16 +10,21 @@ test.use({ storageState: BUSINESS_AUTH });
 test("a code is found, checked, and marked used once", async ({ page }) => {
     const { businessId, preClaimedCode } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
-    await page.goto(`/business/${businessId}/used-and-stamped`);
+    // Looking a code up is on Home, beside the scanner.
+    await page.goto(`/business/${businessId}?scan=1`);
 
-    // Searching for a code that isn't theirs says so rather than showing
-    // an empty list.
-    await page.locator("#code").fill("ZZZZZZZZZZ");
-    await page.getByRole("button", { name: "Find" }).click();
-    await expect(page.getByText(/No voucher of yours has the code ZZZZZZZZZZ/)).toBeVisible({ timeout: 15_000 });
+    // A code that isn't theirs says so rather than showing an empty list.
+    await page.locator("#look-up-code").fill("ZZZZZZZZZZ");
+    await page.getByRole("button", { name: "Find it" }).click();
+    await expect(page.getByText(/Can't find ZZZZZZZZZZ/).first()).toBeVisible({ timeout: 15_000 });
 
-    await page.locator("#code").fill(preClaimedCode);
-    await page.getByRole("button", { name: "Find" }).click();
+    // The answer comes back in a dialog over the box, so it has to be
+    // shut before the next code can be typed.
+    await page.keyboard.press("Escape");
+    await expect(page.getByText(/Can't find ZZZZZZZZZZ/)).toHaveCount(0);
+
+    await page.locator("#look-up-code").fill(preClaimedCode);
+    await page.getByRole("button", { name: "Find it" }).click();
     await expect(page.getByText(preClaimedCode).first()).toBeVisible({ timeout: 15_000 });
 
     // Who is standing there, which the list never said before. The e2e
@@ -48,16 +53,17 @@ test("a code is found, checked, and marked used once", async ({ page }) => {
     // And says so when it comes back.
     await expect(page.getByText(`Voucher ${preClaimedCode} is used`)).toBeVisible({ timeout: 20_000 });
 
-    // It has moved out of "to use" and into "used".
+    // And it lands in the record, under today, as an offer.
     await page.goto(`/business/${businessId}/used-and-stamped?what=offers`);
-    await expect(page.getByText(preClaimedCode).first()).toBeVisible({ timeout: 15_000 });
-    await expect(
-        page.locator("li").filter({ hasText: preClaimedCode }).getByRole("button", { name: "Mark as used" }),
-    ).toHaveCount(0);
+    await expect(page.getByText("E2E Redeem Test Offer").first()).toBeVisible({ timeout: 15_000 });
+
+    // The record says what happened, not the code: a code is for
+    // finding a voucher, and that is on Home.
+    await expect(page.getByText(preClaimedCode)).toHaveCount(0);
 });
 
-// From the offer to the vouchers it has produced: the count is on the
-// offer, and the list behind it is this same till page, narrowed.
+// From the offer to what it has produced: the count is on the offer
+// ticket, and the record behind it is Used and stamped.
 test("an offer counts its vouchers and leads to them", async ({ page }) => {
     const { businessId, preClaimedCode } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 

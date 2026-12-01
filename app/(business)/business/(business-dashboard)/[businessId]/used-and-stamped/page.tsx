@@ -30,7 +30,7 @@ import { TakeItBack } from "./take-it-back";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
-    searchParams: Promise<{ when?: string; what?: string; page?: string }>;
+    searchParams: Promise<{ when?: string; what?: string; page?: string; from?: string; to?: string }>;
 };
 
 const PAGE_SIZE = 50;
@@ -103,7 +103,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
     await connection();
 
     const { businessId } = await params;
-    const { when: whenParam, what: whatParam, page } = await searchParams;
+    const { when: whenParam, what: whatParam, page, from, to } = await searchParams;
     const when: When = whenFrom(whenParam);
     const what: What = whatFrom(whatParam);
     const pageNumber = Math.max(Number(page) || 1, 1);
@@ -133,7 +133,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
     if (!business) notFound();
 
     const today = londonDay(new Date());
-    const range = rangeFor(when, today);
+    const range = rangeFor(when, today, { from, to });
 
     const [{ data: log, error }, { data: programs }, scanners] = await Promise.all([
         supabase.rpc("business_scan_log", {
@@ -160,7 +160,10 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
 
     const here = (next: Record<string, string | undefined>) => {
         const query = new URLSearchParams();
-        const merged = { when, what, ...next };
+        const merged: Record<string, string | undefined> =
+            when === "dates"
+                ? { when, what, from: range.from, to: range.to, ...next }
+                : { when, what, ...next };
         for (const [key, value] of Object.entries(merged)) {
             if (value && value !== "today" && value !== "everything") query.set(key, value);
         }
@@ -218,6 +221,45 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
                         </Chip>
                     ))}
                 </div>
+
+                {when === "dates" && (
+                    <form
+                        action={`/business/${businessId}/used-and-stamped`}
+                        className="flex flex-wrap items-end gap-3"
+                    >
+                        <input type="hidden" name="when" value="dates" />
+                        <input type="hidden" name="what" value={what} />
+
+                        <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#A8A39A]">
+                            From
+                            <input
+                                type="date"
+                                name="from"
+                                defaultValue={range.from}
+                                max={today}
+                                className="min-h-[46px] rounded-full border-2 border-[#4A463F] bg-transparent px-[18px] text-[15px] text-brand-paper"
+                            />
+                        </label>
+
+                        <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#A8A39A]">
+                            To
+                            <input
+                                type="date"
+                                name="to"
+                                defaultValue={range.to}
+                                max={today}
+                                className="min-h-[46px] rounded-full border-2 border-[#4A463F] bg-transparent px-[18px] text-[15px] text-brand-paper"
+                            />
+                        </label>
+
+                        <button
+                            type="submit"
+                            className="min-h-[46px] rounded-full bg-brand-paper px-[18px] text-[15px] font-semibold text-brand-ink"
+                        >
+                            Show these days
+                        </button>
+                    </form>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
