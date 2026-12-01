@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { BIO_ACCENTS, moved, type BioKind, type BioSection } from "@/lib/bio-sections";
+import { moved, type BioKind, type BioSection } from "@/lib/bio-sections";
 import { PagePreviewPane } from "./page-preview";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -52,21 +52,24 @@ export function PageEditor({
     links,
     notice,
     noticeUntil,
-    whatsapp,
     accent,
     taps,
+    linkTaps,
 }: {
     businessId: string;
     businessName: string;
     bioUrl: string;
     initialSections: BioSection[];
-    rows: Record<string, { note: string; edit?: string; locked?: string; empty?: boolean }>;
+    rows: Record<string, { note: string; edit?: string; editLabel?: string; locked?: string; empty?: boolean }>;
     links: { id: string; label: string; url: string }[];
     notice: string;
     noticeUntil: string;
-    whatsapp: string;
+    // Not edited here any more -- that moved to Business profile --
+    // but the preview still draws the page in it.
     accent: string;
     taps: Record<string, number>;
+    // Per link of their own, counted over the same week.
+    linkTaps: Record<string, number>;
 }) {
     const router = useRouter();
     const [sections, setSections] = useState(initialSections);
@@ -231,7 +234,11 @@ export function PageEditor({
                                         href={row.edit}
                                         className="shrink-0 text-sm font-medium text-brand-accent-text underline underline-offset-4"
                                     >
-                                        Edit
+                                        {/* "Add in profile" when the thing it
+                                            needs is not there yet, so the row
+                                            says where to go rather than
+                                            offering to edit nothing. */}
+                                        {row.editLabel ?? "Edit"}
                                     </Link>
                                 )}
 
@@ -267,14 +274,12 @@ export function PageEditor({
             />
             </div>
 
-            <LinksEditor businessId={businessId} links={links} />
+            <LinksEditor businessId={businessId} links={links} linkTaps={linkTaps} />
 
             <DetailsEditor
                 businessId={businessId}
                 notice={notice}
                 noticeUntil={noticeUntil}
-                whatsapp={whatsapp}
-                accent={accent}
             />
         </div>
     );
@@ -283,9 +288,11 @@ export function PageEditor({
 function LinksEditor({
     businessId,
     links,
+    linkTaps,
 }: {
     businessId: string;
     links: { id: string; label: string; url: string }[];
+    linkTaps: Record<string, number>;
 }) {
     const router = useRouter();
     const [busy, startBusy] = useTransition();
@@ -349,6 +356,17 @@ function LinksEditor({
                                 </p>
                             </div>
 
+                            {/* Mockup 59 counts a link's taps beside it,
+                                the same as a section's. Nothing is shown
+                                until there is something to show -- "0
+                                taps" on a link added this morning reads
+                                as a verdict. */}
+                            {(linkTaps[link.id] ?? 0) > 0 && (
+                                <p className="shrink-0 text-xs text-brand-ink/55">
+                                    {linkTaps[link.id]} {linkTaps[link.id] === 1 ? "tap" : "taps"}
+                                </p>
+                            )}
+
                             <button
                                 type="button"
                                 aria-label={`Remove ${link.label}`}
@@ -391,20 +409,15 @@ function DetailsEditor({
     businessId,
     notice,
     noticeUntil,
-    whatsapp,
-    accent,
 }: {
     businessId: string;
     notice: string;
     noticeUntil: string;
-    whatsapp: string;
-    accent: string;
 }) {
     const router = useRouter();
     const [busy, startBusy] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
-    const [chosen, setChosen] = useState(accent);
 
     return (
         <section aria-labelledby="details-heading">
@@ -451,53 +464,7 @@ function DetailsEditor({
                         <Label htmlFor="noticeUntil">Up until</Label>
                         <Input id="noticeUntil" name="noticeUntil" type="date" defaultValue={noticeUntil} />
                     </div>
-
-                    <div className="space-y-1.5">
-                        <Label htmlFor="whatsapp">WhatsApp number</Label>
-                        <Input
-                            id="whatsapp"
-                            name="whatsapp"
-                            defaultValue={whatsapp}
-                            placeholder="07700 900123"
-                        />
-                    </div>
                 </div>
-
-                <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium">Your colour</legend>
-                    <p className="text-xs leading-5 text-brand-ink/55">
-                        The top row, your initial and the notice. The same eight your stamp card
-                        offers.
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 pt-1">
-                        {BIO_ACCENTS.map((option) => (
-                            <label
-                                key={option.hex}
-                                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
-                                    chosen === option.hex
-                                        ? "border-brand-ink/30 bg-brand-paper"
-                                        : "border-brand-ink/12"
-                                }`}
-                            >
-                                <input
-                                    type="radio"
-                                    name="accent"
-                                    value={option.hex}
-                                    checked={chosen === option.hex}
-                                    onChange={() => setChosen(option.hex)}
-                                    className="sr-only"
-                                />
-                                <span
-                                    aria-hidden="true"
-                                    className="size-4 rounded-full"
-                                    style={{ backgroundColor: option.hex }}
-                                />
-                                {option.label}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
 
                 <div className="flex items-center gap-3">
                     <Button type="submit" variant="outline" disabled={busy}>

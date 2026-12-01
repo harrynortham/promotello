@@ -38,7 +38,10 @@ function minusDays(day: string, n: number): string {
 }
 
 // Monday is the start of the week: a shop's week, not a spreadsheet's.
-function mondayOf(day: string): string {
+// Exported because the page editor's tap counts start on the
+// same Monday these periods do, and two answers to that is one
+// too many.
+export function mondayOf(day: string): string {
     const at = new Date(`${day}T12:00:00Z`);
     const weekday = (at.getUTCDay() + 6) % 7;
     return minusDays(day, weekday);

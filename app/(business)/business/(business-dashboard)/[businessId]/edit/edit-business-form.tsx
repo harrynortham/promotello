@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BIO_ACCENTS, bioAccent } from "@/lib/bio-sections";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -57,6 +58,8 @@ type Business = {
     menu_url: string | null;
     booking_url: string | null;
     phone: string | null;
+    whatsapp: string | null;
+    bio_accent: string | null;
     contact_email: string | null;
     logo_url: string | null;
     cover_image_url: string | null;
@@ -112,6 +115,17 @@ const businessShape = {
             (value) => !value || /^[0-9+()\s-]{7,20}$/.test(value),
             "Use digits, spaces and brackets, like 0117 496 0123.",
         ),
+    whatsapp: z
+        .string()
+        .trim()
+        .refine(
+            (value) => !value || /^[0-9+()\s-]{7,20}$/.test(value),
+            "Use digits, spaces and brackets, like 07700 900123.",
+        ),
+    // One of the eight. Not free text: the page, the stamp card and
+    // the posters all draw with it, and a colour nobody checked can
+    // leave words unreadable on one of them.
+    bioAccent: z.string().trim(),
     contactEmail: optionalEmail,
     googleReviewUrl: z
         .string()
@@ -211,7 +225,7 @@ export default function EditBusinessForm({
                     supabase
                         .from("businesses")
                         .select(
-                            "name, slug, category, category_id, description, website_url, menu_url, booking_url, phone, contact_email, logo_url, cover_image_url, google_review_url, instagram_url, facebook_url, tiktok_url, x_url, youtube_url, linkedin_url",
+                            "name, slug, category, category_id, description, website_url, menu_url, booking_url, phone, whatsapp, bio_accent, contact_email, logo_url, cover_image_url, google_review_url, instagram_url, facebook_url, tiktok_url, x_url, youtube_url, linkedin_url",
                         )
                         .eq("id", businessId)
                         .single(),
@@ -323,6 +337,8 @@ function BusinessForm({
         handleSubmit,
         control,
         setError,
+        setValue,
+        watch,
         formState: { errors, isSubmitting: isSaving },
     } = useForm<Values, unknown, Output>({
         resolver: location ? zodResolver(withLocation(cities)) : zodResolver(withoutLocation),
@@ -339,6 +355,8 @@ function BusinessForm({
             menuUrl: business.menu_url ?? "",
             bookingUrl: business.booking_url ?? "",
             phone: business.phone ?? "",
+            whatsapp: business.whatsapp ?? "",
+            bioAccent: bioAccent(business.bio_accent),
             contactEmail: business.contact_email ?? "",
             googleReviewUrl: business.google_review_url ?? "",
             // Shown as the handle, which is what they typed and what
@@ -441,6 +459,8 @@ function BusinessForm({
                 menu_url: values.menuUrl || null,
                 booking_url: values.bookingUrl || null,
                 phone: values.phone || null,
+                whatsapp: values.whatsapp || null,
+                bio_accent: values.bioAccent,
                 contact_email: values.contactEmail || null,
                 google_review_url: values.googleReviewUrl || null,
                 // Stored as the full url, whichever way it was typed.
@@ -456,7 +476,6 @@ function BusinessForm({
                 ),
             })
             .eq("id", businessId);
-
         if (businessError) {
             setErrorMessage(businessError.message);
             return;
@@ -814,6 +833,64 @@ function BusinessForm({
                                     <FieldError id="phone-error" message={errors.phone?.message} />
                                     <p className="text-xs leading-5 text-brand-ink/70">
                                         A Call button on your link-in-bio page. Never put in an email.
+                                    </p>
+                                </div>
+
+                                {/* Moved here from Your page: it is not
+                                    something about the page, it is
+                                    something about the business, and it
+                                    draws the stamp card and the posters
+                                    too. Same column, same eight. */}
+                                <fieldset className="space-y-2">
+                                    <legend className="text-sm font-medium">Your colour</legend>
+
+                                    <p className="text-xs leading-5 text-brand-ink/70">
+                                        Used on your offers, your stamp card and your posters.
+                                    </p>
+
+                                    <div className="flex flex-wrap gap-2 pt-1">
+                                        {BIO_ACCENTS.map((option) => (
+                                            <label
+                                                key={option.hex}
+                                                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
+                                                    watch("bioAccent") === option.hex
+                                                        ? "border-brand-ink/30 bg-brand-paper"
+                                                        : "border-brand-ink/12"
+                                                }`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    value={option.hex}
+                                                    checked={watch("bioAccent") === option.hex}
+                                                    onChange={() =>
+                                                        setValue("bioAccent", option.hex, { shouldDirty: true })
+                                                    }
+                                                    className="sr-only"
+                                                />
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="size-4 rounded-full"
+                                                    style={{ backgroundColor: option.hex }}
+                                                />
+                                                {option.label}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </fieldset>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="whatsapp">WhatsApp number</Label>
+
+                                    <Input
+                                        id="whatsapp"
+                                        type="tel"
+                                        placeholder="07700 900123"
+                                        {...register("whatsapp")}
+                                        {...invalidProps("whatsapp-error", errors.whatsapp)}
+                                    />
+                                    <FieldError id="whatsapp-error" message={errors.whatsapp?.message} />
+                                    <p className="text-xs leading-5 text-brand-ink/70">
+                                        Adds a WhatsApp button to your page.
                                     </p>
                                 </div>
 

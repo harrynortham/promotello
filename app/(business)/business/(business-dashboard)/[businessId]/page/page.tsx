@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
 import { FormPageLoading } from "@/components/dashboard-skeletons";
+import { weekStarted } from "@/lib/this-week";
 import { arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
 import { businessHasPro } from "@/lib/billing";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
@@ -101,7 +102,16 @@ async function BioContent({ params }: PageProps) {
             .select("id")
             .eq("business_id", businessId)
             .is("plan_paused_at", null),
-        supabase.rpc("bio_tap_counts", { requested_business_id: businessId, since_days: 30 }),
+        // This week, Monday morning in London to now -- the week the
+        // business is living in, not a rolling thirty days. Read from
+        // the rows rather than through bio_tap_counts(since_days),
+        // which counts backwards from this moment and would quietly
+        // include last Tuesday on a Tuesday.
+        supabase
+            .from("bio_taps")
+            .select("kind, link_id")
+            .eq("business_id", businessId)
+            .gte("tapped_at", weekStarted().toISOString()),
         businessHasPro(supabase, businessId),
     ]);
 
@@ -125,7 +135,7 @@ async function BioContent({ params }: PageProps) {
     // page from the one they are arranging.
     const noticeNow = noticeShowing(business.bio_notice, business.bio_notice_until);
 
-    const rows: Record<string, { note: string; edit?: string; locked?: string; empty?: boolean }> = {
+    const rows: Record<string, { note: string; edit?: string; editLabel?: string; locked?: string; empty?: boolean }> = {
         notice: {
             note: business.bio_notice?.trim() || "Nothing at the moment",
             empty: !noticeNow,
@@ -171,13 +181,19 @@ async function BioContent({ params }: PageProps) {
             edit: `${dashboard}/address`,
             empty: !location,
         },
+        // Both numbers are edited on Business profile now, so the
+        // row points there rather than at a field on this screen.
+        // Mockup 149: "Needs a phone number" / "Add in profile".
         call: {
-            note: business.phone || nothing,
+            note: business.phone || "Needs a phone number",
             edit: `${dashboard}/edit`,
+            editLabel: business.phone ? undefined : "Add in profile",
             empty: !business.phone,
         },
         whatsapp: {
-            note: business.whatsapp || "No number yet — add one below",
+            note: business.whatsapp || "Needs a WhatsApp number",
+            edit: `${dashboard}/edit`,
+            editLabel: business.whatsapp ? undefined : "Add in profile",
             empty: !business.whatsapp,
         },
         website: {
@@ -204,9 +220,15 @@ async function BioContent({ params }: PageProps) {
         },
     };
 
+    // One count per section, and one per link of their own. A row
+    // with no taps this week is left out of both, so the editor can
+    // tell "none yet" from "none".
     const taps: Record<string, number> = {};
+    const linkTaps: Record<string, number> = {};
+
     for (const row of tapRows ?? []) {
-        taps[row.kind] = (taps[row.kind] ?? 0) + Number(row.taps ?? 0);
+        taps[row.kind] = (taps[row.kind] ?? 0) + 1;
+        if (row.link_id) linkTaps[row.link_id] = (linkTaps[row.link_id] ?? 0) + 1;
     }
 
     return (
@@ -245,9 +267,9 @@ async function BioContent({ params }: PageProps) {
                     links={links ?? []}
                     notice={noticeNow ?? ""}
                     noticeUntil={business.bio_notice_until ?? ""}
-                    whatsapp={business.whatsapp ?? ""}
                     accent={bioAccent(business.bio_accent)}
                     taps={taps}
+                    linkTaps={linkTaps}
                 />
             </div>
         </div>
