@@ -1,0 +1,218 @@
+"use client";
+
+import Link from "next/link";
+import { POSTER_SIZES } from "@/lib/poster-sizes";
+
+// Mockup 101. The words and the look. The preview beside it is the
+// real poster render, at the size it prints.
+
+// The database's limits, which the fields count down to.
+export const EYEBROW_MAX = 40;
+export const HEADLINE_MAX = 90;
+export const DETAIL_MAX = 140;
+
+const PILL = "min-h-[46px] rounded-full border-2 px-[18px] text-[15px] font-semibold";
+const ON = "border-brand-paper bg-brand-paper text-[#151412]";
+const OFF = "border-[#4A463F] bg-transparent text-brand-paper";
+
+const FIELD =
+    "min-h-[46px] rounded-2xl border-2 border-[#4A463F] bg-transparent px-3.5 text-[15px] text-brand-paper placeholder:text-[#6B665E]";
+
+export type LayoutChoice = { value: string; label: string };
+
+function Counted({
+    id,
+    label,
+    hint,
+    value,
+    max,
+    onChange,
+    placeholder,
+}: {
+    id: string;
+    label: string;
+    hint?: string;
+    value: string;
+    max: number;
+    onChange: (next: string) => void;
+    placeholder?: string;
+}) {
+    return (
+        <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+            <div className="flex justify-between gap-2">
+                <label htmlFor={id} className="text-[14px] font-semibold">
+                    {label}
+                </label>
+                <span className="text-[14px] font-semibold text-[#A8A39A]">
+                    {value.length} of {max}
+                </span>
+            </div>
+            <input
+                id={id}
+                value={value}
+                maxLength={max}
+                placeholder={placeholder}
+                onChange={(event) => onChange(event.target.value)}
+                className={FIELD}
+            />
+            {hint && <span className="text-[14px] text-[#A8A39A]">{hint}</span>}
+        </div>
+    );
+}
+
+export function MakeItYours({
+    name,
+    setName,
+    eyebrow,
+    setEyebrow,
+    headline,
+    setHeadline,
+    detail,
+    setDetail,
+    layout,
+    setLayout,
+    layouts,
+    colour,
+    setColour,
+    colours,
+    size,
+    setSize,
+    placeColourName,
+    bioHref,
+    wordsHint,
+}: {
+    name: string;
+    setName: (v: string) => void;
+    eyebrow: string;
+    setEyebrow: (v: string) => void;
+    headline: string;
+    setHeadline: (v: string) => void;
+    detail: string;
+    setDetail: (v: string) => void;
+    layout: string;
+    setLayout: (v: string) => void;
+    layouts: LayoutChoice[];
+    colour: string;
+    setColour: (v: string) => void;
+    colours: LayoutChoice[];
+    size: string;
+    setSize: (v: string) => void;
+    // The colour the page already uses, named, so "your colour" means
+    // something on screen.
+    placeColourName: string | null;
+    bioHref: string;
+    // Where the headline comes from when the business leaves it alone.
+    wordsHint: string | null;
+}) {
+    return (
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="n-name" className="text-[14px] font-semibold">
+                    Where will it go?
+                </label>
+                <input
+                    id="n-name"
+                    value={name}
+                    maxLength={60}
+                    placeholder="By the door"
+                    onChange={(event) => setName(event.target.value)}
+                    className={FIELD}
+                />
+                <span className="text-[14px] text-[#A8A39A]">
+                    Only you see this. It&apos;s how you tell your posters apart.
+                </span>
+            </div>
+
+            <section className="flex flex-col gap-3">
+                <h2 className="m-0 font-heading text-[20px] font-extrabold">The words</h2>
+
+                <div className="flex flex-wrap gap-4">
+                    <Counted
+                        id="n-eyebrow"
+                        label="Small line on top"
+                        value={eyebrow}
+                        max={EYEBROW_MAX}
+                        onChange={setEyebrow}
+                    />
+                    <Counted
+                        id="n-headline"
+                        label="Headline"
+                        hint={wordsHint ?? undefined}
+                        value={headline}
+                        max={HEADLINE_MAX}
+                        onChange={setHeadline}
+                    />
+                </div>
+
+                <Counted
+                    id="n-detail"
+                    label="Line underneath"
+                    value={detail}
+                    max={DETAIL_MAX}
+                    onChange={setDetail}
+                />
+            </section>
+
+            <section className="flex flex-col gap-4">
+                <h2 className="m-0 font-heading text-[20px] font-extrabold">The look</h2>
+
+                <div className="flex flex-col gap-2">
+                    <span className="text-[14px] font-semibold">Layout</span>
+                    <div className="flex flex-wrap gap-2">
+                        {layouts.map((one) => (
+                            <button
+                                key={one.value}
+                                type="button"
+                                onClick={() => setLayout(one.value)}
+                                className={`${PILL} ${layout === one.value ? ON : OFF}`}
+                            >
+                                {one.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <span className="text-[14px] font-semibold">Colours</span>
+                    <div className="flex flex-wrap gap-2">
+                        {colours.map((one) => (
+                            <button
+                                key={one.value}
+                                type="button"
+                                onClick={() => setColour(one.value)}
+                                className={`${PILL} ${colour === one.value ? ON : OFF}`}
+                            >
+                                {one.label}
+                            </button>
+                        ))}
+                    </div>
+                    {placeColourName && (
+                        <span className="text-[14px] text-[#A8A39A]">
+                            Using your place colour, {placeColourName}.{" "}
+                            <Link href={bioHref} className="underline underline-offset-4">
+                                Change it
+                            </Link>{" "}
+                            (changes your page and stamp card too)
+                        </span>
+                    )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <span className="text-[14px] font-semibold">Size</span>
+                    <div className="flex flex-wrap gap-2">
+                        {POSTER_SIZES.map((one) => (
+                            <button
+                                key={one.value}
+                                type="button"
+                                onClick={() => setSize(one.value)}
+                                className={`${PILL} ${size === one.value ? ON : OFF}`}
+                            >
+                                {one.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}

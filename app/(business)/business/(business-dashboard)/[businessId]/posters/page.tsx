@@ -39,6 +39,7 @@ type QrCode = {
     archived_at: string | null;
     former_target: string | null;
     poster_layout: string | null;
+    poster_size: string | null;
     follows: boolean | null;
     reviews: boolean | null;
     stamp_card_program_id: string | null;
@@ -132,7 +133,7 @@ async function QrContent({ params, searchParams }: PageProps) {
         supabase
             .from("qr_codes")
             .select(
-                "id, code, label, created_at, archived_at, former_target, poster_layout, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
+                "id, code, label, created_at, archived_at, former_target, poster_layout, poster_size, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
             )
             .eq("business_id", businessId)
             // Retired codes come too: the poster is still in a window, so
@@ -220,6 +221,7 @@ async function QrContent({ params, searchParams }: PageProps) {
         id: code.id,
         label: code.label,
         layout: code.poster_layout ?? "classic",
+        size: code.poster_size,
         target: qrTarget(
             {
                 archived_at: code.archived_at,

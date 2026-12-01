@@ -1,109 +1,141 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FiArrowLeft } from "react-icons/fi";
-
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormPageLoading } from "@/components/dashboard-skeletons";
+import { CARD_COLOURS, startsAsPlaceColour } from "@/lib/stamp-card-design";
 import { loadDesigner } from "../designer-data";
-import { PosterDesigner } from "../poster-designer";
+import { NewPoster } from "../new-poster";
+import { LAYOUTS } from "../layouts";
+import type { OfferChoice, TargetOption } from "../what-its-for";
 
-// The form on its own, for a business that already has a code. The QR
-// page is then a list of what they have rather than a form with the list
-// pushed below it.
+type PageProps = { params: Promise<{ businessId: string }> };
 
-type PageProps = {
-    params: Promise<{ businessId: string }>;
-    // "stamp_card", or an offer's id: what the business said it wanted a
-    // poster for on the way here. Sent by the stamp card page, the dashboard
-    // checklist and the screen after a new offer.
-    searchParams: Promise<{ for?: string }>;
-};
-
-
-async function NewQrCode({ params, searchParams }: PageProps) {
+async function NewPosterPage({ params }: PageProps) {
     await connection();
-
-    const [{ businessId }, { for: openOn }] = await Promise.all([params, searchParams]);
-    const designer = await loadDesigner(businessId);
+    const { businessId } = await params;
+    const data = await loadDesigner(businessId);
     const back = `/business/${businessId}/posters`;
-    // This page is reachable with nothing made yet, which is where the
-    // nudges send everybody so one link works whatever they have.
-    const another = designer.codeCount > 0;
 
-    // Nothing to do here without the right to do it: the QR page says
-    // why, in the words it already has.
-    if (!designer.canManage || !designer.isLive || designer.atFreeLimit) {
-        redirect(back);
-    }
+    if (!data.canManage) redirect(back);
+    if (!data.isLive) redirect(`${back}?error=approval`);
+    if (data.atFreeLimit) redirect(`${back}?error=limit`);
+
+    const offers: OfferChoice[] = data.offers.map((offer) => ({
+        id: offer.id,
+        title: offer.title,
+        note: null,
+    }));
+
+    const options: TargetOption[] = [
+        {
+            value: "offer",
+            title: "Grab an offer",
+            body: "Your live offer, big enough to read from the pavement.",
+            ...(offers.length === 0
+                ? {
+                      blocked: {
+                          reason: "You have no live offers yet.",
+                          fix: { label: "Drop an offer", href: `/business/${businessId}/offers/new` },
+                      },
+                  }
+                : {}),
+        },
+        {
+            value: "stamp_card",
+            title: "Start a stamp card",
+            body: data.stampCard
+                ? `Gets people collecting. Uses your ${data.stampCard.name}.`
+                : "Gets people collecting.",
+            ...(data.stampCard
+                ? {}
+                : {
+                      blocked: {
+                          reason: "You aren't handing a stamp card out yet.",
+                          fix: { label: "Make one", href: `/business/${businessId}/stamp-card` },
+                      },
+                  }),
+        },
+        {
+            value: "follow",
+            title: "Follow your place",
+            body: "They hear when you drop something new.",
+        },
+        {
+            value: "business",
+            title: "See your page",
+            body: "Menu, hours and wifi. Made for tables.",
+        },
+        {
+            value: "review",
+            title: "Leave a review",
+            body: "Sends happy customers to your Google reviews.",
+            ...(data.reviewUrl
+                ? {}
+                : {
+                      blocked: {
+                          reason: "Add your Google review link first.",
+                          fix: { label: "Add it", href: `/business/${businessId}/bio` },
+                      },
+                  }),
+        },
+    ];
+
+    const wordsFor: Record<string, { headline: string; detail: string } | undefined> =
+        Object.fromEntries(
+            data.offers.map((offer) => [
+                offer.id,
+                { headline: `your offer's own words`, detail: offer.description ?? "" },
+            ]),
+        );
+
+    // Named only when the page's colour really is one of the eight the
+    // poster can use. Otherwise "your place colour" would name a colour
+    // the poster is not drawn in.
+    const placeColour = startsAsPlaceColour(data.bioAccent ?? null);
+
+    // Everything the fields do not change, built once on the server.
+    const chosenOffer = data.offers[0] ?? null;
+    const preview = {
+        businessName: data.businessName,
+        place: data.place,
+        logoUrl: data.logoUrl,
+        offer: chosenOffer
+            ? { discount: chosenOffer.title, description: chosenOffer.description ?? null }
+            : null,
+        card: data.stampCard
+            ? {
+                  stampsRequired: data.stampCard.stamps_required,
+                  reward: data.stampCard.reward,
+                  terms: data.stampCard.terms,
+                  colour: data.stampCard.card_colour,
+                  header: data.stampCard.card_header,
+                  accent: data.stampCard.card_accent,
+                  stampIcon: data.stampCard.stamp_icon,
+              }
+            : null,
+        qrMarkup: data.previewSvg,
+        link: data.previewLink,
+        promises: data.promises,
+    };
+
 
     return (
-        <div className="text-brand-ink">
-            <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
-                <FiArrowLeft aria-hidden="true" />
-                QR posters
-            </Button>
-
-            <header className="mt-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                    New poster
-                </p>
-
-                <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                    {another ? "Make another poster" : "Make a poster"}
-                </h1>
-
-                <p className="mt-3 max-w-2xl text-brand-ink/65">
-                    {another
-                        ? "One per spot: your window, the counter, the tables. Each one counts its own scans, so you can see which placement brings people in."
-                        : "Put it in your window or by the counter. It counts its own scans, so you can see what the spot is worth."}
-                </p>
-            </header>
-
-            {designer.offers.length === 0 && (
-                <Alert kind="info" className="mt-8">
-                    <AlertTitle>No live offers to point at</AlertTitle>
-
-                    <AlertDescription>
-                        This poster can open your business profile page, which shows whatever
-                        is on at the time. Create an offer and you can point a poster
-                        straight at it.
-                    </AlertDescription>
-                </Alert>
-            )}
-
-            <Card id="create-qr" className="mt-8 overflow-visible border-brand-ink/10">
-                <CardHeader>
-                    <CardTitle>Make a poster</CardTitle>
-                </CardHeader>
-
-                <CardContent>
-                    <PosterDesigner
-                        businessId={businessId}
-                        businessName={designer.businessName}
-                        place={designer.place}
-                        logoUrl={designer.logoUrl}
-                        offers={designer.offers}
-                        stampCard={designer.stampCard}
-                        promises={designer.promises}
-                        reviewUrl={designer.reviewUrl}
-                        previewSvg={designer.previewSvg}
-                        previewLink={designer.previewLink}
-                        startOn={openOn ?? null}
-                    />
-                </CardContent>
-            </Card>
-        </div>
+        <NewPoster
+            businessId={businessId}
+            options={options}
+            offers={offers}
+            layoutsFor={LAYOUTS}
+            placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
+            wordsFor={wordsFor}
+            preview={preview}
+        />
     );
 }
 
-export default function NewQrCodePage(props: PageProps) {
+export default function Page(props: PageProps) {
     return (
-        <Suspense fallback={<FormPageLoading fields={4} />}>
-            <NewQrCode {...props} />
+        <Suspense fallback={<FormPageLoading />}>
+            <NewPosterPage {...props} />
         </Suspense>
     );
 }

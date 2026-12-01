@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { posterSize } from "@/lib/poster-sizes";
 import type { QrTarget } from "@/lib/qr-target";
 
 // Mockup 99. One card per poster: what it is, where it points, how
@@ -9,6 +10,7 @@ export type PosterRow = {
     id: string;
     label: string;
     layout: string;
+    size: string | null;
     target: QrTarget;
     scansThisWeek: number;
     scansAllTime: number;
@@ -82,7 +84,7 @@ function Poster({ poster, base }: { poster: PosterRow; base: string }) {
                 <span className="flex min-w-0 flex-[1_1_220px] flex-col gap-[3px]">
                     <span className="font-heading text-[21px] font-extrabold">{poster.label}</span>
                     <span className="text-[14px] text-[#D9D4C8]">
-                        {KIND[poster.layout] ?? "Poster"}
+                        {KIND[poster.layout] ?? "Poster"} · {posterSize(poster.size).label}
                     </span>
                     <span className="text-[14px]">
                         <span className="text-[#A8A39A]">Takes people to: </span>
