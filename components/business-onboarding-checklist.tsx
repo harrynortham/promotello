@@ -7,7 +7,6 @@ import { FiCheck } from "react-icons/fi";
 
 import {
     dismissSetupDone,
-    hideSetupChecklist,
     markBioLinkCopied,
     showSetupChecklist,
 } from "@/app/(business)/business/(business-dashboard)/[businessId]/checklist-actions";
@@ -171,9 +170,6 @@ export function BusinessOnboardingChecklist({
     businessId: string;
     steps: ChecklistStep[];
 }) {
-    const router = useRouter();
-    const [hiding, startHiding] = useTransition();
-
     const done = steps.filter((step) => step.done).length;
     const left = steps.length - done;
     const next = steps.find((step) => !step.done) ?? null;
@@ -195,20 +191,6 @@ export function BusinessOnboardingChecklist({
                         Your page is already live. These make it worth visiting.
                     </span>
                 </div>
-
-                <button
-                    type="button"
-                    disabled={hiding}
-                    onClick={() =>
-                        startHiding(async () => {
-                            await hideSetupChecklist(businessId);
-                            router.refresh();
-                        })
-                    }
-                    className="min-h-11 text-sm font-semibold underline"
-                >
-                    Hide for now
-                </button>
             </div>
 
             <div
