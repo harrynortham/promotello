@@ -4,7 +4,7 @@ import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 
-// The number no stampCard app can print: whose first visit it was, how
+// The number no stamp card app can print: whose first visit it was, how
 // many of them found the business on Promotello before they walked in,
 // and how many came back
 // (20261229090000_the_number_nobody_else_can_print.sql).
