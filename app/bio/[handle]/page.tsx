@@ -639,55 +639,44 @@ function Action({
     linkId?: string;
     accent?: string;
 }) {
-    const className = `flex items-center gap-3 rounded-2xl border px-5 py-4 transition ${
-        lead ? "border-transparent" : "border-brand-ink/12 bg-white hover:shadow-sm"
-    }`;
-
-    // Inline rather than a class, because it is a value from the
-    // database and Tailwind cannot compile a colour it has not seen.
-    const style = lead ? { backgroundColor: accent, color: inkOn(accent) } : undefined;
+    // Mockup 142: a row, not a card. The list sits on the cream with
+    // the thin line above it, and the only colour on this page is the
+    // offer and the stamp card.
+    const className =
+        "flex min-h-[52px] items-center justify-between gap-2.5 text-[17px] font-semibold text-[#151412] no-underline";
 
     const inside = (
         <>
-            <Icon
-                aria-hidden="true"
-                className="size-5 shrink-0"
-                style={lead ? undefined : { color: "inherit" }}
-            />
-            <span className="min-w-0 flex-1">
-                <span className="block font-semibold leading-6">{label}</span>
-                {note && (
-                    <span
-                        className="block text-sm leading-5"
-                        style={lead ? { opacity: 0.75 } : undefined}
-                        // Not a tint of white: on lime that disappears.
-                        // Inheriting the row's ink and dropping the
-                        // opacity reads on every one of the eight.
-                    >
-                        <span className={lead ? "" : "text-brand-ink/65"}>{note}</span>
-                    </span>
-                )}
+            <span className="flex min-w-0 items-center gap-2.5">
+                <Icon aria-hidden="true" className="size-[18px] shrink-0 text-[#4F4A42]" />
+                <span className="truncate">{label}</span>
             </span>
-            <FiArrowUpRight aria-hidden="true" className="size-4 shrink-0 opacity-60" />
+
+            {note && (
+                <span className="flex flex-none items-center gap-1.5 text-[14px] font-medium text-[#4F4A42]">
+                    {note}
+                </span>
+            )}
         </>
     );
 
     const row = external ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
+        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
             {inside}
         </a>
     ) : (
-        <Link href={href} className={className} style={style}>
+        <Link href={href} className={className}>
             {inside}
         </Link>
     );
 
-    if (!tap || !businessId) return row;
-
-    return (
+    // Every row keeps the tap tracking it had.
+    return tap && businessId ? (
         <BioTap businessId={businessId} kind={tap} linkId={linkId}>
             {row}
         </BioTap>
+    ) : (
+        row
     );
 }
 
