@@ -42,7 +42,7 @@ function BusinessLayoutLoading() {
             <div className="mx-auto flex max-w-[1400px] flex-wrap items-start gap-6 pb-28 lg:pb-0">
                 <Skeleton className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-[232px] shrink-0 rounded-3xl bg-brand-paper/10 lg:block" />
 
-                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6">
+                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 pb-6 sm:px-2">
                     {/* The section pills, which are the same two or
                         three words on every page in a section. */}
                     <div className="flex flex-nowrap gap-2">
@@ -160,7 +160,7 @@ async function BusinessLayoutContent({
                 {/* A div, not a main: DashboardSurface renders the
                     <main> itself, and two of them nested is one too
                     many for a screen reader to make sense of. */}
-                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 px-2 pb-6 lg:min-h-[calc(100vh-2.5rem)]">
+                <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6 pb-6 sm:px-2 lg:min-h-[calc(100vh-2.5rem)]">
                     {/* Above the page's own title, and outside the
                         surface: the pills are paper-on-ink either way,
                         and the surface may be a paper card

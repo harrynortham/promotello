@@ -27,31 +27,17 @@ test("a code is found, checked, and marked used once", async ({ page }) => {
     await page.getByRole("button", { name: "Find it" }).click();
     await expect(page.getByText(preClaimedCode).first()).toBeVisible({ timeout: 15_000 });
 
-    // Who is standing there, which the list never said before. The e2e
-    // customer has a name on their account; a customer who gave us none
-    // simply doesn't get a name here.
-    const row = page.locator("li").filter({ hasText: preClaimedCode });
-    await expect(row, "apply supabase/migrations/20261214090000_who_claimed_it.sql first").toContainText(
-        "Ellie",
-    );
+    // The dialog says who is standing there, what the offer covers,
+    // and the code, so nobody has to remember any of it.
+    const found = page.getByRole("dialog");
+    await expect(found).toContainText("Ellie");
+    await expect(found).toContainText("E2E Redeem Test Offer");
+    await expect(found).toContainText(preClaimedCode);
 
-    // What the offer covers, for the owner who has forgotten it.
-    await page.getByRole("button", { name: "Offer details" }).first().click();
-    await expect(page.getByText("A test offer for the redeem flow.")).toBeVisible();
-    await expect(page.getByText("For automated tests only.")).toBeVisible();
-
-    // Marking it used asks first, and names what is being given away.
-    await page.getByRole("button", { name: "Mark as used" }).first().click();
-
-    const confirm = page.getByRole("dialog");
-    await expect(confirm.getByText("Mark this voucher as used?")).toBeVisible();
-    await expect(confirm.getByText(preClaimedCode)).toBeVisible();
-    await expect(confirm.getByText(/can.t be undone/)).toBeVisible();
-
-    await confirm.getByRole("button", { name: "Yes, mark it used" }).click();
-
-    // And says so when it comes back.
-    await expect(page.getByText(`Voucher ${preClaimedCode} is used`)).toBeVisible({ timeout: 20_000 });
+    // One press marks it. There is no second question: the customer is
+    // standing there and the record can be put right afterwards.
+    await found.getByRole("button", { name: "Mark it used" }).click();
+    await expect(page.getByText("Done.")).toBeVisible({ timeout: 20_000 });
 
     // And it lands in the record, under today, as an offer.
     await page.goto(`/business/${businessId}/used-and-stamped?what=offers`);
