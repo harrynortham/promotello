@@ -53,7 +53,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | The avatar menu in five situations: customer, owner with one place, owner still setting up, owner with several shops, staff (`components/site/user-menu.tsx`). Replaces the menu drawn in 84, 86 and 120 | `123-avatar-menu-who-sees-what.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
-| Dashboard | Offers list, redemptions, customers, how it's going, desktop | `66` to `69` |
+| Dashboard | Offers list, used and stamped, customers, how it's going, desktop | `66` to `69` |
 | Dashboard | Automations, photos, team, desktop | `70` to `72` |
 | Dashboard | Billing and settings, desktop | `73-dashboard-billing.html`, `74-dashboard-settings.html` |
 | Customer | The customer's own area on a phone: home, stamp cards, offers, places, what's new, you | `75` to `80` |
@@ -141,6 +141,34 @@ mockup assumes a nameless guest card; the database will not allow
 one -- `loyalty_cards_owner_check` wants a token, a name and an
 email together. The fallback earns its place for an account holder
 who never set a name, which is the common case.
+
+### Mockup 67, Used and stamped: what was built differently
+
+At `/business/<id>/used-and-stamped`, renamed from `/redemptions`,
+which still redirects -- a code on the link goes to Home with the
+scanner open, `?show=to-use` goes to Offers, anything else to the
+record.
+
+**No scanning on it.** The mockup draws the page staff stood at.
+Scanning is on Home (mockups 128 to 130) and this is what has
+already happened, so the only thing pointing back is one line under
+the heading.
+
+**"Who scanned it" is blank for older vouchers.** A stamp has
+carried `created_by` since loyalty_events was built; a voucher only
+got `used_by` with this work, and nothing about an older row says
+who it was.
+
+**The take-back is not in the mockup**, which leaves a bracketed
+placeholder asking whether staff can undo a scan. They can, within
+seven days, owners and admins only, and never across a reward
+already handed over. It sits under the line it is about rather than
+in a column of its own: the mockup's row has four columns and the
+name column grows with the offer title, so a fifth had nowhere to
+go and pushed the tag and the scanner out of line.
+
+**No "Still to use" filter.** This page only shows what happened.
+What has not happened is the count beside each offer.
 
 Mockups 21 to 131 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 

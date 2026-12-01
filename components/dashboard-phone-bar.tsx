@@ -22,7 +22,7 @@ export function DashboardPhoneBar({
     const unread = useUnreadNotifications();
 
     return (
-        <header className="flex items-center justify-between gap-3 pb-2 lg:hidden">
+        <header className="flex items-center justify-between gap-3 pb-6 lg:hidden">
             <div className="flex min-w-0 flex-col">
                 <Link href="/" className="font-heading text-lg font-extrabold leading-none tracking-[-0.5px]">
                     promotello<span className="text-brand-accent">.</span>

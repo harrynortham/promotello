@@ -42,7 +42,7 @@ const settingsFooter = (businessId: string) => ({
 
 export function dailySummaryEmail(summary: DailySummary, to: string, dayName: string): Email {
     const e = escapeHtml;
-    const redemptionsUrl = absoluteUrl(`/business/${summary.business_id}/redemptions`);
+    const redemptionsUrl = absoluteUrl(`/business/${summary.business_id}/used-and-stamped`);
     const settingsUrl = absoluteUrl(`/business/${summary.business_id}/settings/notifications`);
     const headline = `${plural(summary.claimed, "voucher", "vouchers")} claimed and ${summary.used} used ${dayName}.`;
 

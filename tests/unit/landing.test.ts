@@ -21,8 +21,12 @@ test("an admin of one place lands there too: they run it with them", () => {
     assert.equal(landingFor(user(), [at("admin")]), "/business/shop-1");
 });
 
-test("somebody on the team lands at the counter, not on Today", () => {
-    assert.equal(landingFor(user(), [at("member")]), "/business/shop-1/redemptions");
+test("somebody on the team lands where the scanner is", () => {
+    // Today, since the scanner moved there and Used and stamped
+    // became a record they cannot act on. Today opens with the
+    // scanner already up for a member and without the owner's
+    // checklist or the button to write an offer.
+    assert.equal(landingFor(user(), [at("member")]), "/business/shop-1");
 });
 
 test("several places still need the chooser, whatever the roles", () => {

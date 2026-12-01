@@ -106,7 +106,7 @@ test("the first claim tells the business, and the second says nothing", async ({
 
         expect(told.title).toMatch(/^Your first customer at E2E First Customer /);
         expect(told.body).toContain(offer.title);
-        expect(told.href).toBe(`/business/${businessId}/redemptions`);
+        expect(told.href).toBe(`/business/${businessId}/used-and-stamped`);
 
         // The milestone is the lock, so a second customer is not a first
         // one. Claiming again as the same person is refused, so this is

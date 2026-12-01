@@ -83,7 +83,7 @@ type OfferSummary = {
 function LoadingState() {
     return (
         <div>
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                     <Skeleton className="h-[50px] w-44 rounded-xl bg-brand-paper/10" />
                     <Skeleton className="mt-3 h-6 w-80 max-w-full rounded-lg bg-brand-paper/10" />
@@ -487,7 +487,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
     const canScan = isLive && Boolean(posterOffer || loyaltyCount);
     const checklistDone = stepsLeft === 0;
-    const showScan = canScan && (checklistDone || search?.scan === "1");
+    // Always open for somebody on the team: scanning is the whole
+    // reason they are here, and the checklist it otherwise waits for
+    // is the owner's to finish, not theirs.
+    const showScan = canScan && (checklistDone || !canManage || search?.scan === "1");
 
     // Beside the checklist for an owner, and on its own for somebody
     // on the team, who gets no checklist -- it used to be nested
@@ -648,7 +651,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     behind it says what day it is and gets on with the
                     numbers (mockup 92). Reciting three zeros under
                     "This week on your street" was the worst of both. */}
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="min-w-0">
                         <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
                             {stillSettingUp
@@ -688,7 +691,10 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             </Button>
                         )}
 
-                        {stillSettingUp ? (
+                        {/* Nothing here for somebody on the team: a new
+                            offer is the owner's to write, and /offers/new
+                            turns them away anyway (docs/ACCOUNT-MENU.md). */}
+                        {canManage && (stillSettingUp ? (
                             bioLink && (
                                 <Button
                                     render={<Link href={bioLink} target="_blank" rel="noreferrer" />}
@@ -707,7 +713,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             >
                                 Drop an offer
                             </Button>
-                        )}
+                        ))}
                     </div>
                 </div>
 
@@ -771,7 +777,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         </ul>
 
                         <Link
-                            href={`${base}/redemptions`}
+                            href={`${base}/used-and-stamped`}
                             className="inline-flex min-h-[44px] items-center self-start text-[15px] font-semibold"
                         >
                             See everything used and stamped

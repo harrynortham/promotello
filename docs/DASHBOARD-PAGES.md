@@ -70,7 +70,38 @@ To see a fallback at all, throttle: Playwright with
 on screen long enough to measure. Locally these pages load too fast to
 screenshot.
 
-## 5. Prove it with a probe, not an eye
+## 5. Put a header button on the baseline, not beside the heading
+
+A page whose header carries one button -- "Drop an offer",
+"Download as a spreadsheet" -- aligns it with the **bottom of the
+line under the heading**, not the top of the heading:
+
+```tsx
+<header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="min-w-0">
+        <h1 ...>Offers</h1>
+        <p ...>One good offer beats five nobody remembers.</p>
+    </div>
+
+    <Button ...>Drop an offer</Button>
+</header>
+```
+
+`items-end`, not `items-start`. The heading and its line are one
+block; the button is a second block beside it, and the two settle on
+the same baseline. With `items-start` the button floats up level
+with the top of a 48px heading and reads as though it belongs to the
+rail rather than the page.
+
+It stays `flex-wrap`, so on a phone the button drops under the line
+rather than squeezing it.
+
+Offers and Home were built the other way and were changed to match;
+Customers and Used and stamped were already right. A probe is the
+quickest check: the button's `getBoundingClientRect().bottom` should
+equal the paragraph's, to the pixel.
+
+## 6. Prove it with a probe, not an eye
 
 Render the mockup and the built page at the same width and compare
 computed styles for every element carrying text: font size, weight,
@@ -95,11 +126,11 @@ Known false positives, worth filtering rather than chasing:
   the page's shared one. Probe the content root, not `body` — and
   remember the mockup's header sits one level deeper than it looks.
 
-## 6. Then the widths
+## 7. Then the widths
 
 375, 768 and 1440. No horizontal scroll, nothing past the edge.
 
-## 7. Say what still differs, and why
+## 8. Say what still differs, and why
 
 Finish with the list. "The list is empty" is an acceptable answer only
 when it is true; the honest list is usually the shared header, the

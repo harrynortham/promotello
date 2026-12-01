@@ -138,7 +138,7 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
                     {
                         kind: "link",
                         label: "Scan a customer",
-                        href: `/business/${shop.id}/redemptions`,
+                        href: `/business/${shop.id}`,
                         icon: "scan",
                     },
                     { kind: "note", label: "You're on the team" },

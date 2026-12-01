@@ -129,7 +129,7 @@ test("somebody on a team goes straight to scanning, and nowhere else", () => {
         "Scan a customer",
         "You're on the team",
     ]);
-    assert.equal(hrefOf(menu, "Scan a customer"), "/business/shop-1/redemptions");
+    assert.equal(hrefOf(menu, "Scan a customer"), "/business/shop-1");
 
     // The note is not a link: there is nowhere for it to go.
     assert.equal(menu[0].rows[1].kind, "note");

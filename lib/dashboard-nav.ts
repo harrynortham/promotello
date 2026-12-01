@@ -62,10 +62,10 @@ export function dashboardTabs({
             items: canManage
                 ? [
                       { label: "Offers", path: "/offers" },
-                      { label: "Used and stamped", path: "/redemptions" },
+                      { label: "Used and stamped", path: "/used-and-stamped" },
                       ...(eventsEnabled ? [{ label: "Events", path: "/events" }] : []),
                   ]
-                : [{ label: "Used and stamped", path: "/redemptions" }],
+                : [{ label: "Used and stamped", path: "/used-and-stamped" }],
         },
         {
             id: "customers",

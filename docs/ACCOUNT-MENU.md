@@ -98,7 +98,7 @@ A member of a place who does not own it. The place's name, then:
 
 | Row | Where it goes |
 |---|---|
-| Scan a customer | `/business/<id>/redemptions` |
+| Scan a customer | `/business/<id>` (Home, where the scanner is) |
 | You're on the team | not a link -- a note saying why the rest is missing |
 
 Straight to the one thing they are there for, and none of the settings
@@ -109,8 +109,10 @@ wherever that distinction is drawn.
 The menu is not the only place this applies:
 
 - Signing in with nothing asked for lands a member on
-  `/business/<id>/redemptions`, not on Today (`landingFor()` in
-  `lib/landing.ts`).
+  `/business/<id>` -- Home, where the scanner is (`landingFor()` in
+  `lib/landing.ts`). It used to be the redemptions page, because that
+  was where you scanned; Used and stamped is a record now, and Home
+  opens with the scanner already up for a member.
 - Today draws no setup checklist for a member. The steps are the
   owner's to finish, and "So far" is rendered outside that branch so
   hiding one does not hide both.

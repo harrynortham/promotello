@@ -214,7 +214,7 @@ async function BioContent({ params }: PageProps) {
         // the width and the padding, and wrapping it again made this
         // page narrower than every other one.
         <div className="text-brand-ink">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
                         Your page

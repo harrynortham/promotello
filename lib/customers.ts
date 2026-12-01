@@ -1,3 +1,5 @@
+import { csvCell } from "@/lib/csv";
+
 // The words the Customers page puts round the numbers
 // (docs/restyle/mockups/68-dashboard-customers.html).
 //
@@ -79,3 +81,28 @@ export type Person = {
     nearly_there: boolean;
     gone_quiet: boolean;
 };
+
+export function customersCsv(people: Person[], now = new Date()): string {
+    const head = ["Name", "Connection", "Joined", "Stamps", "Last visit", "State"];
+
+    const rows = people.map((one) => {
+        const state = one.reward_ready
+            ? "Reward ready"
+            : one.nearly_there
+              ? "Nearly there"
+              : one.gone_quiet
+                ? "Gone quiet"
+                : "";
+
+        return [
+            one.name,
+            one.connection === "card" ? "Stamp card" : one.connection,
+            joinedLine(one.joined, now),
+            `${one.stamps} of ${one.stamps_required}`,
+            lastVisitLine(one.last_visit, now),
+            state,
+        ];
+    });
+
+    return [head, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+}

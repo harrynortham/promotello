@@ -186,7 +186,7 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                 className={
                     variant === "rail"
                         ? "flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-brand-ink px-3 text-left"
-                        : "relative flex size-11 items-center justify-center rounded-full bg-brand-paper font-heading text-sm font-extrabold text-brand-ink"
+                        : "relative flex size-[52px] shrink-0 items-center justify-center rounded-full border-2 border-brand-accent bg-transparent p-0 hover:bg-brand-paper/10"
                 }
             >
                 {variant === "rail" ? (
@@ -196,7 +196,7 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                             count arrives, so it never appears and then
                             goes. The ring is the rail's own ink, so it
                             reads against the initials tile. */}
-                        <span className="relative flex shrink-0">
+                        <span className="relative flex shrink-0 items-center justify-center rounded-full border-2 border-brand-accent p-[3px]">
                             <span
                                 aria-hidden="true"
                                 className="flex size-[38px] items-center justify-center rounded-full bg-brand-paper font-heading text-[15px] font-extrabold text-brand-ink"
@@ -226,13 +226,18 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                     </>
                 ) : (
                     <>
-                        <span aria-hidden="true">{user.initials}</span>
+                        <span
+                            aria-hidden="true"
+                            className="flex size-[42px] items-center justify-center rounded-full bg-brand-paper font-heading text-sm font-extrabold text-brand-ink"
+                        >
+                            {user.initials}
+                        </span>
 
                         {unread > 0 && (
                             <span
                                 aria-hidden="true"
                                 data-slot="unread-dot"
-                                className="absolute right-0 top-0 size-3 rounded-full bg-brand-accent ring-2 ring-brand-ink"
+                                className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-brand-accent ring-2 ring-brand-ink"
                             />
                         )}
                     </>

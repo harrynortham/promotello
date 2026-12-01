@@ -52,7 +52,7 @@ export function firstCustomerEmail(
         paragraphs: [`${greeting(name)}${what}`, next],
         action: {
             label: customer.kind === "voucher" ? "See your vouchers" : "See your stamp card",
-            url: absoluteUrl(customer.kind === "voucher" ? `${base}/redemptions` : `${base}/loyalty`),
+            url: absoluteUrl(customer.kind === "voucher" ? `${base}/used-and-stamped` : `${base}/loyalty`),
         },
         footer: `You're getting this because you run ${business.name} on Promotello. We only send it once.`,
     });

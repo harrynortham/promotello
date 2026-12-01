@@ -84,20 +84,20 @@ test("staff scan a customer's voucher and mark it used once", async ({ browser }
 // The camera, for staff already on the redemptions page with a phone.
 // Whether it opens depends on the device, so what is checked here is
 // that asking for it says something either way.
-test("a voucher can be scanned from the redemptions page", async ({ browser }) => {
+test("a voucher can be scanned from Home", async ({ browser }) => {
     const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     // This file signs in per test rather than for the whole file.
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-    await page.goto(`/business/${businessId}/redemptions`);
-    await expect(page.getByRole("button", { name: "Scan a voucher" })).toBeVisible({
+    // Scanning is on Home now, one button for a voucher or a card.
+    await page.goto(`/business/${businessId}?scan=1`);
+    await expect(page.getByRole("button", { name: "Scan a code" })).toBeVisible({
         timeout: 20_000,
     });
 
-    await page.getByRole("button", { name: "Scan a voucher" }).click();
+    await page.getByRole("button", { name: "Scan a code" }).click();
 
     const scanner = page.getByRole("dialog");
-    await expect(scanner.getByText("Scan the customer's voucher")).toBeVisible();
 
     const viewfinder = await scanner.locator("video").count();
     const refused = await scanner.getByText(/camera/i).count();
@@ -105,7 +105,7 @@ test("a voucher can be scanned from the redemptions page", async ({ browser }) =
 
     // Typing a code by hand is still there underneath.
     await page.keyboard.press("Escape");
-    await expect(page.getByText(/No camera to hand/)).toBeVisible();
+    await expect(page.getByText(/No camera\?/)).toBeVisible();
 });
 
 // The picture in the confirmation email. The card on the offer page draws

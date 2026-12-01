@@ -167,7 +167,7 @@ async function Guide({ params }: PageProps) {
                             <ol className="mt-3 space-y-2.5 text-sm">
                                 <Step number={1}>
                                     Scan the QR code on their phone with your camera, or type the
-                                    code into <span className="font-semibold">Redemptions</span>.
+                                    code in on <span className="font-semibold">Home</span>.
                                 </Step>
                                 <Step number={2}>
                                     Check the discount and what it covers — it is on the screen,

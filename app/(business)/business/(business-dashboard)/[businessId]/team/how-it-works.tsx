@@ -99,7 +99,7 @@ const steps = [
     {
         art: <RoleArt />,
         title: "Pick what they can do",
-        body: "An owner runs everything including billing and the team. An admin manages offers, redemptions and the business page. A member helps day to day.",
+        body: "An owner runs everything including billing and the team. An admin manages offers, what has been used and stamped, and the business page. A member helps day to day.",
     },
     {
         art: <AcceptArt />,
@@ -109,7 +109,7 @@ const steps = [
     {
         art: <WorkArt />,
         title: "You share the work",
-        body: "Everyone uses their own login, so stamps, redemptions and changes are recorded against the person who made them.",
+        body: "Everyone uses their own login, so stamps, vouchers used and changes are recorded against the person who made them.",
     },
     {
         art: <ChangeArt />,
