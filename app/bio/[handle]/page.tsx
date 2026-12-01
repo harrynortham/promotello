@@ -375,10 +375,12 @@ function Block({
         case "stamp_card":
             // Mockup 142's three states. Somebody holding a card is
             // shown theirs and never offered a second; somebody new is
-            // invited to start one. A card closed to new members shows
-            // nothing to press, because pressing it would refuse them.
+            // invited to start one. A card closed to new members is
+            // still shown and still says what it is worth, with the
+            // reason in place of the button: somebody who scanned its
+            // poster is owed an explanation, not a gap where the card
+            // was.
             if (!card) return null;
-            if (!held && cardClosedToNewMembers) return null;
 
             return (
                 <BioTap businessId={business.id} kind="stamp_card">
@@ -396,7 +398,9 @@ function Block({
                                           stamps: held.stamps,
                                           href: onward(`/card/${held.id}`),
                                       }
-                                : { kind: "new", href: onward(`/join/${card.id}`) }
+                                : cardClosedToNewMembers
+                                    ? { kind: "closed" }
+                                    : { kind: "new", href: onward(`/join/${card.id}`) }
                         }
                     />
                 </BioTap>

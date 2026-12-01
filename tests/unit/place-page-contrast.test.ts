@@ -67,6 +67,7 @@ test("the fixed colours of the page read as well", () => {
 // What is deliberately not checked here: the thin line between
 // sections (#D3CDBF on cream, 1.39) and the empty stamp rings
 // (#B9B2A2 on white, 2.11). Both are the mockup's values and both are
-// decoration -- the sections carry text labels, and the rings are
-// aria-hidden with the count written out beside them ("6 of 10").
-// 1.4.11 is about things that carry meaning.
+// decoration -- the sections carry text labels, and the ring row
+// carries its own count as an aria-label ("6 of 10 stamps") with the
+// same words written underneath it. 1.4.11 is about things that carry
+// meaning, and the meaning here is in the text, not the ring.

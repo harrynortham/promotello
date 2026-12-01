@@ -13,7 +13,7 @@ import { enterSignInCode } from "../sign-in";
 // no listing.
 async function joinFromShopPage(page: Page, address: string) {
     await page.goto(`/businesses/${address}`);
-    await page.getByRole("link", { name: "Start collecting" }).click();
+    await page.getByRole("link", { name: "Start my card" }).click();
     // onward() tags the link with where it came from, so the address
     // carries a ?ref= and is not matched to the end.
     await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
@@ -45,16 +45,17 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     // Customer joins from the shop page and gets a card with a code.
     //
     // The shop page is the handle page now (app/bio), and its stamp
-    // card block is itself the way in -- components/shop-blocks.tsx
+    // card block is itself the way in -- components/place-stamp-card-box.tsx
     // draws the card and links the whole thing at /join/<id>, rather
-    // than sitting a "Join the stamp card" button beside it. The words
-    // are the card's own: what is left and what it is worth.
+    // than sitting a "Join the stamp card" button beside it. What the
+    // card is worth is its headline; how far along you are is only
+    // shown to somebody who holds one.
     await customer.goto(`/businesses/${businessId}`);
     await expect(
-        customer.getByText("5 more and it's on the house: a free coffee."),
+        customer.getByText("A free coffee", { exact: true }),
     ).toBeVisible({ timeout: 15_000 });
 
-    await customer.getByRole("link", { name: "Start collecting" }).click();
+    await customer.getByRole("link", { name: "Start my card" }).click();
     // onward() tags the link with where it came from, so the address
     // carries a ?ref= and is not matched to the end.
     await customer.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 10_000 });
@@ -138,7 +139,7 @@ test("a visitor who isn't signed in is offered the two doors, not a form", async
 
         // Nothing to type on the page itself.
         await expect(page.locator("input[name=name], input[name=email]")).toHaveCount(0);
-        await page.getByRole("link", { name: "Start collecting" }).click();
+        await page.getByRole("link", { name: "Start my card" }).click();
         await page.waitForURL(new RegExp(`/join/${seeded!.id}`));
 
         // And nothing to type here either, until they have said yes.
@@ -476,7 +477,7 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
         // The way in is /join/<id> now, and the login door is inside
         // the form the "Get my card" press opens.
         await page.goto(`/businesses/${businessId}`);
-        await page.getByRole("link", { name: "Start collecting" }).click();
+        await page.getByRole("link", { name: "Start my card" }).click();
         await page.waitForURL(/\/join\/[0-9a-f-]+/, { timeout: 20_000 });
         await page.getByRole("button", { name: "Get my card" }).click();
         await page.locator("form").getByRole("link", { name: "Log in" }).click();
@@ -673,14 +674,16 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         await expect(business.getByText("2 of 5 stamps")).toBeVisible();
 
         // A customer arriving now is offered the new deal, and only it.
-        // The shop page says a card in its own words -- what is left and
-        // what it is worth (components/shop-blocks.tsx).
+        // The place page says what the card is worth in its own
+        // headline (components/place-stamp-card-box.tsx). What is left
+        // is only shown to somebody holding one, so a visitor who is
+        // not signed in sees the terms and the way in, not a count.
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/businesses/${businessSlug}`);
-        await expect(visitor.getByText("8 more and it's on the house: a free lunch.")).toBeVisible({
+        await expect(visitor.getByText("A free lunch", { exact: true })).toBeVisible({
             timeout: 20_000,
         });
-        await expect(visitor.getByText("5 more and it's on the house: a free coffee.")).toHaveCount(0);
+        await expect(visitor.getByText("A free coffee", { exact: true })).toHaveCount(0);
 
         // And the old card's terms can't be rewritten under its holder.
         const owner = createClient(

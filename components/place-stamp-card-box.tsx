@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { inkOn } from "@/lib/bio-sections";
+import { stampCardLine } from "@/lib/stamp-card-state";
 
 // The stamp card on a place's page (mockups 142 and 143): a white box
 // under a band in the business's colour. The other of the two places
@@ -21,7 +22,12 @@ const EMPTY = "#B9B2A2";
 export type CardState =
     | { kind: "new"; href: string }
     | { kind: "holding"; stamps: number; href: string }
-    | { kind: "ready"; href: string };
+    | { kind: "ready"; href: string }
+    // Closed to new members, seen by somebody who does not hold one.
+    // The card is still shown and still says what it is worth: a
+    // person who scanned its poster is owed the reason, not a gap
+    // where the card was.
+    | { kind: "closed" };
 
 export function PlaceStampCardBox({
     accent,
@@ -39,15 +45,18 @@ export function PlaceStampCardBox({
 }) {
     const ink = inkOn(accent);
 
-    const band =
-        state.kind === "holding"
-            ? { left: "Your card", right: `${state.stamps} of ${stampsRequired}` }
-            : state.kind === "ready"
-                ? { left: "Your card", right: "Ready to claim" }
-                : { left: "Stamp card", right: `${stampsRequired} stamps` };
+    // The band says whose card this is, not how far along it is. The
+    // mockup keeps the count in the line under the stamps, where it
+    // reads as a sentence instead of a score.
+    const band = {
+        left: "Stamp card",
+        right: state.kind === "new" ? null : "Yours",
+    };
 
     const action =
-        state.kind === "new"
+        state.kind === "closed"
+            ? null
+            : state.kind === "new"
             ? { label: "Start my card", href: state.href }
             : state.kind === "ready"
                 ? { label: "Claim it", href: state.href }
@@ -57,6 +66,16 @@ export function PlaceStampCardBox({
     // as the card in their phone.
     const filled = state.kind === "ready" ? stampsRequired : state.kind === "holding" ? state.stamps : 0;
 
+    // One line under the stamps, in the words somebody would use.
+    // "4 more and the next one's on the house" says what is left and
+    // what it is for; "6 of 10" alone makes a person do the sums.
+    const line =
+        state.kind === "closed"
+            ? "Not taking new members. The people already collecting keep every stamp they have."
+            : state.kind === "new"
+                ? (blurb ?? null)
+                : stampCardLine(filled, stampsRequired);
+
     return (
         <section className="flex flex-col overflow-hidden rounded-[22px]">
             <div
@@ -64,41 +83,51 @@ export function PlaceStampCardBox({
                 style={{ background: accent, color: ink }}
             >
                 <span>{band.left}</span>
-                <span>{band.right}</span>
+                {band.right && <span>{band.right}</span>}
             </div>
 
             <div className="flex flex-col gap-2.5 bg-white px-5 pb-5 pt-[18px]">
-                <span className="font-heading text-[20px] font-extrabold leading-[1.1] text-[#151412]">
+                <span className="font-heading text-[24px] font-extrabold leading-none tracking-[-0.6px] text-[#151412]">
                     {headline}
                 </span>
 
-                {blurb && (
-                    <span className="text-[14px] leading-[1.45]" style={{ color: QUIET }}>
-                        {blurb}
-                    </span>
-                )}
-
-                <span className="flex gap-1.5" aria-hidden="true">
+                {/* The row carries the count itself rather than being
+                    hidden, so somebody listening to the page hears how
+                    far along they are at the point they would see it. */}
+                <span
+                    role="img"
+                    aria-label={`${filled} of ${stampsRequired} stamps`}
+                    className="grid max-w-[340px] gap-[5px]"
+                    style={{ gridTemplateColumns: `repeat(${stampsRequired}, minmax(0, 1fr))` }}
+                >
                     {Array.from({ length: stampsRequired }, (_, index) => (
                         <span
                             key={index}
-                            className="box-border block aspect-square flex-1 rounded-full border-[1.5px]"
+                            className="box-border block aspect-square rounded-full border-[1.5px]"
                             style={
                                 index < filled
-                                    ? { background: accent, borderColor: accent }
+                                    ? { background: accent, borderColor: INK }
                                     : { borderColor: EMPTY }
                             }
                         />
                     ))}
                 </span>
 
-                <Link
-                    href={action.href}
-                    className="mt-1 flex min-h-[50px] items-center justify-center rounded-full px-5 font-heading text-base font-extrabold no-underline"
-                    style={{ background: INK, color: PAPER }}
-                >
-                    {action.label}
-                </Link>
+                {line && (
+                    <span className="text-[14px] leading-[1.45]" style={{ color: QUIET }}>
+                        {line}
+                    </span>
+                )}
+
+                {action && (
+                    <Link
+                        href={action.href}
+                        className="mt-1 flex min-h-[50px] items-center justify-center rounded-full px-5 font-heading text-base font-extrabold"
+                        style={{ background: INK, color: PAPER }}
+                    >
+                        {action.label}
+                    </Link>
+                )}
             </div>
         </section>
     );
