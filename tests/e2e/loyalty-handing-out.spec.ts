@@ -131,16 +131,16 @@ test("with nothing on offer, the closed cards are still there to hand out again"
         await page.goto(`/business/${businessId}/stamp-card?closed=1`);
 
         // The list of them, with the way into each one.
-        await expect(page.getByRole("heading", { name: "Still being collected" })).toBeVisible({
+        await expect(page.getByRole("heading", { name: "Still being finished" })).toBeVisible({
             timeout: 20_000,
         });
-        await expect(page.getByText(name)).toBeVisible();
+        await expect(page.getByText(name).first()).toBeVisible();
         await expect(page.getByText(/You aren't handing anything out at the moment/)).toBeVisible();
 
         // And a card code can still be looked up: those customers are
-        // still being served.
-        await expect(page.getByText("Stamp a card")).toBeVisible();
-        await expect(page.getByRole("button", { name: "Find card" })).toBeVisible();
+        // still being served. The scanner and the code box live on
+        // Home now, so this page points at it.
+        await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
 
         // The cards people hold are counted against the card they are
         // on, not against whatever is being handed out.
@@ -154,9 +154,9 @@ test("with nothing on offer, the closed cards are still there to hand out again"
         // first, and not the same name where it appears again under the
         // cards customers are carrying. The link renders as a button.
         await page
-            .locator("#collecting li")
+            .locator("li")
             .filter({ hasText: name })
-            .getByRole("button", { name: "Open" })
+            .getByRole("link", { name })
             .click({ timeout: 15_000 });
         await page.waitForURL(new RegExp(`/stamp-card/${program!.id}/edit$`), { timeout: 20_000 });
         await expect(page.getByRole("button", { name: "Start handing this out again" })).toBeVisible();

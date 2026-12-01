@@ -86,6 +86,22 @@ export function CardsAtAGlance({
 
     return (
         <div className="flex flex-col gap-6">
+            {/* With nothing on offer the page would otherwise open on
+                a list of closed cards and no word about why. The old
+                page said so, and a business that has stopped its card
+                has not necessarily meant to. */}
+            {!onOffer && cards.length > 0 && (
+                <section className="rounded-[24px] border-2 border-[#3A3731] p-[26px]">
+                    <h2 className="m-0 font-heading text-[22px] font-bold">
+                        You aren&apos;t handing anything out at the moment
+                    </h2>
+                    <p className="mt-2 text-[15px] leading-[1.5] text-[#A8A39A]">
+                        Nobody new can join a card until one is on offer. People
+                        holding one carry on collecting.
+                    </p>
+                </section>
+            )}
+
             {onOffer && (
                 <section className="flex flex-wrap items-start gap-6 rounded-[24px] bg-[#24221F] p-[26px]">
                     <div className="min-w-[240px] flex-[0_1_300px]">
@@ -196,7 +212,21 @@ function Older({
             </div>
 
             <span className="flex min-w-0 flex-[1_1_180px] flex-col">
-                <span className="text-[16px] font-semibold">{card.name}</span>
+                {/* The way into the card. Without it a closed card is
+                    unreachable whenever another one is on offer,
+                    because the only other link -- Hand it out again --
+                    is hidden in exactly that case. There is no page at
+                    /<id>, only /<id>/edit. */}
+                {canManage ? (
+                    <Link
+                        href={`${base}/${card.id}/edit`}
+                        className="text-[16px] font-semibold underline-offset-4 hover:underline"
+                    >
+                        {card.name}
+                    </Link>
+                ) : (
+                    <span className="text-[16px] font-semibold">{card.name}</span>
+                )}
                 <span className="text-[13px] text-[#A8A39A]">
                     {card.stamps_required} stamps for {card.reward}
                 </span>
