@@ -294,20 +294,14 @@ test("both lists on the stamp card page turn a page at a time", async ({ browser
         await expect(issued.getByText("Page 1 of 2")).toBeVisible();
         await expect(issued.getByText(/^Issued \d+ \w+$/).first()).toBeVisible();
 
-        const collecting = page.locator("#collecting");
-        await expect(collecting.getByRole("listitem")).toHaveCount(5);
-        await expect(collecting.getByText("Page 1 of 2")).toBeVisible();
-
-        // Turning one page leaves the other where it was.
+        // The cards themselves are not paged any more. Mockup 94 draws
+        // them in three sections, and ten active cards is the ceiling
+        // the database enforces, so the list cannot run long enough to
+        // need turning. The cards customers are carrying still can.
         await issued.getByRole("button", { name: "Next" }).click();
         await page.waitForURL(/issued=2/, { timeout: 15_000 });
         await expect(page.locator("#issued").getByRole("listitem")).toHaveCount(2);
-        await expect(page.locator("#collecting").getByText("Page 1 of 2")).toBeVisible();
-
-        await page.locator("#collecting").getByRole("button", { name: "Next" }).click();
-        await page.waitForURL(/collecting=2/, { timeout: 15_000 });
-        await expect(page.locator("#collecting").getByRole("listitem")).toHaveCount(2);
-        await expect(page.locator("#issued").getByText("Page 2 of 2"), "and keeps the first").toBeVisible();
+        await expect(page.locator("#issued").getByText("Page 2 of 2")).toBeVisible();
     } finally {
         for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }
@@ -632,10 +626,15 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         });
         await expect(business.getByText(/1 customer is collecting 5 stamps/)).toBeVisible();
 
+        // Mockups 96 to 98: the deal, the look, the check, and then
+        // mockup 95 asks about the card this one would stop.
         await business.locator("#card-name:visible").fill(secondName);
-        await business.locator("#stamps-required:visible").selectOption("8");
-        await business.locator("#reward:visible").fill("A free lunch");
-        await business.getByRole("button", { name: "Start the new card" }).click();
+        await business.getByRole("button", { name: "8", exact: true }).click();
+        await business.locator("#card-reward:visible").fill("A free lunch");
+        await business.getByRole("button", { name: "Next: the look" }).click();
+        await business.getByRole("button", { name: "Next: check it" }).click();
+        await business.getByRole("button", { name: "Start handing it out" }).click();
+        await business.getByRole("button", { name: "Swap them" }).click();
         await business.waitForURL(`**/business/${businessId}/stamp-card?saved=1`, { timeout: 25_000 });
 
         const { data: cards } = await admin
@@ -653,14 +652,14 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         expect(fresh.closed_at, "the new card is the one on offer").toBeNull();
 
         // The dashboard says which is which.
-        await expect(business.getByText("Still being collected")).toBeVisible({ timeout: 20_000 });
+        await expect(business.getByText("Still being finished")).toBeVisible({ timeout: 20_000 });
         // In the list of closed cards. The name is also on each card
         // somebody holds, under "Stamp cards issued", now that a
         // business can be seeing more than one out at a time.
         await expect(
-            business.locator("#collecting li").filter({ hasText: firstName }),
+            business.locator("li").filter({ hasText: firstName }).first(),
         ).toBeVisible();
-        await expect(business.getByText("On offer")).toBeVisible();
+        await expect(business.getByText("On offer").first()).toBeVisible();
 
         // The old holder is stamped exactly as before.
         await business.goto(`/stamp/${code}`);
@@ -921,7 +920,10 @@ test("a card can be saved in the business's own colours, with any stamp", async 
 
         // And the card a customer would see is drawn in them — the same
         // card as the preview, down to the sample code and its QR.
-        await page.goto(`/business/${businessId}/stamp-card`);
+        // The whole card, with its sample code and QR, is drawn where
+        // it is being decided: mockup 94 shows a tile on the list and
+        // the full thing on the edit and build screens.
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
         const card = page.locator("article").filter({ hasText: "stamps for a free trim" }).first();
         await expect(card.locator("div").first()).toHaveCSS("background-color", "rgb(11, 95, 255)");
         await expect(card).toContainText("4F8A2C91D0");

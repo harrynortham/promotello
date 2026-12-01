@@ -165,7 +165,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                 className="-ml-2"
             >
                 <FiArrowLeft aria-hidden="true" />
-                Back to stampCard dashboard
+                Back to stamp card dashboard
             </Button>
 
             <h1 className="sr-only">
@@ -307,7 +307,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 variant="outline"
                                 className="h-12 w-full text-base"
                             >
-                                Back to stampCard dashboard
+                                Back to stamp card dashboard
                             </Button>
                         )}
                     </div>

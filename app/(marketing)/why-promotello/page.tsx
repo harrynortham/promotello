@@ -133,7 +133,7 @@ export default async function WhyPromotelloPage() {
                     </span>
                     <h2 className="mt-3 font-semibold print:mt-2 print:text-sm">Your page, at your own address</h2>
                     <p className="mt-1 max-w-3xl text-sm leading-6 text-brand-ink/65 print:text-xs print:leading-5">
-                        This is the part a stampCard app can&apos;t give you. Customers browse Promotello by
+                        This is the part a stamp card app can&apos;t give you. Customers browse Promotello by
                         area, by category and by the kind of offer they are after &mdash; freebies, 2 for
                         1, money off &mdash; so your offers and your card are seen by people who have
                         never been in, and every business that joins your street brings more of them.

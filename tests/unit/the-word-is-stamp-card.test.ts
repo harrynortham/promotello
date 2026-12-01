@@ -54,3 +54,35 @@ test("nothing is named after it either", () => {
 
     assert.deepEqual(named, [], `rename these:\n${named.join("\n")}`);
 });
+
+// The rename had a second failure mode, which cost three rounds of
+// finding it by eye: the identifier pass wrote stampCard into prose,
+// where the words are two. It reached the screen as "Back to
+// stampCard dashboard" and "a stampCard app can't give you".
+//
+// A name is camelCase on purpose. A sentence is not, so what is
+// looked for here is stampCard with English either side of it.
+test("stampCard is a name, never a sentence", () => {
+    const prose = [
+        // "a stampCard app", "the stampCard page"
+        /\b(a|an|the|your|our|this|that|each|every|one)\s+stampCards?\b/,
+        // "stampCard dashboard", "stampCard stamp"
+        /\bstampCards?\s+(app|page|dashboard|card|stamp|wallet|program|programme|list|code|customers?)\b/,
+        // "to stampCard", "on stampCard"
+        /\b(to|on|in|for|with|from|about)\s+stampCards?\s+[a-z]/,
+    ];
+
+    const found: string[] = [];
+
+    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]) {
+        readFileSync(path, "utf8")
+            .split("\n")
+            .forEach((line, i) => {
+                if (prose.some((one) => one.test(line))) {
+                    found.push(`${path}:${i + 1}  ${line.trim().slice(0, 64)}`);
+                }
+            });
+    }
+
+    assert.deepEqual(found, [], `two words in a sentence:\n${found.join("\n")}`);
+});
