@@ -24,16 +24,19 @@ export function BioPhotos({
     return (
         <ul
             aria-label={`Photos of ${businessName}`}
-            className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1"
+            // Mockup 142: three across, square, 14px corners. It was
+            // a sideways scroller, which hides whatever is off the
+            // right-hand edge.
+            className="m-0 grid list-none grid-cols-3 gap-2 p-0"
         >
             {shown.map((photo) => (
-                <li key={photo.id} className="shrink-0 snap-start">
+                <li key={photo.id} className="m-0">
                     <Image
                         src={photo.src!}
                         alt={photo.caption ?? ""}
                         width={320}
                         height={240}
-                        className="h-36 w-52 rounded-2xl border border-brand-ink/10 object-cover"
+                        className="aspect-square h-auto w-full rounded-[14px] object-cover"
                     />
                 </li>
             ))}

@@ -513,15 +513,25 @@ function Block({
             ) : null;
 
         case "photos":
+            // Mockup 142: three across, square, 14px corners. No photo
+            // is treated differently from the others.
             return business.photos && business.photos.length > 0 ? (
-                <BioPhotos photos={business.photos} businessName={business.name} />
+                <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        Photos
+                    </span>
+                    <BioPhotos photos={business.photos} businessName={business.name} />
+                </section>
             ) : null;
 
         case "socials":
             return socialsOf(business).length > 0 ? (
-                <div className="flex justify-center pt-1">
+                <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        Follow along
+                    </span>
                     <SocialLinks business={business} businessName={business.name} />
-                </div>
+                </section>
             ) : null;
     }
 }
