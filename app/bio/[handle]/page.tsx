@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import {
-    FiArrowUpRight,
     FiBookOpen,
     FiCalendar,
     FiGift,
     FiGlobe,
-    FiMapPin,
     FiLink,
     FiMessageCircle,
     FiPhone,
@@ -26,16 +23,13 @@ import { BusinessClosedNotice } from "@/components/closed-notice";
 import { ScannedNote } from "@/components/scanned-note";
 import { PlaceOfferBox } from "@/components/place-offer-box";
 import { PlaceStampCardBox } from "@/components/place-stamp-card-box";
-import { ShopLogo } from "@/components/shop-logo";
+import { PlacePageHeader } from "@/components/place-page-header";
 import { FollowButton } from "@/components/follow-button";
-import { Button } from "@/components/ui/button";
-import { OfferTicket } from "@/components/offer-ticket";
-import { FindUsBlock, StampCardBlock } from "@/components/shop-blocks";
+import { FindUsBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
 import { addressParts, directionsUrl } from "@/lib/address";
-import { storedImage } from "@/lib/images";
 import { cardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
@@ -49,7 +43,6 @@ import {
     BIO_DEFAULT_ACCENT,
     arrangement,
     bioAccent,
-    inkOn,
     noticeShowing,
     waUrl,
     type BioKind,
@@ -1003,35 +996,23 @@ async function BioContent({ params, searchParams }: PageProps) {
                     over it, and the line under it says whether they
                     are open and where they are. */}
                 <header className="flex flex-col gap-5 pt-6">
-                    <div className="flex items-center gap-3">
-                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} size={48} />
-
-                        <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                            <h1 className="m-0 font-heading text-[22px] font-extrabold leading-none tracking-[-0.5px]">
-                                {business.name}
-                            </h1>
-                            <span className="text-[13px] font-semibold text-[#4F4A42]">
-                                {[(hours ?? []).length > 0 ? openingLabel(hours ?? []) : null, where]
-                                    .filter(Boolean)
-                                    .join(" · ")}
-                            </span>
-                        </span>
-                    </div>
-
-                    {/* The description, or -- for a place with
-                        nothing on it yet -- the one line mockup 142's
-                        third phone carries in its place. Never both,
-                        and never an empty box. */}
-                    {business.description ? (
-                        <p className="m-0 text-[15px] leading-[1.45] text-[#4F4A42]">
-                            {truncate(business.description, 160)}
-                        </p>
-                    ) : justJoined ? (
-                        <p className="m-0 text-[15px] leading-[1.45] text-[#4F4A42]">
-                            This place is just getting set up. Follow and you&apos;ll hear when
-                            there&apos;s something on.
-                        </p>
-                    ) : null}
+                    <PlacePageHeader
+                        name={business.name}
+                        logoUrl={business.logo_url}
+                        accent={accent}
+                        statusLine={
+                            [(hours ?? []).length > 0 ? openingLabel(hours ?? []) : null, where]
+                                .filter(Boolean)
+                                .join(" · ") || null
+                        }
+                        description={
+                            business.description
+                                ? truncate(business.description, 160)
+                                : justJoined
+                                    ? "This place is just getting set up. Follow and you'll hear when there's something on."
+                                    : null
+                        }
+                    />
 
                     <div className="flex gap-2">
                         <span className="flex flex-1 [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">

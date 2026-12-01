@@ -1,8 +1,7 @@
-import Image from "next/image";
-import { FiGift, FiMapPin } from "react-icons/fi";
+import { FiGift } from "react-icons/fi";
 
 import { BrowserFrame } from "@/components/product-visuals";
-import { Badge } from "@/components/ui/badge";
+import { PlacePageHeader } from "@/components/place-page-header";
 import { storedImage } from "@/lib/images";
 
 export type PagePreview = {
@@ -60,53 +59,18 @@ export function BusinessPagePreview({
     return (
         <BrowserFrame url="promotello.com/businesses/…" label={`${page.name}'s page on Promotello`} className={className}>
             <div className="bg-brand-paper p-5 text-brand-ink">
-                {cover ? (
-                    <Image src={cover} alt="" width={480} height={160} className="h-20 w-full rounded-xl object-cover" />
-                ) : (
-                    <div className="h-20 rounded-xl bg-brand-ink" />
-                )}
-
-                {/* Logo left, trade on the right under the cover —
-                    the row a real page has. The category used to sit in
-                    the location line, which is not where anybody who
-                    has seen the live page would look for it.
-                    items-end, and no margin on the badge, so it sits on
-                    the logo's bottom edge rather than near it. */}
-                <div className="-mt-7 flex items-end justify-between gap-3 px-3">
-                    {logo ? (
-                        <Image
-                            src={logo}
-                            alt=""
-                            width={56}
-                            height={56}
-                            className="size-14 rounded-2xl border-4 border-white bg-white object-contain"
-                        />
-                    ) : (
-                        <Initials name={page.name} />
-                    )}
-
-                    {page.category && (
-                        <Badge variant="secondary" className="max-w-[60%] whitespace-normal text-right">
-                            {page.category}
-                        </Badge>
-                    )}
-                </div>
-
-                <p className="mt-3 text-lg font-semibold">{page.name}</p>
-
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-brand-ink/70">
-                    <FiMapPin aria-hidden="true" />
-                    {where || "Your area"}
-                </p>
-
-                {page.description ? (
-                    <p className="mt-2 line-clamp-2 text-sm text-brand-ink/70">{page.description}</p>
-                ) : (
-                    <div className="mt-3 space-y-1.5" aria-hidden="true">
-                        <div className="h-2 w-5/6 rounded-full bg-brand-ink/10" />
-                        <div className="h-2 w-2/3 rounded-full bg-brand-ink/10" />
-                    </div>
-                )}
+                {/* The same header the real page draws (mockups 142
+                    to 144), so what they are shown while filling the
+                    page in is what the page does. No cover: the page
+                    has not had one since the photos became the photos. */}
+                <PlacePageHeader
+                    name={page.name}
+                    logoUrl={page.logoUrl ?? null}
+                    accent="#C8F53C"
+                    statusLine={[page.category, where].filter(Boolean).join(" · ") || null}
+                    description={page.description || null}
+                    size="preview"
+                />
 
                 {/* What is actually under the description on a real
                     page. The offer block that used to sit here was
