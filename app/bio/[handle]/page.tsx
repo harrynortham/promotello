@@ -430,6 +430,7 @@ function Block({
                         address={addressLine || null}
                         directions={directions}
                         hours={business.hours}
+                        openLabel={business.hours.length > 0 ? openingLabel(business.hours) : null}
                     />
                 </BioTap>
             ) : null;

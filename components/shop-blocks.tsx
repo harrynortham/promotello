@@ -110,10 +110,13 @@ export function FindUsBlock({
     address,
     directions,
     hours,
+    openLabel,
 }: {
     address: string | null;
     directions: string | null;
     hours: HoursRow[];
+    // "open now", or whatever the real status is.
+    openLabel?: string | null;
 }) {
     // Monday first, as the week is read, and days with the same hours
     // said once: "Mon to Fri, 7:30am to 5pm" rather than five lines.
@@ -138,40 +141,44 @@ export function FindUsBlock({
     }
 
     return (
-        <Panel>
-            <Heading>Find us</Heading>
+        <>
+            {rows.length > 0 && (
+                <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        {openLabel ? `Hours · ${openLabel}` : "Hours"}
+                    </span>
 
-            <dl className="mt-4 flex flex-col gap-3 text-[15px]">
-                {address && (
-                    <div className="flex justify-between gap-4 border-b border-brand-ink/15 pb-3">
-                        <dt className="font-semibold">Where</dt>
-                        <dd className="m-0 text-right text-brand-ink/75">{address}</dd>
-                    </div>
-                )}
-
-                {rows.map((row, index) => (
-                    <div
-                        key={row.label}
-                        className={`flex justify-between gap-4 ${
-                            index < rows.length - 1 ? "border-b border-brand-ink/15 pb-3" : ""
-                        }`}
-                    >
-                        <dt className="font-semibold">{row.label}</dt>
-                        <dd className="m-0 text-right text-brand-ink/75">{row.value}</dd>
-                    </div>
-                ))}
-            </dl>
-
-            {directions && (
-                <a
-                    href={directions}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-block font-semibold underline underline-offset-4"
-                >
-                    Get directions
-                </a>
+                    <dl className="m-0 flex flex-col gap-1.5">
+                        {rows.map((row) => (
+                            <div key={row.label} className="flex justify-between gap-4 text-[16px] leading-[1.45]">
+                                <dt className="m-0">{row.label}</dt>
+                                <dd className="m-0 text-[#4F4A42]">{row.value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
             )}
-        </Panel>
+
+            {address && (
+                <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        Find us
+                    </span>
+
+                    <p className="m-0 text-[16px] leading-[1.45]">{address}</p>
+
+                    {directions && (
+                        <a
+                            href={directions}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-1 flex min-h-[50px] w-fit items-center justify-center rounded-full bg-[#E7E2D6] px-5 font-heading text-base font-extrabold text-[#151412] no-underline"
+                        >
+                            Directions
+                        </a>
+                    )}
+                </section>
+            )}
+        </>
     );
 }
