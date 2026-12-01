@@ -201,6 +201,25 @@ export function NewCardSteps({
                 </p>
             </div>
 
+
+                {!canPublish && (
+                    <Alert kind="plan">
+                        <AlertTitle>Your card is ready to go live</AlertTitle>
+                        <AlertDescription>
+                            Handing it out puts it on your business page, so
+                            customers can start collecting stamps today.{" "}
+                            {trialSpent
+                                ? "It is included in Pro, and everything you have set up here is waiting for you."
+                                : `It is included in Pro, free for ${trialLength} and no card to start.`}
+                        </AlertDescription>
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/billing`}>
+                                {trialSpent ? "Go Pro to hand it out" : "Start free trial to hand it out"}
+                            </Link>
+                        </AlertAction>
+                    </Alert>
+                )}
+
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <div className="flex flex-col gap-6">
                     {step === 0 && (
@@ -310,23 +329,6 @@ export function NewCardSteps({
                             {/* What cannot be taken back, said before it
                                 happens rather than after. The database
                                 holds them to it: freeze_issued_stamp_card. */}
-                            {!canPublish && (
-                                <Alert kind="plan">
-                                    <AlertTitle>Your card is ready to go live</AlertTitle>
-                                    <AlertDescription>
-                                        Handing it out puts it on your business page, so
-                                        customers can start collecting stamps today.{" "}
-                                        {trialSpent
-                                            ? "It is included in Pro, and everything you have set up here is waiting for you."
-                                            : `It is included in Pro, free for ${trialLength} and no card to start.`}
-                                    </AlertDescription>
-                                    <AlertAction>
-                                        <Link href={`/business/${businessId}/billing`}>
-                                            {trialSpent ? "Go Pro to hand it out" : "Start free trial to hand it out"}
-                                        </Link>
-                                    </AlertAction>
-                                </Alert>
-                            )}
 
                             <Alert kind="warning">
                                 <AlertDescription>

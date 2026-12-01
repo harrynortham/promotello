@@ -282,7 +282,7 @@ test("the stamp card publish gate offers a trial only to a business that can hav
 
     // Never subscribed: the trial is real and worth saying.
     await page.goto(build, { timeout: 120_000 });
-    await expect(page.getByRole("button", { name: "Start free trial to publish" })).toBeVisible({
+    await expect(page.getByRole("link", { name: "Start free trial to hand it out" })).toBeVisible({
         timeout: 60_000,
     });
     await expect(page.getByText(new RegExp(`free for (${freeFor(TRIAL_DAYS)}|${freeFor(FOUNDING_TRIAL_DAYS)}) and no card to start`))).toBeVisible();
@@ -300,7 +300,7 @@ test("the stamp card publish gate offers a trial only to a business that can hav
         });
 
         await page.goto(build, { timeout: 120_000 });
-        await expect(page.getByRole("button", { name: "Go Pro to publish" })).toBeVisible({
+        await expect(page.getByRole("link", { name: "Go Pro to hand it out" })).toBeVisible({
             timeout: 60_000,
         });
         await expect(page.getByText(new RegExp(`free for (${freeFor(TRIAL_DAYS)}|${freeFor(FOUNDING_TRIAL_DAYS)}) and no card to start`))).toHaveCount(0);
