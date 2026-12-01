@@ -97,10 +97,10 @@ export async function readStarter(supabase: SupabaseClient, businessId: string):
 // and the prompt that kept showing would read as us not noticing.
 export function starterToShow(
     starter: Starter,
-    { hasOffer, hasLoyalty }: { hasOffer: boolean; hasLoyalty: boolean },
+    { hasOffer, hasStampCard }: { hasOffer: boolean; hasStampCard: boolean },
 ) {
     const offer = !hasOffer && starter.offer !== null ? starter.offer : null;
-    const card = !hasLoyalty && starter.reward !== null
+    const card = !hasStampCard && starter.reward !== null
         ? { reward: starter.reward, stamps: starter.stamps ?? DEFAULT_STAMPS }
         : null;
 

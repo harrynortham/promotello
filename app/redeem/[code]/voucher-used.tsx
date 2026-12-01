@@ -28,7 +28,7 @@ export function VoucherUsed({
     description,
     terms,
     businessId,
-    showLoyaltyNudge,
+    showStampCardNudge,
     proCallToAction,
 }: {
     discount: string;
@@ -44,7 +44,7 @@ export function VoucherUsed({
     terms: string | null;
     businessId: string;
     // Free businesses only: the honest next thing, not a billboard.
-    showLoyaltyNudge: boolean;
+    showStampCardNudge: boolean;
     // "Try Pro free" is only true for a business that has not had its
     // trial yet.
     proCallToAction: string;
@@ -141,7 +141,7 @@ export function VoucherUsed({
                         : `That's ${usedToday} vouchers used here today.`}
                 </p>
 
-                {showLoyaltyNudge && (
+                {showStampCardNudge && (
                     <p className="mt-2 text-sm leading-6 text-white/60">
                         A stamp card would bring them back for the next one.{" "}
                         <Link

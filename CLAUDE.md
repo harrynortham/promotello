@@ -6,7 +6,7 @@ How Promotello works in more than one city: docs/MULTI-CITY.md (read before
 touching anything that groups, counts or links by area, or copy that names a
 place)
 
-What Wallet passes will need from the loyalty card: docs/WALLET-PASSES.md (read
+What Wallet passes will need from the stamp card: docs/WALLET-PASSES.md (read
 before changing how a card is stamped, finished or handed over)
 
 Who sees what in the menu behind the avatar: docs/ACCOUNT-MENU.md (read
@@ -24,6 +24,12 @@ that are not optional: docs/DASHBOARD-PAGES.md (read before building
 or restyling one -- it is the list of what has already gone wrong,
 including the skeleton, which is part of the page and not an
 afterthought)
+
+The word "loyalty" is not used in this project: not in copy, not in a
+route, a table, a column, a function, a variable or a comment. It is
+always "stamp card". A competitor's product name and the industry
+category are the only exceptions, and docs/VOICE.md says so. A unit test
+fails the build if it appears under app, lib or components.
 
 Messages: every message a person reads is one of five kinds --
 error, success, warning, plan, info -- drawn by the Alert component

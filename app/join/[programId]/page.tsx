@@ -5,15 +5,15 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
-import { LoyaltyCard } from "@/components/loyalty-card";
-import { LoyaltyJoin } from "@/components/loyalty-join";
+import { StampCard } from "@/components/stamp-card";
+import { StampCardJoin } from "@/components/stamp-card-join";
 import { SubmitButton } from "@/components/submit-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { storedImage } from "@/lib/images";
 import { absoluteUrl, siteName } from "@/lib/site";
 import { businessPath } from "@/lib/slugs";
 import { createClient } from "@/utils/supabase/server";
-import { joinLoyaltyProgram } from "@/app/(marketing)/businesses/[slug]/actions";
+import { joinStampCardProgram } from "@/app/(marketing)/businesses/[slug]/actions";
 
 // The card on its own, before anybody holds it.
 //
@@ -23,13 +23,13 @@ import { joinLoyaltyProgram } from "@/app/(marketing)/businesses/[slug]/actions"
 // card, full size, in the first screenful, with the one button that
 // gets it.
 //
-// /loyalty/<id> is the other half of this and is deliberately separate:
+// /stamp-card/<id> is the other half of this and is deliberately separate:
 // that is *your* card, it needs an account, and it carries the code
 // staff scan. This one is nobody's yet.
 
 type PageProps = {
     params: Promise<{ programId: string }>;
-    searchParams?: Promise<{ loyalty?: string }>;
+    searchParams?: Promise<{ stampCard?: string }>;
 };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,7 +43,7 @@ async function findProgram(programId: string) {
     // else, so a card that has been closed or a business that is not
     // public simply is not here.
     const { data } = await supabase
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select(
             `
                 id, name, stamps_required, reward, terms,
@@ -107,7 +107,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
     await connection();
 
     const { programId } = await params;
-    const { loyalty: problem } = (await searchParams) ?? {};
+    const { stampCard: problem } = (await searchParams) ?? {};
 
     // Why the last attempt did not work, in their words rather than
     // the database's.
@@ -130,13 +130,13 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
     // Already theirs: they wanted their card, not an offer of one.
     if (user) {
         const { data: held } = await supabase
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id")
             .eq("program_id", program.id)
             .eq("user_id", user.id)
             .maybeSingle();
 
-        if (held) redirect(`/loyalty/${program.id}`);
+        if (held) redirect(`/stamp-card/${program.id}`);
     }
 
     const logo = storedImage(business.logo_url);
@@ -168,7 +168,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                 {/* The card itself, the size it will be in their phone.
                     No code on it: nobody holds this one yet. */}
                 <div className="mt-6">
-                    <LoyaltyCard
+                    <StampCard
                         businessName={business.name}
                         logoUrl={business.logo_url}
                         stampsRequired={program.stamps_required}
@@ -203,7 +203,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
 
                 <div className="mt-6">
                     {user ? (
-                        <form action={joinLoyaltyProgram}>
+                        <form action={joinStampCardProgram}>
                             <input type="hidden" name="programId" value={program.id} />
                             <input type="hidden" name="businessId" value={business.id} />
                             <SubmitButton pendingLabel="Joining…" className="h-12 w-full text-base">
@@ -217,7 +217,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                            somebody arriving from Instagram to sign up
                            first is where that promise goes. The fields
                            only appear once they have said yes. */
-                        <LoyaltyJoin
+                        <StampCardJoin
                             programId={program.id}
                             businessId={business.id}
                             loginHref={`/login?next=${afterSignIn}`}

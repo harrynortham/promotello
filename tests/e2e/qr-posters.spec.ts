@@ -660,7 +660,7 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
     });
 
     const { data: card } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: state.businessId,
             name: `E2E Poster card ${Date.now()}`,
@@ -677,13 +677,13 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
     try {
         // Arriving with the card already named — which is what every
         // link to this form for a card does — opens on it, and on a
-        // layout that draws it. Choosing "loyalty" from the dropdown
+        // layout that draws it. Choosing "stampCard" from the dropdown
         // always did the second part; the link skipped it and opened on
         // Classic, which draws no card at all.
         await page.goto(`/business/${state.businessId}/qr/new?for=loyalty`);
         await expect(page.locator("#qr-target")).toBeVisible({ timeout: 20_000 });
 
-        await expect(page.locator("#qr-target")).toHaveValue("loyalty");
+        await expect(page.locator("#qr-target")).toHaveValue("stampCard");
         await expect(page.locator("input[name=posterLayout]")).toHaveValue("stamp_card");
 
         await page.locator("#qr-label").fill("By the till");
@@ -703,13 +703,13 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
 
         const { data: made } = await admin
             .from("qr_codes")
-            .select("id, code, offer_id, loyalty_program_id")
+            .select("id, code, offer_id, stamp_card_program_id")
             .eq("business_id", state.businessId)
             .eq("label", "By the till")
             .single();
         codeId = made!.id;
 
-        expect(made!.loyalty_program_id, "the code points at the card").toBe(card!.id);
+        expect(made!.stamp_card_program_id, "the code points at the card").toBe(card!.id);
         expect(made!.offer_id, "and at nothing else").toBeNull();
         await expect(page.// Exact: the confirmation alert says "It opens your stamp
         // card," too, and that is a sentence, not the label.
@@ -729,10 +729,10 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         // handed straight to their cards.
         const scan = await request.get(`/q/${made!.code}`, { maxRedirects: 0 });
         expect(scan.status()).toBe(307);
-        expect(scan.headers()["location"]).toContain(`/loyalty/${card!.id}`);
+        expect(scan.headers()["location"]).toContain(`/stamp-card/${card!.id}`);
     } finally {
         if (codeId) await admin.from("qr_codes").delete().eq("id", codeId);
-        await admin.from("loyalty_programs").delete().eq("id", card!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", card!.id);
     }
 });
 
@@ -970,17 +970,17 @@ async function cardPoster() {
     });
 
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Scan ${Date.now()}`,
@@ -996,7 +996,7 @@ async function cardPoster() {
         .insert({
             business_id: businessId,
             label: `E2E scan ${Date.now()}`,
-            loyalty_program_id: program!.id,
+            stamp_card_program_id: program!.id,
         })
         .select("id, code")
         .single();
@@ -1007,7 +1007,7 @@ async function cardPoster() {
         code: code!,
         async clearUp() {
             await client.from("qr_codes").delete().eq("id", code!.id);
-            await client.from("loyalty_programs").delete().eq("id", program!.id);
+            await client.from("stamp_card_programs").delete().eq("id", program!.id);
         },
     };
 }
@@ -1094,7 +1094,7 @@ test("scanning a card poster signed out: sign up, and the card is waiting", asyn
         await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
 
         const { data: card } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id")
             .eq("program_id", program.id)
             .eq("user_id", created!.user!.id)
@@ -1118,7 +1118,7 @@ test("scanning it signed in: no form, just the card", async ({ browser }) => {
         await page.waitForURL(/\/loyalty\/[0-9a-f-]+/, { timeout: 25_000 });
 
         const { data: card } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id")
             .eq("program_id", program.id)
             .eq("user_id", customerUserId)
@@ -1220,17 +1220,17 @@ test("a loyalty code is offered layouts that draw the card", async ({ browser })
     });
 
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Poster card ${Date.now()}`,
@@ -1257,7 +1257,7 @@ test("a loyalty code is offered layouts that draw the card", async ({ browser })
         await expect(page.getByRole("button", { name: "Stamp card" })).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Stamp strip" })).toHaveCount(0);
 
-        await target.selectOption("loyalty");
+        await target.selectOption("stamp_card");
 
         // Six now, and the one that shows the card is already chosen.
         const stampCard = page.getByRole("button", { name: "Stamp card" });
@@ -1321,7 +1321,7 @@ test("a loyalty code is offered layouts that draw the card", async ({ browser })
         await expect(page.getByRole("button", { name: "Stamp card" })).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Classic" })).toHaveAttribute("aria-pressed", "true");
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 

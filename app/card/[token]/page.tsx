@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { LoyaltyCard } from "@/components/loyalty-card";
-import { cardState } from "@/lib/loyalty-state";
+import { StampCard } from "@/components/stamp-card";
+import { cardState } from "@/lib/stamp-card-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,7 +64,7 @@ function CardNotAvailable() {
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button render={<Link href="/login?next=/dashboard/loyalty" />} nativeButton={false} size="lg">
+                <Button render={<Link href="/login?next=/dashboard/stamp-cards" />} nativeButton={false} size="lg">
                     Sign in
                 </Button>
                 <Button
@@ -91,7 +91,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
 
     const supabase = await createClient();
     const { data } = await supabase
-        .rpc("get_guest_loyalty_card", { requested_token: token })
+        .rpc("get_guest_stamp_card", { requested_token: token })
         .maybeSingle<GuestCard>();
 
     if (!data) {
@@ -133,7 +133,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
             )}
 
             <div className="mt-8">
-                <LoyaltyCard
+                <StampCard
                     businessName={data.business_name}
                     businessHref={`/businesses/${data.business_slug}`}
                     logoUrl={data.logo_url}
@@ -171,7 +171,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
                     an account made with a different one leaves the
                     stamps here with nothing to say so. */}
                 <Button
-                    render={<Link href={`/signup?next=/dashboard/loyalty&card=${token}`} />}
+                    render={<Link href={`/signup?next=/dashboard/stamp-cards&card=${token}`} />}
                     nativeButton={false}
                     className="mt-4"
                 >

@@ -40,7 +40,7 @@ export async function loadStanding(
                 .select("user_id", { count: "exact", head: true })
                 .eq("business_id", businessId),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("id")
                 .eq("business_id", businessId)
                 .eq("is_active", true)
@@ -58,7 +58,7 @@ export async function loadStanding(
     // walked away.
     const { count: cardHolders } = programIds.length
         ? await supabase
-              .from("loyalty_cards")
+              .from("stamp_cards")
               .select("id", { count: "exact", head: true })
               .in("program_id", programIds)
               .is("finished_at", null)

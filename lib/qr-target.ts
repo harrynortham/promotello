@@ -29,7 +29,7 @@ export type QrOffer = {
     plan_paused_at: string | null;
 } | null;
 
-export type QrLoyaltyProgram = {
+export type QrStampCardProgram = {
     name: string;
     is_active: boolean;
     closed_at: string | null;
@@ -41,7 +41,7 @@ export type QrCodeRow = {
     follows?: boolean | null;
     reviews?: boolean | null;
     offers?: QrOffer;
-    loyalty_programs?: QrLoyaltyProgram;
+    stamp_card_programs?: QrStampCardProgram;
 };
 
 // `today` is the date in the UK, passed in so this stays a pure function:
@@ -96,7 +96,7 @@ export function qrTarget(code: QrCodeRow, today: string, hasPro = true): QrTarge
         return { kind: "offer", live: true, name: offer.title, problem: null };
     }
 
-    const program = code.loyalty_programs ?? null;
+    const program = code.stamp_card_programs ?? null;
 
     if (program) {
         if (program.closed_at) {

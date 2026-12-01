@@ -86,7 +86,7 @@ async function BioContent({ params }: PageProps) {
             .eq("approval_status", "approved")
             .is("plan_paused_at", null),
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, stamps_required, reward")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -137,9 +137,9 @@ async function BioContent({ params }: PageProps) {
             edit: `${dashboard}/offers`,
             empty: offerCount === 0,
         },
-        loyalty: {
+        stampCard: {
             note: card ? `${card.stamps_required} stamps for ${card.reward.toLowerCase()}` : nothing,
-            edit: `${dashboard}/loyalty`,
+            edit: `${dashboard}/stampCard`,
             locked: hasPro ? undefined : "A stamp card comes with Pro",
             empty: !card,
         },

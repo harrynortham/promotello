@@ -32,7 +32,7 @@ const emailNames: Record<string, string> = {
     welcome: "Welcome",
     setup_nudge_1: "Setup nudge",
     setup_nudge_2: "Second setup nudge",
-    loyalty_pitch: "Stamp card pitch",
+    stamp_card_pitch: "Stamp card pitch",
     founding_places: "Founding places",
     results: "First two weeks",
     check_in: "Personal check-in",

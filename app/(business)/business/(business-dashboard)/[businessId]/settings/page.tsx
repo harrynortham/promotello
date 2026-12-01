@@ -93,7 +93,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                 .select("user_id", { count: "exact", head: true })
                 .eq("business_id", businessId),
             supabase
-                .from("loyalty_programs")
+                .from("stamp_card_programs")
                 .select("id")
                 .eq("business_id", businessId),
         ]);
@@ -102,7 +102,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
 
     const { count: cardHolders } = programIds.length
         ? await supabase
-              .from("loyalty_cards")
+              .from("stamp_cards")
               .select("id", { count: "exact", head: true })
               .in("program_id", programIds)
               .is("finished_at", null)

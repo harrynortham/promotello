@@ -16,8 +16,8 @@ import { getVisitorContext } from "@/lib/visitor";
 import { storedImage } from "@/lib/images";
 import { createClient } from "@/utils/supabase/server";
 
-import { byNextReward, getLoyaltyCards } from "./loyalty/cards";
-import { LoyaltyCardTile } from "./loyalty/loyalty-card-tile";
+import { byNextReward, getStampCards } from "./stamp-cards/cards";
+import { StampCardTile } from "./stamp-cards/stamp-card-tile";
 import { VoucherGrid } from "./redemptions/voucher-list";
 import { groupVouchers } from "./redemptions/voucher-status";
 import { getWallet } from "./redemptions/wallet";
@@ -26,7 +26,7 @@ type ReviewPrompt = {
     business_id: string;
     business_name: string;
     logo_url: string | null;
-    source: "voucher" | "loyalty";
+    source: "voucher" | "stamp_card";
     happened_at: string;
 };
 
@@ -69,13 +69,13 @@ async function CustomerDashboardContent() {
     // Suggestions come from the city they're browsing, like the home page.
     const visitor = await getVisitorContext();
 
-    const [{ vouchers }, { count: businessCount }, loyaltyCards, liveOffers, { data: reviewPrompts }, place] = await Promise.all([
+    const [{ vouchers }, { count: businessCount }, stampCards, liveOffers, { data: reviewPrompts }, place] = await Promise.all([
         getWallet(user.id),
         supabase
             .from("business_members")
             .select("business_id", { count: "exact", head: true })
             .eq("user_id", user.id),
-        getLoyaltyCards(user.id),
+        getStampCards(user.id),
         getLiveOffers(visitor.city?.id),
         supabase.rpc("review_prompts_for_current_user"),
         placeName(visitor.city),
@@ -100,8 +100,8 @@ async function CustomerDashboardContent() {
         {
             icon: FiStar,
             label: "Stamp cards",
-            value: loyaltyCards.filter((card) => !card.finished).length,
-            href: "/dashboard/loyalty",
+            value: stampCards.filter((card) => !card.finished).length,
+            href: "/dashboard/stamp-cards",
             action: "View cards",
         },
     ];
@@ -176,7 +176,7 @@ async function CustomerDashboardContent() {
                                     <div>
                                         <p className="font-semibold">How was your visit to {prompt.business_name}?</p>
                                         <p className="text-sm text-brand-ink/70">
-                                            {prompt.source === "loyalty" ? "You got a loyalty stamp" : "You used a voucher"}{" "}
+                                            {prompt.source === "stamp_card" ? "You got a stamp" : "You used a voucher"}{" "}
                                             {visitedLabel(prompt.happened_at)}. A quick Google review really helps small businesses.
                                         </p>
                                     </div>
@@ -220,12 +220,12 @@ async function CustomerDashboardContent() {
                 <section className="mt-8">
                     <SectionHeading
                         title="Stamp cards"
-                        href="/dashboard/loyalty"
+                        href="/dashboard/stamp-cards"
                         linkLabel="All my stamp cards"
                     />
 
                     <div className="mt-6">
-                        {loyaltyCards.length === 0 ? (
+                        {stampCards.length === 0 ? (
                             <EmptyState
                                 title="No stamp cards yet"
                                 description="Join a business's stamp card from its page and collect a stamp every visit."
@@ -234,8 +234,8 @@ async function CustomerDashboardContent() {
                             />
                         ) : (
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                {[...loyaltyCards].sort(byNextReward).slice(0, 6).map((card) => (
-                                    <LoyaltyCardTile key={card.id} card={card} />
+                                {[...stampCards].sort(byNextReward).slice(0, 6).map((card) => (
+                                    <StampCardTile key={card.id} card={card} />
                                 ))}
                             </div>
                         )}

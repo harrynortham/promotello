@@ -7,8 +7,8 @@ import { createClient } from "@/utils/supabase/server";
 // Looking a code up from Today, and acting on what it turns out to be.
 //
 // Every one of these goes through the RPC the existing pages already
-// use -- staff_get_redemption, staff_get_loyalty_card,
-// mark_redemption_used, add_loyalty_stamp, redeem_loyalty_reward --
+// use -- staff_get_redemption, staff_get_stamp_card,
+// mark_redemption_used, add_stamp, redeem_stamp_card_reward --
 // which is where the membership checks live. Nothing here decides who
 // may do anything; it asks, and reports the answer in a shape a dialog
 // can draw.
@@ -95,7 +95,7 @@ export async function lookUpScannedCode(
         kind === "redeem"
             ? null
             : first<CardRow>(
-                  (await supabase.rpc("staff_get_loyalty_card", { requested_code: clean })).data,
+                  (await supabase.rpc("staff_get_stamp_card", { requested_code: clean })).data,
               );
 
     // Somebody else's code. The RPC hands it over because staff of that
@@ -163,9 +163,9 @@ export async function markScannedVoucherUsed(redemptionId: string) {
 
 // And a stamp, or the reward, through the body /stamp/<code> uses.
 export async function addScannedStamp(code: string) {
-    return runCard("add_loyalty_stamp", code);
+    return runCard("add_stamp", code);
 }
 
 export async function giveScannedReward(code: string) {
-    return runCard("redeem_loyalty_reward", code);
+    return runCard("redeem_stamp_card_reward", code);
 }

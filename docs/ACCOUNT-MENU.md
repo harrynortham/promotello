@@ -36,7 +36,7 @@ Everyone sees the same tail, in this order, at the bottom:
 
 | Row | Where it goes | Shown |
 |---|---|---|
-| My stamp cards | `/dashboard/loyalty` | Always for a customer. For an owner or staff, only if they hold one |
+| My stamp cards | `/dashboard/stamp-cards` | Always for a customer. For an owner or staff, only if they hold one |
 | My offers | `/dashboard/redemptions` | Same rule |
 | Notifications | `/notifications` | Always, with the unread count |
 | Account settings | `/account` | Always |

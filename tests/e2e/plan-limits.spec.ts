@@ -99,7 +99,7 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
 
     // Exactly how a lapsed trial leaves one standing: the card is started
     // while the business is on Pro, and then the plan goes away. It can't
-    // be faked by flipping is_active, because enforce_loyalty_plan fires
+    // be faked by flipping is_active, because enforce_stamp_card_plan fires
     // on the update too.
     const subscription = `sub_e2e_lapse_${Date.now()}`;
 
@@ -112,7 +112,7 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
     });
 
     const { data: program, error: madeIt } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: state.freeBusinessId,
             name: `E2E Lapsed card ${Date.now()}`,
@@ -141,7 +141,7 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
         expect(signInError).toBeNull();
 
         // Nobody new.
-        const { error: refused } = await customer.rpc("join_loyalty_program", {
+        const { error: refused } = await customer.rpc("join_stamp_card", {
             requested_program_id: program!.id,
         });
         expect(refused?.code, "a new joiner is turned away").toBe("P0010");
@@ -149,12 +149,12 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
         // Somebody already holding one is untouched: their card comes
         // back, and a stamp still goes on it.
         const { data: held } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .insert({ program_id: program!.id, user_id: state.customerUserId })
             .select("id, card_code, stamps")
             .single();
 
-        const { error: handedBack } = await customer.rpc("join_loyalty_program", {
+        const { error: handedBack } = await customer.rpc("join_stamp_card", {
             requested_program_id: program!.id,
         });
         expect(handedBack, "a holder gets their own card back").toBeNull();
@@ -169,19 +169,19 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
             password: state.testPassword,
         });
 
-        const { error: stamped } = await business.rpc("add_loyalty_stamp", {
+        const { error: stamped } = await business.rpc("add_stamp", {
             requested_code: held!.card_code,
         });
         expect(stamped, "and staff can still stamp it").toBeNull();
 
         const { data: after } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("stamps")
             .eq("id", held!.id)
             .single();
         expect(after!.stamps).toBe(held!.stamps + 1);
     } finally {
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
         await admin.from("subscriptions").delete().eq("stripe_subscription_id", subscription);
     }
 });
@@ -213,7 +213,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
     });
 
     const { data: program } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: state.freeBusinessId,
             name: `E2E Poster card ${stamp}`,
@@ -228,7 +228,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
     await admin.from("qr_codes").insert({
         business_id: state.freeBusinessId,
         label: "E2E window",
-        loyalty_program_id: program!.id,
+        stamp_card_program_id: program!.id,
         code,
     });
 
@@ -260,7 +260,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         await expect(customer.getByRole("button", { name: "Join the stamp card" })).toHaveCount(0);
     } finally {
         await admin.from("qr_codes").delete().eq("code", code);
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
         await admin.from("subscriptions").delete().eq("stripe_subscription_id", subscription);
     }
 });
@@ -278,7 +278,7 @@ test("the loyalty publish gate offers a trial only to a business that can have o
         { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    const build = `/business/${state.freeBusinessId}/loyalty/new`;
+    const build = `/business/${state.freeBusinessId}/stamp-card/new`;
 
     // Never subscribed: the trial is real and worth saying.
     await page.goto(build, { timeout: 120_000 });

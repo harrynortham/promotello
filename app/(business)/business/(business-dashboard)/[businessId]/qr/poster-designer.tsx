@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { LoyaltyDesignPicker } from "@/components/loyalty-design-picker";
+import { StampCardDesignPicker } from "@/components/stamp-card-design-picker";
 import {
     followReasons,
     isReviewLayout,
     isFollowLayout,
-    isLoyaltyLayout,
+    isStampCardLayout,
     POSTER_LAYOUTS,
     QrPoster,
     type FollowPromises,
@@ -22,7 +22,7 @@ import {
     DEFAULT_STAMP_ICON,
     cardColourName,
     type CardColour,
-} from "@/lib/loyalty-design";
+} from "@/lib/stamp-card-design";
 import { CUSTOM_COLOUR } from "@/lib/poster-colour";
 import { posterAtWidth } from "@/lib/poster-sizes";
 import { createQrCode } from "./actions";
@@ -40,7 +40,7 @@ export function PosterDesigner({
     place,
     logoUrl,
     offers,
-    loyalty,
+    stampCard,
     promises,
     reviewUrl,
     previewSvg,
@@ -56,7 +56,7 @@ export function PosterDesigner({
     // working when the page does.
     waitingForApproval?: boolean;
     // Which target to open on, when somebody arrived here meaning one:
-    // "loyalty" for the card, or an offer's id.
+    // "stamp_card" for the card, or an offer's id.
     startOn?: string | null;
     place?: string | null;
     logoUrl?: string | null;
@@ -67,9 +67,9 @@ export function PosterDesigner({
         description: string;
         approval_status?: string;
     }[];
-    // The card being handed out, if there is one. A poster by the till
-    // is the strongest thing a business has for it.
-    loyalty: {
+    // The card being handed out, if there is one. A poster by the
+    // door is the strongest thing a business has for it.
+    stampCard: {
         id: string;
         name: string;
         stamps_required: number;
@@ -88,14 +88,14 @@ export function PosterDesigner({
     previewSvg: string;
     previewLink: string;
 }) {
-    // "Make a poster for this card" on the loyalty page means this card,
+    // "Make a poster for this card" on the stampCard page means this card,
     // and the link from a new offer means that offer, so the form opens
     // on it rather than making them choose again what they just said. An
     // id that is not theirs, or an offer that has since gone, falls back
     // to the business page rather than opening on nothing.
     const openingOn =
-        startOn === "loyalty" && loyalty
-            ? "loyalty"
+        startOn === "stamp_card" && stampCard
+            ? "stamp_card"
             : offers.some((offer) => offer.id === startOn)
                 ? String(startOn)
                 : "business";
@@ -108,7 +108,7 @@ export function PosterDesigner({
         // pointed at the card leads with the card. Arriving with the card
         // already chosen skipped it, so the one link that exists to make
         // a card poster opened on a layout that does not draw one.
-        openingOn === "loyalty" ? "stamp_card" : "classic",
+        openingOn === "stamp_card" ? "stamp_card" : "classic",
     );
     const [eyebrow, setEyebrow] = useState("");
     const [headline, setHeadline] = useState("");
@@ -123,7 +123,7 @@ export function PosterDesigner({
     // The preview and the placeholders follow the choice above them, so
     // what is on screen is what comes out of the printer.
     const chosenOffer = offers.find((option) => option.id === target) ?? null;
-    const chosenLoyalty = target === "loyalty" ? loyalty : null;
+    const chosenStampCard = target === "stamp_card" ? stampCard : null;
     const follows = target === "follow";
     const reviews = target === "review";
     const promised = followReasons(promises);
@@ -150,8 +150,8 @@ export function PosterDesigner({
         ? "Enjoyed it?"
         : follows
             ? "Follow us"
-            : chosenLoyalty
-            ? `Collect ${chosenLoyalty.stamps_required} stamps`
+            : chosenStampCard
+            ? `Collect ${chosenStampCard.stamps_required} stamps`
             : chosenOffer
                 ? "Exclusive offer"
                 : "Scan for offers";
@@ -160,13 +160,13 @@ export function PosterDesigner({
         ? "Leave us a review"
         : follows
             ? "Be first to know"
-            : chosenLoyalty
-            ? `Get ${chosenLoyalty.reward.charAt(0).toLowerCase() + chosenLoyalty.reward.slice(1)}`
+            : chosenStampCard
+            ? `Get ${chosenStampCard.reward.charAt(0).toLowerCase() + chosenStampCard.reward.slice(1)}`
             : chosenOffer
                 ? chosenOffer.discount
                 : `See what's on at ${businessName}`;
 
-    const description = detail ?? chosenOffer?.description ?? chosenLoyalty?.terms ?? "";
+    const description = detail ?? chosenOffer?.description ?? chosenStampCard?.terms ?? "";
 
     // Four arrangements for anything, two more that draw the card, one
     // that asks to be followed and three that ask for a review. The last
@@ -180,7 +180,7 @@ export function PosterDesigner({
                 (option) =>
                     !("forFollow" in option && option.forFollow) &&
                     !("forReview" in option && option.forReview) &&
-                    (!("forLoyalty" in option && option.forLoyalty) || Boolean(chosenLoyalty)) &&
+                    (!("forStampCard" in option && option.forStampCard) || Boolean(chosenStampCard)) &&
                     // Same rule as the card: a layout that cannot draw
                     // what it promises is not offered. Picking "Wi-Fi
                     // and offers" with no network saved would print an
@@ -198,21 +198,21 @@ export function PosterDesigner({
         logoUrl,
         offer:
             chosenOffer ??
-            (chosenLoyalty ? { discount: suggestedHeadline, description: chosenLoyalty.terms } : null),
+            (chosenStampCard ? { discount: suggestedHeadline, description: chosenStampCard.terms } : null),
         eyebrowFallback: suggestedEyebrow,
-        caption: chosenLoyalty
+        caption: chosenStampCard
             ? "Join free on Promotello and collect a stamp every time you visit."
             : null,
         // What the stamp layouts draw: the card in its own colours.
-        card: chosenLoyalty
+        card: chosenStampCard
             ? {
-                stampsRequired: chosenLoyalty.stamps_required,
-                reward: chosenLoyalty.reward,
-                terms: chosenLoyalty.terms,
-                colour: chosenLoyalty.card_colour,
-                header: chosenLoyalty.card_header,
-                accent: chosenLoyalty.card_accent,
-                stampIcon: chosenLoyalty.stamp_icon,
+                stampsRequired: chosenStampCard.stamps_required,
+                reward: chosenStampCard.reward,
+                terms: chosenStampCard.terms,
+                colour: chosenStampCard.card_colour,
+                header: chosenStampCard.card_header,
+                accent: chosenStampCard.card_accent,
+                stampIcon: chosenStampCard.stamp_icon,
             }
             : null,
         qrMarkup: previewSvg,
@@ -230,8 +230,8 @@ export function PosterDesigner({
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <form action={createQrCode} className="flex-1 space-y-5">
                 <input type="hidden" name="businessId" value={businessId} />
-                {chosenLoyalty && (
-                    <input type="hidden" name="loyaltyProgramId" value={chosenLoyalty.id} />
+                {chosenStampCard && (
+                    <input type="hidden" name="stampCardProgramId" value={chosenStampCard.id} />
                 )}
 
                 <div className="space-y-2">
@@ -262,7 +262,7 @@ export function PosterDesigner({
                             // with the card, and pointing it away from
                             // one can't leave a layout behind that has
                             // nothing left to draw.
-                            if (next === "loyalty") {
+                            if (next === "stamp_card") {
                                 setLayout("stamp_card");
                             } else if (next === "follow") {
                                 // The other layouts all say "scan for
@@ -271,7 +271,7 @@ export function PosterDesigner({
                             } else if (next === "review") {
                                 setLayout("review_quiet");
                             } else if (
-                                isLoyaltyLayout(layout)
+                                isStampCardLayout(layout)
                                 || isFollowLayout(layout)
                                 || isReviewLayout(layout)
                             ) {
@@ -289,8 +289,8 @@ export function PosterDesigner({
                         {reviewUrl && (
                             <option value="review">Review us: a scan opens your Google reviews</option>
                         )}
-                        {loyalty && (
-                            <option value="loyalty">Stamp card: {loyalty.name}</option>
+                        {stampCard && (
+                            <option value="stamp_card">Stamp card: {stampCard.name}</option>
                         )}
                         {offers.map((option) => {
                             // An offer still being checked can't be pointed at
@@ -359,7 +359,7 @@ export function PosterDesigner({
                     )}
                 </div>
 
-                <LoyaltyDesignPicker
+                <StampCardDesignPicker
                     colour={colour}
                     icon={DEFAULT_STAMP_ICON}
                     onColour={setColour}
@@ -442,7 +442,7 @@ export function PosterDesigner({
                     </p>
                 </div>
 
-                {(chosenOffer || chosenLoyalty) && (
+                {(chosenOffer || chosenStampCard) && (
                     <div className="space-y-2">
                         <Label htmlFor="poster-description">Description</Label>
                         <Textarea
@@ -455,7 +455,7 @@ export function PosterDesigner({
                         />
                         <p className="text-xs leading-5 text-brand-ink/65">
                             The line under the headline. It starts as the{" "}
-                            {chosenLoyalty ? "card's own terms" : "offer's own description"} —
+                            {chosenStampCard ? "card's own terms" : "offer's own description"} —
                             shorten it for a poster read from across the room.
                         </p>
                     </div>

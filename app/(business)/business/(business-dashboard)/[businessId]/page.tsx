@@ -178,7 +178,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { data: locations },
         { data: hours },
         { count: printedPosterCount },
-        { count: loyaltyCount },
+        { count: stampCardCount },
         { count: pageViews },
         { count: stampsGiven },
         hasPro,
@@ -253,7 +253,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .not("poster_printed_at", "is", null),
 
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id", { count: "exact", head: true })
             .eq("business_id", businessId),
 
@@ -267,16 +267,16 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .eq("business_id", businessId),
         // Stamps, not joins: the number is how many times somebody
         // stood at the counter, which is the thing a card is for.
-        // loyalty_events has no business of its own, so it is reached
+        // stamp_card_events has no business of its own, so it is reached
         // through the cards and the programmes they belong to.
         supabase
-            .from("loyalty_events")
-            .select("id, loyalty_cards!inner ( loyalty_programs!inner ( business_id ) )", {
+            .from("stamp_card_events")
+            .select("id, stamp_cards!inner ( stamp_card_programs!inner ( business_id ) )", {
                 count: "exact",
                 head: true,
             })
             .eq("kind", "stamp")
-            .eq("loyalty_cards.loyalty_programs.business_id", businessId),
+            .eq("stamp_cards.stamp_card_programs.business_id", businessId),
         businessHasPro(supabase, businessId),
 
         // "Just now": the last few vouchers used and stamps given
@@ -294,13 +294,13 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
             .limit(3),
 
         supabase
-            .from("loyalty_events")
+            .from("stamp_card_events")
             .select(
-                "id, created_at, kind, loyalty_cards!inner ( card_code, stamps, customer_name, loyalty_programs!inner ( business_id, stamps_required ) )",
+                "id, created_at, kind, stamp_cards!inner ( card_code, stamps, customer_name, stamp_card_programs!inner ( business_id, stamps_required ) )",
                 { count: "exact" },
             )
             .eq("kind", "stamp")
-            .eq("loyalty_cards.loyalty_programs.business_id", businessId)
+            .eq("stamp_cards.stamp_card_programs.business_id", businessId)
             .gte("created_at", startOfToday)
             .order("created_at", { ascending: false })
             .limit(3),
@@ -344,7 +344,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // Only the halves they haven't done themselves.
     const fromEmail = starterToShow(starter, {
         hasOffer: offers.length > 0,
-        hasLoyalty: (loyaltyCount ?? 0) > 0,
+        hasStampCard: (stampCardCount ?? 0) > 0,
     });
 
 
@@ -399,7 +399,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // one poster they do make is the one worth most: the card if they
     // hand one out, otherwise the offer they are running.
     const hasPoster = Boolean(printedPosterCount);
-    const posterFor = loyaltyCount ? "loyalty" : posterOffer?.id ?? null;
+    const posterFor = stampCardCount ? "stamp_card" : posterOffer?.id ?? null;
 
     // The eight steps, from the one list that defines them
     // (lib/setup-steps.ts). Today adds only what it takes to act on
@@ -485,7 +485,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     // and "Welcome in." over a real number would be daft.
     const stillSettingUp = stepsLeft > 0 && !weekRedemptions && !offers.length;
 
-    const canScan = isLive && Boolean(posterOffer || loyaltyCount);
+    const canScan = isLive && Boolean(posterOffer || stampCardCount);
     const checklistDone = stepsLeft === 0;
     // Always open for somebody on the team: scanning is the whole
     // reason they are here, and the checklist it otherwise waits for
@@ -513,23 +513,23 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         ...((stampedToday ?? []) as unknown as {
             id: string;
             created_at: string;
-            loyalty_cards: {
+            stamp_cards: {
                 card_code: string;
                 stamps: number;
                 customer_name: string | null;
-                loyalty_programs: { stamps_required: number } | null;
+                stamp_card_programs: { stamps_required: number } | null;
             } | null;
         }[]).map((row) => ({
             id: row.id,
             kind: "stamp" as const,
-            what: `Stamp ${row.loyalty_cards?.stamps ?? 0} of ${
-                row.loyalty_cards?.loyalty_programs?.stamps_required ?? 0
+            what: `Stamp ${row.stamp_cards?.stamps ?? 0} of ${
+                row.stamp_cards?.stamp_card_programs?.stamps_required ?? 0
             }`,
             // No name on a guest card, so the code's tail, which is
             // what is printed on the card they are holding.
             who:
-                row.loyalty_cards?.customer_name?.trim() ||
-                `Card ending ${(row.loyalty_cards?.card_code ?? "").slice(-4)}`,
+                row.stamp_cards?.customer_name?.trim() ||
+                `Card ending ${(row.stamp_cards?.card_code ?? "").slice(-4)}`,
             at: row.created_at,
         })),
     ]
@@ -721,7 +721,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                     <div className="mt-8">
                         <ScanAndLookUp
                             businessId={businessId}
-                            hasStampCard={Boolean(loyaltyCount) && hasPro}
+                            hasStampCard={Boolean(stampCardCount) && hasPro}
                         />
                     </div>
                 ) : null}

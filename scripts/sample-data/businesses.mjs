@@ -149,7 +149,7 @@ export const sampleBusinesses = [
     },
     {
         name: "Fern & Fig",
-        loyalty: { stampsRequired: 6, reward: "A free small houseplant" },
+        stampCard: { stampsRequired: 6, reward: "A free small houseplant" },
         category: "plants-flowers",
         description: "A plant shop full of houseplants, terracotta and hanging planters, with free care advice for anything you buy.",
         street: "Picton Street", area: areas.montpelier, hours: hours.shop,
@@ -185,7 +185,7 @@ export const sampleBusinesses = [
     // Health & beauty
     {
         name: "Northside Barbers",
-        loyalty: { stampsRequired: 6, reward: "A free haircut" },
+        stampCard: { stampsRequired: 6, reward: "A free haircut" },
         category: "hair-barbers",
         description: "Traditional cuts and skin fades, hot towel shaves and beard trims. Walk-ins welcome, or book online.",
         street: "Gloucester Road", area: areas.bishopston, hours: hours.salon,
@@ -197,7 +197,7 @@ export const sampleBusinesses = [
     },
     {
         name: "Still Point Yoga",
-        loyalty: { stampsRequired: 10, reward: "A free class" },
+        stampCard: { stampsRequired: 10, reward: "A free class" },
         category: "yoga-wellbeing",
         description: "A light-filled studio running vinyasa, yin and beginners' classes, with mats and props provided.",
         street: "Chandos Road", area: areas.redland, hours: hours.studio,

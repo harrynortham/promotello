@@ -16,12 +16,12 @@ export function PointQrCode({
     businessId,
     codeId,
     offers,
-    loyalty,
+    stampCard,
 }: {
     businessId: string;
     codeId: string;
     offers: OfferOption[];
-    loyalty: { id: string; name: string } | null;
+    stampCard: { id: string; name: string } | null;
 }) {
     const selectId = `point-${codeId}`;
 
@@ -29,7 +29,7 @@ export function PointQrCode({
         <form action={pointQrCode} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
             <input type="hidden" name="businessId" value={businessId} />
             <input type="hidden" name="codeId" value={codeId} />
-            {loyalty && <input type="hidden" name="loyaltyProgramId" value={loyalty.id} />}
+            {stampCard && <input type="hidden" name="stampCardProgramId" value={stampCard.id} />}
 
             <div className="min-w-0 flex-1 space-y-1.5">
                 <label htmlFor={selectId} className="text-xs font-medium text-brand-ink/70">
@@ -43,7 +43,7 @@ export function PointQrCode({
                     className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
                 >
                     <option value="business">Your business profile page</option>
-                    {loyalty && <option value="loyalty">Stamp card: {loyalty.name}</option>}
+                    {stampCard && <option value="stamp_card">Stamp card: {stampCard.name}</option>}
                     {offers.map((offer) => {
                         const waiting = offer.approval_status === "pending";
 

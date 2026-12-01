@@ -26,7 +26,7 @@ test("the notification says what happened and where to deal with it", () => {
     const joined = firstCustomer(business, card);
 
     assert.match(joined.body!, /joined your stamp card/);
-    assert.equal(joined.href, "/business/b-1/loyalty");
+    assert.equal(joined.href, "/business/b-1/stamp-card");
 });
 
 // Once, ever. Both kinds share the key, because the first customer is
@@ -74,7 +74,7 @@ test("a card join leads with the card, not with a pitch for one", () => {
     assert.equal(email.subject, "Someone just joined the card at Dublin Pub");
     assert.match(email.text, /joined your stamp card for “A free flat white”/);
     assert.ok(!email.text.includes("A stamp card is what brings them back"));
-    assert.ok(email.html.includes("/business/b-1/loyalty"));
+    assert.ok(email.html.includes("/business/b-1/stamp-card"));
 });
 
 // It is sent once and never again, so it must say so rather than read

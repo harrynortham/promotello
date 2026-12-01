@@ -38,7 +38,7 @@ export async function loadWhatIsPaused(
         // Live cards only: one the business closed itself is not
         // something Free is holding back.
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -51,7 +51,7 @@ export async function loadWhatIsPaused(
     // while nobody new can join.
     const { count: cardHolders } = programIds.length
         ? await supabase
-              .from("loyalty_cards")
+              .from("stamp_cards")
               .select("id", { count: "exact", head: true })
               .in("program_id", programIds)
         : { count: 0 };

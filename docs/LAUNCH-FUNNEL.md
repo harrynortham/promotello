@@ -40,7 +40,7 @@ The leak is in the middle:
 `payment_method_collection`, so Stripe defaults to `always`. The loyalty
 card — the half of the pitch that does the selling — is Pro only
 (`lib/plan-features.ts`, the locked builder on the loyalty page,
-`enforce_loyalty_plan`). So the path reads:
+`enforce_stamp_card_plan`). So the path reads:
 
 cold email → claim → set up seven things → wait for approval → **enter
 card details** → finally see the stamp card you were sold.
@@ -143,7 +143,7 @@ cold sign-up path still wants all three, because there the rule is
 deciding when a draft is worth a reviewer's time.
 
 Approval decides one thing now, and only that: whether it is public.
-Everything else is open while we check — offers, the loyalty card, QR
+Everything else is open while we check — offers, the stamp card, QR
 posters (`20270125090000`) and the trial. A scan of a poster put up
 early says the business is on its way, by name. The guarantee that
 makes it safe is in the database rather than in a page, and
@@ -208,9 +208,9 @@ So a lead's page goes up **before** we contact them, and the sale becomes
 (`20270307090000_a_page_before_they_claim_it.sql`), and it does not touch
 approval. A listed business is still `pending`, which matters more than
 it looks: `offers_public_select_approved` and
-`loyalty_programs_public_select` both require an approved business, and
+`stamp_card_programs_public_select` both require an approved business, and
 neither was changed. **An unclaimed page cannot serve an offer or a
-loyalty card to a visitor even if a page asked it to.** That is a
+stamp card to a visitor even if a page asked it to.** That is a
 property of the database, not a rule somebody has to remember in a
 component.
 

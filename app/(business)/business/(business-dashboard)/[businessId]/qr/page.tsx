@@ -14,7 +14,7 @@ import { followPromises } from "@/lib/follow-promises";
 import { qrLink, qrSvg } from "@/lib/qr";
 import { requestOrigin } from "@/lib/request-origin";
 import { createClient } from "@/utils/supabase/server";
-import { qrTarget, todayInUk, type QrLoyaltyProgram, type QrOffer } from "@/lib/qr-target";
+import { qrTarget, todayInUk, type QrStampCardProgram, type QrOffer } from "@/lib/qr-target";
 import { restoreQrCode } from "./actions";
 import { DeleteQrCode } from "./delete-qr-code";
 import { PointQrCode } from "./point-qr-code";
@@ -29,8 +29,8 @@ type PageProps = {
         created?: string;
         pointed?: string;
         restored?: string;
-        // "loyalty", or an offer's id: what the business said it wanted a
-        // poster for on the way here. Sent by the loyalty page, the
+        // "stamp_card", or an offer's id: what the business said it wanted a
+        // poster for on the way here. Sent by the stampCard page, the
         // dashboard checklist and the screen after a new offer.
         for?: string;
     }>;
@@ -45,9 +45,9 @@ type QrCode = {
     former_target: string | null;
     follows: boolean | null;
     reviews: boolean | null;
-    loyalty_program_id: string | null;
+    stamp_card_program_id: string | null;
     offers: QrOffer | QrOffer[] | null;
-    loyalty_programs: QrLoyaltyProgram | QrLoyaltyProgram[] | null;
+    stamp_card_programs: QrStampCardProgram | QrStampCardProgram[] | null;
 };
 
 // PostgREST gives an embedded row either way round depending on the join.
@@ -132,11 +132,11 @@ async function QrContent({ params, searchParams }: PageProps) {
     const canManage = ["owner", "admin"].includes(membership.role);
     const { since30, since7, today } = scanWindows();
 
-    const [{ data: codes }, { data: offers }, { data: business }, { data: loyalty }, hasPro, origin, promises] = await Promise.all([
+    const [{ data: codes }, { data: offers }, { data: business }, { data: stampCard }, hasPro, origin, promises] = await Promise.all([
         supabase
             .from("qr_codes")
             .select(
-                "id, code, label, created_at, archived_at, former_target, follows, reviews, loyalty_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), loyalty_programs ( name, is_active, closed_at )",
+                "id, code, label, created_at, archived_at, former_target, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
             )
             .eq("business_id", businessId)
             // Retired codes come too: the poster is still in a window, so
@@ -158,7 +158,7 @@ async function QrContent({ params, searchParams }: PageProps) {
             .maybeSingle(),
         // The card being handed out, for a poster by the till.
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, name, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -281,7 +281,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                             former_target: madeCode.former_target,
                                             follows: madeCode.follows,
                                             offers: one(madeCode.offers),
-                                            loyalty_programs: one(madeCode.loyalty_programs),
+                                            stamp_card_programs: one(madeCode.stamp_card_programs),
                                         },
                                         today,
                                         hasPro,
@@ -372,7 +372,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                 place={location?.region || location?.city}
                                 logoUrl={business?.logo_url}
                                 offers={offers ?? []}
-                                loyalty={loyalty}
+                                stampCard={stampCard}
                                 promises={promises}
                                 reviewUrl={business?.google_review_url}
                                 previewSvg={previewSvg}
@@ -460,7 +460,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                         former_target: code.former_target,
                                         follows: code.follows,
                                         offers: one(code.offers),
-                                        loyalty_programs: one(code.loyalty_programs),
+                                        stamp_card_programs: one(code.stamp_card_programs),
                                     },
                                     today,
                                     hasPro,
@@ -547,7 +547,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                                                                 businessId={businessId}
                                                                 codeId={code.id}
                                                                 offers={offers ?? []}
-                                                                loyalty={loyalty}
+                                                                stampCard={stampCard}
                                                             />
                                                         )}
                                                     </div>

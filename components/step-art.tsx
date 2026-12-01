@@ -36,7 +36,7 @@ export function OfferListedArt() {
     );
 }
 
-export function LoyaltySetUpArt() {
+export function StampCardSetUpArt() {
     return (
         <StepFrame>
             <rect x="14" y="18" width="44" height="36" rx="6" fill="#FFFFFF" stroke={INK} strokeOpacity="0.15" />

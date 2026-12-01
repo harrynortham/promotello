@@ -327,14 +327,14 @@ test("building it stocks a business nobody else can see", async () => {
         expect(offers).toBe(3);
 
         const { data: program } = await admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, stamps_required")
             .eq("business_id", demoId!)
             .single();
         expect(program?.stamps_required).toBe(6);
 
         const { data: cards } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id, stamps, guest_token, guest_name, created_at")
             .eq("program_id", program!.id);
 
@@ -348,7 +348,7 @@ test("building it stocks a business nobody else can see", async () => {
         // the card was joined — which is the whole claim the report
         // makes about who we sent.
         const { data: events } = await admin
-            .from("loyalty_events")
+            .from("stamp_card_events")
             .select("card_id, created_at")
             .in("card_id", cards!.map((card) => card.id));
 

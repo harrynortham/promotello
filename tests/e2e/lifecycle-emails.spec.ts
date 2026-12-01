@@ -107,7 +107,7 @@ test.describe("business setup and trial emails", () => {
 
         const [claimed] = await claim(businessId);
         expect(claimed.kind).toBe("setup_nudge_1");
-        // With the page sent, the cover and the offer done, the loyalty
+        // With the page sent, the cover and the offer done, the stamp card
         // card is next.
         const nudge = {
             ...claimed,
@@ -125,16 +125,16 @@ test.describe("business setup and trial emails", () => {
         };
 
         // On Free it is not an unfinished page, it is a thing to buy,
-        // and enforce_loyalty_plan will not let them start one — so the
+        // and enforce_stamp_card_plan will not let them start one — so the
         // nudge moves on to the poster rather than selling in a
-        // checklist. The loyalty_pitch email makes that case on its own.
+        // checklist. The stamp_card_pitch email makes that case on its own.
         const free = lifecycleEmail({ ...nudge, hasPro: false, approved: true }, "a@b.c")!;
         expect(free.subject).toMatch(/^Put up your QR poster/);
         expect(free.text).not.toContain("stamp card");
 
         const pro = lifecycleEmail({ ...nudge, hasPro: true, approved: true }, "a@b.c")!;
         expect(pro.subject).toMatch(/^Set up your stamp card/);
-        expect(pro.text).toContain(`/business/${businessId}/loyalty`);
+        expect(pro.text).toContain(`/business/${businessId}/stamp-card`);
 
         // Once the card exists, the poster step is about that card: a
         // card nothing points at can only be joined from the directory
@@ -144,7 +144,7 @@ test.describe("business setup and trial emails", () => {
                 ...nudge,
                 hasPro: true,
                 approved: true,
-                details: { ...nudge.details, has_loyalty: true },
+                details: { ...nudge.details, has_stamp_card: true },
             },
             "a@b.c",
         )!;
@@ -171,7 +171,7 @@ test.describe("business setup and trial emails", () => {
         expect(await claim(businessId)).toEqual([]);
 
         await backdate(3);
-        expect((await claim(businessId)).map((due) => due.kind)).toEqual(["loyalty_pitch"]);
+        expect((await claim(businessId)).map((due) => due.kind)).toEqual(["stamp_card_pitch"]);
         await backdate(3);
         expect((await claim(businessId)).map((due) => due.kind)).toEqual(["setup_nudge_2"]);
         await backdate(3);
@@ -203,9 +203,9 @@ test.describe("business setup and trial emails", () => {
                 .eq("business_id", businessId);
         }
 
-        // loyalty_pitch is the one that sells the free trial, and it
+        // stamp_card_pitch is the one that sells the free trial, and it
         // still asks for never_subscribed.
-        expect(kinds, "never pitched the trial again").not.toContain("loyalty_pitch");
+        expect(kinds, "never pitched the trial again").not.toContain("stamp_card_pitch");
         expect(kinds, "but the founding price is still open").toContain("founding_places");
     });
 
@@ -214,7 +214,7 @@ test.describe("business setup and trial emails", () => {
         const due = (kind: LifecycleDue["kind"], details: Partial<LifecycleDue["details"]> = {}) =>
             ({ ...welcome, kind, hasPro: false, approved: true, details: { ...welcome.details, ...details } });
 
-        const pitch = lifecycleEmail(due("loyalty_pitch"), "a@b.c")!;
+        const pitch = lifecycleEmail(due("stamp_card_pitch"), "a@b.c")!;
         // The trial length is never typed out: it comes from
         // lib/billing.ts through the same function the email asks, and
         // nothing here tells it how many founding places are left, so
@@ -273,13 +273,13 @@ test.describe("business setup and trial emails", () => {
         expect(await sendTrialStartedEmail("sub_unknown")).toEqual({ sent: 0 });
 
         const business = { id: businessId, name: "Harbour Grind" };
-        const pro = trialStartedEmail(business, { tier: "pro", trialEnd: "2026-12-01T12:00:00Z", hasLoyalty: false }, "a@b.c");
+        const pro = trialStartedEmail(business, { tier: "pro", trialEnd: "2026-12-01T12:00:00Z", hasStampCard: false }, "a@b.c");
         expect(pro.subject).toBe("Your Pro trial has started");
         expect(pro.text).toContain("runs until 1 December");
-        expect(pro.text).toContain(`/business/${businessId}/loyalty`);
+        expect(pro.text).toContain(`/business/${businessId}/stamp-card`);
         expect(pro.text).not.toContain("With Growth");
 
-        const growth = trialStartedEmail(business, { tier: "growth", trialEnd: "2026-12-01T12:00:00Z", hasLoyalty: true }, "a@b.c");
+        const growth = trialStartedEmail(business, { tier: "growth", trialEnd: "2026-12-01T12:00:00Z", hasStampCard: true }, "a@b.c");
         expect(growth.subject).toBe("Your Growth trial has started");
         expect(growth.text).toContain("With Growth");
         expect(growth.text).toContain(`/business/${businessId}/qr`);

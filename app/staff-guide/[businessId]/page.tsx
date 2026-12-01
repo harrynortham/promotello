@@ -97,7 +97,7 @@ async function Guide({ params }: PageProps) {
     const [{ data: business }, { data: card }, origin] = await Promise.all([
         supabase.from("businesses").select("name, logo_url").eq("id", businessId).maybeSingle(),
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("name, stamps_required, reward")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -108,14 +108,14 @@ async function Guide({ params }: PageProps) {
 
     // Opens the staff tools on the phone in their apron pocket: the
     // scanner, the code box, and everything they have been stamped.
-    const qr = await qrSvg(`${origin}/business/${businessId}/loyalty`);
+    const qr = await qrSvg(`${origin}/business/${businessId}/stamp-card`);
     const reward = card?.reward?.trim()
         ? card.reward.trim().charAt(0).toLowerCase() + card.reward.trim().slice(1)
         : null;
 
     return (
         <>
-            <PrintToolbar backHref={`/business/${businessId}/loyalty`} />
+            <PrintToolbar backHref={`/business/${businessId}/stamp-card`} />
 
             <div className="mx-auto max-w-[21cm] px-6 py-10 print:p-0">
                 <article className="rounded-2xl border border-brand-ink/10 bg-white p-8 text-brand-ink shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none">
@@ -195,8 +195,8 @@ async function Guide({ params }: PageProps) {
                             </ul>
                         </section>
 
-                        <section aria-labelledby="loyalty-heading">
-                            <h2 id="loyalty-heading" className="text-lg font-semibold">
+                        <section aria-labelledby="stamp-card-heading">
+                            <h2 id="stamp-card-heading" className="text-lg font-semibold">
                                 A stamp card
                             </h2>
                             <p className="mt-1 text-sm text-brand-ink/65">

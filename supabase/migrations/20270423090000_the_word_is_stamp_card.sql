@@ -11,10 +11,12 @@
 -- every id survives. A poster already printed points at a QR code
 -- whose id has not changed.
 --
--- Old function names stay for one release as thin wrappers, and
--- the old table names stay as views, so a deploy that lands before
--- or after this migration still works. Both are marked below and
--- can go once the new code is live.
+-- No compatibility layer. Views under the old table names and
+-- wrappers under the old function names would cover a deploy that
+-- lands before the code, which matters when there are customers
+-- mid-session. There are none yet, so the simpler thing is the
+-- safer thing: one fewer surface, and no view quietly running as
+-- its owner with RLS switched off.
 
 -- 1. The tables.
 alter table public.loyalty_programs rename to stamp_card_programs;
@@ -3449,20 +3451,3 @@ alter function public.redeem_loyalty_reward(text) rename to redeem_stamp_card_re
 alter function public.refuse_closed_business_loyalty() rename to refuse_closed_business_stamp_card;
 alter function public.replace_loyalty_card(uuid, text, integer, text, text, text, text, text, text) rename to replace_stamp_card;
 alter function public.staff_get_loyalty_card(text) rename to staff_get_stamp_card;
-
--- 7. TEMPORARY, REMOVE AFTER THE NEXT RELEASE.
---
--- Views under the old table names and wrappers under the old
--- function names, so a request served by the previous build during
--- the deploy still finds what it asks for. Once the new code is
--- live everywhere, drop everything in this section.
-create or replace view public.loyalty_programs with (security_invoker = true)
-    as select * from public.stamp_card_programs;
-create or replace view public.loyalty_cards with (security_invoker = true)
-    as select * from public.stamp_cards;
-create or replace view public.loyalty_events with (security_invoker = true)
-    as select * from public.stamp_card_events;
-
-grant select, insert, update, delete on public.loyalty_programs to anon, authenticated, service_role;
-grant select, insert, update, delete on public.loyalty_cards to anon, authenticated, service_role;
-grant select, insert, update, delete on public.loyalty_events to anon, authenticated, service_role;

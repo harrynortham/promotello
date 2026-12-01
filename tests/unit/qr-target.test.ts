@@ -71,14 +71,14 @@ test("a code made for the business page is live and has nothing to say", () => {
 test("a stamp card closed to new joiners is not live", () => {
     const open = { name: "Coffee card", is_active: true, closed_at: null };
 
-    assert.equal(qrTarget({ loyalty_programs: open }, today).live, true);
+    assert.equal(qrTarget({ stamp_card_programs: open }, today).live, true);
 
-    const closed = qrTarget({ loyalty_programs: { ...open, closed_at: "2026-12-01" } }, today);
+    const closed = qrTarget({ stamp_card_programs: { ...open, closed_at: "2026-12-01" } }, today);
     assert.equal(closed.kind, "card");
     assert.equal(closed.live, false);
     assert.match(closed.problem ?? "", /closed/);
 
-    const off = qrTarget({ loyalty_programs: { ...open, is_active: false } }, today);
+    const off = qrTarget({ stamp_card_programs: { ...open, is_active: false } }, today);
     assert.equal(off.live, false);
     assert.match(off.problem ?? "", /turned off/);
 });
@@ -115,7 +115,7 @@ test("today is read in the UK, not wherever the server is", () => {
 test("a card poster on the Free plan has nothing to offer a passer-by", () => {
     const open = { name: "Coffee card", is_active: true, closed_at: null };
 
-    const onPro = qrTarget({ loyalty_programs: open }, today, true);
+    const onPro = qrTarget({ stamp_card_programs: open }, today, true);
     assert.equal(onPro.live, true);
     assert.equal(onPro.problem, null);
 
@@ -123,7 +123,7 @@ test("a card poster on the Free plan has nothing to offer a passer-by", () => {
     // for. So it keeps live, and nothing offers to repoint it — a
     // printed stamp-card poster sent to an offer instead would make
     // less sense than leaving it alone.
-    const onFree = qrTarget({ loyalty_programs: open }, today, false);
+    const onFree = qrTarget({ stamp_card_programs: open }, today, false);
     assert.equal(onFree.live, true);
     assert.equal(onFree.problem, null);
     assert.match(onFree.limited!, /isn't taking new members/);

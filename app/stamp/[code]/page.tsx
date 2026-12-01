@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { FiArrowLeft, FiGift } from "react-icons/fi";
 
-import { LoyaltyCard } from "@/components/loyalty-card";
-import { cardState } from "@/lib/loyalty-state";
+import { StampCard } from "@/components/stamp-card";
+import { cardState } from "@/lib/stamp-card-state";
 import { AppFooter } from "@/components/site/footers";
 import { BusinessAppHeader } from "@/components/site/headers";
 import { SubmitButton } from "@/components/submit-button";
@@ -100,7 +100,7 @@ async function StampContent({ params, searchParams }: PageProps) {
     }
 
     // Only returns a card if the signed-in user works at its business.
-    const { data } = await supabase.rpc("staff_get_loyalty_card", { requested_code: code });
+    const { data } = await supabase.rpc("staff_get_stamp_card", { requested_code: code });
     const card = (Array.isArray(data) ? data[0] : null) as StaffCard | null;
 
     if (!card) {
@@ -158,14 +158,14 @@ async function StampContent({ params, searchParams }: PageProps) {
                 standing there, so the heading said nothing twice. The
                 way back goes where it was. */}
             <Button
-                render={<Link href={`/business/${card.business_id}/loyalty`} />}
+                render={<Link href={`/business/${card.business_id}/stamp-card`} />}
                 nativeButton={false}
                 variant="ghost"
                 size="sm"
                 className="-ml-2"
             >
                 <FiArrowLeft aria-hidden="true" />
-                Back to loyalty dashboard
+                Back to stampCard dashboard
             </Button>
 
             <h1 className="sr-only">
@@ -175,7 +175,7 @@ async function StampContent({ params, searchParams }: PageProps) {
             </h1>
 
             <div className="mt-3">
-                <LoyaltyCard
+                <StampCard
                     businessName={card.business_name}
                     logoUrl={card.business_logo_url}
                     stampsRequired={card.stamps_required}
@@ -302,12 +302,12 @@ async function StampContent({ params, searchParams }: PageProps) {
 
                         {!takesStamps && !newCard && !rewardReady && (
                             <Button
-                                render={<Link href={`/business/${card.business_id}/loyalty`} />}
+                                render={<Link href={`/business/${card.business_id}/stamp-card`} />}
                                 nativeButton={false}
                                 variant="outline"
                                 className="h-12 w-full text-base"
                             >
-                                Back to loyalty dashboard
+                                Back to stampCard dashboard
                             </Button>
                         )}
                     </div>

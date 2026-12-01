@@ -120,7 +120,7 @@ export function useWhatTheyHold() {
         const supabase = createClient();
 
         Promise.all([
-            supabase.from("loyalty_cards").select("id", { count: "exact", head: true }),
+            supabase.from("stamp_cards").select("id", { count: "exact", head: true }),
             supabase.from("offer_redemptions").select("id", { count: "exact", head: true }),
         ]).then(([cards, vouchers]) => {
             if (!isMounted) return;

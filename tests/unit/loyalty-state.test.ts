@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardState, groupCards, groupOf, liveCardsFirst, sortCards } from "@/lib/loyalty-state";
+import { cardState, groupCards, groupOf, liveCardsFirst, sortCards } from "@/lib/stamp-card-state";
 
 test("an open card collects, fills, and is ready", () => {
     assert.equal(cardState({ stamps: 0, stampsRequired: 6 }), "collecting");

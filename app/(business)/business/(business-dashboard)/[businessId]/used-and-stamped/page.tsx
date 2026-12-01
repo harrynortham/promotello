@@ -144,7 +144,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
             page_size: PAGE_SIZE,
             page_offset: (pageNumber - 1) * PAGE_SIZE,
         }),
-        supabase.from("loyalty_programs").select("id").eq("business_id", businessId).limit(1),
+        supabase.from("stamp_card_programs").select("id").eq("business_id", businessId).limit(1),
         canManage
             ? supabase.rpc("business_scanners_this_week", { requested_business_id: businessId })
             : Promise.resolve({ data: [] as { name: string; scans: number }[] }),

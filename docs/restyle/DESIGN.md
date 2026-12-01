@@ -138,7 +138,7 @@ initial is most of a surname in a small town.
 
 **"Card ending 1234" is for an account holder, not a guest.** The
 mockup assumes a nameless guest card; the database will not allow
-one -- `loyalty_cards_owner_check` wants a token, a name and an
+one -- `stamp_cards_owner_check` wants a token, a name and an
 email together. The fallback earns its place for an account holder
 who never set a name, which is the common case.
 
@@ -155,7 +155,7 @@ already happened, so the only thing pointing back is one line under
 the heading.
 
 **"Who scanned it" is blank for older vouchers.** A stamp has
-carried `created_by` since loyalty_events was built; a voucher only
+carried `created_by` since stamp_card_events was built; a voucher only
 got `used_by` with this work, and nothing about an older row says
 who it was.
 
@@ -189,7 +189,7 @@ were drawn before the rule. Copy the look, not the nouns.
 
 Do not copy these.
 
-- **"Loyalty card" appears in places.** It is "stamp card", always.
+- **"Stamp card" appears in places.** It is "stamp card", always.
 - **Prices, trial lengths and limits are typed in**, and some are wrong ("first month free" for founding members). Use `lib/billing.ts`.
 - **Placeholders** such as `[XX] of 50`, `[trial length]`, `[Your business name]`.
 - **All names, numbers, menus and hours are sample data.** "Odd Sock Coffee", "Harlow & Finch" and "Fade Room" are invented.

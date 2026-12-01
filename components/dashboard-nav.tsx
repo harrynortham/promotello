@@ -8,7 +8,7 @@ import { FiAward, FiGrid, FiTag } from "react-icons/fi";
 const links = [
     { label: "Dashboard", href: "/dashboard", icon: FiGrid },
     { label: "My vouchers", href: "/dashboard/redemptions", icon: FiTag },
-    { label: "Stamp cards", href: "/dashboard/loyalty", icon: FiAward },
+    { label: "Stamp cards", href: "/dashboard/stamp-cards", icon: FiAward },
 ];
 
 // Reading the URL (for the page you're on) needs a Suspense boundary under

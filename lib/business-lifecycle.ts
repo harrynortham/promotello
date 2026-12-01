@@ -16,7 +16,7 @@ import { notifyBusinessManagers } from "@/lib/notify";
 import { firstNameOf, greeting } from "@/lib/recipients";
 import { readStarterRow, starterToShow } from "@/lib/starter";
 import { loadWhatIsPaused, type WhatIsPaused } from "@/lib/what-is-paused";
-import { cardLine } from "@/lib/loyalty-state";
+import { cardLine } from "@/lib/stamp-card-state";
 import { createAdminClient } from "@/utils/supabase/admin";
 
 // Emails that guide a new business through setup, on to a free Pro trial
@@ -29,7 +29,7 @@ export type LifecycleKind =
     | "setup_nudge_1"
     | "setup_nudge_2"
     | "trial_ending"
-    | "loyalty_pitch"
+    | "stamp_card_pitch"
     | "founding_places"
     | "results"
     | "check_in"
@@ -46,7 +46,7 @@ export type LifecycleDue = {
     emails: string[];
     details: {
         has_offer: boolean;
-        has_loyalty: boolean;
+        has_stamp_card: boolean;
         has_poster: boolean;
         // The five the send button is locked behind, and the flag the
         // database works out from them. Older payloads carry none of
@@ -78,7 +78,7 @@ export type LifecycleDue = {
         owner_names?: Record<string, string | null> | null;
         since: string;
         followers: number;
-        loyalty_members: number;
+        stamp_card_members: number;
         claims: number;
         visits: number;
         qr_scans: number;
@@ -97,7 +97,7 @@ type StepKey =
     | "hours"
     | "cover"
     | "offer"
-    | "loyalty"
+    | "stamp_card"
     | "poster";
 
 type Step = { key: StepKey; label: string; why: string; path: string; action: string };
@@ -118,8 +118,8 @@ type Step = { key: StepKey; label: string; why: string; path: string; action: st
 // A stamp card is part of Pro, so it is only a step for a business
 // that can actually start one. On Free it is not an unfinished page,
 // it is a thing to buy — which has an email of its own to make that
-// case ('loyalty_pitch') rather than being dressed up as setup.
-function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): Step[] {
+// case ('stamp_card_pitch') rather than being dressed up as setup.
+function setupSteps(businessId: string, hasPro: boolean, hasStampCard = false): Step[] {
     const base = `/business/${businessId}`;
 
     return [
@@ -173,10 +173,10 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
         ...(hasPro
             ? [
                 {
-                    key: "loyalty" as const,
+                    key: "stamp_card" as const,
                     label: "Set up your stamp card",
                     why: "A digital stamp card turns first-time visitors into regulars. Customers join from your page in the directory or by scanning your poster — so people who have never been in can join too — and your staff add a stamp by scanning the customer's phone with your own.",
-                    path: `${base}/loyalty`,
+                    path: `${base}/stamp-card`,
                     action: "Set up a stamp card",
                 },
             ]
@@ -185,12 +185,12 @@ function setupSteps(businessId: string, hasPro: boolean, hasLoyalty = false): St
         // it is what they are paying for, and until a poster opens it
         // the only way in is a directory page they are not yet found on.
         // Otherwise the general poster, which is the same step it was.
-        hasPro && hasLoyalty
+        hasPro && hasStampCard
             ? {
                 key: "poster" as const,
                 label: "Put your stamp card in the window",
                 why: "A poster by the counter puts your card straight on a customer's phone while they are standing in front of you. Without one they have to find your page first, which is a longer walk and most people don't take it.",
-                path: `${base}/qr/new?for=loyalty`,
+                path: `${base}/qr/new?for=stamp_card`,
                 action: "Get your poster",
             }
             : {
@@ -237,11 +237,11 @@ function missingSteps(due: LifecycleDue) {
         hours: has(due.details.has_hours),
         cover: due.details.has_cover,
         offer: due.details.has_offer,
-        loyalty: due.details.has_loyalty,
+        stamp_card: due.details.has_stamp_card,
         poster: due.details.has_poster,
     };
 
-    return setupSteps(due.business_id, due.hasPro, due.details.has_loyalty).filter(
+    return setupSteps(due.business_id, due.hasPro, due.details.has_stamp_card).filter(
         (step) => !done[step.key],
     );
 }
@@ -269,7 +269,7 @@ function plural(count: number, one: string, many: string) {
 export function resultsStrength(d: LifecycleDue["details"]) {
     if (d.visits > 0) return "visits" as const;
 
-    if (d.claims > 0 || d.loyalty_members > 0 || d.followers > 0) return "interest" as const;
+    if (d.claims > 0 || d.stamp_card_members > 0 || d.followers > 0) return "interest" as const;
 
     return "nothing" as const;
 }
@@ -277,7 +277,7 @@ export function resultsStrength(d: LifecycleDue["details"]) {
 // The interest, for the email that has no visits to talk about.
 function interestList(d: LifecycleDue["details"]) {
     return [
-        d.loyalty_members > 0 && plural(d.loyalty_members, "person is", "people are") + " carrying your stamp card",
+        d.stamp_card_members > 0 && plural(d.stamp_card_members, "person is", "people are") + " carrying your stamp card",
         d.followers > 0 && plural(d.followers, "person follows", "people follow") + " you for new offers",
         d.claims > 0 && plural(d.claims, "voucher has", "vouchers have") + " been claimed",
     ].filter(Boolean) as string[];
@@ -287,7 +287,7 @@ function interestList(d: LifecycleDue["details"]) {
 function resultsList(d: LifecycleDue["details"]) {
     return [
         d.visits > 0 && plural(d.visits, "customer visit", "customer visits"),
-        d.loyalty_members > 0 && plural(d.loyalty_members, "stamp card member", "stamp card members"),
+        d.stamp_card_members > 0 && plural(d.stamp_card_members, "stamp card member", "stamp card members"),
         d.followers > 0 && plural(d.followers, "follower", "followers"),
         d.claims > 0 && plural(d.claims, "voucher claimed", "vouchers claimed"),
         d.qr_scans > 0 && plural(d.qr_scans, "poster scan", "poster scans"),
@@ -395,7 +395,7 @@ export function lifecycleEmail(
                 sample_reward: d.sample_reward,
                 sample_stamps: d.sample_stamps,
             }),
-            { hasOffer: d.has_offer, hasLoyalty: d.has_loyalty },
+            { hasOffer: d.has_offer, hasStampCard: d.has_stamp_card },
         );
 
         const waiting = [
@@ -627,7 +627,7 @@ export function lifecycleEmail(
     const terms = trialTermsFor(foundingPlacesLeft);
     const tryPro = { label: `Try Pro free for ${trialDaysOnOffer(foundingPlacesLeft)} days`, url: billing };
 
-    if (due.kind === "loyalty_pitch") {
+    if (due.kind === "stamp_card_pitch") {
         const { html, text } = brandedEmail({
             business: mark,
             eyebrow: "Stamp cards",
@@ -919,10 +919,10 @@ export async function sendLifecycleEmails(onlyBusiness?: string) {
 // webhook): what it's unlocked and the first thing to set up.
 export function trialStartedEmail(
     business: { id: string; name: string },
-    { tier, trialEnd, hasLoyalty, hasCard = true }: {
+    { tier, trialEnd, hasStampCard, hasCard = true }: {
         tier: "pro" | "growth";
         trialEnd: string;
-        hasLoyalty: boolean;
+        hasStampCard: boolean;
         // Started without one, which is the usual way now. "Cancel any
         // time" is the wrong thing to tell somebody who has nothing to
         // cancel — it invents a job for them and implies a charge.
@@ -947,13 +947,13 @@ export function trialStartedEmail(
                 ? `Your ${plan} trial runs until ${formatDate(trialEnd)}. You won't be charged before then, and you can cancel any time from Billing.`
                 : `Your ${plan} trial runs until ${formatDate(trialEnd)}. There's no card on it and nothing to cancel: on that date it stops unless you decide to keep it.`,
             ...unlocked,
-            hasLoyalty
+            hasStampCard
                 ? "Your stamp card is ready. Put your QR poster by the counter so customers can join, and add a stamp each visit by scanning their phone with yours."
                 : "Start with your stamp card: choose a reward, like a free coffee after nine, then put your QR poster by the counter so customers can join.",
         ],
-        action: hasLoyalty
+        action: hasStampCard
             ? { label: "Get your poster", url: absoluteUrl(`${base}/qr`) }
-            : { label: "Set up your stamp card", url: absoluteUrl(`${base}/loyalty`) },
+            : { label: "Set up your stamp card", url: absoluteUrl(`${base}/stamp-card`) },
         footer: `You're getting this because ${business.name} started a Promotello free trial.`,
     });
 
@@ -974,7 +974,7 @@ export async function sendTrialStartedEmail(stripeSubscriptionId: string) {
         return { sent: 0 };
     }
 
-    const [{ data: emails }, { count: loyaltyPrograms }] = await Promise.all([
+    const [{ data: emails }, { count: stampCardPrograms }] = await Promise.all([
         admin.rpc("business_manager_emails", { requested_business_id: business.id }),
         // Open to new members, not merely switched on. The line this
         // sets says "put your QR poster by the counter so customers can
@@ -983,7 +983,7 @@ export async function sendTrialStartedEmail(stripeSubscriptionId: string) {
         // business whose only card is closed wants the other branch,
         // which is the one that tells them to start a card.
         admin
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id", { count: "exact", head: true })
             .eq("business_id", business.id)
             .eq("is_active", true)
@@ -992,7 +992,7 @@ export async function sendTrialStartedEmail(stripeSubscriptionId: string) {
     const details = {
         tier: subscription.tier === "growth" ? "growth" as const : "pro" as const,
         trialEnd: subscription.trial_end,
-        hasLoyalty: (loyaltyPrograms ?? 0) > 0,
+        hasStampCard: (stampCardPrograms ?? 0) > 0,
         hasCard: subscription.has_payment_method !== false,
     };
 

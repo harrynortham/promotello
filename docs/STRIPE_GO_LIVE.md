@@ -49,4 +49,4 @@ Stripe sends the payment emails; the app sends the ones about the trial and gett
 | Receipts | Stripe | Each successful payment |
 | Failed payment | Stripe | A payment fails; Smart Retries try again |
 
-Before a trial, free businesses get the app's conversion emails (loyalty card pitch, founding places, results), which link to Billing to start the trial. If the webhook isn't set up, the trial-started email never sends, so check it in the smoke test.
+Before a trial, free businesses get the app's conversion emails (stamp card pitch, founding places, results), which link to Billing to start the trial. If the webhook isn't set up, the trial-started email never sends, so check it in the smoke test.

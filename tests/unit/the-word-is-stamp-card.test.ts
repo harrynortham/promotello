@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+// docs/VOICE.md: the word "loyalty" is not used in this project.
+//
+// It used to be a wording rule with the database left to call it
+// what it liked, which is how "loyalty card" kept turning up in
+// copy: a developer who reads loyalty_cards all day writes it
+// eventually. The names and the words are the same words now.
+
+function filesUnder(dir: string, out: string[] = []) {
+    for (const name of readdirSync(dir)) {
+        if (name === "node_modules" || name === ".next") continue;
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) filesUnder(path, out);
+        else if (/\.(ts|tsx)$/.test(path)) out.push(path);
+    }
+    return out;
+}
+
+// Two places may say it, and only these two.
+//
+// The reserved list must keep "loyalty" or somebody can claim
+// @loyalty, which is exactly what that list exists to stop. And a
+// migration already written is history: the file really is called
+// 20261025100000_loyalty_cards.sql, so a comment citing it has to
+// use its name.
+const ALLOWED = (path: string, line: string) =>
+    path === "lib/reserved-handles.ts"
+    || /_loyalty_cards\.sql/.test(line);
+
+test("the word is not in the code", () => {
+    const found: string[] = [];
+
+    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]) {
+        const lines = readFileSync(path, "utf8").split("\n");
+
+        lines.forEach((line, i) => {
+            if (/loyalt/i.test(line) && !ALLOWED(path, line)) {
+                found.push(`${path}:${i + 1}  ${line.trim().slice(0, 60)}`);
+            }
+        });
+    }
+
+    assert.deepEqual(found, [], `"loyalty" is not a word we use:\n${found.join("\n")}`);
+});
+
+// A file named after it is the same problem one level up.
+test("nothing is named after it either", () => {
+    const named = [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]
+        .filter((path) => /loyalt/i.test(path));
+
+    assert.deepEqual(named, [], `rename these:\n${named.join("\n")}`);
+});

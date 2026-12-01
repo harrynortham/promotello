@@ -3,7 +3,7 @@ import { FiArrowRight, FiUsers } from "react-icons/fi";
 
 import { cohort, monthsLabel, repeatVisitSentence, returnRate, type RepeatVisits } from "@/lib/repeat-visits";
 
-// The number no loyalty app can print: first visits Promotello sent,
+// The number no stampCard app can print: first visits Promotello sent,
 // and who came back. The maths is in business_repeat_visits() and the
 // words are in lib/repeat-visits.ts; this is the panel.
 
@@ -49,7 +49,7 @@ export function RepeatVisitsPanel({
                         <p className="max-w-2xl leading-7 text-[#D9D4C8]">
                             How many people came to you for the first time, how many of
                             them found you on Promotello before they walked in, and how
-                            many came back. It is the one thing a loyalty app can&apos;t
+                            many came back. It is the one thing a stampCard app can&apos;t
                             tell you: it was never there for the first visit.
                         </p>
 
@@ -127,7 +127,7 @@ export function RepeatVisitsPanel({
                         )}
 
                         <p className="mt-5 text-xs leading-5 text-[#A8A39A]">
-                            A visit is a voucher marked used or a loyalty stamp. &ldquo;Sent
+                            A visit is a voucher marked used or a stampCard stamp. &ldquo;Sent
                             by Promotello&rdquo; means they claimed an offer or joined your
                             card at least an hour before their first visit — somebody
                             joining while they are with you is already a visit, so they are not

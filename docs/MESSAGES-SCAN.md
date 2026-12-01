@@ -30,14 +30,14 @@ Rules are the brief's, applied to the title and the body:
 | `app/(business)/business/(business-dashboard)/[businessId]/events/page.tsx:112` | Not saved | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/events/page.tsx:119` | Event added | default | **success** |
 | `app/(business)/business/(business-dashboard)/[businessId]/hours/hours-form.tsx:103` | Unable to save your hours | destructive | **error** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/[programId]/edit/page.tsx:122` | The deal on this card is settled | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/new/page.tsx:74` | {current.name} stops being handed out | default | **info** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:298` | Something went wrong | destructive | **error** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:305` | Stamp card saved | default | **success** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:334` | That card is no longer handed out | default | **warning** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:345` | That card is on offer again | default | **warning** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:384` | Your card is closed to new customers | default | **plan** |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:418` | No poster opens this card yet | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/[programId]/edit/page.tsx:122` | The deal on this card is settled | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/new/page.tsx:74` | {current.name} stops being handed out | default | **info** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:298` | Something went wrong | destructive | **error** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:305` | Stamp card saved | default | **success** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:334` | That card is no longer handed out | default | **warning** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:345` | That card is on offer again | default | **warning** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:384` | Your card is closed to new customers | default | **plan** |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:418` | No poster opens this card yet | default | **info** |
 | `app/(business)/business/(business-dashboard)/[businessId]/offers/[offerId]/edit/edit-offer-form.tsx:303` | Offer unavailable | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/offers/[offerId]/edit/edit-offer-form.tsx:362` | Unable to save changes | destructive | **error** |
 | `app/(business)/business/(business-dashboard)/[businessId]/offers/new/new-offer-form.tsx:328` | Unable to create offer | destructive | **error** |
@@ -73,7 +73,7 @@ Rules are the brief's, applied to the title and the body:
 
 | file:line | message | now | kind |
 |---|---|---|---|
-| `app/dashboard/loyalty/page.tsx:73` | You&apos;ve joined | default | **info** |
+| `app/dashboard/stamp-cards/page.tsx:73` | You&apos;ve joined | default | **info** |
 | `app/dashboard/redemptions/voucher-list.tsx:197` | We couldn’t load your vouchers | destructive | **error** |
 
 ## auth (3)
@@ -187,10 +187,10 @@ Rules are the brief's, applied to the title and the body:
 | `app/(business)/business/(business-dashboard)/[businessId]/bio/bio-manager.tsx:423` | `mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/edit/edit-business-form.tsx:994` | `border-emerald-200 bg-emerald-50 text-emerald-800"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/events/page.tsx:119` | `border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:305` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:334` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:345` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/(business)/business/(business-dashboard)/[businessId]/loyalty/page.tsx:384` | `mt-8 border-amber-200 bg-amber-50"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:305` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:334` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:345` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/(business)/business/(business-dashboard)/[businessId]/stamp-card/page.tsx:384` | `mt-8 border-amber-200 bg-amber-50"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:786` | `border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:820` | `border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/(business)/business/(business-dashboard)/[businessId]/page.tsx:873` | `border-amber-200 bg-amber-50 text-amber-900"` |
@@ -239,7 +239,7 @@ Rules are the brief's, applied to the title and the body:
 | `app/admin/sales/page.tsx:473` | `mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-` |
 | `app/admin/sales/page.tsx:482` | `mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 t` |
 | `app/card/[token]/page.tsx:126` | `mt-6 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/dashboard/loyalty/page.tsx:73` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
+| `app/dashboard/stamp-cards/page.tsx:73` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/dashboard/redemptions/voucher-card.tsx:258` | `mt-3 flex items-start gap-2 rounded-xl border border-amber-` |
 | `app/follow/[businessId]/page.tsx:136` | `mt-5 inline-flex items-center gap-2 rounded-full bg-emerald` |
 | `app/redeem/[code]/gift-voucher.tsx:96` | `mt-5 border-emerald-200 bg-emerald-50 text-emerald-900"` |

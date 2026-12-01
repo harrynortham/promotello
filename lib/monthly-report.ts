@@ -25,7 +25,7 @@ type Report = {
                 | "qr_scans"
                 | "claims"
                 | "visits"
-                | "loyalty_rewards"
+                | "stamp_card_rewards"
                 | "new_followers"
                 | "review_clicks"
                 | "bio_taps",
@@ -42,7 +42,7 @@ const rows: { key: keyof Report["figures"]["metrics"]; label: string }[] = [
     { key: "qr_scans", label: "QR poster scans" },
     { key: "bio_taps", label: "Taps on your bio link" },
     { key: "new_followers", label: "New followers" },
-    { key: "loyalty_rewards", label: "Loyalty rewards earned" },
+    { key: "stamp_card_rewards", label: "StampCard rewards earned" },
     { key: "review_clicks", label: "Google review clicks" },
 ];
 
@@ -68,7 +68,7 @@ export function monthStrength(report: Report) {
 
     if (at("visits") > 0) return "visits" as const;
 
-    if (at("claims") > 0 || at("new_followers") > 0 || at("loyalty_rewards") > 0 || report.figures.followers > 0) {
+    if (at("claims") > 0 || at("new_followers") > 0 || at("stamp_card_rewards") > 0 || report.figures.followers > 0) {
         return "interest" as const;
     }
 
@@ -97,7 +97,7 @@ export function monthlyReportEmail(
         })
         .join("");
 
-    // The one thing no loyalty app can say, where there is something
+    // The one thing no stampCard app can say, where there is something
     // to say: whose first visit it was, and who came back.
     const firstTimers = repeatVisits && repeatVisits.newCustomers > 0
         ? repeatVisitSentence(repeatVisits)

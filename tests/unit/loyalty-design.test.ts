@@ -7,7 +7,7 @@ import {
     readableAccent,
     readableInk,
     tint,
-} from "@/lib/loyalty-design";
+} from "@/lib/stamp-card-design";
 
 test("contrast is the WCAG ratio, whichever way round it is asked", () => {
     assert.equal(Math.round(contrastRatio("#FFFFFF", "#000000")), 21);

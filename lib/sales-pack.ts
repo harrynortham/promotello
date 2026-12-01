@@ -178,7 +178,7 @@ export const priceSheet = {
 export const reportSheet = {
     heading: "The number nobody else can print",
     blurb:
-        "A loyalty app can tell you how many stamps it gave out. It cannot tell you where the customer came from, because it was not there for the first visit. We were.",
+        "A stampCard app can tell you how many stamps it gave out. It cannot tell you where the customer came from, because it was not there for the first visit. We were.",
     how: [
         "Somebody claims an offer or joins your card — that is us putting you in front of them.",
         "They come in. A voucher marked used or a stamp added is a visit, because somebody was standing in front of you.",

@@ -85,7 +85,7 @@ function tail(reader: MenuReader): MenuGroup[] {
     const mine: MenuRow[] = [];
 
     if (noShop || reader.holdsCards) {
-        mine.push({ kind: "link", label: "My stamp cards", href: "/dashboard/loyalty", icon: "card" });
+        mine.push({ kind: "link", label: "My stamp cards", href: "/dashboard/stamp-cards", icon: "card" });
     }
 
     if (noShop || reader.holdsVouchers) {

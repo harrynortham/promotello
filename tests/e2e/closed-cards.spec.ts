@@ -9,7 +9,7 @@ import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
 // the moment the old one fills
 // (supabase/migrations/20261226090000_a_closed_card_gets_one_last_lap.sql).
 //
-// The rules live in add_loyalty_stamp() and redeem_loyalty_reward(), so
+// The rules live in add_stamp() and redeem_stamp_card_reward(), so
 // most of this presses them directly as a staff member would through the
 // page — the same session, the same RPC, no UI in the way — and the
 // screens are checked where what they show is the point.
@@ -53,13 +53,13 @@ type CardAction = {
 };
 
 async function stamp(staff: SupabaseClient, code: string) {
-    const { data, error } = await staff.rpc("add_loyalty_stamp", { requested_code: code });
+    const { data, error } = await staff.rpc("add_stamp", { requested_code: code });
 
     return { result: (Array.isArray(data) ? data[0] : data) as CardAction | null, error };
 }
 
 async function redeem(staff: SupabaseClient, code: string) {
-    const { data, error } = await staff.rpc("redeem_loyalty_reward", { requested_code: code });
+    const { data, error } = await staff.rpc("redeem_stamp_card_reward", { requested_code: code });
 
     return { result: (Array.isArray(data) ? data[0] : data) as CardAction | null, error };
 }
@@ -68,19 +68,19 @@ async function redeem(staff: SupabaseClient, code: string) {
 // seconds, which the ten-minute double-scan guard would refuse. Clearing
 // it is the test standing in for a customer coming back tomorrow.
 async function comeBackTomorrow(client: SupabaseClient, code: string) {
-    await client.from("loyalty_cards").update({ last_stamped_at: null }).eq("card_code", code);
+    await client.from("stamp_cards").update({ last_stamped_at: null }).eq("card_code", code);
 }
 
 async function closeEverything(client: SupabaseClient, businessId: string) {
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
 
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 }
 
@@ -90,7 +90,7 @@ async function makeCard(
     { name, stampsRequired = 3, closed = false }: { name: string; stampsRequired?: number; closed?: boolean },
 ) {
     const { data, error } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name,
@@ -118,7 +118,7 @@ async function giveTo(
         : {};
 
     const { data, error } = await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: programId, user_id: holder.userId ?? null, stamps, ...guest })
         .select("id, card_code, guest_token")
         .single();
@@ -155,7 +155,7 @@ test("an open card still restarts after its reward", async () => {
         expect(again.error).toBeNull();
         expect(again.result?.stamps).toBe(1);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program.id);
+        await client.from("stamp_card_programs").delete().eq("id", program.id);
     }
 });
 
@@ -184,7 +184,7 @@ test("a closed card fills once, pays out once, and is then finished", async () =
         expect(paid.result?.card_finished).toBe(true);
 
         const { data: row } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("finished_at, rewards_redeemed")
             .eq("card_code", card.card_code)
             .single();
@@ -196,7 +196,7 @@ test("a closed card fills once, pays out once, and is then finished", async () =
         expect((await stamp(staff, card.card_code)).error?.code).toBe("P0007");
         expect((await redeem(staff, card.card_code)).error?.code).toBe("P0007");
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program.id);
+        await client.from("stamp_card_programs").delete().eq("id", program.id);
     }
 });
 
@@ -216,7 +216,7 @@ test("filling a closed card hands over the new one, and says so once", async ({ 
             .from("notifications")
             .delete()
             .eq("user_id", customerUserId)
-            .eq("type", "loyalty_card_issued");
+            .eq("type", "stamp_card_issued");
 
         // Through the page, because the telling happens there: the card
         // is handed over by the database, the notification by the app.
@@ -228,7 +228,7 @@ test("filling a closed card hands over the new one, and says so once", async ({ 
         });
 
         const { data: given } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id, card_code, stamps")
             .eq("program_id", next.id)
             .eq("user_id", customerUserId)
@@ -240,10 +240,10 @@ test("filling a closed card hands over the new one, and says so once", async ({ 
             .from("notifications")
             .select("title, href, dedupe_key")
             .eq("user_id", customerUserId)
-            .eq("type", "loyalty_card_issued");
+            .eq("type", "stamp_card_issued");
         expect(told, "told once").toHaveLength(1);
         expect(told![0].title).toContain("5 stamps for a free coffee");
-        expect(told![0].href).toBe(`/loyalty/${next.id}`);
+        expect(told![0].href).toBe(`/stamp-card/${next.id}`);
 
         // Their next stamp goes on it while the old reward is still owed.
         await comeBackTomorrow(client, given!.card_code);
@@ -252,7 +252,7 @@ test("filling a closed card hands over the new one, and says so once", async ({ 
         expect(onTheNew.result?.stamps).toBe(1);
 
         const { data: old } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("stamps, finished_at")
             .eq("card_code", card.card_code)
             .single();
@@ -269,11 +269,11 @@ test("filling a closed card hands over the new one, and says so once", async ({ 
             .from("notifications")
             .select("id", { count: "exact", head: true })
             .eq("user_id", customerUserId)
-            .eq("type", "loyalty_card_issued");
+            .eq("type", "stamp_card_issued");
         expect(still, "and still only the one").toBe(1);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -296,21 +296,21 @@ test("somebody already holding the new card is not given a second", async () => 
         expect(filled.result?.issued_is_new).toBe(false);
 
         const { count } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id", { count: "exact", head: true })
             .eq("program_id", next.id)
             .eq("user_id", customerUserId);
         expect(count, "one card, not two").toBe(1);
 
         const { data: untouched } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("stamps")
             .eq("id", theirs.id)
             .single();
         expect(untouched?.stamps, "their stamps on it are their own").toBe(1);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -341,15 +341,15 @@ test("with nothing to move on to, the card simply finishes — until there is", 
         expect(paid.result?.issued_is_new).toBe(true);
 
         const { data: given } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("id")
             .eq("program_id", next.id)
             .eq("user_id", customerUserId)
             .maybeSingle();
         expect(given).not.toBeNull();
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        if (next) await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        if (next) await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -378,7 +378,7 @@ test("an over-full closed card pays out every round it earned, then finishes", a
 
         expect((await redeem(staff, card.card_code)).error?.code).toBe("P0007");
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program.id);
+        await client.from("stamp_card_programs").delete().eq("id", program.id);
     }
 });
 
@@ -400,7 +400,7 @@ test("a guest's closed card finishes the same way, and their link leads to the n
         expect(filled.result?.issued_is_new).toBe(true);
 
         const { data: given } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("guest_token, guest_email, user_id")
             .eq("program_id", next.id)
             .eq("guest_email", email)
@@ -421,8 +421,8 @@ test("a guest's closed card finishes the same way, and their link leads to the n
         expect(paid.error).toBeNull();
         expect(paid.result?.card_finished).toBe(true);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -457,7 +457,7 @@ test("the staff page offers the reward on the old card and the stamp on the new"
 
         // Next time they are in, one press, on the card they hold now.
         const { data: handed } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("card_code")
             .eq("program_id", next.id)
             .eq("user_id", customerUserId)
@@ -471,7 +471,7 @@ test("the staff page offers the reward on the old card and the stamp on the new"
 
         // The customer's list: the old card is still a reward to claim.
         const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-        await customer.goto("/dashboard/loyalty");
+        await customer.goto("/dashboard/stamp-cards");
         await expect(customer.getByText("Reward ready: ask staff to redeem it").first()).toBeVisible({
             timeout: 20_000,
         });
@@ -495,8 +495,8 @@ test("the staff page offers the reward on the old card and the stamp on the new"
         await expect(done.locator("div").first()).toHaveCSS("filter", "grayscale(1)");
         await expect(cards.first()).toHaveCSS("opacity", "1");
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -511,7 +511,7 @@ test("a stamp, a reward and a handover all move the card's updated_at", async ()
 
     const changedAt = async (code: string) => {
         const { data } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("updated_at")
             .eq("card_code", code)
             .single();
@@ -536,7 +536,7 @@ test("a stamp, a reward and a handover all move the card's updated_at", async ()
         await comeBackTomorrow(client, card.card_code);
         await stamp(staff, card.card_code);
         const { data: given } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("card_code, updated_at")
             .eq("program_id", next.id)
             .eq("user_id", customerUserId)
@@ -550,8 +550,8 @@ test("a stamp, a reward and a handover all move the card's updated_at", async ()
         await redeem(staff, card.card_code);
         expect(await changedAt(card.card_code), "finished is a change too").toBeGreaterThan(filled);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });
 
@@ -573,7 +573,7 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     try {
-        await customer.goto("/dashboard/loyalty");
+        await customer.goto("/dashboard/stamp-cards");
         await expect(customer.getByText("2 of 3 stamps")).toBeVisible({ timeout: 30_000 });
         await expect(customer.locator("article")).toHaveCount(1);
 
@@ -602,7 +602,7 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
         await expect(done.locator("div").first()).toHaveCSS("filter", "grayscale(1)");
         await expect(customer.locator("article").last()).toContainText("Finished");
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", ending.id);
-        await client.from("loyalty_programs").delete().eq("id", next.id);
+        await client.from("stamp_card_programs").delete().eq("id", ending.id);
+        await client.from("stamp_card_programs").delete().eq("id", next.id);
     }
 });

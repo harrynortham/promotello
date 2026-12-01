@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 
 import { firstCustomerFromCard } from "@/lib/first-customer";
 import { guestCardEmail } from "@/lib/guest-card-email";
-import { joinCard } from "@/lib/join-loyalty";
+import { joinCard } from "@/lib/join-stamp-card";
 import { sendEmails } from "@/lib/email";
 import { createClient } from "@/utils/supabase/server";
 
-export async function joinLoyaltyProgram(formData: FormData) {
+export async function joinStampCardProgram(formData: FormData) {
     const programId = String(formData.get("programId") ?? "");
     const businessId = String(formData.get("businessId") ?? "");
     const supabase = await createClient();
@@ -27,16 +27,16 @@ export async function joinLoyaltyProgram(formData: FormData) {
     const { joined } = await joinCard(supabase, programId, user);
 
     if (!joined) {
-        redirect(`/businesses/${businessId}?loyalty=unavailable#loyalty-${programId}`);
+        redirect(`/businesses/${businessId}?stampCard=unavailable#stamp-card-${programId}`);
     }
 
-    redirect(`/loyalty/${programId}`);
+    redirect(`/stamp-card/${programId}`);
 }
 
 // Joining without an account: a name and an email are enough, and the card
 // opens straight away. The link is emailed too, because the tab they joined
 // in is the only other way back to it.
-export async function joinLoyaltyAsGuest(formData: FormData) {
+export async function joinStampCardAsGuest(formData: FormData) {
     const programId = String(formData.get("programId") ?? "");
     const businessId = String(formData.get("businessId") ?? "");
     const name = String(formData.get("name") ?? "").trim();
@@ -50,8 +50,8 @@ export async function joinLoyaltyAsGuest(formData: FormData) {
 
     const back = (reason: string) =>
         from === "join"
-            ? `/join/${programId}?loyalty=${reason}`
-            : `/businesses/${businessId}?loyalty=${reason}#loyalty-${programId}`;
+            ? `/join/${programId}?stampCard=${reason}`
+            : `/businesses/${businessId}?stampCard=${reason}#stamp-card-${programId}`;
 
     if (!name || !guestEmail) {
         redirect(back("details"));
@@ -60,7 +60,7 @@ export async function joinLoyaltyAsGuest(formData: FormData) {
     const supabase = await createClient();
 
     const { data, error } = await supabase
-        .rpc("join_loyalty_program_as_guest", {
+        .rpc("join_stamp_card_as_guest", {
             requested_program_id: programId,
             requested_name: name,
             requested_email: guestEmail,

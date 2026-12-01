@@ -66,7 +66,7 @@ export function useUnreadNotifications(userId?: string) {
         // that mounts, unmounts and mounts again hands the second
         // channel the subscription the first is taking down, and it
         // then hears nothing. The same reason as in
-        // components/live-loyalty-card.tsx.
+        // components/live-stampCard-card.tsx.
         const supabase = createClient();
         let channel: RealtimeChannel | null = null;
 

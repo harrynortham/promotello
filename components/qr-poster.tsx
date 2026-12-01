@@ -2,17 +2,17 @@ import Image from "next/image";
 import { followReasons, type FollowPromises } from "@/lib/follow-reasons";
 import { FiCheck, FiCoffee, FiGift, FiHeart, FiScissors, FiShoppingBag, FiStar } from "react-icons/fi";
 
-import { LoyaltyCard } from "@/components/loyalty-card";
+import { StampCard } from "@/components/stamp-card";
 import { storedImage } from "@/lib/images";
-import { isLoyaltyLayout, isReviewLayout, posterLayout } from "@/lib/poster-layouts";
+import { isStampCardLayout, isReviewLayout, posterLayout } from "@/lib/poster-layouts";
 import {
     cardTheme,
     readableInk,
     stampIcon as readStampIcon,
     type StampIcon,
-} from "@/lib/loyalty-design";
+} from "@/lib/stamp-card-design";
 
-// What LoyaltyCard is laid out at before the poster zooms it.
+// What StampCard is laid out at before the poster zooms it.
 const CARD_WIDTH = 380;
 import { posterTheme } from "@/lib/poster-colour";
 
@@ -211,11 +211,11 @@ function Body({ children, dark }: { children: string; dark: boolean }) {
 }
 
 // A row of empty stamps, the last one the reward. Drawn here rather
-// than with components/loyalty-card.tsx because a poster is sized in em
+// than with components/stampCard-card.tsx because a poster is sized in em
 // from one root font size — the same markup has to hold at A4, at A5
 // and in a 72px thumbnail — while the card in the app is sized in
 // pixels for a phone. The palette and the icons come from
-// lib/loyalty-design.ts either way, so the two can't drift apart on the
+// lib/stampCard-design.ts either way, so the two can't drift apart on the
 // thing that matters: what the stamps look like.
 function StampRow({
     required,
@@ -312,7 +312,7 @@ function CardOnPoster({
                 sheet's centred text would centre the name over the line
                 under it instead of ranging both left of the logo. */}
             <div className="text-left" style={{ width: `${CARD_WIDTH}px`, fontSize: "16px" }}>
-                <LoyaltyCard
+                <StampCard
                     businessName={businessName}
                     logoUrl={logoUrl}
                     stampsRequired={card.stampsRequired}
@@ -430,7 +430,7 @@ export function QrPoster(props: PosterProps) {
     // saved as a stamp card and later pointed somewhere else still has
     // to print.
     const asked = posterLayout(layout);
-    const chosen = isLoyaltyLayout(asked) && !card ? "classic" : asked;
+    const chosen = isStampCardLayout(asked) && !card ? "classic" : asked;
     // The card's own stamp colour, for the layout that draws the stamps
     // without the card around them.
     const cardStamp = cardTheme({

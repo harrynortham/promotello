@@ -13,14 +13,14 @@ function due(kind: LifecycleDue["kind"], overrides: Partial<LifecycleDue["detail
         approved: false,
         details: {
             has_offer: true,
-            has_loyalty: true,
+            has_stamp_card: true,
             has_poster: true,
             has_cover: true,
             sent_for_review: false,
             trial_end: null,
             since: "2026-12-01T00:00:00Z",
             followers: 0,
-            loyalty_members: 0,
+            stamp_card_members: 0,
             claims: 0,
             visits: 0,
             qr_scans: 0,
@@ -77,7 +77,7 @@ function fresh(kind: LifecycleDue["kind"]): LifecycleDue {
         details: {
             ...due(kind).details,
             has_offer: false,
-            has_loyalty: false,
+            has_stamp_card: false,
             has_poster: false,
             has_logo: false,
             has_description: false,
@@ -119,7 +119,7 @@ test("the nudge names what is missing rather than a button to press", () => {
     assert.doesNotMatch(notReady!.text, /checked by our team/i);
 });
 
-// A stamp card is part of Pro, and enforce_loyalty_plan will not let a
+// A stamp card is part of Pro, and enforce_stamp_card_plan will not let a
 // Free business start one. Counting it as setup told a business that was
 // fully live its customers could not find it.
 test("a business on Free is never chased for a card it cannot start", () => {
@@ -154,7 +154,7 @@ test("no setup email sends anybody to a till", () => {
         "welcome",
         "setup_nudge_1",
         "setup_nudge_2",
-        "loyalty_pitch",
+        "stamp_card_pitch",
         "founding_places",
         "results",
         "check_in",
@@ -177,7 +177,7 @@ const counts = (over: Partial<LifecycleDue["details"]>) => ({ ...fresh("results"
 
 test("a visit is the only number that proves it worked", () => {
     assert.equal(resultsStrength(counts({ visits: 1 })), "visits");
-    assert.equal(resultsStrength(counts({ loyalty_members: 4 })), "interest");
+    assert.equal(resultsStrength(counts({ stamp_card_members: 4 })), "interest");
     assert.equal(resultsStrength(counts({ followers: 2 })), "interest");
     assert.equal(resultsStrength(counts({ claims: 1 })), "interest");
 
@@ -202,7 +202,7 @@ test("a business with nothing but page views is not read its page views", () => 
 
 test("interest without a visit is said as interest, not as a result", () => {
     const email = lifecycleEmail(
-        { ...fresh("results"), details: counts({ loyalty_members: 9, followers: 4, views: 300 }) },
+        { ...fresh("results"), details: counts({ stamp_card_members: 9, followers: 4, views: 300 }) },
         "sam@example.com",
     );
 
@@ -216,7 +216,7 @@ test("interest without a visit is said as interest, not as a result", () => {
 
 test("a visit brings the whole list back, page views and all", () => {
     const email = lifecycleEmail(
-        { ...fresh("results"), details: counts({ visits: 61, loyalty_members: 41, views: 612 }) },
+        { ...fresh("results"), details: counts({ visits: 61, stamp_card_members: 41, views: 612 }) },
         "sam@example.com",
     );
 
@@ -306,7 +306,7 @@ test("the welcome names the offer and the card we drew for them", () => {
     const email = lifecycleEmail(
         due("welcome", {
             has_offer: false,
-            has_loyalty: false,
+            has_stamp_card: false,
             sample_offer: "2 for 1 on coffee",
             sample_reward: "a free flat white",
             sample_stamps: 9,
@@ -328,7 +328,7 @@ test("the welcome names the offer and the card we drew for them", () => {
 // A cold sign-up was never a preview, so there is nothing to name and
 // the welcome reads exactly as it did.
 test("a welcome with nothing to hand back is the old welcome", () => {
-    const email = lifecycleEmail(due("welcome", { has_offer: false, has_loyalty: false }), "sam@example.com")!;
+    const email = lifecycleEmail(due("welcome", { has_offer: false, has_stamp_card: false }), "sam@example.com")!;
 
     assert.ok(!email.text.includes("waiting on your dashboard"));
     assert.match(email.text, /Thanks for signing up/);
@@ -340,7 +340,7 @@ test("a half they have already done is not offered back", () => {
     const email = lifecycleEmail(
         due("welcome", {
             has_offer: true,
-            has_loyalty: false,
+            has_stamp_card: false,
             sample_offer: "2 for 1 on coffee",
             sample_reward: "a free flat white",
             sample_stamps: 9,

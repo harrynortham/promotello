@@ -22,7 +22,7 @@ export type BusinessAnalytics = {
             | "claims"
             | "used"
             | "qr_scans"
-            | "loyalty_stamps"
+            | "stamp_card_stamps"
             | "review_clicks"
             | "shared_views",
             Metric
@@ -108,7 +108,7 @@ export function PeriodSummary({ analytics }: { analytics: BusinessAnalytics }) {
                     <Tile icon={<FiTag />} label="Vouchers claimed" metric={claims} hint="Customers who saved one of your offers." />
                     <Tile icon={<FiCheckCircle />} label="Vouchers used" metric={used} hint="Claims your staff marked as used in store." />
                     <Tile icon={<FiGrid />} label="QR poster scans" metric={totals.qr_scans ?? empty} hint="Scans of your printed QR posters." />
-                    <Tile icon={<FiAward />} label="Stamps" metric={totals.loyalty_stamps ?? empty} hint="Stamps given on digital stamp cards." />
+                    <Tile icon={<FiAward />} label="Stamps" metric={totals.stamp_card_stamps ?? empty} hint="Stamps given on digital stamp cards." />
                     <Tile icon={<FiStar />} label="Google review clicks" metric={totals.review_clicks ?? empty} hint="Customers sent to leave you a review." />
                 </div>
 

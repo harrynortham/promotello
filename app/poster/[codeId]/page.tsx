@@ -91,7 +91,7 @@ async function Poster({ params, searchParams }: PageProps) {
         .from("qr_codes")
         .select(
             `
-                id, code, label, offer_id, loyalty_program_id, follows, business_id, poster_colour, poster_layout, poster_header, poster_accent,
+                id, code, label, offer_id, stamp_card_program_id, follows, business_id, poster_colour, poster_layout, poster_header, poster_accent,
                 poster_eyebrow, poster_headline, poster_description,
                 businesses ( name, logo_url, category, business_locations ( region, city ) )
             `,
@@ -126,19 +126,19 @@ async function Poster({ params, searchParams }: PageProps) {
 
     // The card, when the code opens one. Its words are the poster's:
     // what it takes to fill, and what it is worth.
-    const loyaltyQuery = qr.loyalty_program_id
+    const stampCardQuery = qr.stamp_card_program_id
         ? supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon")
-            .eq("id", qr.loyalty_program_id)
+            .eq("id", qr.stamp_card_program_id)
             .eq("is_active", true)
             .is("closed_at", null)
             .maybeSingle()
         : Promise.resolve({ data: null });
 
-    const [{ data: offers }, { data: loyalty }, origin, promises] = await Promise.all([
+    const [{ data: offers }, { data: stampCard }, origin, promises] = await Promise.all([
         offerQuery,
-        loyaltyQuery,
+        stampCardQuery,
         requestOrigin(),
         // Only the sheet that asks to be followed lists them, and it
         // lists what this business can actually do today.
@@ -259,30 +259,30 @@ async function Poster({ params, searchParams }: PageProps) {
                         logoUrl={business?.logo_url}
                         offer={
                             offer ??
-                            (loyalty
+                            (stampCard
                                 ? {
-                                    discount: `Get ${loyalty.reward.charAt(0).toLowerCase() + loyalty.reward.slice(1)}`,
-                                    description: loyalty.terms,
+                                    discount: `Get ${stampCard.reward.charAt(0).toLowerCase() + stampCard.reward.slice(1)}`,
+                                    description: stampCard.terms,
                                 }
                                 : null)
                         }
-                        eyebrowFallback={loyalty ? `Collect ${loyalty.stamps_required} stamps` : null}
+                        eyebrowFallback={stampCard ? `Collect ${stampCard.stamps_required} stamps` : null}
                         promises={promises}
                         card={
-                            loyalty
+                            stampCard
                                 ? {
-                                    stampsRequired: loyalty.stamps_required,
-                                    reward: loyalty.reward,
-                                    terms: loyalty.terms,
-                                    colour: loyalty.card_colour,
-                                    header: loyalty.card_header,
-                                    accent: loyalty.card_accent,
-                                    stampIcon: loyalty.stamp_icon,
+                                    stampsRequired: stampCard.stamps_required,
+                                    reward: stampCard.reward,
+                                    terms: stampCard.terms,
+                                    colour: stampCard.card_colour,
+                                    header: stampCard.card_header,
+                                    accent: stampCard.card_accent,
+                                    stampIcon: stampCard.stamp_icon,
                                 }
                                 : null
                         }
                         caption={
-                            loyalty
+                            stampCard
                                 ? "Join free on Promotello and collect a stamp every time you visit."
                                 : null
                         }

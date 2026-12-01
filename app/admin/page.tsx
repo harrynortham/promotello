@@ -40,7 +40,7 @@ type PlatformMetrics = {
         new: number;
         new_previous: number;
         followers: number;
-        loyalty_holders: number;
+        stamp_card_holders: number;
         visitors: number;
         repeat_visitors: number;
         cross_visitors: number;
@@ -309,7 +309,7 @@ async function OverviewContent() {
                         <SignupsLabel current={customers.new} previous={customers.new_previous} noun="joined" />
                     </Stat>
                     <Stat label="Following a business" value={customers.followers} />
-                    <Stat label="Holding a stamp card" value={customers.loyalty_holders} />
+                    <Stat label="Holding a stamp card" value={customers.stamp_card_holders} />
                 </div>
             </Section>
 

@@ -114,7 +114,7 @@ const guides: HelpGuide[] = [
         },
     },
     {
-        id: "join-loyalty",
+        id: "join-stamp-card",
         category: "Stamp cards",
         title: "Join a stamp card",
         description: "Start collecting stamps at a business you like.",
@@ -128,7 +128,7 @@ const guides: HelpGuide[] = [
             "The card lives in your Promotello account, so there's nothing to download and nothing to leave at home. Some cards aren't taking new members, and the business\u2019s page says so \u2014 the people already collecting on one carry on as normal.",
         link: {
             label: "My stamp cards",
-            href: "/dashboard/loyalty",
+            href: "/dashboard/stamp-cards",
         },
     },
     {
@@ -146,11 +146,11 @@ const guides: HelpGuide[] = [
             "Only the business\u2019s team can add stamps, so nobody can stamp their own card.",
         link: {
             label: "My stamp cards",
-            href: "/dashboard/loyalty",
+            href: "/dashboard/stamp-cards",
         },
     },
     {
-        id: "loyalty-reward",
+        id: "stamp-card-reward",
         category: "Stamp cards",
         title: "Claim your reward",
         description: "What happens when the card is full.",
@@ -164,7 +164,7 @@ const guides: HelpGuide[] = [
             "Your card keeps a count of the rewards you have had from that business. If the business has stopped handing that card out, it finishes when you claim your reward instead of starting again — and the card they run now is already in My stamp cards, with your next stamp going on it.",
     },
     {
-        id: "loyalty-new-phone",
+        id: "stamp-card-new-phone",
         category: "Stamp cards",
         title: "Use your card on another phone",
         description: "Your stamps follow your account, not your handset.",

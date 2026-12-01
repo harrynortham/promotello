@@ -5,7 +5,7 @@ import {
     adminQueue,
     businessApproved,
     businessRejected,
-    newLoyaltyCard,
+    newStampCardCard,
     newOfferFromFollowed,
     followedBusinessClosed,
     offerApproved,
@@ -57,8 +57,8 @@ const everything: [string, NotificationContent][] = [
     ],
     ["voucherIssued", voucherIssued({ id: "v-1", reward: "a free coffee", businessName: "Dublin Pub" })],
     [
-        "newLoyaltyCard",
-        newLoyaltyCard({
+        "newStampCardCard",
+        newStampCardCard({
             id: "c-1",
             programId: "p-2",
             stampsRequired: 8,
@@ -204,7 +204,7 @@ test("every notification is one line, somewhere in this app, told once", () => {
 // Handed the new card as the old one filled: the card is already theirs,
 // so this says where it is rather than asking them to do anything.
 test("the new stamp card names the deal and leads to the card", () => {
-    const told = newLoyaltyCard({
+    const told = newStampCardCard({
         id: "c-1",
         programId: "p-2",
         stampsRequired: 8,
@@ -213,10 +213,10 @@ test("the new stamp card names the deal and leads to the card", () => {
     });
 
     assert.equal(told.title, "Dublin Pub has a new card: 8 stamps for a free coffee");
-    assert.equal(told.href, "/loyalty/p-2");
+    assert.equal(told.href, "/stamp-card/p-2");
     // Keyed on the card they were given, so a second stamping attempt
     // on the old card cannot tell them twice.
-    assert.equal(told.dedupeKey, "loyalty-card:c-1");
+    assert.equal(told.dedupeKey, "stamp-card:c-1");
 });
 
 // ---------------------------------------------------------------------------

@@ -44,7 +44,7 @@ const marketingFooter = {
                 // the demo is the only place that shows a real one.
                 { label: "Your bio page", href: "/demo" },
                 { label: "Offers", href: "/features#offers" },
-                { label: "Stamp cards", href: "/features#loyalty" },
+                { label: "Stamp cards", href: "/features#stamp card" },
                 { label: "QR posters", href: "/features#posters" },
                 { label: "Pricing", href: "/pricing" },
             ],
@@ -227,7 +227,7 @@ const helpAndLegal = [
 
 export function AppFooter() {
     // Drawn for the dashboard (docs/restyle/mockups/82, 83), which is
-    // ink -- but it is also the footer of /dashboard, /admin, /loyalty
+    // ink -- but it is also the footer of /dashboard, /admin, /stamp card
     // and /stamp, and those are paper. Hard-coded dark-palette greys
     // put it at 2.2:1 on every one of them, with a hover that turned
     // paper on paper and a border nobody could see.

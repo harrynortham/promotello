@@ -1,4 +1,4 @@
-import { rewardWording } from "@/lib/loyalty-design";
+import { rewardWording } from "@/lib/stamp-card-design";
 import { absoluteUrl } from "@/lib/site";
 
 // Links people share carry ?ref=share so views from them can be counted.
@@ -17,7 +17,7 @@ export function businessShareCaption(business: { businessName: string }) {
     return `${business.businessName} is on Promotello. See what we're running and claim it free on your phone, nothing to download 👇`;
 }
 
-export function loyaltyShareCaption(card: { stampsRequired: number; reward: string; businessName: string }) {
+export function stampCardShareCaption(card: { stampsRequired: number; reward: string; businessName: string }) {
     return `Our stamp card is live: collect ${card.stampsRequired} stamps at ${card.businessName} and get ${rewardWording(card.reward)}. Join it free, nothing to download 👇`;
 }
 

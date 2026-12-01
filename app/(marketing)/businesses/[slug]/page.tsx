@@ -45,7 +45,7 @@ import { MapEmbed } from "@/components/map-embed";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { EventCard, type EventSummary } from "@/components/event-card";
 import { EVENTS_ENABLED } from "@/lib/features";
-import { LoyaltyCallout } from "./loyalty-callout";
+import { StampCardCallout } from "./stamp-card-callout";
 import { BusinessClosedNotice } from "@/components/closed-notice";
 import { OwnerBar, OwnerEdit } from "./owner-edit";
 import { ScannedNote } from "@/components/scanned-note";
@@ -62,7 +62,7 @@ type BusinessPageProps = {
         // A business's slug, or a live city's (/businesses/bristol).
         slug: string;
     }>;
-    searchParams?: Promise<{ loyalty?: string; ended?: string }>;
+    searchParams?: Promise<{ stampCard?: string; ended?: string }>;
 };
 
 const dayNames = [
@@ -212,7 +212,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
 
     const { slug } = await params;
     const scanParams = await searchParams;
-    const loyaltyStatus = scanParams?.loyalty;
+    const stampCardStatus = scanParams?.stampCard;
     // Set by /q/<code> when the code's target has gone.
     const endedReason = scanParams?.ended;
     const supabase = await createClient();
@@ -322,9 +322,9 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
     // The card on offer. Cards closed to new joiners are still being
     // stamped for the people holding them, but they aren't offered to
     // anyone else, so they don't belong on this page.
-    const [{ data: loyaltyPrograms }, { data: { user: viewer } }] = await Promise.all([
+    const [{ data: stampCardPrograms }, { data: { user: viewer } }] = await Promise.all([
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, name, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -333,7 +333,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
         supabase.auth.getUser(),
     ]);
 
-    const loyaltyCards = loyaltyPrograms ?? [];
+    const stampCards = stampCardPrograms ?? [];
 
     // A card on a Free business takes nobody new
     // (20270120090000_a_card_on_free_takes_no_new_members.sql). The card
@@ -342,7 +342,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
     // business that "nobody hits a dead end: a scan lands on your
     // business page instead". Hiding it made that a lie.
     const cardClosedToNewMembers =
-        loyaltyCards.length > 0 && !(await businessHasPro(supabase, businessId).catch(() => true));
+        stampCards.length > 0 && !(await businessHasPro(supabase, businessId).catch(() => true));
 
     const { data: eventRows } = !EVENTS_ENABLED
         ? { data: [] }
@@ -375,11 +375,11 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
         : { data: null };
 
     const { data: joined } =
-        loyaltyCards.length > 0 && viewer
+        stampCards.length > 0 && viewer
             ? await supabase
-                .from("loyalty_cards")
+                .from("stamp_cards")
                 .select("program_id, stamps")
-                .in("program_id", loyaltyCards.map((card) => card.id))
+                .in("program_id", stampCards.map((card) => card.id))
                 .eq("user_id", viewer.id)
             : { data: null };
 
@@ -749,14 +749,14 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                 <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     {/* Main profile content */}
                     <div className="min-w-0 space-y-8">
-                        {canEdit && loyaltyCards.length > 0 && (
+                        {canEdit && stampCards.length > 0 && (
                             <div className="flex justify-end">
-                                <OwnerEdit href={`${dashboard}/loyalty`} label="Edit your stamp card" />
+                                <OwnerEdit href={`${dashboard}/stamp-card`} label="Edit your stamp card" />
                             </div>
                         )}
 
-                        {loyaltyCards.map((program) => (
-                            <LoyaltyCallout
+                        {stampCards.map((program) => (
+                            <StampCardCallout
                                 key={program.id}
                                 businessId={business.id}
                                 businessName={business.name}
@@ -764,7 +764,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                 program={program}
                                 card={progress.get(program.id) ?? null}
                                 isSignedIn={Boolean(viewer)}
-                                problem={loyaltyStatus}
+                                problem={stampCardStatus}
                                 preview={isPreview}
                                 closedToNewMembers={cardClosedToNewMembers}
                             />

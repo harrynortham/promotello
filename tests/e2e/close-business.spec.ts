@@ -123,7 +123,7 @@ test("a closed business keeps its customers' records, and takes no new ones", as
     expect(subscriptionError, "could not seed a Pro subscription").toBeNull();
 
     const { data: program, error: programError } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: business.id,
             name: "Closing card",
@@ -140,7 +140,7 @@ test("a closed business keeps its customers' records, and takes no new ones", as
     try {
         // A customer who joined before it closed.
         const { data: card } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .insert({ program_id: program!.id, user_id: state.customerUserId, stamps: 3 })
             .select("id")
             .single();
@@ -153,19 +153,19 @@ test("a closed business keeps its customers' records, and takes no new ones", as
 
         // Their stamps are still there, and still name the shop.
         const { data: kept } = await admin
-            .from("loyalty_cards")
-            .select("stamps, loyalty_programs ( businesses ( name ) )")
+            .from("stamp_cards")
+            .select("stamps, stamp_card_programs ( businesses ( name ) )")
             .eq("id", card!.id)
             .single();
 
         expect(kept!.stamps).toBe(3);
-        const program_ = kept!.loyalty_programs as unknown as { businesses: { name: string } };
+        const program_ = kept!.stamp_card_programs as unknown as { businesses: { name: string } };
         expect(program_.businesses.name).toBe(name);
 
         // But nobody new joins. Service role walks past RLS, so this is the
         // trigger answering, which is the point of it being a trigger.
         const { error } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .insert({ program_id: program!.id, user_id: state.businessUserId });
 
         expect(

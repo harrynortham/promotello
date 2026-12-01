@@ -31,7 +31,7 @@ test("an unknown role still shows as something", () => {
 });
 
 test("what each role can do says what the code enforces", () => {
-    // Staff scan and stamp, which is add_loyalty_stamp's bar.
+    // Staff scan and stamp, which is add_stamp's bar.
     assert.match(roleNamed("member")!.can, /stamp/i);
     assert.match(roleNamed("member")!.summary, /scan/i);
 

@@ -491,7 +491,7 @@ async function ChooserContent() {
     // be the older two-list menu, whose first row was "Business
     // dashboard" -- the page you are already standing on.
     const [{ count: cardsHeld }, { count: vouchersHeld }] = await Promise.all([
-        supabase.from("loyalty_cards").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+        supabase.from("stamp_cards").select("id", { count: "exact", head: true }).eq("user_id", user.id),
         supabase
             .from("offer_redemptions")
             .select("id", { count: "exact", head: true })

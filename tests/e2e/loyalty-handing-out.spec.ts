@@ -22,23 +22,23 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
 
     // Clear the decks: this business may already have a card on offer.
     const { data: existing } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id, closed_at")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of existing ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program, error } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({ business_id: businessId, name, stamps_required: 7, reward: "A free coffee", is_active: true })
         .select("id")
         .single();
     expect(error).toBeNull();
 
-    const edit = `/business/${businessId}/loyalty/${program!.id}/edit`;
+    const edit = `/business/${businessId}/stamp-card/${program!.id}/edit`;
 
     try {
         await page.goto(edit);
@@ -49,16 +49,16 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
         await page.getByRole("button", { name: "Keep handing it out" }).click();
         await expect(page.getByRole("dialog")).toBeHidden();
 
-        const { data: untouched } = await client.from("loyalty_programs").select("closed_at").eq("id", program!.id).single();
+        const { data: untouched } = await client.from("stamp_card_programs").select("closed_at").eq("id", program!.id).single();
         expect(untouched!.closed_at, "cancelling left it open").toBeNull();
 
         // Confirming closes it and says so.
         await page.getByRole("button", { name: "Stop handing this out" }).click();
         await page.getByRole("button", { name: "Stop handing it out" }).click();
-        await page.waitForURL(`**/business/${businessId}/loyalty?closed=1`, { timeout: 20_000 });
+        await page.waitForURL(`**/business/${businessId}/stamp-card?closed=1`, { timeout: 20_000 });
         await expect(page.getByText("That card is no longer handed out")).toBeVisible();
 
-        const { data: closed } = await client.from("loyalty_programs").select("closed_at").eq("id", program!.id).single();
+        const { data: closed } = await client.from("stamp_card_programs").select("closed_at").eq("id", program!.id).single();
         expect(closed!.closed_at).not.toBeNull();
 
         // And back again.
@@ -66,16 +66,16 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
         await page.getByRole("button", { name: "Start handing this out again" }).click();
         await expect(page.getByRole("dialog")).toContainText(`Hand out ${name} again?`);
         await page.getByRole("button", { name: "Hand it out again" }).click();
-        await page.waitForURL(`**/business/${businessId}/loyalty?reopened=1`, { timeout: 20_000 });
+        await page.waitForURL(`**/business/${businessId}/stamp-card?reopened=1`, { timeout: 20_000 });
         await expect(page.getByText("That card is on offer again")).toBeVisible();
 
-        const { data: reopened } = await client.from("loyalty_programs").select("closed_at").eq("id", program!.id).single();
+        const { data: reopened } = await client.from("stamp_card_programs").select("closed_at").eq("id", program!.id).single();
         expect(reopened!.closed_at).toBeNull();
 
         // With another card on offer, reopening is refused in words.
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", program!.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", program!.id);
         const { data: other } = await client
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({ business_id: businessId, name: `${name} two`, stamps_required: 5, reward: "A free tea", is_active: true })
             .select("id")
             .single();
@@ -85,9 +85,9 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
         await expect(page.getByRole("dialog")).toContainText(`${name} two is the card on offer`);
         await expect(page.getByRole("button", { name: "Hand it out again" })).toHaveCount(0);
 
-        await client.from("loyalty_programs").delete().eq("id", other!.id);
+        await client.from("stamp_card_programs").delete().eq("id", other!.id);
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -101,17 +101,17 @@ test("with nothing on offer, the closed cards are still there to hand out again"
     const name = `E2E All closed ${Date.now()}`;
 
     const { data: existing } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of existing ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name,
@@ -124,11 +124,11 @@ test("with nothing on offer, the closed cards are still there to hand out again"
         .single();
 
     await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: customerUserId, stamps: 4 });
 
     try {
-        await page.goto(`/business/${businessId}/loyalty?closed=1`);
+        await page.goto(`/business/${businessId}/stamp-card?closed=1`);
 
         // The list of them, with the way into each one.
         await expect(page.getByRole("heading", { name: "Still being collected" })).toBeVisible({
@@ -158,10 +158,10 @@ test("with nothing on offer, the closed cards are still there to hand out again"
             .filter({ hasText: name })
             .getByRole("button", { name: "Open" })
             .click({ timeout: 15_000 });
-        await page.waitForURL(new RegExp(`/loyalty/${program!.id}/edit$`), { timeout: 20_000 });
+        await page.waitForURL(new RegExp(`/stamp-card/${program!.id}/edit$`), { timeout: 20_000 });
         await expect(page.getByRole("button", { name: "Start handing this out again" })).toBeVisible();
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 
@@ -176,17 +176,17 @@ test("handing a closed card out again revives the cards that finished on it", as
     const name = `E2E Revived ${Date.now()}`;
 
     const { data: existing } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of existing ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name,
@@ -200,7 +200,7 @@ test("handing a closed card out again revives the cards that finished on it", as
 
     // A card that filled and paid out while the card was closed.
     const { data: card } = await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({
             program_id: program!.id,
             user_id: customerUserId,
@@ -212,13 +212,13 @@ test("handing a closed card out again revives the cards that finished on it", as
         .single();
 
     try {
-        await page.goto(`/business/${businessId}/loyalty/${program!.id}/edit`);
+        await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
         await page.getByRole("button", { name: "Start handing this out again" }).click();
         await page.getByRole("button", { name: "Hand it out again" }).click();
-        await page.waitForURL(/\/loyalty\?reopened=1/, { timeout: 20_000 });
+        await page.waitForURL(/\/stampCard\?reopened=1/, { timeout: 20_000 });
 
         const { data: revived } = await client
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("finished_at")
             .eq("id", card!.id)
             .single();
@@ -227,11 +227,11 @@ test("handing a closed card out again revives the cards that finished on it", as
         // And the customer sees a card they can collect on, not a
         // finished one with nowhere to go.
         const customer = await (await page.context().browser()!.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-        await customer.goto(`/loyalty/${program!.id}`);
+        await customer.goto(`/stamp-card/${program!.id}`);
         await expect(customer.getByText("0 of 5 stamps")).toBeVisible({ timeout: 20_000 });
         await expect(customer.getByText("Finished: you claimed the reward on this one")).toHaveCount(0);
         await expect(customer.getByText("Show this to staff")).toBeVisible();
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });

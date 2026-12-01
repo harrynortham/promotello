@@ -179,7 +179,7 @@ async function Customers({ params, searchParams }: PageProps) {
         }),
         supabase.rpc("business_customer_counts", { requested_business_id: businessId }),
         businessTier(supabase, businessId).catch(() => "free" as const),
-        supabase.from("loyalty_programs").select("id").eq("business_id", businessId).limit(1),
+        supabase.from("stamp_card_programs").select("id").eq("business_id", businessId).limit(1),
     ]);
 
     if (error) console.error("Customers: failed to load", error);
@@ -280,7 +280,7 @@ async function Customers({ params, searchParams }: PageProps) {
 
                                 <div className="flex">
                                     <Link
-                                        href={`/business/${businessId}/loyalty`}
+                                        href={`/business/${businessId}/stamp-card`}
                                         className="inline-flex min-h-11 items-center self-start rounded-full bg-brand-paper px-[18px] text-[15px] font-semibold text-brand-ink"
                                     >
                                         Make a stamp card

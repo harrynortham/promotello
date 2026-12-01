@@ -30,20 +30,20 @@ type Seed = {
 
 async function fillWallet(client: SupabaseClient, businessId: string, userId: string, seeds: Seed[]) {
     const { data: onOffer } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of onOffer ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const made: string[] = [];
 
     for (const [index, seed] of seeds.entries()) {
         const { data: program, error } = await client
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .insert({
                 business_id: businessId,
                 name: `E2E Wallet ${index} ${Date.now()}`,
@@ -57,7 +57,7 @@ async function fillWallet(client: SupabaseClient, businessId: string, userId: st
         expect(error).toBeNull();
         made.push(program!.id);
 
-        await client.from("loyalty_cards").insert({
+        await client.from("stamp_cards").insert({
             program_id: program!.id,
             user_id: userId,
             stamps: seed.stamps,
@@ -86,7 +86,7 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     try {
-        await customer.goto("/dashboard/loyalty");
+        await customer.goto("/dashboard/stamp-cards");
         await expect(customer.getByText("4 of 4 stamps")).toBeVisible({ timeout: 60_000 });
 
         // Full cards first, the one they were last stamped on at the
@@ -106,7 +106,7 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         // The filter is how somebody with a lot of them narrows it.
         await customer.getByRole("button", { name: /Filter/ }).click();
         await customer.getByRole("link", { name: /Ready to claim/ }).click();
-        await customer.waitForURL(/\/dashboard\/loyalty\/ready$/, { timeout: 60_000 });
+        await customer.waitForURL(/\/dashboard\/stampCard\/ready$/, { timeout: 60_000 });
 
         await expect(customer.getByRole("heading", { name: /Ready to claim \(2\)/ })).toBeVisible({
             timeout: 60_000,
@@ -116,7 +116,7 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
             "8 of 8 stamps",
         ]);
     } finally {
-        for (const id of made) await client.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }
 });
 
@@ -136,7 +136,7 @@ test("a long wallet comes a screenful at a time", async ({ browser }) => {
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     try {
-        await customer.goto("/dashboard/loyalty");
+        await customer.goto("/dashboard/stamp-cards");
         await expect(customer.getByText("Showing 8 of 10 cards")).toBeVisible({ timeout: 60_000 });
         await expect(customer.locator("article:visible")).toHaveCount(8);
 
@@ -149,6 +149,6 @@ test("a long wallet comes a screenful at a time", async ({ browser }) => {
         await expect(customer.locator("article:visible")).toHaveCount(10);
         await expect(customer.getByRole("link", { name: /Show more cards/ })).toHaveCount(0);
     } finally {
-        for (const id of made) await client.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }
 });

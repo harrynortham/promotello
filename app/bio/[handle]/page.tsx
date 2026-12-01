@@ -35,7 +35,7 @@ import { SocialLinks } from "@/components/social-links";
 import { addressParts, directionsUrl } from "@/lib/address";
 import { storedImage } from "@/lib/images";
 import { coverFor } from "@/lib/business-photos";
-import { cardLine } from "@/lib/loyalty-state";
+import { cardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
@@ -325,11 +325,11 @@ function Block({
                 </section>
             );
 
-        case "loyalty":
+        case "stamp_card":
             // Straight to the card rather than to the page it sits on.
             // Somebody who pressed this was promised stamps.
             return card ? (
-                <BioTap businessId={business.id} kind="loyalty">
+                <BioTap businessId={business.id} kind="stamp_card">
                     <StampCardBlock
                         required={card.stamps_required}
                         reward={card.reward}
@@ -725,7 +725,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             .order("created_at", { ascending: false })
             .limit(3),
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, stamps_required, reward")
             .eq("business_id", business.id)
             .eq("is_active", true)

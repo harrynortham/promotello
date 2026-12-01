@@ -104,7 +104,7 @@ test("handing over a reward leaves the customer a receipt for it", async ({ brow
 
     // A card of this test's own, full and ready to be claimed.
     const { data: program, error } = await admin
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Receipt Card ${Date.now()}`,
@@ -118,7 +118,7 @@ test("handing over a reward leaves the customer a receipt for it", async ({ brow
     expect(error).toBeNull();
 
     const { data: card } = await admin
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: customerUserId, stamps: 3 })
         .select("id, card_code")
         .single();
@@ -138,12 +138,12 @@ test("handing over a reward leaves the customer a receipt for it", async ({ brow
         expect(receipts[0].title).toMatch(/Reward claimed at /);
         expect(receipts[0].body).toMatch(/A free flat white/);
         expect(receipts[0].body, "an open card starts again").toMatch(/starts again/);
-        expect(receipts[0].href).toBe(`/loyalty/${program!.id}`);
+        expect(receipts[0].href).toBe(`/stamp-card/${program!.id}`);
 
         // The stamps are spent, and the receipt is not repeated for a
         // card sitting at zero.
         const { data: after } = await admin
-            .from("loyalty_cards")
+            .from("stamp_cards")
             .select("stamps, rewards_redeemed")
             .eq("id", card!.id)
             .single();
@@ -152,6 +152,6 @@ test("handing over a reward leaves the customer a receipt for it", async ({ brow
         expect(after?.rewards_redeemed).toBe(1);
     } finally {
         await admin.from("notifications").delete().eq("user_id", customerUserId);
-        await admin.from("loyalty_programs").delete().eq("id", program!.id);
+        await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });

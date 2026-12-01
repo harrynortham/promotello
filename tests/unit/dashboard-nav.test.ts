@@ -92,15 +92,15 @@ test("somebody who cannot manage the place gets Home and the record, and nothing
 
 test("the rail lights up the right tab on a screen deeper than the pills", () => {
     // The point of the change: /offers/new is still Offers, and
-    // /loyalty/<id>/edit is still Customers.
+    // /stamp-card/<id>/edit is still Customers.
     assert.equal(tabForPath(owner, "/offers"), "offers");
     assert.equal(tabForPath(owner, "/offers/new"), "offers");
     assert.equal(tabForPath(owner, "/offers/abc-123/edit"), "offers");
     assert.equal(tabForPath(owner, "/used-and-stamped"), "offers");
 
-    assert.equal(tabForPath(owner, "/loyalty"), "customers");
-    assert.equal(tabForPath(owner, "/loyalty/new"), "customers");
-    assert.equal(tabForPath(owner, "/loyalty/abc-123/edit"), "customers");
+    assert.equal(tabForPath(owner, "/stamp-card"), "customers");
+    assert.equal(tabForPath(owner, "/stamp-card/new"), "customers");
+    assert.equal(tabForPath(owner, "/stamp-card/abc-123/edit"), "customers");
 
     assert.equal(tabForPath(owner, "/qr/new"), "page");
     assert.equal(tabForPath(owner, "/settings/notifications"), "more");
@@ -138,7 +138,7 @@ test("the pill row belongs to the tab's own screens and no others", () => {
 
     // One level deeper keeps its back link instead.
     assert.equal(itemForPath(owner, "/offers/new"), null);
-    assert.equal(itemForPath(owner, "/loyalty/abc-123/edit"), null);
+    assert.equal(itemForPath(owner, "/stamp-card/abc-123/edit"), null);
     assert.equal(itemForPath(owner, "/settings/notifications"), null);
 });
 

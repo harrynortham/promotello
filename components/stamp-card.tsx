@@ -1,0 +1,326 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { FiArrowRight, FiCheck, FiGift } from "react-icons/fi";
+
+import { StampCardStamps } from "@/components/stamp-card-stamps";
+import { cardTheme, readableAccent, tint } from "@/lib/stamp-card-design";
+import { storedImage } from "@/lib/images";
+import { cn } from "@/lib/utils";
+
+// A customer's stamp card: the one on /dashboard/stamp-cards, and the preview
+// a business sees while setting theirs up. Both render this, so what the
+// business builds is what the customer gets.
+export function StampCard({
+    businessName,
+    businessHref,
+    logoUrl,
+    stampsRequired,
+    reward,
+    stamps,
+    rewardsRedeemed = 0,
+    active = true,
+    terms,
+    code,
+    scanTitle = "Show this to staff",
+    scanHint = "They can scan it or type the code.",
+    // Big enough for a phone held over it. A poster asks for more: it
+    // is read from the other side of a window.
+    // Big enough for a phone held over it. A poster asks for more: it
+    // is read from the other side of a window.
+    qrSize,
+    // The card is somewhere narrow — a phone frame on the preview page,
+    // not the width of a dashboard. It stays stacked rather than going
+    // side by side, because sm: asks how wide the WINDOW is, and the
+    // window being wide says nothing about the box the card is in.
+    //
+    // Tried as a container query first. @container sets
+    // container-type: inline-size, which makes the card's width stop
+    // depending on its contents — and inside the shrink-to-fit parent
+    // on the sales pack it collapsed the card to two pixels. A prop
+    // says the same thing without changing how any other card is laid
+    // out.
+    narrow = false,
+    qr,
+    colour,
+    header,
+    accent,
+    stampIcon,
+    landedAt,
+    note,
+    href,
+    lastOne = false,
+    finished = false,
+    newCardHref,
+    className = "",
+    id,
+}: {
+    businessName: string;
+    // A link on the name, on the customer's own card.
+    businessHref?: string;
+    logoUrl?: string | null;
+    stampsRequired: number;
+    reward: string;
+    stamps: number;
+    rewardsRedeemed?: number;
+    active?: boolean;
+    terms?: string | null;
+    // The customer's own card code. Empty on a poster, where the card
+    // is a picture of one nobody holds yet.
+    code?: string;
+    // What the panel beside the QR says. A card in somebody's phone is
+    // shown to staff; the same card on a wall is scanned to get one.
+    scanTitle?: string;
+    scanHint?: string;
+    qrSize?: string;
+    narrow?: boolean;
+    qr: ReactNode;
+    // The business's chosen look, from its stampCard programme.
+    colour?: string | null;
+    // Their own two colours, where colour is "custom".
+    header?: string | null;
+    accent?: string | null;
+    stampIcon?: string | null;
+    // The stamp that has just been added, which arrives rather than
+    // simply being there. Nothing animates without it.
+    landedAt?: number;
+    // Said beside the count, where somebody watching the stamps land is
+    // already looking. Nothing else on the card moves to make room.
+    note?: ReactNode;
+    // Where the whole card goes when it is pressed. The business's
+    // name is still its own link; everything else is the card.
+    href?: string;
+    // The business has stopped handing this card out. It fills once,
+    // pays out once, and is then finished for good — so say so while
+    // there is still something to collect.
+    lastOne?: boolean;
+    finished?: boolean;
+    // The card they hold now, where there is one.
+    newCardHref?: string;
+    className?: string;
+    id?: string;
+}) {
+    const rewardWording = reward.trim()
+        ? reward.trim().charAt(0).toLowerCase() + reward.trim().slice(1)
+        : "your reward";
+    const rewardReady = stamps >= stampsRequired && !finished;
+    const theme = cardTheme({ colour, header, accent });
+    const rewardTint = tint(theme.stamp, 0.1);
+
+    return (
+        <article
+            id={id}
+            className={cn(
+                "relative overflow-hidden rounded-xl border bg-white shadow-sm",
+                className,
+                // The same lift every pressable card in the app has.
+                href && "transition duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+                // Spent, and it looks it — the same as a used voucher
+                // in the wallet next door.
+                finished && "opacity-90 hover:opacity-100",
+            )}
+        >
+            {/* A card in a list is a thing to open, and a stamp card
+                has no obvious place to put a "view" link without
+                taking space from the stamps. So the card itself is
+                the link, laid over it rather than around it: the
+                business's name underneath stays a link of its own,
+                which nesting would not allow. */}
+            {href && (
+                <Link
+                    href={href}
+                    className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-accent-text"
+                >
+                    <span className="sr-only">Open your {businessName} card</span>
+                </Link>
+            )}
+            {/* The ink follows the band: the six named colours all
+                carry white, and a business's own might not. The colour
+                drains out of a finished card: it is history, and the
+                one still being collected should be the one that
+                catches the eye in a list of them. */}
+            <div
+                className={cn(
+                    "flex items-center gap-3 py-4",
+                    // A narrow card cannot spare 24px a side: it is what
+                    // was squeezing the stamps down to 14px.
+                    narrow ? "px-4" : "px-6",
+                    finished && "grayscale",
+                )}
+                style={{ backgroundColor: theme.header, color: theme.ink }}
+            >
+                {storedImage(logoUrl) ? (
+                    <Image
+                        src={storedImage(logoUrl)!}
+                        alt=""
+                        width={40}
+                        height={40}
+                        className={cn("rounded-xl object-cover", narrow ? "size-8" : "size-10")}
+                    />
+                ) : (
+                    <span
+                        className={cn(
+                            "flex shrink-0 items-center justify-center rounded-xl bg-current/10 font-semibold",
+                            narrow ? "size-8 text-sm" : "size-10",
+                        )}
+                    >
+                        {businessName.charAt(0).toUpperCase()}
+                    </span>
+                )}
+
+                <div className="min-w-0">
+                    {businessHref ? (
+                        <a
+                            href={businessHref}
+                            className={cn(
+                                "relative z-20 block w-fit max-w-full truncate font-semibold hover:underline",
+                                narrow && "text-sm",
+                            )}
+                        >
+                            {businessName}
+                        </a>
+                    ) : (
+                        <p className={cn("truncate font-semibold", narrow && "text-sm")}>
+                            {businessName}
+                        </p>
+                    )}
+
+                    {/* Smaller on a narrow card, where the full size
+                        wrapped the reward onto three lines. */}
+                    <p
+                        className={narrow ? "text-xs" : "text-sm"}
+                        style={{ color: theme.ink, opacity: 0.7 }}
+                    >
+                        {stampsRequired} stamps for {rewardWording}
+                    </p>
+                </div>
+            </div>
+
+            <div className={narrow ? "p-4" : "p-6"}>
+                {finished && (
+                    <p className="mb-4 flex items-center gap-2 rounded-xl bg-brand-ink/5 px-3 py-2 text-sm font-semibold text-brand-ink/70">
+                        <FiCheck aria-hidden="true" />
+                        Finished: you claimed the reward on this one
+                    </p>
+                )}
+
+                {rewardReady && (
+                    <p
+                        className="mb-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold"
+                        // The accent as it reads rather than as it is: a
+                        // pale gold or a teal is picked to carry white
+                        // on a stamp, and disappears as words.
+                        style={{ backgroundColor: rewardTint, color: readableAccent(theme.stamp, rewardTint) }}
+                    >
+                        <FiGift aria-hidden="true" />
+                        Reward ready: ask staff to redeem it
+                    </p>
+                )}
+
+                <div className={finished ? "grayscale" : undefined}>
+                    <StampCardStamps
+                        // Smaller on a narrow card: at full size five
+                        // across filled the whole width and the stamps
+                        // became the card rather than part of it.
+                        size={narrow ? "sm" : undefined}
+                        balanced={narrow}
+                        stamps={stamps}
+                        required={stampsRequired}
+                        colour={colour}
+                        header={header}
+                        accent={accent}
+                        icon={stampIcon}
+                        landedAt={landedAt}
+                    />
+                </div>
+
+                <div
+                    className={cn(
+                        "flex flex-wrap items-center gap-x-3 gap-y-2",
+                        narrow ? "mt-2" : "mt-3",
+                    )}
+                >
+                    <p className={cn("text-brand-ink/70", narrow ? "text-xs" : "text-sm")}>
+                        {stamps} of {stampsRequired} stamps
+                        {rewardsRedeemed > 0 && ` · ${rewardsRedeemed} redeemed`}
+                        {!active && " · paused by the business"}
+                    </p>
+                    {note}
+                </div>
+
+                {/* The ending, said while there is still something to
+                    collect rather than sprung at the till. */}
+                {lastOne && (
+                    <p className="mt-2 text-xs text-brand-ink/55">
+                        Last one: this card won&apos;t restart.
+                    </p>
+                )}
+
+                {/* A finished card has nothing to show anybody: no code
+                    to scan, no stamp to collect. It stays in the list
+                    as what it is, something they finished. */}
+                {!finished && (
+                <div className={cn(
+                    "flex flex-col items-center rounded-xl bg-brand-paper text-center",
+                    narrow ? "mt-4 gap-2 p-3" : "mt-6 gap-4 p-5",
+                    // Side by side once there is room for it. On a card
+                    // in a phone frame there is not, and the panel used
+                    // to squash "Show this to staff" into a
+                    // two-character column.
+                    !narrow && "sm:flex-row sm:gap-5 sm:p-4 sm:text-left",
+                )}>
+                    <div
+                        className={cn(
+                            "shrink-0 rounded-xl bg-white p-2 [&_svg]:h-full [&_svg]:w-full",
+                            qrSize ?? (narrow ? "size-24" : "size-52 sm:size-32"),
+                        )}
+                    >
+                        {qr}
+                    </div>
+
+                    <div className="min-w-0">
+                        <p className={cn("font-medium", narrow ? "text-xs" : "text-sm")}>
+                            {scanTitle}
+                        </p>
+                        {code && (
+                            <p
+                                className={cn(
+                                    "font-mono font-semibold tracking-[0.2em]",
+                                    narrow ? "mt-1 text-sm" : "mt-2 text-lg",
+                                )}
+                            >
+                                {code}
+                            </p>
+                        )}
+                        <p
+                            className={cn(
+                                "text-brand-ink/70",
+                                narrow ? "text-[11px]" : "text-xs",
+                                code ? "mt-1" : "mt-2",
+                            )}
+                        >
+                            {scanHint}
+                        </p>
+                    </div>
+                </div>
+                )}
+
+                {/* Above the overlay link, where the whole card is one:
+                    this goes somewhere else. */}
+                {newCardHref && (
+                    <Link
+                        href={newCardHref}
+                        className="relative z-20 mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-accent-text underline-offset-4 hover:underline"
+                    >
+                        Your new card here
+                        <FiArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                )}
+
+                {terms?.trim() && (
+                    <p className="mt-4 text-xs leading-5 text-brand-ink/65">{terms.trim()}</p>
+                )}
+            </div>
+        </article>
+    );
+}

@@ -42,7 +42,7 @@ export function BioPreview({
     );
 
     // The first row is the loud one, exactly as the page does it.
-    const loud = showing.find((section) => section.kind === "offers" || section.kind === "loyalty");
+    const loud = showing.find((section) => section.kind === "offers" || section.kind === "stamp_card");
 
     return (
         <div className="lg:sticky lg:top-6">

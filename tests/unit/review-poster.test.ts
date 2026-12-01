@@ -5,7 +5,7 @@ import {
     POSTER_LAYOUTS,
     REVIEW_LAYOUTS,
     isFollowLayout,
-    isLoyaltyLayout,
+    isStampCardLayout,
     isReviewLayout,
 } from "@/lib/poster-layouts";
 import { POSTER_SIZES, posterSize, sheetSize } from "@/lib/poster-sizes";
@@ -44,7 +44,7 @@ test("the three review layouts are the review layouts, and only those", () => {
         // Each kind of sheet says something the others don't, so they
         // must not be offered on each other's codes.
         assert.equal(isFollowLayout(layout), false);
-        assert.equal(isLoyaltyLayout(layout), false);
+        assert.equal(isStampCardLayout(layout), false);
     }
 });
 

@@ -23,17 +23,17 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
     const client = admin();
 
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E Till guide ${Date.now()}`,
@@ -49,7 +49,7 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
     try {
         // The way in is from where staff already are, whether or not a
         // card is on offer: it sits in the header, not inside a card.
-        await staff.goto(`/business/${businessId}/loyalty`);
+        await staff.goto(`/business/${businessId}/stamp-card`);
         await staff.getByRole("button", { name: "Print the staff guide" }).click();
         await staff.waitForURL(new RegExp(`/staff-guide/${businessId}$`), { timeout: 60_000 });
 
@@ -71,7 +71,7 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
         await expect(staff.getByRole("button", { name: /Print or save as PDF/ })).toBeHidden();
         await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
     } finally {
-        await client.from("loyalty_programs").delete().eq("id", program!.id);
+        await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }
 });
 

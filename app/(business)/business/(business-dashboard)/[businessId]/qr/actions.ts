@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/utils/supabase/server";
 import { POSTER_LAYOUTS } from "@/components/qr-poster";
-import { CARD_COLOURS, DEFAULT_CARD_COLOUR } from "@/lib/loyalty-design";
+import { CARD_COLOURS, DEFAULT_CARD_COLOUR } from "@/lib/stamp-card-design";
 import { CUSTOM_COLOUR, isHexColour } from "@/lib/poster-colour";
 
 async function requireUser() {
@@ -24,7 +24,7 @@ async function requireUser() {
 
 // Read from the palette, not written out again. This was copied here
 // "so this server file does not pull in the palette's React side" --
-// lib/loyalty-design.ts has no React in it, and lib/poster-colour.ts
+// lib/stampCard-design.ts has no React in it, and lib/poster-colour.ts
 // already resolves a poster's colour name through it. The copy still
 // listed navy, forest, plum, ocean and charcoal, so after the restyle
 // a poster in any of the eight shop accents was refused as invalid
@@ -37,7 +37,7 @@ const POSTER_COLOURS: string[] = Object.keys(CARD_COLOURS);
 function isTargetless(target: string) {
     return (
         target === "business"
-        || target === "loyalty"
+        || target === "stamp_card"
         || target === "follow"
         || target === "review"
     );
@@ -57,7 +57,7 @@ export async function createQrCode(formData: FormData) {
     const posterEyebrow = String(formData.get("posterEyebrow") ?? "").trim();
     const posterHeadline = String(formData.get("posterHeadline") ?? "").trim();
     const posterDescription = String(formData.get("posterDescription") ?? "").trim();
-    const loyaltyProgramId = String(formData.get("loyaltyProgramId") ?? "");
+    const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
     const page = `/business/${businessId}/qr`;
 
     if (label.length < 2 || label.length > 60) {
@@ -84,7 +84,7 @@ export async function createQrCode(formData: FormData) {
         business_id: businessId,
         label,
         offer_id: isTargetless(target) ? null : target,
-        loyalty_program_id: target === "loyalty" ? (loyaltyProgramId || null) : null,
+        stamp_card_program_id: target === "stamp_card" ? (stampCardProgramId || null) : null,
         follows: target === "follow",
         reviews: target === "review",
         poster_colour: posterColour,
@@ -137,7 +137,7 @@ export async function pointQrCode(formData: FormData) {
     const businessId = String(formData.get("businessId") ?? "");
     const codeId = String(formData.get("codeId") ?? "");
     const target = String(formData.get("target") ?? "business");
-    const loyaltyProgramId = String(formData.get("loyaltyProgramId") ?? "");
+    const stampCardProgramId = String(formData.get("stampCardProgramId") ?? "");
     const page = `/business/${businessId}/qr`;
 
     const { supabase } = await requireUser();
@@ -148,7 +148,7 @@ export async function pointQrCode(formData: FormData) {
         .from("qr_codes")
         .update({
             offer_id: isTargetless(target) ? null : target,
-            loyalty_program_id: target === "loyalty" ? loyaltyProgramId || null : null,
+            stamp_card_program_id: target === "stamp_card" ? stampCardProgramId || null : null,
             follows: target === "follow",
             reviews: target === "review",
             // Whatever it used to say, it says this now.

@@ -11,7 +11,7 @@
 export const BIO_KINDS = [
     "notice",
     "offers",
-    "loyalty",
+    "stamp_card",
     "links",
     "booking",
     "menu",

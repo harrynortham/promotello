@@ -35,7 +35,7 @@ export async function loadDesigner(businessId: string) {
 
     const today = new Date().toISOString().slice(0, 10);
 
-    const [{ data: offers }, { data: business }, { data: loyalty }, { count: codeCount }, hasPro, origin, promises] = await Promise.all([
+    const [{ data: offers }, { data: business }, { data: stampCard }, { count: codeCount }, hasPro, origin, promises] = await Promise.all([
         supabase
             .from("offers")
             .select("id, title, discount, description, approval_status")
@@ -50,7 +50,7 @@ export async function loadDesigner(businessId: string) {
             .eq("id", businessId)
             .maybeSingle(),
         supabase
-            .from("loyalty_programs")
+            .from("stamp_card_programs")
             .select("id, name, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon")
             .eq("business_id", businessId)
             .eq("is_active", true)
@@ -87,7 +87,7 @@ export async function loadDesigner(businessId: string) {
         offers: offers ?? [],
         // The card being handed out: a poster by the till is the
         // strongest thing a business has for it.
-        loyalty: loyalty ?? null,
+        stampCard: stampCard ?? null,
         // A code can only be made once the business is live.
         isLive: business?.approval_status === "approved",
         codeCount: codeCount ?? 0,

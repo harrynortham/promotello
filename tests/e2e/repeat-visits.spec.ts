@@ -4,7 +4,7 @@ import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 
-// The number no loyalty app can print: whose first visit it was, how
+// The number no stampCard app can print: whose first visit it was, how
 // many of them found the business on Promotello before they walked in,
 // and how many came back
 // (20261229090000_the_number_nobody_else_can_print.sql).
@@ -79,17 +79,17 @@ async function seedVisits(client: SupabaseClient, businessId: string, run: strin
     made.offers.push(offer!.id);
 
     const { data: open } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .select("id")
         .eq("business_id", businessId)
         .eq("is_active", true)
         .is("closed_at", null);
     for (const row of open ?? []) {
-        await client.from("loyalty_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
+        await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
     const { data: program } = await client
-        .from("loyalty_programs")
+        .from("stamp_card_programs")
         .insert({
             business_id: businessId,
             name: `E2E First visits ${run}`,
@@ -127,11 +127,11 @@ async function seedVisits(client: SupabaseClient, businessId: string, run: strin
     expect(claim).not.toBeNull();
 
     const { data: regularCard } = await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: regular, stamps: 2, created_at: ago(45) })
         .select("id")
         .single();
-    await client.from("loyalty_events").insert([
+    await client.from("stamp_card_events").insert([
         { card_id: regularCard!.id, kind: "stamp", created_at: ago(10) },
         { card_id: regularCard!.id, kind: "stamp", created_at: ago(4) },
     ]);
@@ -140,17 +140,17 @@ async function seedVisits(client: SupabaseClient, businessId: string, run: strin
     //    us, hasn't been back.
     const once = await person("once");
     const { data: onceCard } = await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({ program_id: program!.id, user_id: once, stamps: 1, created_at: ago(7) })
         .select("id")
         .single();
-    await client.from("loyalty_events").insert({ card_id: onceCard!.id, kind: "stamp", created_at: ago(6) });
+    await client.from("stamp_card_events").insert({ card_id: onceCard!.id, kind: "stamp", created_at: ago(6) });
 
     // 3. A guest who joined at the counter and was stamped a minute
     //    later: a first visit, but not one we sent.
     const counterJoin = new Date(Date.now() - 3 * 86_400_000);
     const { data: guestCard } = await client
-        .from("loyalty_cards")
+        .from("stamp_cards")
         .insert({
             program_id: program!.id,
             guest_name: "Gus",
@@ -161,7 +161,7 @@ async function seedVisits(client: SupabaseClient, businessId: string, run: strin
         })
         .select("id")
         .single();
-    await client.from("loyalty_events").insert({
+    await client.from("stamp_card_events").insert({
         card_id: guestCard!.id,
         kind: "stamp",
         created_at: new Date(counterJoin.getTime() + 60_000).toISOString(),
@@ -214,7 +214,7 @@ test("the report counts first visits, who sent them, and who came back", async (
         expect(added("customers")).toBe(3);
         expect(report.by_month.length).toBeGreaterThan(0);
     } finally {
-        for (const id of made.programs) await client.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made.programs) await client.from("stamp_card_programs").delete().eq("id", id);
         for (const id of made.offers) await client.from("offers").delete().eq("id", id);
         for (const id of made.users) await client.auth.admin.deleteUser(id);
     }
@@ -261,7 +261,7 @@ test("the panel says the sentence on Growth, and sells it on Pro", async ({ brow
         await expect(staff.getByText(/joining while they are with you is already a visit/)).toBeVisible();
     } finally {
         await client.from("subscriptions").update({ tier: null }).eq("business_id", businessId);
-        for (const id of made.programs) await client.from("loyalty_programs").delete().eq("id", id);
+        for (const id of made.programs) await client.from("stamp_card_programs").delete().eq("id", id);
         for (const id of made.offers) await client.from("offers").delete().eq("id", id);
         for (const id of made.users) await client.auth.admin.deleteUser(id);
     }

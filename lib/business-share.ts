@@ -1,5 +1,5 @@
 import { coverFor } from "@/lib/business-photos";
-import { rewardWording } from "@/lib/loyalty-design";
+import { rewardWording } from "@/lib/stamp-card-design";
 import { shareImage, type ShareImageFormat } from "@/lib/story-image";
 import { createPublicClient } from "@/utils/supabase/public";
 
@@ -8,7 +8,7 @@ type SharedBusiness = {
     cover_image_url: string | null;
     logo_url: string | null;
     business_handles: { handle: string; is_current: boolean }[] | null;
-    loyalty_programs: {
+    stamp_card_programs: {
         stamps_required: number;
         reward: string;
         is_active: boolean;
@@ -17,7 +17,7 @@ type SharedBusiness = {
     business_photos: { storage_path: string; sort_order: number; plan_paused_at: string | null }[] | null;
 };
 
-// A share image for a business's page. When the business runs a loyalty
+// A share image for a business's page. When the business runs a stamp card
 // card it leads with that, because a card is a reason to come back rather
 // than something that expires; otherwise it invites people to the page.
 // Returns a 404 for a business customers can't see yet.
@@ -46,7 +46,7 @@ async function shareImageFor(
     const { data: business } = await createPublicClient()
         .from("businesses")
         .select(
-            "name, cover_image_url, logo_url, business_handles ( handle, is_current ), loyalty_programs ( stamps_required, reward, is_active, closed_at ), business_photos ( storage_path, sort_order, plan_paused_at )",
+            "name, cover_image_url, logo_url, business_handles ( handle, is_current ), stamp_card_programs ( stamps_required, reward, is_active, closed_at ), business_photos ( storage_path, sort_order, plan_paused_at )",
         )
         .eq(by.column, by.value)
         .eq("approval_status", "approved")
@@ -57,7 +57,7 @@ async function shareImageFor(
     }
 
     // The one being handed out, not one people are finishing.
-    const card = (business.loyalty_programs ?? []).find(
+    const card = (business.stamp_card_programs ?? []).find(
         (programme) => programme.is_active && !programme.closed_at,
     );
 

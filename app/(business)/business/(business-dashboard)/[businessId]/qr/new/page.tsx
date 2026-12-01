@@ -17,8 +17,8 @@ import { PosterDesigner } from "../poster-designer";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
-    // "loyalty", or an offer's id: what the business said it wanted a
-    // poster for on the way here. Sent by the loyalty page, the dashboard
+    // "stamp_card", or an offer's id: what the business said it wanted a
+    // poster for on the way here. Sent by the stampCard page, the dashboard
     // checklist and the screen after a new offer.
     searchParams: Promise<{ for?: string }>;
 };
@@ -87,7 +87,7 @@ async function NewQrCode({ params, searchParams }: PageProps) {
                         place={designer.place}
                         logoUrl={designer.logoUrl}
                         offers={designer.offers}
-                        loyalty={designer.loyalty}
+                        stampCard={designer.stampCard}
                         promises={designer.promises}
                         reviewUrl={designer.reviewUrl}
                         previewSvg={designer.previewSvg}
