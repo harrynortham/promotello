@@ -29,7 +29,7 @@ import { createClient } from "@/utils/supabase/client";
 
 // The photos on a business's page (docs/restyle/mockups/71).
 //
-// The first one is the cover. There is no separate cover to set any
+// The order is the order they appear in on the page. There is no
 // more and no second screen to set it on, so this page decides what
 // goes across the top of their page, and says so.
 //
@@ -103,10 +103,9 @@ export function PhotosManager({
     const [dragging, setDragging] = useState<number | null>(null);
     const [confirming, setConfirming] = useState<BusinessPhoto | null>(null);
     const [uploads, setUploads] = useState(0);
-    // Picking a new cover: the button under the grid turns every other
+    // Moving one: the buttons under each photo walk it earlier or
     // photo into one, rather than putting an action on every tile for
     // the one time anybody does this.
-    const [choosing, setChoosing] = useState(false);
 
     const shown = photos.filter((photo) => !photo.plan_paused_at);
     const paused = photos.filter((photo) => photo.plan_paused_at);
@@ -212,16 +211,16 @@ export function PhotosManager({
         router.refresh();
     }
 
-    // Which photo is the cover: the first one the plan is still
+    // The first one the plan is still
     // showing. Same rule as previewImageFor() on the server, because a page
     // that marks a different photo from the one on their page is worse
     // than not marking one at all.
-    const coverId = shown[0]?.id ?? null;
+    const firstId = shown[0]?.id ?? null;
 
-    // Removing the cover hands the badge to whatever is behind it, and
+    // Removing the first one moves the next one up, which is worth
     // the confirmation says so rather than letting them find out.
-    const removingCover = confirming !== null && confirming.id === coverId;
-    const nextCover = shown.find((photo) => photo.id !== coverId) ?? null;
+    const removingFirst = confirming !== null && confirming.id === firstId;
+    const nextPhoto = shown.find((photo) => photo.id !== firstId) ?? null;
 
     return (
         <div className="flex flex-col gap-6 text-brand-paper">
@@ -332,8 +331,8 @@ export function PhotosManager({
                         }
                     >
                         <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
-                            Drag to change the order. The first one with the Cover badge goes
-                            across the top of your page.
+                            Drag to change the order. They show on your page in the same
+                            order.
                         </p>
 
                         {photos.length > 0 ? (
@@ -344,7 +343,6 @@ export function PhotosManager({
                                 // sm and up is the mockup's own number.
                                 className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
                                 {photos.map((photo, at) => {
-                                    const isCover = photo.id === coverId;
 
                                     return (
                                         <li
@@ -360,8 +358,7 @@ export function PhotosManager({
                                             }}
                                             onDragEnd={() => setDragging(null)}
                                             className={`relative box-border flex aspect-square cursor-grab items-center justify-center overflow-hidden rounded-[16px] bg-[#4A463F] active:cursor-grabbing ${
-                                                isCover ? "border-[3px] border-brand-accent" : ""
-                                            } ${dragging === at ? "opacity-60" : ""} ${
+                                            dragging === at ? "opacity-60" : ""} ${
                                                 photo.plan_paused_at ? "opacity-50" : ""
                                             }`}
                                         >
@@ -373,19 +370,13 @@ export function PhotosManager({
                                                 className="object-cover"
                                             />
 
-                                            {isCover && (
-                                                <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-accent px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-ink">
-                                                    Cover
-                                                </span>
-                                            )}
-
                                             {photo.plan_paused_at && (
                                                 <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-ink px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-[#D9D4C8]">
                                                     Paused
                                                 </span>
                                             )}
 
-                                            {!choosing && (
+                                            {(
                                             <button
                                                 type="button"
                                                 aria-label={`Remove ${photoAlt(photo, businessName, at)}`}
@@ -406,7 +397,7 @@ export function PhotosManager({
                                                 the tile is draggable.
                                                 It is the picture that
                                                 drags, not this. */}
-                                            {!choosing && (
+                                            {(
                                                 <span
                                                     aria-hidden="true"
                                                     className="absolute bottom-2 left-2 z-10 flex size-7 items-center justify-center rounded-full bg-brand-ink/80 text-brand-paper"
@@ -415,51 +406,14 @@ export function PhotosManager({
                                                 </span>
                                             )}
 
-                                            {/* While they are choosing a
-                                                new cover, every photo
-                                                that could be one is the
-                                                button. */}
-                                            {choosing && !isCover && !photo.plan_paused_at && (
-                                                <button
-                                                    type="button"
-                                                    disabled={busy}
-                                                    onClick={() => {
-                                                        setChoosing(false);
-                                                        void move(at, 0);
-                                                    }}
-                                                    className="absolute inset-0 z-20 flex items-center justify-center bg-brand-ink/70 p-2 text-center font-heading text-[13px] font-extrabold text-brand-paper hover:bg-brand-ink/85"
-                                                >
-                                                    Make this the cover
-                                                </button>
-                                            )}
-
                                         </li>
                                     );
                                 })}
                             </ul>
                         ) : (
                             <p className="text-[15px] leading-[1.5] text-[#A8A39A]">
-                                Nothing yet. The first one you add becomes your cover.
+                                Nothing yet. Your page still looks finished without them.
                             </p>
-                        )}
-
-                        {shown.length > 1 && (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setChoosing((on) => !on)}
-                                    className="inline-flex min-h-[44px] items-center rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-brand-paper hover:bg-brand-paper/10"
-                                >
-                                    {choosing ? "Cancel" : "Make another photo the cover"}
-                                </button>
-
-                                {choosing && (
-                                    <span className="text-[14px] text-[#A8A39A]">
-                                        Pick the one you want at the top of your page.
-                                    </span>
-                                )}
-                            </div>
                         )}
 
                         {paused.length > 0 && (
@@ -503,8 +457,8 @@ export function PhotosManager({
                     {photos.length === 0 && (
                         <SidePanel title="No photos yet?">
                             <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
-                                Your page still looks finished. We make a cover from your colour
-                                until you add one.
+                                Your page still looks finished without them. Add some when
+                                you can.
                             </p>
                         </SidePanel>
                     )}
@@ -518,10 +472,9 @@ export function PhotosManager({
                         <DialogDescription>
                             It comes off your page and the file is deleted. There is no undo — you
                             would have to upload it again.
-                            {removingCover &&
-                                (nextCover
-                                    ? " This one is your cover, so the next photo takes its place at the top of your page."
-                                    : " This one is your cover, so your page goes back to the colour cover we make for you.")}
+                            {removingFirst &&
+                                nextPhoto !== null &&
+                                " It is the first one, so the next photo moves up."}
                         </DialogDescription>
                     </DialogHeader>
 
