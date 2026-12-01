@@ -12,15 +12,19 @@ export const BIO_KINDS = [
     "notice",
     "offers",
     "stamp_card",
-    "links",
+    // The link rows together, as mockup 142 draws them: one list,
+    // then the hours and the address under it. They used to be split
+    // around those two, so a page opened with three links, a table,
+    // an address, and then four more links.
     "booking",
     "menu",
-    "hours",
-    "find_us",
     "call",
     "whatsapp",
     "website",
     "review",
+    "links",
+    "hours",
+    "find_us",
     "photos",
     "socials",
 ] as const;
