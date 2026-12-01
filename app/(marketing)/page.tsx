@@ -107,7 +107,7 @@ async function HomeListings({ city }: { city: City | null }) {
 
     return (
         <>
-            <section className="mx-auto max-w-7xl px-6 pt-16 sm:px-10 sm:pt-20">
+            <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                 <SectionHeading
                     eyebrow="Browse by category"
                     title="What are you in the mood for?"
@@ -130,7 +130,7 @@ async function HomeListings({ city }: { city: City | null }) {
             </section>
 
             {newest.length > 0 && (
-                <section className="mx-auto max-w-7xl px-6 pt-20 sm:px-10">
+                <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                     <SectionHeading
                         eyebrow="Fresh offers"
                         title="New on Promotello"
@@ -162,7 +162,7 @@ async function HomeListings({ city }: { city: City | null }) {
             )}
 
             {destinations.length > 0 && (
-                <section className="mx-auto mt-20 max-w-7xl px-6 sm:px-10">
+                <section className="mx-auto max-w-7xl py-10 sm:py-14 px-6 sm:px-10">
                     <div className="grid overflow-hidden rounded-3xl bg-brand-ink text-white lg:grid-cols-[1.1fr_0.9fr]">
                         <div className="p-8 sm:p-12">
                             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C8F53C]">
@@ -208,7 +208,7 @@ async function HomeListings({ city }: { city: City | null }) {
             )}
 
             {endingSoon.length > 0 && (
-                <section className="mx-auto max-w-7xl px-6 pt-20 sm:px-10">
+                <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                     <SectionHeading
                         eyebrow="Don't miss out"
                         title="Ending soon"
@@ -239,7 +239,7 @@ async function HomeListings({ city }: { city: City | null }) {
             )}
 
             {featured.length > 0 && (
-                <section className="mx-auto max-w-7xl px-6 pt-20 sm:px-10">
+                <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                     <SectionHeading
                         eyebrow="Local favourites"
                         title="Businesses worth knowing"
@@ -434,7 +434,7 @@ export default function HomePage() {
             </Suspense>
 
 
-            <section className="mx-auto max-w-7xl px-6 pt-24 sm:px-10">
+            <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                 <SectionHeading
                     eyebrow="How it works"
                     title="Three steps to a better deal"
@@ -466,7 +466,7 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-6 pt-20 sm:px-10">
+            <section className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-14">
                 <div className="flex flex-col items-start gap-6 rounded-3xl bg-brand-accent px-8 py-12 text-brand-on-accent sm:flex-row sm:items-center sm:justify-between sm:px-12">
                     <div>
                         <h2 className="text-3xl font-semibold tracking-tight">
