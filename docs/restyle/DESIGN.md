@@ -54,6 +54,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Account | The shared account area at /account, for customers and people running a place. Three pages in place of five: You (photo, details, how you sign in), Emails, Privacy and data (copy of data, policies, delete). Dark rail with "Go to" links back to the dashboard and the customer area; pills on a phone | `136-account-you-desktop.html`, `137-account-emails-desktop.html`, `138-account-privacy-desktop.html`, `139-account-you-phone.html` |
 | Pages | A place's page, the chosen design (option D from 141) in full: cream throughout, colour only on offers and the stamp card, other sections split by thin lines. Every section, the no-offer and just-joined states, the eight colours and desktop. Replaces the earlier page mockups | `142-place-page-full-design-phone.html`, `143-place-page-eight-colours.html`, `144-place-page-desktop.html` |
 | Print | The full poster set in the flat style shared with the stamp card and the place's page: all eleven layouts (offer: classic, code first, bold, minimal; your page: classic, code first, minimal, Wi-Fi; stamp card: card, strip; follow; review: quiet, bold, code first), the four sizes, the eight colours and a custom header and accent pair. Supersedes the look of `37` to `41`. QR codes are sample patterns | `145-posters-offer-and-page-layouts.html`, `146-posters-stamp-follow-review-layouts.html`, `147-posters-four-sizes.html`, `148-posters-colours.html` |
+| Dashboard | Page editor and business profile, redrawn against the app's real fields, with phone versions. No Save button in the page header: the page editor saves as you go, with a pinned "See my page" button on a phone; the business profile has a save bar pinned to the bottom of the screen that only shows when something has changed. Replaces the earlier 59 and 60 | `59-dashboard-your-page-editor.html`, `60-dashboard-business-profile.html`, `149-dashboard-your-page-editor-phone.html`, `150-dashboard-business-profile-phone.html` |
 | Email | Outreach email with the new signature, desktop and phone (wording is a draft: `outreachMessage()` is the source) | `63-outreach-email-desktop.html`, `64-outreach-email-phone.html` |
 | Dashboard | QR poster creator, desktop | `65-dashboard-qr-posters.html` |
 | Dashboard | Offers list, used and stamped, customers, how it's going, desktop | `66` to `69` |
@@ -173,7 +174,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 148 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 150 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 

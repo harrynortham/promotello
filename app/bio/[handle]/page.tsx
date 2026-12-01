@@ -44,6 +44,7 @@ import {
     arrangement,
     bioAccent,
     noticeShowing,
+    offersPinned,
     waUrl,
     type BioKind,
 } from "@/lib/bio-sections";
@@ -552,6 +553,7 @@ function Block({
     }
 }
 
+
 // What we drew up for them, marked as what it is. Never shown without
 // the token: an example offer on a page for a real café is something
 // somebody can walk in and ask for.
@@ -835,13 +837,28 @@ async function BioContent({ params, searchParams }: PageProps) {
               .maybeSingle()
         : { data: null };
 
-    const sections = arrangement(sectionRows);
+    // A live offer sits at the top whatever the saved order says.
+    // The editor's row promises this ("always shown first when you
+    // have one"), so the page has to keep the promise.
+    const sections = offersPinned(arrangement(sectionRows), (offers ?? []).length > 0);
     const accent = bioAccent(business.bio_accent);
     const now = rightNow();
     const shown = sections.filter((section) => section.enabled);
+    // The order prop is what puts a phone's single column back into
+    // the business's order, now that the two desktop piles are
+    // display:contents below the breakpoint. Above it the piles are
+    // flex items again and this does nothing.
     const blockFor = (section: (typeof shown)[number]) => (
-        <Block
+        <div
             key={section.kind}
+            // A flex item of the one column on a phone, carrying the
+            // business's order. Above the breakpoint it is
+            // display:contents and the block inside becomes the pile's
+            // own item, already in the right order.
+            className="flex flex-col lg:contents"
+            style={{ order: shown.indexOf(section) }}
+        >
+        <Block
             kind={section.kind}
             business={page}
             offers={offers ?? []}
@@ -857,6 +874,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             accent={accent}
             onward={onward}
         />
+        </div>
     );
     const justJoined =
         !business.description && (offers ?? []).length === 0 && !cards?.[0];
@@ -1076,14 +1094,22 @@ async function BioContent({ params, searchParams }: PageProps) {
                     sections, in the business's order, dealt into two
                     piles. The left carries what tells you about the
                     place, the right what you can do. */}
+                {/* The two piles are wrappers only above the
+                    breakpoint. Below it they are display:contents, so
+                    every block is a child of this one column and the
+                    order prop puts it back where the business put it.
+                    Dealing them into piles and letting the DOM decide
+                    gave a phone the whole left pile and then the right
+                    one, which is nobody's order -- mockup 142
+                    interleaves them. */}
                 <div className="mt-7 flex flex-col gap-[18px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-7">
-                    <div className="flex min-w-0 flex-col gap-[18px] lg:flex-[1_1_340px]">
+                    <div className="contents lg:flex lg:min-w-0 lg:flex-[1_1_340px] lg:flex-col lg:gap-[18px]">
                         {shown
                             .filter((section) => LEFT_ON_DESKTOP.has(section.kind))
                             .map(blockFor)}
                     </div>
 
-                    <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.2_1_400px]">
+                    <div className="contents lg:flex lg:min-w-0 lg:flex-[1.2_1_400px] lg:flex-col lg:gap-3.5">
                         {shown
                             .filter((section) => !LEFT_ON_DESKTOP.has(section.kind))
                             .map(blockFor)}

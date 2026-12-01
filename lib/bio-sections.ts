@@ -76,14 +76,59 @@ export function arrangement(rows: BioSectionRow[] | null | undefined): BioSectio
     return all.sort((a, b) => a.position - b.position || DEFAULT_ORDER.indexOf(a.kind) - DEFAULT_ORDER.indexOf(b.kind));
 }
 
-// Moving one row. Returns the whole list renumbered from zero, because
-// a saved position with gaps in it is a position that drifts.
-export function moved(sections: BioSection[], kind: BioKind, direction: -1 | 1): BioSection[] {
-    const order = [...sections];
-    const from = order.findIndex((section) => section.kind === kind);
+// A live offer goes at the top and stays there. It is the thing a
+// person came to the page for, and the editor says so on its row
+// ("always shown first when you have one"), so the words and the
+// behaviour have to agree.
+//
+// Only when there is one. With nothing on, "offers" is an ordinary
+// row that can sit wherever the place wants it, because there is
+// nothing for it to be first with.
+export function offersPinned(sections: BioSection[], hasLiveOffer: boolean): BioSection[] {
+    if (!hasLiveOffer) return renumbered(sections);
+
+    const offers = sections.find((section) => section.kind === "offers");
+
+    if (!offers) return renumbered(sections);
+
+    return renumbered([offers, ...sections.filter((section) => section.kind !== "offers")]);
+}
+
+// Whether a row can be dragged at all. The pinned offer cannot, and
+// nothing else can be dragged above it.
+export function canMove(
+    sections: BioSection[],
+    kind: BioKind,
+    direction: -1 | 1,
+    hasLiveOffer: boolean,
+): boolean {
+    const from = sections.findIndex((section) => section.kind === kind);
     const to = from + direction;
 
-    if (from === -1 || to < 0 || to >= order.length) return renumbered(order);
+    if (from === -1 || to < 0 || to >= sections.length) return false;
+    if (!hasLiveOffer) return true;
+
+    // The offer itself is held at the top, and the row below it
+    // cannot climb over it.
+    if (kind === "offers") return false;
+
+    return sections[to].kind !== "offers";
+}
+
+// Moving one row. Returns the whole list renumbered from zero, because
+// a saved position with gaps in it is a position that drifts.
+export function moved(
+    sections: BioSection[],
+    kind: BioKind,
+    direction: -1 | 1,
+    hasLiveOffer = false,
+): BioSection[] {
+    const order = [...sections];
+
+    if (!canMove(order, kind, direction, hasLiveOffer)) return renumbered(order);
+
+    const from = order.findIndex((section) => section.kind === kind);
+    const to = from + direction;
 
     [order[from], order[to]] = [order[to], order[from]];
 
