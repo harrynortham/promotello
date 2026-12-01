@@ -510,14 +510,6 @@ export function DemoDashboard({ analytics, posterQr, stampQr }: { analytics: Bus
                         <p className="mt-1 text-white/70">Free to start, and free to stay. No card needed.</p>
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <Button
-                            render={<Link href="/why-promotello" />}
-                            nativeButton={false}
-                            variant="outline"
-                            className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                        >
-                            One-page overview
-                        </Button>
                         <Button render={<RegisterLink />} nativeButton={false}>
                             Start free
                         </Button>

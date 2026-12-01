@@ -239,7 +239,7 @@
   --promotello-muted: #4f4a42;
 }
 
-/* Printable pages (e.g. /business/why-promotello) fit one A4 sheet. */
+/* Printable pages (e.g. /poster/<id>, /staff-guide) fit one A4 sheet. */
 @media print {
   @page {
     size: A4;

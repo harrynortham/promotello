@@ -63,11 +63,10 @@ export function MarketingHeader() {
     // other way round -- and a page drops off it by being done.
     const pathname = usePathname();
     //
-    // /why-promotello is a printed A4 sheet, so it stays on paper
-    // whatever happens to the rest; /waitlist has not been restyled
-    // yet. /product and /testimonials were on this list and never
-    // render -- both redirect.
-    const stillLight = ["/waitlist", "/why-promotello"];
+    // /waitlist has not been restyled yet. /product and /testimonials
+    // were on this list and never render -- both redirect -- and
+    // /why-promotello has been removed.
+    const stillLight = ["/waitlist"];
     const onInk = !DIRECTORY_ENABLED && !stillLight.some((path) => pathname.startsWith(path));
 
     return (

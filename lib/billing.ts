@@ -35,7 +35,7 @@ export function freeFor(days: number) {
 
 
 // The founding offer in words, so the pricing page, the features page,
-// why-promotello and llms.txt cannot describe it three different ways.
+// the marketing pages and llms.txt cannot describe it three different ways.
 //
 // Both halves of it. The longer trial was the better half and it only
 // ever appeared on the billing page, which a business reaches after it

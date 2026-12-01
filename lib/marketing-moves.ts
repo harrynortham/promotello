@@ -27,5 +27,4 @@ export const MARKETING_MOVES: readonly (readonly [string, string])[] = [
     ["/business/product", "/product"],
     ["/business/testimonials", "/testimonials"],
     ["/business/waitlist", "/waitlist"],
-    ["/business/why-promotello", "/why-promotello"],
 ];
