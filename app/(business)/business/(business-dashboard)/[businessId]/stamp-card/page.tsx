@@ -418,6 +418,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             businessId={businessId}
                             businessName={business?.name ?? "Your place"}
                             cards={atAGlance}
+                            canManage={canManage}
                         />
 
                         {/* Scanning lives on Home now (mockups 128 to

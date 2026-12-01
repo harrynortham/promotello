@@ -67,10 +67,14 @@ function stoppedWhen(at: string | null): string {
 export function CardsAtAGlance({
     businessId,
     businessName,
+    canManage,
     cards,
 }: {
     businessId: string;
     businessName: string;
+    // Owner or admin. Somebody on the team may look and print, not
+    // change -- docs/ACCOUNT-MENU.md.
+    canManage: boolean;
     cards: CardAtAGlance[];
 }) {
     const onOffer = cards.find((card) => card.is_active && !card.closed_at) ?? null;
@@ -97,7 +101,7 @@ export function CardsAtAGlance({
                         <span className="mt-2 block text-[13px] text-[#A8A39A]">{businessName}</span>
                     </div>
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-[18px]">
+                    <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">
                         <div className="flex flex-col gap-1">
                             <span className="text-[12px] font-semibold uppercase tracking-[1px] text-brand-accent">
                                 On offer
@@ -115,10 +119,16 @@ export function CardsAtAGlance({
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                            <Pill lead href={`${base}/${onOffer.id}/edit`}>Edit</Pill>
-                            <Pill href={`${base}/${onOffer.id}/edit#look`}>Change the look</Pill>
+                            {canManage && (
+                                <>
+                                    <Pill lead href={`${base}/${onOffer.id}/edit`}>Edit</Pill>
+                                    <Pill href={`${base}/${onOffer.id}/edit#look`}>Change the look</Pill>
+                                </>
+                            )}
                             <Pill href={`/business/${businessId}/qr/new?for=stamp_card`}>Get the poster</Pill>
-                            <Pill href={`${base}/${onOffer.id}/edit#stop`}>Stop handing it out</Pill>
+                            {canManage && (
+                                <Pill href={`${base}/${onOffer.id}/edit#stop`}>Stop handing it out</Pill>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -134,7 +144,7 @@ export function CardsAtAGlance({
 
                     <ul className="m-0 list-none p-0">
                         {finishing.map((card) => (
-                            <Older key={card.id} card={card} base={base} onOffer={onOffer} />
+                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
                         ))}
                     </ul>
                 </section>
@@ -146,7 +156,7 @@ export function CardsAtAGlance({
 
                     <ul className="m-0 list-none p-0">
                         {finished.map((card) => (
-                            <Older key={card.id} card={card} base={base} onOffer={onOffer} />
+                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
                         ))}
                     </ul>
 
@@ -163,10 +173,12 @@ function Older({
     card,
     base,
     onOffer,
+    canManage,
 }: {
     card: CardAtAGlance;
     base: string;
     onOffer: CardAtAGlance | null;
+    canManage: boolean;
 }) {
     return (
         <li className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-t border-[#3A3731] py-4">
@@ -205,9 +217,9 @@ function Older({
                     Stop the {onOffer.name} first.
                     {" "}Only one card takes new joiners.
                 </span>
-            ) : (
+            ) : canManage ? (
                 <Pill href={`${base}/${card.id}/edit#reopen`}>Hand it out again</Pill>
-            )}
+            ) : null}
         </li>
     );
 }
