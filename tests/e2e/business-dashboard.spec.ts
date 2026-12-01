@@ -116,7 +116,7 @@ test("the rail says which plan this business is on, Free included", async ({ pag
         // The rail names Free too (mockups 66, 84 to 86): it is
         // where the upgrade sits, so the plan has to be visible.
         await page.goto(`/business/${state.freeBusinessId}`, { timeout: 120_000 });
-        await expect(page.getByRole("navigation", { name: "Dashboard" }).getByText("Today")).toBeVisible({ timeout: 60_000 });
+        await expect(page.getByRole("navigation", { name: "Dashboard" }).getByText("Home").first()).toBeVisible({ timeout: 60_000 });
         await expect(badge, "and Free is named").toHaveText("Free plan", { timeout: 60_000 });
     } finally {
         await asPlan({ tier: before!.tier, status: before!.status });

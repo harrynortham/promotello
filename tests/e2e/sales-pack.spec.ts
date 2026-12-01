@@ -250,7 +250,7 @@ test("the pack is not for strangers, and the link is not for owners", async ({ b
     const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
     await owner.goto(`/business/${businessId}`, { timeout: 120_000 });
     await expect(
-        owner.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Today" }),
+        owner.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Home" }).first(),
     ).toBeVisible({ timeout: 90_000 });
     await expect(owner.getByRole("button", { name: "Sales pack" })).toHaveCount(0);
     await expect(owner.getByRole("link", { name: "Sales pack" })).toHaveCount(0);
