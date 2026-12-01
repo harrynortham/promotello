@@ -539,15 +539,17 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
     await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({
         timeout: 20_000,
     });
-    await expect(page.getByText("Stamp a card")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Find card" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
 
     // The camera, for staff already holding a phone. Whether it opens
     // depends on the device, so what is checked here is that asking for
     // it says something either way rather than failing silently.
-    await page.getByRole("button", { name: "Scan a card" }).click();
+    // The scanner is on Home now (mockups 128 to 130), where somebody
+    // with a customer in front of them already is.
+    await page.goto(`/business/${businessId}?scan=1`);
+    await page.getByRole("button", { name: "Scan a code" }).click();
     const scanner = page.getByRole("dialog");
-    await expect(scanner.getByText("Scan the customer's card")).toBeVisible();
+    await expect(scanner.getByText("Point at the code on their phone.")).toBeVisible();
 
         // Either the viewfinder or the reason there isn't one — what is
         // not allowed is a dialog that opens on nothing.
@@ -556,12 +558,13 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
         expect(viewfinder + refused).toBeGreaterThan(0);
 
         await page.keyboard.press("Escape");
+    await page.goto(`/business/${businessId}/stamp-card`);
     await expect(page.getByText("Add another card")).toHaveCount(0);
 
         // The page that makes a card is where the deal is changed, and
         // it says what that costs the people already collecting.
         await page.goto(`/business/${businessId}/stamp-card/new`);
-        await expect(page.getByRole("heading", { name: "Start a new card" })).toBeVisible({
+        await expect(page.getByRole("heading", { name: "The deal" })).toBeVisible({
             timeout: 20_000,
         });
         await expect(page.getByText(`${seeded!.name} stops being handed out`)).toBeVisible();
@@ -1262,7 +1265,7 @@ test("the card page says when the plan has closed the card", async ({ browser })
 
         // On Pro it says what it always said.
         await page.goto(`/business/${businessId}/stamp-card`);
-        await expect(page.getByText("On offer ·", { exact: false })).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText("On offer", { exact: false }).first()).toBeVisible({ timeout: 20_000 });
         await expect(page.getByText("Your card is closed to new customers")).toHaveCount(0);
 
         for (const row of paying) {
@@ -1281,11 +1284,12 @@ test("the card page says when the plan has closed the card", async ({ browser })
             page.getByText("Your card is closed to new customers"),
         ).toBeVisible({ timeout: 20_000 });
 
-        await expect(page.getByText("Not taking new members ·", { exact: false })).toBeVisible();
+        await expect(page.getByText("Not taking new members", { exact: false }).first()).toBeVisible();
 
-        // Stamping is not what Pro buys: the holders already collecting
-        // carry on, and the box they are stamped with stays.
-        await expect(page.getByText("Stamp a card")).toBeVisible();
+        // Stamping is not what Pro buys: the holders already
+        // collecting carry on, and the way to stamp them -- Home --
+        // stays.
+        await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
     } finally {
         for (const row of paying) {
             await admin.from("subscriptions").update({ status: row.status }).eq("id", row.id);

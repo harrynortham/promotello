@@ -103,7 +103,10 @@ export async function saveStampCardProgram(formData: FormData) {
             : await supabase.from("stamp_card_programs").insert({
                 ...fields,
                 business_id: businessId,
-                is_active: formData.get("startNow") === "yes",
+                // Only mockup 98 asks this, and only it sends "no".
+                // Every other form that reaches here means start it,
+                // which is what the column default used to do.
+                is_active: formData.get("startNow") !== "no",
             });
 
     if (error) {

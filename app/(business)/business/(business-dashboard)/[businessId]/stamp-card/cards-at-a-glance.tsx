@@ -68,6 +68,7 @@ export function CardsAtAGlance({
     businessId,
     businessName,
     canManage,
+    takingJoiners,
     cards,
 }: {
     businessId: string;
@@ -75,6 +76,9 @@ export function CardsAtAGlance({
     // Owner or admin. Somebody on the team may look and print, not
     // change -- docs/ACCOUNT-MENU.md.
     canManage: boolean;
+    // The card is on, but the plan has stopped anyone joining it.
+    // Saying "On offer" then is a lie the business acts on.
+    takingJoiners: boolean;
     cards: CardAtAGlance[];
 }) {
     const onOffer = cards.find((card) => card.is_active && !card.closed_at) ?? null;
@@ -120,7 +124,7 @@ export function CardsAtAGlance({
                     <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">
                         <div className="flex flex-col gap-1">
                             <span className="text-[12px] font-semibold uppercase tracking-[1px] text-brand-accent">
-                                On offer
+                                {takingJoiners ? "On offer" : "Not taking new members"}
                             </span>
                             <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
                                 {onOffer.name}
