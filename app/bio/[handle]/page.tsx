@@ -879,70 +879,55 @@ async function BioContent({ params, searchParams }: PageProps) {
                 {/* No banner. Mockups 142 to 144 open on cream with
                     the logo and the name; photos appear only in the
                     photos section, in the order the business set. */}
-                <header className="relative mt-10 text-center">
-                    {/* Fits, never crops, and falls back to initials
-                        (docs/restyle/mockups/06-shop-logo-rules.html).
-                        A wide logo used to lose its ends to a square
-                        crop, which for a shop whose logo is its name
-                        meant losing its name. */}
-                    <div className="flex justify-center">
-                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} />
+                {/* Mockup 142's top: the logo beside the name, not
+                    over it, and the line under it says whether they
+                    are open and where they are. */}
+                <header className="flex flex-col gap-5 pt-6">
+                    <div className="flex items-center gap-3">
+                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} size={48} />
+
+                        <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                            <h1 className="m-0 font-heading text-[22px] font-extrabold leading-none tracking-[-0.5px]">
+                                {business.name}
+                            </h1>
+                            <span className="text-[13px] font-semibold text-[#4F4A42]">
+                                {[(hours ?? []).length > 0 ? openingLabel(hours ?? []) : null, where]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                            </span>
+                        </span>
                     </div>
 
-                    <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">
-                        {business.name}
-                    </h1>
-
-                    {/* Open or shut, beside what they are. The thing
-                        most people are checking, said before anything
-                        else about them. */}
-                    <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-brand-ink/65">
-                        {(hours ?? []).length > 0 && (
-                            <span
-                                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                style={{ backgroundColor: accent, color: inkOn(accent) }}
-                            >
-                                {openingLabel(hours ?? [])}
-                            </span>
-                        )}
-                        <span>
-                            {business.category}
-                            {where ? ` · ${where}` : ""}
-                        </span>
-                    </p>
-
+                    {/* The headline and the description. With no
+                        description there is nothing here: the mockup
+                        does not invent one. */}
                     {business.description && (
-                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-brand-ink/75">
+                        <p className="m-0 text-[15px] leading-[1.45] text-[#4F4A42]">
                             {truncate(business.description, 160)}
                         </p>
                     )}
 
-                    {/* Follow, and the way there. Not on an unclaimed
-                        page: there is nobody to follow yet, and the
-                        insert would be refused. */}
-                    {!unclaimed && (
-                        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                    <div className="flex gap-2">
+                        <span className="flex flex-1 [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">
                             <FollowButton
                                 businessId={business.id}
                                 initialFollowing={Boolean(follow)}
                                 isSignedIn={Boolean(viewer)}
-                                returnTo={handlePath(handle)}
+                                tone="ink"
                             />
+                        </span>
 
-                            {directions && (
-                                <Button
-                                    render={
-                                        <a href={directions} target="_blank" rel="noopener noreferrer" />
-                                    }
-                                    nativeButton={false}
-                                    variant="outline"
-                                >
-                                    <FiMapPin aria-hidden="true" />
-                                    Directions
-                                </Button>
-                            )}
-                        </div>
-                    )}
+                        {directions && (
+                            <a
+                                href={directions}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex min-h-[50px] flex-1 items-center justify-center gap-1.5 self-stretch rounded-full bg-[#E7E2D6] px-5 font-heading text-base font-extrabold text-[#151412] no-underline"
+                            >
+                                Directions
+                            </a>
+                        )}
+                    </div>
                 </header>
 
                 {/* Only on the link we sent them, and only with the
