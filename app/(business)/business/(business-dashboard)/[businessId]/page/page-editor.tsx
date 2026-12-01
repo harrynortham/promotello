@@ -24,11 +24,9 @@ import {
     FiVolume2,
 } from "react-icons/fi";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { canMove, moved, type BioKind, type BioSection } from "@/lib/bio-sections";
-import { PagePreviewPane } from "./page-preview";
+import { canMove, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
+import { PlacePage, rightNow, type PlacePageProps } from "@/components/place-page";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -152,6 +150,14 @@ export function PageEditor({
     noticeUntil,
     accent,
     hasLiveOffer,
+    previewPage,
+    previewOffers,
+    previewCard,
+    previewAddress,
+    previewDirections,
+    previewWhere,
+    previewPageUrl,
+    previewHandle,
     taps,
     linkTaps,
 }: {
@@ -172,6 +178,16 @@ export function PageEditor({
     // A live offer is held at the top and nothing may be dragged over
     // it, which is what the Offers row promises.
     hasLiveOffer: boolean;
+    // Everything the real page needs, so the preview is that page and
+    // not a drawing of it. Nothing here is edited on this screen.
+    previewPage: PlacePageProps["page"];
+    previewOffers: PlacePageProps["offers"];
+    previewCard: PlacePageProps["card"];
+    previewAddress: string[];
+    previewDirections: string | null;
+    previewWhere: string;
+    previewPageUrl: string;
+    previewHandle: string;
     taps: Record<string, number>;
     // Per link of their own, counted over the same week.
     linkTaps: Record<string, number>;
@@ -408,21 +424,50 @@ export function PageEditor({
             </a>
         </div>
 
-        <aside className="hidden w-[380px] shrink-0 flex-col gap-3 lg:flex">
+        {/* Sticky on the column itself. It was on a div inside
+            it, which is only as tall as its own content, so the
+            preview scrolled away the moment the list of rows got
+            longer than it -- which is always. */}
+        <aside className="hidden w-[380px] shrink-0 flex-col gap-3 lg:flex lg:sticky lg:top-6">
             <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
                 Your page, live
             </span>
 
-            <PagePreviewPane
-                accent={accent}
-                businessName={businessName}
-                sections={sections}
-                rows={rows}
-                names={names}
-                icons={icons}
-                links={links}
-                notice={notice}
-            />
+            {/* The real page, drawn from what is on screen rather
+                than from what is saved: reorder a row or switch one
+                off and this follows. It is the same component the
+                route at /@handle renders. */}
+            <div className="overflow-hidden rounded-[22px]">
+                <PlacePage
+                    business={previewPage}
+                    page={previewPage}
+                    sections={sections}
+                    accent={accent}
+                    now={rightNow()}
+                    offers={previewOffers}
+                    card={previewCard}
+                    cardClosedToNewMembers={false}
+                    held={null}
+                    links={links}
+                    lines={previewAddress}
+                    directions={previewDirections}
+                    where={previewWhere}
+                    notice={noticeShowing(notice, noticeUntil)}
+                    noticeUntil={null}
+                    justJoined={false}
+                    viewer={null}
+                    follow={null}
+                    handle={previewHandle}
+                    hours={previewPage.hours}
+                    photos={previewPage.photos}
+                    examples={null}
+                    schema={[]}
+                    pageUrl={previewPageUrl}
+                    unclaimed={false}
+                    tokenClaims={false}
+                    onward={(href) => href}
+                />
+            </div>
 
             <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
                 This is the real page. It changes as you change things here.

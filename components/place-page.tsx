@@ -591,7 +591,9 @@ export type PlacePageProps = {
     handle: string;
     hours: HoursRow[];
     photos: BioPhoto[];
-    examples: ReturnType<typeof readStarterRow>;
+    // The starter examples a page shows before it has anything of
+    // its own. A preview has none, and says so.
+    examples: ReturnType<typeof readStarterRow> | null;
     schema: object[];
     pageUrl: string;
     offeredToken?: string;
@@ -751,9 +753,9 @@ export function PlacePage({
                         {/* The pitch before the ask: a mock-up of their
                             own page beats any description of one. */}
                         <Examples
-                            offer={examples.offer}
-                            reward={examples.reward}
-                            stamps={examples.stamps ?? DEFAULT_STAMPS}
+                            offer={examples?.offer ?? null}
+                            reward={examples?.reward ?? null}
+                            stamps={examples?.stamps ?? DEFAULT_STAMPS}
                             customerView={previewLink(offeredToken!, business.name)}
                         />
 

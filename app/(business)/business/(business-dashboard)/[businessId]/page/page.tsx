@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { FormPageLoading } from "@/components/dashboard-skeletons";
 import { weekStarted } from "@/lib/this-week";
 import { offersPinned, arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
+import { addressParts, directionsUrl } from "@/lib/address";
 import { businessHasPro } from "@/lib/billing";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { absoluteUrl } from "@/lib/site";
@@ -56,11 +57,16 @@ async function BioContent({ params }: PageProps) {
             .single(),
         supabase
             .from("businesses")
+            // Everything the real page draws, because the preview
+            // beside the editor is the real page and not a sketch of
+            // it (components/place-page.tsx).
             .select(
-                `name, phone, whatsapp, website_url, menu_url, booking_url, google_review_url,
+                `id, slug, name, approval_status, closed_at, is_sample, description,
+                 logo_url, cover_image_url, category,
+                 phone, whatsapp, website_url, menu_url, booking_url, google_review_url,
                  bio_notice, bio_notice_until, bio_accent,
                  instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
-                 business_locations ( address_line_1, city, postal_code )`,
+                 business_locations ( address_line_1, address_line_2, city, region, postal_code, country_code )`,
             )
             .eq("id", businessId)
             .single(),
@@ -82,7 +88,7 @@ async function BioContent({ params }: PageProps) {
             .order("position"),
         supabase
             .from("offers")
-            .select("id")
+            .select("id, slug, title, discount, availability, expires_at")
             .eq("business_id", businessId)
             .eq("approval_status", "approved")
             .is("plan_paused_at", null),
@@ -99,7 +105,7 @@ async function BioContent({ params }: PageProps) {
             .eq("business_id", businessId),
         supabase
             .from("business_photos")
-            .select("id")
+            .select("id, storage_path, caption")
             .eq("business_id", businessId)
             .is("plan_paused_at", null),
         // This week, Monday morning in London to now -- the week the
@@ -125,6 +131,17 @@ async function BioContent({ params }: PageProps) {
     const photoCount = photos?.length ?? 0;
 
     const dashboard = `/business/${businessId}`;
+
+    // What the real page needs that the editor does not otherwise
+    // care about. The preview draws components/place-page.tsx, so it
+    // has to be handed the same things the route hands it.
+    const addressLines = addressParts(business.business_locations?.[0] ?? null);
+    const where = [location?.region, location?.city].filter(Boolean).join(", ");
+    const previewPage = {
+        ...business,
+        hours: hourRows,
+        photos: (photos ?? []) as { id: string; storage_path: string; caption: string | null }[],
+    };
     const nothing = "Nothing yet — it stays hidden until there is";
 
     // What each row will show, in the words they would recognise, and
@@ -272,6 +289,14 @@ async function BioContent({ params }: PageProps) {
                     noticeUntil={business.bio_notice_until ?? ""}
                     accent={bioAccent(business.bio_accent)}
                     hasLiveOffer={offerCount > 0}
+                    previewPage={previewPage}
+                    previewOffers={offers ?? []}
+                    previewCard={card}
+                    previewAddress={addressLines}
+                    previewDirections={directionsUrl(addressLines)}
+                    previewWhere={where}
+                    previewPageUrl={absoluteUrl(`/@${handle.handle}`)}
+                    previewHandle={handle.handle}
                     taps={taps}
                     linkTaps={linkTaps}
                 />
