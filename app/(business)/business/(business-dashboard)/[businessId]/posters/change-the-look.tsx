@@ -17,6 +17,9 @@ export function ChangeTheLook({
     layouts,
     bioAccent,
     preview,
+    suggested,
+    previewOffer,
+    previewCard,
     poster,
 }: {
     businessId: string;
@@ -24,6 +27,9 @@ export function ChangeTheLook({
     layouts: LayoutChoice[];
     bioAccent: string | null;
     preview: PreviewBase;
+    suggested: { eyebrow: string; headline: string } | null;
+    previewOffer: { discount: string; description: string | null } | null;
+    previewCard: PreviewBase["card"];
     poster: {
         label: string;
         eyebrow: string;
@@ -102,11 +108,15 @@ export function ChangeTheLook({
                     placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
                     bioHref={`/business/${businessId}/bio`}
                     wordsHint={null}
+                    suggested={suggested}
                 />
                 </div>
 
                 <PosterPreview
                     base={preview}
+                    offer={previewOffer}
+                    card={previewCard}
+                    eyebrowFallback={suggested?.eyebrow ?? ""}
                     layout={layout}
                     colour={colour}
                     eyebrow={eyebrow}

@@ -15,7 +15,14 @@ export type TargetOption = {
     blocked?: { reason: string; fix?: { label: string; href: string } };
 };
 
-export type OfferChoice = { id: string; title: string; note: string | null };
+export type OfferChoice = {
+    id: string;
+    title: string;
+    note: string | null;
+    // Still being checked, so it cannot be pointed at yet. Listed
+    // rather than hidden: it exists, and they are waiting for it.
+    waiting?: boolean;
+};
 
 export function WhatItsFor({
     options,
@@ -97,9 +104,18 @@ export function WhatItsFor({
                                     className="min-h-[46px] rounded-2xl border-2 border-[#4A463F] bg-transparent px-3 text-[15px] text-brand-paper"
                                 >
                                     {offers.map((offer) => (
-                                        <option key={offer.id} value={offer.id} className="text-[#151412]">
+                                        <option
+                                            key={offer.id}
+                                            value={offer.id}
+                                            disabled={offer.waiting}
+                                            className="text-[#151412]"
+                                        >
                                             {offer.title}
-                                            {offer.note ? ` (${offer.note})` : ""}
+                                            {offer.waiting
+                                                ? " — waiting for approval"
+                                                : offer.note
+                                                    ? ` (${offer.note})`
+                                                    : ""}
                                         </option>
                                     ))}
                                 </select>

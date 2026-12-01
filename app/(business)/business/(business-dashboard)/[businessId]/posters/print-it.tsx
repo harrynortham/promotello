@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { POSTER_SIZES } from "@/lib/poster-sizes";
+import { StepBar } from "./step-bar";
 
 // Mockup 102. The poster is made; this is what to do with it.
 //
@@ -25,20 +27,37 @@ const CHECKS = [
 
 export function PrintIt({
     name,
+    justMade = false,
     codeId,
     businessId,
     size,
+    sheet,
 }: {
     name: string;
     codeId: string;
     businessId: string;
     size: string;
+    // Straight off the third step, or opened again later.
+    justMade?: boolean;
+    // The real poster, rendered by the server.
+    sheet: ReactNode;
 }) {
     const base = `/business/${businessId}/posters`;
     const printHref = `/poster/${codeId}?size=${size}`;
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 text-brand-paper">
+            <Link
+                href={base}
+                className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-[15px] font-semibold no-underline"
+            >
+                ‹ QR posters
+            </Link>
+
+            {/* The third step when the poster has just been made; a
+                screen of its own when it is opened again later. */}
+            {justMade && <StepBar at={2} />}
+
             <div className="flex flex-col gap-1.5">
                 <h1 className="m-0 font-heading text-[40px] font-extrabold leading-[1] tracking-[-1.2px]">
                     Print it
@@ -76,6 +95,10 @@ export function PrintIt({
                     ))}
                 </div>
             </div>
+
+            {/* Mockup 102 draws the sheet here: the thing being
+                printed, between choosing the paper and the checks. */}
+            {sheet}
 
             <section className="flex flex-col gap-3 rounded-[24px] bg-[#24221F] p-6">
                 <h2 className="m-0 font-heading text-[22px] font-extrabold leading-[1.05]">

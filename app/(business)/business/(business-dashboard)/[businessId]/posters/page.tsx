@@ -292,8 +292,9 @@ async function QrContent({ params, searchParams }: PageProps) {
                         Nothing in your window yet
                     </h2>
                     <p className="m-0 max-w-[640px] text-[15px] leading-[1.5] text-[#A8A39A]">
-                        A poster by the door is the quickest way to turn somebody
-                        walking past into somebody walking in.
+                        {isLive
+                            ? "A poster by the door is the quickest way to turn somebody walking past into somebody walking in."
+                            : "Make it now, put it up when your page is live. We check every new business, usually the same day, and the code starts working the moment yours goes through."}
                     </p>
                     {canManage && (
                         <Link

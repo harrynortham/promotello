@@ -6,6 +6,7 @@ import { CARD_COLOURS } from "@/lib/stamp-card-design";
 import { createQrCode } from "./actions";
 import { MakeItYours, type LayoutChoice } from "./make-it-yours";
 import { StepBar } from "./step-bar";
+import { suggestedWords } from "./suggested-words";
 import { PosterPreview, type PreviewBase } from "./poster-preview";
 import { WhatItsFor, type OfferChoice, type TargetOption } from "./what-its-for";
 
@@ -30,6 +31,11 @@ export function NewPoster({
     placeColourName,
     wordsFor,
     preview,
+    businessName,
+    notLiveYet,
+    card,
+    previewCard,
+    offerWords,
 }: {
     businessId: string;
     options: TargetOption[];
@@ -40,6 +46,18 @@ export function NewPoster({
     // The words a target starts with, so the headline is not empty.
     wordsFor: Record<string, { headline: string; detail: string } | undefined>;
     preview: PreviewBase;
+    businessName: string;
+    // The page has not been approved yet. Making the poster is most of
+    // the work of getting one into a window, and it was the one part a
+    // business waiting could not do
+    // (20270125090000_a_poster_is_made_before_the_page_is_live.sql).
+    notLiveYet: boolean;
+    card: { stamps_required: number; reward: string } | null;
+    // The card as the stamp layouts draw it, and each offer's own
+    // words, so the sheet changes with the choice rather than always
+    // showing the first offer.
+    previewCard: PreviewBase["card"];
+    offerWords: Record<string, { discount: string; description: string | null }>;
 }) {
     const base = `/business/${businessId}/posters`;
 
@@ -99,6 +117,13 @@ export function NewPoster({
 
     const words = wordsFor[target === "offer" ? offerId : target];
 
+    const suggested = suggestedWords({
+        target,
+        businessName,
+        offerTitle: target === "offer" ? offers.find((one) => one.id === offerId)?.title : null,
+        card,
+    });
+
     // The eight the database allows, plus the business's own two.
     // Mockup 101 offers four themes -- paper, all-over, dark, your own
     // -- which is a different model from the one the code has.
@@ -125,6 +150,14 @@ export function NewPoster({
                             this later without reprinting.
                         </p>
                     </div>
+
+                    {notLiveYet && (
+                        <p className="m-0 rounded-[20px] bg-[#24221F] p-5 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                            Make it now, put it up when your page is live. We check
+                            every new business, usually the same day, and the code
+                            starts working the moment yours goes through.
+                        </p>
+                    )}
 
                     <WhatItsFor
                         options={options}
@@ -189,11 +222,21 @@ export function NewPoster({
                             placeColourName={placeColourName}
                             bioHref={`/business/${businessId}/bio`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
+                            suggested={suggested}
                         />
                         </div>
 
                         <PosterPreview
                             base={preview}
+                            offer={
+                                target === "offer"
+                                    ? offerWords[offerId] ?? null
+                                    : target === "stamp_card" && card
+                                        ? { discount: suggested.headline, description: null }
+                                        : null
+                            }
+                            card={target === "stamp_card" ? previewCard : null}
+                            eyebrowFallback={suggested.eyebrow}
                             layout={chosenLayout}
                             colour={colour}
                             eyebrow={eyebrow}

@@ -118,7 +118,9 @@ export async function createQrCode(formData: FormData) {
     revalidatePath(page);
     // Which one: a business with several posters up needs to be told
     // what it just made, not that it made something.
-    redirect(`${page}?created=${data?.id ?? "1"}`);
+    // Mockup 102 is the third step, not the list: a poster that has
+    // just been made is one somebody is about to print.
+    redirect(data?.id ? `${page}/${data.id}/print?created=1` : `${page}?created=1`);
 }
 
 export async function deleteQrCode(formData: FormData) {

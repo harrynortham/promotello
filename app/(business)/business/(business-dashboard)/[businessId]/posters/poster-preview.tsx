@@ -12,11 +12,27 @@ import type { ComponentProps } from "react";
 // Everything about the poster that the fields do not change.
 export type PreviewBase = Omit<
     ComponentProps<typeof QrPoster>,
-    "width" | "height" | "fontSize" | "layout" | "colour" | "eyebrow" | "headline" | "detail"
->;
+    | "width"
+    | "height"
+    | "fontSize"
+    | "layout"
+    | "colour"
+    | "eyebrow"
+    | "headline"
+    | "detail"
+    | "offer"
+    | "card"
+    | "eyebrowFallback"
+> & { card?: ComponentProps<typeof QrPoster>["card"] };
 
 export function PosterPreview({
     base,
+    // What the sheet is pointing at, which decides the words it
+    // prints when the fields are left empty. Server-side this cannot
+    // be known: the target is chosen here.
+    offer,
+    card,
+    eyebrowFallback,
     layout,
     colour,
     eyebrow,
@@ -24,6 +40,9 @@ export function PosterPreview({
     detail,
 }: {
     base: PreviewBase;
+    offer: { discount: string; description: string | null } | null;
+    card: PreviewBase["card"];
+    eyebrowFallback: string;
     layout: string;
     colour: string;
     eyebrow: string;
@@ -38,6 +57,9 @@ export function PosterPreview({
             <div className="overflow-hidden rounded-xl" style={{ width }}>
                 <QrPoster
                     {...base}
+                    offer={offer}
+                    card={card}
+                    eyebrowFallback={eyebrowFallback}
                     {...posterAtWidth(width)}
                     layout={layout}
                     colour={colour}

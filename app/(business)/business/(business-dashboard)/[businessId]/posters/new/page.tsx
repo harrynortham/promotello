@@ -17,13 +17,13 @@ async function NewPosterPage({ params }: PageProps) {
     const back = `/business/${businessId}/posters`;
 
     if (!data.canManage) redirect(back);
-    if (!data.isLive) redirect(`${back}?error=approval`);
     if (data.atFreeLimit) redirect(`${back}?error=limit`);
 
     const offers: OfferChoice[] = data.offers.map((offer) => ({
         id: offer.id,
         title: offer.title,
         note: null,
+        waiting: offer.approval_status !== "approved",
     }));
 
     const options: TargetOption[] = [
@@ -94,6 +94,18 @@ async function NewPosterPage({ params }: PageProps) {
     const placeColour = startsAsPlaceColour(data.bioAccent ?? null);
 
     // Everything the fields do not change, built once on the server.
+    const previewCard = data.stampCard
+        ? {
+              stampsRequired: data.stampCard.stamps_required,
+              reward: data.stampCard.reward,
+              terms: data.stampCard.terms,
+              colour: data.stampCard.card_colour,
+              header: data.stampCard.card_header,
+              accent: data.stampCard.card_accent,
+              stampIcon: data.stampCard.stamp_icon,
+          }
+        : null;
+
     const chosenOffer = data.offers[0] ?? null;
     const preview = {
         businessName: data.businessName,
@@ -127,7 +139,21 @@ async function NewPosterPage({ params }: PageProps) {
             layoutsFor={LAYOUTS}
             placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
             wordsFor={wordsFor}
+            notLiveYet={!data.isLive}
             preview={preview}
+            businessName={data.businessName}
+            previewCard={previewCard}
+            offerWords={Object.fromEntries(
+                data.offers.map((one) => [one.id, { discount: one.title, description: one.description ?? null }]),
+            )}
+            card={
+                data.stampCard
+                    ? {
+                          stamps_required: data.stampCard.stamps_required,
+                          reward: data.stampCard.reward,
+                      }
+                    : null
+            }
         />
     );
 }

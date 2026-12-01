@@ -82,6 +82,7 @@ export function MakeItYours({
     placeColourName,
     bioHref,
     wordsHint,
+    suggested,
 }: {
     name: string;
     setName: (v: string) => void;
@@ -105,6 +106,8 @@ export function MakeItYours({
     bioHref: string;
     // Where the headline comes from when the business leaves it alone.
     wordsHint: string | null;
+    // What the sheet prints when a field is left empty.
+    suggested: { eyebrow: string; headline: string } | null;
 }) {
     return (
         <div className="flex flex-col gap-6">
@@ -133,6 +136,7 @@ export function MakeItYours({
                         className="flex-[1_1_200px]"
                         id="n-eyebrow"
                         label="Small line on top"
+                        placeholder={suggested?.eyebrow}
                         value={eyebrow}
                         max={EYEBROW_MAX}
                         onChange={setEyebrow}
@@ -141,6 +145,7 @@ export function MakeItYours({
                         className="flex-[1_1_200px]"
                         id="n-headline"
                         label="Headline"
+                        placeholder={suggested?.headline}
                         hint={wordsHint ?? undefined}
                         value={headline}
                         max={HEADLINE_MAX}

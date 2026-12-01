@@ -5,6 +5,7 @@ import { loadDesigner } from "../../designer-data";
 import { ChangeTheLook } from "../../change-the-look";
 import { NewPosterLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
+import { suggestedWords } from "../../suggested-words";
 import { LAYOUTS } from "../../layouts";
 
 // Mockup 101 again, for a poster that already exists.
@@ -34,7 +35,19 @@ async function ChangeTheLookPage({ params }: PageProps) {
 
 
     // Everything the fields do not change, built once on the server.
-    const chosenOffer = data.offers[0] ?? null;
+    const previewCard = data.stampCard
+        ? {
+              stampsRequired: data.stampCard.stamps_required,
+              reward: data.stampCard.reward,
+              terms: data.stampCard.terms,
+              colour: data.stampCard.card_colour,
+              header: data.stampCard.card_header,
+              accent: data.stampCard.card_accent,
+              stampIcon: data.stampCard.stamp_icon,
+          }
+        : null;
+
+    const chosenOffer = data.offers.find((one) => one.id === poster.offer_id) ?? null;
     const preview = {
         businessName: data.businessName,
         place: data.place,
@@ -65,6 +78,23 @@ async function ChangeTheLookPage({ params }: PageProps) {
             layouts={LAYOUTS[target] ?? LAYOUTS.business}
             bioAccent={data.bioAccent}
             preview={preview}
+            previewCard={target === "stamp_card" ? previewCard : null}
+            previewOffer={
+                chosenOffer
+                    ? { discount: chosenOffer.title, description: chosenOffer.description ?? null }
+                    : null
+            }
+            suggested={suggestedWords({
+                target,
+                businessName: data.businessName,
+                offerTitle: chosenOffer?.title ?? null,
+                card: data.stampCard
+                    ? {
+                          stamps_required: data.stampCard.stamps_required,
+                          reward: data.stampCard.reward,
+                      }
+                    : null,
+            })}
             poster={{
                 label: poster.label,
                 eyebrow: poster.poster_eyebrow ?? "",
