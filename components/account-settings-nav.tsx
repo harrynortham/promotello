@@ -186,12 +186,12 @@ function GoTo({
                     href={place.href}
                     className={cn(
                         "flex items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5",
-                        phone ? "bg-[#151412] text-[#F4F0E6]" : "bg-[#24221F]",
+                        phone ? "bg-[#151412] text-[#F4F0E6]" : "bg-[#151412]",
                     )}
                 >
                     <span className="min-w-0">
-                        <span className="block truncate text-[15px] font-bold">{place.label}</span>
-                        <span className="block text-[13px] text-[#A8A39A]">{place.note}</span>
+                        <span className="block truncate text-[15px] font-semibold">{place.label}</span>
+                        <span className="block text-[12px] text-[#A8A39A]">{place.note}</span>
                     </span>
 
                     <FiChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#A8A39A]" />
@@ -203,12 +203,12 @@ function GoTo({
                 href="/dashboard"
                 className={cn(
                     "flex items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5",
-                    phone ? "bg-[#151412] text-[#F4F0E6]" : "bg-[#24221F]",
+                    phone ? "bg-[#151412] text-[#F4F0E6]" : "bg-[#151412]",
                 )}
             >
                 <span className="min-w-0">
-                    <span className="block text-[15px] font-bold">My stamp cards and offers</span>
-                    <span className="block text-[13px] text-[#A8A39A]">As a customer</span>
+                    <span className="block text-[15px] font-semibold">My stamp cards and offers</span>
+                    <span className="block text-[12px] text-[#A8A39A]">As a customer</span>
                 </span>
 
                 <FiChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#A8A39A]" />

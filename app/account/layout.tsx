@@ -77,17 +77,17 @@ export default async function AccountLayout({ children }: AccountLayoutProps) {
                     between them, and nothing wider than 1120 so a line
                     of text on a big screen is still a line somebody can
                     read. */}
-                <div className="mx-auto grid max-w-[1120px] gap-5 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
+                <div className="mx-auto flex max-w-[1036px] flex-col gap-5 lg:flex-row lg:gap-7">
                     {/* The rail stands the height of the screen with
                         20px above and below, which is what the business
                         dashboard does: sticky top-5, h-[calc(100vh-2.5rem)]. */}
-                    <aside className="min-w-0 lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)]">
+                    <aside className="min-w-0 lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:flex-[0_0_248px]">
                         <AccountSettingsNav initials={initials} />
                     </aside>
 
                     <main
                         id="account-content"
-                        className="min-w-0"
+                        className="min-w-0 lg:max-w-[760px] lg:flex-[999_1_560px] lg:pb-8 lg:pt-3"
                     >
                         <Suspense fallback={<AccountLoading />}>
                             <AccountShell>

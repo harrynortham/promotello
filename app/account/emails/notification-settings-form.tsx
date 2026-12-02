@@ -3,12 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import {
-    FiShield,
-} from "react-icons/fi";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -191,7 +187,7 @@ export default function NotificationSettingsForm({
     return (
         <section className="flex flex-col gap-[18px]">
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
                         What we send you
@@ -227,14 +223,14 @@ export default function NotificationSettingsForm({
                                             <div>
                                                 <Label
                                                     htmlFor={inputId}
-                                                    className="cursor-pointer font-medium leading-6"
+                                                    className="cursor-pointer text-[16px] font-semibold leading-[1.4] text-[#151412]"
                                                 >
                                                     {preference.title}
                                                 </Label>
 
                                                 <p
                                                     id={descriptionId}
-                                                    className="mt-2 max-w-lg text-sm leading-7 text-muted-foreground"
+                                                    className="mt-1 max-w-[520px] text-[14px] leading-[1.5] text-[#4F4A42]"
                                                 >
                                                     {preference.description}
                                                 </p>
@@ -308,40 +304,32 @@ export default function NotificationSettingsForm({
 
             {followedBusinesses}
 
-            <Card className="rounded-xl bg-muted/30 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                        <FiShield
-                            aria-hidden="true"
-                            className="size-5 text-muted-foreground"
-                        />
-                        Essential account emails
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
+                        Always sent
                     </CardTitle>
                 </CardHeader>
 
                 <CardContent>
-                    <Badge variant="secondary">
-                        Always enabled
-                    </Badge>
+                    
 
-                    <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                        You’ll still receive necessary messages such as
-                        sign-in codes, email confirmations and important
-                        account or security notices. These are separate from
+                    <p className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
+                        Sign-in codes, email confirmations and security notices. You can&rsquo;t switch these off, because your account needs them. Separate from
                         optional updates.
                     </p>
                 </CardContent>
             </Card>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
-                    <CardTitle className="text-lg">
-                        Business notifications
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
+                        Emails about your place
                     </CardTitle>
 
                     <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
-                        Daily business summaries and offer availability
-                        alerts are managed separately for each business.
+                        Daily summaries and offer alerts are set for each place, in its
+                        own dashboard.
                     </CardDescription>
                 </CardHeader>
 
@@ -352,7 +340,7 @@ export default function NotificationSettingsForm({
                         variant="outline"
                         size="sm"
                     >
-                        Open business dashboard
+                        Open your place&rsquo;s settings
                     </Button>
                 </CardContent>
             </Card>

@@ -64,24 +64,23 @@ export function FollowedBusinesses({ follows: initialFollows }: { follows: Follo
     }
 
     return (
-        <Card className="rounded-xl shadow-none">
+        <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                    <FiHeart aria-hidden="true" className="size-5 text-muted-foreground" />
-                    Businesses you follow
+                <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
+                    Places you follow
                 </CardTitle>
 
                 <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
-                    Followed businesses can email you when they post a new offer.
+                    Switch one off and you still follow it. You just won&rsquo;t get its emails.
                 </CardDescription>
             </CardHeader>
 
             <CardContent>
                 {follows.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        You don&apos;t follow any businesses yet. Tap Follow on a{" "}
+                        You don&apos;t follow any places yet. Tap Follow on a{" "}
                         <Link href="/businesses" className="font-medium text-brand-accent-text hover:underline">
-                            business page
+                            place&rsquo;s page
                         </Link>{" "}
                         to hear about their new offers.
                     </p>

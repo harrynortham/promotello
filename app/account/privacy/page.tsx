@@ -47,7 +47,7 @@ export default function AccountPrivacyPage() {
                 </p>
             </header>
 
-            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted">
                         <FiDownload
@@ -86,7 +86,7 @@ export default function AccountPrivacyPage() {
                 </CardContent>
             </Card>
 
-            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-background">
                         <FiShield

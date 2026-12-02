@@ -309,7 +309,7 @@ export default function ProfileForm({
                 )}
             </div>
 
-            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Your photo</CardTitle>
                     <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
@@ -385,7 +385,7 @@ export default function ProfileForm({
                 </CardContent>
             </Card>
 
-            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">About you</CardTitle>
 

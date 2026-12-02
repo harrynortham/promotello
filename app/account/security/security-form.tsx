@@ -133,7 +133,7 @@ export default function SecurityForm({
         <section className="flex flex-col gap-[18px]">
 
 
-            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
                     <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">How you sign in</CardTitle>
 
