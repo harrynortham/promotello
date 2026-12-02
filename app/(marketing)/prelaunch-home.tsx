@@ -199,7 +199,7 @@ export async function PrelaunchHome() {
                         </Link>
 
                         <Link href="/how-it-works" className={OUTLINED}>
-                            See a place&apos;s page
+                            See how it works
                         </Link>
                     </div>
 
