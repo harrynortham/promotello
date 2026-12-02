@@ -75,7 +75,7 @@ test.describe("signed out", () => {
 test.describe("customers", () => {
     test.use({ storageState: CUSTOMER_AUTH });
     test("the customer dashboard is accessible", async ({ page }) => expectAccessible(page, "/dashboard"));
-    test("my vouchers is accessible", async ({ page }) => expectAccessible(page, "/dashboard/redemptions"));
+    test("my vouchers is accessible", async ({ page }) => expectAccessible(page, "/dashboard/offers"));
     test("notifications are accessible", async ({ page }) => {
         // An empty list proves nothing: the rows are what has a dot, a
         // bin button and a time on it.
@@ -85,7 +85,7 @@ test.describe("customers", () => {
 
         await admin.from("notifications").insert(
             [
-                { title: "E2E axe unread", href: "/dashboard/redemptions", read_at: null },
+                { title: "E2E axe unread", href: "/dashboard/offers", read_at: null },
                 { title: "E2E axe read", href: null, read_at: new Date().toISOString() },
             ].map((row) => ({
                 user_id: state().customerUserId,

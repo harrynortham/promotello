@@ -102,28 +102,30 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         // they can no longer collect on at the end.
         expect(await customer.locator("article:visible").getByRole("img", { name: /stamps collected/ }).evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute("aria-label")),
+        // Mockup 76 lists what is on the go: full ones first, then
+        // nearest to full. A finished card is not on the go, and
+        // lives behind "Look at the ones you've finished" instead --
+        // this used to be one list with the done ones at the end.
         )).toEqual([
             "4 of 4 stamps collected",
             "8 of 8 stamps collected",
             "7 of 8 stamps collected",
             "2 of 10 stamps collected",
-            "0 of 5 stamps collected",
         ]);
 
-        // Nothing is sectioned off: one list, one heading.
-        await expect(customer.getByRole("heading", { level: 2 })).toHaveCount(0);
+        await expect(
+            customer.getByRole("link", { name: /Look at the ones you.ve finished/ }),
+        ).toBeVisible();
 
-        // The filter is how somebody with a lot of them narrows it.
-        await customer.getByRole("button", { name: /Filter/ }).click();
-        await customer.getByRole("link", { name: /Ready to claim/ }).click();
-        await customer.waitForURL(/\/dashboard\/stamp-cards\/ready$/, { timeout: 60_000 });
+        // Mockup 76 draws no filters: the full ones are simply at
+        // the top, which the order above already proves. /ready and
+        // /collecting had nothing of their own left to show, so they
+        // land back on the list.
+        await customer.goto("/dashboard/stamp-cards/ready");
+        await customer.waitForURL(/\/dashboard\/stamp-cards$/, { timeout: 60_000 });
 
-        await expect(customer.getByRole("heading", { name: /Ready to claim \(2\)/ })).toBeVisible({
-            timeout: 60_000,
-        });
-        expect(await customer.locator("article:visible").getByRole("img", { name: /stamps collected/ }).evaluateAll((nodes) =>
-            nodes.map((node) => node.getAttribute("aria-label")),
-        )).toEqual(["4 of 4 stamps collected", "8 of 8 stamps collected"]);
+        await customer.goto("/dashboard/stamp-cards/collecting");
+        await customer.waitForURL(/\/dashboard\/stamp-cards$/, { timeout: 60_000 });
     } finally {
         for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }

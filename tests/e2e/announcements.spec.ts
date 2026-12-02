@@ -138,7 +138,7 @@ test("the suggestion is on the dashboard and nowhere else", async ({ browser }) 
     await page.goto("/dashboard");
     await expect(bar).toContainText("Get a birthday treat", { timeout: 20_000 });
 
-    for (const path of ["/dashboard/redemptions", "/dashboard/stamp-cards", "/account"]) {
+    for (const path of ["/dashboard/offers", "/dashboard/stamp-cards", "/account"]) {
         await page.goto(path);
         await expect(page.locator("h1").first()).toBeVisible({ timeout: 20_000 });
         await expect(bar, `no suggestion on ${path}`).toHaveCount(0);

@@ -43,8 +43,8 @@ test("the email carries the voucher, not directions to it", () => {
 
     // And the button opens this voucher rather than the pile of them.
     assert.match(html, /Open this voucher/);
-    assert.match(html, /\/dashboard\/redemptions\/964afc4c-4470-4abe-83be-669f023fe75e/);
-    assert.doesNotMatch(html, /\/dashboard\/redemptions"/);
+    assert.match(html, /\/dashboard\/offers\/964afc4c-4470-4abe-83be-669f023fe75e/);
+    assert.doesNotMatch(html, /\/dashboard\/offers"/);
 });
 
 // A voucher on its own is a code. What it covers, and what it says, are
@@ -130,7 +130,7 @@ test("a reward voucher arrives in the same card", () => {
     assert.match(html, /Use it by 24 November/);
 
     assert.match(html, /Open this voucher/);
-    assert.match(html, /\/dashboard\/redemptions\/00000000-0000-4000-8000-000000000000/);
+    assert.match(html, /\/dashboard\/offers\/00000000-0000-4000-8000-000000000000/);
 
     // It used to spell the code out mid-sentence and send them elsewhere
     // for the picture.

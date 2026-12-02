@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
     { href: "/dashboard", label: "Home", short: "Home", icon: FiHome },
     { href: "/dashboard/stamp-cards", label: "Stamp cards", short: "Cards", icon: FiCreditCard },
-    { href: "/dashboard/redemptions", label: "Offers", short: "Offers", icon: FiTag },
+    { href: "/dashboard/offers", label: "Offers", short: "Offers", icon: FiTag },
     { href: "/dashboard/places", label: "Places", short: "Places", icon: FiMapPin },
     { href: "/account", label: "You", short: "You", icon: FiUser },
 ];

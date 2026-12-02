@@ -117,7 +117,7 @@ export function voucherConfirmationEmail({
         ],
         action: {
             label: "Open this voucher",
-            url: absoluteUrl(`/dashboard/redemptions/${redemptionId}`),
+            url: absoluteUrl(`/dashboard/offers/${redemptionId}`),
         },
         footer: "You're getting this because you claimed a voucher on Promotello.",
     });

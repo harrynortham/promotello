@@ -16,17 +16,17 @@ import { storedImage } from "@/lib/images";
 export const statusPages: Record<StatusFilter, { label: string; href: string; empty: string }> = {
     ready: {
         label: "Ready to use",
-        href: "/dashboard/redemptions/ready",
+        href: "/dashboard/offers/ready",
         empty: "Claim an offer and its code appears here, ready to show when you pay.",
     },
     used: {
         label: "Used",
-        href: "/dashboard/redemptions/used",
+        href: "/dashboard/offers/used",
         empty: "Vouchers you've used at a business appear here.",
     },
     expired: {
         label: "Expired",
-        href: "/dashboard/redemptions/expired",
+        href: "/dashboard/offers/ran-out",
         empty: "Vouchers whose offer ended before you used them appear here.",
     },
 };
@@ -55,7 +55,7 @@ export function WalletHeader({ title, description, filter }: { title: string; de
 export function VoucherFilter({ active, counts }: { active: StatusFilter | "all"; counts: Record<StatusFilter, number> }) {
     const options = [
         // First is the default, which the Filter button reads as nothing chosen.
-        { label: "All vouchers", href: "/dashboard/redemptions", active: active === "all" },
+        { label: "All vouchers", href: "/dashboard/offers", active: active === "all" },
         ...(Object.keys(statusPages) as StatusFilter[]).map((key) => ({
             label: statusPages[key].label,
             href: statusPages[key].href,
@@ -81,7 +81,7 @@ export function CompactVoucher({ item }: { item: StatusedVoucher }) {
 
     return (
         <Link
-            href={`/dashboard/redemptions/${voucher.id}`}
+            href={`/dashboard/offers/${voucher.id}`}
             className={`group relative flex h-full flex-col rounded-2xl border border-brand-ink/10 bg-white transition hover:-translate-y-0.5 hover:shadow-lg ${isReady ? "" : "opacity-90 hover:opacity-100"}`}
         >
             <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-[#E8E2D3]">

@@ -481,9 +481,14 @@ test("the staff page offers the reward on the old card and the stamp on the new"
         });
         await expect(customer.getByRole("link", { name: /Your new card here/ }).first()).toBeVisible();
 
-        // Claimed: finished, still there, under the card they are filling.
+        // Claimed: finished, and on the finished page. It used to sit
+        // greyed under the card still being filled -- "everything a
+        // card can have happen to it in one place" -- but mockups 76
+        // and 160 decide otherwise: 76 lists what is on the go, and
+        // 160 draws "No cards on the go" for somebody whose cards are
+        // all finished, which it could not if finished ones stayed.
         await redeem(staff, card.card_code);
-        await customer.reload();
+        await customer.goto("/dashboard/stamp-cards/finished");
         await expect(customer.getByText("Finished: you claimed the reward on this one")).toBeVisible({
             timeout: 20_000,
         });
@@ -497,7 +502,11 @@ test("the staff page offers the reward on the old card and the stamp on the new"
         // replaced by is the one with colour in the list.
         await expect(done).toHaveCSS("opacity", "0.9");
         await expect(done.locator("div").first()).toHaveCSS("filter", "grayscale(1)");
-        await expect(cards.first()).toHaveCSS("opacity", "1");
+
+        // And the card still being filled keeps its colour, back on
+        // the list of what is on the go.
+        await customer.goto("/dashboard/stamp-cards");
+        await expect(customer.locator("article").first()).toHaveCSS("opacity", "1");
     } finally {
         await client.from("stamp_card_programs").delete().eq("id", ending.id);
         await client.from("stamp_card_programs").delete().eq("id", next.id);
@@ -592,10 +601,19 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
         });
         await expect(customer.getByText(/Your first stamp's on the card/)).toBeVisible();
 
-        // Staff hand over the reward: the old card finishes, goes grey
-        // where it stands, and drops under the one still being filled.
+        // Staff hand over the reward: the old card finishes, goes grey,
+        // and moves to the finished page (mockups 76 and 160).
         await redeem(staff, card.card_code);
 
+        // Still no reload: the finished card leaves the list on its
+        // own, and the one they are filling now is what is left.
+        await expect(
+            customer.getByRole("img", { name: "3 of 3 stamps collected" }),
+            "the finished card goes",
+        ).toHaveCount(0, { timeout: 30_000 });
+
+        // And it is on the finished page, grey, where 160 points.
+        await customer.goto("/dashboard/stamp-cards/finished");
         await expect(
             customer.getByText("Finished: you claimed the reward on this one"),
             "the card says it is done",
@@ -604,7 +622,6 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
         const done = customer.locator("article").filter({ hasText: "Finished" });
         await expect(done).toHaveCSS("opacity", "0.9");
         await expect(done.locator("div").first()).toHaveCSS("filter", "grayscale(1)");
-        await expect(customer.locator("article").last()).toContainText("Finished");
     } finally {
         await client.from("stamp_card_programs").delete().eq("id", ending.id);
         await client.from("stamp_card_programs").delete().eq("id", next.id);

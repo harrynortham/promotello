@@ -160,7 +160,7 @@ test.describe.serial("Growth plan", () => {
         // And the customer hears it from us rather than from somebody
         // behind the counter.
         const wallet = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-        await wallet.goto(`/dashboard/redemptions/${(claim as { id: string }).id}`);
+        await wallet.goto(`/dashboard/offers/${(claim as { id: string }).id}`);
         await expect(
             wallet.getByText(/Only valid .*\. Staff can't mark it used at any other time\./),
         ).toBeVisible({ timeout: 20_000 });
@@ -311,7 +311,7 @@ test.describe.serial("Growth plan", () => {
 
         // It's in their wallet...
         const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-        await customer.goto("/dashboard/redemptions");
+        await customer.goto("/dashboard/offers");
         await expect(customer.getByText("E2E free cookie").first()).toBeVisible();
 
         // ...and staff redeem it by scanning.

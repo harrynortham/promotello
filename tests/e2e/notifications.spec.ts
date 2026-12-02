@@ -35,7 +35,7 @@ async function only(userId: string, rows: Seed[] = []) {
             type: "offer_approved",
             title: row.title,
             body: row.body ?? null,
-            href: row.href === undefined ? "/dashboard/redemptions" : row.href,
+            href: row.href === undefined ? "/dashboard/offers" : row.href,
             read_at: row.read ? new Date().toISOString() : null,
             created_at: new Date(Date.now() - (row.minutesAgo ?? index + 1) * 60_000).toISOString(),
             dedupe_key: `e2e-notification-${Date.now()}-${index}`,
@@ -144,13 +144,13 @@ test.describe.serial("the list", () => {
     test("opening one marks it read, and the last one takes the dot with it", async ({ page }) => {
         const { customerUserId } = state();
 
-        await only(customerUserId, [{ title: "E2E click me", href: "/dashboard/redemptions" }]);
+        await only(customerUserId, [{ title: "E2E click me", href: "/dashboard/offers" }]);
 
         await page.goto("/notifications");
         await expect(dot(page)).toBeVisible();
 
         await page.getByRole("link", { name: /E2E click me/ }).click();
-        await expect(page).toHaveURL(/\/dashboard\/redemptions/, { timeout: 30_000 });
+        await expect(page).toHaveURL(/\/dashboard\/offers/, { timeout: 30_000 });
 
         await page.goto("/notifications");
         await expect(page.getByText("E2E click me")).toBeVisible();

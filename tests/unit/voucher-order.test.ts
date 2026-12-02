@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sortVouchers } from "@/app/dashboard/redemptions/voucher-status";
+import { sortVouchers } from "@/app/dashboard/offers/voucher-status";
 
 type Row = Parameters<typeof sortVouchers>[0][number];
 

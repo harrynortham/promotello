@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { StatusVouchersPage } from "../status-page";
-
-export const metadata: Metadata = {
-    title: "Vouchers ready to use",
-};
-
-export default function Page() {
-    return <StatusVouchersPage status="ready" />;
+export default function Moved() {
+    permanentRedirect("/dashboard/offers/ready");
 }

@@ -63,7 +63,9 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Customer | The customer's own area on a phone: home, stamp cards, offers, places, what's new, you | `75` to `80` |
 | Customer | Customer area home, desktop | `81-customer-area-home-desktop.html` |
 | Customer | The customer's offers page with nothing on it: no offers at all (no filter buttons, no bell count), and nothing ready but some used. Phone | `157-customer-area-offers-none-yet.html`, `158-customer-area-offers-nothing-ready.html` |
+| Customer | The customer's stamp cards and places pages with nothing on them: no stamp cards at all, no cards on the go but some finished, and not following anywhere yet. Phone | `159-customer-area-stamp-cards-none-yet.html`, `160-customer-area-stamp-cards-none-on-the-go.html`, `161-customer-area-places-none-yet.html` |
 | Customer | The customer area's shared chrome, built from 75 and 81: `CustomerNav` is one list of links in two shapes — a row of pills on a desktop, a fixed bar of tabs at the foot of a phone — with the bell and its unread count beside them. `CustomerFooter` is 82's slim line, desktop only, because the tabs hold the foot of a phone. Both sit in `app/dashboard/layout.tsx`, so every page under it gets them, and on `/notifications` and the customer's own stamp card page. The account area keeps its own rail (136 to 139) | `75`, `81`, `82-dashboard-footer-desktop.html` |
+| Customer | The stamp cards page, built from 76 with 159 and 160 for its empty states: one list of what is on the go, full cards first, no filter buttons. The card swaps its two lines here — the progress sentence headlines and "n of n stamps" sits under it, where the card's own screen (132) headlines the reward — because in a list what you want is which one is closest. `/collecting` and `/ready` redirect to it; `/finished` stays, in the same tile style, visibly done | `76-customer-area-stamp-cards.html`, `159-customer-area-stamp-cards-none-yet.html`, `160-customer-area-stamp-cards-none-on-the-go.html` |
 | Dashboard | Slim footer for signed-in screens (`AppFooter`): one line on desktop, inside the More tab on a phone | `82-dashboard-footer-desktop.html`, `83-dashboard-footer-phone.html` |
 | Dashboard | Account menu at the foot of the sidebar (desktop); top bar, bottom tab bar and account sheet (phone) | `84-dashboard-account-menu-desktop.html`, `85-dashboard-phone-navigation.html`, `86-dashboard-phone-account-menu.html` |
 | Dashboard | Sub pages inside each tab: a row of pills under the title (desktop and phone), and a map of which screen lives under which tab | `87-dashboard-sub-pages-desktop.html`, `88-dashboard-navigation-map.html`, `89-dashboard-sub-pages-phone.html`, `90-dashboard-sub-pages-phone-my-page.html` |
@@ -177,7 +179,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 158 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 161 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 

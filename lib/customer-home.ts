@@ -51,3 +51,21 @@ export function homeSummary(rewardsReady: number, offersToUse: number) {
 
     return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
 }
+
+// The line under "Stamp cards" (mockup 76): how many are on the go,
+// and the joke about the coat pocket, which is the point of the
+// thing. It counts cards a person can still collect on, not ones
+// they have finished.
+export function cardsOnTheGoLine(onTheGo: number, finished: number) {
+    if (onTheGo === 0) {
+        return finished > 0
+            ? "Nothing on the go right now."
+            : "Every card you collect, kept on your phone.";
+    }
+
+    const word = spell(onTheGo);
+    const count =
+        onTheGo === 1 ? "One card" : `${word.charAt(0).toUpperCase()}${word.slice(1)} cards`;
+
+    return `${count} on the go. None in your coat pocket.`;
+}

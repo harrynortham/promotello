@@ -41,9 +41,9 @@ test("staff scan a customer's voucher and mark it used once", async ({ browser }
     // Their wallet lists it, and opening it shows the QR code for staff
     // to scan. The list itself only carries the code and a way in.
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-    await customer.goto("/dashboard/redemptions");
-    await customer.getByRole("link", { name: /Show QR code/ }).first().click();
-    await customer.waitForURL(/\/dashboard\/redemptions\/[0-9a-f-]+$/);
+    await customer.goto("/dashboard/offers");
+    await customer.getByRole("link", { name: /Show when you pay/ }).first().click();
+    await customer.waitForURL(/\/dashboard\/offers\/[0-9a-f-]+$/);
     await expect(customer.getByRole("img", { name: "Voucher QR code for staff to scan" }).first()).toBeVisible();
 
     // Staff scan it: the QR opens /redeem/<code>.

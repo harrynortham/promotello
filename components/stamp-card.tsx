@@ -44,6 +44,7 @@ export function StampCard({
     // out.
     narrow = false,
     qr,
+    headline = "reward",
     colour,
     header,
     accent,
@@ -77,6 +78,14 @@ export function StampCard({
     qrSize?: string;
     narrow?: boolean;
     qr: ReactNode;
+    /**
+     * Which of the card's two lines goes on top. "reward" is the
+     * card's own screen (mockups 132 and 133): what you get, with
+     * how far along underneath. "progress" is a list of several
+     * (mockup 76), where how close each one is matters more than
+     * what each one gives you.
+     */
+    headline?: "reward" | "progress";
     // The business's chosen look, from its stamp card programme.
     colour?: string | null;
     // Their own two colours, where colour is "custom".
@@ -233,7 +242,9 @@ export function StampCard({
                             : "text-[30px] leading-[30px] tracking-[-0.9px]",
                     )}
                 >
-                    {rewardHeading(reward)}
+                    {headline === "progress"
+                        ? cardFaceLine(stamps, stampsRequired, businessName)
+                        : rewardHeading(reward)}
                 </h3>
 
                 {finished && (
@@ -283,7 +294,11 @@ export function StampCard({
                         are drawn right above it and saying "3 of 8"
                         under eight circles is counting them twice. */}
                     <p className={cn("text-[#3B3833]", narrow ? "text-xs" : "text-[14px] font-medium")}>
-                        {cardFaceLine(stamps, stampsRequired, businessName)}
+                        {/* A finished card is a record: how many it
+                            took, not what to do next. */}
+                        {headline === "progress" || finished
+                            ? `${Math.min(stamps, stampsRequired)} of ${stampsRequired} stamps`
+                            : cardFaceLine(stamps, stampsRequired, businessName)}
                         {rewardsRedeemed > 0 && ` · ${rewardsRedeemed} redeemed`}
                         {!active && " · paused by the business"}
                     </p>

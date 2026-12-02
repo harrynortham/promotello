@@ -89,7 +89,7 @@ function tail(reader: MenuReader): MenuGroup[] {
     }
 
     if (noShop || reader.holdsVouchers) {
-        mine.push({ kind: "link", label: "My offers", href: "/dashboard/redemptions", icon: "tag" });
+        mine.push({ kind: "link", label: "My offers", href: "/dashboard/offers", icon: "tag" });
     }
 
     return [

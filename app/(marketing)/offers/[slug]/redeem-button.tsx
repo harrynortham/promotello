@@ -230,7 +230,7 @@ export default function RedeemButton({
 
                     <Button
                         render={
-                            <Link href={`/dashboard/redemptions/${redemption.id}`} />
+                            <Link href={`/dashboard/offers/${redemption.id}`} />
                         }
                         nativeButton={false}
                         variant="secondary"

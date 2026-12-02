@@ -169,7 +169,7 @@ event. Find the call site, don't invent a new one.
 | `offer_edit_approved` / `offer_edit_rejected` | Owners and admins | An admin answers a change to a live offer (`emailOfferEditReviewed`) | `/business/[id]/offers` | `offer-edit:{editId}` |
 | `offer_fully_claimed` / `offer_low_stock` | Owners and admins | After a claim, when `claim_offer_stock_alert` says so (`sendOfferStockAlert`) | `/business/[id]/offers` | `offer:{id}:{kind}` |
 | `new_offer_from_followed` | Everybody who follows the business, whether or not they take its emails | An offer is approved (`emailFollowersAboutOffer`) | `/offers/[slug]` | `new-offer:{offerId}` |
-| `voucher_issued` | The customer | An automation gives them a voucher (`issue_automation_vouchers`: welcome, birthday, win-back) | `/dashboard/redemptions` | `voucher:{voucherId}` (**as built**: an automation issues a `reward_vouchers` row, not a redemption) |
+| `voucher_issued` | The customer | An automation gives them a voucher (`issue_automation_vouchers`: welcome, birthday, win-back) | `/dashboard/offers` | `voucher:{voucherId}` (**as built**: an automation issues a `reward_vouchers` row, not a redemption) |
 
 **As built: `team_member_joined` is not in this version.** An invitation
 is accepted in the browser, by `accept_business_invitation` called from

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { homeGreeting, homeSummary, timeOfDay } from "@/lib/customer-home";
+import { cardsOnTheGoLine, homeGreeting, homeSummary, timeOfDay } from "@/lib/customer-home";
 
 // Mockups 75 and 81 draw one of these. The rest are the states the
 // brief asks for and the mockups do not show.
@@ -39,4 +39,17 @@ test("nothing waiting says so rather than counting nothing", () => {
 
 test("past nine it stops spelling them out", () => {
     assert.equal(homeSummary(0, 12), "12 offers to use.");
+});
+
+// Mockup 76 draws one of these; 159 and 160 draw the other two.
+test("the line under Stamp cards counts what is on the go", () => {
+    assert.equal(cardsOnTheGoLine(3, 0), "Three cards on the go. None in your coat pocket.");
+    assert.equal(cardsOnTheGoLine(1, 2), "One card on the go. None in your coat pocket.");
+});
+
+test("nothing on the go says which kind of nothing it is", () => {
+    // 160: they have finished some, so there is somewhere to look.
+    assert.equal(cardsOnTheGoLine(0, 4), "Nothing on the go right now.");
+    // 159: they have never had one.
+    assert.equal(cardsOnTheGoLine(0, 0), "Every card you collect, kept on your phone.");
 });

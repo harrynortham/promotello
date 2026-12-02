@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { StatusVouchersPage } from "../status-page";
-
-export const metadata: Metadata = {
-    title: "Expired vouchers",
-};
-
-export default function Page() {
-    return <StatusVouchersPage status="expired" />;
+export default function Moved() {
+    permanentRedirect("/dashboard/offers/ran-out");
 }

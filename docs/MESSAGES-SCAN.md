@@ -74,7 +74,7 @@ Rules are the brief's, applied to the title and the body:
 | file:line | message | now | kind |
 |---|---|---|---|
 | `app/dashboard/stamp-cards/page.tsx:73` | You&apos;ve joined | default | **info** |
-| `app/dashboard/redemptions/voucher-list.tsx:197` | We couldn’t load your vouchers | destructive | **error** |
+| `app/dashboard/offers/voucher-list.tsx:197` | We couldn’t load your vouchers | destructive | **error** |
 
 ## auth (3)
 
@@ -240,7 +240,7 @@ Rules are the brief's, applied to the title and the body:
 | `app/admin/sales/page.tsx:482` | `mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 t` |
 | `app/card/[token]/page.tsx:126` | `mt-6 border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/dashboard/stamp-cards/page.tsx:73` | `mt-8 border-emerald-200 bg-emerald-50 text-emerald-900"` |
-| `app/dashboard/redemptions/voucher-card.tsx:258` | `mt-3 flex items-start gap-2 rounded-xl border border-amber-` |
+| `app/dashboard/offers/voucher-card.tsx:258` | `mt-3 flex items-start gap-2 rounded-xl border border-amber-` |
 | `app/follow/[businessId]/page.tsx:136` | `mt-5 inline-flex items-center gap-2 rounded-full bg-emerald` |
 | `app/redeem/[code]/gift-voucher.tsx:96` | `mt-5 border-emerald-200 bg-emerald-50 text-emerald-900"` |
 | `app/redeem/[code]/page.tsx:263` | `mt-5 border-amber-200 bg-amber-50 text-amber-900"` |

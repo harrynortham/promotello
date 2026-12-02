@@ -243,7 +243,7 @@ export function automationEmail(voucher: IssuedVoucher): Email {
         // vouchers is the back link on the page this opens.
         action: {
             label: "Open this voucher",
-            url: absoluteUrl(`/dashboard/redemptions/${voucher.voucher_id}`),
+            url: absoluteUrl(`/dashboard/offers/${voucher.voucher_id}`),
         },
         footer: `You're getting this because you follow ${voucher.business_name} on Promotello.`,
         footerLinks: [
