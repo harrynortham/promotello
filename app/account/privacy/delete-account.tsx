@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { deleteAccount, type DeletionOutcome } from "./actions";
@@ -18,8 +19,8 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
     const deleted = outcomes.filter((item) => item.outcome === "delete");
 
     return (
-        <div className="space-y-5">
-            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.5]">
+        <div className="flex flex-col gap-4">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.45] text-[#151412]">
                 {[
                     "Your details, vouchers, stamp cards, follows and notifications go straight away.",
                     "Unused vouchers stop working and can\u2019t be brought back.",
@@ -108,27 +109,48 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
                 </p>
             )}
 
-            <form action={formAction} className="space-y-3">
-                <div className="space-y-2">
-                    <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>
-                    <Input
-                        id="confirm-delete"
-                        name="confirm"
-                        autoComplete="off"
+            <form action={formAction} className="flex flex-col gap-3">
+                <div
+                    className={cn(
+                        "flex flex-wrap items-end gap-3",
+                        blockers.length > 0 && "opacity-45",
+                    )}
+                >
+                    <div className="flex min-w-0 flex-[0_1_260px] flex-col gap-1.5">
+                        <Label htmlFor="confirm-delete" className="text-[14px] font-semibold">
+                            Type DELETE to confirm
+                        </Label>
+
+                        <Input
+                            id="confirm-delete"
+                            name="confirm"
+                            autoComplete="off"
+                            disabled={blockers.length > 0 || pending}
+                            className="min-h-[52px] rounded-[14px] border-2 border-[#151412] bg-white px-4 text-[16px]"
+                        />
+                    </div>
+
+                    <Button
+                        size="lg"
+                        type="submit"
                         disabled={blockers.length > 0 || pending}
-                        className="max-w-xs"
-                    />
+                        className="min-h-[52px] rounded-full bg-[#FF6B4A] px-6 font-heading text-[16px] font-extrabold text-[#151412] hover:bg-[#FF6B4A]/90"
+                    >
+                        {pending ? "Deleting…" : "Delete my account"}
+                    </Button>
                 </div>
 
-                {state?.error && (
-                    <p role="alert" className="text-sm text-destructive">
-                        {state.error}
+                {blockers.length > 0 && (
+                    <p className="m-0 text-[14px] leading-[1.5] text-[#4F4A42]">
+                        The delete button wakes up once the businesses above are sorted.
                     </p>
                 )}
 
-                <Button size="lg" type="submit" className="min-h-[52px] rounded-full bg-[#FF6B4A] px-6 font-heading text-[16px] font-extrabold text-[#151412] hover:bg-[#FF6B4A]/90" disabled={blockers.length > 0 || pending}>
-                    {pending ? "Deleting…" : "Delete my account"}
-                </Button>
+                {state?.error && (
+                    <p role="alert" className="m-0 text-[14px] text-[#FF6B4A]">
+                        {state.error}
+                    </p>
+                )}
             </form>
         </div>
     );
