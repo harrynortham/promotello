@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // The page for the wall behind the till: what to do when somebody holds
 // out a phone, and what the messages mean. It is printed by whoever
@@ -32,6 +33,9 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({

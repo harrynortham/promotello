@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // A wallet with one card in it needs no sorting. This is what it does
 // once somebody has a dozen: three groups, each in the order they would
@@ -42,6 +43,9 @@ async function fillWallet(client: SupabaseClient, businessId: string, userId: st
     const made: string[] = [];
 
     for (const [index, seed] of seeds.entries()) {
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(client, businessId);
         const { data: program, error } = await client
             .from("stamp_card_programs")
             .insert({
@@ -57,7 +61,10 @@ async function fillWallet(client: SupabaseClient, businessId: string, userId: st
         expect(error).toBeNull();
         made.push(program!.id);
 
-        await client.from("stamp_cards").insert({
+        // Checked, because an unchecked seed turns a one-line
+        // failure into a four-minute timeout on a page that was
+        // never going to have anything on it.
+        const { error: cardError } = await client.from("stamp_cards").insert({
             program_id: program!.id,
             user_id: userId,
             stamps: seed.stamps,
@@ -65,6 +72,7 @@ async function fillWallet(client: SupabaseClient, businessId: string, userId: st
             finished_at: seed.finished ? "2026-10-01T10:00:00Z" : null,
             rewards_redeemed: seed.finished ? 1 : 0,
         });
+        expect(cardError, `seeding a card for programme ${index}`).toBeNull();
     }
 
     return made;

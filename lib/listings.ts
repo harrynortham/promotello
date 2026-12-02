@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 
-import { coverFor } from "@/lib/business-photos";
+import { previewImageFor } from "@/lib/business-photos";
 import { getCategoryGroups, type CategoryGroup } from "@/lib/categories";
 import { placeOf, type ListingBusiness, type ListingOffer, type LocationRow } from "@/lib/listing-filters";
 import { createPublicClient } from "@/utils/supabase/public";
@@ -166,9 +166,9 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
             offerCount: offers.length,
             // Its own cover photo, or else its newest offer photo.
             // Their first photo, then the drawn cover, then the
-            // newest offer photo. coverFor() answers the first two.
+            // newest offer photo. previewImageFor() answers the first two.
             coverImageUrl:
-                coverFor(row.business_photos, row, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
+                previewImageFor(row.business_photos, row, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
                 offers.find((offer) => offer.image_url)?.image_url ??
                 null,
             isSample: row.is_sample,

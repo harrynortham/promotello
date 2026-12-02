@@ -5,12 +5,14 @@ import {
     BIO_ACCENTS,
     BIO_DEFAULT_ACCENT,
     BIO_KINDS,
-    bioAccent,
-    inkOn,
     DEFAULT_ORDER,
     arrangement,
+    bioAccent,
+    canMove,
+    inkOn,
     moved,
     noticeShowing,
+    offersPinned,
     tidyUrl,
     waUrl,
 } from "@/lib/bio-sections";
@@ -137,4 +139,74 @@ test("every shop accent takes ink", () => {
 test("a dark colour still takes paper", () => {
     assert.equal(inkOn("#151412"), "#FFFFFF");
     assert.equal(inkOn("#17233B"), "#FFFFFF");
+});
+
+// A live offer is pinned to the top, because the editor's row says it
+// is: "always shown first when you have one". The words came from
+// mockup 59 and described nothing -- any row could be dragged
+// anywhere -- so the rule was written to make them true.
+test("a live offer is held at the top", () => {
+    const order = arrangement([
+        { kind: "hours", position: 0, enabled: true },
+        { kind: "offers", position: 1, enabled: true },
+        { kind: "find_us", position: 2, enabled: true },
+    ]);
+
+    const pinned = offersPinned(order, true);
+
+    assert.equal(pinned[0].kind, "offers");
+    assert.equal(pinned[0].position, 0);
+    // And the rows that were saved keep their order behind it.
+    // arrangement() fills in every other kind too, so compare only
+    // the ones this test put there.
+    assert.deepEqual(
+        pinned.map((one) => one.kind).filter((kind) => ["hours", "find_us", "offers"].includes(kind)),
+        ["offers", "hours", "find_us"],
+    );
+});
+
+test("with nothing on, offers is an ordinary row", () => {
+    const order = arrangement([
+        { kind: "hours", position: 0, enabled: true },
+        { kind: "offers", position: 1, enabled: true },
+    ]);
+
+    const asSaved = offersPinned(order, false);
+
+    assert.equal(asSaved[0].kind, "hours");
+    // There is nothing for it to be first with.
+    assert.equal(canMove(asSaved, "offers", -1, false), true);
+});
+
+test("nothing can be dragged over a live offer", () => {
+    const pinned = offersPinned(
+        arrangement([
+            { kind: "offers", position: 0, enabled: true },
+            { kind: "stamp_card", position: 1, enabled: true },
+            { kind: "menu", position: 2, enabled: true },
+        ]),
+        true,
+    );
+
+    // The offer cannot come down...
+    assert.equal(canMove(pinned, "offers", 1, true), false);
+    assert.equal(moved(pinned, "offers", 1, true)[0].kind, "offers");
+
+    // ...and the row under it cannot climb over.
+    assert.equal(canMove(pinned, "stamp_card", -1, true), false);
+    assert.deepEqual(
+        moved(pinned, "stamp_card", -1, true)
+            .map((one) => one.kind)
+            .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
+        ["offers", "stamp_card", "menu"],
+    );
+
+    // Everything below it still moves freely.
+    assert.equal(canMove(pinned, "menu", -1, true), true);
+    assert.deepEqual(
+        moved(pinned, "menu", -1, true)
+            .map((one) => one.kind)
+            .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
+        ["offers", "menu", "stamp_card"],
+    );
 });

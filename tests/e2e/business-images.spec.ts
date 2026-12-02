@@ -24,7 +24,12 @@ for (const screen of SCREENS) {
         const page = await context.newPage();
 
         try {
-            for (const kind of ["logo", "cover"] as const) {
+            // The logo is the only picture cropped on a page of its
+            // own now. /cover redirects to Photos -- the cover became
+            // the first photo, and then the page stopped having one --
+            // so there is no "Upload from device" there to wait for,
+            // and this test waited for it until it timed out.
+            for (const kind of ["logo"] as const) {
                 await page.goto(`/business/${businessId}/${kind}`);
                 await page.getByRole("button", { name: "Upload from device" }).waitFor();
 
@@ -34,7 +39,7 @@ for (const screen of SCREENS) {
                     .setInputFiles("public/images/marketing/harbour-grind-cafe.jpg");
 
                 const save = page.getByRole("button", {
-                    name: kind === "logo" ? "Save logo" : "Save cover photo",
+                    name: "Save logo",
                 });
                 await expect(save).toBeVisible();
 

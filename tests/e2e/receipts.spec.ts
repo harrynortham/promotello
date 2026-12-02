@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // A record of the moment something a customer was holding was taken.
 //
@@ -103,6 +104,9 @@ test("handing over a reward leaves the customer a receipt for it", async ({ brow
     const { businessId, customerUserId } = state();
 
     // A card of this test's own, full and ready to be claimed.
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program, error } = await admin
         .from("stamp_card_programs")
         .insert({

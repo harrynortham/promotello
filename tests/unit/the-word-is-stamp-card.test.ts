@@ -29,12 +29,23 @@ function filesUnder(dir: string, out: string[] = []) {
 // use its name.
 const ALLOWED = (path: string, line: string) =>
     path === "lib/reserved-handles.ts"
-    || /_loyalty_cards\.sql/.test(line);
+    || /_loyalty_cards\.sql/.test(line)
+    // Things in the database that were named before the rename and
+    // still answer to it: the tables, and the indexes on them. A
+    // comment quoting the schema has to quote what is really there,
+    // or it is a comment about a different database.
+    || /loyalty_(programs|cards)/.test(line)
+    // A published blog address. The industry category is the one
+    // exception docs/VOICE.md allows, and the post is already out
+    // there under that address.
+    || /digital-vs-paper-loyalty-cards/.test(line)
+    // This file, which cannot ban a word without naming it.
+    || path === "tests/unit/the-word-is-stamp-card.test.ts";
 
 test("the word is not in the code", () => {
     const found: string[] = [];
 
-    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]) {
+    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components"), ...filesUnder("tests")]) {
         const lines = readFileSync(path, "utf8").split("\n");
 
         lines.forEach((line, i) => {
@@ -49,7 +60,7 @@ test("the word is not in the code", () => {
 
 // A file named after it is the same problem one level up.
 test("nothing is named after it either", () => {
-    const named = [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]
+    const named = [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components"), ...filesUnder("tests")]
         .filter((path) => /loyalt/i.test(path));
 
     assert.deepEqual(named, [], `rename these:\n${named.join("\n")}`);
@@ -74,7 +85,11 @@ test("stampCard is a name, never a sentence", () => {
 
     const found: string[] = [];
 
-    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components")]) {
+    for (const path of [...filesUnder("app"), ...filesUnder("lib"), ...filesUnder("components"), ...filesUnder("tests")]) {
+        // This file quotes the shapes it is looking for, so it would
+        // always find itself.
+        if (path === "tests/unit/the-word-is-stamp-card.test.ts") continue;
+
         readFileSync(path, "utf8")
             .split("\n")
             .forEach((line, i) => {

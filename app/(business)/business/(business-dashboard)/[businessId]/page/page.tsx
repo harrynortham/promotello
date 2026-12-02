@@ -3,13 +3,15 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
 import { FormPageLoading } from "@/components/dashboard-skeletons";
-import { arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
+import { weekStarted } from "@/lib/this-week";
+import { offersPinned, arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
+import { addressParts, directionsUrl } from "@/lib/address";
 import { businessHasPro } from "@/lib/billing";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { absoluteUrl } from "@/lib/site";
 import { socialsOf } from "@/lib/social-links";
 import { createClient } from "@/utils/supabase/server";
-import { BioManager } from "./bio-manager";
+import { PageEditor } from "./page-editor";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
@@ -55,11 +57,16 @@ async function BioContent({ params }: PageProps) {
             .single(),
         supabase
             .from("businesses")
+            // Everything the real page draws, because the preview
+            // beside the editor is the real page and not a sketch of
+            // it (components/place-page.tsx).
             .select(
-                `name, phone, whatsapp, website_url, menu_url, booking_url, google_review_url,
+                `id, slug, name, approval_status, closed_at, is_sample, description,
+                 logo_url, cover_image_url, category,
+                 phone, whatsapp, website_url, menu_url, booking_url, google_review_url,
                  bio_notice, bio_notice_until, bio_accent,
                  instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
-                 business_locations ( address_line_1, city, postal_code )`,
+                 business_locations ( address_line_1, address_line_2, city, region, postal_code, country_code )`,
             )
             .eq("id", businessId)
             .single(),
@@ -81,7 +88,7 @@ async function BioContent({ params }: PageProps) {
             .order("position"),
         supabase
             .from("offers")
-            .select("id")
+            .select("id, slug, title, discount, availability, expires_at")
             .eq("business_id", businessId)
             .eq("approval_status", "approved")
             .is("plan_paused_at", null),
@@ -98,10 +105,19 @@ async function BioContent({ params }: PageProps) {
             .eq("business_id", businessId),
         supabase
             .from("business_photos")
-            .select("id")
+            .select("id, storage_path, caption")
             .eq("business_id", businessId)
             .is("plan_paused_at", null),
-        supabase.rpc("bio_tap_counts", { requested_business_id: businessId, since_days: 30 }),
+        // This week, Monday morning in London to now -- the week the
+        // business is living in, not a rolling thirty days. Read from
+        // the rows rather than through bio_tap_counts(since_days),
+        // which counts backwards from this moment and would quietly
+        // include last Tuesday on a Tuesday.
+        supabase
+            .from("bio_taps")
+            .select("kind, link_id")
+            .eq("business_id", businessId)
+            .gte("tapped_at", weekStarted().toISOString()),
         businessHasPro(supabase, businessId),
     ]);
 
@@ -115,6 +131,17 @@ async function BioContent({ params }: PageProps) {
     const photoCount = photos?.length ?? 0;
 
     const dashboard = `/business/${businessId}`;
+
+    // What the real page needs that the editor does not otherwise
+    // care about. The preview draws components/place-page.tsx, so it
+    // has to be handed the same things the route hands it.
+    const addressLines = addressParts(business.business_locations?.[0] ?? null);
+    const where = [location?.region, location?.city].filter(Boolean).join(", ");
+    const previewPage = {
+        ...business,
+        hours: hourRows,
+        photos: (photos ?? []) as { id: string; storage_path: string; caption: string | null }[],
+    };
     const nothing = "Nothing yet — it stays hidden until there is";
 
     // What each row will show, in the words they would recognise, and
@@ -125,40 +152,38 @@ async function BioContent({ params }: PageProps) {
     // page from the one they are arranging.
     const noticeNow = noticeShowing(business.bio_notice, business.bio_notice_until);
 
-    const rows: Record<string, { note: string; edit?: string; locked?: string; empty?: boolean }> = {
+    const rows: Record<string, { note: string; edit?: string; editLabel?: string; locked?: string; empty?: boolean }> = {
         notice: {
-            note: business.bio_notice?.trim() || "Nothing at the moment",
+            note: business.bio_notice?.trim() || "One line for when something changes",
             empty: !noticeNow,
         },
         offers: {
-            note: offerCount
-                ? `${offerCount} live, newest 3 shown`
-                : "No live offers — it stays hidden until there is one",
+            note: offerCount ? "Always first when one is live" : "Needs a live offer",
             edit: `${dashboard}/offers`,
             empty: offerCount === 0,
         },
         stampCard: {
-            note: card ? `${card.stamps_required} stamps for ${card.reward.toLowerCase()}` : nothing,
+            note: card ? "Start or open their card" : "Needs a stamp card",
             edit: `${dashboard}/stamp-card`,
             locked: hasPro ? undefined : "A stamp card comes with Pro",
             empty: !card,
         },
         links: {
-            note: links?.length ? `${links.length} of your own` : "None yet — add one below",
+            note: "The links you add below",
             empty: !links?.length,
         },
         booking: {
-            note: business.booking_url || nothing,
+            note: business.booking_url ? "Opens your booking link" : "Needs a booking link",
             edit: `${dashboard}/edit`,
             empty: !business.booking_url,
         },
         menu: {
-            note: business.menu_url || nothing,
+            note: business.menu_url ? "Opens your menu link" : "Needs a menu link",
             edit: `${dashboard}/edit`,
             empty: !business.menu_url,
         },
         hours: {
-            note: hourRows.length ? `Shows "${openingLabel(hourRows)}"` : nothing,
+            note: hourRows.length ? "From your opening hours" : "Needs your opening hours",
             edit: `${dashboard}/hours`,
             empty: hourRows.length === 0,
         },
@@ -171,83 +196,109 @@ async function BioContent({ params }: PageProps) {
             edit: `${dashboard}/address`,
             empty: !location,
         },
+        // Both numbers are edited on Business profile now, so the
+        // row points there rather than at a field on this screen.
+        // Mockup 149: "Needs a phone number" / "Add in profile".
         call: {
-            note: business.phone || nothing,
+            note: business.phone ? "Opens their phone" : "Needs a phone number",
             edit: `${dashboard}/edit`,
+            editLabel: business.phone ? undefined : "Add in profile",
             empty: !business.phone,
         },
         whatsapp: {
-            note: business.whatsapp || "No number yet — add one below",
+            note: business.whatsapp ? "Opens a WhatsApp chat" : "Needs a WhatsApp number",
+            edit: `${dashboard}/edit`,
+            editLabel: business.whatsapp ? undefined : "Add in profile",
             empty: !business.whatsapp,
         },
         website: {
-            note: business.website_url || nothing,
+            note: business.website_url ? "Opens your own site" : "Needs a web address",
             edit: `${dashboard}/edit`,
             empty: !business.website_url,
         },
         review: {
-            note: business.google_review_url || nothing,
+            note: business.google_review_url ? "A nudge to review you" : "Needs a review link",
             edit: `${dashboard}/posters`,
             empty: !business.google_review_url,
         },
         photos: {
-            note: photoCount ? `${photoCount} photos, first 6 shown` : nothing,
+            note: photoCount ? "Your photos, six at a time" : "Needs at least one photo",
+            // Mockup 149 sends them to Photos to add one, rather than
+            // offering to edit a row that has nothing in it.
+            editLabel: photoCount ? undefined : "Add some",
             edit: `${dashboard}/photos`,
             empty: photoCount === 0,
         },
         socials: {
-            note: socialsOf(business).length
-                ? `${socialsOf(business).length} accounts`
-                : nothing,
+            note: socialsOf(business).length ? "Instagram and the rest" : "Needs a social account",
             edit: `${dashboard}/edit`,
             empty: socialsOf(business).length === 0,
         },
     };
 
+    // One count per section, and one per link of their own. A row
+    // with no taps this week is left out of both, so the editor can
+    // tell "none yet" from "none".
     const taps: Record<string, number> = {};
+    const linkTaps: Record<string, number> = {};
+
     for (const row of tapRows ?? []) {
-        taps[row.kind] = (taps[row.kind] ?? 0) + Number(row.taps ?? 0);
+        taps[row.kind] = (taps[row.kind] ?? 0) + 1;
+        if (row.link_id) linkTaps[row.link_id] = (linkTaps[row.link_id] ?? 0) + 1;
     }
 
     return (
         // No container of its own: the dashboard layout already sets
         // the width and the padding, and wrapping it again made this
         // page narrower than every other one.
-        <div className="text-brand-ink">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        Your page
-                    </p>
-                    <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-                        One link for your Instagram bio
-                    </h1>
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        Instagram gives you one link. This is the one to use: your offers, your
-                        stamp card, your hours, your menu and anything else worth a row, all on a
-                        page you arrange yourself. Change it here and it changes everywhere you
-                        have put the link.
-                    </p>
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        Every row counts what people tap, so you can see what they actually came
-                        for — and move it to the top.
-                    </p>
-                </div>
-            </div>
+        <div className="text-[#F4F0E6]">
+            {/* Mockup 149's top: the name of the screen and one
+                line saying what it is. The four paragraphs that were
+                here explained the feature to somebody who had already
+                found it. */}
+            {/* Mockup 59's top: the name of the screen at 48, one
+                line under it, and the way to see the real thing. */}
+            <h1 className="font-heading text-[32px] font-extrabold leading-[1.05] tracking-[-1px] lg:text-[48px]">
+                Your page
+            </h1>
 
-            <div className="mt-8">
-                <BioManager
+            <p className="mt-3 max-w-[874px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                One address for your Instagram bio, your posters and your tables. Everything
+                below is what people find on it.
+            </p>
+
+            <a
+                href={absoluteUrl(`/@${handle.handle}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex h-[52px] items-center justify-center rounded-full border-2 border-[#F4F0E6] px-[26px] font-heading text-[17px] font-extrabold text-[#F4F0E6]"
+            >
+                View my page
+            </a>
+
+            <div className="mt-6">
+                <PageEditor
                     businessId={businessId}
                     businessName={business.name}
                     bioUrl={absoluteUrl(`/@${handle.handle}`)}
-                    initialSections={arrangement(sectionRows)}
+                    bioLabel={`promotello.com/@${handle.handle}`}
+                    initialSections={offersPinned(arrangement(sectionRows), offerCount > 0)}
                     rows={rows}
                     links={links ?? []}
                     notice={noticeNow ?? ""}
                     noticeUntil={business.bio_notice_until ?? ""}
-                    whatsapp={business.whatsapp ?? ""}
                     accent={bioAccent(business.bio_accent)}
+                    hasLiveOffer={offerCount > 0}
+                    previewPage={previewPage}
+                    previewOffers={offers ?? []}
+                    previewCard={card}
+                    previewAddress={addressLines}
+                    previewDirections={directionsUrl(addressLines)}
+                    previewWhere={where}
+                    previewPageUrl={absoluteUrl(`/@${handle.handle}`)}
+                    previewHandle={handle.handle}
                     taps={taps}
+                    linkTaps={linkTaps}
                 />
             </div>
         </div>

@@ -317,6 +317,7 @@ async function QrContent({ params, searchParams }: PageProps) {
                     base={base}
                     posters={posters}
                     takenDown={takenDown}
+                    canManage={canManage}
                     restore={restoreQrCode}
                     planLine={
                         atFreeLimit

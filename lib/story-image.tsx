@@ -10,13 +10,16 @@ import { ImageResponse } from "next/og";
 //   post:  1080×1080, Instagram and Facebook feed posts
 //   og:    1200×630, link previews on WhatsApp, Facebook, X and iMessage
 
-export type ShareImageFormat = "story" | "post" | "og";
+export type ShareImageFormat = "story" | "post" | "og" | "place";
 
 type ShareImageContent = {
     eyebrow: string;
     headline: string;
     badge?: string;
     detail?: string;
+    // The business's own colour, for the one thing on a place's
+    // link preview that carries any.
+    accent?: string | null;
     business: string;
     url: string;
     imageUrl?: string | null;
@@ -49,6 +52,8 @@ const sizes: Record<ShareImageFormat, { width: number; height: number }> = {
     story: { width: 1080, height: 1920 },
     post: { width: 1080, height: 1080 },
     og: { width: 1200, height: 630 },
+    // A link preview is a link preview whatever it is of.
+    place: { width: 1200, height: 630 },
 };
 
 function Badge({ text, size }: { text: string; size: number }) {
@@ -137,6 +142,66 @@ function Post({ content }: { content: ShareImageContent }) {
     );
 }
 
+// A place's own link preview, following the page it links to
+// (mockups 142 to 144): cream, the name, and the offer in their
+// colour when one is on. No photograph across the left.
+//
+// Its own renderer. LinkPreview draws the other four -- the site, the
+// blog, an offer, a business listing -- and this brief is about the
+// place page.
+function PlaceLinkPreview({ content }: { content: ShareImageContent }) {
+    const accent = content.accent ?? BRAND_ACCENT;
+
+    return (
+        <div
+            style={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                fontFamily: "Bricolage Grotesque",
+                background: BRAND_PAPER,
+                color: BRAND_INK,
+                padding: 72,
+            }}
+        >
+            <div style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", fontSize: 64, fontWeight: 800, letterSpacing: -2 }}>
+                    {content.headline}
+                </div>
+
+                {content.detail && (
+                    <div style={{ display: "flex", fontSize: 30, marginTop: 18, color: "#4F4A42" }}>
+                        {content.detail}
+                    </div>
+                )}
+            </div>
+
+            {content.badge && (
+                <div
+                    style={{
+                        display: "flex",
+                        alignSelf: "flex-start",
+                        background: accent,
+                        color: BRAND_INK,
+                        borderRadius: 999,
+                        padding: "18px 34px",
+                        fontSize: 34,
+                        fontWeight: 800,
+                    }}
+                >
+                    {content.badge}
+                </div>
+            )}
+
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#4F4A42" }}>
+                on promotello.
+            </div>
+        </div>
+    );
+}
+
 function LinkPreview({ content }: { content: ShareImageContent }) {
     return (
         <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Bricolage Grotesque", background: BRAND_INK, color: BRAND_PAPER }}>
@@ -163,7 +228,15 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
 
 export async function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
     const element =
-        format === "post" ? <Post content={content} /> : format === "og" ? <LinkPreview content={content} /> : <Story content={content} />;
+        format === "post" ? (
+            <Post content={content} />
+        ) : format === "place" ? (
+            <PlaceLinkPreview content={content} />
+        ) : format === "og" ? (
+            <LinkPreview content={content} />
+        ) : (
+            <Story content={content} />
+        );
 
     return new ImageResponse(element, {
         ...sizes[format],

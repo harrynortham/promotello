@@ -258,7 +258,7 @@ Stripe prices are found by lookup key (`pro_monthly`, `growth_monthly` and so on
 
 ### Addresses
 
-- Bio links: `/@harbourgrind`, one per business, arranged by them at `/business/<id>/bio`. A handle they change keeps resolving, because it has been in a bio and on a poster.
+- Bio links: `/@harbourgrind`, one per business, arranged by them at `/business/<id>/page`. A handle they change keeps resolving, because it has been in a bio and on a poster.
 - Businesses: `/businesses/harbour-grind-harbourside-bristol-5d6ki4` (name, area, city, short id). Offers: `/offers/<business>-<title>-<id>`. The database sets these; old addresses (including `/businesses/<uuid>`) redirect permanently from `proxy.ts`.
 - Listing pages show every live city, or one when the city is in the address: `/offers/bristol`, `/explore/bristol/gloucester-road`, `/categories/bakeries/bristol`. Without one, visitors see the city they chose or the one they're in.
 

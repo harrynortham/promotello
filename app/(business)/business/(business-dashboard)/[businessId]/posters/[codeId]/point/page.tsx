@@ -181,7 +181,7 @@ async function PointItPage({ params }: PageProps) {
                             </span>
                             {!reviewReady && (
                                 <Link
-                                    href={`/business/${businessId}/bio`}
+                                    href={`/business/${businessId}/page`}
                                     className="mt-1 w-fit rounded-full bg-brand-accent px-3 py-1.5 font-heading text-[13px] font-extrabold text-[#151412] no-underline"
                                 >
                                     Add it

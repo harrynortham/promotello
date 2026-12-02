@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { FOUNDING_TRIAL_DAYS, FREE_LIVE_OFFER_LIMIT, TRIAL_DAYS, freeFor } from "../../lib/billing";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -111,6 +112,9 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
         tier: "pro",
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, state.freeBusinessId);
     const { data: program, error: madeIt } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -212,6 +216,9 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         tier: "pro",
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, state.freeBusinessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -243,12 +250,15 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         // shop page draws it through components/shop-blocks.tsx now,
         // which has no per-programme id to point at, so the heading is
         // what says the scan arrived somewhere.
+        // The card's band, which is how mockup 142 labels it: a small
+        // uppercase line, the same as every other section on the page.
+        // It was a heading when the shop page drew its own card block.
         await expect(
-            customer.getByRole("heading", { name: "Your stamp card" }),
+            customer.getByText("Stamp card", { exact: true }),
             "the scan finds the card",
         ).toBeVisible({ timeout: 60_000 });
 
-        await expect(customer.getByText(/on the house: a free flat white/)).toBeVisible();
+        await expect(customer.getByText("a free flat white", { exact: true })).toBeVisible();
 
         // Shut, and said so: the card keeps its holders and takes
         // nobody new, which is the thing a scan has to explain.
@@ -256,7 +266,7 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         await expect(customer.getByText(/keep every stamp they have/)).toBeVisible();
 
         // And no door that leads nowhere.
-        await expect(customer.getByRole("link", { name: "Start collecting" })).toHaveCount(0);
+        await expect(customer.getByRole("link", { name: "Start my card" })).toHaveCount(0);
         await expect(customer.getByRole("button", { name: "Join the stamp card" })).toHaveCount(0);
     } finally {
         await admin.from("qr_codes").delete().eq("code", code);

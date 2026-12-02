@@ -13,6 +13,9 @@ type FollowButtonProps = {
     initialFollowing: boolean;
     isSignedIn: boolean;
     size?: "sm" | "default";
+    // Mockup 142 makes Follow the main action on a place's page. The
+    // other screens that draw this keep the outline.
+    tone?: "outline" | "ink";
 };
 
 // Follow a business to get an email when it posts a new offer.
@@ -21,6 +24,7 @@ export function FollowButton({
     initialFollowing,
     isSignedIn,
     size = "default",
+    tone = "outline",
     // Where to come back to after signing in. The shop's page, where
     // one is known: /businesses/<id> still works and still redirects,
     // but it spends a hop on somebody who is already mid-task.

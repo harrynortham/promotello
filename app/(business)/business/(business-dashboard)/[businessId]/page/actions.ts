@@ -48,7 +48,7 @@ export async function saveArrangement(
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/bio`);
+    revalidatePath(`/business/${businessId}/page`);
     return {};
 }
 
@@ -81,7 +81,7 @@ export async function addLink(businessId: string, formData: FormData): Promise<R
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/bio`);
+    revalidatePath(`/business/${businessId}/page`);
     return {};
 }
 
@@ -91,7 +91,7 @@ export async function removeLink(businessId: string, linkId: string): Promise<Re
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/bio`);
+    revalidatePath(`/business/${businessId}/page`);
     return {};
 }
 
@@ -125,7 +125,7 @@ export async function moveLink(
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/bio`);
+    revalidatePath(`/business/${businessId}/page`);
     return {};
 }
 
@@ -162,6 +162,6 @@ export async function saveBioDetails(businessId: string, formData: FormData): Pr
 
     if (error) return { error: error.message };
 
-    revalidatePath(`/business/${businessId}/bio`);
+    revalidatePath(`/business/${businessId}/page`);
     return {};
 }

@@ -433,12 +433,12 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         { href: string; action: string; short?: string; answer?: string }
     > = {
         handle: {
-            href: `${base}/bio`,
+            href: `${base}/page`,
             action: "Change it",
             short: bioLink?.replace(/^https?:\/\//, "") ?? "Your address on Promotello",
             answer: bioLink?.replace(/^https?:\/\//, ""),
         },
-        colour: { href: `${base}/bio`, action: "Pick one", short: "It runs through your page." },
+        colour: { href: `${base}/page`, action: "Pick one", short: "It runs through your page." },
         logo: { href: `${base}/logo`, action: "Add it" },
         description: { href: `${base}/description`, action: "Write it" },
         place: {
@@ -558,7 +558,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         (weekRedemptions ?? 0) > 0 ||
         (weekFollowers ?? 0) > 0 ||
         Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0) > 0;
-
     const numbers = isLive && stepsLeft === 0 && hasNumbers ? (
                 <dl className="mt-8 grid gap-4 sm:grid-cols-3">
                     {[

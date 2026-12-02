@@ -4,6 +4,7 @@ import fs from "fs";
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 import { signInWithCode } from "../sign-in";
 import { NOTHING_DONE, setupSteps } from "../../lib/setup-steps";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -287,6 +288,9 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
             .select("id, title")
             .single();
 
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(admin, businessId!);
         const { data: program, error: stampCardError } = await admin
             .from("stamp_card_programs")
             .insert({

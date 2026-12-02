@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // A closed card gets one last lap: it fills, pays out once and is
 // finished, and the customer is handed the card the business runs now at
@@ -89,6 +90,9 @@ async function makeCard(
     businessId: string,
     { name, stampsRequired = 3, closed = false }: { name: string; stampsRequired?: number; closed?: boolean },
 ) {
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data, error } = await client
         .from("stamp_card_programs")
         .insert({

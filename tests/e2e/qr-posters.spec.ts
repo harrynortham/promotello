@@ -4,6 +4,7 @@ import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { codeFor } from "../sign-in";
 import { BRAND_INK } from "../../lib/brand";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -733,6 +734,9 @@ test("a poster can be made for the stamp card", async ({ page, request }) => {
         auth: { persistSession: false },
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, state.businessId);
     const { data: card } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -1050,6 +1054,9 @@ async function cardPoster() {
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
@@ -1299,6 +1306,9 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({

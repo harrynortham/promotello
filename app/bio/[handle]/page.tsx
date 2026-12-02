@@ -1,59 +1,24 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
+import { PlacePage, rightNow } from "@/components/place-page";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import {
-    FiArrowUpRight,
-    FiBookOpen,
-    FiCalendar,
-    FiGift,
-    FiGlobe,
-    FiMapPin,
-    FiLink,
-    FiMessageCircle,
-    FiPhone,
-    FiStar,
-    FiTag,
-} from "react-icons/fi";
 
-import { SubmitButton } from "@/components/submit-button";
-import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
-import { ExampleBadge } from "@/components/example-badge";
-import { PageViewTracker } from "@/components/page-view-tracker";
 import { BusinessClosedNotice } from "@/components/closed-notice";
-import { ScannedNote } from "@/components/scanned-note";
-import { ShopLogo } from "@/components/shop-logo";
-import { FollowButton } from "@/components/follow-button";
-import { Button } from "@/components/ui/button";
-import { OfferTicket } from "@/components/offer-ticket";
-import { FindUsBlock, StampCardBlock } from "@/components/shop-blocks";
-import { BioPhotos } from "@/components/bio-photos";
-import { BioTap } from "@/components/bio-tap";
-import { SocialLinks } from "@/components/social-links";
 import { addressParts, directionsUrl } from "@/lib/address";
-import { storedImage } from "@/lib/images";
-import { coverFor } from "@/lib/business-photos";
-import { cardLine } from "@/lib/stamp-card-state";
-import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
+import { readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
-import { previewLink } from "@/lib/previews";
 import { handlePath, offerPath } from "@/lib/slugs";
 import { worthIndexing } from "@/lib/indexing";
 import { businessJsonLd, breadcrumbJsonLd } from "@/lib/business-schema";
 import { getLiveCities } from "@/lib/cities";
-import { socialsOf } from "@/lib/social-links";
 import {
-    BIO_DEFAULT_ACCENT,
     arrangement,
     bioAccent,
-    inkOn,
     noticeShowing,
-    waUrl,
-    type BioKind,
+    offersPinned,
 } from "@/lib/bio-sections";
-import { openingLabel, type HoursRow } from "@/lib/business-hours";
+import { type HoursRow } from "@/lib/business-hours";
 import { createClient } from "@/utils/supabase/server";
 
 // The page a business puts in its Instagram bio.
@@ -239,422 +204,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // written to by name and has already been asked -- the form beside this
 // one is for a stranger who found the page, and asking somebody twice
 // is how you lose them on a phone.
-type BioOffer = {
-    id: string;
-    slug: string;
-    title: string;
-    discount: string;
-    // The line availabilityLine() builds: when it can be used, and who
-    // for. The tilted label on the ticket.
-    availability: string | null;
-};
-type BioCard = { id: string; stamps_required: number; reward: string };
-type BioLink = { id: string; label: string; url: string };
-type BioPhoto = { id: string; storage_path: string; caption: string | null };
-
-// The business plus the two lists that live in their own tables. Block
-// takes this rather than reaching for them itself, so it can stay a
-// plain switch over kinds.
-type BioPage = BioBusiness & { hours: HoursRow[]; photos: BioPhoto[] };
-
-// One kind of block. Everything optional, and everything able to render
-// nothing: a business can switch a section on and have nothing to put
-// in it yet, and that must be a quiet absence rather than an empty
-// heading or a row that goes nowhere.
-function Block({
-    kind,
-    business,
-    offers,
-    card,
-    cardClosedToNewMembers,
-    links,
-    directions,
-    addressLine,
-    notice,
-    accent,
-    onward,
-}: {
-    kind: BioKind;
-    business: BioPage;
-    offers: BioOffer[];
-    card: BioCard | null;
-    cardClosedToNewMembers: boolean;
-    links: BioLink[];
-    directions: string | null;
-    addressLine: string;
-    notice: string | null;
-    accent: string;
-    onward: (path: string) => string;
-}) {
-    switch (kind) {
-        case "notice":
-            return notice ? (
-                <p
-                    className="rounded-2xl border px-5 py-3 text-center text-sm font-medium leading-6"
-                    style={{ borderColor: `${accent}40`, backgroundColor: `${accent}10` }}
-                >
-                    {notice}
-                </p>
-            ) : null;
-
-        case "offers":
-            if (offers.length === 0) return null;
-
-            return (
-                <section className="flex flex-col gap-3">
-                    <h2 className="font-heading text-[22px] font-extrabold tracking-tight">
-                        On right now
-                    </h2>
-
-                    {offers.map((offer, index) => (
-                        <BioTap key={offer.id} businessId={business.id} kind="offers">
-                            <OfferTicket
-                                href={onward(offerPath(offer))}
-                                discount={offer.discount}
-                                title={offer.title}
-                                when={offer.availability}
-                                // One loud one. A shop with four offers
-                                // should have one thing to look at
-                                // rather than four things shouting.
-                                loud={index === 0}
-                                accent={accent}
-                                onAccentInk={inkOn(accent)}
-                            />
-                        </BioTap>
-                    ))}
-                </section>
-            );
-
-        case "stamp_card":
-            // Straight to the card rather than to the page it sits on.
-            // Somebody who pressed this was promised stamps.
-            return card ? (
-                <BioTap businessId={business.id} kind="stamp_card">
-                    <StampCardBlock
-                        required={card.stamps_required}
-                        reward={card.reward}
-                        href={onward(`/join/${card.id}`)}
-                        accent={accent}
-                        onAccentInk={inkOn(accent)}
-                        closedToNewMembers={cardClosedToNewMembers}
-                    />
-                </BioTap>
-            ) : null;
-
-        case "links":
-            return (
-                <>
-                    {links.map((link) => (
-                        <Action
-                            key={link.id}
-                            href={link.url}
-                            icon={FiLink}
-                            label={link.label}
-                            external
-                            accent={accent}
-                            businessId={business.id}
-                            tap="links"
-                            linkId={link.id}
-                        />
-                    ))}
-                </>
-            );
-
-        case "booking":
-            return business.booking_url ? (
-                <Action
-                    href={business.booking_url}
-                    icon={FiCalendar}
-                    label="Book with us"
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="booking"
-                />
-            ) : null;
-
-        case "menu":
-            return business.menu_url ? (
-                <Action
-                    href={business.menu_url}
-                    icon={FiBookOpen}
-                    label="See the menu"
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="menu"
-                />
-            ) : null;
-
-        case "hours":
-            // The table the header's badge is the summary of, and the
-            // address with it: both answer "can I go, and where".
-            return business.hours.length > 0 || addressLine ? (
-                <BioTap businessId={business.id} kind="hours">
-                    <FindUsBlock
-                        address={addressLine || null}
-                        directions={directions}
-                        hours={business.hours}
-                    />
-                </BioTap>
-            ) : null;
-
-        case "find_us":
-            // Nothing of its own: the Find us block carries the address
-            // and the directions, and a row saying the same thing above
-            // it is the page telling you twice.
-            return null;
-
-        case "call":
-            return business.phone ? (
-                <Action
-                    href={`tel:${business.phone.replace(/\s+/g, "")}`}
-                    icon={FiPhone}
-                    label="Call us"
-                    note={business.phone}
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="call"
-                />
-            ) : null;
-
-        case "whatsapp": {
-            const wa = business.whatsapp ? waUrl(business.whatsapp) : null;
-
-            return wa ? (
-                <Action
-                    href={wa}
-                    icon={FiMessageCircle}
-                    label="Message us on WhatsApp"
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="whatsapp"
-                />
-            ) : null;
-        }
-
-        case "website":
-            return business.website_url ? (
-                <Action
-                    href={business.website_url}
-                    icon={FiGlobe}
-                    label="Our website"
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="website"
-                />
-            ) : null;
-
-        case "review":
-            return business.google_review_url ? (
-                <Action
-                    href={business.google_review_url}
-                    icon={FiStar}
-                    label="Leave us a review"
-                    note="It takes a minute and it helps a lot"
-                    external
-                    accent={accent}
-                    businessId={business.id}
-                    tap="review"
-                />
-            ) : null;
-
-        case "photos":
-            return business.photos && business.photos.length > 0 ? (
-                <BioPhotos photos={business.photos} businessName={business.name} />
-            ) : null;
-
-        case "socials":
-            return socialsOf(business).length > 0 ? (
-                <div className="flex justify-center pt-1">
-                    <SocialLinks business={business} businessName={business.name} />
-                </div>
-            ) : null;
-    }
-}
-
-// What we drew up for them, marked as what it is. Never shown without
-// the token: an example offer on a page for a real café is something
-// somebody can walk in and ask for.
-//
-// Two rows in the same shape as Find us and Our website, because this
-// is a page of rows and an example that arrives as a slab of its own
-// reads as an advert dropped into one. The offer is here in words.
-// The card is not drawn: it is a card, it wants a phone around it, and
-// the preview page already puts it in one.
-function Examples({
-    offer,
-    reward,
-    stamps,
-    customerView,
-}: {
-    offer: string | null;
-    reward: string | null;
-    stamps: number;
-    // The preview page, which shows each of these the way somebody
-    // browsing the directory meets it.
-    customerView: string;
-}) {
-    if (!offer && !reward) return null;
-
-    return (
-        <section className="rounded-2xl border border-brand-ink/10 bg-white p-5">
-            <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink/55">
-                    What your page could carry
-                </p>
-                <ExampleBadge />
-            </div>
-
-            <div className="mt-4 flex flex-col gap-3">
-                {offer && (
-                    <Action
-                        href={`${customerView}#offer`}
-                        icon={FiTag}
-                        label="Your offer"
-                        note={offer}
-                    />
-                )}
-
-                {reward && (
-                    <Action
-                        href={`${customerView}#card`}
-                        icon={FiGift}
-                        label="Your stamp card"
-                        note={cardLine(stamps, reward)}
-                    />
-                )}
-            </div>
-
-            <p className="mt-4 text-sm leading-6 text-brand-ink/65">
-                Examples, not promises — we wrote them to show you the shape of it. Claim the page
-                and the words are yours.
-            </p>
-        </section>
-    );
-}
-
-function OneTap({
-    token,
-    businessName,
-    error,
-}: {
-    token: string;
-    businessName: string;
-    error: string | null;
-}) {
-    return (
-        <section className="rounded-2xl border border-brand-accent-text/25 bg-brand-accent/[0.04] p-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent-text">
-                Your page
-            </p>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight">
-                This one is yours, {businessName}
-            </h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-brand-ink/75">
-                We built it for you. Claim it and it&apos;s yours to change — your photos, your
-                words, an offer people claim on their phone. Free to claim and free to keep.
-            </p>
-
-            {error && (
-                <p className="mt-4 rounded-lg bg-white px-3 py-2 text-sm text-red-700">{error}</p>
-            )}
-
-            <form action={claimPreview} className="mt-5">
-                <input type="hidden" name="token" value={token} />
-                <input type="hidden" name="name" value={businessName} />
-
-                <SubmitButton pendingLabel="Claiming…" className="h-12 w-full text-base">
-                    Claim {businessName}
-                </SubmitButton>
-            </form>
-
-            <p className="mt-3 text-xs text-brand-ink/60">
-                Not your business? Nothing happens until you press it.
-            </p>
-        </section>
-    );
-}
-
-function Action({
-    href,
-    icon: Icon,
-    label,
-    note,
-    external = false,
-    lead = false,
-    accent = BIO_DEFAULT_ACCENT,
-    businessId,
-    tap,
-    linkId,
-}: {
-    href: string;
-    icon: typeof FiGift;
-    label: string;
-    note?: string | null;
-    external?: boolean;
-    lead?: boolean;
-    // Given on a bio row, left off everywhere else: the same component
-    // draws the rows on the claim panel, and those are not taps.
-    businessId?: string;
-    tap?: string;
-    linkId?: string;
-    accent?: string;
-}) {
-    const className = `flex items-center gap-3 rounded-2xl border px-5 py-4 transition ${
-        lead ? "border-transparent" : "border-brand-ink/12 bg-white hover:shadow-sm"
-    }`;
-
-    // Inline rather than a class, because it is a value from the
-    // database and Tailwind cannot compile a colour it has not seen.
-    const style = lead ? { backgroundColor: accent, color: inkOn(accent) } : undefined;
-
-    const inside = (
-        <>
-            <Icon
-                aria-hidden="true"
-                className="size-5 shrink-0"
-                style={lead ? undefined : { color: "inherit" }}
-            />
-            <span className="min-w-0 flex-1">
-                <span className="block font-semibold leading-6">{label}</span>
-                {note && (
-                    <span
-                        className="block text-sm leading-5"
-                        style={lead ? { opacity: 0.75 } : undefined}
-                        // Not a tint of white: on lime that disappears.
-                        // Inheriting the row's ink and dropping the
-                        // opacity reads on every one of the eight.
-                    >
-                        <span className={lead ? "" : "text-brand-ink/65"}>{note}</span>
-                    </span>
-                )}
-            </span>
-            <FiArrowUpRight aria-hidden="true" className="size-4 shrink-0 opacity-60" />
-        </>
-    );
-
-    const row = external ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
-            {inside}
-        </a>
-    ) : (
-        <Link href={href} className={className} style={style}>
-            {inside}
-        </Link>
-    );
-
-    if (!tap || !businessId) return row;
-
-    return (
-        <BioTap businessId={businessId} kind={tap} linkId={linkId}>
-            {row}
-        </BioTap>
-    );
-}
+// Named, because calling Date.now() straight from a render is an
+// impure call and the linter says so.
+// Mockup 144's two columns: the left tells you about the place, the
+// right is what you can do there. Every kind is in exactly one, so
+// nothing is hidden or doubled between the sizes.
 
 // A shell that prerenders, and the page inside it that cannot: the
 // handle is looked up on every request and the offers are read live.
@@ -717,7 +271,7 @@ async function BioContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("offers")
-            .select("id, slug, title, discount, availability")
+            .select("id, slug, title, discount, availability, expires_at")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
             .or(stillRunning(today))
@@ -770,9 +324,29 @@ async function BioContent({ params, searchParams }: PageProps) {
               .maybeSingle()
         : { data: null };
 
-    const sections = arrangement(sectionRows);
+    // A live offer sits at the top whatever the saved order says.
+    // The editor's row promises this ("always shown first when you
+    // have one"), so the page has to keep the promise.
+    const sections = offersPinned(arrangement(sectionRows), (offers ?? []).length > 0);
     const accent = bioAccent(business.bio_accent);
-    const notice = noticeShowing(business.bio_notice, business.bio_notice_until);
+    const now = rightNow();
+    const justJoined =
+        !business.description && (offers ?? []).length === 0 && !cards?.[0];
+    const notice = noticeShowing(business.bio_notice, business.bio_notice_until, new Date(now));
+    // The day it comes down, as somebody would say it: a weekday
+    // within the week, a date beyond it.
+    const noticeUntil = (() => {
+        if (!notice || !business.bio_notice_until) return null;
+
+        const ends = new Date(`${business.bio_notice_until}T12:00:00Z`);
+        if (Number.isNaN(ends.getTime())) return null;
+
+        const days = Math.round((ends.getTime() - now) / 86_400_000);
+
+        return days <= 6
+            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
+            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+    })();
 
     const location = business.business_locations?.[0] ?? null;
     const lines = addressParts(location);
@@ -786,6 +360,20 @@ async function BioContent({ params, searchParams }: PageProps) {
     // than showing a way in that would refuse them.
     const cardClosedToNewMembers =
         Boolean(card) && !(await businessHasPro(supabase, business.id).catch(() => true));
+
+    // Whether this visitor already holds one. Mockup 142's three
+    // states turn on this: somebody new is invited to start a card,
+    // somebody holding one is shown theirs, and nobody is ever
+    // offered a second.
+    const { data: held } = viewer && card
+        ? await supabase
+            .from("stamp_cards")
+            .select("id, stamps, finished_at")
+            .eq("program_id", card.id)
+            .eq("user_id", viewer.id)
+            .is("finished_at", null)
+            .maybeSingle()
+        : { data: null };
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
 
@@ -848,184 +436,42 @@ async function BioContent({ params, searchParams }: PageProps) {
     const tokenClaims = Boolean(
         exampleRows && (Array.isArray(exampleRows) ? exampleRows.length > 0 : true),
     );
-    // The first photo, or the colour cover we drew if there are none
-    // (lib/business-photos.ts). The query above has already dropped
-    // the paused ones and ordered by sort_order.
-    const cover = storedImage(
-        coverFor(photos ?? [], business, process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
-    );
     // Every link out carries where it came from, so the business can be
     // told whether its bio is worth the slot it takes up.
     const onward = (path: string) => `${path}?ref=bio`;
 
     return (
-        <main className="min-h-screen bg-brand-paper pb-16 text-brand-ink">
-            <PageViewTracker businessId={business.id} source="bio" />
-
-            {schema.map((entry, index) => (
-                <script
-                    key={index}
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
-                />
-            ))}
-
-            <div className="mx-auto w-full max-w-lg px-5">
-                {/* Somebody scanned a poster for something that has
-                    gone. The reason rides in on the address from
-                    proxy.ts, and this is where it gets answered -- the
-                    shop page moved to /@handle and left the note behind
-                    on the old one, so a scan arrived and nothing said
-                    anything. They are standing in the shop. */}
-                {endedReason && (
-                    <div className="mt-5">
-                        <ScannedNote reason={endedReason} businessName={business.name} />
-                    </div>
-                )}
-
-                {cover && (
-                    <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-2xl">
-                        <Image src={cover} alt="" fill sizes="(min-width: 640px) 32rem, 100vw" className="object-cover" />
-                    </div>
-                )}
-
-                <header className={`relative text-center ${cover ? "-mt-10" : "mt-10"}`}>
-                    {/* Fits, never crops, and falls back to initials
-                        (docs/restyle/mockups/06-shop-logo-rules.html).
-                        A wide logo used to lose its ends to a square
-                        crop, which for a shop whose logo is its name
-                        meant losing its name. */}
-                    <div className="flex justify-center">
-                        <ShopLogo name={business.name} logoUrl={business.logo_url} accent={accent} />
-                    </div>
-
-                    <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">
-                        {business.name}
-                    </h1>
-
-                    {/* Open or shut, beside what they are. The thing
-                        most people are checking, said before anything
-                        else about them. */}
-                    <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-brand-ink/65">
-                        {(hours ?? []).length > 0 && (
-                            <span
-                                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                style={{ backgroundColor: accent, color: inkOn(accent) }}
-                            >
-                                {openingLabel(hours ?? [])}
-                            </span>
-                        )}
-                        <span>
-                            {business.category}
-                            {where ? ` · ${where}` : ""}
-                        </span>
-                    </p>
-
-                    {business.description && (
-                        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-brand-ink/75">
-                            {truncate(business.description, 160)}
-                        </p>
-                    )}
-
-                    {/* Follow, and the way there. Not on an unclaimed
-                        page: there is nobody to follow yet, and the
-                        insert would be refused. */}
-                    {!unclaimed && (
-                        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                            <FollowButton
-                                businessId={business.id}
-                                initialFollowing={Boolean(follow)}
-                                isSignedIn={Boolean(viewer)}
-                                returnTo={handlePath(handle)}
-                            />
-
-                            {directions && (
-                                <Button
-                                    render={
-                                        <a href={directions} target="_blank" rel="noopener noreferrer" />
-                                    }
-                                    nativeButton={false}
-                                    variant="outline"
-                                >
-                                    <FiMapPin aria-hidden="true" />
-                                    Directions
-                                </Button>
-                            )}
-                        </div>
-                    )}
-                </header>
-
-                {/* Only on the link we sent them, and only with the
-                    token on it. The ordinary "is this your business?"
-                    panel is on the business page and belongs there: on
-                    a bio page it is a form shown to a customer, about a
-                    page they do not own, saying out loud that nobody
-                    has claimed it. */}
-                {unclaimed && tokenClaims && (
-                    <div className="mt-7 space-y-5">
-                        {/* The pitch before the ask: a mock-up of their
-                            own page beats any description of one. */}
-                        <Examples
-                            offer={examples.offer}
-                            reward={examples.reward}
-                            stamps={examples.stamps ?? DEFAULT_STAMPS}
-                            customerView={previewLink(offeredToken!, business.name)}
-                        />
-
-                        <OneTap
-                            token={offeredToken!}
-                            businessName={business.name}
-                            error={claimError ?? null}
-                        />
-                    </div>
-                )}
-
-                {/* Their arrangement, or the default when they have
-                    never touched it. Every block is optional and every
-                    one knows how to render nothing, so a page with one
-                    offer on it and nothing else is still a page. */}
-                <div className="mt-7 space-y-3">
-                    {sections
-                        .filter((section) => section.enabled)
-                        .map((section) => (
-                            <Block
-                                key={section.kind}
-                                kind={section.kind}
-                                business={page}
-                                offers={offers ?? []}
-                                card={card}
-                                cardClosedToNewMembers={cardClosedToNewMembers}
-                                links={links ?? []}
-                                directions={directions}
-                                addressLine={lines.join(", ")}
-                                notice={notice}
-                                accent={accent}
-                                onward={onward}
-                            />
-                        ))}
-                </div>
-
-                {/* Ours, at the bottom, the size of a credit. Anything
-                    louder and this stops being their page. */}
-                <p className="mt-10 text-center text-xs text-brand-muted">
-                    {/* Contact, not /report: Phase 8 builds the
-                        reports list and the admin action behind it,
-                        and until then this has to reach a person
-                        rather than a page that does nothing. The
-                        handle rides along so the message says which
-                        page it is about. */}
-                    <Link
-                        href={`/contact?about=${encodeURIComponent(handle)}`}
-                        className="hover:text-brand-ink/80"
-                    >
-                        Report this page
-                    </Link>
-                    {" · "}
-                    <Link href={onward(handlePath(handle))} className="hover:text-brand-accent-text">
-                        {business.name} on {siteName}
-                    </Link>
-                </p>
-            </div>
-        </main>
+        <PlacePage
+            business={business}
+            page={page}
+            sections={sections}
+            accent={accent}
+            now={now}
+            offers={offers ?? []}
+            card={card}
+            cardClosedToNewMembers={cardClosedToNewMembers}
+            held={held}
+            links={links ?? []}
+            lines={lines}
+            directions={directions}
+            where={where}
+            notice={notice}
+            noticeUntil={noticeUntil}
+            justJoined={justJoined}
+            viewer={viewer}
+            follow={follow}
+            handle={handle}
+            hours={hours ?? []}
+            photos={photos ?? []}
+            examples={examples}
+            schema={schema}
+            pageUrl={pageUrl}
+            offeredToken={offeredToken}
+            claimError={claimError}
+            endedReason={endedReason}
+            unclaimed={unclaimed}
+            tokenClaims={tokenClaims}
+            onward={onward}
+        />
     );
 }

@@ -131,3 +131,21 @@ export function cardLine(stampsRequired: number, reward: string) {
 
     return `Collect ${stampsRequired} ${stampsRequired === 1 ? "stamp" : "stamps"}, get ${lower}`;
 }
+
+// The one line under the stamps on a place's page, in the words
+// somebody would use rather than a score. cardLine() above says what
+// the card is worth; this says how far along it is.
+//
+// Tested on its own because it has already been lost once: the page
+// was rebuilt to mockup 142, every measurement was checked against
+// the mockup, and this sentence quietly went missing along the way.
+// Six e2e tests caught it, which is six times the cost of a unit one.
+export function stampCardLine(collected: number, required: number) {
+    const left = required - collected;
+
+    // "4 more and the next one's on the house" -- what is left, and
+    // what it is for. "6 of 10" on its own makes a person do the sums.
+    return left > 0
+        ? `${collected} of ${required}. ${left} more and the next one's on the house.`
+        : `${required} of ${required}. Ready to claim.`;
+}

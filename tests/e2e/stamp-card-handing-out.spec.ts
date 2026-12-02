@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 const admin = () =>
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -31,6 +32,9 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program, error } = await client
         .from("stamp_card_programs")
         .insert({ business_id: businessId, name, stamps_required: 7, reward: "A free coffee", is_active: true })
@@ -74,6 +78,9 @@ test("stopping and starting again, with the confirmations", async ({ page }) => 
 
         // With another card on offer, reopening is refused in words.
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", program!.id);
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(client, businessId);
         const { data: other } = await client
             .from("stamp_card_programs")
             .insert({ business_id: businessId, name: `${name} two`, stamps_required: 5, reward: "A free tea", is_active: true })
@@ -110,6 +117,9 @@ test("with nothing on offer, the closed cards are still there to hand out again"
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
@@ -185,6 +195,9 @@ test("handing a closed card out again revives the cards that finished on it", as
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
