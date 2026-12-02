@@ -706,7 +706,18 @@ export function PlacePage({
                         logoUrl={business.logo_url}
                         accent={accent}
                         statusLine={
-                            [(hours ?? []).length > 0 ? openingLabel(hours ?? []) : null, where]
+                            // Mockup 142 draws this as "Open till 5 ·
+                            // Gloucester Road", for a place whose name
+                            // already says it is a coffee shop. A
+                            // business that fits none of our categories
+                            // types their own words, and this line is
+                            // the only place a visitor reads them, so
+                            // what they are stays in it.
+                            [
+                                (hours ?? []).length > 0 ? openingLabel(hours ?? []) : null,
+                                business.category,
+                                where,
+                            ]
                                 .filter(Boolean)
                                 .join(" · ") || null
                         }

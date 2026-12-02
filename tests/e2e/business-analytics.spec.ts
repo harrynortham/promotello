@@ -22,7 +22,12 @@ test("views of the business page show up in its analytics", async ({ page, brows
     expect(error).not.toBeNull();
 
     await page.goto(`/business/${state.businessId}/how-its-going`);
-    await expect(page.getByText("What Promotello brought you")).toBeVisible();
-    const viewsTile = page.getByRole("group", { name: "Page views" });
-    await expect(viewsTile.locator("p").nth(0)).not.toHaveText("0");
+    // The page was redrawn: the summary card called "What Promotello
+    // brought you" is the demo's now, and how-its-going counts the
+    // same thing as a step on the way in.
+    const step = page.locator("div", { has: page.getByText("Saw your page", { exact: true }) }).last();
+    await expect(step).toBeVisible();
+    // The row is label, bar, number. The number is the last of them,
+    // and the visit above has to have landed in it.
+    await expect(step.locator("span").last()).not.toHaveText("0");
 });

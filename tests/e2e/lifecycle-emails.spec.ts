@@ -76,7 +76,7 @@ test.describe("business setup and trial emails", () => {
         expect(lifecycleEmail({ ...nudge, details: { ...profile, has_logo: false } }, "a@b.c")!.subject)
             .toMatch(/^Add your logo/);
         expect(lifecycleEmail({ ...nudge, details: profile }, "a@b.c")!.subject)
-            .toMatch(/^Add a cover photo/);
+            .toMatch(/^Add a photo/);
 
         // With the page finished, the offer is next. Sending it used to
         // sit here, and it is not a step any more: a page comes to us on

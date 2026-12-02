@@ -153,13 +153,14 @@ function setupSteps(businessId: string, hasPro: boolean, hasStampCard = false): 
         },
         {
             // Still keyed "cover" so a business that ticked this off
-            // does not have it come back. What it asks has changed:
-            // the cover is the first photo now (20270415090000), so
-            // the step is whether they have given us a picture of the
-            // place at all.
+            // does not have it come back. What it asks has changed
+            // twice: the cover became the first photo
+            // (20270415090000), and then the page stopped having a
+            // cover at all. The step is whether they have given us a
+            // picture of the place.
             key: "cover",
             label: "Add a photo",
-            why: "The first one goes across the top of your page, and it is the first thing they look at. The rest fill the gallery underneath.",
+            why: "Somebody deciding whether to walk in wants to see the place first. They sit together on your page, three across.",
             path: `${base}/photos`,
             action: "Add a photo",
         },
