@@ -9,7 +9,7 @@ import { getVisitorContext } from "@/lib/visitor";
 import { createClient } from "@/utils/supabase/server";
 
 import { byNextReward, getStampCards } from "./stamp-cards/cards";
-import { StampCardTile } from "./stamp-cards/stamp-card-tile";
+import { StampCard } from "@/components/stamp-card";
 import {
     FollowRow,
     GrabbedOffer,
@@ -160,8 +160,24 @@ async function CustomerDashboardContent() {
 
             {cards.length > 0 ? (
                 <div className="flex flex-col gap-3.5">
+                    {/* The card itself, which is what 81 draws -- the
+                        same component the customer opens, not a row
+                        standing in for it. */}
                     {cards.map((card) => (
-                        <StampCardTile key={card.id} card={card} />
+                        <StampCard
+                            key={card.id}
+                            businessName={card.business?.name ?? "Your card"}
+                            logoUrl={card.business?.logo_url ?? null}
+                            stampsRequired={card.stampsRequired}
+                            reward={card.reward}
+                            stamps={card.stamps}
+                            colour={card.cardColour}
+                            header={card.cardHeader}
+                            accent={card.cardAccent}
+                            stampIcon={card.stampIcon}
+                            qr={false}
+                            href={`/dashboard/stamp-cards#${card.programId}`}
+                        />
                     ))}
                 </div>
             ) : (
