@@ -377,60 +377,55 @@ export function EditOfferLoading() {
 
 // The business's own details: a card of tabbed fields, and the card the
 // directory shows beside it.
+// The shape mockups 60 and 150 draw, not the one the page used to
+// have: panels on the shell with no paper card, a heading at 48, and
+// the setup column beside them. docs/DASHBOARD-PAGES.md -- a
+// skeleton that is a different page is a flash of the wrong layout.
 export function BusinessProfileLoading() {
     return (
-        <div className="text-brand-ink">
-            <div>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="w-full">
-                        <Skeleton className="h-5 w-40 rounded-lg" />
-                        <Skeleton className="mt-3 h-10 w-64 max-w-full rounded-lg" />
-                        <Skeleton className="mt-4 h-5 w-[26rem] max-w-full rounded-lg" />
-                    </div>
+        <div className="text-[#F4F0E6]">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="w-full">
+                    <Skeleton className="h-11 w-[22rem] max-w-full rounded-2xl lg:h-[52px]" />
+                    <Skeleton className="mt-3 h-5 w-[30rem] max-w-full rounded-lg" />
+                </div>
+                <Skeleton className="h-[52px] w-44 shrink-0 rounded-full" />
+            </div>
 
-                    <Skeleton className="h-11 w-44 shrink-0 rounded-lg" />
+            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="flex flex-col gap-4">
+                    {/* The basics, Your link, Your colour, Where to
+                        find you, Ways to reach you, Social media, and
+                        the three kept elsewhere. Seven panels, deepest
+                        first, which is the order they come in. */}
+                    {[220, 150, 150, 260, 320, 260, 240].map((height, index) => (
+                        <div
+                            key={index}
+                            className="rounded-[24px] bg-[#24221F] p-6"
+                            style={{ minHeight: height }}
+                        >
+                            <Skeleton className="h-7 w-48 rounded-lg" />
+
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                <Skeleton className="h-[52px] rounded-[14px]" />
+                                <Skeleton className="h-[52px] rounded-[14px]" />
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-                <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
-                        {/* Profile, Photos, Location, Hours. Only the
-                            chosen one is a pill on the loaded page, and
-                            four skeletons on this track would just read
-                            as one long bar. */}
-                        <div className="flex w-full flex-wrap gap-1 rounded-full bg-brand-ink/5 p-1">
-                            <div className="h-9 w-20 rounded-full bg-white shadow-sm" />
-                        </div>
+                <div className="hidden flex-col gap-3 lg:flex">
+                    <Skeleton className="h-4 w-24 rounded" />
 
-                        <div className="mt-8 space-y-6">
-                            {[1, 2].map((field) => (
-                                <div key={field} className="space-y-2">
-                                    <Skeleton className="h-4 w-28 rounded-lg" />
-                                    <Skeleton className="h-12 w-full rounded-lg" />
-                                </div>
-                            ))}
+                    <div className="rounded-[24px] bg-[#24221F] p-6">
+                        <Skeleton className="h-7 w-56 rounded-lg" />
 
-                            <div className="space-y-2">
-                                <Skeleton className="h-4 w-24 rounded-lg" />
-                                <Skeleton className="h-24 w-full rounded-lg" />
-                            </div>
-
-                            {[1, 2, 3].map((field) => (
-                                <div key={field} className="space-y-2">
-                                    <Skeleton className="h-4 w-32 rounded-lg" />
-                                    <Skeleton className="h-12 w-full rounded-lg" />
-                                </div>
+                        <div className="mt-4 flex flex-col gap-2.5">
+                            {Array.from({ length: 8 }, (_, index) => (
+                                <Skeleton key={index} className="h-5 w-full rounded" />
                             ))}
                         </div>
-
-                        <Skeleton className="mt-8 h-12 w-full rounded-lg" />
                     </div>
-
-                    <aside>
-                        <Skeleton className="h-4 w-44 rounded-lg" />
-                        <Skeleton className="mt-3 h-72 w-full rounded-2xl" />
-                        <Skeleton className="mt-3 h-4 w-full rounded-lg" />
-                        <Skeleton className="mt-2 h-4 w-3/4 rounded-lg" />
-                    </aside>
                 </div>
             </div>
         </div>

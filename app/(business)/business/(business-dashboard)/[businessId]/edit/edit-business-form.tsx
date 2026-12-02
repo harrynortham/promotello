@@ -17,19 +17,28 @@ import { BusinessCard } from "@/components/business-card";
 import { SOCIAL_NETWORKS, socialHandle, socialUrl } from "@/lib/social-links";
 import { CategorySelect, OTHER_CATEGORY } from "@/components/category-select";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { FiExternalLink, FiImage, FiUpload } from "react-icons/fi";
+import { FiCheckCircle, FiChevronRight, FiExternalLink, FiUpload } from "react-icons/fi";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+    AREA,
+    FIELD,
+    Field,
+    HINT,
+    PANEL,
+    Pair,
+    Panel,
+    PanelHeading,
+} from "@/components/profile-form-parts";
+import { ProfileSaveBar } from "@/components/profile-save-bar";
 import { BusinessProfileLoading } from "@/components/dashboard-skeletons";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, invalidProps } from "@/components/field-error";
 import { LocationFields } from "@/components/location-fields";
 import { storedImage } from "@/lib/images";
-import { WEEK, formatHour, type HoursRow } from "@/lib/business-hours";
+import { WEEK, formatHour, openingLabel, type HoursRow } from "@/lib/business-hours";
 import type { CityOption } from "@/lib/locations";
 import {
     locationShape,
@@ -203,6 +212,8 @@ export default function EditBusinessForm({
         business: Business;
         location: Location | null;
         hours: HoursRow[];
+        photoCount: number;
+        hasLiveOffer: boolean;
         handle: string | null;
     } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -219,6 +230,8 @@ export default function EditBusinessForm({
                 { data: businessData, error: businessError },
                 locationResult,
                 hoursResult,
+                offersResult,
+                photosResult,
                 handleResult,
             ] =
                 await Promise.all([
@@ -246,6 +259,19 @@ export default function EditBusinessForm({
                         .eq("business_id", businessId)
                         .order("day_of_week", { ascending: true }),
 
+                    // Only the count: the row below the logo says how
+                    // many there are and sends them to Photos to change
+                    // them.
+                    supabase
+                        .from("offers")
+                        .select("id", { count: "exact", head: true })
+                        .eq("business_id", businessId)
+                        .eq("approval_status", "approved"),
+                    supabase
+                        .from("business_photos")
+                        .select("id", { count: "exact", head: true })
+                        .eq("business_id", businessId)
+                        .is("plan_paused_at", null),
                     supabase
                         .from("business_handles")
                         .select("handle")
@@ -271,6 +297,8 @@ export default function EditBusinessForm({
                 business: businessData,
                 location: locationResult.data,
                 hours: (hoursResult.data ?? []) as HoursRow[],
+                photoCount: photosResult.count ?? 0,
+                hasLiveOffer: (offersResult.count ?? 0) > 0,
                 handle: handleResult.data?.handle ?? null,
             });
             setIsLoading(false);
@@ -315,6 +343,8 @@ function BusinessForm({
     business: initialBusiness,
     location,
     hours,
+    photoCount,
+    hasLiveOffer,
     handle,
 }: {
     businessId: string;
@@ -322,6 +352,8 @@ function BusinessForm({
     business: Business;
     location: Location | null;
     hours: HoursRow[];
+    photoCount: number;
+    hasLiveOffer: boolean;
     // Their address on Promotello, the one that goes in a bio.
     handle: string | null;
 }) {
@@ -329,6 +361,13 @@ function BusinessForm({
 
     const business = initialBusiness;
     const [saved, setSaved] = useState(false);
+
+    // What the two rows below the logo say they hold. The hours line
+    // is openingLabel()'s, which is the one the public page uses, so
+    // the two cannot disagree.
+    const hoursLine = hours.length ? openingLabel(hours) : "Not set yet";
+    const photoLine = photoCount === 1 ? "1 photo" : `${photoCount} photos`;
+
     const [errorMessage, setErrorMessage] = useState("");
     const [categoryNames, setCategoryNames] = useState<Map<string, string>>(new Map());
 
@@ -339,7 +378,8 @@ function BusinessForm({
         setError,
         setValue,
         watch,
-        formState: { errors, isSubmitting: isSaving },
+        reset,
+        formState: { errors, isSubmitting: isSaving, dirtyFields },
     } = useForm<Values, unknown, Output>({
         resolver: location ? zodResolver(withLocation(cities)) : zodResolver(withoutLocation),
         defaultValues: {
@@ -393,6 +433,21 @@ function BusinessForm({
     }, []);
 
     const draft = useWatch({ control });
+
+    // The eight the mockup lists, worked out from this form's own
+    // values so a box ticks the moment the field is filled rather
+    // than on the next load. "First offer" is the one thing here the
+    // form does not hold, so it is left to the page that does.
+    const setup = [
+        { label: "Logo", done: Boolean(business.logo_url) },
+        { label: "What you're known for", done: Boolean(draft.description?.trim()) },
+        { label: "Where to find you", done: Boolean(draft.addressLine1?.trim()) },
+        { label: "When you're open", done: hours.length > 0 },
+        { label: "A photo", done: photoCount > 0 },
+        { label: "Handle", done: Boolean(draft.handle?.trim()) },
+        { label: "Colour", done: Boolean(draft.bioAccent) },
+        { label: "First offer", done: hasLiveOffer },
+    ];
 
     const preview: ListingBusiness = {
         id: businessId,
@@ -524,338 +579,187 @@ function BusinessForm({
         }
 
         setSaved(true);
+
+        // The bar counts what is dirty, and a successful save makes
+        // nothing dirty. Without this it keeps saying "1 change not
+        // saved" over a change that is in the database.
+        reset(values, { keepValues: true });
+
         router.refresh();
     }
 
     return (
-        <div className="text-brand-ink">
+        <div className="text-[#F4F0E6]">
             <div>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            Business settings
-                        </p>
-
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+                        {/* Mockup 60's top: the name of the screen at 48,
+                            one line under it. */}
+                        <h1 className="font-heading text-[32px] font-extrabold leading-[1.05] tracking-[-1px] lg:text-[48px]">
                             Business profile
                         </h1>
-
-                        <p className="mt-3 max-w-2xl text-brand-ink/65">
-                            This is where customers land from your link, your offers
-                            and your posters. What you put here is what they
-                            read while they decide whether to come in &mdash; the
-                            card beside it is how you look to them.
+                        <p className="mt-3 max-w-[874px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                            The facts about your place. They feed your page, your posters and your
+                            stamp card.
                         </p>
                     </div>
-
-                    {business.slug && (
-                        <div className="shrink-0">
-                            <Button
-                                render={
-                                    <Link
-                                        href={`/businesses/${business.slug}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    />
-                                }
-                                nativeButton={false}
-                                variant="outline"
-                                size="lg"
-                            >
-                                <FiExternalLink aria-hidden="true" />
-                                View profile page
-                            </Button>
-                        </div>
-                    )}
+                    {/* Mockup 60: the outlined pill beside the heading,
+                        pointing at the page itself rather than the old
+                        directory listing. */}
+                    <a
+                        href={handle ? `/@${handle}` : `/businesses/${business.slug ?? ""}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex h-[52px] flex-none items-center justify-center rounded-full border-2 border-[#F4F0E6] px-[26px] font-heading text-[17px] font-extrabold text-[#F4F0E6]"
+                    >
+                        View my page
+                    </a>
                 </div>
 
-                <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <Card className="border-brand-ink/10">
-                        <CardContent className="p-6 sm:p-8">
+                <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
                             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
-                                <Tabs defaultValue="profile">
-                                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-full bg-brand-ink/5 p-1">
-                                        <TabsTrigger value="profile" className="flex-none rounded-full px-4 py-2 data-active:bg-white data-active:shadow-sm">
-                                            Profile
-                                            {tabHasError("profile") && (
-                                                <span aria-hidden="true" className="size-1.5 rounded-full bg-destructive" />
-                                            )}
-                                        </TabsTrigger>
+                                {/* Mockup 60, in its order. No tabs: one
+                                    column of panels, and the save bar at
+                                    the foot of the screen rather than the
+                                    foot of the form. */}
+                                <Panel>
+                                    <PanelHeading>The basics</PanelHeading>
 
-                                        <TabsTrigger value="photos" className="flex-none rounded-full px-4 py-2 data-active:bg-white data-active:shadow-sm">
-                                            Photos
-                                        </TabsTrigger>
-
-                                        {location && (
-                                            <TabsTrigger value="location" className="flex-none rounded-full px-4 py-2 data-active:bg-white data-active:shadow-sm">
-                                                Location
-                                                {tabHasError("location") && (
-                                                    <span aria-hidden="true" className="size-1.5 rounded-full bg-destructive" />
-                                                )}
-                                            </TabsTrigger>
-                                        )}
-
-                                        <TabsTrigger value="hours" className="flex-none rounded-full px-4 py-2 data-active:bg-white data-active:shadow-sm">
-                                            Hours
-                                        </TabsTrigger>
-                                    </TabsList>
-
-                                    <TabsContent value="photos" keepMounted className="mt-6 space-y-6">
-                                        <p className="text-sm leading-6 text-brand-ink/70">
-                                            Your logo and cover photo are cropped and
-                                            saved on their own pages, so save any other
-                                            changes here first.
-                                        </p>
-
-                                {/* The logo has its own page, with cropping, and saves on its own. */}
-                                <div className="flex items-center gap-4">
-                                    {storedImage(business.logo_url) ? (
-                                        <Image
-                                            src={storedImage(business.logo_url)!}
-                                            alt={`${business.name} logo`}
-                                            width={64}
-                                            height={64}
-                                            className="size-16 rounded-xl border border-brand-ink/10 object-cover"
-                                        />
-                                    ) : (
-                                        <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-brand-paper text-2xl font-semibold text-brand-ink/40">
-                                            {business.name.charAt(0).toUpperCase()}
-                                        </span>
-                                    )}
-
-                                    <div className="min-w-0 space-y-1.5">
-                                        <p className="text-sm font-medium">Business logo</p>
-                                        <Button
-                                            render={<Link href={`/business/${businessId}/logo?from=edit`} />}
-                                            nativeButton={false}
-                                            variant="outline"
-                                            size="sm"
+                                    <Pair>
+                                        <Field
+                                            id="businessName"
+                                            label="Business name"
+                                            error={
+                                                <FieldError
+                                                    id="businessName-error"
+                                                    message={errors.businessName?.message}
+                                                />
+                                            }
                                         >
-                                            <FiUpload aria-hidden="true" />
-                                            {business.logo_url ? "Change logo" : "Add logo"}
-                                        </Button>
-                                        <p className="text-xs text-brand-ink/65">
-                                            Saved on its own page, so save any other changes here first.
-                                        </p>
-                                    </div>
-                                </div>
+                                            <input
+                                                id="businessName"
+                                                maxLength={160}
+                                                className={FIELD}
+                                                {...register("businessName")}
+                                                {...invalidProps("businessName-error", errors.businessName)}
+                                            />
+                                        </Field>
 
-                                {/* The cover is not uploaded here, or
-                                    anywhere of its own: it is the
-                                    first photo (20270415090000). This
-                                    points at the one screen that
-                                    decides it rather than offering a
-                                    second way to set it. */}
-                                <div className="min-w-0 space-y-1.5">
-                                    <p className="text-sm font-medium">Cover photo</p>
-
-                                    <Button
-                                        render={<Link href={`/business/${businessId}/photos`} />}
-                                        nativeButton={false}
-                                        variant="outline"
-                                        size="sm"
-                                    >
-                                        <FiImage aria-hidden="true" />
-                                        Go to Photos
-                                    </Button>
-
-                                    <p className="text-xs text-brand-ink/65">
-                                        Your cover is your first photo. Change the order on Photos
-                                        and the top of your page changes with it.
-                                    </p>
-                                </div>
-
-                                    </TabsContent>
-
-                                    <TabsContent value="profile" keepMounted className="mt-6 space-y-5">
-                                <div className="space-y-2">
-                                    <Label htmlFor="businessName">Business name</Label>
-
-                                    <Input
-                                        id="businessName"
-                                        maxLength={160}
-                                        {...register("businessName")}
-                                        {...invalidProps("businessName-error", errors.businessName)}
-                                    />
-                                    <FieldError id="businessName-error" message={errors.businessName?.message} />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="category">Category</Label>
-
-                                    <CategorySelect
-                                        id="category"
-                                        name="category"
-                                        allowOther
-                                        defaultValue={
-                                            business.category_id ??
-                                            (business.category ? OTHER_CATEGORY : null)
-                                        }
-                                        registration={register("category")}
-                                        invalid={invalidProps("category-error", errors.category)}
-                                    />
-                                    <FieldError id="category-error" message={errors.category?.message} />
+                                        <Field
+                                            id="category"
+                                            label="Category"
+                                            hint="Not listed? Pick Other and tell us in a few words."
+                                            error={
+                                                <FieldError
+                                                    id="category-error"
+                                                    message={errors.category?.message}
+                                                />
+                                            }
+                                        >
+                                            <CategorySelect
+                                                id="category"
+                                                name="category"
+                                                allowOther
+                                                className={FIELD}
+                                                defaultValue={
+                                                    business.category_id ??
+                                                    (business.category ? OTHER_CATEGORY : null)
+                                                }
+                                                registration={register("category")}
+                                                invalid={invalidProps("category-error", errors.category)}
+                                            />
+                                        </Field>
+                                    </Pair>
 
                                     {draft.category === OTHER_CATEGORY && (
-                                        <div className="space-y-2 pt-2">
-                                            <Label htmlFor="otherCategory">
-                                                Tell us in a few words what you do
-                                            </Label>
-
-                                            <Input
+                                        <Field
+                                            id="otherCategory"
+                                            label="Tell us in a few words what you do"
+                                            error={
+                                                <FieldError
+                                                    id="otherCategory-error"
+                                                    message={errors.otherCategory?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
                                                 id="otherCategory"
-                                                placeholder="e.g. tattoo studio, car garage, nursery"
+                                                maxLength={60}
+                                                className={FIELD}
                                                 {...register("otherCategory")}
-                                                {...invalidProps(
-                                                    "otherCategory-error",
-                                                    errors.otherCategory,
-                                                )}
+                                                {...invalidProps("otherCategory-error", errors.otherCategory)}
                                             />
-                                            <FieldError
-                                                id="otherCategory-error"
-                                                message={errors.otherCategory?.message}
-                                            />
-
-                                            <p className="text-sm text-brand-ink/65">
-                                                Your page says this until we add a category for
-                                                you.
-                                            </p>
-                                        </div>
+                                        </Field>
                                     )}
-                                </div>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="description">Description</Label>
-
-                                    <Textarea
+                                    <Field
                                         id="description"
-                                        rows={5}
-                                        maxLength={5000}
-                                        {...register("description")}
-                                    />
-                                </div>
-
-                                {/* The one link a business can put in
-                                    an Instagram bio, where only one is
-                                    allowed. Shown before the website,
-                                    because this is the one we are
-                                    asking them to use. */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="handle">Your link</Label>
-
-                                    <div className="flex items-stretch">
-                                        <span className="inline-flex items-center rounded-l-lg border border-r-0 border-input bg-muted/40 px-3 text-sm text-brand-ink/70">
-                                            promotello.com/@
-                                        </span>
-                                        <Input
-                                            id="handle"
-                                            className="rounded-l-none"
-                                            autoCapitalize="none"
-                                            spellCheck={false}
-                                            placeholder="yourshop"
-                                            {...register("handle")}
-                                            {...invalidProps("handle-error", errors.handle)}
+                                        label="Description"
+                                        hint="What you sell, what you're known for, and why someone should come in."
+                                        error={
+                                            <FieldError
+                                                id="description-error"
+                                                message={errors.description?.message}
+                                            />
+                                        }
+                                    >
+                                        <textarea
+                                            id="description"
+                                            rows={4}
+                                            maxLength={600}
+                                            className={AREA}
+                                            {...register("description")}
+                                            {...invalidProps("description-error", errors.description)}
                                         />
-                                    </div>
-                                    <FieldError id="handle-error" message={errors.handle?.message} />
+                                    </Field>
+                                </Panel>
 
-                                    <p className="text-xs leading-5 text-brand-ink/70">
-                                        Put it in your Instagram bio: your offers, your card, the
-                                        menu and the way to you, on one page.{" "}
-                                        {handle && (
+                                <Panel>
+                                    <PanelHeading>Your link</PanelHeading>
+
+                                    <Field
+                                        id="handle"
+                                        label="Your link"
+                                        hint="The address in your Instagram bio and behind every poster."
+                                        error={
+                                            <FieldError id="handle-error" message={errors.handle?.message} />
+                                        }
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                id="handle"
+                                                className={FIELD}
+                                                {...register("handle")}
+                                                {...invalidProps("handle-error", errors.handle)}
+                                            />
+
                                             <a
-                                                href={`/@${handle}`}
+                                                href={`/@${draft.handle || handle}`}
                                                 target="_blank"
-                                                rel="noreferrer"
-                                                className="underline underline-offset-4 hover:text-brand-accent-text"
+                                                rel="noopener noreferrer"
+                                                className="flex h-[52px] flex-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-[#F4F0E6]"
                                             >
                                                 See yours
                                             </a>
-                                        )}
-                                        {handle ? " " : ""}
-                                        Change it whenever you like — the old one keeps working.
-                                    </p>
-                                </div>
+                                        </div>
+                                    </Field>
+                                </Panel>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="website">Website</Label>
+                                <Panel>
+                                    <PanelHeading>Your colour</PanelHeading>
 
-                                    <Input
-                                        id="website"
-                                        type="url"
-                                        placeholder="https://example.com"
-                                        {...register("website")}
-                                        {...invalidProps("website-error", errors.website)}
-                                    />
-                                    <FieldError id="website-error" message={errors.website?.message} />
-                                </div>
-
-                                {/* On the link-in-bio page these are
-                                    buttons. Empty simply draws no
-                                    button, so nothing has to be filled
-                                    in for the page to work. */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="menuUrl">Menu link</Label>
-
-                                    <Input
-                                        id="menuUrl"
-                                        type="url"
-                                        placeholder="https://example.com/menu"
-                                        {...register("menuUrl")}
-                                        {...invalidProps("menuUrl-error", errors.menuUrl)}
-                                    />
-                                    <FieldError id="menuUrl-error" message={errors.menuUrl?.message} />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="bookingUrl">Booking link</Label>
-
-                                    <Input
-                                        id="bookingUrl"
-                                        type="url"
-                                        placeholder="https://example.com/book"
-                                        {...register("bookingUrl")}
-                                        {...invalidProps("bookingUrl-error", errors.bookingUrl)}
-                                    />
-                                    <FieldError id="bookingUrl-error" message={errors.bookingUrl?.message} />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="phone">Phone number</Label>
-
-                                    <Input
-                                        id="phone"
-                                        type="tel"
-                                        placeholder="0117 496 0123"
-                                        {...register("phone")}
-                                        {...invalidProps("phone-error", errors.phone)}
-                                    />
-                                    <FieldError id="phone-error" message={errors.phone?.message} />
-                                    <p className="text-xs leading-5 text-brand-ink/70">
-                                        A Call button on your link-in-bio page. Never put in an email.
-                                    </p>
-                                </div>
-
-                                {/* Moved here from Your page: it is not
-                                    something about the page, it is
-                                    something about the business, and it
-                                    draws the stamp card and the posters
-                                    too. Same column, same eight. */}
-                                <fieldset className="space-y-2">
-                                    <legend className="text-sm font-medium">Your colour</legend>
-
-                                    <p className="text-xs leading-5 text-brand-ink/70">
+                                    <p className={HINT}>
                                         Used on your offers, your stamp card and your posters.
                                     </p>
 
-                                    <div className="flex flex-wrap gap-2 pt-1">
+                                    <div className="flex flex-wrap gap-2">
                                         {BIO_ACCENTS.map((option) => (
                                             <label
                                                 key={option.hex}
-                                                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
+                                                className={`flex cursor-pointer items-center gap-2 rounded-full border-2 px-3 py-2 text-[15px] font-semibold ${
                                                     watch("bioAccent") === option.hex
-                                                        ? "border-brand-ink/30 bg-brand-paper"
-                                                        : "border-brand-ink/12"
+                                                        ? "border-[#F4F0E6] text-[#F4F0E6]"
+                                                        : "border-[#4A463F] text-[#A8A39A]"
                                                 }`}
                                             >
                                                 <input
@@ -863,7 +767,9 @@ function BusinessForm({
                                                     value={option.hex}
                                                     checked={watch("bioAccent") === option.hex}
                                                     onChange={() =>
-                                                        setValue("bioAccent", option.hex, { shouldDirty: true })
+                                                        setValue("bioAccent", option.hex, {
+                                                            shouldDirty: true,
+                                                        })
                                                     }
                                                     className="sr-only"
                                                 />
@@ -876,234 +782,408 @@ function BusinessForm({
                                             </label>
                                         ))}
                                     </div>
-                                </fieldset>
+                                </Panel>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="whatsapp">WhatsApp number</Label>
+                                <Panel>
+                                    <PanelHeading>Where to find you</PanelHeading>
 
-                                    <Input
-                                        id="whatsapp"
-                                        type="tel"
-                                        placeholder="07700 900123"
-                                        {...register("whatsapp")}
-                                        {...invalidProps("whatsapp-error", errors.whatsapp)}
-                                    />
-                                    <FieldError id="whatsapp-error" message={errors.whatsapp?.message} />
-                                    <p className="text-xs leading-5 text-brand-ink/70">
-                                        Adds a WhatsApp button to your page.
-                                    </p>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactEmail">Contact email</Label>
-
-                                    <Input
-                                        id="contactEmail"
-                                        type="email"
-                                        {...register("contactEmail")}
-                                        {...invalidProps("contactEmail-error", errors.contactEmail)}
-                                    />
-                                    <FieldError id="contactEmail-error" message={errors.contactEmail?.message} />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="googleReviewUrl">Google review link</Label>
-
-                                    <Input
-                                        id="googleReviewUrl"
-                                        type="url"
-                                        placeholder="https://g.page/r/…/review"
-                                        {...register("googleReviewUrl")}
-                                        {...invalidProps("googleReviewUrl-error", errors.googleReviewUrl)}
-                                    />
-                                    <FieldError id="googleReviewUrl-error" message={errors.googleReviewUrl?.message} />
-
-                                    <p className="text-xs leading-5 text-brand-ink/70">
-                                        In Google Business Profile, choose &ldquo;Ask for
-                                        reviews&rdquo; and copy the link. On Pro, customers who
-                                        recently visited are asked to leave you a review.
-                                    </p>
-                                </div>
-
-                                {/* Most of these places put more into
-                                    their Instagram than into any
-                                    website, and somebody who has just
-                                    found them wants to see the room
-                                    before they go. */}
-                                <div className="space-y-3 border-t border-brand-ink/10 pt-6">
-                                    <div>
-                                        <h3 className="font-medium text-brand-ink">Social media</h3>
-                                        <p className="mt-1 text-xs leading-5 text-brand-ink/70">
-                                            Shown on your page so customers can see what
-                                            you&apos;re up to. Your handle is enough — or paste
-                                            the link.
-                                        </p>
-                                    </div>
-
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        {SOCIAL_NETWORKS.map((network) => (
-                                            <div key={network.key} className="space-y-2">
-                                                <Label htmlFor={network.key}>{network.label}</Label>
-
-                                                <Input
-                                                    id={network.key}
-                                                    placeholder={network.placeholder}
-                                                    maxLength={200}
-                                                    {...register(network.key as keyof Output)}
-                                                    {...invalidProps(
-                                                        `${network.key}-error`,
-                                                        errors[network.key as keyof typeof errors],
-                                                    )}
-                                                />
-
+                                    <Pair>
+                                        <Field
+                                            id="locationName"
+                                            label="Location name"
+                                            error={
                                                 <FieldError
-                                                    id={`${network.key}-error`}
-                                                    message={
-                                                        errors[network.key as keyof typeof errors]
-                                                            ?.message as string | undefined
-                                                    }
+                                                    id="locationName-error"
+                                                    message={errors.locationName?.message}
                                                 />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                                    </TabsContent>
+                                            }
+                                        >
+                                            <input
+                                                id="locationName"
+                                                className={FIELD}
+                                                {...register("locationName")}
+                                                {...invalidProps("locationName-error", errors.locationName)}
+                                            />
+                                        </Field>
 
-                                    {location && (
-                                        <TabsContent value="location" keepMounted className="mt-6 space-y-5">
-                                            <p className="text-sm leading-6 text-brand-ink/70">
-                                                This location appears on your public business profile.
-                                            </p>
+                                    </Pair>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="locationName">Location name</Label>
-
-                                        <Input id="locationName" maxLength={120} {...register("locationName")} />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="addressLine1">
-                                            Address line 1
-                                        </Label>
-
-                                        <Input
+                                    <Pair>
+                                        <Field
                                             id="addressLine1"
-                                            maxLength={200}
-                                            {...register("addressLine1")}
-                                            {...invalidProps("addressLine1-error", errors.addressLine1)}
-                                        />
-                                        <FieldError id="addressLine1-error" message={errors.addressLine1?.message} />
-                                    </div>
+                                            label="Address line 1"
+                                            error={
+                                                <FieldError
+                                                    id="addressLine1-error"
+                                                    message={errors.addressLine1?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="addressLine1"
+                                                placeholder="Street address"
+                                                className={FIELD}
+                                                {...register("addressLine1")}
+                                                {...invalidProps("addressLine1-error", errors.addressLine1)}
+                                            />
+                                        </Field>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="addressLine2">
-                                            Address line 2
-                                        </Label>
+                                        <Field
+                                            id="addressLine2"
+                                            label="Address line 2"
+                                            error={
+                                                <FieldError
+                                                    id="addressLine2-error"
+                                                    message={errors.addressLine2?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="addressLine2"
+                                                placeholder="Optional"
+                                                className={FIELD}
+                                                {...register("addressLine2")}
+                                                {...invalidProps("addressLine2-error", errors.addressLine2)}
+                                            />
+                                        </Field>
+                                    </Pair>
 
-                                        <Input id="addressLine2" maxLength={200} {...register("addressLine2")} />
-                                    </div>
-
+                                    {/* The mockup draws Location name, Postcode
+                                        and two address lines. A location also
+                                        has to name a real town and area, or a
+                                        trigger refuses it (docs/MULTI-CITY.md),
+                                        and the postcode is checked against the
+                                        area -- so all three are drawn together
+                                        by the component that does that check,
+                                        below the address rather than beside the
+                                        location name. */}
+                                    {location && (
+                                    // LocationFields is drawn for the
+                                    // paper card it was written for, and
+                                    // is shared with the setup flow and
+                                    // admin. Restyled from out here
+                                    // rather than changed, so the other
+                                    // two keep what they have.
+                                    <div className="flex flex-col gap-4 [&_a]:text-[#C8F53C] [&_input]:h-[52px] [&_input]:w-full [&_input]:rounded-[14px] [&_input]:border-0 [&_input]:bg-[#F4F0E6] [&_input]:px-4 [&_input]:text-[16px] [&_input]:text-[#151412] [&_label]:text-[14px] [&_label]:font-semibold [&_label]:text-[#F4F0E6] [&_p]:text-[13px] [&_p]:text-[#A8A39A] [&_select]:h-[52px] [&_select]:w-full [&_select]:rounded-[14px] [&_select]:border-0 [&_select]:bg-[#F4F0E6] [&_select]:px-4 [&_select]:text-[16px] [&_select]:text-[#151412]">
                                     <LocationFields
                                         cities={cities}
-                                        defaults={{ city: location.city, area: location.region, postalCode: location.postal_code }}
-                                        fields={{ city: register("city"), region: register("region"), postalCode: register("postalCode") }}
+                                        defaults={{ city: location.city, area: location.region }}
+                                        fields={{
+                                            city: register("city"),
+                                            region: register("region"),
+                                            postalCode: register("postalCode"),
+                                        }}
                                         errors={errors}
                                     />
-                                        </TabsContent>
+                                    </div>
                                     )}
 
-                                    {/* Hours have their own page and save on their own. */}
-                                    <TabsContent value="hours" keepMounted className="mt-6 space-y-5">
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <p className="text-sm leading-6 text-brand-ink/65">
-                                            Saved on their own page, so save any other changes here first.
-                                        </p>
-                                    </div>
+                                    <p className={HINT}>Shown on your page, with directions.</p>
+                                </Panel>
 
-                                    <Button
-                                        render={<Link href={`/business/${businessId}/hours?from=edit`} />}
-                                        nativeButton={false}
-                                        variant="outline"
-                                        size="sm"
-                                    >
-                                        {hours.length ? "Change hours" : "Set hours"}
-                                    </Button>
-                                </div>
+                                <Panel>
+                                    <PanelHeading>Ways to reach you</PanelHeading>
 
-                                {hours.length ? (
-                                    <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[8rem_1fr]">
-                                        {WEEK.map(({ dayOfWeek, name }) => {
-                                            const day = hours.find((row) => row.day_of_week === dayOfWeek);
-                                            return (
-                                                <div key={dayOfWeek} className="contents">
-                                                    <dt className="font-medium">{name}</dt>
-                                                    <dd className="text-brand-ink/70">
-                                                        {!day
-                                                            ? "Not set"
-                                                            : day.is_closed || !day.opens_at || !day.closes_at
-                                                                ? "Closed"
-                                                                : `${formatHour(day.opens_at)} to ${formatHour(day.closes_at)}`}
-                                                    </dd>
-                                                </div>
-                                            );
-                                        })}
-                                    </dl>
-                                ) : (
-                                    <p className="rounded-xl bg-brand-paper px-4 py-3 text-sm text-brand-ink/70">
-                                        Not set yet.
-                                    </p>
+                                    <Pair>
+                                        <Field
+                                            id="phone"
+                                            label="Phone number"
+                                            hint="Adds a Call button to your page. Never put in an email."
+                                            error={
+                                                <FieldError
+                                                    id="phone-error"
+                                                    message={errors.phone?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="phone"
+                                                placeholder="0117 496 0123"
+                                                className={FIELD}
+                                                {...register("phone")}
+                                                {...invalidProps("phone-error", errors.phone)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="whatsapp"
+                                            label="WhatsApp number"
+                                            hint="Adds a WhatsApp button to your page."
+                                            error={
+                                                <FieldError
+                                                    id="whatsapp-error"
+                                                    message={errors.whatsapp?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="whatsapp"
+                                                placeholder="07700 900123"
+                                                className={FIELD}
+                                                {...register("whatsapp")}
+                                                {...invalidProps("whatsapp-error", errors.whatsapp)}
+                                            />
+                                        </Field>
+                                    </Pair>
+
+                                        <Field
+                                            id="contactEmail"
+                                            label="Contact email"
+                                            error={
+                                                <FieldError
+                                                    id="contactEmail-error"
+                                                    message={errors.contactEmail?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="contactEmail"
+                                                placeholder="hello@yourplace.co.uk"
+                                                className={FIELD}
+                                                {...register("contactEmail")}
+                                                {...invalidProps("contactEmail-error", errors.contactEmail)}
+                                            />
+                                        </Field>
+
+                                    <Pair>
+                                        <Field
+                                            id="website"
+                                            label="Website"
+                                            error={
+                                                <FieldError
+                                                    id="website-error"
+                                                    message={errors.website?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="website"
+                                                placeholder="https://example.com"
+                                                className={FIELD}
+                                                {...register("website")}
+                                                {...invalidProps("website-error", errors.website)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="menuUrl"
+                                            label="Menu link"
+                                            error={
+                                                <FieldError
+                                                    id="menuUrl-error"
+                                                    message={errors.menuUrl?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="menuUrl"
+                                                placeholder="https://example.com/menu"
+                                                className={FIELD}
+                                                {...register("menuUrl")}
+                                                {...invalidProps("menuUrl-error", errors.menuUrl)}
+                                            />
+                                        </Field>
+                                    </Pair>
+
+                                    <Pair>
+                                        <Field
+                                            id="bookingUrl"
+                                            label="Booking link"
+                                            error={
+                                                <FieldError
+                                                    id="bookingUrl-error"
+                                                    message={errors.bookingUrl?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="bookingUrl"
+                                                placeholder="https://example.com/book"
+                                                className={FIELD}
+                                                {...register("bookingUrl")}
+                                                {...invalidProps("bookingUrl-error", errors.bookingUrl)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="googleReviewUrl"
+                                            label="Google review link"
+                                            error={
+                                                <FieldError
+                                                    id="googleReviewUrl-error"
+                                                    message={errors.googleReviewUrl?.message}
+                                                />
+                                            }
+                                        >
+                                            <input
+                                                id="googleReviewUrl"
+                                                placeholder="https://g.page/r/.../review"
+                                                className={FIELD}
+                                                {...register("googleReviewUrl")}
+                                                {...invalidProps("googleReviewUrl-error", errors.googleReviewUrl)}
+                                            />
+                                        </Field>
+                                    </Pair>
+                                </Panel>
+
+                                <Panel>
+                                    <PanelHeading>Social media</PanelHeading>
+
+                                    <Pair>
+                                        {SOCIAL_NETWORKS.map((network) => (
+                                            <Field
+                                                key={network.key}
+                                                id={network.key}
+                                                label={network.label}
+                                                error={
+                                                    <FieldError
+                                                        id={`${network.key}-error`}
+                                                        message={errors[network.key as keyof typeof errors]?.message}
+                                                    />
+                                                }
+                                            >
+                                                <input
+                                                    id={network.key}
+                                                    placeholder={network.placeholder}
+                                                    className={FIELD}
+                                                    {...register(network.key as keyof Values)}
+                                                />
+                                            </Field>
+                                        ))}
+                                    </Pair>
+
+                                    <p className={HINT}>Your handle, or paste the link.</p>
+                                </Panel>
+
+                                {/* The three that are not fields: each has a
+                                    page of its own, and this says what is
+                                    there and offers the way to it. No cover
+                                    row -- the page has not had one since the
+                                    first photo took its place. */}
+                                <Panel>
+                                    <PanelHeading>Kept on their own pages</PanelHeading>
+
+                                    <ul className="flex flex-col">
+                                        {[
+                                            {
+                                                label: "Logo",
+                                                note: business.logo_url
+                                                    ? "Square works best."
+                                                    : "Square works best. No logo? We use your initials.",
+                                                href: `/business/${businessId}/logo`,
+                                            },
+                                            {
+                                                label: "Opening hours",
+                                                note: hoursLine,
+                                                href: `/business/${businessId}/hours`,
+                                            },
+                                            {
+                                                label: "Photos",
+                                                note: photoLine,
+                                                href: `/business/${businessId}/photos`,
+                                            },
+                                        ].map((row) => (
+                                            <li
+                                                key={row.label}
+                                                className="flex min-h-[72px] items-center gap-3 border-t border-[#3A3731] py-3 first:border-t-0"
+                                            >
+                                                <span className="flex min-w-0 flex-1 flex-col">
+                                                    <span className="text-[16px] font-semibold text-[#F4F0E6]">
+                                                        {row.label}
+                                                    </span>
+                                                    <span className="truncate text-[13px] text-[#A8A39A]">
+                                                        {row.note}
+                                                    </span>
+                                                </span>
+
+                                                <Link
+                                                    href={row.href}
+                                                    className="flex flex-none items-center gap-1 text-[15px] font-semibold text-[#F4F0E6]"
+                                                >
+                                                    Change
+                                                    <FiChevronRight aria-hidden="true" />
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Panel>
+                                {/* The error keeps the app's own message
+                                    style: mockup 60 does not draw a failed
+                                    save, and a red banner is what every
+                                    other screen uses (docs/restyle/DESIGN.md,
+                                    Messages). The saved and saving states
+                                    are the bar's, which is where the
+                                    mockup puts them. */}
+                                {errorMessage && (
+                                    <Alert kind="error">
+                                        <AlertTitle>Unable to save changes</AlertTitle>
+                                        <AlertDescription>{errorMessage}</AlertDescription>
+                                    </Alert>
                                 )}
-                                    </TabsContent>
-                                </Tabs>
 
-                            {errorMessage && (
-                                <Alert kind="error">
-                                    <AlertTitle>Unable to save changes</AlertTitle>
-
-                                    <AlertDescription>
-                                        {errorMessage}
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-
-                            {saved && (
-                                <Alert kind="success">
-                                    <AlertTitle>Changes saved</AlertTitle>
-
-                                    <AlertDescription>
-                                        Business details saved successfully.
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-
-                            <Button
-                                type="submit"
-                                disabled={isSaving}
-                                variant="default"
-                                size="lg"
-                                className="w-full"
-                            >
-                                {isSaving ? "Saving changes…" : "Save changes"}
-                            </Button>
+                                <ProfileSaveBar
+                                    changes={Object.keys(dirtyFields).length}
+                                    saving={isSaving}
+                                    saved={saved}
+                                    onDiscard={() => {
+                                        reset();
+                                        setSaved(false);
+                                        setErrorMessage("");
+                                    }}
+                                />
                         </form>
-                    </CardContent>
-                </Card>
 
-                    <aside className="lg:sticky lg:top-24">
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink/65">
-                            How customers see you
-                        </p>
+                    {/* Mockup 60's right-hand column. The checklist is
+                        the same eight steps Home draws, said shorter,
+                        and it is worked out from what is on this form
+                        rather than fetched again -- so ticking a box
+                        here is ticking it there. */}
+                    <aside className="flex flex-col gap-3 lg:sticky lg:top-6">
+                        <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
+                            Your setup
+                        </span>
 
-                        {/* Not a link: it's the card from the directory. */}
-                        <div className="pointer-events-none mt-3">
-                            <BusinessCard business={preview} />
-                        </div>
+                        <section className={PANEL}>
+                            <h2 className="font-heading text-[22px] font-extrabold tracking-[-0.4px] text-[#F4F0E6]">
+                                <span className="text-[#C8F53C]">
+                                    {setup.filter((step) => step.done).length} of {setup.length}
+                                </span>{" "}
+                                done.{" "}
+                                {setup.every((step) => step.done)
+                                    ? "All of it."
+                                    : setup.filter((step) => step.done).length >= setup.length - 2
+                                      ? "Nearly there."
+                                      : "Keep going."}
+                            </h2>
 
-                        <p className="mt-3 text-xs leading-5 text-brand-ink/65">
-                            Your card as a customer sees it. It updates as
-                            you type; the logo and cover photo save on their own
-                            pages.
+                            <ul className="flex flex-col gap-2.5">
+                                {setup.map((step) => (
+                                    <li key={step.label} className="flex items-center gap-3">
+                                        {step.done ? (
+                                            <FiCheckCircle
+                                                aria-hidden="true"
+                                                className="size-5 flex-none text-[#C8F53C]"
+                                            />
+                                        ) : (
+                                            <span
+                                                aria-hidden="true"
+                                                className="size-5 flex-none rounded-full border-2 border-dashed border-[#4A463F]"
+                                            />
+                                        )}
+
+                                        <span
+                                            className={`text-[16px] ${
+                                                step.done ? "text-[#F4F0E6]" : "text-[#A8A39A]"
+                                            }`}
+                                        >
+                                            {step.label}
+                                            {!step.done && " (to do)"}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+
+                        <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">
+                            Each finished step makes your page more useful to someone deciding
+                            whether to walk in.
                         </p>
                     </aside>
                 </div>
