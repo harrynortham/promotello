@@ -14,7 +14,8 @@ import { freeFor } from "@/lib/billing";
 import { trialOnOffer } from "@/lib/founding-places";
 import { CardsAtAGlance, type CardAtAGlance } from "./cards-at-a-glance";
 import { createClient } from "@/utils/supabase/server";
-import { StampCardHowItWorks } from "./how-it-works";
+import { CardsIssued } from "./cards-issued";
+import { HelpingPanels } from "./helping-panels";
 import { StampCardCardBuilder } from "./program-form";
 
 type PageProps = {
@@ -241,12 +242,10 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-col gap-2">
                         <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
-                            Reward your regulars
+                            Stamp card
                         </h1>
-                        <p className="max-w-2xl text-[15px] leading-[1.5] text-[#A8A39A]">
-                            A digital stamp card customers keep on their phone.
-                            Staff scan the customer&apos;s card to add a stamp,
-                            so nobody can stamp their own.
+                        <p className="max-w-2xl text-[17px] leading-[1.5] text-[#D9D4C8]">
+                            Reward the people who keep coming back.
                         </p>
                     </div>
 
@@ -255,19 +254,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         guide to its left — which is what the reversed row
                         is for. */}
                     <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row-reverse sm:items-center sm:gap-3">
-                        <StampCardHowItWorks />
 
-                        {/* For whoever is on the counter rather than on
-                            this page: one sheet, printed once, stuck up. */}
-                        <Button
-                            render={<Link href={`/staff-guide/${businessId}`} />}
-                            nativeButton={false}
-                            variant="ghost"
-                            size="lg"
-                        >
-                            <FiPrinter aria-hidden="true" />
-                            Print the staff guide
-                        </Button>
                     </div>
                 </div>
 
@@ -390,9 +377,8 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         <AlertDescription>
                             <p className="text-brand-ink/75">
                                 A poster aimed at the card puts it straight on a
-                                customer&rsquo;s phone while they are standing at the
-                                counter. Without one they have to find your page first,
-                                which is a longer walk and most people don&rsquo;t take it.
+                                customer&rsquo;s phone while they&rsquo;re paying. Without
+                                one they have to find your page first..
                             </p>
 
                             <Button
@@ -440,107 +426,42 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                 )}
 
                 {cardList.length > 0 && (
-                    <section id="issued" className="mt-10 scroll-mt-24">
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <h3 className="text-lg font-semibold">Stamp cards issued</h3>
-
-                                <p className="mt-1 max-w-2xl text-sm text-[#A8A39A]">
-                                    Every card a customer is carrying, on any of your
-                                    cards, with how far along it is. The code is what
-                                    they show you to be stamped.
-                                </p>
-                            </div>
-
-                            <p className="text-sm text-[#A8A39A]">
-                                {cardList.length} {cardList.length === 1 ? "card" : "cards"}
-                            </p>
-                        </div>
-
-                        <Card className="mt-4 border-[#3A3731]">
-                            <CardContent>
-                            <ul className="divide-y divide-brand-ink/10">
-                                {issuedPage.rows.map((card) => {
-                                    // The card it is on, which is not
-                                    // always the one being handed out:
-                                    // a business sees out every closed
-                                    // card its customers still hold.
-                                    const its = allCards.find((one) => one.id === card.program_id);
-                                    const finished = card.finished_at !== null;
-                                    const complete = !finished && card.stamps >= (its?.stamps_required ?? 0);
-
-                                    return (
-                                        <li
-                                            key={card.id}
-                                            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
-                                        >
-                                            <div className="flex flex-wrap items-center gap-3">
-                                                <span className="font-mono text-sm font-semibold tracking-[0.15em]">
-                                                    {card.card_code}
-                                                </span>
-
-                                                {complete && (
-                                                    <span className="rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-semibold text-brand-accent-text">
-                                                        Reward ready
-                                                    </span>
-                                                )}
-
-                                                {finished && (
-                                                    <span className="rounded-full bg-brand-ink/5 px-2.5 py-0.5 text-xs font-semibold text-[#A8A39A]">
-                                                        Finished
-                                                    </span>
-                                                )}
-
-                                                {/* Which of them it is on, once there is
-                                                    more than one to be on. */}
-                                                {allCards.length > 1 && its && (
-                                                    <span className="text-xs text-[#A8A39A]">{its.name}</span>
-                                                )}
-
-                                                {card.rewards_redeemed > 0 && (
-                                                    <span className="text-xs text-[#A8A39A]">
-                                                        {card.rewards_redeemed} redeemed
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#A8A39A]">
-                                                <span className="font-medium text-brand-ink">
-                                                    {card.stamps} of {its?.stamps_required ?? "?"} stamps
-                                                </span>
-
-                                                <span className="text-xs">
-                                                    Issued {new Date(card.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                                                </span>
-
-                                                {/* The card itself, and the stamp button with
-                                                    it: the same page their phone's QR opens. */}
-                                                <Button
-                                                    render={<Link href={`/stamp/${card.card_code}`} />}
-                                                    nativeButton={false}
-                                                    variant="outline"
-                                                    size="sm"
-                                                >
-                                                    Show card
-                                                </Button>
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                                </ul>
-
+                    <section id="issued" className="scroll-mt-24">
+                        <CardsIssued
+                            total={cardList.length}
+                            cards={issuedPage.rows.map((card) => ({
+                                id: card.id,
+                                card_code: card.card_code,
+                                stamps: card.stamps,
+                                rewards_redeemed: card.rewards_redeemed,
+                                created_at: card.created_at,
+                                finished_at: card.finished_at,
+                                required:
+                                    allCards.find((one) => one.id === card.program_id)
+                                        ?.stamps_required ?? 0,
+                            }))}
+                            pager={
                                 <Pager
                                     label="Stamp cards issued"
                                     basePath={basePath}
                                     param="issued"
                                     page={issuedPage.page}
                                     totalPages={issuedPage.totalPages}
-                                    keep={collectingPage.page > 1 ? `&collecting=${collectingPage.page}` : ""}
+                                    keep={
+                                        collectingPage.page > 1
+                                            ? `&collecting=${collectingPage.page}`
+                                            : ""
+                                    }
                                 />
-                            </CardContent>
-                        </Card>
+                            }
+                        />
                     </section>
                 )}
+
+                {/* Mockup 151: how it works and the printed sheet, at
+                    the foot of the page rather than behind a button in
+                    its header. */}
+                <HelpingPanels businessId={businessId} />
             </div>
         </div>
     );
