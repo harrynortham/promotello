@@ -160,26 +160,27 @@ test("signed in, the menu ends with who you are and a way to your place", async 
     await owner.close();
 });
 
-test("on a phone, the customer area carries a row of pills for its pages", async ({ browser }) => {
+test("on a phone, the customer area carries a bar of tabs for its pages", async ({ browser }) => {
     const page = await (
         await browser.newContext({ storageState: CUSTOMER_AUTH, viewport: { width: 390, height: 844 } })
     ).newPage();
 
     await page.goto("/dashboard");
-    const pills = page.getByRole("navigation", { name: "Your account pages" });
-    await expect(pills.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
 
-    await pills.getByRole("link", { name: "My vouchers" }).click();
+    // Mockup 75: a fixed bar at the foot, where this used to be a row
+    // of pills under the heading.
+    const tabs = page.getByRole("navigation", { name: "Your things" }).filter({ visible: true });
+
+    await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+
+    await tabs.getByRole("link", { name: "Offers" }).click();
     await page.waitForURL("**/dashboard/redemptions");
 
     // Only the page you're on, even though everything is under /dashboard.
-    await expect(pills.locator('[aria-current="page"]')).toHaveCount(1);
-    await expect(pills.getByRole("link", { name: "My vouchers" })).toHaveAttribute("aria-current", "page");
+    await expect(tabs.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(tabs.getByRole("link", { name: "Offers" })).toHaveAttribute("aria-current", "page");
 
-    // Off the right of a narrow screen, so it is scrolled into view.
-    const box = (await pills.getByRole("link", { name: "My vouchers" }).boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await page.close();
 });
 
 test("on a desktop the row is left to the account menu", async ({ browser }) => {

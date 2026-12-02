@@ -118,9 +118,12 @@ function Bell({ unread, here }: { unread: number; here: boolean }) {
             // The count is in the label rather than left to the badge,
             // which is decoration: a screen reader should hear what is
             // waiting, not that there is a dot.
+            // The same words the avatar menu uses on the business
+            // side, so one contract covers both: "3 unread
+            // notifications" rather than two ways of saying it.
             aria-label={
                 unread > 0
-                    ? `Notifications, ${unread} unread`
+                    ? `Notifications, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`
                     : "Notifications"
             }
             className={cn(
@@ -133,6 +136,7 @@ function Bell({ unread, here }: { unread: number; here: boolean }) {
             {unread > 0 && (
                 <span
                     aria-hidden="true"
+                    data-slot="unread-dot"
                     className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] bg-[#151412] px-1 text-[11px] font-semibold text-[#F4F0E6]"
                 >
                     {unread > 99 ? "99+" : unread}
