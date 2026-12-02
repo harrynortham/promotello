@@ -49,7 +49,14 @@ export default function DashboardLayout({
 
     return (
         <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
-            <CustomerNav />
+            {/* The nav reads the current path to say which tab you
+                are on, which is only known at request time. Streaming
+                it keeps the rest of the shell prerenderable; without
+                this every page under /dashboard fails the production
+                build, which `npm run dev` never shows. */}
+            <Suspense fallback={<div className="h-[76px]" />}>
+                <CustomerNav />
+            </Suspense>
 
             {/* The tabs are fixed over the foot of a phone, so the page
                 keeps their height clear below it: 52 of tab, 12 of

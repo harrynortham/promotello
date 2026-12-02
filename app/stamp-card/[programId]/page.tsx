@@ -162,7 +162,13 @@ export default function StampCardCardPage(props: PageProps) {
 
     return (
         <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
-            <CustomerNav />
+            {/* Streamed for the reason app/dashboard/layout.tsx
+                gives: the nav reads the current path, which is only
+                known at request time, and a bare one fails the
+                production build. */}
+            <Suspense fallback={<div className="h-[76px]" />}>
+                <CustomerNav />
+            </Suspense>
 
             <div
                 className="flex-1 px-6 pt-4 sm:px-10 sm:pt-8"

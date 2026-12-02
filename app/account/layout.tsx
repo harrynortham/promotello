@@ -9,6 +9,15 @@ import { createClient } from "@/utils/supabase/server";
 import { initialsFor } from "@/lib/user-profile";
 
 // Signed-in area: keep it out of search results.
+// Every page in here is one person's own account, read from their
+// cookie: there is nothing to prerender and nothing that could be
+// shared if there were. Saying so once here beats a Suspense boundary
+// around each page's data access, and without it the production build
+// fails on these routes -- which `npm run dev` never shows.
+// "instant = false" and not dynamic = "force-dynamic": this project
+// builds with cacheComponents, which refuses that older switch.
+export const instant = false;
+
 export const metadata: Metadata = {
     robots: { index: false, follow: false },
 };

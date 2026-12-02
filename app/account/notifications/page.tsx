@@ -1,9 +1,14 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 // notifications moved. The brief asks for a redirect here rather than a
 // deleted path, because these addresses are in sent emails and in
 // help articles -- which is the exception docs/VOICE.md and the
 // no-redirects rule both allow for.
-export default function Moved() {
+export default async function Moved() {
+    // Under a layout that needs the signed-in person, so there
+    // is nothing here to prerender.
+    await connection();
+
     redirect("/account/emails");
 }

@@ -13,6 +13,14 @@ import Link from "next/link";
 // these four live in You instead (/account, "Privacy and data" and
 // the help links on it).
 
+// Read once when the module loads, not on every render, for the
+// reason components/site/footers.tsx gives at its own YEAR: Next
+// refuses to prerender a page holding an unstable value. This footer
+// repeated that mistake and broke `npm run build` on every page
+// carrying it; the e2e suite runs against `npm run dev`, so nothing
+// caught it.
+const YEAR = new Date().getFullYear();
+
 const LINKS = [
     { href: "/help", label: "Help" },
     { href: "/contact", label: "Contact" },
@@ -24,7 +32,7 @@ export function CustomerFooter() {
     return (
         <footer className="mt-auto hidden flex-wrap items-center justify-between gap-x-5 border-t border-[#E4DFD3] px-6 pt-1.5 sm:px-10 lg:flex">
             <span className="inline-flex min-h-11 items-center text-[14px] text-[#4F4A42]">
-                Promotello, {new Date().getFullYear()}
+                Promotello, {YEAR}
             </span>
 
             <nav aria-label="Help and legal" className="flex flex-wrap gap-x-[18px]">
