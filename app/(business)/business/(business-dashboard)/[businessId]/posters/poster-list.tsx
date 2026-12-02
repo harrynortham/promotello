@@ -75,7 +75,15 @@ function Thumb({ layout }: { layout: string }) {
     );
 }
 
-function Poster({ poster, base }: { poster: PosterRow; base: string }) {
+function Poster({
+    poster,
+    base,
+    canManage,
+}: {
+    poster: PosterRow;
+    base: string;
+    canManage: boolean;
+}) {
     return (
         <li className="flex flex-col gap-3 border-t border-[#3A3731] py-[18px]">
             <div className="flex flex-wrap items-center gap-4">
@@ -121,15 +129,25 @@ function Poster({ poster, base }: { poster: PosterRow; base: string }) {
                 <Link href={`${base}/${poster.id}/print`} className={LEAD}>
                     Print it again
                 </Link>
-                <Link href={`${base}/${poster.id}/point`} className={QUIET}>
-                    Point it somewhere else
-                </Link>
-                <Link href={`${base}/${poster.id}/look`} className={QUIET}>
-                    Change the look
-                </Link>
-                <Link href={`${base}/${poster.id}/down`} className={QUIET}>
-                    Take it down
-                </Link>
+                {/* Printing one again is any member's job: they are
+                    the ones at the printer. Changing where it points,
+                    how it looks or whether it exists is the owner's,
+                    and the routes behind these already turn a member
+                    away -- so drawing them was offering a door that
+                    does not open. */}
+                {canManage && (
+                    <>
+                        <Link href={`${base}/${poster.id}/point`} className={QUIET}>
+                            Point it somewhere else
+                        </Link>
+                        <Link href={`${base}/${poster.id}/look`} className={QUIET}>
+                            Change the look
+                        </Link>
+                        <Link href={`${base}/${poster.id}/down`} className={QUIET}>
+                            Take it down
+                        </Link>
+                    </>
+                )}
             </div>
         </li>
     );
@@ -141,6 +159,7 @@ export function PosterList({
     takenDown,
     planLine,
     restore,
+    canManage,
 }: {
     base: string;
     posters: PosterRow[];
@@ -148,6 +167,8 @@ export function PosterList({
     // The plan's own words when the limit is reached, or null.
     planLine: { title: string; body: string } | null;
     restore: (formData: FormData) => Promise<void>;
+    // Owner or admin. A member prints; they do not rearrange.
+    canManage: boolean;
 }) {
     // The mockup draws two columns because both have something in
     // them. With no plan line and nothing taken down, a 40% empty
@@ -166,7 +187,7 @@ export function PosterList({
 
                     <ul className="m-0 flex list-none flex-col p-0">
                         {posters.map((poster) => (
-                            <Poster key={poster.id} poster={poster} base={base} />
+                            <Poster key={poster.id} poster={poster} base={base} canManage={canManage} />
                         ))}
                     </ul>
                 </section>
