@@ -219,35 +219,47 @@ test.describe.serial("Growth plan", () => {
         const owner = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await owner.goto(`/business/${businessId}/automations`);
 
-        // The words and the reward live behind "Change the words"
-        // now: each automation is a <details> that starts closed.
-        await owner.locator("#welcome").getByText("Change the words").click();
-        await owner.locator("#welcome-reward").fill("E2E free cookie");
-        // The switch is labelled by the automation now, not by what
-        // switching it does. Clicked only when it is off: a click is
-        // a toggle, and turning an already-on automation off is how
-        // this test quietly stopped issuing anything.
+        // The switch is a submit button in a form of its own: it
+        // posts, the page re-renders, and anything typed into the
+        // form beside it is gone. So it goes first, before the words.
         const welcomeSwitch = owner
             .locator("#welcome")
             .getByRole("switch", { name: "Welcome new followers" });
 
-        // Disabled while the business is not on Growth, and a click
-        // on a disabled switch waits for the whole test timeout and
-        // then says "Test ended", which names nothing.
         await expect(welcomeSwitch, "the welcome switch is usable on Growth").toBeEnabled({
             timeout: 15_000,
         });
 
         if ((await welcomeSwitch.getAttribute("aria-checked")) !== "true") {
             await welcomeSwitch.click();
+            await expect(welcomeSwitch).toHaveAttribute("aria-checked", "true", {
+                timeout: 15_000,
+            });
         }
 
-        // The form posts whatever the switch is showing, so if it did
-        // not go on, Save writes "off" and the failure lands four
-        // steps later as a missing voucher.
-        await expect(welcomeSwitch).toHaveAttribute("aria-checked", "true");
+        // Then the words and the reward, which live behind "Change
+        // the words": each automation is a <details> that starts shut.
+        await owner.locator("#welcome").getByText("Change the words").click();
+        await owner.locator("#welcome-reward").fill("E2E free cookie");
         await owner.locator("#welcome").getByRole("button", { name: "Save" }).click();
-        await expect(owner.locator("#welcome").getByText("Saved.")).toBeVisible({ timeout: 10_000 });
+        // Not "Saved." -- the switch's own form shows that too, so it
+        // is already on screen and the assertion passes before this
+        // save has been anywhere. Wait for the row itself.
+        await expect
+            .poll(
+                async () => {
+                    const { data } = await admin()
+                        .from("business_automations")
+                        .select("reward")
+                        .eq("business_id", businessId)
+                        .eq("kind", "welcome")
+                        .maybeSingle();
+
+                    return data?.reward ?? null;
+                },
+                { timeout: 15_000, message: "the reward the owner typed" },
+            )
+            .toBe("E2E free cookie");
 
         // What the form actually saved. Without this the next
         // assertion is "no gift" and gives no reason.
