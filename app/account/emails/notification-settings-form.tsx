@@ -283,12 +283,7 @@ export default function NotificationSettingsForm({
                             )}
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
-                            <p className="text-sm text-muted-foreground">
-                                {hasChanges
-                                    ? "Unsaved changes."
-                                    : "Nothing to save."}
-                            </p>
+                        <div className="flex flex-wrap items-center gap-4 border-t border-[#E4DFD3] pt-4">
 
                             <Button
                                 size="lg"
@@ -298,6 +293,12 @@ export default function NotificationSettingsForm({
                             >
                                 {isSaving ? "Saving…" : "Save"}
                             </Button>
+
+                            <p className="m-0 text-[14px] text-[#4F4A42]">
+                                {hasChanges
+                                    ? "Unsaved changes."
+                                    : "Nothing to save."}
+                            </p>
                         </div>
                     </form>
                 </CardContent>
@@ -339,7 +340,8 @@ export default function NotificationSettingsForm({
                         render={<Link href="/business/dashboard" />}
                         nativeButton={false}
                         variant="outline"
-                        size="sm"
+                        size="lg"
+                        className="min-h-[50px] self-start rounded-full border-2 border-[#151412] bg-transparent px-[22px] text-[16px] font-semibold text-[#151412]"
                     >
                         Open your place&rsquo;s settings
                     </Button>

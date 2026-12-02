@@ -83,6 +83,7 @@ export function Alert({
     onDismiss,
     dismissible = false,
     compact = false,
+    mark = true,
     children,
     ...props
 }: Omit<React.ComponentProps<"div">, "role"> & {
@@ -115,6 +116,14 @@ export function Alert({
      * 8." -- where a second sentence would only pad it out.
      */
     compact?: boolean;
+    /**
+     * Drop the icon disc, keeping the word. Mockup 138 draws the
+     * blocker panel on the delete page this way, where the message is
+     * a heading over a list of things to go and do rather than a line
+     * to glance at. The word stays either way, so the meaning still
+     * does not rest on colour alone.
+     */
+    mark?: boolean;
 }) {
     const shape = KINDS[kind];
 
@@ -134,7 +143,7 @@ export function Alert({
             )}
             {...props}
         >
-            <Mark kind={kind} />
+            {mark && <Mark kind={kind} />}
 
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-[1.2px]">

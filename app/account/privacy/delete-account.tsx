@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { deleteAccount, type DeletionOutcome } from "./actions";
 
+const SHOWN = 3;
+
 export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
     const [state, formAction, pending] = useActionState(deleteAccount, null);
     const blockers = outcomes.filter((item) => item.outcome !== "delete");
+    const [showAll, setShowAll] = useState(false);
     const deleted = outcomes.filter((item) => item.outcome === "delete");
 
     return (
@@ -38,34 +41,61 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
             </ul>
 
             {blockers.length > 0 && (
-                <Alert kind="warning">
-                    <AlertTitle>First, sort out {blockers.length} {blockers.length === 1 ? "business" : "businesses"}.</AlertTitle>
+                <Alert kind="warning" mark={false}>
+                    <AlertTitle>
+                        First, sort out {blockers.length}{" "}
+                        {blockers.length === 1 ? "business" : "businesses"}.
+                    </AlertTitle>
+
                     <AlertDescription>
-                        <ul className="mt-2 space-y-2">
-                            {blockers.map((item) => (
-                                <li key={item.business_id}>
-                                    <strong>{item.business_name}</strong>:{" "}
-                                    {item.outcome === "cancel_subscription" ? (
-                                        <>
-                                            cancel its subscription in{" "}
-                                            <Link className="underline" href={`/business/${item.business_id}/billing`}>
-                                                Billing
-                                            </Link>
-                                            , or hand it over to someone else.
-                                        </>
-                                    ) : (
-                                        <>
-                                            you&apos;re its only owner, so{" "}
-                                            <Link className="underline" href={`/business/${item.business_id}/team#hand-over`}>
-                                                hand it over
-                                            </Link>{" "}
-                                            to someone on the team first.
-                                        </>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
+                        Each one has a paid plan and you are its owner. Cancel the plan or
+                        hand the business to someone else, then come back.
                     </AlertDescription>
+
+                    {/* Mockup 138: a row per place, its name against what
+                        can be done about it, divided by a hairline in the
+                        panel's own ink. It was a paragraph each, with the
+                        place's name and the words run together. */}
+                    <ul className="m-0 mt-1 flex list-none flex-col p-0">
+                        {blockers.slice(0, showAll ? undefined : SHOWN).map((item) => (
+                            <li
+                                key={item.business_id}
+                                className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#151412]/25 py-1"
+                            >
+                                <span className="text-[15px] font-semibold">
+                                    {item.business_name}
+                                </span>
+
+                                <span className="flex gap-4 text-[14px] font-semibold">
+                                    {item.outcome === "cancel_subscription" && (
+                                        <Link
+                                            className="underline underline-offset-4"
+                                            href={`/business/${item.business_id}/billing`}
+                                        >
+                                            Cancel its plan
+                                        </Link>
+                                    )}
+
+                                    <Link
+                                        className="underline underline-offset-4"
+                                        href={`/business/${item.business_id}/team`}
+                                    >
+                                        Hand it over
+                                    </Link>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+
+                    {blockers.length > SHOWN && !showAll && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAll(true)}
+                            className="min-h-11 self-start text-[14px] font-semibold underline underline-offset-4"
+                        >
+                            Show all {blockers.length}
+                        </button>
+                    )}
                 </Alert>
             )}
 

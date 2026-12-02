@@ -49,7 +49,7 @@ export default function AccountPrivacyPage() {
                     </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-5">
+                <CardContent className="flex flex-col items-start gap-4">
 
                     <p className="m-0 text-[14px] leading-[1.5] text-[#4F4A42]">
                         We answer from the support inbox. Write from your account
@@ -85,7 +85,7 @@ export default function AccountPrivacyPage() {
                         render={<Link href="/legal/privacy" />}
                         nativeButton={false}
                         variant="outline"
-                        className="min-h-12 rounded-full border-2 border-[#151412] px-5 text-[16px] font-semibold"
+                        className="min-h-12 rounded-full border-2 border-[#151412] bg-transparent px-5 text-[16px] font-semibold text-[#151412]"
                     >
                         Privacy policy
                     </Button>
@@ -94,7 +94,7 @@ export default function AccountPrivacyPage() {
                         render={<Link href="/legal/cookies" />}
                         nativeButton={false}
                         variant="outline"
-                        className="min-h-12 rounded-full border-2 border-[#151412] px-5 text-[16px] font-semibold"
+                        className="min-h-12 rounded-full border-2 border-[#151412] bg-transparent px-5 text-[16px] font-semibold text-[#151412]"
                     >
                         Cookie policy
                     </Button>
