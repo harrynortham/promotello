@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ShowMore } from "@/components/listing-ui";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pageOf } from "@/lib/listing-filters";
 import { cardsOnTheGoLine } from "@/lib/customer-home";
 import { byNextReward } from "./cards";
 import {
@@ -19,7 +21,11 @@ export const metadata: Metadata = {
     title: "Stamp cards",
 };
 
-async function Cards() {
+// A screenful at a time: somebody with thirty cards should not be
+// handed thirty, and pressing for more keeps their place.
+const PER_SCREEN = 8;
+
+async function Cards({ show }: { show?: string }) {
     await connection();
 
     const { groups, counts } = await getGroupedCards("/dashboard/stamp-cards");
@@ -28,6 +34,7 @@ async function Cards() {
     // byNextReward already puts a ready card above a part-filled one
     // and sorts the rest by how close they are.
     const onTheGo = [...groups.ready, ...groups.collecting].sort(byNextReward);
+    const page = pageOf(onTheGo, show, PER_SCREEN);
 
     if (counts.finished === 0 && onTheGo.length === 0) {
         // 159: never added one.
@@ -54,7 +61,7 @@ async function Cards() {
 
                 <NothingPanel
                     title="No cards on the go"
-                    line="Add one at a place you go to and it starts collecting."
+                    line="You&apos;ve finished every card you had. When a place you follow starts a new one, you can add it from their page."
                     actions={[
                         { label: "See places you follow", href: "/dashboard/places" },
                         {
@@ -74,11 +81,19 @@ async function Cards() {
         <>
             <CardsHeader subtitle={cardsOnTheGoLine(onTheGo.length, counts.finished)} />
 
-            <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
-                {onTheGo.map((card) => (
+            <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2 lg:gap-6">
+                {page.shown.map((card) => (
                     <CardTile key={card.id} card={card} />
                 ))}
             </ul>
+
+            <ShowMore
+                shown={page.shown.length}
+                total={onTheGo.length}
+                paged={onTheGo.length > PER_SCREEN}
+                nextHref={page.more ? `/dashboard/stamp-cards?show=${page.more}` : null}
+                noun="cards"
+            />
 
             <HowYouGetAStamp />
 
@@ -106,11 +121,17 @@ function CardsLoading() {
     );
 }
 
-export default function StampCardsPage() {
+export default async function StampCardsPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ show?: string }>;
+}) {
+    const { show } = await searchParams;
+
     return (
         <div className="flex max-w-[1120px] flex-col gap-[18px] py-6">
             <Suspense fallback={<CardsLoading />}>
-                <Cards />
+                <Cards show={show} />
             </Suspense>
         </div>
     );

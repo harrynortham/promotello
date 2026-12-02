@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FiCreditCard } from "react-icons/fi";
 
 import { StampCard } from "@/components/stamp-card";
 import type { CustomerStampCardCard } from "./cards";
@@ -8,11 +9,11 @@ import type { CustomerStampCardCard } from "./cards";
 // standing in for it -- so there is one of it here, on the home page
 // and on the card's own screen.
 
-export function CardsHeader({ subtitle }: { subtitle: string }) {
+export function CardsHeader({ subtitle, title = "Stamp cards" }: { subtitle: string; title?: string }) {
     return (
         <div className="flex max-w-[560px] flex-col gap-1.5">
-            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.1px]">
-                Stamp cards
+            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.2px]">
+                {title}
             </h1>
 
             <p className="m-0 text-[16px] text-[#4F4A42]">{subtitle}</p>
@@ -40,7 +41,7 @@ export function CardTile({
                 accent={card.cardAccent}
                 stampIcon={card.stampIcon}
                 qr={false}
-                headline="progress"
+                headline={finished ? "reward" : "progress"}
                 finished={finished}
                 href={`/stamp-card/${card.programId}`}
             />
@@ -48,6 +49,9 @@ export function CardTile({
             {card.rewardReady && !finished && (
                 <Link
                     href={`/stamp-card/${card.programId}`}
+                    // Three of these on a page say the same four
+                    // words, so the label says which card it opens.
+                    aria-label={`Show your ${card.business?.name ?? "card"} card when you pay`}
                     className="mt-2.5 inline-flex min-h-12 items-center rounded-full bg-[#151412] px-5 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
                 >
                     Show it when you pay
@@ -95,7 +99,14 @@ export function NothingPanel({
     actions: { label: string; href: string; quiet?: boolean }[];
 }) {
     return (
-        <div className="flex max-w-[560px] flex-col items-start gap-3.5 rounded-[22px] border-2 border-dashed border-[#CFC8B8] px-6 py-7">
+        <div className="flex max-w-[560px] flex-col items-start gap-3.5 rounded-[22px] border-2 border-dashed border-[#151412] px-5 py-[26px]">
+            <span
+                aria-hidden="true"
+                className="flex size-14 items-center justify-center rounded-full bg-[#151412] text-[#F4F0E6]"
+            >
+                <FiCreditCard className="size-6" />
+            </span>
+
             <h2 className="m-0 font-heading text-[26px] font-extrabold leading-none tracking-[-0.6px]">
                 {title}
             </h2>
@@ -108,8 +119,8 @@ export function NothingPanel({
                     href={action.href}
                     className={
                         action.quiet
-                            ? "inline-flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#151412]"
-                            : "inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
+                            ? "inline-flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-[#151412] px-3 font-heading text-[16px] font-extrabold text-[#151412]"
+                            : "inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#151412] px-3 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
                     }
                 >
                     {action.label}

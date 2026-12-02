@@ -311,24 +311,30 @@ test.describe("the vouchers page on a phone", () => {
         storageState: CUSTOMER_AUTH,
     });
 
-    test("filters from the panel, and says what is showing", async ({ page }) => {
+    test("filters from the chips, and says what is showing", async ({ page }) => {
         await page.goto("/dashboard/offers");
 
-        // Nothing chosen: the button is the plain one.
-        const trigger = page.getByRole("button", { name: "Filter" });
-        await expect(trigger).toBeVisible();
+        // Mockup 77 draws the filters as a row of chips rather than a
+        // button that opens a panel: on a phone the three of them fit,
+        // and a panel was a tap in the way of a one-tap choice. They
+        // are links, so "which one am I on" is aria-current rather
+        // than a pressed button that a screen reader reads as a
+        // toggle.
+        const ready = page.getByRole("link", { name: /^Ready/ });
+        await expect(ready).toHaveAttribute("aria-current", "page");
 
-        await trigger.click();
         await page.getByRole("link", { name: /^Used/ }).click();
         await page.waitForURL("**/dashboard/offers/used");
 
-        await expect(page.getByRole("dialog")).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Used" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /^Used/ })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
+        await expect(ready).not.toHaveAttribute("aria-current", "page");
 
-        // And back to everything.
-        await page.getByRole("button", { name: "Used" }).click();
-        await page.getByRole("link", { name: "All vouchers" }).click();
+        // And back to the ones they can still use.
+        await ready.click();
         await page.waitForURL("**/dashboard/offers");
-        await expect(page.getByRole("button", { name: "Filter" })).toBeVisible();
+        await expect(ready).toHaveAttribute("aria-current", "page");
     });
 });

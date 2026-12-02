@@ -294,7 +294,9 @@ export function StampCard({
                         are drawn right above it and saying "3 of 8"
                         under eight circles is counting them twice. */}
                     <p className={cn("text-[#3B3833]", narrow ? "text-xs" : "text-[14px] font-medium")}>
-                        {headline === "progress"
+                        {/* A finished card is a record: how many it
+                            took, not what to do next. */}
+                        {headline === "progress" || finished
                             ? `${Math.min(stamps, stampsRequired)} of ${stampsRequired} stamps`
                             : cardFaceLine(stamps, stampsRequired, businessName)}
                         {rewardsRedeemed > 0 && ` · ${rewardsRedeemed} redeemed`}
