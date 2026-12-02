@@ -78,7 +78,7 @@ const guides: HelpGuide[] = [
             "No confirmation email? Check My vouchers before claiming again — the voucher is there even when the email isn't.",
         link: {
             label: "Open my vouchers",
-            href: "/dashboard/redemptions",
+            href: "/dashboard/offers",
         },
     },
     {

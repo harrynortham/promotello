@@ -177,7 +177,7 @@ test("a voucher says who sent it and where it is", () => {
     const content = voucherIssued({ id: "v-1", reward: "a free coffee", businessName: "Dublin Pub" });
 
     assert.equal(content.title, "Dublin Pub sent you a free coffee");
-    assert.equal(content.href, "/dashboard/redemptions");
+    assert.equal(content.href, "/dashboard/offers");
     assert.equal(content.dedupeKey, "voucher:v-1");
 });
 
@@ -364,7 +364,7 @@ test("a used voucher names the place, the offer, and what to do about it", () =>
     assert.equal(receipt.title, "Voucher used at Quayside Coffee");
     assert.match(receipt.body!, /Free pastry before 10am/);
     assert.match(receipt.body!, /while you're still there/);
-    assert.equal(receipt.href, "/dashboard/redemptions");
+    assert.equal(receipt.href, "/dashboard/offers");
     // Used once, for good.
     assert.equal(receipt.dedupeKey, "voucher-used:r1");
 });

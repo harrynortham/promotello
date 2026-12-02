@@ -312,7 +312,7 @@ test.describe("the vouchers page on a phone", () => {
     });
 
     test("filters from the panel, and says what is showing", async ({ page }) => {
-        await page.goto("/dashboard/redemptions");
+        await page.goto("/dashboard/offers");
 
         // Nothing chosen: the button is the plain one.
         const trigger = page.getByRole("button", { name: "Filter" });
@@ -320,7 +320,7 @@ test.describe("the vouchers page on a phone", () => {
 
         await trigger.click();
         await page.getByRole("link", { name: /^Used/ }).click();
-        await page.waitForURL("**/dashboard/redemptions/used");
+        await page.waitForURL("**/dashboard/offers/used");
 
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Used" })).toBeVisible();
@@ -328,7 +328,7 @@ test.describe("the vouchers page on a phone", () => {
         // And back to everything.
         await page.getByRole("button", { name: "Used" }).click();
         await page.getByRole("link", { name: "All vouchers" }).click();
-        await page.waitForURL("**/dashboard/redemptions");
+        await page.waitForURL("**/dashboard/offers");
         await expect(page.getByRole("button", { name: "Filter" })).toBeVisible();
     });
 });

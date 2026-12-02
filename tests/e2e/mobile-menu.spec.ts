@@ -174,7 +174,7 @@ test("on a phone, the customer area carries a bar of tabs for its pages", async 
     await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await tabs.getByRole("link", { name: "Offers" }).click();
-    await page.waitForURL("**/dashboard/redemptions");
+    await page.waitForURL("**/dashboard/offers");
 
     // Only the page you're on, even though everything is under /dashboard.
     await expect(tabs.locator('[aria-current="page"]')).toHaveCount(1);

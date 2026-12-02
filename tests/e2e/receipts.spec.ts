@@ -92,7 +92,7 @@ test("claiming says nothing, and being marked used says what and where", async (
         expect(receipts[0].title).toMatch(/Voucher used at /);
         expect(receipts[0].body).toMatch(/E2E Receipt Test Offer/);
         expect(receipts[0].body, "and how to query it there and then").toMatch(/wasn't you/);
-        expect(receipts[0].href).toBe("/dashboard/redemptions");
+        expect(receipts[0].href).toBe("/dashboard/offers");
     } finally {
         await admin.from("notifications").delete().eq("user_id", customerUserId);
         await admin.from("offers").delete().eq("id", offer!.id);

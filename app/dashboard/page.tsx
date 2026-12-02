@@ -20,8 +20,8 @@ import {
     SectionHead,
 } from "./home-parts";
 import { homeGreeting, homeSummary } from "@/lib/customer-home";
-import { groupVouchers } from "./redemptions/voucher-status";
-import { getWallet } from "./redemptions/wallet";
+import { groupVouchers } from "./offers/voucher-status";
+import { getWallet } from "./offers/wallet";
 
 function LoadingState() {
     return (
@@ -147,7 +147,7 @@ async function CustomerDashboardContent() {
             <SectionHead
                 title="Offers you&rsquo;ve grabbed"
                 seeAll={grabbed.length > 0 ? "See all" : undefined}
-                seeAllHref="/dashboard/redemptions"
+                seeAllHref="/dashboard/offers"
             />
 
             {grabbed.length > 0 ? (
@@ -158,7 +158,7 @@ async function CustomerDashboardContent() {
                             placeName={voucher.business?.name ?? "Promotello"}
                             title={voucher.offer?.title ?? "Your offer"}
                             when={voucher.offer?.availability ?? null}
-                            href={`/dashboard/redemptions#${voucher.id}`}
+                            href={`/dashboard/offers#${voucher.id}`}
                         />
                     ))}
                 </ul>

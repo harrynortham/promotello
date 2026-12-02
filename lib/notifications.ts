@@ -490,7 +490,7 @@ export function voucherUsed(voucher: {
         type: "voucher_used",
         title: `Voucher used at ${voucher.businessName}`,
         body: `“${voucher.offerTitle}” was marked used just now. If that wasn't you, say so while you're still there.`,
-        href: "/dashboard/redemptions",
+        href: "/dashboard/offers",
         // A voucher is used once, for good.
         dedupeKey: `voucher-used:${voucher.id}`,
     };
@@ -579,7 +579,7 @@ export function voucherIssued(voucher: {
         type: "voucher_issued",
         title: `${voucher.businessName} sent you ${voucher.reward}`,
         body: "It's in your vouchers. Show the code when you're there.",
-        href: "/dashboard/redemptions",
+        href: "/dashboard/offers",
         dedupeKey: `voucher:${voucher.id}`,
     };
 }
