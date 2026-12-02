@@ -77,9 +77,9 @@ export default function AccountPrivacyPage() {
                         />
                     </div>
 
-                    <CardTitle>Your account, across Promotello</CardTitle>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Your account, across Promotello</CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Your personal account is shared between the customer
                         and business areas. Changes to your personal account
                         can therefore affect both.
@@ -116,7 +116,7 @@ export default function AccountPrivacyPage() {
                                     {setting.title}
                                 </CardTitle>
 
-                                <CardDescription className="leading-7">
+                                <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                                     {setting.description}
                                 </CardDescription>
                             </CardHeader>
@@ -148,9 +148,9 @@ export default function AccountPrivacyPage() {
                         />
                     </div>
 
-                    <CardTitle>Request your personal data</CardTitle>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Request your personal data</CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Contact us if you would like to request a copy of the
                         personal information associated with your account.
                     </CardDescription>
@@ -188,9 +188,9 @@ export default function AccountPrivacyPage() {
                         />
                     </div>
 
-                    <CardTitle>Understand your privacy</CardTitle>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Understand your privacy</CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Read about how Promotello handles personal information
                         and uses cookies or similar technologies.
                     </CardDescription>
@@ -226,9 +226,9 @@ export default function AccountPrivacyPage() {
                         />
                     </div>
 
-                    <CardTitle>Delete your account</CardTitle>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Delete your account</CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Permanently delete your Promotello account and personal
                         information. This can&apos;t be undone.
                     </CardDescription>

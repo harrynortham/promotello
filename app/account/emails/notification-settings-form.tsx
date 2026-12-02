@@ -231,7 +231,7 @@ export default function NotificationSettingsForm({
                         Email preferences
                     </CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Optional emails will be sent to{" "}
                         <span className="break-all font-medium text-foreground">
                             {email || "your account email"}
@@ -372,7 +372,7 @@ export default function NotificationSettingsForm({
                         Business notifications
                     </CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Daily business summaries and offer availability
                         alerts are managed separately for each business.
                     </CardDescription>

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -312,8 +311,8 @@ export default function ProfileForm({
 
             <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
                 <CardHeader>
-                    <CardTitle>Your photo</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Your photo</CardTitle>
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         Optional. We use your initials until you add one.
                     </CardDescription>
                 </CardHeader>
@@ -388,7 +387,7 @@ export default function ProfileForm({
 
             <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
                 <CardHeader>
-                    <CardTitle>About you</CardTitle>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">About you</CardTitle>
 
                 </CardHeader>
 
@@ -399,39 +398,41 @@ export default function ProfileForm({
                         className="space-y-6"
                         aria-busy={isSaving}
                     >
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-name">
-                                Name
-                            </Label>
-                            <Input
-                                id="profile-name"
-                                autoComplete="name"
-                                placeholder="Your name"
-                                maxLength={100}
-                                readOnly={isBusy}
-                                {...register("name")}
-                                {...invalidProps("profile-name-error", errors.name)}
-                            />
-                            <FieldError id="profile-name-error" message={errors.name?.message} />
-                            <p className="text-xs leading-6 text-muted-foreground">
-                                Shown in your account menu.
-                            </p>
-                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="profile-name">
+                                    Name
+                                </Label>
+                                <Input
+                                    id="profile-name"
+                                    autoComplete="name"
+                                    placeholder="Your name"
+                                    maxLength={100}
+                                    readOnly={isBusy}
+                                    {...register("name")}
+                                    {...invalidProps("profile-name-error", errors.name)}
+                                />
+                                <FieldError id="profile-name-error" message={errors.name?.message} />
+                                <p className="text-xs leading-6 text-muted-foreground">
+                                    Shown in your account menu.
+                                </p>
+                            </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-city">
-                                Town or city (optional)
-                            </Label>
-                            <Input
-                                id="profile-city"
-                                autoComplete="address-level2"
-                                placeholder="For example, Bristol"
-                                maxLength={100}
-                                readOnly={isBusy}
-                                {...register("city")}
-                                {...invalidProps("profile-city-error", errors.city)}
-                            />
-                            <FieldError id="profile-city-error" message={errors.city?.message} />
+                            <div className="space-y-2">
+                                <Label htmlFor="profile-city">
+                                    Town or city (optional)
+                                </Label>
+                                <Input
+                                    id="profile-city"
+                                    autoComplete="address-level2"
+                                    placeholder="For example, Bristol"
+                                    maxLength={100}
+                                    readOnly={isBusy}
+                                    {...register("city")}
+                                    {...invalidProps("profile-city-error", errors.city)}
+                                />
+                                <FieldError id="profile-city-error" message={errors.city?.message} />
+                            </div>
                         </div>
 
                         <div className="space-y-2">
@@ -468,31 +469,9 @@ export default function ProfileForm({
                             </p>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-email">
-                                Your sign-in email
-                            </Label>
-                            <Input
-                                id="profile-email"
-                                type="email"
-                                value={initialProfile.email}
-                                readOnly
-                                className="bg-muted/40"
-                            />
-                            <p className="text-sm leading-6 text-muted-foreground">
-                                Manage email changes in{" "}
-                                <Link
-                                    href="/account/security"
-                                    className="font-medium text-foreground underline underline-offset-4"
-                                >
-                                    Security settings
-                                </Link>
-                                .
-                            </p>
-                        </div>
 
-                        <div className="border-t pt-6">
-                            <Button size="lg" type="submit" disabled={isBusy}>
+                        <div className="pt-1">
+                            <Button size="lg" type="submit" disabled={isBusy} className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90">
                                 {isSaving
                                     ? "Saving changes…"
                                     : "Save changes"}

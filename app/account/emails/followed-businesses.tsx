@@ -71,7 +71,7 @@ export function FollowedBusinesses({ follows: initialFollows }: { follows: Follo
                     Businesses you follow
                 </CardTitle>
 
-                <CardDescription className="leading-7">
+                <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                     Followed businesses can email you when they post a new offer.
                 </CardDescription>
             </CardHeader>
