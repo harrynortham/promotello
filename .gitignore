@@ -58,3 +58,6 @@ next-env.d.ts
 /docs/CASHFLOW_FORECAST_BRIEF.md
 tmp/
 tests/.stripe-listener.pid
+
+# Mockups copied in to be served locally while comparing against them.
+public/_mock/
