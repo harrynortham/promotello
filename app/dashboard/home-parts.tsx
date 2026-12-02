@@ -182,3 +182,45 @@ export function NothingYet({
         </div>
     );
 }
+
+// "How was your visit?" -- asked once, a few days after a stamp or a
+// voucher, and only by businesses that want Google reviews.
+//
+// The mockups do not draw this and I removed it with the old layout.
+// It is a working feature with a test behind it, so taking it out was
+// a mistake rather than a tidy-up. Drawn in the home page's own style
+// now: a cream card rather than the ink tickets, because it is asking
+// a favour rather than offering one.
+export function ReviewPrompt({
+    businessName,
+    source,
+    visited,
+    href,
+}: {
+    businessName: string;
+    source: "voucher" | "stamp_card";
+    visited: string;
+    href: string;
+}) {
+    return (
+        <li className="flex flex-col gap-3 rounded-[20px] border-2 border-[#151412] bg-white px-6 py-[18px]">
+            <span className="flex flex-col gap-0.5">
+                <span className="font-heading text-[19px] font-extrabold tracking-[-0.4px]">
+                    How was your visit to {businessName}?
+                </span>
+
+                <span className="text-[14px] text-[#4F4A42]">
+                    {source === "stamp_card" ? "You got a stamp" : "You used an offer"} {visited}.
+                    A quick Google review helps them.
+                </span>
+            </span>
+
+            <a
+                href={href}
+                className="inline-flex min-h-[50px] w-fit items-center rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
+            >
+                Leave a Google review
+            </a>
+        </li>
+    );
+}

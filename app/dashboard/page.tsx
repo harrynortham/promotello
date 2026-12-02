@@ -15,6 +15,7 @@ import {
     GrabbedOffer,
     Greeting,
     NothingYet,
+    ReviewPrompt,
     RewardReady,
     SectionHead,
 } from "./home-parts";
@@ -36,6 +37,24 @@ function LoadingState() {
             </div>
         </div>
     );
+}
+
+type ReviewPromptRow = {
+    business_id: string;
+    business_name: string;
+    logo_url: string | null;
+    source: "voucher" | "stamp_card";
+    happened_at: string;
+};
+
+// "today", "yesterday", or how many days back.
+function visitedLabel(happenedAt: string) {
+    const days = Math.floor((Date.now() - new Date(happenedAt).getTime()) / 86_400_000);
+
+    if (days <= 0) return "today";
+    if (days === 1) return "yesterday";
+
+    return `${days} days ago`;
 }
 
 type FollowedPlace = {
@@ -80,6 +99,9 @@ async function CustomerDashboardContent() {
     const [first, ...alsoReady] = rewardReady;
     const cards = stampCards.filter((card) => !card.finished).sort(byNextReward).slice(0, 2);
     const grabbed = ready.slice(0, 2);
+
+    const { data: reviewPrompts } = await supabase.rpc("review_prompts_for_current_user");
+    const prompts = (reviewPrompts ?? []) as ReviewPromptRow[];
 
     const { data: followRows } = await supabase
         .from("business_followers")
@@ -227,6 +249,26 @@ async function CustomerDashboardContent() {
                             action="Find places"
                             href="/explore"
                         />
+                    )}
+                    {prompts.length > 0 && (
+                        <>
+                            <SectionHead title="How was your visit?" />
+
+                            <ul
+                                aria-label="Review your recent visits"
+                                className="m-0 flex list-none flex-col gap-3 p-0"
+                            >
+                                {prompts.map((prompt) => (
+                                    <ReviewPrompt
+                                        key={prompt.business_id}
+                                        businessName={prompt.business_name}
+                                        source={prompt.source}
+                                        visited={visitedLabel(prompt.happened_at)}
+                                        href={`/review/${prompt.business_id}?source=${prompt.source}`}
+                                    />
+                                ))}
+                            </ul>
+                        </>
                     )}
                 </div>
             </div>
