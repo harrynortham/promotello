@@ -272,12 +272,11 @@ header and shell as `/account`, since it belongs to neither side.
 
 ### The other "Notifications"
 
-`/account/emails` is the email preferences page and is labelled
-"Notifications" in `components/account-settings-nav.tsx`. Two things
-with one name will confuse people. Relabel that nav item and the page's
-heading to "Email preferences" (URL unchanged), and add a quiet link
-from `/notifications` to it: "Choose which emails you get". Update any
-test or help page that looks for the old label.
+`/account/emails` is the email preferences page. It was
+`/account/notifications`, one word from `/notifications`, and two
+things with one name confused people. It is "Emails" now in the
+navigation and in its own heading (mockup 137), and the old address
+redirects. Done.
 
 ## Tests
 

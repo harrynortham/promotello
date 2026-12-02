@@ -327,3 +327,9 @@ alone.
   already right. Mockup 154 draws every kind with its pill.
 - **No arrow on it.** The pill is 44px with 15px/600 words and
   nothing else; 154 draws no icon in any of them.
+- **A message keeps its icon.** The one exception is `mark={false}`,
+  which drops the disc and keeps the word: mockup 138's blocker panel
+  on the delete page, where the message is a heading over a list of
+  things to go and do rather than a line to glance at. Note that 154
+  draws the disc on the same five kinds, so the two mockups disagree
+  about it; that panel is the only place in the app that opts out.
