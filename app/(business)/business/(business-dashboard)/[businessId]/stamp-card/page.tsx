@@ -244,25 +244,24 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
                 {error && errorMessages[error] && (
                     <Alert kind="error" className="mt-8">
-                        <AlertTitle>Something went wrong</AlertTitle>
+                        <AlertTitle>That didn&apos;t work</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>
                 )}
 
                 {saved && !error && (
                     <Alert kind="success" className="mt-8">
-                        <AlertTitle>Stamp card saved</AlertTitle>
-                        {/* The business page is the quiet half of this: it
-                            reaches people already looking us up. A poster
-                            by the counter reaches the ones standing in front
-                            of the staff, which is where a stamp card is
-                            actually handed out — so the moment the card
-                            exists is the moment to say so. */}
+                        <AlertTitle>Your stamp card is on offer</AlertTitle>
+                        {/* The page is the quiet half of this: it reaches
+                            people already looking us up. A poster reaches
+                            the ones in front of the staff, which is where a
+                            stamp card is actually handed out -- so the
+                            moment the card exists is the moment to say so. */}
                         <AlertDescription>
                             <p>
-                                Customers can join it from your business page. The poster is
-                                how most will: one by the counter, pointed at this card, and a
-                                scan puts it straight on their phone.
+                                Customers can add it from your page. Most will from a
+                                poster: one where people pay, and a scan puts the card
+                                straight on their phone.
                             </p>
 
                             <Button
