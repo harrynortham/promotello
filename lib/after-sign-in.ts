@@ -24,7 +24,7 @@ const allowedDestinations = new Set([
     "/business/dashboard",
     "/onboarding",
     "/business/setup/new",
-    "/account/security",
+    "/account",
 ]);
 
 export function destinationFor(requestedNext: string | null) {

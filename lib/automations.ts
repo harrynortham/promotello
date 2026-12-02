@@ -248,7 +248,7 @@ export function automationEmail(voucher: IssuedVoucher): Email {
         footer: `You're getting this because you follow ${voucher.business_name} on Promotello.`,
         footerLinks: [
             { label: `Unsubscribe from ${voucher.business_name}`, url: unsubscribeUrl },
-            { label: "Email settings", url: absoluteUrl("/account/notifications") },
+            { label: "Email settings", url: absoluteUrl("/account/emails") },
         ],
     });
 

@@ -195,7 +195,7 @@ const guides: HelpGuide[] = [
             "Photos must be JPG, PNG or WebP and smaller than 2 MB. Your personal profile is shared across customer and business areas.",
         link: {
             label: "Edit my profile",
-            href: "/account/profile",
+            href: "/account",
         },
     },
     {
@@ -212,7 +212,7 @@ const guides: HelpGuide[] = [
             "Your current address keeps working until the change is confirmed, so keep access to it.",
         link: {
             label: "Open Security settings",
-            href: "/account/security",
+            href: "/account",
         },
     },
     {
@@ -263,7 +263,7 @@ const guides: HelpGuide[] = [
             "Password resets, email confirmations, and essential account messages are separate from optional emails.",
         link: {
             label: "Manage email preferences",
-            href: "/account/notifications",
+            href: "/account/emails",
         },
     },
     {

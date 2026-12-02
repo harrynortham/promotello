@@ -161,8 +161,8 @@ Rules are the brief's, applied to the title and the body:
 
 | file:line | message | now | kind |
 |---|---|---|---|
-| `app/account/notifications/notification-settings-form.tsx:307` | {feedback.type === "error" ? "Preferences not saved" : "All save | default | **success** |
-| `app/account/notifications/page.tsx:66` | We couldn’t load your preferences | destructive | **error** |
+| `app/account/emails/notification-settings-form.tsx:307` | {feedback.type === "error" ? "Preferences not saved" : "All save | default | **success** |
+| `app/account/emails/page.tsx:66` | We couldn’t load your preferences | destructive | **error** |
 | `app/account/privacy/delete-account.tsx:29` | First, sort out these businesses | default | **info** |
 | `app/account/profile/profile-form.tsx:306` | Something needs checking | destructive | **error** |
 | `app/account/profile/profile-form.tsx:315` | All saved | default | **success** |

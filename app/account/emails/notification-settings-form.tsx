@@ -4,12 +4,6 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-    FiBell,
-    FiBriefcase,
-    FiGift,
-    FiHeart,
-    FiMail,
-    FiMessageCircle,
     FiShield,
 } from "react-icons/fi";
 
@@ -49,44 +43,38 @@ type Feedback = {
 const preferences = [
     {
         key: "followed_business_emails_enabled",
-        title: "New offers from businesses you follow",
+        title: "New offers from places you follow",
         description:
-            "An email when a business you follow posts a new offer. You can also turn this off for one business below.",
-        icon: FiHeart,
+            "The moment a place you follow puts one live. You can mute single places below.",
     },
     {
         key: "business_tips_enabled",
-        title: "Tips for your business",
+        title: "Tips for your place",
         description:
-            "If you run a business on Promotello: a few emails to help you finish setting up. Trial and billing notices always arrive.",
-        icon: FiBriefcase,
+            "A few emails to help you finish setting up. Trial and billing notices always arrive.",
     },
     {
         key: "local_deals_enabled",
-        title: "Deals & discoveries",
+        title: "Deals and discoveries",
         description:
-            "Optional emails about offers, businesses and places to explore.",
-        icon: FiGift,
+            "Offers and places you might like.",
     },
     {
         key: "product_updates_enabled",
         title: "What’s new at Promotello",
         description:
-            "Updates about new features and ways to use Promotello.",
-        icon: FiBell,
+            "New features and ways to use them.",
     },
     {
         key: "feedback_requests_enabled",
-        title: "Feedback & research",
+        title: "Feedback and research",
         description:
-            "Occasional invitations to share your experience and help improve Promotello.",
-        icon: FiMessageCircle,
+            "Now and then, a chance to tell us what you think.",
     },
 ] satisfies {
     key: keyof NotificationSettings;
     title: string;
     description: string;
-    icon: typeof FiBell;
 }[];
 
 function settingsMatch(
@@ -201,39 +189,17 @@ export default function NotificationSettingsForm({
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Email preferences
-                </h1>
-
-                <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                    Which emails we send you, and which you’d rather not have.
-                    Change them whenever you like. Everything that happens is
-                    on your{" "}
-                    <Link
-                        href="/notifications"
-                        className="font-medium text-foreground underline underline-offset-4"
-                    >
-                        notifications
-                    </Link>{" "}
-                    either way.
-                </p>
-            </div>
+        <section className="flex flex-col gap-[18px]">
 
             <Card className="rounded-xl shadow-none">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <FiMail
-                            aria-hidden="true"
-                            className="size-5 text-muted-foreground"
-                        />
-                        Email preferences
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
+                        What we send you
                     </CardTitle>
 
                     <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
-                        Optional emails will be sent to{" "}
-                        <span className="break-all font-medium text-foreground">
+                        Sent to{" "}
+                        <span className="break-all font-semibold">
                             {email || "your account email"}
                         </span>
                         .
@@ -248,7 +214,6 @@ export default function NotificationSettingsForm({
                     >
                         <div className="divide-y">
                             {preferences.map((preference) => {
-                                const Icon = preference.icon;
                                 const inputId = `notification-${preference.key}`;
                                 const descriptionId = `${inputId}-description`;
 
@@ -258,12 +223,6 @@ export default function NotificationSettingsForm({
                                         className="flex items-start justify-between gap-5 py-6 first:pt-0"
                                     >
                                         <div className="flex items-start gap-3">
-                                            <span className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-muted sm:flex">
-                                                <Icon
-                                                    aria-hidden="true"
-                                                    className="size-5 text-muted-foreground"
-                                                />
-                                            </span>
 
                                             <div>
                                                 <Label
@@ -282,6 +241,14 @@ export default function NotificationSettingsForm({
                                             </div>
                                         </div>
 
+                                        <span className="flex shrink-0 items-center gap-2">
+                                            <span
+                                                aria-hidden="true"
+                                                className="text-[14px] font-semibold"
+                                            >
+                                                {settings[preference.key] ? "On" : "Off"}
+                                            </span>
+
                                         <Switch
                                             id={inputId}
                                             checked={
@@ -295,8 +262,9 @@ export default function NotificationSettingsForm({
                                             }
                                             aria-describedby={descriptionId}
                                             disabled={isSaving}
-                                            className="mt-1 shrink-0"
+                                            className="shrink-0"
                                         />
+                                        </span>
                                     </div>
                                 );
                             })}
@@ -321,18 +289,17 @@ export default function NotificationSettingsForm({
                         <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
                             <p className="text-sm text-muted-foreground">
                                 {hasChanges
-                                    ? "You have unsaved changes."
-                                    : "Your preferences are up to date."}
+                                    ? "Unsaved changes."
+                                    : "Nothing to save."}
                             </p>
 
                             <Button
                                 size="lg"
                                 type="submit"
                                 disabled={isSaving || !hasChanges}
+                                className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90"
                             >
-                                {isSaving
-                                    ? "Saving preferences…"
-                                    : "Save preferences"}
+                                {isSaving ? "Saving…" : "Save"}
                             </Button>
                         </div>
                     </form>

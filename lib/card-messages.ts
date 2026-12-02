@@ -82,7 +82,7 @@ export function cardMessageEmail(due: DueMessage): Email {
         footerLinks: unsubscribeUrl
             ? [
                   { label: `Unsubscribe from ${due.business_name}`, url: unsubscribeUrl },
-                  { label: "Email settings", url: absoluteUrl("/account/notifications") },
+                  { label: "Email settings", url: absoluteUrl("/account/emails") },
               ]
             : [],
     });

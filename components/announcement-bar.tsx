@@ -138,7 +138,7 @@ function BirthdayDialog({
 
                 <p className="text-xs leading-6 text-brand-ink/60">
                     You can change or remove it any time in{" "}
-                    <Link href="/account/profile" className="underline underline-offset-4">
+                    <Link href="/account" className="underline underline-offset-4">
                         your profile
                     </Link>
                     .

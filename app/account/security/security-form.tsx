@@ -99,7 +99,7 @@ export default function SecurityForm({
                 {
                     emailRedirectTo:
                         `${window.location.origin}/auth/callback` +
-                        "?next=/account/security",
+                        "?next=/account",
                 },
             );
 

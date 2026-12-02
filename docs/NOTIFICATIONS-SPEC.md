@@ -29,7 +29,7 @@ off never hears at all.
 - No Realtime subscription. Nothing in the app uses Supabase Realtime
   yet; the dot refreshes on navigation and on window focus (below).
 - No push, SMS or wallet messages.
-- No per-type "in-app" preferences. `/account/notifications` and the
+- No per-type "in-app" preferences. `/account/emails` and the
   business's Settings → Notifications stay as they are: they decide
   **email** only.
 - No notifications for marketing, tips, lifecycle nudges, the daily
@@ -272,7 +272,7 @@ header and shell as `/account`, since it belongs to neither side.
 
 ### The other "Notifications"
 
-`/account/notifications` is the email preferences page and is labelled
+`/account/emails` is the email preferences page and is labelled
 "Notifications" in `components/account-settings-nav.tsx`. Two things
 with one name will confuse people. Relabel that nav item and the page's
 heading to "Email preferences" (URL unchanged), and add a quiet link

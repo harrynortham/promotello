@@ -52,7 +52,7 @@ test.describe.serial("followers", () => {
         await page.reload();
         await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
 
-        await page.goto("/account/notifications");
+        await page.goto("/account/emails");
         await expect(page.getByRole("link", { name: "E2E Test Business" })).toBeVisible();
     });
 

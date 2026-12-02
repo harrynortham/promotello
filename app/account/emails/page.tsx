@@ -112,10 +112,29 @@ function NotificationsLoading() {
     );
 }
 
-export default function NotificationsPage() {
+export default function AccountEmailsPage() {
     return (
-        <Suspense fallback={<NotificationsLoading />}>
-            <NotificationsContent />
-        </Suspense>
+        <div className="flex flex-col gap-[18px]">
+            <header className="flex flex-col gap-1.5">
+                <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
+                    Emails
+                </h1>
+
+                <p className="m-0 max-w-[620px] text-[17px] leading-[1.5] text-[#4F4A42]">
+                    Pick what lands in your inbox. Everything still shows in your{" "}
+                    <Link
+                        href="/notifications"
+                        className="font-semibold underline underline-offset-4"
+                    >
+                        notifications
+                    </Link>{" "}
+                    either way.
+                </p>
+            </header>
+
+            <Suspense fallback={<NotificationsLoading />}>
+                <NotificationsContent />
+            </Suspense>
+        </div>
     );
 }

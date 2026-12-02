@@ -355,7 +355,7 @@ const sections: LegalSection[] = [
                     <li>
                         turn off emails from one business, or from all
                         businesses, in{" "}
-                        <Link href="/account/notifications">
+                        <Link href="/account/emails">
                             your notification settings
                         </Link>
                         ;

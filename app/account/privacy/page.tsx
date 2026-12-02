@@ -31,7 +31,7 @@ const settingsLinks = [
         title: "Personal details",
         description:
             "Update your display name, profile photo and preferred town or city.",
-        href: "/account/profile",
+        href: "/account",
         action: "Edit profile",
         icon: FiUser,
     },
@@ -39,7 +39,7 @@ const settingsLinks = [
         title: "Email preferences",
         description:
             "Choose which optional emails you would like to receive.",
-        href: "/account/notifications",
+        href: "/account/emails",
         action: "Manage preferences",
         icon: FiBell,
     },
