@@ -216,7 +216,7 @@ export default function NotificationSettingsForm({
                                 return (
                                     <div
                                         key={preference.key}
-                                        className="flex items-start justify-between gap-5 py-6 first:pt-0"
+                                        className="flex items-start justify-between gap-5 py-6 first:pt-0 last:pb-0"
                                     >
                                         <div className="flex items-start gap-3">
 
@@ -259,7 +259,7 @@ export default function NotificationSettingsForm({
                                             aria-describedby={descriptionId}
                                             disabled={isSaving}
                                             size="lg"
-                                            className="border-2 border-[#151412] data-[size=lg]:w-[52px] data-checked:bg-[#C8F53C] data-unchecked:bg-white [&_[data-slot=switch-thumb]]:bg-[#151412] [&_[data-slot=switch-thumb]]:size-[22px]! data-checked:[&_[data-slot=switch-thumb]]:translate-x-[22px]"
+                                            className="border-2 border-[#151412] data-[size=lg]:w-[52px] data-checked:bg-[#C8F53C] data-[size=lg]:data-unchecked:bg-white [&_[data-slot=switch-thumb]]:bg-[#151412] [&_[data-slot=switch-thumb]]:size-[22px]! data-checked:[&_[data-slot=switch-thumb]]:translate-x-[22px]"
                                         />
                                         </span>
                                     </div>
