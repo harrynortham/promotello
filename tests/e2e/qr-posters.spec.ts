@@ -1169,7 +1169,8 @@ test("scanning a card poster signed out: sign up, and the card is waiting", asyn
         // Straight to the card, already theirs.
         // The card on its own page, in the first screenful.
         await page.waitForURL(/\/stamp-card\/[0-9a-f-]+/, { timeout: 25_000 });
-        await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
+        // The card leads with the reward now (mockup 132).
+        await expect(page.getByText("A free coffee").first()).toBeVisible();
 
         const { data: card } = await client
             .from("stamp_cards")
