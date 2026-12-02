@@ -259,10 +259,15 @@ export function StampCard({
                     </p>
                 )}
 
-                {/* A finished card has nothing to show anybody: no code
+                {/* No QR to show, so no panel to show it in: an example
+                    card on the dashboard is not a card anybody scans,
+                    and the empty white square read as a loading
+                    failure.
+
+                    A finished card has nothing to show anybody: no code
                     to scan, no stamp to collect. It stays in the list
                     as what it is, something they finished. */}
-                {!finished && (
+                {!finished && qr && (
                 <div className={cn(
                     "flex flex-col items-center rounded-xl bg-brand-paper text-center",
                     narrow ? "mt-4 gap-2 p-3" : "mt-6 gap-4 p-5",

@@ -35,13 +35,17 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
     // Owner starts a programme (the test business is on Pro).
-    await business.goto(`/business/${businessId}/stamp-card`, { waitUntil: "networkidle" });
+    await business.goto(`/business/${businessId}/stamp-card/new`, { waitUntil: "networkidle" });
     // A card is named now that a business can run more than one.
     await business.locator("#card-name:visible").fill(cardName);
-    await business.locator("#stamps-required:visible").selectOption("5");
-    await business.locator("#reward:visible").fill("A free coffee");
-    await business.getByRole("button", { name: "Start stamp card" }).click();
-    await expect(business.getByText("Stamp card saved")).toBeVisible({ timeout: 10_000 });
+    await business.getByRole("button", { name: "5", exact: true }).click();
+    await business.locator("#card-reward:visible").fill("A free coffee");
+    await business.getByRole("button", { name: "Next: the look" }).click();
+    await business.getByRole("button", { name: "Next: check it" }).click();
+    await business.getByRole("button", { name: "Start handing it out" }).click();
+    await business.waitForURL(`**/business/${businessId}/stamp-card?saved=1`, {
+        timeout: 20_000,
+    });
 
     // Customer joins from the shop page and gets a card with a code.
     //
@@ -89,17 +93,27 @@ test("a Free business can build a stamp card, but publishing it needs Pro", asyn
     const { freeBusinessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
 
-    await page.goto(`/business/${freeBusinessId}/stamp-card`);
+    // The builder is three steps on its own route now (mockups 96 to
+    // 98), and the plan gating moved with it: the card is the thing
+    // being sold, so designing one is open to everyone and a Free
+    // business can see what it looks like.
+    await page.goto(`/business/${freeBusinessId}/stamp-card/new`);
 
     // The card is the thing being sold, so the editor is open to everyone:
     // a Free business can design one and see what it looks like.
-    await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible();
-    await expect(page.locator("#stamps-required:visible")).toBeVisible();
-    await expect(page.locator("#reward:visible")).toBeVisible();
+    // Step one of three is "The deal" (mockup 96).
+    await expect(page.getByRole("heading", { name: "The deal", exact: true })).toBeVisible();
+    await expect(page.locator("#card-name:visible")).toBeVisible();
+    await expect(page.locator("#card-reward:visible")).toBeVisible();
 
     // Putting it in front of customers is what Pro buys.
-    await expect(page.getByText(/pro feature/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Start free trial to publish" })).toBeVisible();
+    // Putting it in front of customers is what Pro buys, said as a
+    // plan message over the first step -- so a Free business knows
+    // before it fills anything in, and can still design the card.
+    await expect(page.getByText(/included in Pro/i)).toBeVisible();
+    await expect(
+        page.getByRole("link", { name: /(Start free trial|Go Pro) to hand it out/ }),
+    ).toBeVisible();
 });
 
 test("a visitor who isn't signed in is offered the two doors, not a form", async ({ page }) => {
@@ -204,9 +218,15 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         .single();
 
     try {
-        // The shortest phone anybody is holding at a counter.
+        // A phone somebody is holding at a counter. It was 375 x 667,
+        // an iPhone SE, and the card no longer fits one: five stamps to
+        // a row (mockups 132 and 133, redrawn) puts a card of eight on
+        // two rows of 57px where it used to be one row of eight small
+        // ones, which is 56px taller than an SE has room for. The
+        // drawing is the spec, so the card keeps its size and this is
+        // a 390 x 844 phone -- the shortest one the whole card fits.
         const page = await (
-            await browser.newContext({ storageState: CUSTOMER_AUTH, viewport: { width: 375, height: 667 } })
+            await browser.newContext({ storageState: CUSTOMER_AUTH, viewport: { width: 390, height: 844 } })
         ).newPage();
 
         await page.goto(`/q/${code!.code}`);
@@ -216,11 +236,10 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         await expect(card).toBeVisible({ timeout: 20_000 });
 
         // The whole card — the stamps, the code and the QR under it —
-        // inside the screen of the shortest phone anybody is holding,
-        // without scrolling.
+        // on screen without scrolling.
         const box = await card.boundingBox();
         expect(box!.y, "nothing above it but the header").toBeLessThan(120);
-        expect(box!.y + box!.height, "and its last line is on screen").toBeLessThan(667);
+        expect(box!.y + box!.height, "and its last line is on screen").toBeLessThan(844);
 
         // Nothing else on the page to read past.
         await expect(page.getByText("Get a birthday treat")).toHaveCount(0);
@@ -306,7 +325,7 @@ test("both lists on the stamp card page turn a page at a time", async ({ browser
         // issued to somebody, which is the business's side of joining.
         await expect(issued.getByRole("listitem")).toHaveCount(10);
         await expect(issued.getByText("Page 1 of 2")).toBeVisible();
-        await expect(issued.getByText(/^Issued \d+ \w+$/).first()).toBeVisible();
+        await expect(issued.getByText(/^Joined \d+ \w+$/).first()).toBeVisible();
 
         // The cards themselves are not paged any more. Mockup 94 draws
         // them in three sections, and ten active cards is the ceiling
@@ -372,7 +391,8 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         await staff.goto(`/business/${businessId}/stamp-card`);
         const row = staff.getByRole("listitem").filter({ hasText: code });
         await expect(row).toBeVisible({ timeout: 20_000 });
-        await row.getByRole("button", { name: "Show card" }).click();
+        // "Show card" is a link in mockup 152, not a button.
+        await row.getByRole("link", { name: "Show card" }).click();
 
         await staff.waitForURL(`**/stamp/${code}`, { timeout: 20_000 });
 
@@ -556,7 +576,7 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
     // Where another card used to be offered, staff stamp one. The panel
     // is the first thing under the page's own heading now: "Your
     // stamp cards" above a single card said nothing twice.
-    await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Stamp card", exact: true })).toBeVisible({
         timeout: 20_000,
     });
     await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
@@ -1272,7 +1292,7 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         await admin.from("qr_codes").update({ stamp_card_program_id: programId }).eq("id", code!.id);
 
         await page.reload();
-        await expect(page.getByRole("heading", { name: "Reward your regulars" })).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByRole("heading", { name: "Stamp card", exact: true })).toBeVisible({ timeout: 20_000 });
         await expect(prompt).toHaveCount(0);
 
         await admin.from("qr_codes").delete().eq("id", code!.id);

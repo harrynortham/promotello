@@ -2,21 +2,17 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { FiArrowRight, FiPrinter } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { FormAndPreviewLoading } from "@/components/dashboard-skeletons";
-import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
-import { readStarter, starterToShow } from "@/lib/starter";
-import { freeFor } from "@/lib/billing";
-import { trialOnOffer } from "@/lib/founding-places";
+import { businessHasPro } from "@/lib/billing";
 import { CardsAtAGlance, type CardAtAGlance } from "./cards-at-a-glance";
 import { createClient } from "@/utils/supabase/server";
 import { CardsIssued } from "./cards-issued";
 import { HelpingPanels } from "./helping-panels";
-import { StampCardCardBuilder } from "./program-form";
+import { NoCardYet } from "./no-card-yet";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -159,7 +155,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
     const canManage = ["owner", "admin"].includes(membership.role);
 
-    const [{ data: programs }, { data: business }, hasPro, trialSpent, starter, { data: cardPosters }] = await Promise.all([
+    const [{ data: programs }, { data: business }, hasPro, { data: cardPosters }] = await Promise.all([
         supabase
             .from("stamp_card_programs")
             .select("id, name, closed_at, stamps_required, reward, terms, is_active, card_colour, card_header, card_accent, stamp_icon")
@@ -172,13 +168,6 @@ async function StampCardContent({ params, searchParams }: PageProps) {
             .eq("id", businessId)
             .maybeSingle(),
         businessHasPro(supabase, businessId),
-        // One trial per business: "free for 30 days" is not on offer to
-        // somebody who has already had theirs.
-        hasEverSubscribed(supabase, businessId),
-
-        // The card we drew in their preview email. Used only as the
-        // starting state of a first card (docs/LAUNCH-FUNNEL.md).
-        readStarter(supabase, businessId),
 
         // Posters pointing at a card of theirs. A card with none is only
         // reachable from the business page, which for a shop that joined
@@ -201,11 +190,6 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
     const allCards = (programs ?? []) as Program[];
 
-    const fromEmail = starterToShow(starter, {
-        // Only this half matters here; the offer has its own page.
-        hasOffer: true,
-        hasStampCard: allCards.length > 0,
-    });
     // One card is on offer. The others are cards people are still
     // finishing: closed to new joiners, stamped until their holders are
     // done, because a card in someone's wallet is a promise.
@@ -318,16 +302,10 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
                 {!program ? (
                     canManage ? (
-                        <StampCardCardBuilder
+                        <NoCardYet
                             businessId={businessId}
                             businessName={business?.name ?? "Your business"}
                             businessLogoUrl={business?.logo_url ?? null}
-                            suggested={fromEmail.card}
-                            program={null}
-                            submitLabel="Start stamp card"
-                            locked={!hasPro}
-                            trialLength={freeFor(await trialOnOffer())}
-                trialSpent={trialSpent}
                         />
                     ) : (
                         <p className="mt-8 text-[#A8A39A]">Ask a business owner or admin to set up the stamp card.</p>
@@ -399,7 +377,8 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     code to look up, numbers to read, and a card to put
                     back on offer. */}
                 {allCards.length > 0 && (
-                    <section className="mt-10">
+                    <section className="mt-10 grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_366px]">
+                      <div>
                         <CardsAtAGlance
                             businessId={businessId}
                             businessName={business?.name ?? "Your place"}
@@ -422,6 +401,11 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             </Link>
                             .
                         </p>
+                      </div>
+
+                      {/* Mockups 152 and 153: swapping cards and
+                          the printed sheet, down the right. */}
+                      <HelpingPanels businessId={businessId} hasCard />
                     </section>
                 )}
 
@@ -458,10 +442,13 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     </section>
                 )}
 
-                {/* Mockup 151: how it works and the printed sheet, at
-                    the foot of the page rather than behind a button in
-                    its header. */}
-                <HelpingPanels businessId={businessId} />
+                {/* Mockup 151: with no card yet, how it works and the
+                    printed sheet run across the foot. With one, they
+                    are up beside the card instead and say something
+                    else -- see HelpingPanels. */}
+                {allCards.length === 0 && (
+                    <HelpingPanels businessId={businessId} hasCard={false} />
+                )}
             </div>
         </div>
     );

@@ -206,7 +206,7 @@ export function NewCardSteps({
                     <Alert kind="plan">
                         <AlertTitle>Your card is ready to go live</AlertTitle>
                         <AlertDescription>
-                            Handing it out puts it on your business page, so
+                            Handing it out puts it on your page, so
                             customers can start collecting stamps today.{" "}
                             {trialSpent
                                 ? "It is included in Pro, and everything you have set up here is waiting for you."
