@@ -25,7 +25,7 @@ const details: Record<Provider, { label: string; icon: React.ReactNode; classNam
     google: {
         label: "Continue with Google",
         icon: <FcGoogle aria-hidden="true" className="size-5" />,
-        className: "border-[#dadce0] bg-white text-[#1f1f1f] hover:bg-[#f8f9fa]",
+        className: "border-brand-ink bg-brand-paper text-brand-ink hover:bg-brand-ink/5",
     },
     apple: {
         label: "Continue with Apple",
@@ -95,10 +95,13 @@ export function SocialSignIn({
                 </p>
             )}
 
-            <div className="flex items-center gap-3 pt-3 text-xs text-muted-foreground" aria-hidden="true">
-                <span className="h-px flex-1 bg-border" />
+            <div
+                className="flex items-center gap-3 pt-3 text-xs font-semibold uppercase tracking-[1px] text-brand-ink"
+                aria-hidden="true"
+            >
+                <span className="h-px flex-1 bg-brand-ink/20" />
                 {dividerLabel}
-                <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-brand-ink/20" />
             </div>
         </div>
     );

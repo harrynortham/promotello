@@ -250,7 +250,7 @@ export function EmailCodeForm({
                     {isSending ? "Sending your code…" : (submitLabel ?? "Email me a code")}
                 </Button>
 
-                <p className="text-center text-xs leading-5 text-muted-foreground">
+                <p className="text-center text-xs leading-5 text-brand-ink">
                     We&apos;ll send a {CODE_LENGTH}-digit code. No password to remember.
                 </p>
             </form>

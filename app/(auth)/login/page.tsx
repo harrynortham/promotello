@@ -63,7 +63,7 @@ function LoginContent() {
                             Welcome back.
                         </h1>
 
-                        <p className="mt-4 text-[17px] leading-7 text-brand-ink/70">
+                        <p className="mt-4 text-[17px] leading-7 text-brand-ink">
                             Sign in to your place, or to your offers and stamp cards.
                         </p>
 
@@ -114,7 +114,7 @@ function LoginContent() {
                         />
 
                         <div className="mt-6 border-t pt-6">
-                            <p className="text-center text-sm leading-7 text-muted-foreground">
+                            <p className="text-center text-sm leading-7 text-brand-ink">
                                 Don’t have an account?{" "}
                                 <Link
                                     href={registerHref}
