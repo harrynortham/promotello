@@ -111,7 +111,9 @@ export function StampCard({
         <article
             id={id}
             className={cn(
-                "relative overflow-hidden rounded-xl border bg-white shadow-sm",
+                // Mockups 132 and 133, redrawn: 26px corners and an
+                // off-white body, not white with a border.
+                "relative overflow-hidden rounded-[26px] bg-[#FBF8F1]",
                 className,
                 // The same lift every pressable card in the app has.
                 href && "transition duration-200 hover:-translate-y-0.5 hover:shadow-lg",
@@ -141,10 +143,11 @@ export function StampCard({
                 catches the eye in a list of them. */}
             <div
                 className={cn(
-                    "flex items-center gap-3 py-4",
-                    // A narrow card cannot spare 24px a side: it is what
-                    // was squeezing the stamps down to 14px.
-                    narrow ? "px-4" : "px-6",
+                    // The band: 14px over 18px, which is what the
+                    // drawing measures. A narrow card keeps a little
+                    // less at the sides.
+                    "flex items-center gap-3 py-3.5",
+                    narrow ? "px-4" : "px-[18px]",
                     finished && "grayscale",
                 )}
                 style={{ backgroundColor: theme.header, color: theme.ink }}

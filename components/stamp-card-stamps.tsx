@@ -60,16 +60,15 @@ export function StampCardStamps({
     const widest = { xs: 20, sm: 28, md: 40, lg: 48 }[size];
     const icon = { xs: "size-2.5", sm: "size-3.5", md: "size-5", lg: "size-6" }[size];
 
-    // Eight to a row. Wrapping wherever the width ran out put seven on
-    // one line and two on the next, which reads as a mistake; a grid of
-    // eight columns keeps the rows even and lets the stamps shrink a
-    // little on a narrow card rather than spill onto a line of their
-    // own. A card of eight — what most of them are — is one row.
-    // Still eight at most. Balanced, it spreads them evenly over however
-    // many rows that takes — nine becomes five and four rather than
-    // eight and a lone one, which reads as a mistake on a small card.
-    const rows = Math.ceil(required / 8);
-    const columns = balanced ? Math.ceil(required / rows) : Math.min(required, 8);
+    // Five to a row, left aligned, filling the row, wrapping to a
+    // second (mockups 132 and 133, redrawn 2 December 2026). It used
+    // to be eight, balanced across however many rows that took, which
+    // drew small circles that never reached the card's edge.
+    //
+    // A row of five fills the width whether the card needs five, six
+    // or ten, and a card of six gets five and one rather than three
+    // and three -- which is what the drawing shows.
+    const columns = Math.min(required, 5);
 
     return (
         <div
@@ -77,15 +76,13 @@ export function StampCardStamps({
             // above it start. On a card the columns fill the width and
             // it makes no odds; anywhere wider than the row, centring
             // floated the stamps away from everything else.
-            className={balanced ? "grid gap-2" : "grid justify-start gap-2"}
+            className="grid justify-start gap-2.5"
             style={{
-                // Balanced, the columns stretch to fill the row rather
-                // than sitting at a fixed width with the rest of the
-                // card empty beside them. Everywhere else they keep
-                // their size and pack from the left.
-                gridTemplateColumns: balanced
-                    ? `repeat(${columns}, minmax(0, 1fr))`
-                    : `repeat(${columns}, minmax(0, ${widest}px))`,
+                // The columns stretch to fill the row. A fixed width
+                // left the rest of the card empty beside them, which
+                // is what the old drawings showed and the new ones
+                // do not.
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             }}
             role="img"
             aria-label={`${filled} of ${required} stamps collected`}
@@ -109,14 +106,22 @@ export function StampCardStamps({
                         } ${isFilled
                             ? ""
                             : isReward
-                                ? "border-dashed"
+                                ? "border-dashed text-[#6B665E]"
                                 // No fill: an empty stamp is the dotted
                                 // outline of one, on a white card or on
                                 // a dark panel alike.
                                 : "border-dashed border-brand-ink/20 text-transparent"
                             }`}
                     >
-                        {isReward ? (
+                        {isReward && !isFilled ? (
+                            // The last one says what it is for, which
+                            // is what the redrawn mockups show in
+                            // place of a gift icon nobody read as
+                            // "this is the free one".
+                            <span className="text-[12px] font-semibold leading-none text-[#6B665E]">
+                                Free
+                            </span>
+                        ) : isReward ? (
                             <FiGift aria-hidden="true" className={icon} />
                         ) : (
                             <StampIconComponent aria-hidden="true" className={icon} />
