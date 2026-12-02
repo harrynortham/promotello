@@ -29,7 +29,6 @@ export function PlanPicker({
     currentPlan,
     currentTier,
     trialEligible,
-    foundingLeft,
     foundingLimit,
 }: {
     businessId: string;
@@ -41,7 +40,6 @@ export function PlanPicker({
     // for a business paying for Pro.
     currentTier: "free" | "pro" | "growth";
     trialEligible: boolean;
-    foundingLeft: number | null;
     foundingLimit: number;
 }) {
     const [yearly, setYearly] = useState(
@@ -186,9 +184,12 @@ export function PlanPicker({
             <p className="mt-4 text-sm leading-6 text-[#A8A39A]">
                 Pro is {plans.pro_monthly.price} a month, or {plans.pro_yearly.price} a year,
                 without the founding price. Growth is {plans.growth_yearly.price} a year.
-                {foundingLeft !== null && foundingLeft > 0 && foundingLeft < foundingLimit
-                    ? ` ${foundingLeft} of ${foundingLimit} founding places left.`
-                    : ""}
+                {/* How big the scheme is, not how much of it is
+                    gone. This counted down as places were taken,
+                    which told anybody reading it how many businesses
+                    have signed up -- our number, not theirs. The
+                    pricing page made the same change. */}
+                {` The founding price is for the first ${foundingLimit} places.`}
             </p>
         </div>
     );

@@ -278,7 +278,6 @@ async function BillingContent({ params, searchParams }: PageProps) {
                                             : "pro"
                                 }
                                 trialEligible={trialEligible}
-                                foundingLeft={foundingLeft}
                                 foundingLimit={FOUNDING_MEMBER_LIMIT}
                             />
                         </div>
