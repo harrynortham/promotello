@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -146,6 +147,28 @@ function Eyebrow({ on = "dark", children }: { on?: "dark" | "paper"; children: R
     );
 }
 
+// The four kinds of place the strip names, with the alt text the
+// mockups give each photograph. These people are models: no names,
+// no quotes, and nothing calling them customers.
+const PLACES = [
+    {
+        src: "/images/home/02-cafe.jpg",
+        alt: "A cafe owner handing a coffee to a customer",
+        label: "Cafes",
+    },
+    {
+        src: "/images/home/03-barber.jpg",
+        alt: "A barber lathering a customer's face for a shave",
+        label: "Barbers",
+    },
+    {
+        src: "/images/home/04-salon.jpg",
+        alt: "A hairdresser blow-drying a customer's hair",
+        label: "Salons",
+    },
+    { src: "/images/home/05-pub.jpg", alt: "A barman pouring a pint", label: "Pubs" },
+];
+
 function Heading({ children, className = "" }: { children: React.ReactNode; className?: string }) {
     return (
         <h2
@@ -213,14 +236,20 @@ export async function PrelaunchHome() {
     const steps = [
         {
             title: "Claim your page",
+            photo: "/images/home/06-step-1-owner-on-phone.jpg",
+            photoAlt: "A cafe worker on her phone behind the bar",
             body: "Pick your handle and your colour. It is live straight away, and free.",
         },
         {
             title: "Put it where people look",
+            photo: "/images/home/07-step-2-poster-in-window.jpg",
+            photoAlt: "A Promotello poster in a cafe window: Free flat white",
             body: "The link goes in your Instagram bio. The poster goes in your window.",
         },
         {
             title: "See who walks in",
+            photo: "/images/home/08-step-3-phones-over-the-bar.jpg",
+            photoAlt: "A cafe worker and a customer holding their phones out to each other over the bar",
             body: "They show the offer when they pay and you tap once. A stamp card brings them back.",
         },
     ];
@@ -285,49 +314,57 @@ export async function PrelaunchHome() {
                     </p>
                 </div>
 
-                {/* The pile: three things put down on a table, which is
-                    the whole argument in one picture. A fixed canvas
-                    with each piece placed on it, so the overlap is the
-                    same at every width rather than whatever wrapping
-                    does -- and it does not flex, so the headline keeps
-                    its two lines. */}
-                <div
-                    role="img"
-                    aria-label="A phone showing a place's page, a QR poster for the window, and a stamp card with five of eight stamps given."
-                    className="relative hidden h-[430px] w-[400px] flex-none lg:block"
-                >
-                    <span className="absolute left-0 top-[30px] -rotate-[7deg]">
-                        <PosterCard />
-                    </span>
-
-                    <span className="absolute left-[130px] top-0 rotate-[3deg]">
-                        <PhoneCard />
-                    </span>
-
-                    <span className="absolute left-[190px] top-[290px] -rotate-[4deg]">
-                        <StampCard />
-                    </span>
+                {/* Mockups 164 and 165: a photograph where the pile
+                    of drawings was. On a desktop it stands beside the
+                    headline; on a phone it drops below the buttons and
+                    the line about who it is for, full width. It is the
+                    largest thing on first view, so it loads with
+                    priority and reserves its own 4:5. */}
+                <div className="w-full self-center lg:min-w-[300px] lg:flex-[0_1_440px]">
+                    <Image
+                        src="/images/home/01-hero-phone-in-hand.jpg"
+                        alt="A hand holding a phone showing the Promotello customer screen, in a cafe"
+                        width={900}
+                        height={1125}
+                        priority
+                        sizes="(min-width: 1024px) 440px, 100vw"
+                        className="block aspect-[4/5] w-full rounded-[24px] object-cover lg:rounded-[28px]"
+                    />
                 </div>
+            </section>
 
-                {/* Narrower than the canvas: the same three, laid out
-                    rather than piled, because 400px of absolute
-                    positioning does not fit beside anything. */}
-                <div
-                    aria-hidden="true"
-                    className="flex w-full flex-wrap items-center justify-center gap-4 lg:hidden"
-                >
-                    <span className="-rotate-[7deg]">
-                        <PosterCard />
-                    </span>
+            {/* Made for the places on your street (mockups 164 and
+                165). Four 4:5 photographs with a word under each:
+                four across on a desktop, two by two on a phone, which
+                the flex basis does on its own -- 200px at 1040 wide
+                fits four, 140px at 390 fits two. */}
+            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 lg:gap-[18px]">
+                <h2 className="m-0 font-heading text-[26px] font-extrabold leading-[1.05] tracking-[-0.6px] lg:text-[28px]">
+                    Made for the places on your street
+                </h2>
 
-                    <span className="rotate-[3deg]">
-                        <PhoneCard />
-                    </span>
+                <ul className="m-0 flex list-none flex-wrap gap-3 p-0 lg:gap-4">
+                    {PLACES.map((place) => (
+                        <li
+                            key={place.src}
+                            className="flex min-w-0 flex-[1_1_140px] flex-col gap-1.5 lg:flex-[1_1_200px] lg:gap-2"
+                        >
+                            <Image
+                                src={place.src}
+                                alt={place.alt}
+                                width={640}
+                                height={800}
+                                loading="lazy"
+                                sizes="(min-width: 1024px) 244px, 45vw"
+                                className="block aspect-[4/5] w-full rounded-[18px] object-cover lg:rounded-[22px]"
+                            />
 
-                    <span className="-rotate-[4deg]">
-                        <StampCard />
-                    </span>
-                </div>
+                            <span className="font-heading text-[17px] font-extrabold lg:text-[18px]">
+                                {place.label}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
             </section>
 
             {/* Three things, one sign-up */}
@@ -421,6 +458,19 @@ export async function PrelaunchHome() {
                             key={step.title}
                             className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[22px] bg-[#24221F] p-[22px]"
                         >
+                            {/* Mockups 164 and 165: the photograph
+                                goes above the number, with 6px more
+                                under it than the card's own gap. */}
+                            <Image
+                                src={step.photo}
+                                alt={step.photoAlt}
+                                width={800}
+                                height={600}
+                                loading="lazy"
+                                sizes="(min-width: 1024px) 328px, 100vw"
+                                className="mb-1.5 block aspect-[4/3] w-full rounded-[16px] object-cover"
+                            />
+
                             <span
                                 aria-hidden="true"
                                 className="flex size-10 items-center justify-center rounded-[12px] bg-brand-accent font-heading text-[18px] font-extrabold text-brand-on-accent"
@@ -560,6 +610,22 @@ export async function PrelaunchHome() {
                         </details>
                     ))}
                 </div>
+            </section>
+
+            {/* A street, straight above the last word (mockups 164
+                and 165). Wider on a desktop than on a phone: 21:9
+                there, 16:9 here, because a 21:9 strip at 390 is a
+                letterbox with nothing in it. */}
+            <section className="mx-auto w-full max-w-[1040px]">
+                <Image
+                    src="/images/home/09-street.jpg"
+                    alt="People walking along a busy shopping street"
+                    width={1400}
+                    height={600}
+                    loading="lazy"
+                    sizes="(min-width: 1024px) 1040px, 100vw"
+                    className="block aspect-[16/9] w-full rounded-[24px] object-cover lg:aspect-[21/9] lg:rounded-[28px]"
+                />
             </section>
 
             {/* The last word */}
