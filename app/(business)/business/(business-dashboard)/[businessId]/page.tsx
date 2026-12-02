@@ -916,11 +916,17 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 </div>
             )}
 
-            {trialNeedsACard && (
+            {/* Both of these ask for a card, and both link to
+                Billing, which sits under a tab somebody on the team
+                cannot open. Paying for the place is the owner's
+                business (docs/ACCOUNT-MENU.md). */}
+            {canManage && trialNeedsACard && (
                 <TrialNeedsACard businessId={businessId} trialEnd={trialNeedsACard} />
             )}
 
-            {whatIsPaused && <BackToFree businessId={businessId} standing={whatIsPaused} />}
+            {canManage && whatIsPaused && (
+                <BackToFree businessId={businessId} standing={whatIsPaused} />
+            )}
 
             {/* Above the checklist: what they came for comes before the
                 list of what we want from them. */}

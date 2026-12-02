@@ -119,10 +119,22 @@ The menu is not the only place this applies:
 - Nothing sells the plan to a member: no "Go Pro" in the rail, no
   "See Pro" card on Offers. Buying it is the owner's business.
 
-What a member still sees that is arguably not theirs: Offers,
-Customers and My page, all of which the rail offers them. The "More"
-tab is already `manageOnly`. Whether the rest should be is an open
-question, not a decided one.
+This was an open question and is now decided. The rail gives a member
+Home and "Used and stamped" and nothing else: Offers, Customers, My
+page and More are all `manageOnly`, and the offers group collapses to
+the one screen they can use.
+
+Decided with it, on Home: the scanner opens for them without waiting
+for a checklist that is the owner's to finish; the invitation to
+write an offer is not drawn for them; and neither is anything that
+asks for a payment card, because Billing is behind a tab they cannot
+open.
+
+Per poster, the same rule: a member prints one again, and does not
+point it somewhere else, change its look or take it down. The routes
+behind those already turn them away, so drawing them offered three
+doors that do not open -- which is the shape every bug on this list
+takes.
 
 ## Before changing it
 
