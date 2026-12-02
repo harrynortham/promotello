@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiChevronLeft, FiChevronRight, FiMail, FiShield, FiUser } from "react-icons/fi";
 
-import { MOST_SHOPS_SHOWN } from "@/lib/account-menu";
 import { useMyShops } from "@/components/site/use-my-shops";
 import { useSignOut } from "@/components/site/user-menu";
 import { cn } from "@/lib/utils";
@@ -16,37 +15,42 @@ import { cn } from "@/lib/utils";
 // Overview, Profile, Security, Email preferences, Privacy -- and the
 // first three are one page now.
 
+const MOST_PLACES_NAMED = 3;
+
 const PAGES = [
     { label: "You", href: "/account", icon: FiUser },
     { label: "Emails", href: "/account/emails", icon: FiMail },
     { label: "Privacy and data", href: "/account/privacy", icon: FiShield },
 ];
 
-// What a person runs, named, the way the avatar menu names it: up to
-// four, then the chooser with how many are left. Two menus answering
-// the same question should answer it the same way, and that rule is
-// already written down and tested in lib/account-menu.ts.
+// What a person runs. Up to three by name; more than that and the
+// rail says "Business dashboard" and lets them pick there, because a
+// column of nineteen places buries everything under it.
 function useGoTo() {
     const { shops, isLoading } = useMyShops();
     const theirs = shops.filter((shop) => shop.role === "owner");
-    const shown = theirs.slice(0, MOST_SHOPS_SHOWN);
-    const rest = theirs.length - shown.length;
 
-    const places = shown.map((shop) => ({
-        label: shop.name,
-        note: shop.stillSettingUp ? "Finish setting up" : "Your dashboard",
-        href: shop.stillSettingUp ? `/business/setup/${shop.id}` : `/business/${shop.id}`,
-    }));
-
-    if (rest > 0) {
-        places.push({
-            label: "All my places",
-            note: `${rest} more`,
-            href: "/business/dashboard",
-        });
+    if (theirs.length > MOST_PLACES_NAMED) {
+        return {
+            places: [
+                {
+                    label: "Business dashboard",
+                    note: `${theirs.length} places`,
+                    href: "/business/dashboard",
+                },
+            ],
+            isLoading,
+        };
     }
 
-    return { places, isLoading };
+    return {
+        places: theirs.map((shop) => ({
+            label: shop.name,
+            note: shop.stillSettingUp ? "Finish setting up" : "Your dashboard",
+            href: shop.stillSettingUp ? `/business/setup/${shop.id}` : `/business/${shop.id}`,
+        })),
+        isLoading,
+    };
 }
 
 export default function AccountSettingsNav({ initials }: { initials: string }) {
