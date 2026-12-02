@@ -20,11 +20,17 @@ export function ProfileSaveBar({
     changes,
     saving,
     saved,
+    onSave,
     onDiscard,
 }: {
     changes: number;
     saving: boolean;
     saved: boolean;
+    // Called rather than left to the form's submit event. The bar is
+    // sticky and re-renders as the count changes, and a submit that
+    // depends on the button still being the same node in the same
+    // form is a submit that sometimes does not happen.
+    onSave: () => void;
     onDiscard: () => void;
 }) {
     const showing = changes > 0 || saving || saved;
@@ -54,7 +60,8 @@ export function ProfileSaveBar({
                     )}
 
                     <button
-                        type="submit"
+                        type="button"
+                        onClick={onSave}
                         disabled={saving || changes === 0}
                         className="flex h-12 items-center justify-center rounded-full bg-[#151412] px-[22px] font-heading text-[16px] font-extrabold text-[#F4F0E6] disabled:opacity-50"
                     >

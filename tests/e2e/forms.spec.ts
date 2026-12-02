@@ -72,11 +72,33 @@ test.describe("business forms", () => {
         await page.locator("#category option").nth(1).waitFor({ state: "attached" });
         await page.locator("#category").selectOption({ index: 1 });
         await page.getByRole("button", { name: "Save changes" }).click();
-        await expect(page.getByText("Business details saved successfully.")).toBeVisible({ timeout: 10_000 });
+        // The success alert became the save bar when the screen was
+        // rebuilt to mockup 60. "Saved." is a moment -- the form
+        // refetches and the bar goes -- so this waits for the bar to
+        // stop saying anything is outstanding, which is the state
+        // that lasts.
+        await expect(page.getByText(/not saved/)).toHaveCount(0, { timeout: 30_000 });
 
         const supabase = admin();
-        const { data: business } = await supabase.from("businesses").select("description, website_url").eq("id", businessId).single();
-        expect(business).toEqual({ description, website_url: "https://example.com" });
+
+        // Polled rather than read once: the save is done over the
+        // browser's own connection and the assertion reads over
+        // another, so "it is there" and "I can see it" are not the
+        // same instant.
+        await expect
+            .poll(
+                async () => {
+                    const { data } = await supabase
+                        .from("businesses")
+                        .select("description, website_url")
+                        .eq("id", businessId)
+                        .single();
+
+                    return data;
+                },
+                { timeout: 20_000, message: "the details the form saved" },
+            )
+            .toEqual({ description, website_url: "https://example.com" });
     });
 
     test("opening hours start unset and save once every day is chosen", async ({ page }) => {

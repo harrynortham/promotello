@@ -406,3 +406,10 @@
     opacity: 0;
   }
 }
+
+/* A sticky save bar follows the scroll, so an element scrolled to the
+   foot of the screen lands under it. Business profile is the screen
+   with one (mockups 60 and 150). */
+html {
+    scroll-padding-bottom: 9rem;
+}

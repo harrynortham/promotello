@@ -583,7 +583,10 @@ function BusinessForm({
         // The bar counts what is dirty, and a successful save makes
         // nothing dirty. Without this it keeps saying "1 change not
         // saved" over a change that is in the database.
-        reset(values, { keepValues: true });
+        // Keeps what is on screen and forgets that it was changed.
+        // Passing the parsed values instead re-dirties any field zod
+        // transformed on the way through -- the category, for one.
+        reset(undefined, { keepValues: true });
 
         router.refresh();
     }
@@ -616,7 +619,11 @@ function BusinessForm({
                     </a>
                 </div>
 
-                <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                {/* scroll-pb keeps the bar off whatever is being
+                    scrolled to. Without it a field tabbed into at the
+                    foot of the screen lands underneath the bar, and
+                    stays there: a sticky bar follows the scroll. */}
+                <div className="mt-6 grid scroll-pb-32 items-start gap-6 pb-28 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-24">
                             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
                                 {/* Mockup 60, in its order. No tabs: one
                                     column of panels, and the save bar at
@@ -709,7 +716,6 @@ function BusinessForm({
                                             maxLength={600}
                                             className={AREA}
                                             {...register("description")}
-                                            {...invalidProps("description-error", errors.description)}
                                         />
                                     </Field>
                                 </Panel>
@@ -1120,6 +1126,7 @@ function BusinessForm({
 
                                 <ProfileSaveBar
                                     changes={Object.keys(dirtyFields).length}
+                                    onSave={() => void handleSubmit(onSubmit)()}
                                     saving={isSaving}
                                     saved={saved}
                                     onDiscard={() => {
