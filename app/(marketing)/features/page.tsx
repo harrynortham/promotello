@@ -191,7 +191,7 @@ export default async function FeaturesPage() {
                             "See how many times each button gets tapped",
                         ]}
                     >
-                        <Card tilt={3} label="A drawing of a Promotello page: the shop's name, its offer and its opening times.">
+                        <Card tilt={3} label="A drawing of a Promotello page: the place's name, its offer and its opening times.">
                             <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
 
                             <p className="mt-2 rounded-[10px] bg-[#E8E2D3] px-3 py-2 text-xs">

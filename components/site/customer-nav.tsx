@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiBell, FiCreditCard, FiHome, FiTag, FiUser } from "react-icons/fi";
+import { FiBell, FiCreditCard, FiHome, FiMapPin, FiTag, FiUser } from "react-icons/fi";
 
 import { useUnreadNotifications } from "@/components/site/use-unread-notifications";
 import { cn } from "@/lib/utils";
@@ -15,18 +15,16 @@ import { cn } from "@/lib/utils";
 // is its own control in both, because it is a place to go rather
 // than a page you are on.
 //
-// There is no "Places" tab. The mockups draw one, and nothing it
-// could point at exists: a person's follows live in
-// business_followers and the only screen that shows them is a list
-// of switches inside /account/emails. Rather than send a tab to a
-// public browse page and call it "yours", it is left out until there
-// is a page worth opening. The home page's "New from places you
-// follow" section is unaffected -- that is content, not navigation.
+// Places is where a person sees who they follow. It had nowhere to
+// point until /dashboard/places, because following was only ever
+// visible as a list of switches inside /account/emails -- which is
+// about email, not about the places.
 
 const LINKS = [
     { href: "/dashboard", label: "Home", short: "Home", icon: FiHome },
     { href: "/dashboard/stamp-cards", label: "Stamp cards", short: "Cards", icon: FiCreditCard },
     { href: "/dashboard/redemptions", label: "Offers", short: "Offers", icon: FiTag },
+    { href: "/dashboard/places", label: "Places", short: "Places", icon: FiMapPin },
     { href: "/account", label: "You", short: "You", icon: FiUser },
 ];
 
