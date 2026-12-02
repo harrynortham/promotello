@@ -41,23 +41,15 @@ async function DashboardShell({
     return <main>{children}</main>;
 }
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    // Only so the bell can count what is waiting; the guard that
-    // matters is in DashboardShell, under Suspense.
-    await connection();
-
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
 
     return (
         <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
-            <CustomerNav userId={user?.id} />
+            <CustomerNav />
 
             {/* The tabs are fixed over the foot of a phone, so the page
                 keeps their height clear below it: 52 of tab, 12 of

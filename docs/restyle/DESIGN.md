@@ -62,6 +62,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Dashboard | Billing and settings, desktop | `73-dashboard-billing.html`, `74-dashboard-settings.html` |
 | Customer | The customer's own area on a phone: home, stamp cards, offers, places, what's new, you | `75` to `80` |
 | Customer | Customer area home, desktop | `81-customer-area-home-desktop.html` |
+| Customer | The customer's offers page with nothing on it: no offers at all (no filter buttons, no bell count), and nothing ready but some used. Phone | `157-customer-area-offers-none-yet.html`, `158-customer-area-offers-nothing-ready.html` |
 | Customer | The customer area's shared chrome, built from 75 and 81: `CustomerNav` is one list of links in two shapes — a row of pills on a desktop, a fixed bar of tabs at the foot of a phone — with the bell and its unread count beside them. `CustomerFooter` is 82's slim line, desktop only, because the tabs hold the foot of a phone. Both sit in `app/dashboard/layout.tsx`, so every page under it gets them, and on `/notifications` and the customer's own stamp card page. The account area keeps its own rail (136 to 139) | `75`, `81`, `82-dashboard-footer-desktop.html` |
 | Dashboard | Slim footer for signed-in screens (`AppFooter`): one line on desktop, inside the More tab on a phone | `82-dashboard-footer-desktop.html`, `83-dashboard-footer-phone.html` |
 | Dashboard | Account menu at the foot of the sidebar (desktop); top bar, bottom tab bar and account sheet (phone) | `84-dashboard-account-menu-desktop.html`, `85-dashboard-phone-navigation.html`, `86-dashboard-phone-account-menu.html` |
@@ -176,7 +177,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 156 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 158 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 

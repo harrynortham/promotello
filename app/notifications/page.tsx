@@ -91,20 +91,12 @@ async function Notifications() {
     );
 }
 
-export default async function NotificationsPage() {
-    // Only so the bell can count what is waiting; the guard that
-    // matters is inside, under Suspense.
-    await connection();
-
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+export default function NotificationsPage() {
 
 
     return (
         <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
-            <CustomerNav userId={user?.id} />
+            <CustomerNav />
 
             <div
                 className="flex-1 px-6 pt-8 sm:px-10 lg:pt-12"

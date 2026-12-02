@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiBell, FiCreditCard, FiHome, FiMapPin, FiTag, FiUser } from "react-icons/fi";
 
+import { useCurrentUser } from "@/components/site/use-current-user";
 import { useUnreadNotifications } from "@/components/site/use-unread-notifications";
 import { cn } from "@/lib/utils";
 
@@ -35,9 +36,14 @@ function useHere() {
         href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
 }
 
-export function CustomerNav({ userId }: { userId?: string }) {
+export function CustomerNav() {
     const here = useHere();
-    const unread = useUnreadNotifications(userId);
+    // In the browser, where the session already is. Taking it from
+    // the server meant every page in the area waited on getUser()
+    // before it could render anything -- including its own loading
+    // state -- for a count that only the bell uses.
+    const { user } = useCurrentUser();
+    const unread = useUnreadNotifications(user?.id);
 
     return (
         <>

@@ -157,20 +157,12 @@ async function Card({ params }: PageProps) {
     );
 }
 
-export default async function StampCardCardPage(props: PageProps) {
-    // Only so the bell can count what is waiting; the guard that
-    // matters is inside, under Suspense.
-    await connection();
-
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+export default function StampCardCardPage(props: PageProps) {
 
 
     return (
         <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
-            <CustomerNav userId={user?.id} />
+            <CustomerNav />
 
             <div
                 className="flex-1 px-6 pt-4 sm:px-10 sm:pt-8"
