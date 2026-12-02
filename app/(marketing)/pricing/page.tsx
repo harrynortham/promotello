@@ -11,7 +11,6 @@ import {
     freeFor,
     plans,
 } from "@/lib/billing";
-import { foundingPlacesLeft } from "@/lib/founding-places";
 
 import { PlanSwitch, type PlanCard } from "./plan-switch";
 
@@ -119,8 +118,7 @@ function Section({ children, className = "" }: { children: React.ReactNode; clas
     return <section className={`py-10 sm:py-14 ${className}`}>{children}</section>;
 }
 
-async function FoundingBanner() {
-    const left = await foundingPlacesLeft();
+function FoundingBanner() {
 
     return (
         <div className="mt-9 flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-brand-accent p-7 text-brand-ink sm:p-10">
@@ -138,18 +136,20 @@ async function FoundingBanner() {
                 </p>
             </div>
 
-            {/* Only while there are some to count. "50 of 50" says
-                nobody has taken one. */}
-            {left !== null && left > 0 && left < FOUNDING_MEMBER_LIMIT && (
-                <div className="rounded-[22px] bg-brand-ink px-7 py-5 text-center text-brand-paper">
-                    <p className="font-heading text-5xl font-extrabold leading-none tracking-tight">
-                        {left}
-                    </p>
-                    <p className="mt-1.5 text-sm text-brand-paper/70">
-                        of {FOUNDING_MEMBER_LIMIT} places left
-                    </p>
-                </div>
-            )}
+            {/* How big the scheme is, not how much of it is gone.
+                This counted down from 50 as places were taken, which
+                tells a stranger how many businesses have signed up --
+                our own number, not theirs, and not one we want on a
+                page that is trying to sell them something. The first
+                50 is still what the heading promises, and that is
+                what this says. */}
+            <div className="rounded-[22px] bg-brand-ink px-7 py-5 text-center text-brand-paper">
+                <p className="font-heading text-5xl font-extrabold leading-none tracking-tight">
+                    {FOUNDING_MEMBER_LIMIT}
+                </p>
+
+                <p className="mt-1.5 text-sm text-brand-paper/70">founding places</p>
+            </div>
         </div>
     );
 }
