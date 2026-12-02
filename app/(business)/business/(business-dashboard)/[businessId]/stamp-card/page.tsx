@@ -2,20 +2,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { FiArrowRight, FiPrinter } from "react-icons/fi";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { FormAndPreviewLoading } from "@/components/dashboard-skeletons";
-import { businessHasPro, hasEverSubscribed } from "@/lib/billing";
-import { readStarter, starterToShow } from "@/lib/starter";
-import { freeFor } from "@/lib/billing";
-import { trialOnOffer } from "@/lib/founding-places";
+import { businessHasPro } from "@/lib/billing";
 import { CardsAtAGlance, type CardAtAGlance } from "./cards-at-a-glance";
 import { createClient } from "@/utils/supabase/server";
-import { StampCardHowItWorks } from "./how-it-works";
-import { StampCardCardBuilder } from "./program-form";
+import { CardsIssued } from "./cards-issued";
+import { HelpingPanels } from "./helping-panels";
+import { NoCardYet } from "./no-card-yet";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -158,7 +154,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
     const canManage = ["owner", "admin"].includes(membership.role);
 
-    const [{ data: programs }, { data: business }, hasPro, trialSpent, starter, { data: cardPosters }] = await Promise.all([
+    const [{ data: programs }, { data: business }, hasPro, { data: cardPosters }] = await Promise.all([
         supabase
             .from("stamp_card_programs")
             .select("id, name, closed_at, stamps_required, reward, terms, is_active, card_colour, card_header, card_accent, stamp_icon")
@@ -171,13 +167,6 @@ async function StampCardContent({ params, searchParams }: PageProps) {
             .eq("id", businessId)
             .maybeSingle(),
         businessHasPro(supabase, businessId),
-        // One trial per business: "free for 30 days" is not on offer to
-        // somebody who has already had theirs.
-        hasEverSubscribed(supabase, businessId),
-
-        // The card we drew in their preview email. Used only as the
-        // starting state of a first card (docs/LAUNCH-FUNNEL.md).
-        readStarter(supabase, businessId),
 
         // Posters pointing at a card of theirs. A card with none is only
         // reachable from the business page, which for a shop that joined
@@ -200,11 +189,6 @@ async function StampCardContent({ params, searchParams }: PageProps) {
 
     const allCards = (programs ?? []) as Program[];
 
-    const fromEmail = starterToShow(starter, {
-        // Only this half matters here; the offer has its own page.
-        hasOffer: true,
-        hasStampCard: allCards.length > 0,
-    });
     // One card is on offer. The others are cards people are still
     // finishing: closed to new joiners, stamped until their holders are
     // done, because a card in someone's wallet is a promise.
@@ -241,69 +225,63 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-col gap-2">
                         <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
-                            Reward your regulars
+                            Stamp card
                         </h1>
-                        <p className="max-w-2xl text-[15px] leading-[1.5] text-[#A8A39A]">
-                            A digital stamp card customers keep on their phone.
-                            Staff scan the customer&apos;s card to add a stamp,
-                            so nobody can stamp their own.
+                        {/* The line under the heading changes with the
+                            state: 151 sells the idea to a business that
+                            has never had a card, and 94, 152 and 153 --
+                            which all have one -- answer the question
+                            that comes next instead. */}
+                        <p className="m-0 max-w-[640px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                            {allCards.length === 0
+                                ? "Reward the people who keep coming back."
+                                : "One card on offer at a time. Older cards keep working for the people already holding them."}
                         </p>
                     </div>
 
-                    {/* Stacked on a phone, the guide under "How it
-                        works"; side by side on anything wider, with the
-                        guide to its left — which is what the reversed row
-                        is for. */}
-                    <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row-reverse sm:items-center sm:gap-3">
-                        <StampCardHowItWorks />
-
-                        {/* For whoever is on the counter rather than on
-                            this page: one sheet, printed once, stuck up. */}
-                        <Button
-                            render={<Link href={`/staff-guide/${businessId}`} />}
-                            nativeButton={false}
-                            variant="ghost"
-                            size="lg"
+                    {/* Mockups 94 and 152: a lime "Start a new card" at
+                        the end of the header row, shown once there is a
+                        card to replace. With none, 151's panel carries
+                        its own, and with none on offer, 153's does. */}
+                    {program && canManage && (
+                        <Link
+                            href={`${basePath}/new`}
+                            className="inline-flex min-h-[52px] shrink-0 items-center justify-center rounded-full bg-[#C8F53C] px-[26px] font-heading text-[17px] font-extrabold text-[#151412]"
                         >
-                            <FiPrinter aria-hidden="true" />
-                            Print the staff guide
-                        </Button>
-                    </div>
+                            Start a new card
+                        </Link>
+                    )}
                 </div>
 
                 {error && errorMessages[error] && (
                     <Alert kind="error" className="mt-8">
-                        <AlertTitle>Something went wrong</AlertTitle>
+                        <AlertTitle>That didn&apos;t work</AlertTitle>
                         <AlertDescription>{errorMessages[error]}</AlertDescription>
                     </Alert>
                 )}
 
                 {saved && !error && (
                     <Alert kind="success" className="mt-8">
-                        <AlertTitle>Stamp card saved</AlertTitle>
-                        {/* The business page is the quiet half of this: it
-                            reaches people already looking us up. A poster
-                            by the counter reaches the ones standing in front
-                            of the staff, which is where a stamp card is
-                            actually handed out — so the moment the card
-                            exists is the moment to say so. */}
+                        <AlertTitle>Your stamp card is on offer</AlertTitle>
+                        {/* The page is the quiet half of this: it reaches
+                            people already looking us up. A poster reaches
+                            the ones in front of the staff, which is where a
+                            stamp card is actually handed out -- so the
+                            moment the card exists is the moment to say so. */}
                         <AlertDescription>
                             <p>
-                                Customers can join it from your business page. The poster is
-                                how most will: one by the counter, pointed at this card, and a
-                                scan puts it straight on their phone.
+                                Customers can add it from your page. Most will from a
+                                poster: one where people pay, and a scan puts the card
+                                straight on their phone.
                             </p>
 
-                            <Button
-                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                Make a poster for this card
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                                Make a poster for this card
+                            </Link>
+                        </AlertAction>
                     </Alert>
                 )}
 
@@ -329,18 +307,15 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     </Alert>
                 )}
 
-                {!program ? (
+                {/* No card at all, which is not the same as none on
+                    offer: a business whose only card is closed has had
+                    one, and mockup 153 speaks to it instead. */}
+                {allCards.length === 0 ? (
                     canManage ? (
-                        <StampCardCardBuilder
+                        <NoCardYet
                             businessId={businessId}
                             businessName={business?.name ?? "Your business"}
                             businessLogoUrl={business?.logo_url ?? null}
-                            suggested={fromEmail.card}
-                            program={null}
-                            submitLabel="Start stamp card"
-                            locked={!hasPro}
-                            trialLength={freeFor(await trialOnOffer())}
-                trialSpent={trialSpent}
                         />
                     ) : (
                         <p className="mt-8 text-[#A8A39A]">Ask a business owner or admin to set up the stamp card.</p>
@@ -388,23 +363,19 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         <AlertTitle>No poster opens this card yet</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-brand-ink/75">
+                            <p>
                                 A poster aimed at the card puts it straight on a
-                                customer&rsquo;s phone while they are standing at the
-                                counter. Without one they have to find your page first,
-                                which is a longer walk and most people don&rsquo;t take it.
+                                customer&rsquo;s phone while they&rsquo;re paying. Without
+                                one they have to find your page first.
                             </p>
 
-                            <Button
-                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                Make a poster for this card
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                                Make a poster for this card
+                            </Link>
+                        </AlertAction>
                     </Alert>
                 )}
 
@@ -413,7 +384,8 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     code to look up, numbers to read, and a card to put
                     back on offer. */}
                 {allCards.length > 0 && (
-                    <section className="mt-10">
+                    <section className="mt-10 flex flex-col items-start gap-[18px] lg:grid lg:grid-cols-[minmax(0,1fr)_366px]">
+                      <div className="w-full">
                         <CardsAtAGlance
                             businessId={businessId}
                             businessName={business?.name ?? "Your place"}
@@ -436,110 +408,58 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                             </Link>
                             .
                         </p>
-                    </section>
-                )}
+                      </div>
 
-                {cardList.length > 0 && (
-                    <section id="issued" className="mt-10 scroll-mt-24">
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <h3 className="text-lg font-semibold">Stamp cards issued</h3>
+                      {/* Mockups 152 and 153: swapping cards and the
+                          printed sheet, down the right of the card on a
+                          desktop. On a phone 156 puts them last, under
+                          the issued list, which is why this is one grid
+                          and not three stacked sections. */}
+                      <div className="order-last w-full lg:order-none">
+                        <HelpingPanels businessId={businessId} hasCard />
+                      </div>
 
-                                <p className="mt-1 max-w-2xl text-sm text-[#A8A39A]">
-                                    Every card a customer is carrying, on any of your
-                                    cards, with how far along it is. The code is what
-                                    they show you to be stamped.
-                                </p>
-                            </div>
-
-                            <p className="text-sm text-[#A8A39A]">
-                                {cardList.length} {cardList.length === 1 ? "card" : "cards"}
-                            </p>
-                        </div>
-
-                        <Card className="mt-4 border-[#3A3731]">
-                            <CardContent>
-                            <ul className="divide-y divide-brand-ink/10">
-                                {issuedPage.rows.map((card) => {
-                                    // The card it is on, which is not
-                                    // always the one being handed out:
-                                    // a business sees out every closed
-                                    // card its customers still hold.
-                                    const its = allCards.find((one) => one.id === card.program_id);
-                                    const finished = card.finished_at !== null;
-                                    const complete = !finished && card.stamps >= (its?.stamps_required ?? 0);
-
-                                    return (
-                                        <li
-                                            key={card.id}
-                                            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
-                                        >
-                                            <div className="flex flex-wrap items-center gap-3">
-                                                <span className="font-mono text-sm font-semibold tracking-[0.15em]">
-                                                    {card.card_code}
-                                                </span>
-
-                                                {complete && (
-                                                    <span className="rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-semibold text-brand-accent-text">
-                                                        Reward ready
-                                                    </span>
-                                                )}
-
-                                                {finished && (
-                                                    <span className="rounded-full bg-brand-ink/5 px-2.5 py-0.5 text-xs font-semibold text-[#A8A39A]">
-                                                        Finished
-                                                    </span>
-                                                )}
-
-                                                {/* Which of them it is on, once there is
-                                                    more than one to be on. */}
-                                                {allCards.length > 1 && its && (
-                                                    <span className="text-xs text-[#A8A39A]">{its.name}</span>
-                                                )}
-
-                                                {card.rewards_redeemed > 0 && (
-                                                    <span className="text-xs text-[#A8A39A]">
-                                                        {card.rewards_redeemed} redeemed
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#A8A39A]">
-                                                <span className="font-medium text-brand-ink">
-                                                    {card.stamps} of {its?.stamps_required ?? "?"} stamps
-                                                </span>
-
-                                                <span className="text-xs">
-                                                    Issued {new Date(card.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                                                </span>
-
-                                                {/* The card itself, and the stamp button with
-                                                    it: the same page their phone's QR opens. */}
-                                                <Button
-                                                    render={<Link href={`/stamp/${card.card_code}`} />}
-                                                    nativeButton={false}
-                                                    variant="outline"
-                                                    size="sm"
-                                                >
-                                                    Show card
-                                                </Button>
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                                </ul>
-
+                      {cardList.length > 0 && (
+                        <section id="issued" className="w-full scroll-mt-24 lg:col-span-2">
+                        <CardsIssued
+                            total={cardList.length}
+                            cards={issuedPage.rows.map((card) => ({
+                                id: card.id,
+                                card_code: card.card_code,
+                                stamps: card.stamps,
+                                rewards_redeemed: card.rewards_redeemed,
+                                created_at: card.created_at,
+                                finished_at: card.finished_at,
+                                required:
+                                    allCards.find((one) => one.id === card.program_id)
+                                        ?.stamps_required ?? 0,
+                            }))}
+                            pager={
                                 <Pager
                                     label="Stamp cards issued"
                                     basePath={basePath}
                                     param="issued"
                                     page={issuedPage.page}
                                     totalPages={issuedPage.totalPages}
-                                    keep={collectingPage.page > 1 ? `&collecting=${collectingPage.page}` : ""}
+                                    keep={
+                                        collectingPage.page > 1
+                                            ? `&collecting=${collectingPage.page}`
+                                            : ""
+                                    }
                                 />
-                            </CardContent>
-                        </Card>
+                            }
+                        />
+                        </section>
+                      )}
                     </section>
+                )}
+
+                {/* Mockup 151: with no card yet, how it works and the
+                    printed sheet run across the foot. With one, they
+                    are up beside the card instead and say something
+                    else -- see HelpingPanels. */}
+                {allCards.length === 0 && (
+                    <HelpingPanels businessId={businessId} hasCard={false} />
                 )}
             </div>
         </div>

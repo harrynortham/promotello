@@ -1,6 +1,7 @@
+import { rewardWording } from "@/lib/stamp-card-design";
 import Link from "next/link";
 
-import { CardTile } from "./card-tile";
+import { StampCard } from "@/components/stamp-card";
 
 // The stamp card page, as mockup 94 draws it: the card on offer
 // with its numbers, then the ones still being finished, then the
@@ -94,38 +95,79 @@ export function CardsAtAGlance({
                 a list of closed cards and no word about why. The old
                 page said so, and a business that has stopped its card
                 has not necessarily meant to. */}
+            {/* Mockup 153. Dashed, because it is a gap rather than a
+                thing: nothing is being handed out, and the way out of
+                it is in the panel. */}
             {!onOffer && cards.length > 0 && (
-                <section className="rounded-[24px] border-2 border-[#3A3731] p-[26px]">
-                    <h2 className="m-0 font-heading text-[22px] font-bold">
-                        You aren&apos;t handing anything out at the moment
+                <section className="flex flex-col gap-3.5 rounded-[24px] border-2 border-dashed border-[#4A463F] p-[26px]">
+                    <div>
+                        <span className="inline-block whitespace-nowrap rounded-full border-2 border-[#4A463F] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#A8A39A]">
+                            Nothing on offer
+                        </span>
+                    </div>
+
+                    <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
+                        New customers can&apos;t add a card right now
                     </h2>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#A8A39A]">
-                        Nobody new can join a card until one is on offer. People
-                        holding one carry on collecting.
+
+                    <p className="m-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                        Hand one of your older cards out again, or start a new one. People
+                        already holding a card carry on as normal.
                     </p>
+
+                    {canManage && (
+                        <div>
+                            <Link
+                                href={`${base}/new`}
+                                className="inline-flex min-h-[52px] items-center rounded-full bg-[#C8F53C] px-[26px] font-heading text-[17px] font-extrabold text-[#151412]"
+                            >
+                                Start a new card
+                            </Link>
+                        </div>
+                    )}
                 </section>
             )}
 
             {onOffer && (
                 <section className="flex flex-wrap items-start gap-6 rounded-[24px] bg-[#24221F] p-[26px]">
-                    <div className="min-w-[240px] flex-[0_1_300px]">
-                        <CardTile
-                            name={onOffer.name}
+                    {/* 360 is the width mockup 132 draws the card at, and the
+                        band is measured for it: at 300 the business's name
+                        had 116px and truncated to "Harbour G...". */}
+                    <div className="min-w-[240px] flex-[0_1_360px]">
+                        {/* The same card the customer holds, which
+                            is the point of showing it here: a preview
+                            drawn by a second component goes out of
+                            date the week after it is written. */}
+                        <StampCard
+                            businessName={businessName}
                             stampsRequired={onOffer.stamps_required}
                             reward={onOffer.reward}
+                            stamps={3}
                             colour={onOffer.card_colour}
                             header={onOffer.card_header}
                             accent={onOffer.card_accent}
-                            filled={3}
+                            qr={false}
                         />
-                        <span className="mt-2 block text-[13px] text-[#A8A39A]">{businessName}</span>
                     </div>
 
                     <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">
-                        <div className="flex flex-col gap-1">
-                            <span className="text-[12px] font-semibold uppercase tracking-[1px] text-brand-accent">
-                                {takingJoiners ? "On offer" : "Not taking new members"}
-                            </span>
+                        <div className="flex flex-col gap-2.5">
+                            {/* Mockup 152 draws this as a pill, not a
+                                line of coloured type: lime when the
+                                card is being handed out, and the
+                                outlined "nothing on offer" treatment
+                                when it is not. */}
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <span
+                                    className={
+                                        takingJoiners
+                                            ? "shrink-0 whitespace-nowrap rounded-full border-2 border-[#C8F53C] bg-[#C8F53C] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#151412]"
+                                            : "shrink-0 whitespace-nowrap rounded-full border-2 border-[#4A463F] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#A8A39A]"
+                                    }
+                                >
+                                    {takingJoiners ? "On offer" : "Not taking new members"}
+                                </span>
+                            </div>
                             <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
                                 {onOffer.name}
                             </h2>
@@ -164,7 +206,7 @@ export function CardsAtAGlance({
 
                     <ul className="m-0 list-none p-0">
                         {finishing.map((card) => (
-                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
+                            <Older key={card.id} card={card} base={base} businessName={businessName} onOffer={onOffer} canManage={canManage} />
                         ))}
                     </ul>
                 </section>
@@ -176,7 +218,7 @@ export function CardsAtAGlance({
 
                     <ul className="m-0 list-none p-0">
                         {finished.map((card) => (
-                            <Older key={card.id} card={card} base={base} onOffer={onOffer} canManage={canManage} />
+                            <Older key={card.id} card={card} base={base} businessName={businessName} onOffer={onOffer} canManage={canManage} />
                         ))}
                     </ul>
 
@@ -192,11 +234,13 @@ export function CardsAtAGlance({
 function Older({
     card,
     base,
+    businessName,
     onOffer,
     canManage,
 }: {
     card: CardAtAGlance;
     base: string;
+    businessName: string;
     onOffer: CardAtAGlance | null;
     canManage: boolean;
 }) {
@@ -204,14 +248,16 @@ function Older({
         <li className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-t border-[#3A3731] py-4">
             {/* Half size, as the mockup draws it. */}
             <div className="flex-[0_0_150px] [zoom:0.5]">
-                <CardTile
-                    name={card.name}
+                <StampCard
+                    businessName={businessName}
                     stampsRequired={card.stamps_required}
                     reward={card.reward}
+                    stamps={0}
                     colour={card.card_colour}
                     header={card.card_header}
                     accent={card.card_accent}
-                    filled={2}
+                    qr={false}
+                    narrow
                 />
             </div>
 
@@ -232,7 +278,7 @@ function Older({
                     <span className="text-[16px] font-semibold">{card.name}</span>
                 )}
                 <span className="text-[13px] text-[#A8A39A]">
-                    {card.stamps_required} stamps for {card.reward}
+                    {card.stamps_required} stamps for {rewardWording(card.reward)}
                 </span>
             </span>
 

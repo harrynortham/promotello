@@ -419,7 +419,7 @@ test("a guest's closed card finishes the same way, and their link leads to the n
         await expect(page.getByText("Reward ready: ask staff to redeem it")).toBeVisible({ timeout: 20_000 });
         await page.getByRole("link", { name: /Your new card here/ }).click();
         await page.waitForURL(`**/card/${given!.guest_token}`, { timeout: 20_000 });
-        await expect(page.getByText("0 of 3 stamps")).toBeVisible();
+        await expect(page.getByRole("img", { name: "0 of 3 stamps collected" })).toBeVisible();
 
         const paid = await redeem(staff, card.card_code);
         expect(paid.error).toBeNull();
@@ -471,7 +471,7 @@ test("the staff page offers the reward on the old card and the stamp on the new"
 
         await staffPage.getByRole("button", { name: /Add a stamp on E2E Screens next/ }).click();
         await staffPage.waitForURL(/\/stamp\/[A-Z0-9]{10}\?done=stamp/, { timeout: 20_000 });
-        await expect(staffPage.getByText("1 of 4 stamps")).toBeVisible();
+        await expect(staffPage.getByRole("img", { name: "1 of 4 stamps collected" })).toBeVisible();
 
         // The customer's list: the old card is still a reward to claim.
         const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
@@ -578,7 +578,7 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
 
     try {
         await customer.goto("/dashboard/stamp-cards");
-        await expect(customer.getByText("2 of 3 stamps")).toBeVisible({ timeout: 30_000 });
+        await expect(customer.getByRole("img", { name: "2 of 3 stamps collected" })).toBeVisible({ timeout: 30_000 });
         await expect(customer.locator("article")).toHaveCount(1);
 
         // Staff fill it on their own phone. The new card is theirs in
@@ -586,11 +586,11 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
         const filled = await stamp(staff, card.card_code);
         expect(filled.error, needsMigration).toBeNull();
 
-        await expect(customer.getByText("3 of 3 stamps"), "the stamp lands").toBeVisible({ timeout: 30_000 });
+        await expect(customer.getByRole("img", { name: "3 of 3 stamps collected" }), "the stamp lands").toBeVisible({ timeout: 30_000 });
         await expect(customer.locator("article"), "and the new card arrives with it").toHaveCount(2, {
             timeout: 30_000,
         });
-        await expect(customer.getByText("0 of 5 stamps")).toBeVisible();
+        await expect(customer.getByText(/Your first stamp's on the card/)).toBeVisible();
 
         // Staff hand over the reward: the old card finishes, goes grey
         // where it stands, and drops under the one still being filled.

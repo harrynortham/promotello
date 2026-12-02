@@ -149,3 +149,21 @@ export function stampCardLine(collected: number, required: number) {
         ? `${collected} of ${required}. ${left} more and the next one's on the house.`
         : `${required} of ${required}. Ready to claim.`;
 }
+
+// The line on the card itself (mockups 132 and 133). Not the same
+// sentence as cardLine() or stampCardLine(): those are read on a page
+// where the count is not otherwise shown, and this one sits directly
+// under the stamps, which already say how many there are.
+export function cardFaceLine(collected: number, required: number, businessName?: string) {
+    if (collected >= required) return "Ready to claim. Show this when you pay.";
+
+    if (collected === 0) {
+        return businessName
+            ? `Welcome to ${businessName}. Your first stamp's on the card.`
+            : "Your first stamp goes on the card.";
+    }
+
+    const left = required - collected;
+
+    return `${left} more and the next one's on the house.`;
+}

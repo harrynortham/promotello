@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FormPageLoading } from "@/components/dashboard-skeletons";
 import { freeFor } from "@/lib/billing";
 import { trialOnOffer } from "@/lib/founding-places";
+import { readStarter, starterToShow } from "@/lib/starter";
 import { loadStampCardEditor } from "../stamp-card-data";
 import { NewCardSteps } from "../new-card-steps";
 
@@ -46,6 +47,15 @@ async function NewStampCardCard({ params }: PageProps) {
         .is("closed_at", null)
         .maybeSingle();
 
+    // The card we drew in their preview email, which seeds a first card
+    // (docs/LAUNCH-FUNNEL.md). It followed the builder here from the
+    // stamp card page.
+    const fromEmail = starterToShow(await readStarter(editor.supabase, businessId), {
+        hasOffer: true,
+        // A card they already have is not a card this seeds.
+        hasStampCard: current !== null,
+    });
+
     const { count: holders } = current
         ? await editor.supabase
             .from("stamp_cards")
@@ -81,6 +91,7 @@ async function NewStampCardCard({ params }: PageProps) {
                 businessLogoUrl={editor.businessLogoUrl}
                 placeColour={place?.bio_accent ?? null}
                 canPublish={editor.hasPro}
+                suggested={fromEmail.card}
                 trialSpent={editor.trialSpent}
                 trialLength={freeFor(await trialOnOffer())}
                 swapping={

@@ -355,7 +355,7 @@ export function StampCardCardBuilder({
                                 </p>
 
                                 <p className="mt-1 text-sm leading-6 text-brand-ink/65">
-                                    Publishing puts it on your business page,
+                                    Publishing puts it on your page,
                                     so customers can start collecting stamps
                                     today.{" "}
                                     {trialSpent

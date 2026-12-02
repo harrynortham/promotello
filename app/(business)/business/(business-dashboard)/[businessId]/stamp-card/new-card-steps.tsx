@@ -46,6 +46,7 @@ export function NewCardSteps({
     businessLogoUrl,
     placeColour,
     canPublish,
+    suggested,
     trialSpent,
     trialLength,
     swapping,
@@ -59,6 +60,9 @@ export function NewCardSteps({
     // Pro, or a trial that has not been spent. A Free plan can build
     // a card and see it; handing it out is the thing being sold.
     canPublish: boolean;
+    // The reward and stamp count from the preview email we sent them,
+    // so a first card opens on what they already said yes to.
+    suggested?: { reward: string; stamps: number } | null;
     // Their one free trial is spent, so promising another would be
     // found out at the till of the billing page.
     trialSpent: boolean;
@@ -72,8 +76,8 @@ export function NewCardSteps({
     const [confirming, setConfirming] = useState(false);
 
     const [name, setName] = useState("");
-    const [stampsRequired, setStampsRequired] = useState(8);
-    const [reward, setReward] = useState("");
+    const [stampsRequired, setStampsRequired] = useState(suggested?.stamps ?? 8);
+    const [reward, setReward] = useState(suggested?.reward ?? "");
     const [terms, setTerms] = useState("");
 
     // Starts as the place's own colour when that is one of the
@@ -206,7 +210,7 @@ export function NewCardSteps({
                     <Alert kind="plan">
                         <AlertTitle>Your card is ready to go live</AlertTitle>
                         <AlertDescription>
-                            Handing it out puts it on your business page, so
+                            Handing it out puts it on your page, so
                             customers can start collecting stamps today.{" "}
                             {trialSpent
                                 ? "It is included in Pro, and everything you have set up here is waiting for you."

@@ -54,7 +54,9 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
         // The way in is from where staff already are, whether or not a
         // card is on offer: it sits in the header, not inside a card.
         await staff.goto(`/business/${businessId}/stamp-card`);
-        await staff.getByRole("button", { name: "Print the staff guide" }).click();
+        // It is a link in the "For whoever's serving" panel now
+        // (mockup 151), not a button in the page header.
+        await staff.getByRole("link", { name: "Print the staff guide" }).click();
         await staff.waitForURL(new RegExp(`/staff-guide/${businessId}$`), { timeout: 60_000 });
 
         // Both halves of the counter.

@@ -246,7 +246,7 @@ async function createSampleBusiness({ sample, index, cityName, categoryIds, owne
                 reward: sample.stampCard.reward,
                 terms: "One stamp per visit.",
             }),
-            `loyalty card for ${sample.name}`,
+            `stamp card for ${sample.name}`,
         );
     }
 
