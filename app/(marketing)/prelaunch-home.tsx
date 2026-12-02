@@ -2,6 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 import {
+    YourPagePicture,
+    YourPosterPicture,
+    YourStampCardPicture,
+} from "./home-product-pictures";
+
+import {
     FOUNDING_MEMBER_LIMIT,
     FOUNDING_TRIAL_DAYS,
     FREE_LIVE_OFFER_LIMIT,
@@ -26,112 +32,6 @@ import { foundingPlacesLeft } from "@/lib/founding-places";
 // Every price and limit comes from lib/billing.ts. Where the drawing
 // and the code disagree the code wins; the places that happened are
 // noted where they are.
-
-// The striped awning over a page's name. A repeating gradient, which
-// Tailwind cannot express, so it is the one inline style here.
-const AWNING = {
-    background: "repeating-linear-gradient(90deg,#151412 0 12px,#F4F0E6 12px 24px)",
-};
-
-// A real QR, lifted from the mockup rather than drawn as a grid of
-// squares: a fake one reads as a fake at any size.
-const QR_PATH = "M0 0h7v1h-7zM8 0h5v1h-5zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h3v1h-3zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h2v1h-2zM8 8h1v1h-1zM10 8h5v1h-5zM17 8h1v1h-1zM0 9h5v1h-5zM8 9h1v1h-1zM11 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM1 10h2v1h-2zM5 10h3v1h-3zM10 10h1v1h-1zM14 10h1v1h-1zM16 10h2v1h-2zM1 11h1v1h-1zM4 11h4v1h-4zM9 11h3v1h-3zM13 11h2v1h-2zM17 11h1v1h-1zM1 12h4v1h-4zM6 12h2v1h-2zM10 12h1v1h-1zM14 12h1v1h-1zM16 12h2v1h-2zM9 13h1v1h-1zM14 13h1v1h-1zM18 13h3v1h-3zM0 14h7v1h-7zM9 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM18 14h2v1h-2zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM15 15h3v1h-3zM19 15h2v1h-2zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h2v1h-2zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM8 17h5v1h-5zM14 17h1v1h-1zM16 17h5v1h-5zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM18 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h7v1h-7zM19 19h1v1h-1zM0 20h7v1h-7zM8 20h8v1h-8z";
-
-function PhoneCard() {
-    return (
-        <div className="flex w-[210px] flex-col gap-[7px] rounded-[26px] border-[5px] border-[#3A3731] bg-brand-paper p-[11px] text-brand-ink">
-            <div className="flex flex-col rounded-[12px] border-2 border-brand-ink bg-brand-accent">
-                <div className="h-[13px] rounded-t-[9px] border-b-2 border-brand-ink" style={AWNING} />
-
-                <span className="px-1.5 pb-[11px] pt-[9px] text-center font-heading text-[17px] font-extrabold tracking-[-0.4px]">
-                    Odd Sock Coffee
-                </span>
-            </div>
-
-            <div className="flex flex-col gap-[7px] rounded-[12px] bg-brand-ink px-[13px] py-[11px] text-brand-paper">
-                <span className="font-heading text-[14px] font-extrabold leading-[1.05]">
-                    Free flat white with any breakfast
-                </span>
-
-                <span className="self-start rounded-full bg-brand-accent px-2.5 py-[5px] font-heading text-[11px] font-extrabold text-brand-ink">
-                    Grab it
-                </span>
-            </div>
-
-            {["Menu", "Opening hours", "Find us"].map((label) => (
-                <span
-                    key={label}
-                    className="rounded-[9px] border-2 border-brand-ink px-2.5 py-[7px] text-[12px] font-semibold"
-                >
-                    {label}
-                </span>
-            ))}
-        </div>
-    );
-}
-
-function PosterCard() {
-    return (
-        <div className="flex w-[170px] flex-col gap-2 rounded-[6px] bg-brand-paper p-3.5 text-brand-ink shadow-[0_10px_26px_rgba(0,0,0,0.4)]">
-            <span className="self-start rounded-[4px] bg-brand-ink px-1.5 py-[3px] font-heading text-[9px] font-extrabold text-brand-accent">
-                Odd Sock Coffee
-            </span>
-
-            <span className="font-heading text-[21px] font-extrabold leading-[0.95] tracking-[-0.6px]">
-                Free flat white with any breakfast
-            </span>
-
-            <div className="mt-auto flex items-end gap-2">
-                <span className="flex rounded-[9px] bg-brand-accent p-[5px]">
-                    <span className="flex rounded-[6px] bg-white p-[5px]">
-                        <svg
-                            aria-hidden="true"
-                            width="52"
-                            height="52"
-                            viewBox="0 0 21 21"
-                            fill="#151412"
-                            shapeRendering="crispEdges"
-                        >
-                            <path d={QR_PATH} />
-                        </svg>
-                    </span>
-                </span>
-
-                <span className="pb-[3px] font-heading text-[11px] font-extrabold leading-[1.05]">
-                    Scan to grab it
-                </span>
-            </div>
-        </div>
-    );
-}
-
-function StampCard() {
-    // Five of eight, so "3 more" is the truth about the picture beside
-    // it rather than a number chosen to sound close.
-    const given = 5;
-    const total = 8;
-
-    return (
-        <div className="flex w-[200px] flex-col gap-[9px] rounded-[18px] border-[3px] border-brand-ink bg-brand-accent p-3.5 text-brand-ink shadow-[0_10px_26px_rgba(0,0,0,0.4)]">
-            <span className="font-heading text-[15px] font-extrabold">Odd Sock Coffee</span>
-
-            <div className="grid grid-cols-4 gap-1.5">
-                {Array.from({ length: total }).map((_, index) => (
-                    <span
-                        key={index}
-                        className={`aspect-square box-border rounded-full border-[3px] border-brand-ink ${
-                            index < given ? "bg-brand-ink" : "bg-transparent"
-                        }`}
-                    />
-                ))}
-            </div>
-
-            <span className="text-[12px] font-semibold">
-                {total - given} more and the next one is on the house
-            </span>
-        </div>
-    );
-}
 
 // The eyebrow over a section heading, and over a heading on paper,
 // which is the same line in a different colour.
@@ -202,27 +102,21 @@ export async function PrelaunchHome() {
             title: "Your page",
             body: "Your offer, menu, hours, bookings and every link, at one address for your Instagram bio.",
             tag: "Free",
-            art: <PhoneCard />,
-            lift: "mt-[150px]",
-            tilt: "",
+            art: <YourPagePicture />,
         },
         {
             eyebrow: "For people walking past",
             title: "Your poster",
             body: "A QR poster for your window or your tables. They scan it, grab your offer and come in.",
             tag: "Free",
-            art: <PosterCard />,
-            lift: "mt-10",
-            tilt: "-rotate-[4deg]",
+            art: <YourPosterPicture />,
         },
         {
             eyebrow: "For your regulars",
             title: "Your stamp card",
             body: "Stamps that live in their phone, not a coat pocket. One tap when they pay, and a reason to come back.",
             tag: "On Pro",
-            art: <StampCard />,
-            lift: "mt-6",
-            tilt: "rotate-[3deg]",
+            art: <YourStampCardPicture />,
         },
     ];
 
@@ -380,12 +274,7 @@ export async function PrelaunchHome() {
                             key={thing.title}
                             className="flex min-w-0 flex-[1_1_290px] flex-col overflow-hidden rounded-[26px] bg-brand-paper text-brand-ink"
                         >
-                            <div
-                                aria-hidden="true"
-                                className="flex h-[250px] items-center justify-center overflow-hidden bg-[#E8E2D3]"
-                            >
-                                <span className={`${thing.lift} ${thing.tilt}`}>{thing.art}</span>
-                            </div>
+                            {thing.art}
 
                             <div className="flex flex-col gap-2 px-6 pb-[26px] pt-[22px]">
                                 <Eyebrow on="paper">{thing.eyebrow}</Eyebrow>
