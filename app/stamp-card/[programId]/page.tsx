@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
 
-import { AppFooter } from "@/components/site/footers";
-import { CustomerAppHeader } from "@/components/site/headers";
+import { CustomerFooter } from "@/components/site/customer-footer";
+import { CustomerNav } from "@/components/site/customer-nav";
 import { FollowNudge } from "@/components/follow-nudge";
 import { LiveStampCardCard } from "@/components/live-stamp-card";
 import { StampCardCardsLive } from "@/components/stamp-cards-live";
@@ -90,7 +90,7 @@ async function Card({ params }: PageProps) {
         <>
             {/* The card going grey is its own doing; the way on to the
                 card that replaced it comes from the server. */}
-            <StampCardCardsLive userId={user.id} />
+            <StampCardCardsLive userId={user?.id} />
 
             {/* The card is the first thing under the header and the
                 words come after it: on a small phone anything above it
@@ -158,11 +158,16 @@ async function Card({ params }: PageProps) {
 }
 
 export default function StampCardCardPage(props: PageProps) {
-    return (
-        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
-            <CustomerAppHeader />
 
-            <div className="flex-1 px-6 py-4 sm:px-10 sm:py-8">
+
+    return (
+        <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
+            <CustomerNav />
+
+            <div
+                className="flex-1 px-6 pt-4 sm:px-10 sm:pt-8"
+                style={{ paddingBottom: "calc(88px + env(safe-area-inset-bottom))" }}
+            >
                 <div className="mx-auto max-w-lg">
                     <Suspense fallback={<CardLoading />}>
                         <Card {...props} />
@@ -170,7 +175,7 @@ export default function StampCardCardPage(props: PageProps) {
                 </div>
             </div>
 
-            <AppFooter />
+            <CustomerFooter />
         </div>
     );
 }

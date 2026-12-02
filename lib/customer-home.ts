@@ -1,0 +1,53 @@
+// The words at the top of the customer area's home page.
+//
+// Mockups 75 and 81 draw one case -- "Morning, Priya." over "One
+// reward ready and two offers to use." -- and the brief asks for the
+// ones they do not: nobody's name, nothing ready, nothing at all.
+// They are here rather than in the page because they are the kind of
+// sentence that is easier to read as a list than to find inside JSX.
+
+export function timeOfDay(now: Date, timeZone = "Europe/London") {
+    const hour = Number(
+        new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone }).format(now),
+    );
+
+    if (hour < 12) return "Morning";
+    if (hour < 18) return "Afternoon";
+
+    return "Evening";
+}
+
+// "Morning, Priya." or, with no name on the account, "Morning." The
+// mockup's full stop is part of it.
+export function homeGreeting(now: Date, firstName?: string | null, timeZone?: string) {
+    const when = timeOfDay(now, timeZone);
+
+    return firstName ? `${when}, ${firstName}.` : `${when}.`;
+}
+
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+function spell(n: number) {
+    return n < COUNT.length ? COUNT[n] : String(n);
+}
+
+// The line under the greeting. It counts the two things a person came
+// to do something about, and says so in words, which is what the
+// mockup does: "One reward ready and two offers to use."
+export function homeSummary(rewardsReady: number, offersToUse: number) {
+    const rewards =
+        rewardsReady === 1 ? "one reward ready" : `${spell(rewardsReady)} rewards ready`;
+    const offers = offersToUse === 1 ? "one offer to use" : `${spell(offersToUse)} offers to use`;
+
+    if (rewardsReady === 0 && offersToUse === 0) {
+        return "Nothing waiting just now.";
+    }
+
+    const parts = [rewardsReady > 0 ? rewards : null, offersToUse > 0 ? offers : null].filter(
+        Boolean,
+    );
+
+    const line = parts.join(" and ");
+
+    return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+}

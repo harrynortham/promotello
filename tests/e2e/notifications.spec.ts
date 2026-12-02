@@ -60,6 +60,13 @@ async function unreadInTheDatabase(userId: string) {
 const trigger = (page: Page) =>
     page.getByRole("button", { name: /Open account menu/ }).filter({ visible: true });
 const dot = (page: Page) => page.locator('[data-slot="unread-dot"]').filter({ visible: true });
+
+// The customer area has no account menu: mockups 75 and 81 give it a
+// bell of its own beside the links. It carries the same dot and the
+// same wording, so the count still reads the same to anybody
+// listening.
+const bell = (page: Page) =>
+    page.getByRole("link", { name: /^Notifications/ }).filter({ visible: true });
 const rows = (page: Page) => page.locator('[data-slot="notification"]');
 
 test.describe("the dot and the menu", () => {
@@ -70,24 +77,21 @@ test.describe("the dot and the menu", () => {
 
         await only(customerUserId, [{ title: "E2E read notification", read: true }]);
         await page.goto("/dashboard");
-        await expect(trigger(page)).toBeVisible({ timeout: 15_000 });
-        await expect(dot(page)).toHaveCount(0);
 
-        await trigger(page).click();
-        // The accessible name carries the pill, so an exact name is the
-        // way to say "no pill".
-        await expect(page.getByRole("menuitem", { name: "Notifications", exact: true })).toBeVisible();
-        await page.keyboard.press("Escape");
+        await expect(bell(page)).toBeVisible({ timeout: 15_000 });
+        await expect(dot(page)).toHaveCount(0);
+        await expect(bell(page)).toHaveAttribute("aria-label", "Notifications");
 
         await only(customerUserId, [{ title: "E2E unread notification" }]);
         await page.reload();
 
         await expect(dot(page)).toBeVisible({ timeout: 15_000 });
-        await expect(trigger(page)).toHaveAttribute("aria-label", /1 unread notification$/);
+        await expect(bell(page)).toHaveAttribute("aria-label", /1 unread notification$/);
+        await expect(dot(page)).toHaveText("1");
 
-        await trigger(page).click();
-        await expect(page.getByRole("menuitem", { name: /^Notifications 1$/ })).toBeVisible();
-        await expect(page.locator('[data-slot="unread-count"]')).toHaveText("1");
+        // And it is the way to the list.
+        await bell(page).click();
+        await page.waitForURL("**/notifications", { timeout: 15_000 });
     });
 });
 
@@ -101,7 +105,10 @@ test("the same person sees the same dot on both sides of the site", async ({ bro
     for (const path of ["/dashboard", `/business/${businessId}`]) {
         await page.goto(path);
         await expect(dot(page), `the dot on ${path}`).toBeVisible({ timeout: 15_000 });
-        await expect(trigger(page), `the count on ${path}`).toHaveAttribute("aria-label", /1 unread notification$/);
+        // /dashboard is the customer area, which counts on its bell;
+        // the business side still counts on its account menu.
+        const counter = path === "/dashboard" ? bell(page) : trigger(page);
+        await expect(counter, `the count on ${path}`).toHaveAttribute("aria-label", /1 unread notification$/);
     }
 });
 
