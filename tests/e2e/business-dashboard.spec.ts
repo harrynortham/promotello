@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
+import { finishSetup, giveThemANumber } from "../stamp-card-helpers";
 
 // The shell every business dashboard page sits in: the sidebar, and what
 // it offers wherever you are in the dashboard.
@@ -38,6 +39,22 @@ test.describe("on a phone", () => {
     // screen before the page has said anything.
     test("the counts leave room for the rest of the screen", async ({ page }) => {
         const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+        // The dashboard holds these back until the setup checklist is
+        // done, and the seeded business has a description and little
+        // else. This test is about how they sit on a phone, so it
+        // needs a business that has got as far as having them.
+        const setupClient = createClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.SUPABASE_SERVICE_ROLE_KEY!,
+            { auth: { autoRefreshToken: false, persistSession: false } },
+        );
+        await finishSetup(setupClient, businessId);
+
+        // And something for them to count: they stay hidden while
+        // there is nothing to say.
+        const { customerUserId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+        await giveThemANumber(setupClient, businessId, customerUserId);
 
         await page.goto(`/business/${businessId}`);
 

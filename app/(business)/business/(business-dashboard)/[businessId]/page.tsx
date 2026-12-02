@@ -558,7 +558,6 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         (weekRedemptions ?? 0) > 0 ||
         (weekFollowers ?? 0) > 0 ||
         Math.max((totalClaims ?? 0) - (redemptionCount ?? 0), 0) > 0;
-
     const numbers = isLive && stepsLeft === 0 && hasNumbers ? (
                 <dl className="mt-8 grid gap-4 sm:grid-cols-3">
                     {[
