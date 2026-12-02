@@ -259,7 +259,7 @@ export default function HowItWorksPage() {
 
           <ul className="flex list-none flex-wrap gap-2 p-0">
             {[
-              { label: "1 Bio link", href: "#bio-link" },
+              { label: "1 Your page", href: "#your-page" },
               { label: "2 Offers", href: "#offers" },
               { label: "3 QR posters", href: "#qr-posters" },
               { label: "4 Stamp card", href: "#stamp-card" },
@@ -293,7 +293,7 @@ export default function HowItWorksPage() {
         </div>
       </Section>
 
-      <div id="bio-link" className="scroll-mt-24">
+      <div id="your-page" className="scroll-mt-24">
         <Part
           tone="dark"
           number="01"
