@@ -18,16 +18,15 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
         <div className="space-y-5">
             <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
                 <li>
-                    Your profile, vouchers, stamp cards, follows and notifications are
-                    deleted straight away.
+                    Your details, vouchers, stamp cards, follows and notifications go straight away.
                 </li>
-                <li>Unused vouchers stop working and can&apos;t be recovered.</li>
-                <li>You&apos;ll be removed from any business teams you&apos;re part of.</li>
+                <li>Unused vouchers stop working and can&apos;t be brought back.</li>
+                <li>You leave the team of any place you help run.</li>
             </ul>
 
             {blockers.length > 0 && (
                 <Alert kind="warning">
-                    <AlertTitle>First, sort out these businesses</AlertTitle>
+                    <AlertTitle>First, sort out {blockers.length} {blockers.length === 1 ? "business" : "businesses"}.</AlertTitle>
                     <AlertDescription>
                         <ul className="mt-2 space-y-2">
                             {blockers.map((item) => (
