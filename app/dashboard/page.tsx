@@ -213,7 +213,7 @@ async function CustomerDashboardContent() {
     );
 
     return (
-        <div className="flex flex-col gap-[18px] py-6">
+        <>
             <Greeting greeting={greeting} summary={summary} />
 
             <div className="flex flex-col gap-[18px] lg:flex-row lg:items-start lg:gap-6">
@@ -272,14 +272,14 @@ async function CustomerDashboardContent() {
                     )}
                 </div>
             </div>
-        </div>
+        </>
     );
 }
 
 
 export default function CustomerDashboardPage() {
     return (
-        <div>
+        <div className="flex flex-col gap-[18px] py-6">
             {/* At most one suggestion, and only when there is one worth
                 making. It lives here rather than in the shell: the
                 vouchers page and a stamp card are places somebody is
@@ -288,11 +288,9 @@ export default function CustomerDashboardPage() {
 
                 Its own boundary, so the dashboard doesn't wait on it,
                 and the width of the page under it. */}
-            <div className="mx-auto max-w-6xl">
-                <Suspense fallback={null}>
-                    <CustomerAnnouncements />
-                </Suspense>
-            </div>
+            <Suspense fallback={null}>
+                <CustomerAnnouncements />
+            </Suspense>
 
             <Suspense fallback={<LoadingState />}>
                 <CustomerDashboardContent />

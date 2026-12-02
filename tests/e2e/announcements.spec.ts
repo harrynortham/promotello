@@ -85,7 +85,9 @@ test("saying not now is remembered on the next visit", async ({ browser }) => {
     // doesn't start asking again.
     const elsewhere = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
     await elsewhere.goto("/dashboard");
-    await expect(elsewhere.getByRole("heading", { name: /Welcome back|Hi / })).toBeVisible();
+    await expect(
+        elsewhere.getByRole("heading", { name: /^(Morning|Afternoon|Evening)/ }),
+    ).toBeVisible();
     await expect(elsewhere.getByRole("complementary", { name: "Suggestion" })).toHaveCount(0);
 
     await startFresh(customerUserId);
@@ -157,10 +159,13 @@ test("the suggestion is the width of the page under it, and the page is evenly s
     const bar = page.getByRole("complementary", { name: "Suggestion" });
     await expect(bar).toContainText("Get a birthday treat");
 
-    const vouchers = page.getByRole("heading", { name: "Vouchers", level: 2 });
+    // The greeting, because it is the full width of the content. The
+    // sections under it sit in two columns on a desktop (mockup 81),
+    // so none of them is the page's own edge any more.
+    const vouchers = page.getByRole("heading", { level: 1 });
     const [barBox, sectionBox] = await Promise.all([
         bar.boundingBox(),
-        page.locator("section").filter({ has: vouchers }).boundingBox(),
+        vouchers.boundingBox(),
     ]);
 
     expect(Math.abs((barBox?.x ?? 0) - (sectionBox?.x ?? 1)), "same left edge").toBeLessThan(1);
@@ -172,30 +177,24 @@ test("the suggestion is the width of the page under it, and the page is evenly s
     // And one gap all the way down, rather than three sizes of air
     // between blocks that are all doing the same job.
     const gaps = await page.evaluate(() => {
-        const boxes: { label: string; top: number; bottom: number }[] = [];
-        const add = (label: string, el: Element | null | undefined) => {
-            if (!el) return;
-            const box = el.getBoundingClientRect();
-            boxes.push({ label, top: box.top, bottom: box.bottom });
-        };
+        // Everything the home page stacks, the suggestion bar among
+        // them: one flex column with one gap (mockups 75 and 81),
+        // where the old page had a stats grid and a run of <section>s
+        // each with their own spacing.
+        const column = document.querySelector("main h1")?.closest("div.flex.flex-col");
+        const blocks = column?.parentElement
+            ? [...(column.parentElement as Element).children]
+            : [];
 
-        add("suggestion", document.querySelector("[aria-label='Suggestion']"));
-        add("header", document.querySelector("main h1")?.closest("div.flex.flex-col"));
-        add("stats", document.querySelector("main .grid.gap-4"));
-        document
-            .querySelectorAll("main section")
-            .forEach((section) =>
-                add(section.querySelector("h2")?.textContent ?? "section", section),
-            );
-
-        return boxes
+        return blocks
+            .map((el) => el.getBoundingClientRect())
             .slice(1)
             .map((box, index) => ({
-                between: `${boxes[index].label} → ${box.label}`,
-                gap: Math.round(box.top - boxes[index].bottom),
+                between: `${index} \u2192 ${index + 1}`,
+                gap: Math.round(box.top - blocks[index].getBoundingClientRect().bottom),
             }));
     });
 
-    expect(gaps.length, "the dashboard has its blocks").toBeGreaterThan(3);
-    expect(gaps.filter((gap) => gap.gap !== 32), JSON.stringify(gaps)).toEqual([]);
+    expect(gaps.length, "the dashboard has its blocks").toBeGreaterThan(1);
+    expect(gaps.filter((gap) => gap.gap !== 18), JSON.stringify(gaps)).toEqual([]);
 });
