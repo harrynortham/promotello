@@ -71,7 +71,7 @@ export function SpentOffer({
 
 export function OffersHeader({ subtitle }: { subtitle: string }) {
     return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex max-w-[560px] flex-col gap-1.5">
             <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.1px]">
                 Your offers
             </h1>
@@ -93,7 +93,7 @@ export function NothingPanel({
     actions: { label: string; href: string; quiet?: boolean }[];
 }) {
     return (
-        <div className="flex flex-col items-start gap-3.5 rounded-[22px] border-2 border-dashed border-[#CFC8B8] px-6 py-7">
+        <div className="flex max-w-[560px] flex-col items-start gap-3.5 rounded-[22px] border-2 border-dashed border-[#CFC8B8] px-6 py-7">
             <h2 className="m-0 font-heading text-[26px] font-extrabold leading-none tracking-[-0.6px]">
                 {title}
             </h2>
@@ -121,7 +121,7 @@ export function NothingPanel({
 // that has something in it.
 export function WantMore() {
     return (
-        <section className="flex flex-col gap-2.5 rounded-[22px] bg-[#E8E2D3] p-[18px]">
+        <section className="flex max-w-[560px] flex-col gap-2.5 rounded-[22px] bg-[#E8E2D3] p-[18px]">
             <span className="font-heading text-[19px] font-extrabold">Want more?</span>
 
             <span className="text-[15px] leading-[1.5] text-[#4F4A42]">

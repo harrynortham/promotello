@@ -65,7 +65,7 @@ async function StatusVouchers({ status }: { status: StatusFilter }) {
                     actions={[{ label: "See what's ready", href: "/dashboard/offers" }]}
                 />
             ) : (
-                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
                     {items.map(({ voucher }) =>
                         status === "ready" ? (
                             <GrabbedOffer
@@ -101,7 +101,7 @@ async function StatusVouchers({ status }: { status: StatusFilter }) {
 
 export function StatusVouchersPage({ status }: { status: StatusFilter }) {
     return (
-        <div className="flex max-w-[560px] flex-col gap-[18px] py-6">
+        <div className="flex max-w-[1120px] flex-col gap-[18px] py-6">
             <Suspense
                 fallback={
                     <div

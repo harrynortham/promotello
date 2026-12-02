@@ -62,7 +62,7 @@ async function Offers() {
                     actions={[{ label: "See places you follow", href: "/dashboard/places" }]}
                 />
 
-                <section className="flex flex-col gap-2.5 rounded-[22px] bg-[#E8E2D3] p-[18px]">
+                <section className="flex max-w-[560px] flex-col gap-2.5 rounded-[22px] bg-[#E8E2D3] p-[18px]">
                     <span className="font-heading text-[19px] font-extrabold">
                         Spotted a poster?
                     </span>
@@ -92,7 +92,7 @@ async function Offers() {
             <Filters chips={chipsFor(counts, "ready")} />
 
             {ready.length > 0 ? (
-                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
                     {ready.map(({ voucher }) => (
                         <GrabbedOffer
                             key={voucher.id}
@@ -127,7 +127,7 @@ async function Offers() {
                         Ran out
                     </h2>
 
-                    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                    <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
                         {ranOut.slice(0, 2).map(({ voucher }) => (
                             <SpentOffer
                                 key={voucher.id}
@@ -163,7 +163,7 @@ function OffersLoading() {
 
 export default function OffersPage() {
     return (
-        <div className="flex max-w-[560px] flex-col gap-[18px] py-6">
+        <div className="flex max-w-[1120px] flex-col gap-[18px] py-6">
             <Suspense fallback={<OffersLoading />}>
                 <Offers />
             </Suspense>
