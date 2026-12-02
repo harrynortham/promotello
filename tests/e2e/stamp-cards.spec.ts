@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { enterSignInCode } from "../sign-in";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // A signed-in customer joining the card on offer, from the shop's page.
 //
@@ -118,6 +119,9 @@ test("a visitor who isn't signed in is offered the two doors, not a form", async
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: seeded } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -175,6 +179,9 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
@@ -243,6 +250,9 @@ test("both lists on the stamp card page turn a page at a time", async ({ browser
 
     // Seven closed cards and one on offer, so both lists have pages.
     for (let index = 0; index < 7; index += 1) {
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(client, businessId);
         const { data } = await client
             .from("stamp_card_programs")
             .insert({
@@ -258,6 +268,9 @@ test("both lists on the stamp card page turn a page at a time", async ({ browser
         made.push(data!.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: live } = await client
         .from("stamp_card_programs")
         .insert({
@@ -327,6 +340,9 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
@@ -399,6 +415,9 @@ test("asking twice for the same card is not an error", async ({ browser }) => {
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -453,6 +472,9 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -512,6 +534,9 @@ test("a business runs one stamp card, and stamps from the same page", async ({ b
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: seeded } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -595,6 +620,9 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
 
     try {
         // A card on offer, with somebody collecting it.
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(admin, businessId);
         const { data: first } = await admin
             .from("stamp_card_programs")
             .insert({
@@ -730,6 +758,9 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -799,6 +830,9 @@ test("a name a closed card is still using is refused", async ({ browser }) => {
     }
 
     // One closed card holding the name, and one on offer to rename.
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: retired } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -813,6 +847,9 @@ test("a name a closed card is still using is refused", async ({ browser }) => {
         .single();
     made.push(retired!.id);
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: current } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -870,6 +907,9 @@ test("a card can be saved in the business's own colours, with any stamp", async 
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -971,6 +1011,9 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -1035,6 +1078,9 @@ test("the card in the list opens its own page, and the name still opens the busi
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -1095,6 +1141,9 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
         await admin.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -1175,6 +1224,9 @@ test("a card with no poster pointing at it says so, and stops once one does", as
     let programId: string | null = null;
 
     try {
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(admin, businessId);
         const { data: program, error } = await admin
             .from("stamp_card_programs")
             .insert({
@@ -1251,6 +1303,9 @@ test("the card page says when the plan has closed the card", async ({ browser })
     );
 
     try {
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(admin, businessId);
         const { data: program, error } = await admin
             .from("stamp_card_programs")
             .insert({

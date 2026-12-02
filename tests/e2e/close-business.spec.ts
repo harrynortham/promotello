@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -122,6 +123,9 @@ test("a closed business keeps its customers' records, and takes no new ones", as
     });
     expect(subscriptionError, "could not seed a Pro subscription").toBeNull();
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, business.id);
     const { data: program, error: programError } = await admin
         .from("stamp_card_programs")
         .insert({

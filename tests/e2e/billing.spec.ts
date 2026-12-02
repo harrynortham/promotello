@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 import { FREE_LIVE_OFFER_LIMIT } from "../../lib/billing";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -323,6 +324,9 @@ test("the lapsed banner names the stamp card, joined or not", async ({ page }) =
     // enforce_stamp_card_plan would refuse it afterwards, which is the
     // point. Nobody joins it: the empty card is the case that was
     // getting no mention at all.
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, businessId);
     const { data: program, error: started } = await admin
         .from("stamp_card_programs")
         .insert({

@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // A wallet with one card in it needs no sorting. This is what it does
 // once somebody has a dozen: three groups, each in the order they would
@@ -42,6 +43,9 @@ async function fillWallet(client: SupabaseClient, businessId: string, userId: st
     const made: string[] = [];
 
     for (const [index, seed] of seeds.entries()) {
+        // One open card per business, and every spec shares one.
+        // See tests/stamp-card-helpers.ts.
+        await closeOpenCards(client, businessId);
         const { data: program, error } = await client
             .from("stamp_card_programs")
             .insert({

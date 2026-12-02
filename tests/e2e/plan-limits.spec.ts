@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH } from "../global-setup";
 import { FOUNDING_TRIAL_DAYS, FREE_LIVE_OFFER_LIMIT, TRIAL_DAYS, freeFor } from "../../lib/billing";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -111,6 +112,9 @@ test("a card on the Free plan keeps its holders and takes nobody new", async () 
         tier: "pro",
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, state.freeBusinessId);
     const { data: program, error: madeIt } = await admin
         .from("stamp_card_programs")
         .insert({
@@ -212,6 +216,9 @@ test("scanning a card poster on Free lands on the card, closed rather than missi
         tier: "pro",
     });
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(admin, state.freeBusinessId);
     const { data: program } = await admin
         .from("stamp_card_programs")
         .insert({

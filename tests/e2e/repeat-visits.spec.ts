@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs";
 
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
+import { closeOpenCards } from "../stamp-card-helpers";
 
 // The number no stamp card app can print: whose first visit it was, how
 // many of them found the business on Promotello before they walked in,
@@ -88,6 +89,9 @@ async function seedVisits(client: SupabaseClient, businessId: string, run: strin
         await client.from("stamp_card_programs").update({ closed_at: new Date().toISOString() }).eq("id", row.id);
     }
 
+    // One open card per business, and every spec shares one.
+    // See tests/stamp-card-helpers.ts.
+    await closeOpenCards(client, businessId);
     const { data: program } = await client
         .from("stamp_card_programs")
         .insert({
