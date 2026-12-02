@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { FiArrowRight } from "react-icons/fi";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -233,13 +232,18 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </p>
                     </div>
 
-                    {/* Stacked on a phone, the guide under "How it
-                        works"; side by side on anything wider, with the
-                        guide to its left — which is what the reversed row
-                        is for. */}
-                    <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row-reverse sm:items-center sm:gap-3">
-
-                    </div>
+                    {/* Mockups 94 and 152: a lime "Start a new card" at
+                        the end of the header row, shown once there is a
+                        card to replace. With none, 151's panel carries
+                        its own, and with none on offer, 153's does. */}
+                    {program && canManage && (
+                        <Link
+                            href={`${basePath}/new`}
+                            className="inline-flex min-h-[52px] shrink-0 items-center justify-center rounded-full bg-[#C8F53C] px-[26px] font-heading text-[17px] font-extrabold text-[#151412]"
+                        >
+                            Start a new card
+                        </Link>
+                    )}
                 </div>
 
                 {error && errorMessages[error] && (
@@ -264,16 +268,13 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                                 straight on their phone.
                             </p>
 
-                            <Button
-                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                Make a poster for this card
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                                Make a poster for this card
+                            </Link>
+                        </AlertAction>
                     </Alert>
                 )}
 
@@ -355,22 +356,19 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         <AlertTitle>No poster opens this card yet</AlertTitle>
 
                         <AlertDescription>
-                            <p className="text-brand-ink/75">
+                            <p>
                                 A poster aimed at the card puts it straight on a
                                 customer&rsquo;s phone while they&rsquo;re paying. Without
-                                one they have to find your page first..
+                                one they have to find your page first.
                             </p>
 
-                            <Button
-                                render={<Link href={`/business/${businessId}/posters/new?for=stampCard`} />}
-                                nativeButton={false}
-                                size="sm"
-                                className="mt-4 bg-brand-ink text-white hover:bg-brand-ink/90"
-                            >
-                                Make a poster for this card
-                                <FiArrowRight aria-hidden="true" />
-                            </Button>
                         </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                                Make a poster for this card
+                            </Link>
+                        </AlertAction>
                     </Alert>
                 )}
 
@@ -379,8 +377,8 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     code to look up, numbers to read, and a card to put
                     back on offer. */}
                 {allCards.length > 0 && (
-                    <section className="mt-10 grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_366px]">
-                      <div>
+                    <section className="mt-10 flex flex-col items-start gap-[18px] lg:grid lg:grid-cols-[minmax(0,1fr)_366px]">
+                      <div className="w-full">
                         <CardsAtAGlance
                             businessId={businessId}
                             businessName={business?.name ?? "Your place"}
@@ -405,14 +403,17 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </p>
                       </div>
 
-                      {/* Mockups 152 and 153: swapping cards and
-                          the printed sheet, down the right. */}
-                      <HelpingPanels businessId={businessId} hasCard />
-                    </section>
-                )}
+                      {/* Mockups 152 and 153: swapping cards and the
+                          printed sheet, down the right of the card on a
+                          desktop. On a phone 156 puts them last, under
+                          the issued list, which is why this is one grid
+                          and not three stacked sections. */}
+                      <div className="order-last w-full lg:order-none">
+                        <HelpingPanels businessId={businessId} hasCard />
+                      </div>
 
-                {cardList.length > 0 && (
-                    <section id="issued" className="scroll-mt-24">
+                      {cardList.length > 0 && (
+                        <section id="issued" className="w-full scroll-mt-24 lg:col-span-2">
                         <CardsIssued
                             total={cardList.length}
                             cards={issuedPage.rows.map((card) => ({
@@ -441,6 +442,8 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                                 />
                             }
                         />
+                        </section>
+                      )}
                     </section>
                 )}
 

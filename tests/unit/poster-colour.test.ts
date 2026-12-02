@@ -72,9 +72,12 @@ test("the picker opens on whatever they were looking at", () => {
 });
 
 test("a card is drawn in the business's own colours, or one of the eight", () => {
+    // A named colour stamps in its own colour: mockup 133 draws all
+    // eight that way, and ink circles drew the same black card
+    // whichever one a business picked.
     assert.deepEqual(cardTheme({ colour: "lime" }), {
         header: "#C8F53C",
-        stamp: "#151412",
+        stamp: "#C8F53C",
         ink: "#151412",
     });
 
@@ -91,7 +94,7 @@ test("a card is drawn in the business's own colours, or one of the eight", () =>
     // Half a palette is no palette: back to the name it was saved under.
     assert.deepEqual(cardTheme({ colour: "custom", header: "#0B5FFF", accent: null }), {
         header: "#C8F53C",
-        stamp: "#151412",
+        stamp: "#C8F53C",
         ink: "#151412",
     });
 

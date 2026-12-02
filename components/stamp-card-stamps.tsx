@@ -98,7 +98,7 @@ export function StampCardStamps({
                             isFilled
                                 ? { borderColor: accent, backgroundColor: accent, color: stampInk }
                                 : isReward
-                                    ? { borderColor: `${accent}80`, backgroundColor: `${accent}0d`, color: accent }
+                                    ? { borderColor: "#CFC8B8", backgroundColor: "transparent", color: accent }
                                     : undefined
                         }
                         className={`flex aspect-square w-full items-center justify-center rounded-full border-2 transition duration-500 ${
@@ -106,11 +106,11 @@ export function StampCardStamps({
                         } ${isFilled
                             ? ""
                             : isReward
-                                ? "border-dashed text-[#6B665E]"
+                                ? "text-[#6B665E]"
                                 // No fill: an empty stamp is the dotted
                                 // outline of one, on a white card or on
                                 // a dark panel alike.
-                                : "border-dashed border-brand-ink/20 text-transparent"
+                                : "border-[#CFC8B8] text-transparent"
                             }`}
                     >
                         {isReward && !isFilled ? (

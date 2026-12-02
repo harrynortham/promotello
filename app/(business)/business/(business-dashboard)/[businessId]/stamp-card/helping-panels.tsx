@@ -34,10 +34,14 @@ const STEPS = [
     "When it's full, they get the reward and the card starts again.",
 ];
 
-const PANEL = "flex flex-col gap-3 rounded-[24px] bg-[#24221F] p-6";
-const HEADING = "font-heading text-[22px] font-extrabold tracking-[-0.4px] text-[#F4F0E6]";
-const STEP_LIST =
-    "flex list-decimal flex-col gap-1.5 pl-5 text-[16px] leading-[1.5] text-[#F4F0E6] marker:text-[#A8A39A]";
+// The explaining panel is cream and the printed-sheet panel is dark,
+// in both 151 and 152. They are not two of the same thing: one is the
+// thing being explained, the other is a job to go and do.
+const PANEL = "flex flex-col gap-3 rounded-[24px] p-6";
+const PAPER = `${PANEL} bg-[#F4F0E6] text-[#151412]`;
+const DARK = `${PANEL} bg-[#24221F] text-[#F4F0E6]`;
+const HEADING = "m-0 font-heading text-[22px] font-extrabold leading-[1.05]";
+const STEP_LIST = "m-0 flex list-decimal flex-col gap-1.5 pl-5 text-[15px] leading-[1.5]";
 
 export function HelpingPanels({
     businessId,
@@ -48,7 +52,7 @@ export function HelpingPanels({
 }) {
     return (
         <div className={hasCard ? "flex flex-col gap-[18px]" : "mt-[18px] grid gap-[18px] lg:grid-cols-2"}>
-            <section className={PANEL}>
+            <section className={PAPER}>
                 <h2 className={HEADING}>{hasCard ? "Swapping cards" : "How it works"}</h2>
 
                 <ol className={STEP_LIST}>
@@ -58,10 +62,10 @@ export function HelpingPanels({
                 </ol>
             </section>
 
-            <section className={`${PANEL} items-start`}>
+            <section className={`${DARK} items-start`}>
                 <h2 className={HEADING}>For whoever&apos;s serving</h2>
 
-                <p className="text-[16px] leading-[1.5] text-[#F4F0E6]">
+                <p className="m-0 text-[15px] leading-[1.5]">
                     One sheet that shows how to stamp a card. Print it once and stick it up out
                     back.
                 </p>

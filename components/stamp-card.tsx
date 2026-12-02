@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { FiArrowRight, FiCheck, FiGift } from "react-icons/fi";
 
 import { StampCardStamps } from "@/components/stamp-card-stamps";
+import { BRAND_INK } from "@/lib/brand";
 import { cardTheme, readableAccent, rewardWording, tint } from "@/lib/stamp-card-design";
+import { cardFaceLine } from "@/lib/stamp-card-state";
 import { storedImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -111,7 +113,10 @@ export function StampCard({
             className={cn(
                 // Mockups 132 and 133, redrawn: 26px corners and an
                 // off-white body, not white with a border.
-                "relative overflow-hidden rounded-[26px] bg-[#FBF8F1]",
+                // The card carries its own ink: it is drawn on dashboard
+                // pages whose text is cream, and inheriting that put a
+                // cream heading on a cream card.
+                "relative overflow-hidden rounded-[26px] bg-[#FBF8F1] text-[#151412]",
                 className,
                 // The same lift every pressable card in the app has.
                 href && "transition duration-200 hover:-translate-y-0.5 hover:shadow-lg",
@@ -156,14 +161,15 @@ export function StampCard({
                         alt=""
                         width={40}
                         height={40}
-                        className={cn("rounded-xl object-cover", narrow ? "size-8" : "size-10")}
+                        className={cn("rounded-full object-cover", narrow ? "size-8" : "size-10")}
                     />
                 ) : (
                     <span
                         className={cn(
-                            "flex shrink-0 items-center justify-center rounded-xl bg-current/10 font-semibold",
-                            narrow ? "size-8 text-sm" : "size-10",
+                            "flex shrink-0 items-center justify-center rounded-full font-heading font-extrabold tracking-[-0.5px]",
+                            narrow ? "size-8 text-[13px]" : "size-10 text-[16px]",
                         )}
+                        style={{ backgroundColor: BRAND_INK, color: theme.header }}
                     >
                         {businessName.charAt(0).toUpperCase()}
                     </span>
@@ -174,32 +180,64 @@ export function StampCard({
                         <a
                             href={businessHref}
                             className={cn(
-                                "relative z-20 block w-fit max-w-full truncate font-semibold hover:underline",
+                                "relative z-20 block w-fit max-w-full truncate font-heading font-extrabold tracking-[-0.4px] hover:underline",
                                 narrow && "text-sm",
                             )}
                         >
                             {businessName}
                         </a>
                     ) : (
-                        <p className={cn("truncate font-semibold", narrow && "text-sm")}>
+                        <p
+                            className={cn(
+                                "truncate font-heading font-extrabold tracking-[-0.4px]",
+                                narrow ? "text-[15px]" : "text-[19px]",
+                            )}
+                        >
                             {businessName}
                         </p>
                     )}
 
-                    {/* Smaller on a narrow card, where the full size
-                        wrapped the reward onto three lines. */}
-                    <p
-                        className={narrow ? "text-xs" : "text-sm"}
-                        style={{ color: theme.ink, opacity: 0.7 }}
-                    >
-                        {stampsRequired} stamps for {wording}
-                    </p>
                 </div>
+
+                {/* What the thing is, which the band says and the body
+                    does not need to repeat (mockup 132). */}
+                <span
+                    className={cn(
+                        "ml-auto shrink-0 font-semibold uppercase tracking-[1.2px]",
+                        narrow ? "text-[9px]" : "text-[11px]",
+                    )}
+                >
+                    Stamp card
+                </span>
             </div>
 
-            <div className={narrow ? "p-4" : "p-6"}>
+            {/* 18 at the sides and the top, 6 at the foot, which is
+                what the drawing measures: the footer row carries its
+                own space. */}
+            <div
+                className={cn(
+                    "flex flex-col",
+                    narrow ? "gap-2.5 p-4 pb-1.5" : "gap-3.5 px-[18px] pb-1.5 pt-[18px]",
+                )}
+            >
+                {/* The reward, as the business wrote it. This is the
+                    first thing on the card in mockups 132 and 133 --
+                    "Your 10th coffee's free" -- where the band used to
+                    carry "8 stamps for a free coffee" in small grey
+                    text and the card never said what it was for. */}
+                <h3
+                    className={cn(
+                        "m-0 font-heading font-extrabold",
+                        narrow
+                            ? "text-[19px] leading-[19px] tracking-[-0.5px]"
+                            : "text-[30px] leading-[30px] tracking-[-0.9px]",
+                    )}
+                >
+                    {reward.trim() || "Your reward"}
+                </h3>
+
                 {finished && (
-                    <p className="mb-4 flex items-center gap-2 rounded-xl bg-brand-ink/5 px-3 py-2 text-sm font-semibold text-brand-ink/70">
+                    <p className="flex items-center gap-2 rounded-xl bg-brand-ink/5 px-3 py-2 text-sm font-semibold text-brand-ink/70">
                         <FiCheck aria-hidden="true" />
                         Finished: you claimed the reward on this one
                     </p>
@@ -207,7 +245,7 @@ export function StampCard({
 
                 {rewardReady && (
                     <p
-                        className="mb-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold"
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold"
                         // The accent as it reads rather than as it is: a
                         // pale gold or a teal is picked to carry white
                         // on a stamp, and disappears as words.
@@ -241,8 +279,11 @@ export function StampCard({
                         narrow ? "mt-2" : "mt-3",
                     )}
                 >
-                    <p className={cn("text-brand-ink/70", narrow ? "text-xs" : "text-sm")}>
-                        {stamps} of {stampsRequired} stamps
+                    {/* Mockup 132's sentence, not a count: the stamps
+                        are drawn right above it and saying "3 of 8"
+                        under eight circles is counting them twice. */}
+                    <p className={cn("text-[#3B3833]", narrow ? "text-xs" : "text-[14px] font-medium")}>
+                        {cardFaceLine(stamps, stampsRequired, businessName)}
                         {rewardsRedeemed > 0 && ` · ${rewardsRedeemed} redeemed`}
                         {!active && " · paused by the business"}
                     </p>

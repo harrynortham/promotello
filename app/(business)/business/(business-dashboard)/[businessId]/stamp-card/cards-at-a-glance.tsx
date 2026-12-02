@@ -130,7 +130,10 @@ export function CardsAtAGlance({
 
             {onOffer && (
                 <section className="flex flex-wrap items-start gap-6 rounded-[24px] bg-[#24221F] p-[26px]">
-                    <div className="min-w-[240px] flex-[0_1_300px]">
+                    {/* 360 is the width mockup 132 draws the card at, and the
+                        band is measured for it: at 300 the business's name
+                        had 116px and truncated to "Harbour G...". */}
+                    <div className="min-w-[240px] flex-[0_1_360px]">
                         {/* The same card the customer holds, which
                             is the point of showing it here: a preview
                             drawn by a second component goes out of
@@ -145,7 +148,6 @@ export function CardsAtAGlance({
                             accent={onOffer.card_accent}
                             qr={false}
                         />
-                        <span className="mt-2 block text-[13px] text-[#A8A39A]">{businessName}</span>
                     </div>
 
                     <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">

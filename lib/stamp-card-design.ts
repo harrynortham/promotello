@@ -7,19 +7,21 @@
 //
 // The stamp is ink on every one of them. It used to be a second,
 // contrasting colour because the headers were dark; these are all
-// light enough to take ink, and the mockup draws collected stamps as
-// filled ink circles against the card's own colour.
+// light enough to take ink, and mockup 133 draws a collected stamp in
+// the card's own colour with the icon in ink -- all eight of them,
+// checked one by one. They were ink circles, which drew the same black
+// card whichever colour a business picked.
 import { BRAND_INK } from "@/lib/brand";
 
 export const CARD_COLOURS = {
-    lime: { label: "Lime", header: "#C8F53C", stamp: "#151412" },
-    coral: { label: "Coral", header: "#FF6B4A", stamp: "#151412" },
-    sunshine: { label: "Sunshine", header: "#FFD23F", stamp: "#151412" },
-    mint: { label: "Mint", header: "#7CE0D3", stamp: "#151412" },
-    bubblegum: { label: "Bubblegum", header: "#FF8FC7", stamp: "#151412" },
-    sky: { label: "Sky", header: "#6CB8FF", stamp: "#151412" },
-    lilac: { label: "Lilac", header: "#B79CFF", stamp: "#151412" },
-    tangerine: { label: "Tangerine", header: "#FF9A3D", stamp: "#151412" },
+    lime: { label: "Lime", header: "#C8F53C", stamp: "#C8F53C" },
+    coral: { label: "Coral", header: "#FF6B4A", stamp: "#FF6B4A" },
+    sunshine: { label: "Sunshine", header: "#FFD23F", stamp: "#FFD23F" },
+    mint: { label: "Mint", header: "#7CE0D3", stamp: "#7CE0D3" },
+    bubblegum: { label: "Bubblegum", header: "#FF8FC7", stamp: "#FF8FC7" },
+    sky: { label: "Sky", header: "#6CB8FF", stamp: "#6CB8FF" },
+    lilac: { label: "Lilac", header: "#B79CFF", stamp: "#B79CFF" },
+    tangerine: { label: "Tangerine", header: "#FF9A3D", stamp: "#FF9A3D" },
 } as const;
 
 export type CardColour = keyof typeof CARD_COLOURS;
@@ -131,7 +133,11 @@ export type CustomColours = { header: string; accent: string };
 export function startingCustomColours(colour: string | null | undefined): CustomColours {
     const named = cardColour(colour);
 
-    return { header: named.header, accent: named.stamp };
+    // The picker wants two colours that differ: a band and something
+    // to stamp on it. It used to borrow named.stamp, which was ink for
+    // all eight; now a named card stamps in its own colour (mockup
+    // 133), so borrowing it would open the picker on one colour twice.
+    return { header: named.header, accent: BRAND_INK };
 }
 
 export type CardTheme = {
