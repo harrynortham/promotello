@@ -35,7 +35,7 @@ export function NoCardYet({
                     You haven&apos;t got a stamp card yet
                 </h2>
 
-                <p className="max-w-[620px] text-[16px] leading-[1.5] text-[#D9D4C8]">
+                <p className="m-0 max-w-[620px] text-[15px] leading-[1.5] text-[#D9D4C8]">
                     A card your regulars keep on their phone. Three short steps and it&apos;s
                     ready for your first customer.
                 </p>
@@ -45,16 +45,14 @@ export function NoCardYet({
                         <li key={step.title} className="flex items-start gap-3">
                             <span
                                 aria-hidden="true"
-                                className="mt-px flex size-7 shrink-0 items-center justify-center rounded-full bg-[#3A3731] text-[13px] font-bold text-[#F4F0E6]"
+                                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F4F0E6] font-heading text-[16px] font-extrabold text-[#151412]"
                             >
                                 {index + 1}
                             </span>
 
                             <span className="flex flex-col">
-                                <span className="text-[16px] font-bold text-[#F4F0E6]">
-                                    {step.title}
-                                </span>
-                                <span className="text-[15px] text-[#A8A39A]">{step.sub}</span>
+                                <span className="text-[16px] font-semibold">{step.title}</span>
+                                <span className="text-[14px] text-[#D9D4C8]">{step.sub}</span>
                             </span>
                         </li>
                     ))}
@@ -75,13 +73,9 @@ export function NoCardYet({
                     businessName={businessName}
                     logoUrl={businessLogoUrl}
                     stampsRequired={8}
-                    // StampCard composes "8 stamps for <this>", so
-                    // this is the reward alone. See the note in the
-                    // commit about what the mockups put here.
-                    reward="a free coffee"
+                    reward="Collect 8 stamps, get a free coffee"
                     stamps={3}
                     qr={false}
-                    narrow
                 />
 
                 <p className="text-[13px] text-[#A8A39A]">

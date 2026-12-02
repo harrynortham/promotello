@@ -227,8 +227,15 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         <h1 className="m-0 font-heading text-[48px] font-extrabold leading-[0.96] tracking-[-1.5px]">
                             Stamp card
                         </h1>
-                        <p className="max-w-2xl text-[17px] leading-[1.5] text-[#D9D4C8]">
-                            Reward the people who keep coming back.
+                        {/* The line under the heading changes with the
+                            state: 151 sells the idea to a business that
+                            has never had a card, and 94, 152 and 153 --
+                            which all have one -- answer the question
+                            that comes next instead. */}
+                        <p className="m-0 max-w-[640px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                            {allCards.length === 0
+                                ? "Reward the people who keep coming back."
+                                : "One card on offer at a time. Older cards keep working for the people already holding them."}
                         </p>
                     </div>
 

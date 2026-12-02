@@ -319,3 +319,11 @@ alone.
 - **Never style a message by hand.** No `bg-`, `text-` or `border-`
   colour on an Alert, and no hand-rolled coloured box doing an
   Alert's job. A test fails the build for both.
+- **A message's button is `AlertAction`**, never a `Button` with
+  colours on it. The pill takes its colours from the kind it sits in,
+  and the kinds are not all light: `info` is a dark panel, so an ink
+  pill on it is invisible, and so is ink body text. Put the words in
+  `AlertDescription` and the link in `AlertAction` and both are
+  already right. Mockup 154 draws every kind with its pill.
+- **No arrow on it.** The pill is 44px with 15px/600 words and
+  nothing else; 154 draws no icon in any of them.

@@ -100,12 +100,14 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         // Full cards first, the one they were last stamped on at the
         // top of them; then the card closest to a reward; and the one
         // they can no longer collect on at the end.
-        expect(await customer.locator("article:visible").getByText(/ of \d+ stamps/).allInnerTexts()).toEqual([
-            "4 of 4 stamps",
-            "8 of 8 stamps",
-            "7 of 8 stamps",
-            "2 of 10 stamps",
-            "0 of 5 stamps · 1 redeemed",
+        expect(await customer.locator("article:visible").getByRole("img").evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("aria-label")),
+        )).toEqual([
+            "4 of 4 stamps collected",
+            "8 of 8 stamps collected",
+            "7 of 8 stamps collected",
+            "2 of 10 stamps collected",
+            "0 of 5 stamps collected",
         ]);
 
         // Nothing is sectioned off: one list, one heading.
@@ -119,10 +121,9 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         await expect(customer.getByRole("heading", { name: /Ready to claim \(2\)/ })).toBeVisible({
             timeout: 60_000,
         });
-        expect(await customer.locator("article:visible").getByText(/ of \d+ stamps/).allInnerTexts()).toEqual([
-            "4 of 4 stamps",
-            "8 of 8 stamps",
-        ]);
+        expect(await customer.locator("article:visible").getByRole("img").evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("aria-label")),
+        )).toEqual(["4 of 4 stamps collected", "8 of 8 stamps collected"]);
     } finally {
         for (const id of made) await client.from("stamp_card_programs").delete().eq("id", id);
     }
@@ -149,8 +150,12 @@ test("a long wallet comes a screenful at a time", async ({ browser }) => {
         await expect(customer.locator("article:visible")).toHaveCount(8);
 
         // Fullest first, so the card worth getting out is on top.
-        const first = await customer.locator("article:visible").getByText(/ of 12 stamps/).first().innerText();
-        expect(first).toBe("9 of 12 stamps");
+        const first = await customer
+            .locator("article:visible")
+            .getByRole("img")
+            .first()
+            .getAttribute("aria-label");
+        expect(first).toBe("9 of 12 stamps collected");
 
         await customer.getByRole("link", { name: /Show more cards/ }).click();
         await expect(customer.getByText("Showing 10 of 10 cards")).toBeVisible({ timeout: 30_000 });

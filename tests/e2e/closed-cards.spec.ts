@@ -590,7 +590,7 @@ test("the card finishes and the new one arrives without a reload", async ({ brow
         await expect(customer.locator("article"), "and the new card arrives with it").toHaveCount(2, {
             timeout: 30_000,
         });
-        await expect(customer.getByText("0 of 5 stamps")).toBeVisible();
+        await expect(customer.getByText(/Your first stamp's on the card/)).toBeVisible();
 
         // Staff hand over the reward: the old card finishes, goes grey
         // where it stands, and drops under the one still being filled.

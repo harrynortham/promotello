@@ -151,10 +151,23 @@ export function CardsAtAGlance({
                     </div>
 
                     <div className="flex min-w-[260px] flex-1 flex-col gap-[18px]">
-                        <div className="flex flex-col gap-1">
-                            <span className="text-[12px] font-semibold uppercase tracking-[1px] text-brand-accent">
-                                {takingJoiners ? "On offer" : "Not taking new members"}
-                            </span>
+                        <div className="flex flex-col gap-2.5">
+                            {/* Mockup 152 draws this as a pill, not a
+                                line of coloured type: lime when the
+                                card is being handed out, and the
+                                outlined "nothing on offer" treatment
+                                when it is not. */}
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <span
+                                    className={
+                                        takingJoiners
+                                            ? "shrink-0 whitespace-nowrap rounded-full border-2 border-[#C8F53C] bg-[#C8F53C] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#151412]"
+                                            : "shrink-0 whitespace-nowrap rounded-full border-2 border-[#4A463F] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#A8A39A]"
+                                    }
+                                >
+                                    {takingJoiners ? "On offer" : "Not taking new members"}
+                                </span>
+                            </div>
                             <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
                                 {onOffer.name}
                             </h2>

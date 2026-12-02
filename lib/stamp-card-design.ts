@@ -180,6 +180,15 @@ export function cardColour(value: string | null | undefined) {
 
 // Rewards are written as a business would title them ("A free coffee"), so
 // they need lowercasing to sit mid-sentence.
+// The same words as a heading, which is where mockups 132 and 133 put
+// them. Rewards were written to sit after "8 stamps for", so a good
+// many are saved lowercase ("a free coffee") and read wrong at 30px.
+export function rewardHeading(reward: string) {
+    const trimmed = reward.trim();
+
+    return trimmed ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1) : "Your reward";
+}
+
 export function rewardWording(reward: string) {
     const trimmed = reward.trim();
     return trimmed ? trimmed.charAt(0).toLowerCase() + trimmed.slice(1) : "your reward";

@@ -76,7 +76,7 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
     await business.goto(`/stamp/${code}`);
     await business.getByRole("button", { name: "Add a stamp" }).click();
     await expect(business.getByText("Stamp added")).toBeVisible({ timeout: 10_000 });
-    await expect(business.getByText("1 of 5 stamps")).toBeVisible();
+    await expect(business.getByRole("img", { name: "1 of 5 stamps collected" })).toBeVisible();
 
     // A second scan straight away is treated as a double scan.
     await business.getByRole("button", { name: "Add a stamp" }).click();
@@ -84,7 +84,7 @@ test("business sets up a stamp card, customer joins, staff stamp it", async ({ b
 
     // The customer sees their progress.
     await customer.reload();
-    await expect(customer.getByText("1 of 5 stamps")).toBeVisible();
+    await expect(customer.getByRole("img", { name: "1 of 5 stamps collected" })).toBeVisible();
 
     await admin.from("stamp_card_programs").delete().eq("business_id", businessId).eq("name", cardName);
 });
@@ -399,7 +399,7 @@ test("the stamping page shows the card itself, and the dashboard links to it", a
         // The card as the customer carries it: their colours, their
         // stamp, their code — and the button to stamp it.
         const card = staff.locator("article").first();
-        await expect(card).toContainText("8 stamps for a free coffee");
+        await expect(card).toContainText("A free coffee");
         await expect(card).toContainText(code);
         await expect(card.locator("div").first()).toHaveCSS("background-color", "rgb(11, 95, 255)");
         await expect(staff.getByRole("button", { name: "Add a stamp" })).toBeVisible();
@@ -529,7 +529,7 @@ test("logging in from the join page joins the card and lands on it", async ({ pa
 
         // Straight to the card, already theirs.
         await page.waitForURL(/\/stamp-card\/[0-9a-f-]+$/, { timeout: 25_000 });
-        await expect(page.getByText("6 stamps for a free coffee")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "A free coffee" })).toBeVisible();
 
         const { data: card } = await admin
             .from("stamp_cards")
@@ -719,7 +719,7 @@ test("changing the deal leaves the old card's holders alone", async ({ browser }
         await business.reload();
         await business.getByRole("button", { name: "Add a stamp" }).click();
         await expect(business.getByText("Stamp added")).toBeVisible({ timeout: 15_000 });
-        await expect(business.getByText("2 of 5 stamps")).toBeVisible();
+        await expect(business.getByRole("img", { name: "2 of 5 stamps collected" })).toBeVisible();
 
         // A customer arriving now is offered the new deal, and only it.
         // The place page says what the card is worth in its own
@@ -801,14 +801,17 @@ test("the card on the edit page follows what is typed", async ({ browser }) => {
         await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
 
         const preview = page.locator("aside").filter({ hasText: "The card customers carry" });
-        await expect(preview).toContainText("9 stamps for a free coffee", { timeout: 20_000 });
+        await expect(preview).toContainText("A free coffee", { timeout: 20_000 });
 
         await page.locator("#reward").fill("A free pastry");
-        await expect(preview).toContainText("9 stamps for a free pastry");
+        // The reward is the card's heading now, and the count is on
+        // the stamps, so the preview follows the form in two places.
+        await expect(preview).toContainText("A free pastry");
+        await expect(preview.getByRole("img", { name: /of 9 stamps collected/ })).toBeVisible();
 
         await page.locator("#stamps-required").selectOption("5");
-        await expect(preview).toContainText("5 stamps for a free pastry");
-        await expect(preview).toContainText("3 of 5 stamps");
+        await expect(preview).toContainText("A free pastry");
+        await expect(preview.getByRole("img", { name: "3 of 5 stamps collected" })).toBeVisible();
 
         // Five to a row, filling it, wrapping to the next -- mockups
         // 132 and 133 as redrawn on 2 December 2026. It was eight,
@@ -988,7 +991,8 @@ test("a card can be saved in the business's own colours, with any stamp", async 
         // it is being decided: mockup 94 shows a tile on the list and
         // the full thing on the edit and build screens.
         await page.goto(`/business/${businessId}/stamp-card/${program!.id}/edit`);
-        const card = page.locator("article").filter({ hasText: "stamps for a free trim" }).first();
+        // The card leads with the reward now, not "N stamps for ...".
+        const card = page.locator("article").filter({ hasText: "A free trim" }).first();
         await expect(card.locator("div").first()).toHaveCSS("background-color", "rgb(11, 95, 255)");
         await expect(card).toContainText("4F8A2C91D0");
         await expect(card.locator("svg").last()).toBeVisible();
@@ -1059,7 +1063,9 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
     try {
         // The customer's card, open and left alone from here on.
         await customer.goto(`/stamp-card/${program!.id}`);
-        await expect(customer.getByText("0 of 6 stamps")).toBeVisible({ timeout: 20_000 });
+        await expect(customer.getByRole("img", { name: "0 of 6 stamps collected" })).toBeVisible({
+            timeout: 20_000,
+        });
 
         await staff.goto(`/stamp/${card!.card_code}`);
         await staff.getByRole("button", { name: "Add a stamp" }).click();
@@ -1068,7 +1074,10 @@ test("a stamp lands on the customer's open card", async ({ browser }) => {
         // No reload, no second press, no navigation.
         // Allows for the page's own JavaScript arriving from a cold dev
         // server: the card only listens once it has.
-        await expect(customer.getByText("1 of 6 stamps"), "the card counted it").toBeVisible({
+        await expect(
+            customer.getByRole("img", { name: "1 of 6 stamps collected" }),
+            "the card counted it",
+        ).toBeVisible({
             timeout: 30_000,
         });
         await expect(customer.getByText("Stamp added"), "and said so").toBeVisible();
@@ -1205,13 +1214,13 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
         );
 
         await customer.goto(`/stamp-card/${program!.id}`);
-        await expect(customer.getByText("0 of 6 stamps")).toBeVisible({ timeout: 20_000 });
+        await expect(customer.getByRole("img", { name: "0 of 6 stamps collected" })).toBeVisible({ timeout: 20_000 });
 
         await staff.goto(`/stamp/${card!.card_code}`);
         await staff.getByRole("button", { name: "Add a stamp" }).click();
         await expect(staff.getByText("Stamp added")).toBeVisible({ timeout: 20_000 });
 
-        await expect(customer.getByText("1 of 6 stamps"), "the stamp landed").toBeVisible({
+        await expect(customer.getByRole("img", { name: "1 of 6 stamps collected" }), "the stamp landed").toBeVisible({
             timeout: 30_000,
         });
 
@@ -1224,8 +1233,8 @@ test("a late answer about the card cannot undo a stamp that has landed", async (
             expect(delivered, "every held answer delivered").toBe(taken);
         }).toPass({ timeout: 30_000, intervals: [250] });
 
-        await expect(customer.getByText("1 of 6 stamps"), "and ignored every one").toBeVisible();
-        await expect(customer.getByText("0 of 6 stamps"), "never going back").toHaveCount(0);
+        await expect(customer.getByRole("img", { name: "1 of 6 stamps collected" }), "and ignored every one").toBeVisible();
+        await expect(customer.getByRole("img", { name: "0 of 6 stamps collected" }), "never going back").toHaveCount(0);
     } finally {
         await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }

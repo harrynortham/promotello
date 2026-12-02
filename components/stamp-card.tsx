@@ -5,7 +5,7 @@ import { FiArrowRight, FiCheck, FiGift } from "react-icons/fi";
 
 import { StampCardStamps } from "@/components/stamp-card-stamps";
 import { BRAND_INK } from "@/lib/brand";
-import { cardTheme, readableAccent, rewardWording, tint } from "@/lib/stamp-card-design";
+import { cardTheme, readableAccent, rewardHeading, rewardWording, tint } from "@/lib/stamp-card-design";
 import { cardFaceLine } from "@/lib/stamp-card-state";
 import { storedImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
@@ -233,7 +233,7 @@ export function StampCard({
                             : "text-[30px] leading-[30px] tracking-[-0.9px]",
                     )}
                 >
-                    {reward.trim() || "Your reward"}
+                    {rewardHeading(reward)}
                 </h3>
 
                 {finished && (
