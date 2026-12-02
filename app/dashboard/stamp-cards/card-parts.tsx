@@ -33,6 +33,13 @@ export function CardTile({
             <StampCard
                 businessName={card.business?.name ?? "Your card"}
                 logoUrl={card.business?.logo_url ?? null}
+                // The name opens the place. 76 draws the whole tile as
+                // one link, but a card is how most people find the
+                // place again, and the component already lifts this
+                // above the overlay the way it does the new-card link.
+                businessHref={
+                    card.business?.slug ? `/@${card.business.slug}` : undefined
+                }
                 stampsRequired={card.stampsRequired}
                 reward={card.reward}
                 stamps={card.stamps}
@@ -43,6 +50,15 @@ export function CardTile({
                 qr={false}
                 headline={finished ? "reward" : "progress"}
                 finished={finished}
+                // A card whose place has closed it says so, and points
+                // at its replacement. 76 draws neither because it
+                // draws three healthy cards, but a closed one is a
+                // real state and losing the way through to the new
+                // card loses the only way a person finds it.
+                lastOne={card.closed && !card.finished && !card.rewardReady}
+                newCardHref={
+                    card.newCardProgramId ? `/stamp-card/${card.newCardProgramId}` : undefined
+                }
                 href={`/stamp-card/${card.programId}`}
             />
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { ShowMore } from "@/components/listing-ui";
+import { StampCardCardsLive } from "@/components/stamp-cards-live";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageOf } from "@/lib/listing-filters";
 import { CardTile, CardsHeader, NothingPanel } from "../card-parts";
@@ -22,11 +23,13 @@ const PER_SCREEN = 8;
 async function Finished({ show }: { show?: string }) {
     await connection();
 
-    const { groups } = await getGroupedCards("/dashboard/stamp-cards/finished");
+    const { groups, userId } = await getGroupedCards("/dashboard/stamp-cards/finished");
     const page = pageOf(groups.finished, show, PER_SCREEN);
 
     return (
         <>
+            <StampCardCardsLive userId={userId} />
+
             <CardsHeader
                 subtitle={
                     groups.finished.length === 0

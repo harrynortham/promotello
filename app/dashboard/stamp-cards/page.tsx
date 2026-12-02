@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { ShowMore } from "@/components/listing-ui";
+import { StampCardCardsLive } from "@/components/stamp-cards-live";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageOf } from "@/lib/listing-filters";
 import { cardsOnTheGoLine } from "@/lib/customer-home";
@@ -28,7 +29,7 @@ const PER_SCREEN = 8;
 async function Cards({ show }: { show?: string }) {
     await connection();
 
-    const { groups, counts } = await getGroupedCards("/dashboard/stamp-cards");
+    const { groups, counts, userId } = await getGroupedCards("/dashboard/stamp-cards");
 
     // 76: one list, full ones first, then the rest nearest to full.
     // byNextReward already puts a ready card above a part-filled one
@@ -40,6 +41,8 @@ async function Cards({ show }: { show?: string }) {
         // 159: never added one.
         return (
             <>
+                <StampCardCardsLive userId={userId} />
+
                 <CardsHeader subtitle={cardsOnTheGoLine(0, 0)} />
 
                 <NothingPanel
@@ -57,6 +60,8 @@ async function Cards({ show }: { show?: string }) {
         // 160: finished some, none on the go.
         return (
             <>
+                <StampCardCardsLive userId={userId} />
+
                 <CardsHeader subtitle={cardsOnTheGoLine(0, counts.finished)} />
 
                 <NothingPanel
@@ -79,6 +84,8 @@ async function Cards({ show }: { show?: string }) {
 
     return (
         <>
+            <StampCardCardsLive userId={userId} />
+
             <CardsHeader subtitle={cardsOnTheGoLine(onTheGo.length, counts.finished)} />
 
             <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2 lg:gap-6">
