@@ -300,7 +300,10 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     </Alert>
                 )}
 
-                {!program ? (
+                {/* No card at all, which is not the same as none on
+                    offer: a business whose only card is closed has had
+                    one, and mockup 153 speaks to it instead. */}
+                {allCards.length === 0 ? (
                     canManage ? (
                         <NoCardYet
                             businessId={businessId}

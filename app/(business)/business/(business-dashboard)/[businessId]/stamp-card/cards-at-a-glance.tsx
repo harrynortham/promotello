@@ -1,3 +1,4 @@
+import { rewardWording } from "@/lib/stamp-card-design";
 import Link from "next/link";
 
 import { StampCard } from "@/components/stamp-card";
@@ -94,15 +95,36 @@ export function CardsAtAGlance({
                 a list of closed cards and no word about why. The old
                 page said so, and a business that has stopped its card
                 has not necessarily meant to. */}
+            {/* Mockup 153. Dashed, because it is a gap rather than a
+                thing: nothing is being handed out, and the way out of
+                it is in the panel. */}
             {!onOffer && cards.length > 0 && (
-                <section className="rounded-[24px] border-2 border-[#3A3731] p-[26px]">
-                    <h2 className="m-0 font-heading text-[22px] font-bold">
-                        You aren&apos;t handing anything out at the moment
+                <section className="flex flex-col gap-3.5 rounded-[24px] border-2 border-dashed border-[#4A463F] p-[26px]">
+                    <div>
+                        <span className="inline-block whitespace-nowrap rounded-full border-2 border-[#4A463F] px-[9px] py-[3px] text-[12px] font-semibold uppercase tracking-[1px] text-[#A8A39A]">
+                            Nothing on offer
+                        </span>
+                    </div>
+
+                    <h2 className="m-0 font-heading text-[30px] font-extrabold leading-none tracking-[-0.8px]">
+                        New customers can&apos;t add a card right now
                     </h2>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#A8A39A]">
-                        Nobody new can join a card until one is on offer. People
-                        holding one carry on collecting.
+
+                    <p className="m-0 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                        Hand one of your older cards out again, or start a new one. People
+                        already holding a card carry on as normal.
                     </p>
+
+                    {canManage && (
+                        <div>
+                            <Link
+                                href={`${base}/new`}
+                                className="inline-flex min-h-[52px] items-center rounded-full bg-[#C8F53C] px-[26px] font-heading text-[17px] font-extrabold text-[#151412]"
+                            >
+                                Start a new card
+                            </Link>
+                        </div>
+                    )}
                 </section>
             )}
 
@@ -241,7 +263,7 @@ function Older({
                     <span className="text-[16px] font-semibold">{card.name}</span>
                 )}
                 <span className="text-[13px] text-[#A8A39A]">
-                    {card.stamps_required} stamps for {card.reward}
+                    {card.stamps_required} stamps for {rewardWording(card.reward)}
                 </span>
             </span>
 

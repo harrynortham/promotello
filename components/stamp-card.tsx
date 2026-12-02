@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { FiArrowRight, FiCheck, FiGift } from "react-icons/fi";
 
 import { StampCardStamps } from "@/components/stamp-card-stamps";
-import { cardTheme, readableAccent, tint } from "@/lib/stamp-card-design";
+import { cardTheme, readableAccent, rewardWording, tint } from "@/lib/stamp-card-design";
 import { storedImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -100,9 +100,7 @@ export function StampCard({
     className?: string;
     id?: string;
 }) {
-    const rewardWording = reward.trim()
-        ? reward.trim().charAt(0).toLowerCase() + reward.trim().slice(1)
-        : "your reward";
+    const wording = rewardWording(reward);
     const rewardReady = stamps >= stampsRequired && !finished;
     const theme = cardTheme({ colour, header, accent });
     const rewardTint = tint(theme.stamp, 0.1);
@@ -194,7 +192,7 @@ export function StampCard({
                         className={narrow ? "text-xs" : "text-sm"}
                         style={{ color: theme.ink, opacity: 0.7 }}
                     >
-                        {stampsRequired} stamps for {rewardWording}
+                        {stampsRequired} stamps for {wording}
                     </p>
                 </div>
             </div>
