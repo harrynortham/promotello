@@ -130,49 +130,17 @@ export default function SecurityForm({
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Login & security
-                </h1>
+        <section className="flex flex-col gap-[18px]">
 
-                <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                    Keep your login details up to date. These changes apply
-                    to both your customer and business access.
-                </p>
-            </div>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
                 <CardHeader>
-                    <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted">
-                        <FiLock aria-hidden="true" className="size-5" />
-                    </div>
-
                     <CardTitle>How you sign in</CardTitle>
 
-                    <CardDescription className="leading-7">
+                    <CardDescription>
                         {socialProviders.length
-                            ? `You sign in with ${signInWith}, or with a code we email to the address below. There is no password to manage.`
-                            : "We email you a six-digit code each time you sign in. There is no password to remember, or to lose."}
-                    </CardDescription>
-                </CardHeader>
-            </Card>
-
-
-            <Card className="rounded-xl shadow-none">
-                <CardHeader>
-                    <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted">
-                        <FiMail
-                            aria-hidden="true"
-                            className="size-5"
-                        />
-                    </div>
-
-                    <CardTitle>Change email address</CardTitle>
-
-                    <CardDescription className="leading-7">
-                        Update the email you use to sign in and receive
-                        account messages.
+                            ? `You sign in with ${signInWith}, or with a code we email you.`
+                            : "We email you a six-digit code each time. No password to remember, or to lose."}
                     </CardDescription>
                 </CardHeader>
 

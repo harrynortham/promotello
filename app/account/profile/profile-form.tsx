@@ -288,18 +288,7 @@ export default function ProfileForm({
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Your profile
-                </h1>
-
-                <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                    A few details to make your account feel like yours.
-                    Your profile is shared across the customer and business
-                    areas of Promotello.
-                </p>
-            </div>
+        <section className="flex flex-col gap-[18px]">
 
             <div aria-live="polite" aria-atomic="true">
                 {errorMessage && (
@@ -321,17 +310,17 @@ export default function ProfileForm({
                 )}
             </div>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
                 <CardHeader>
-                    <CardTitle>Profile photo</CardTitle>
+                    <CardTitle>Your photo</CardTitle>
                     <CardDescription>
-                        Optional. You can use your initials instead.
+                        Optional. We use your initials until you add one.
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent>
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                        <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-2xl font-semibold text-primary">
+                        <div className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C8F53C] font-heading text-[28px] font-extrabold text-[#151412]">
                             {avatarUrl ? (
                                 <Image
                                     src={avatarUrl}
@@ -353,17 +342,17 @@ export default function ProfileForm({
                                     size="lg"
                                     type="button"
                                     variant="outline"
+                                    className="min-h-[50px] rounded-full border-2 border-[#151412] bg-transparent px-6 font-heading text-[16px] font-extrabold text-[#151412]"
                                     disabled={isBusy}
                                     onClick={() =>
                                         fileInputRef.current?.click()
                                     }
                                 >
-                                    <FiCamera aria-hidden="true" />
                                     {isUpdatingPhoto
                                         ? "Updating…"
                                         : avatarPath
                                             ? "Change photo"
-                                            : "Upload photo"}
+                                            : "Upload a photo"}
                                 </Button>
 
                                 {avatarPath && (
@@ -379,9 +368,8 @@ export default function ProfileForm({
                                 )}
                             </div>
 
-                            <p className="mt-3 text-xs leading-6 text-muted-foreground">
-                                JPG, PNG or WebP. Maximum 2 MB.
-                                Photos are publicly accessible by URL.
+                            <p className="mt-3 text-[13px] leading-[1.5] text-[#4F4A42]">
+                                JPG, PNG or WebP, up to 2 MB. Anyone with the link can see it.
                             </p>
                         </div>
                     </div>
@@ -398,13 +386,10 @@ export default function ProfileForm({
                 </CardContent>
             </Card>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="rounded-[22px] border-2 border-[#151412] bg-white p-6 shadow-none">
                 <CardHeader>
-                    <CardTitle>Personal details</CardTitle>
-                    <CardDescription>
-                        Your profile details don’t change your business
-                        information.
-                    </CardDescription>
+                    <CardTitle>About you</CardTitle>
+
                 </CardHeader>
 
                 <CardContent>
@@ -416,7 +401,7 @@ export default function ProfileForm({
                     >
                         <div className="space-y-2">
                             <Label htmlFor="profile-name">
-                                Display name
+                                Name
                             </Label>
                             <Input
                                 id="profile-name"
@@ -429,7 +414,7 @@ export default function ProfileForm({
                             />
                             <FieldError id="profile-name-error" message={errors.name?.message} />
                             <p className="text-xs leading-6 text-muted-foreground">
-                                The name shown in your account menu.
+                                Shown in your account menu.
                             </p>
                         </div>
 
@@ -447,9 +432,6 @@ export default function ProfileForm({
                                 {...invalidProps("profile-city-error", errors.city)}
                             />
                             <FieldError id="profile-city-error" message={errors.city?.message} />
-                            <p className="text-xs leading-6 text-muted-foreground">
-                                Save your preferred town or city.
-                            </p>
                         </div>
 
                         <div className="space-y-2">
@@ -462,7 +444,7 @@ export default function ProfileForm({
                                     aria-label="Birthday day"
                                     {...register("birthDay")}
                                     {...invalidProps("profile-birthday-error", errors.birthDay)}
-                                    className="h-12 rounded-lg border border-input bg-background px-3 text-sm"
+                                    className="min-h-[52px] rounded-[14px] border-2 border-[#151412] bg-white px-4 text-[16px]"
                                 >
                                     <option value="">Day</option>
                                     {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
@@ -472,7 +454,7 @@ export default function ProfileForm({
                                 <select
                                     aria-label="Birthday month"
                                     {...register("birthMonth")}
-                                    className="h-12 rounded-lg border border-input bg-background px-3 text-sm"
+                                    className="min-h-[52px] rounded-[14px] border-2 border-[#151412] bg-white px-4 text-[16px]"
                                 >
                                     <option value="">Month</option>
                                     {monthNames.map((month, index) => (
@@ -482,13 +464,13 @@ export default function ProfileForm({
                             </div>
                             <FieldError id="profile-birthday-error" message={errors.birthDay?.message} />
                             <p className="text-xs leading-6 text-muted-foreground">
-                                Businesses you follow may send you a birthday treat. We never ask for the year.
+                                Places you follow may send you a birthday treat. We never ask for the year.
                             </p>
                         </div>
 
                         <div className="space-y-2">
                             <Label htmlFor="profile-email">
-                                Login email
+                                Your sign-in email
                             </Label>
                             <Input
                                 id="profile-email"
