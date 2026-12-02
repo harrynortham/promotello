@@ -77,6 +77,20 @@ export async function openCard(
 // little else, so any test about those numbers has to finish the job
 // first. lib/setup-steps.ts is the list this satisfies.
 export async function finishSetup(client: SupabaseClient, businessId: string) {
+    // Everything this touches belongs to the one business every spec
+    // shares, so it has to hand back a way to put it as it was. The
+    // first version of this did not, and business-onboarding -- which
+    // clears the description to make the checklist offer a step --
+    // found a business that already had one.
+    const { data: was } = await client
+        .from("businesses")
+        .select("logo_url, description, bio_accent, bio_link_copied_at, handle_chosen_at")
+        .eq("id", businessId)
+        .single();
+
+    const inserted: { table: string; ids: string[] }[] = [];
+    const printed: string[] = [];
+
     await client
         .from("businesses")
         .update({
@@ -88,43 +102,46 @@ export async function finishSetup(client: SupabaseClient, businessId: string) {
         })
         .eq("id", businessId);
 
-    const { count: handles } = await client
-        .from("business_handles")
-        .select("*", { count: "exact", head: true })
-        .eq("business_id", businessId);
+    const countIn = async (table: string) =>
+        (
+            await client
+                .from(table)
+                .select("*", { count: "exact", head: true })
+                .eq("business_id", businessId)
+        ).count;
 
-    if (!handles) {
-        const { error } = await client.from("business_handles").insert({
-            business_id: businessId,
-            handle: `e2e-setup-${Date.now()}`,
-            is_current: true,
-        });
-        expect(error, "seeding a handle").toBeNull();
-    }
-
-    const { count: hours } = await client
-        .from("business_hours")
-        .select("*", { count: "exact", head: true })
-        .eq("business_id", businessId);
-
-    if (!hours) {
-        const { error } = await client.from("business_hours").insert(
-            [0, 1, 2, 3, 4, 5, 6].map((day_of_week) => ({
+    if (!(await countIn("business_handles"))) {
+        const { data, error } = await client
+            .from("business_handles")
+            .insert({
                 business_id: businessId,
-                day_of_week,
-                opens_at: "09:00",
-                closes_at: "17:00",
-            })),
-        );
-        expect(error, "seeding opening hours").toBeNull();
+                handle: `e2e-setup-${Date.now()}`,
+                is_current: true,
+            })
+            .select("id");
+
+        expect(error, "seeding a handle").toBeNull();
+        inserted.push({ table: "business_handles", ids: (data ?? []).map((r) => r.id) });
     }
 
-    const { count: places } = await client
-        .from("business_locations")
-        .select("*", { count: "exact", head: true })
-        .eq("business_id", businessId);
+    if (!(await countIn("business_hours"))) {
+        const { data, error } = await client
+            .from("business_hours")
+            .insert(
+                [0, 1, 2, 3, 4, 5, 6].map((day_of_week) => ({
+                    business_id: businessId,
+                    day_of_week,
+                    opens_at: "09:00",
+                    closes_at: "17:00",
+                })),
+            )
+            .select("id");
 
-    if (!places) {
+        expect(error, "seeding opening hours").toBeNull();
+        inserted.push({ table: "business_hours", ids: (data ?? []).map((r) => r.id) });
+    }
+
+    if (!(await countIn("business_locations"))) {
         // An address has to name a real area: a trigger refuses one
         // that does not (docs/MULTI-CITY.md).
         const { data: area } = await client
@@ -135,39 +152,64 @@ export async function finishSetup(client: SupabaseClient, businessId: string) {
 
         const city = Array.isArray(area!.cities) ? area!.cities[0] : area!.cities;
 
-        const { error } = await client.from("business_locations").insert({
-            business_id: businessId,
-            name: "Main",
-            address_line_1: "1 Test Street",
-            city: (city as { name: string }).name,
-            city_id: area!.city_id,
-            area_id: area!.id,
-            postal_code: "BS1 1AA",
-        });
+        const { data, error } = await client
+            .from("business_locations")
+            .insert({
+                business_id: businessId,
+                name: "Main",
+                address_line_1: "1 Test Street",
+                city: (city as { name: string }).name,
+                city_id: area!.city_id,
+                area_id: area!.id,
+                postal_code: "BS1 1AA",
+            })
+            .select("id");
+
         expect(error, "seeding an address").toBeNull();
+        inserted.push({ table: "business_locations", ids: (data ?? []).map((r) => r.id) });
     }
 
-    const { count: codes } = await client
+    const { data: unprinted } = await client
         .from("qr_codes")
-        .select("*", { count: "exact", head: true })
-        .eq("business_id", businessId);
-
-    await client
-        .from("qr_codes")
-        .update({ poster_printed_at: new Date().toISOString() })
+        .select("id")
         .eq("business_id", businessId)
         .is("poster_printed_at", null);
 
-    if (!codes) {
-        const { error } = await client.from("qr_codes").insert({
-            business_id: businessId,
-            label: `E2E setup ${Date.now()}`,
-            // The step is whether one has been printed, not whether
-            // a code exists.
-            poster_printed_at: new Date().toISOString(),
-        });
-        expect(error, "seeding a poster").toBeNull();
+    if (unprinted?.length) {
+        printed.push(...unprinted.map((row) => row.id));
+        await client
+            .from("qr_codes")
+            .update({ poster_printed_at: new Date().toISOString() })
+            .in("id", printed);
     }
+
+    if (!(await countIn("qr_codes"))) {
+        const { data, error } = await client
+            .from("qr_codes")
+            .insert({
+                business_id: businessId,
+                label: `E2E setup ${Date.now()}`,
+                // The step is whether one has been printed, not
+                // whether a code exists.
+                poster_printed_at: new Date().toISOString(),
+            })
+            .select("id");
+
+        expect(error, "seeding a poster").toBeNull();
+        inserted.push({ table: "qr_codes", ids: (data ?? []).map((r) => r.id) });
+    }
+
+    return async function putItBack() {
+        await client.from("businesses").update(was!).eq("id", businessId);
+
+        for (const { table, ids } of inserted) {
+            if (ids.length) await client.from(table).delete().in("id", ids);
+        }
+
+        if (printed.length) {
+            await client.from("qr_codes").update({ poster_printed_at: null }).in("id", printed);
+        }
+    };
 }
 
 // Something for the dashboard's three counts to show.
