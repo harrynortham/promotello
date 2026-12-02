@@ -95,12 +95,12 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
 
     try {
         await customer.goto("/dashboard/stamp-cards");
-        await expect(customer.getByText("4 of 4 stamps")).toBeVisible({ timeout: 60_000 });
+        await expect(customer.getByRole("img", { name: "4 of 4 stamps collected" })).toBeVisible({ timeout: 60_000 });
 
         // Full cards first, the one they were last stamped on at the
         // top of them; then the card closest to a reward; and the one
         // they can no longer collect on at the end.
-        expect(await customer.locator("article:visible").getByRole("img").evaluateAll((nodes) =>
+        expect(await customer.locator("article:visible").getByRole("img", { name: /stamps collected/ }).evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute("aria-label")),
         )).toEqual([
             "4 of 4 stamps collected",
@@ -121,7 +121,7 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
         await expect(customer.getByRole("heading", { name: /Ready to claim \(2\)/ })).toBeVisible({
             timeout: 60_000,
         });
-        expect(await customer.locator("article:visible").getByRole("img").evaluateAll((nodes) =>
+        expect(await customer.locator("article:visible").getByRole("img", { name: /stamps collected/ }).evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute("aria-label")),
         )).toEqual(["4 of 4 stamps collected", "8 of 8 stamps collected"]);
     } finally {
@@ -152,7 +152,7 @@ test("a long wallet comes a screenful at a time", async ({ browser }) => {
         // Fullest first, so the card worth getting out is on top.
         const first = await customer
             .locator("article:visible")
-            .getByRole("img")
+            .getByRole("img", { name: /stamps collected/ })
             .first()
             .getAttribute("aria-label");
         expect(first).toBe("9 of 12 stamps collected");

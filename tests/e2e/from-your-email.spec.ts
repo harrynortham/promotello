@@ -164,9 +164,9 @@ test("a first stamp card opens on the reward from the email", async ({ browser }
 
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto(`/business/${businessId}/stamp-card`, { timeout: 120_000 });
+        await page.goto(`/business/${businessId}/stamp-card/new`, { timeout: 120_000 });
 
-        await expect(page.getByLabel("Reward")).toHaveValue(SAMPLE_REWARD, { timeout: 90_000 });
+        await expect(page.locator("#card-reward")).toHaveValue(SAMPLE_REWARD, { timeout: 90_000 });
 
         const { data: programs } = await admin()
             .from("stamp_card_programs")

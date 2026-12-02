@@ -145,7 +145,7 @@ test("with nothing on offer, the closed cards are still there to hand out again"
             timeout: 20_000,
         });
         await expect(page.getByText(name).first()).toBeVisible();
-        await expect(page.getByText(/You aren't handing anything out at the moment/)).toBeVisible();
+        await expect(page.getByText(/New customers can't add a card right now/)).toBeVisible();
 
         // And a card code can still be looked up: those customers are
         // still being served. The scanner and the code box live on
@@ -154,7 +154,9 @@ test("with nothing on offer, the closed cards are still there to hand out again"
 
         // The cards people hold are counted against the card they are
         // on, not against whatever is being handed out.
-        await expect(page.getByText("4 of 9 stamps")).toBeVisible();
+        // The issued list says it in words beside the dots, which are
+        // decorative (mockup 152).
+        await expect(page.getByText("4 of 9", { exact: true })).toBeVisible();
         await expect(page.getByText("Reward ready")).toHaveCount(0);
 
         // This card's row in the list of closed ones, not whichever
