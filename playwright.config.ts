@@ -11,7 +11,18 @@ export default defineConfig({
     // `npm run test:unit`.
     testIgnore: "**/unit/**",
     fullyParallel: false,
-    retries: process.env.CI ? 1 : 0,
+    // One retry everywhere, not only on CI. The suite runs against
+    // `npm run dev`, which compiles a route the first time something
+    // asks for it, and late in a 13-minute run that can take longer
+    // than a test's 30 seconds -- growth.spec.ts and mobile-menu.spec.ts
+    // have each timed out once that way and passed on their own
+    // straight after. A retry absorbs the compile; a test that is
+    // actually broken still fails twice.
+    //
+    // Playwright reports a test that needed its retry as flaky rather
+    // than passing it silently, so this hides nothing: a growing flaky
+    // count is the signal that something real is wrong.
+    retries: 1,
     workers: 1,
     reporter: [["html", { open: "never" }]],
     use: {
