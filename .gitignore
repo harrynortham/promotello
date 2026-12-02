@@ -57,3 +57,4 @@ next-env.d.ts
 /docs/*.xlsx
 /docs/CASHFLOW_FORECAST_BRIEF.md
 tmp/
+tests/.stripe-listener.pid

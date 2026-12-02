@@ -2,8 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import Stripe from "stripe";
 import { STATE_PATH } from "./global-setup";
+import { stopStripeListener } from "./stripe-listener";
 
 async function globalTeardown() {
+    // Whatever else happens, the listener does not outlive the run.
+    stopStripeListener();
+
     if (!fs.existsSync(STATE_PATH)) return;
 
     const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));

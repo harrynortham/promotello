@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { guessKind } from "@/lib/offer-kinds";
 import { availabilityLine, type AvailabilityParts } from "@/lib/schedule";
+import { startStripeListener } from "./stripe-listener";
 
 // A seeded offer carries the same kind fields the form would have
 // written, so test data is shaped like real data: the type shows on the
@@ -41,6 +42,11 @@ export const CUSTOMER_EMAIL = `e2e_cust_${RUN_ID}@test.internal`;
 export const TEST_PASSWORD = "E2eTestPass1!";
 
 async function globalSetup() {
+    // Before anything else, so a missing CLI or a stale signing
+    // secret is a sentence here rather than a timeout in
+    // billing.spec.ts twenty minutes later.
+    startStripeListener();
+
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
