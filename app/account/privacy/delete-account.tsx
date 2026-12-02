@@ -16,12 +16,25 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
 
     return (
         <div className="space-y-5">
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
-                <li>
-                    Your details, vouchers, stamp cards, follows and notifications go straight away.
-                </li>
-                <li>Unused vouchers stop working and can&apos;t be brought back.</li>
-                <li>You leave the team of any place you help run.</li>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.5]">
+                {[
+                    "Your details, vouchers, stamp cards, follows and notifications go straight away.",
+                    "Unused vouchers stop working and can\u2019t be brought back.",
+                    "You leave the team of any place you help run.",
+                ].map((line) => (
+                    <li key={line} className="flex items-start gap-2.5">
+                        {/* Mockup 138 marks these with an 8px ink dot, and
+                            the words take the card's own colour -- they were
+                            muted, which is the lightest thing on a card about
+                            losing your vouchers. */}
+                        <span
+                            aria-hidden="true"
+                            className="mt-[7px] size-2 shrink-0 rounded-full bg-[#151412]"
+                        />
+
+                        <span>{line}</span>
+                    </li>
+                ))}
             </ul>
 
             {blockers.length > 0 && (
@@ -83,7 +96,7 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
                     </p>
                 )}
 
-                <Button size="lg" type="submit" variant="destructive" disabled={blockers.length > 0 || pending}>
+                <Button size="lg" type="submit" className="min-h-[52px] rounded-full bg-[#FF6B4A] px-6 font-heading text-[16px] font-extrabold text-[#151412] hover:bg-[#FF6B4A]/90" disabled={blockers.length > 0 || pending}>
                     {pending ? "Deleting…" : "Delete my account"}
                 </Button>
             </form>

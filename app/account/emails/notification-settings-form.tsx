@@ -258,7 +258,8 @@ export default function NotificationSettingsForm({
                                             }
                                             aria-describedby={descriptionId}
                                             disabled={isSaving}
-                                            className="shrink-0"
+                                            size="lg"
+                                            className="border-2 border-[#151412] data-[size=lg]:w-[52px] data-checked:bg-[#C8F53C] data-unchecked:bg-white [&_[data-slot=switch-thumb]]:bg-[#151412] [&_[data-slot=switch-thumb]]:size-[22px]! data-checked:[&_[data-slot=switch-thumb]]:translate-x-[22px]"
                                         />
                                         </span>
                                     </div>
