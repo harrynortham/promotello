@@ -15,6 +15,7 @@ All nine are from Adobe Stock's free collection, licensed to Harry's Adobe accou
 | `07-step-2-poster-in-window.jpg` | Three steps, step 2 | 4:3 | 323179128 |
 | `08-step-3-phones-over-the-bar.jpg` | Three steps, step 3 | 4:3 | 501096572 |
 | `09-street.jpg` | Wide band above the final call to action | 21:9 on desktop, 16:9 on a phone | 76335957 |
+| `10-features-street.jpg` | Features page (mockups 168 and 169), wide band between the heading and the first feature | 21:9 on desktop, 16:9 on a phone | 1161132591 |
 
 ## What has been done to them
 
@@ -28,3 +29,5 @@ All nine are from Adobe Stock's free collection, licensed to Harry's Adobe accou
 - `09` is a city shopping street at night, not Gloucester Road. Do not caption it as Bristol. It is the weakest of the nine and is expected to be replaced by Harry's own photo.
 - The QR code on the poster in `07` is a sample pattern, not a working code.
 - These are sized for the layout as drawn (largest is 1400 pixels wide). Full-size originals are in the Adobe account under the IDs above.
+
+- `10` is Cheap Street in Frome, Somerset, at dusk. Do not caption it as Bristol or Gloucester Road. It was licensed on 3 December 2026 and has the same house filter as the others.

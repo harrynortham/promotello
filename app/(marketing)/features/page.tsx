@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import { Pill, Sticker, TearLine, Ticket } from "@/components/brand-shapes";
+import {
+    OfferPicture,
+    PagePicture,
+    PosterPicture,
+    StampCardPicture,
+} from "./product-pictures";
+
+import { Pill, TearLine, Ticket } from "@/components/brand-shapes";
 import { FREE_LIVE_OFFER_LIMIT, plans } from "@/lib/billing";
 import { planColumns } from "@/lib/plan-features";
 import { foundingPlacesLeft } from "@/lib/founding-places";
@@ -100,30 +108,6 @@ function Feature({
 }
 
 // The paper card each drawing sits on, tilted like a thing put down.
-function Card({
-    tilt,
-    label,
-    children,
-    className = "",
-}: {
-    tilt: number;
-    // What the drawing shows. Without one the card is hidden from a
-    // screen reader entirely, because a pile of divs read aloud is
-    // worse than silence.
-    label?: string;
-    children: React.ReactNode;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`w-full max-w-[310px] rounded-[22px] bg-brand-paper p-5 text-brand-ink shadow-xl ${className}`}
-            style={{ transform: `rotate(${tilt}deg)` }}
-            {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-        >
-            {children}
-        </div>
-    );
-}
 
 export default async function FeaturesPage() {
     const foundingLeft = await foundingPlacesLeft();
@@ -178,6 +162,27 @@ export default async function FeaturesPage() {
 
                 </Section>
 
+                {/* Mockups 168 and 169: one wide band between the
+                    heading block and the first feature. 21:9 on a
+                    desktop, 16:9 on a phone, which object-fit does
+                    without a second file. Frome in Somerset, which
+                    nothing on the page claims otherwise. */}
+                {/* Not <Section>: that pads top and bottom, and the
+                    heading block above already pads its own bottom,
+                    which put 112px over the photo where the mockup
+                    has 56. Bottom padding only. */}
+                <section className="pb-10 sm:pb-14">
+                    <Image
+                        src="/images/home/10-features-street.jpg"
+                        alt="A narrow old shopping street at dusk, with lit shop windows and string lights"
+                        width={1570}
+                        height={673}
+                        loading="lazy"
+                        sizes="(min-width: 1024px) 1040px, 100vw"
+                        className="block aspect-[16/9] w-full rounded-[24px] object-cover lg:aspect-[21/9] lg:rounded-[28px]"
+                    />
+                </section>
+
                 <div className="flex flex-col gap-5">
                     <Feature
                         eyebrow="Get found"
@@ -191,39 +196,7 @@ export default async function FeaturesPage() {
                             "See how many times each button gets tapped",
                         ]}
                     >
-                        <Card tilt={3} label="A drawing of a Promotello page: the place's name, its offer and its opening times.">
-                            <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
-
-                            <p className="mt-2 rounded-[10px] bg-[#E8E2D3] px-3 py-2 text-xs">
-                                Closed this Sunday for a wedding
-                            </p>
-
-                            <div className="mt-3 rounded-2xl bg-brand-ink p-3.5 text-brand-paper">
-                                <p className="font-heading text-sm font-extrabold">
-                                    Free flat white with any breakfast
-                                </p>
-
-                                <span className="mt-2 inline-flex rounded-full bg-brand-accent px-3 py-1 font-heading text-xs font-extrabold text-brand-on-accent">
-                                    Grab it
-                                </span>
-                            </div>
-
-                            <dl className="mt-3 flex flex-col gap-1.5 text-xs">
-                                {[
-                                    ["Menu", "41 taps"],
-                                    ["Book a table", "17 taps"],
-                                    ["Instagram", "12 taps"],
-                                ].map(([label, taps]) => (
-                                    <div
-                                        key={label}
-                                        className="flex items-center justify-between rounded-[10px] bg-[#E8E2D3] px-3 py-2"
-                                    >
-                                        <dt className="font-semibold">{label}</dt>
-                                        <dd className="text-brand-ink/60">{taps}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        </Card>
+                        <PagePicture />
                     </Feature>
 
                     <Feature
@@ -253,17 +226,7 @@ export default async function FeaturesPage() {
                                 </div>
                             </Ticket>
 
-                            <Card tilt={-3} className="text-center" label="A drawing of an offer as a ticket, with the code a customer shows.">
-                                <Sticker tilt={-3}>It&apos;s yours</Sticker>
-
-                                <p className="mt-3 font-heading text-xl font-extrabold tracking-[0.12em]">
-                                    ODD 4F7K
-                                </p>
-
-                                <p className="mt-1.5 text-xs text-brand-ink/60">
-                                    Staff scan it on their own phone
-                                </p>
-                            </Card>
+                            <OfferPicture />
                         </div>
                     </Feature>
 
@@ -279,29 +242,7 @@ export default async function FeaturesPage() {
                             "A poster that signs people up to your stamp card on the spot",
                         ]}
                     >
-                        <Card tilt={-2} className="text-center" label="A drawing of a QR poster for a window, with the number of scans under it.">
-                            <p className="font-heading text-sm font-extrabold uppercase tracking-[1px]">
-                                Scan for today&apos;s offer
-                            </p>
-
-                            <div
-                                aria-hidden="true"
-                                className="mx-auto mt-4 grid size-28 grid-cols-6 gap-0.5 rounded-lg bg-white p-2"
-                            >
-                                {Array.from({ length: 36 }, (_, index) => (
-                                    <span
-                                        key={index}
-                                        className={
-                                            [0, 1, 2, 6, 8, 12, 14, 15, 19, 21, 25, 28, 30, 33, 35].includes(index)
-                                                ? "rounded-[1px] bg-brand-ink"
-                                                : ""
-                                        }
-                                    />
-                                ))}
-                            </div>
-
-                            <p className="mt-4 text-sm font-semibold">Odd Sock Coffee</p>
-                        </Card>
+                        <PosterPicture />
                     </Feature>
 
                     <Feature
@@ -316,26 +257,7 @@ export default async function FeaturesPage() {
                             "Cards still being collected are counted for you",
                         ]}
                     >
-                        <Card tilt={3} label="A drawing of a stamp card, part filled, with the reward at the end.">
-                            <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
-
-                            <p className="mt-2 text-sm">
-                                2 more and the next coffee&apos;s on the house
-                            </p>
-
-                            <div className="mt-4 flex flex-wrap gap-2.5" aria-hidden="true">
-                                {Array.from({ length: 8 }, (_, index) => (
-                                    <span
-                                        key={index}
-                                        className={`size-7 rounded-full ${
-                                            index < 6
-                                                ? "bg-brand-ink"
-                                                : "border-2 border-dashed border-brand-ink/30"
-                                        }`}
-                                    />
-                                ))}
-                            </div>
-                        </Card>
+                        <StampCardPicture />
                     </Feature>
                 </div>
 
