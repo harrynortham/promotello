@@ -259,7 +259,17 @@ export default function NotificationSettingsForm({
                                             aria-describedby={descriptionId}
                                             disabled={isSaving}
                                             size="lg"
-                                            className="border-2 border-[#151412] data-[size=lg]:w-[52px] data-checked:bg-[#C8F53C] data-[size=lg]:data-unchecked:bg-white [&_[data-slot=switch-thumb]]:bg-[#151412] [&_[data-slot=switch-thumb]]:size-[22px]! data-checked:[&_[data-slot=switch-thumb]]:translate-x-[22px]"
+                                            className="border-2 border-[#151412]"
+                                            style={
+                                                {
+                                                    "--switch-w": "52px",
+                                                    "--switch-thumb": "22px",
+                                                    "--switch-travel": "22px",
+                                                    "--switch-on": "#C8F53C",
+                                                    "--switch-off": "#FFFFFF",
+                                                    "--switch-knob": "#151412",
+                                                } as React.CSSProperties
+                                            }
                                         />
                                         </span>
                                     </div>
