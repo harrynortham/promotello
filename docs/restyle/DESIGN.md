@@ -22,6 +22,8 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | 4 | Home page, business-led | `04-home-page.html` |
 | Pages | Home page, second version: page, poster and stamp card given equal weight, an example of the numbers, reworded steps and quick answers. Replaces `04-home-page.html` | `124-home-page-v2-desktop.html`, `125-home-page-v2-phone.html` |
 | Marketing | Home page v3: home page v2 with nine photographs added (hero, a four-photo strip of trades, one photo per step, a street band above the final call to action). Desktop and phone. The photo files, where each goes, and the rules for using them are in `home-photos/README.md` | `164-home-page-v3-photos-desktop.html`, `165-home-page-v3-photos-phone.html`, `home-photos/` |
+| Marketing | How it works v3: v2 with a photograph beside the heading, which moves the heading block into a left column and the photo into a right one (4:5 on a desktop, 4:3 on a phone, same file as the home page's Cafes). The four product pictures are mockup 166's own markup, ported rather than rebuilt, the way the home page's are -- none could be reused from there, because every size, tilt and panel differs and the voucher is not on the home page at all | `166-how-it-works-v3-hero-photo-desktop.html`, `167-how-it-works-v3-hero-photo-phone.html` |
+| Marketing | How it works v3: How it works v2 (126 and 127) with one photograph added beside the heading. The four parts keep their product pictures, with no photography. Desktop and phone. The photo is `home-photos/02-cafe.jpg`, the same file the home page uses | `166-how-it-works-v3-hero-photo-desktop.html`, `167-how-it-works-v3-hero-photo-phone.html` |
 | Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
 | Dashboard | Today with a scan and look-up section first: one scanner for offers and stamp cards, a box to type a code, and what shows after (offer, stamp card, not found, already used, ended). Adds to `91` to `93` | `128-dashboard-today-scan-desktop.html`, `129-dashboard-today-scan-phone.html`, `130-dashboard-today-scan-states.html` |
 | Components | Messages (alerts): five kinds, info, success, warning, error and plan, each with its own colour, icon and label, plus the field error and one-line forms | `131-messages-five-kinds.html` |
@@ -180,7 +182,7 @@ go and pushed the tag and the scanner out of line.
 **No "Still to use" filter.** This page only shows what happened.
 What has not happened is the count beside each offer.
 
-Mockups 21 to 165 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
+Mockups 21 to 167 were drawn without the repo to hand. Text in [square brackets], plan features, counts and sample numbers in them are placeholders: take real values from the code (`lib/billing.ts` and the like), and do not ship a claim the product does not do.
 
 ## "Shop" is not our word for a business
 
