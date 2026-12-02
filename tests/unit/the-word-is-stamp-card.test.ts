@@ -30,6 +30,11 @@ function filesUnder(dir: string, out: string[] = []) {
 const ALLOWED = (path: string, line: string) =>
     path === "lib/reserved-handles.ts"
     || /_loyalty_cards\.sql/.test(line)
+    // Things in the database that were named before the rename and
+    // still answer to it: the tables, and the indexes on them. A
+    // comment quoting the schema has to quote what is really there,
+    // or it is a comment about a different database.
+    || /loyalty_(programs|cards)/.test(line)
     // A published blog address. The industry category is the one
     // exception docs/VOICE.md allows, and the post is already out
     // there under that address.
