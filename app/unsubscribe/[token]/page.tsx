@@ -83,7 +83,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
 
                     <p className="mt-6 text-sm text-brand-ink/70">
                         Changed your mind? Turn them back on in{" "}
-                        <Link href="/account/notifications" className="font-medium text-brand-accent-text hover:underline">
+                        <Link href="/account/emails" className="font-medium text-brand-accent-text hover:underline">
                             your email settings
                         </Link>
                         .
@@ -101,7 +101,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                     This unsubscribe link has expired, perhaps because you unfollowed
                     the business. You can manage every email from your account.
                 </p>
-                <Button render={<Link href="/account/notifications" />} nativeButton={false} variant="outline" className="mt-6">
+                <Button render={<Link href="/account/emails" />} nativeButton={false} variant="outline" className="mt-6">
                     Email settings
                 </Button>
             </Shell>
@@ -167,7 +167,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
 
             <p className="mt-6 text-sm text-brand-ink/70">
                 Changed your mind? Turn emails back on in{" "}
-                <Link href="/account/notifications" className="font-medium text-brand-accent-text hover:underline">
+                <Link href="/account/emails" className="font-medium text-brand-accent-text hover:underline">
                     your email settings
                 </Link>
                 .

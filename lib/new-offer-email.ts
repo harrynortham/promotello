@@ -40,7 +40,7 @@ export function newOfferEmail(
     const offerUrl = absoluteUrl(`/offers/${offer.slug}`);
     const unsubscribeUrl = absoluteUrl(`/unsubscribe/${unsubscribeToken}`);
     const oneClickUrl = absoluteUrl(`/api/unsubscribe/${unsubscribeToken}`);
-    const settingsUrl = absoluteUrl("/account/notifications");
+    const settingsUrl = absoluteUrl("/account/emails");
     const until = expiryLabel(offer.expires_at);
     const e = escapeHtml;
 

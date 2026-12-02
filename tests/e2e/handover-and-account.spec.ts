@@ -158,6 +158,7 @@ test("customers can delete their own account", async ({ browser }) => {
 test("owners with a subscription must cancel before deleting their account", async ({ browser }) => {
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
     await page.goto("/account/privacy");
-    await expect(page.getByText("First, sort out these businesses")).toBeVisible();
+    // Mockup 138 counts them: "First, sort out 1 business."
+    await expect(page.getByText(/First, sort out \d+ business/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Delete my account" })).toBeDisabled();
 });

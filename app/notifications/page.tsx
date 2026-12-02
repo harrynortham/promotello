@@ -104,7 +104,7 @@ export default function NotificationsPage() {
                         What has happened with your offers, your vouchers and the
                         places you follow. We email you as well &mdash;{" "}
                         <Link
-                            href="/account/notifications"
+                            href="/account/emails"
                             className="font-medium text-brand-ink underline underline-offset-4 hover:text-brand-accent-text"
                         >
                             choose which emails you get

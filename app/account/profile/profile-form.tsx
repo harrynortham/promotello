@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -288,18 +287,7 @@ export default function ProfileForm({
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Your profile
-                </h1>
-
-                <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                    A few details to make your account feel like yours.
-                    Your profile is shared across the customer and business
-                    areas of Promotello.
-                </p>
-            </div>
+        <section className="flex flex-col gap-[18px]">
 
             <div aria-live="polite" aria-atomic="true">
                 {errorMessage && (
@@ -321,17 +309,17 @@ export default function ProfileForm({
                 )}
             </div>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
-                    <CardTitle>Profile photo</CardTitle>
-                    <CardDescription>
-                        Optional. You can use your initials instead.
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">Your photo</CardTitle>
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
+                        Optional. We use your initials until you add one.
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent>
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                        <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-2xl font-semibold text-primary">
+                        <div className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C8F53C] font-heading text-[28px] font-extrabold text-[#151412]">
                             {avatarUrl ? (
                                 <Image
                                     src={avatarUrl}
@@ -353,17 +341,17 @@ export default function ProfileForm({
                                     size="lg"
                                     type="button"
                                     variant="outline"
+                                    className="min-h-[50px] rounded-full border-2 border-[#151412] bg-transparent px-6 font-heading text-[16px] font-extrabold text-[#151412]"
                                     disabled={isBusy}
                                     onClick={() =>
                                         fileInputRef.current?.click()
                                     }
                                 >
-                                    <FiCamera aria-hidden="true" />
                                     {isUpdatingPhoto
                                         ? "Updating…"
                                         : avatarPath
                                             ? "Change photo"
-                                            : "Upload photo"}
+                                            : "Upload a photo"}
                                 </Button>
 
                                 {avatarPath && (
@@ -379,9 +367,8 @@ export default function ProfileForm({
                                 )}
                             </div>
 
-                            <p className="mt-3 text-xs leading-6 text-muted-foreground">
-                                JPG, PNG or WebP. Maximum 2 MB.
-                                Photos are publicly accessible by URL.
+                            <p className="mt-3 text-[13px] leading-[1.5] text-[#4F4A42]">
+                                JPG, PNG or WebP, up to 2 MB. Anyone with the link can see it.
                             </p>
                         </div>
                     </div>
@@ -398,13 +385,10 @@ export default function ProfileForm({
                 </CardContent>
             </Card>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
-                    <CardTitle>Personal details</CardTitle>
-                    <CardDescription>
-                        Your profile details don’t change your business
-                        information.
-                    </CardDescription>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">About you</CardTitle>
+
                 </CardHeader>
 
                 <CardContent>
@@ -414,42 +398,41 @@ export default function ProfileForm({
                         className="space-y-6"
                         aria-busy={isSaving}
                     >
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-name">
-                                Display name
-                            </Label>
-                            <Input
-                                id="profile-name"
-                                autoComplete="name"
-                                placeholder="Your name"
-                                maxLength={100}
-                                readOnly={isBusy}
-                                {...register("name")}
-                                {...invalidProps("profile-name-error", errors.name)}
-                            />
-                            <FieldError id="profile-name-error" message={errors.name?.message} />
-                            <p className="text-xs leading-6 text-muted-foreground">
-                                The name shown in your account menu.
-                            </p>
-                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="profile-name">
+                                    Name
+                                </Label>
+                                <Input
+                                    id="profile-name"
+                                    autoComplete="name"
+                                    placeholder="Your name"
+                                    maxLength={100}
+                                    readOnly={isBusy}
+                                    {...register("name")}
+                                    {...invalidProps("profile-name-error", errors.name)}
+                                />
+                                <FieldError id="profile-name-error" message={errors.name?.message} />
+                                <p className="text-xs leading-6 text-muted-foreground">
+                                    Shown in your account menu.
+                                </p>
+                            </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-city">
-                                Town or city (optional)
-                            </Label>
-                            <Input
-                                id="profile-city"
-                                autoComplete="address-level2"
-                                placeholder="For example, Bristol"
-                                maxLength={100}
-                                readOnly={isBusy}
-                                {...register("city")}
-                                {...invalidProps("profile-city-error", errors.city)}
-                            />
-                            <FieldError id="profile-city-error" message={errors.city?.message} />
-                            <p className="text-xs leading-6 text-muted-foreground">
-                                Save your preferred town or city.
-                            </p>
+                            <div className="space-y-2">
+                                <Label htmlFor="profile-city">
+                                    Town or city (optional)
+                                </Label>
+                                <Input
+                                    id="profile-city"
+                                    autoComplete="address-level2"
+                                    placeholder="For example, Bristol"
+                                    maxLength={100}
+                                    readOnly={isBusy}
+                                    {...register("city")}
+                                    {...invalidProps("profile-city-error", errors.city)}
+                                />
+                                <FieldError id="profile-city-error" message={errors.city?.message} />
+                            </div>
                         </div>
 
                         <div className="space-y-2">
@@ -462,7 +445,7 @@ export default function ProfileForm({
                                     aria-label="Birthday day"
                                     {...register("birthDay")}
                                     {...invalidProps("profile-birthday-error", errors.birthDay)}
-                                    className="h-12 rounded-lg border border-input bg-background px-3 text-sm"
+                                    className="min-h-[52px] rounded-[14px] border-2 border-[#151412] bg-white px-4 text-[16px]"
                                 >
                                     <option value="">Day</option>
                                     {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
@@ -472,7 +455,7 @@ export default function ProfileForm({
                                 <select
                                     aria-label="Birthday month"
                                     {...register("birthMonth")}
-                                    className="h-12 rounded-lg border border-input bg-background px-3 text-sm"
+                                    className="min-h-[52px] rounded-[14px] border-2 border-[#151412] bg-white px-4 text-[16px]"
                                 >
                                     <option value="">Month</option>
                                     {monthNames.map((month, index) => (
@@ -482,35 +465,13 @@ export default function ProfileForm({
                             </div>
                             <FieldError id="profile-birthday-error" message={errors.birthDay?.message} />
                             <p className="text-xs leading-6 text-muted-foreground">
-                                Businesses you follow may send you a birthday treat. We never ask for the year.
+                                Places you follow may send you a birthday treat. We never ask for the year.
                             </p>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="profile-email">
-                                Login email
-                            </Label>
-                            <Input
-                                id="profile-email"
-                                type="email"
-                                value={initialProfile.email}
-                                readOnly
-                                className="bg-muted/40"
-                            />
-                            <p className="text-sm leading-6 text-muted-foreground">
-                                Manage email changes in{" "}
-                                <Link
-                                    href="/account/security"
-                                    className="font-medium text-foreground underline underline-offset-4"
-                                >
-                                    Security settings
-                                </Link>
-                                .
-                            </p>
-                        </div>
 
-                        <div className="border-t pt-6">
-                            <Button size="lg" type="submit" disabled={isBusy}>
+                        <div className="pt-1">
+                            <Button size="lg" type="submit" disabled={isBusy} className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90">
                                 {isSaving
                                     ? "Saving changes…"
                                     : "Save changes"}

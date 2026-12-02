@@ -333,7 +333,7 @@ export function trialTermsFor(placesLeft: number | null | undefined) {
 // Without one (an older claim, or a user with no settings row yet) it falls
 // back to the preferences page.
 function optOutUrl(token?: string) {
-    return token ? absoluteUrl(`/unsubscribe/${token}`) : absoluteUrl("/account/notifications");
+    return token ? absoluteUrl(`/unsubscribe/${token}`) : absoluteUrl("/account/emails");
 }
 
 function unsubscribeHeaders(token?: string) {

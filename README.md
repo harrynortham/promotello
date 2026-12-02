@@ -386,7 +386,7 @@ businesses a line is about.
 - The avatar's coral dot comes from `components/site/use-unread-notifications.ts`,
   which recounts on navigation and on window focus. There is no Realtime
   subscription.
-- `/account/notifications` is **Email preferences** and decides email only.
+- `/account/emails` is **Emails** and decides email only.
   There are no in-app preferences yet.
 
 Spec: [docs/NOTIFICATIONS-SPEC.md](docs/NOTIFICATIONS-SPEC.md).

@@ -227,7 +227,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                         </dl>
 
                         <Link
-                            href="/account/profile"
+                            href="/account"
                             className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-11 px-4 text-sm font-medium"
                         >
                             Change these

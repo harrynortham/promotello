@@ -99,7 +99,7 @@ export default function SecurityForm({
                 {
                     emailRedirectTo:
                         `${window.location.origin}/auth/callback` +
-                        "?next=/account/security",
+                        "?next=/account",
                 },
             );
 
@@ -130,61 +130,33 @@ export default function SecurityForm({
     }
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Login & security
-                </h1>
+        <section className="flex flex-col gap-[18px]">
 
-                <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                    Keep your login details up to date. These changes apply
-                    to both your customer and business access.
-                </p>
-            </div>
 
-            <Card className="rounded-xl shadow-none">
+            <Card className="gap-4 rounded-[22px] border-2 border-[#151412] bg-white shadow-none [--card-spacing:24px]">
                 <CardHeader>
-                    <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted">
-                        <FiLock aria-hidden="true" className="size-5" />
-                    </div>
+                    <CardTitle className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">How you sign in</CardTitle>
 
-                    <CardTitle>How you sign in</CardTitle>
-
-                    <CardDescription className="leading-7">
+                    <CardDescription className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">
                         {socialProviders.length
-                            ? `You sign in with ${signInWith}, or with a code we email to the address below. There is no password to manage.`
-                            : "We email you a six-digit code each time you sign in. There is no password to remember, or to lose."}
-                    </CardDescription>
-                </CardHeader>
-            </Card>
-
-
-            <Card className="rounded-xl shadow-none">
-                <CardHeader>
-                    <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted">
-                        <FiMail
-                            aria-hidden="true"
-                            className="size-5"
-                        />
-                    </div>
-
-                    <CardTitle>Change email address</CardTitle>
-
-                    <CardDescription className="leading-7">
-                        Update the email you use to sign in and receive
-                        account messages.
+                            ? `You sign in with ${signInWith}, or with a code we email you.`
+                            : "We email you a six-digit code each time. No password to remember, or to lose."}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent>
-                    <div className="mb-6 rounded-xl bg-muted/40 p-4">
-                        <p className="text-xs text-muted-foreground">
-                            Current login email
-                        </p>
+                    <div className="mb-[18px] flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#F4F0E6] px-4 py-3.5">
+                        <span className="flex flex-col">
+                            <span className="text-[13px] text-[#4F4A42]">Your sign-in email</span>
 
-                        <p className="mt-1 break-all text-sm font-medium">
-                            {email}
-                        </p>
+                            <span className="break-all text-[16px] font-semibold">{email}</span>
+                        </span>
+
+                        {!pendingEmail && (
+                            <span className="shrink-0 rounded-md border-2 border-[#151412] px-2 py-[3px] text-[12px] font-semibold uppercase tracking-[1px]">
+                                Confirmed
+                            </span>
+                        )}
                     </div>
 
                     {pendingEmail && (
@@ -209,7 +181,7 @@ export default function SecurityForm({
                     >
                         <div className="space-y-2">
                             <Label htmlFor="new-email">
-                                New email address
+                                Change it to
                             </Label>
 
                             <Input
@@ -226,20 +198,19 @@ export default function SecurityForm({
                         </div>
 
                         <p className="text-sm leading-7 text-muted-foreground">
-                            Keep access to your current email while confirming
-                            the change. Follow all confirmation instructions
-                            sent by email.
+                            We send a link to the new address. Your current one keeps
+                            working until you tap it.
                         </p>
 
                         <div aria-live="polite">
                             <FormFeedback feedback={emailFeedback} />
                         </div>
 
-                        <div className="border-t pt-5">
-                            <Button size="lg" type="submit" disabled={isBusy}>
+                        <div className="pt-1">
+                            <Button size="lg" type="submit" disabled={isBusy} className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90">
                                 {isBusy
-                                    ? "Requesting change…"
-                                    : "Update email address"}
+                                    ? "Sending the link…"
+                                    : "Send the link"}
                             </Button>
                         </div>
                     </form>
