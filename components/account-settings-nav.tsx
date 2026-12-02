@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FiChevronLeft, FiChevronRight, FiMail, FiShield, FiUser } from "react-icons/fi";
 
+import { accountBack } from "@/lib/account-back";
 import { useMyShops } from "@/components/site/use-my-shops";
 import { useSignOut } from "@/components/site/user-menu";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,23 @@ function useGoTo() {
 
 export default function AccountSettingsNav({ initials }: { initials: string }) {
     const pathname = usePathname();
+    const router = useRouter();
     const { places } = useGoTo();
+    const { shops } = useMyShops();
+
+    // Where the chevron goes, and why, is in lib/account-back.ts with
+    // its own tests: back to wherever of ours they came from, and
+    // otherwise to where that person belongs.
+    function goBack() {
+        const where = accountBack(document.referrer, window.location.origin, shops);
+
+        if (where.kind === "history") {
+            router.back();
+            return;
+        }
+
+        router.push(where.href);
+    }
     const { signOut, isSigningOut } = useSignOut("/");
 
     const isHere = (href: string) =>
@@ -67,13 +84,14 @@ export default function AccountSettingsNav({ initials }: { initials: string }) {
                 the three of them do not fit (mockup 139). The desktop
                 rail is the same links in a dark column. */}
             <div className="mb-3.5 flex items-center gap-2.5 lg:hidden">
-                <Link
-                    href="/dashboard"
-                    aria-label="Back to your things"
+                <button
+                    type="button"
+                    onClick={goBack}
+                    aria-label="Back"
                     className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-[#151412] text-[#151412]"
                 >
                     <FiChevronLeft aria-hidden="true" className="size-5" />
-                </Link>
+                </button>
 
                 <p className="m-0 flex-1 font-heading text-[18px] font-extrabold tracking-[-0.4px]">
                     Your account
