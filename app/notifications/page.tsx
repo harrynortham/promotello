@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
-import { AppFooter } from "@/components/site/footers";
-import { CustomerAppHeader } from "@/components/site/headers";
+import { CustomerFooter } from "@/components/site/customer-footer";
+import { CustomerNav } from "@/components/site/customer-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/server";
 import { NotificationsLive } from "@/components/site/notifications-live";
@@ -78,7 +78,7 @@ async function Notifications() {
         <>
             {/* Anything landing while this page is open lands on the
                 page too, rather than waiting for a click. */}
-            <NotificationsLive userId={user.id} />
+            <NotificationsLive userId={user?.id} />
 
             <NotificationList
                 notifications={notifications}
@@ -91,12 +91,25 @@ async function Notifications() {
     );
 }
 
-export default function NotificationsPage() {
-    return (
-        <div className="flex min-h-dvh flex-col bg-brand-paper text-brand-ink">
-            <CustomerAppHeader />
+export default async function NotificationsPage() {
+    // Only so the bell can count what is waiting; the guard that
+    // matters is inside, under Suspense.
+    await connection();
 
-            <div className="flex-1 px-6 py-8 sm:px-10 lg:py-12">
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+
+    return (
+        <div className="flex min-h-dvh flex-col bg-[#F4F0E6] text-[#151412]">
+            <CustomerNav userId={user?.id} />
+
+            <div
+                className="flex-1 px-6 pt-8 sm:px-10 lg:pt-12"
+                style={{ paddingBottom: "calc(88px + env(safe-area-inset-bottom))" }}
+            >
                 <div className="mx-auto max-w-3xl">
                     <h1 className="text-3xl font-semibold tracking-tight">Notifications</h1>
 
@@ -120,7 +133,7 @@ export default function NotificationsPage() {
                 </div>
             </div>
 
-            <AppFooter />
+            <CustomerFooter />
         </div>
     );
 }
