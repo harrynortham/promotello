@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BusinessSidebarNav } from "@/components/business-sidebar-nav";
 import { BusinessBottomNav } from "@/components/business-bottom-nav";
 import { DashboardSectionNav } from "@/components/dashboard-section-nav";
+import { DashboardBell } from "@/components/dashboard-bell";
 import { AppFooter } from "@/components/site/footers";
 import { DashboardPhoneBar } from "@/components/dashboard-phone-bar";
 import { DashboardSurface } from "@/components/dashboard-surface";
@@ -165,7 +166,21 @@ async function BusinessLayoutContent({
                         surface: the pills are paper-on-ink either way,
                         and the surface may be a paper card
                         (docs/restyle/mockups/87, 89, 90). */}
-                    <DashboardSectionNav businessId={businessId} canManage={canManage} />
+                    {/* The pills and the bell share the top row, so
+                        the bell sits at the top right of the dashboard
+                        on a desktop. On Home the pills are a spacer of
+                        the same height, so the bell holds its place
+                        there too. */}
+                    <div className="flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                            <DashboardSectionNav
+                                businessId={businessId}
+                                canManage={canManage}
+                            />
+                        </div>
+
+                        <DashboardBell />
+                    </div>
 
                     <DashboardSurface businessId={businessId}>{children}</DashboardSurface>
 

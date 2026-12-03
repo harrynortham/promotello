@@ -47,7 +47,7 @@ test("the names are the ones on the map, not the old ones", () => {
         "On autopilot",
         "How it's going",
     ]);
-    assert.deepEqual(labels("page"), ["Your page", "Business profile", "Photos", "QR posters"]);
+    assert.deepEqual(labels("page"), ["Your page", "Business profile", "QR posters", "Photos"]);
     assert.deepEqual(labels("more"), ["Team", "Billing", "Settings"]);
 });
 

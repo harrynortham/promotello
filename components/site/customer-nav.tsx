@@ -48,8 +48,12 @@ export function CustomerNav() {
     return (
         <>
             {/* The top bar. On a phone it carries the wordmark and the
-                bell only: the links are in the tabs at the foot. */}
-            <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
+                bell only: the links are in the tabs at the foot.
+
+                Sticky, with the area's own cream behind it: without a
+                background the page scrolls through it. Same z as the
+                tabs at the foot, which are fixed. */}
+            <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 bg-[#F4F0E6] px-6 py-5 sm:px-10">
                 <Link
                     href="/dashboard"
                     className="font-heading text-[24px] font-extrabold tracking-[-0.5px] text-[#151412]"

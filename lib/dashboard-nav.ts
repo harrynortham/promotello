@@ -91,8 +91,8 @@ export function dashboardTabs({
                     // The profile's own fields, each on its own screen.
                     also: ["/address", "/cover", "/description", "/hours", "/logo"],
                 },
-                { label: "Photos", path: "/photos" },
                 { label: "QR posters", path: "/posters" },
+                { label: "Photos", path: "/photos" },
             ] : [],
         },
         {
