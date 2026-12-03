@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { foundingPlacesLeft } from "@/lib/founding-places";
+import { planCardPoints } from "@/lib/plan-features";
 import { Suspense } from "react";
 
 import {
@@ -55,10 +56,7 @@ function planCardsFor(founding: boolean): PlanCard[] {
       note: "for good",
       trial: "Stays free",
       points: [
-        "Your page at promotello.com/@yourshop",
-        `${offerWord.charAt(0).toUpperCase()}${offerWord.slice(1)} at a time`,
-        "A QR poster for your window",
-        "Vouchers your staff scan on their own phone",
+        ...planCardPoints("free"),
       ],
       cta: "Claim your free page",
     },
@@ -76,9 +74,7 @@ function planCardsFor(founding: boolean): PlanCard[] {
       trial: `${freeFor(founding ? FOUNDING_TRIAL_DAYS : TRIAL_DAYS)} free to try`,
       points: [
         "Everything in Free",
-        "As many offers as you like",
-        "A stamp card that brings people back",
-        "Posters with scan counts, followers, review prompts, team accounts",
+        ...planCardPoints("pro"),
       ],
       cta: "Start Pro free",
       featured: true,
@@ -90,9 +86,7 @@ function planCardsFor(founding: boolean): PlanCard[] {
       trial: `${freeFor(TRIAL_DAYS)} free to try`,
       points: [
         "Everything in Pro",
-        "Welcome, birthday, win-back and nearly-there messages",
-        "Offers that only work in the hours you set",
-        "A monthly report in plain words",
+        ...planCardPoints("growth"),
       ],
       cta: "Start Growth free",
     },
