@@ -4,10 +4,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { FiArrowRight, FiBriefcase, FiClock, FiGlobe, FiMail, FiMapPin, FiSend } from "react-icons/fi";
+import { FiArrowRight, FiBriefcase, FiGlobe } from "react-icons/fi";
 
-import { Badge } from "@/components/ui/badge";
-import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,10 +14,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { dueColumns, toDueLeads, WAITING_STAGES } from "@/lib/sales-due";
 import { SubmitButton } from "@/components/submit-button";
 import { publishEveryLeadPage } from "./actions";
-import { STAGES, STAGE_LABELS, dueToday, leadAddress, whenSaid, type DueLead } from "@/lib/sales-pipeline";
+import { STAGES, STAGE_LABELS, dueToday, leadAddress, type DueLead } from "@/lib/sales-pipeline";
 import { createClient } from "@/utils/supabase/server";
 
-export const metadata: Metadata = { title: "Sales", robots: { index: false } };
+export const metadata: Metadata = { title: "Pipeline", robots: { index: false } };
 
 type PageProps = {
     searchParams: Promise<{
@@ -71,25 +69,6 @@ type LeadRow = {
     areas: { name: string } | null;
     cities: { name: string } | null;
 };
-
-// The last thing done to them, said plainly: "emailed 6 days ago".
-const TOUCH_WORDS: Record<string, string> = {
-    preview_built: "page built",
-    followed_social: "followed",
-    emailed: "emailed",
-    followed_up: "chased",
-    letter_sent: "letter posted",
-};
-
-function lastTouch(lead: LeadRow) {
-    const touches = (lead.lead_events ?? [])
-        .filter((event) => event.kind in TOUCH_WORDS)
-        .sort((a, b) => a.created_at.localeCompare(b.created_at));
-
-    const last = touches[touches.length - 1];
-
-    return last ? `${TOUCH_WORDS[last.kind]} ${whenSaid(last.created_at)}` : null;
-}
 
 // What to do today, above everything else on the page.
 //
@@ -203,77 +182,70 @@ function PublishStreet({
     );
 }
 
-function DueList({ due }: { due: { followUp: DueLead[]; letter: DueLead[] } }) {
-    const total = due.followUp.length + due.letter.length;
-
-    if (total === 0) return null;
+// Three cards across the top: what is due, and what is sitting in
+// the outbox. The lime one is the one that wants doing today, and it
+// names the first lead rather than counting -- "two follow-ups" is a
+// chore, a name is somebody to write to.
+function DueList({
+    due,
+    waiting,
+}: {
+    due: { followUp: DueLead[]; letter: DueLead[] };
+    waiting: number;
+}) {
+    const cards = [
+        {
+            label: "Due a follow-up",
+            count: due.followUp.length,
+            note: due.followUp[0]
+                ? `Start with ${due.followUp[0].name}`
+                : "Nobody is waiting on one.",
+            href: due.followUp[0] ? `/admin/sales/${due.followUp[0].id}` : "/admin/sales",
+            loud: due.followUp.length > 0,
+        },
+        {
+            label: "Due a letter",
+            count: due.letter.length,
+            note: due.letter[0] ? `Start with ${due.letter[0].name}` : "None are due.",
+            href: due.letter[0] ? `/admin/sales/${due.letter[0].id}` : "/admin/sales",
+            loud: false,
+        },
+        {
+            label: "In the outbox",
+            count: waiting,
+            note: waiting ? "Written and not sent." : "Nothing waiting to go.",
+            href: "/admin/sales/outbox",
+            loud: false,
+        },
+    ];
 
     return (
-        <Card className="mt-8 border-brand-accent-text/30 bg-brand-accent/[0.04]">
-            <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                    <FiSend aria-hidden="true" className="text-brand-accent-text" />
-                    Needs doing today
-                </CardTitle>
-            </CardHeader>
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {cards.map((card) => (
+                <Link
+                    key={card.label}
+                    href={card.href}
+                    className={`rounded-[20px] border p-5 ${
+                        card.loud
+                            ? "border-brand-accent bg-brand-accent text-brand-on-accent"
+                            : "border-[#E5DFD2] bg-white"
+                    }`}
+                >
+                    <span className="block text-[13px] font-semibold uppercase tracking-[1px]">
+                        {card.label}
+                    </span>
 
-            <CardContent className="grid gap-6 sm:grid-cols-2">
-                <DueGroup
-                    title="Due a follow-up"
-                    note="Four days since the first email and no reply."
-                    leads={due.followUp}
-                />
-                <DueGroup
-                    title="Due a letter"
-                    note="A fortnight with nothing back."
-                    leads={due.letter}
-                />
-            </CardContent>
-        </Card>
-    );
-}
+                    <span className="mt-1.5 block font-heading text-[32px] font-extrabold leading-none tracking-[-0.5px]">
+                        {card.count}
+                    </span>
 
-function DueGroup({ title, note, leads }: { title: string; note: string; leads: DueLead[] }) {
-    return (
-        <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
-                {title} · {leads.length}
-            </p>
-
-            {leads.length === 0 ? (
-                <p className="mt-2 text-sm text-brand-ink/60">Nobody.</p>
-            ) : (
-                <>
-                    <p className="mt-1 text-xs text-brand-ink/55">{note}</p>
-
-                    <ul className="mt-2 space-y-1">
-                        {leads.map((lead) => (
-                            <li key={lead.id} className="flex items-center gap-2">
-                                <Link
-                                    href={`/admin/sales/${lead.id}`}
-                                    className="text-sm font-medium text-brand-accent-text hover:underline"
-                                >
-                                    {lead.name}
-                                </Link>
-
-                                {/* Dragging across a link starts a drag
-                                    rather than a selection, so the name
-                                    cannot be copied by hand here either. */}
-                                <CopyButton
-                                    text={lead.name}
-                                    label={`Copy ${lead.name}`}
-                                    iconOnly
-                                    className="shrink-0 cursor-pointer text-brand-ink/35 transition hover:text-brand-accent-text"
-                                />
-
-                                {!lead.can_email && (
-                                    <span className="text-xs text-brand-ink/55">post only</span>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                </>
-            )}
+                    <span
+                        className={`mt-1.5 block text-[14px] ${card.loud ? "" : "text-[#4A463E]"}`}
+                    >
+                        {card.note}
+                    </span>
+                </Link>
+            ))}
         </div>
     );
 }
@@ -295,29 +267,80 @@ function withParams(current: Params, changes: Record<string, string | null>) {
     return query ? `/admin/sales?${query}` : "/admin/sales";
 }
 
+// The twelve stages, read as three jobs rather than twelve numbers:
+// finding a place, reaching it, and what came of it. They were a
+// strip of twelve equal cards, which is a list to count rather than a
+// shape to read.
+// What each stage is waiting on, said as the thing to press rather
+// than the state it is in.
+const NEXT_STEP: Record<string, string> = {
+    new: "Add an address",
+    enriched: "Find the company",
+    emailable: "Build a preview",
+    preview: "Follow them",
+    social: "Send a DM",
+    dm: "Write the email",
+    emailed: "Follow it up",
+    followed_up: "Post a letter",
+    letter: "Wait and see",
+    claimed: "Open it",
+    not_interested: "Open it",
+    dead: "Open it",
+};
+
+const GROUPS: { label: string; keys: string[] }[] = [
+    { label: "Find", keys: ["new", "enriched", "emailable"] },
+    { label: "Reach", keys: ["preview", "social", "dm", "emailed", "followed_up", "letter"] },
+    { label: "Result", keys: ["claimed", "not_interested", "dead"] },
+];
+
 function Pipeline({ counts, params }: { counts: Record<string, number>; params: Params }) {
-    // Twelve stages, so six to a row above mobile: two full rows, no
-    // orphan. It was five and five, then six and five when following
-    // them was added, and now six and six with the DM between that and
-    // the first email. A strip that scrolls is still right on a phone.
+    const here = params.stage ?? "new";
+
     return (
-        <div className="-mx-6 flex gap-2 overflow-x-auto scrollbar-none px-6 pb-1 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
-            {STAGES.map((stage) => (
-                <Link
-                    key={stage.key}
-                    href={withParams(params, { stage: stage.key, page: null })}
-                    // The one being shown is marked, which matters most
-                    // on the first load: the board opens on New, and a
-                    // strip of unmarked counts would not say so.
-                    className={`shrink-0 rounded-xl border bg-white px-4 py-3 hover:border-brand-accent-text/40 sm:shrink ${
-                        (params.stage ?? "new") === stage.key
-                            ? "border-brand-accent-text"
-                            : "border-brand-ink/10"
-                    }`}
-                >
-                    <p className="text-xs text-brand-ink/60">{stage.label}</p>
-                    <p className="mt-1 text-xl font-semibold">{counts[stage.key] ?? 0}</p>
-                </Link>
+        <div className="flex flex-col gap-4">
+            {GROUPS.map((group) => (
+                <div key={group.label}>
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[1.4px] text-[#5C574E]">
+                        {group.label}
+                    </p>
+
+                    {/* One bar of joined segments: the rounding is on
+                        the bar, not each piece, so it reads as one
+                        run rather than a row of buttons. */}
+                    <div className="flex overflow-hidden rounded-xl border border-[#E5DFD2] bg-white">
+                        {group.keys.map((key, index) => {
+                            const stage = STAGES.find((one) => one.key === key);
+                            const count = counts[key] ?? 0;
+                            const on = here === key;
+
+                            return (
+                                <Link
+                                    key={key}
+                                    href={withParams(params, { stage: key, page: null })}
+                                    aria-current={on ? "page" : undefined}
+                                    className={`min-w-0 flex-1 px-3 py-2.5 text-center ${
+                                        index > 0 ? "border-l border-[#EEE9DD]" : ""
+                                    } ${
+                                        on
+                                            ? "bg-brand-ink text-white"
+                                            : count === 0
+                                              ? "text-[#5C574E]"
+                                              : ""
+                                    }`}
+                                >
+                                    <span className="block font-heading text-[19px] font-extrabold leading-none">
+                                        {count}
+                                    </span>
+
+                                    <span className="mt-1 block truncate text-[13px]">
+                                        {stage?.label ?? key}
+                                    </span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
             ))}
         </div>
     );
@@ -339,8 +362,6 @@ async function Board({ searchParams }: PageProps) {
         tally[lead.stage] = (tally[lead.stage] ?? 0) + 1;
         return tally;
     }, {});
-
-    const postOnly = (all ?? []).filter((lead) => !lead.can_email).length;
 
     // Pages first: what a bulk publish would put up, read before it does
     // anything. The function is read-only and is the same list the press
@@ -416,6 +437,7 @@ async function Board({ searchParams }: PageProps) {
 
     if (!showingAll) query = query.eq("stage", stage);
     if (params.post === "1") query = query.eq("can_email", false);
+    if (params.post === "0") query = query.eq("can_email", true);
     if (params.area) query = query.eq("area_id", params.area);
     if (params.category) query = query.eq("category_id", params.category);
 
@@ -441,31 +463,34 @@ async function Board({ searchParams }: PageProps) {
 
     return (
         <div className="text-brand-ink">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        Sales
-                    </p>
-                    <h1 className="mt-3 text-4xl font-semibold tracking-tight">The pipeline</h1>
-                    <p className="mt-3 max-w-2xl text-brand-ink/65">
-                        Every business we have found, and how far it has got. A lead
-                        becomes a preview when it is worth writing to.
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="font-heading text-[44px] font-extrabold leading-none tracking-[-1.2px]">
+                        Pipeline
+                    </h1>
+
+                    <p className="mt-2 max-w-2xl text-[16px] text-[#4A463E]">
+                        Every business we have found, and how far it has got. A lead becomes a
+                        preview when it is worth writing to.
                     </p>
                 </div>
 
-                <div className="flex shrink-0 gap-3">
-                    <Button render={<Link href="/admin/sales/import" />} nativeButton={false} variant="outline">
+                {/* The outbox is in the menu now, where it is one press
+                    from anywhere rather than only from here. */}
+                <div className="flex shrink-0 flex-wrap gap-2.5">
+                    <Link
+                        href="/admin/sales/import"
+                        className="inline-flex min-h-11 items-center rounded-xl border-[1.5px] border-brand-ink bg-white px-4 text-[15px] font-semibold"
+                    >
                         Import
-                    </Button>
+                    </Link>
 
-                    <Button render={<Link href="/admin/sales/outbox" />} nativeButton={false} variant="outline">
-                        Outbox{waiting > 0 ? ` · ${waiting}` : ""}
-                    </Button>
-
-                    <Button render={<Link href="/admin/sales/new" />} nativeButton={false}>
+                    <Link
+                        href="/admin/sales/new"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-ink px-4 text-[15px] font-semibold text-white"
+                    >
                         Add a lead
-                        <FiArrowRight aria-hidden="true" />
-                    </Button>
+                    </Link>
                 </div>
             </div>
 
@@ -488,7 +513,7 @@ async function Board({ searchParams }: PageProps) {
                     confirming={params.confirm === "publish_street"}
                 />
 
-                <DueList due={due} />
+                <DueList due={due} waiting={waiting} />
 
                 <Pipeline counts={counts} params={params} />
             </div>
@@ -517,6 +542,17 @@ async function Board({ searchParams }: PageProps) {
                         ))}
                     </NativeSelect>
 
+                    {/* Post only was a pill off on its own; it belongs
+                        with the other two, because it is the same kind
+                        of question. The URL keeps post=1 for post only
+                        and gains post=0 for the ones we may email, so
+                        every link already out there still works. */}
+                    <NativeSelect name="post" defaultValue={params.post ?? ""} aria-label="Contact">
+                        <option value="">Anyone</option>
+                        <option value="0">Can email</option>
+                        <option value="1">Post only</option>
+                    </NativeSelect>
+
                     <NativeSelect
                         name="category"
                         defaultValue={params.category ?? ""}
@@ -534,7 +570,7 @@ async function Board({ searchParams }: PageProps) {
                         row is one line rather than three things that
                         nearly line up. */}
                     <div className="flex items-center gap-2">
-                        <Button type="submit" size="lg" className="h-12 px-6">
+                        <Button type="submit" size="lg" className="h-12 bg-brand-ink px-6 text-white hover:bg-brand-ink/90">
                             Filter
                         </Button>
 
@@ -562,22 +598,6 @@ async function Board({ searchParams }: PageProps) {
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                 {/* "all" rather than nothing, because nothing now
                     means new. */}
-                <Link
-                    href={withParams(params, { stage: "all", post: null, due: null, page: null })}
-                    className={`rounded-full px-3 py-1.5 ${showingAll && params.post !== "1" && !params.due ? "bg-brand-ink text-white" : "border border-brand-ink/15"}`}
-                >
-                    Everyone
-                </Link>
-
-                {/* Post only is not a stage: it is the legal gate, and it
-                    cuts across all of them. A business we may not email
-                    still gets a letter. */}
-                <Link
-                    href={withParams(params, { post: params.post === "1" ? null : "1", page: null })}
-                    className={`rounded-full px-3 py-1.5 ${params.post === "1" ? "bg-brand-ink text-white" : "border border-brand-ink/15"}`}
-                >
-                    Post only · {postOnly}
-                </Link>
 
                 {due.followUp.length > 0 && (
                     <Link
@@ -626,85 +646,80 @@ async function Board({ searchParams }: PageProps) {
                     </CardContent>
                 </Card>
             ) : (
-                <div className="mt-6 space-y-3">
-                    {/* The whole tile is the link, not just the name.
-                        Nothing else in it is interactive, so there is no
-                        link inside a link and no second tab stop for the
-                        same destination. */}
-                    {leads.map((lead) => (
-                        <div key={lead.id} className="relative">
-                            <Card className="border-brand-ink/10 transition hover:border-brand-accent-text/40 hover:shadow-sm">
-                            {/* The link covers the card rather than
-                                wrapping it, so the copy button beside
-                                the name is a button next to a link
-                                instead of a button inside one. It opens in
-                                a new tab, so working down a list keeps the
-                                filter and page the lead was found on. */}
-                            <Link
-                                href={`/admin/sales/${lead.id}`}
-                                aria-label={lead.name}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
-                            />
-                            <CardHeader className="pb-3">
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <CardTitle className="text-base">{lead.name}</CardTitle>
+                <div
+                    // A table: every row answers the same five
+                    // questions, and a card makes you read five labels
+                    // to find one of them. It scrolls sideways in its
+                    // own box on a phone rather than wrapping.
+                    className="mt-6 overflow-hidden rounded-[20px] border border-[#E5DFD2] bg-white">
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[720px] border-collapse text-left">
+                            <thead>
+                                <tr className="border-b border-[#EEE9DD]">
+                                    {["Business", "Address", "Contact", "Stage", "Next step"].map(
+                                        (head) => (
+                                            <th
+                                                key={head}
+                                                scope="col"
+                                                className="px-4 py-3 text-[13px] font-semibold uppercase tracking-[1px] text-[#5C574E]"
+                                            >
+                                                {head}
+                                            </th>
+                                        ),
+                                    )}
+                                </tr>
+                            </thead>
 
-                                            <CopyButton
-                                                text={lead.name}
-                                                label={`Copy ${lead.name}`}
-                                                iconOnly
-                                                className="relative shrink-0 cursor-pointer text-brand-ink/35 transition hover:text-brand-accent-text"
-                                            />
-                                        </div>
+                            <tbody>
+                                {leads.map((lead) => {
+                                    const next = NEXT_STEP[lead.stage] ?? "Open it";
 
-                                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-ink/60">
-                                            {lead.areas?.name && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <FiMapPin aria-hidden="true" />
-                                                    {lead.areas.name}
-                                                </span>
-                                            )}
-                                            {lead.email && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <FiMail aria-hidden="true" />
-                                                    {lead.email}
-                                                </span>
-                                            )}
-                                            {leadAddress(lead) && <span>{leadAddress(lead)}</span>}
-                                            {/* Without this a lead badged
-                                                "Emailed" might have been
-                                                emailed yesterday or last
-                                                month, which is the one
-                                                fact the next decision
-                                                turns on. */}
-                                            {lastTouch(lead) && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <FiClock aria-hidden="true" />
-                                                    {lastTouch(lead)}
-                                                </span>
-                                            )}
-                                        </p>
-                                    </div>
+                                    return (
+                                        <tr
+                                            key={lead.id}
+                                            className="border-b border-[#EEE9DD] last:border-0"
+                                        >
+                                            <td className="px-4 py-3">
+                                                <Link
+                                                    href={`/admin/sales/${lead.id}`}
+                                                    className="text-[15px] font-semibold underline"
+                                                >
+                                                    {lead.name}
+                                                </Link>
+                                            </td>
 
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        {lead.can_email ? (
-                                            <Badge variant="secondary">Emailable</Badge>
-                                        ) : (
-                                            <Badge variant="outline" className="border-brand-accent-text/30 text-brand-accent-text">
-                                                Post only
-                                            </Badge>
-                                        )}
-                                        <Badge variant="outline">{STAGE_LABELS[lead.stage] ?? lead.stage}</Badge>
-                                    </div>
-                                </div>
-                            </CardHeader>
-                            </Card>
-                        </div>
-                    ))}
+                                            <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                {leadAddress(lead) || "—"}
+                                            </td>
+
+                                            <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                {lead.can_email ? (
+                                                    (lead.email ?? "Can email")
+                                                ) : (
+                                                    <span className="inline-flex items-center rounded-full border border-[#E5DFD2] px-2.5 py-1 text-[13px] font-semibold">
+                                                        Post only
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                {STAGE_LABELS[lead.stage] ?? lead.stage}
+                                            </td>
+
+                                            <td className="px-4 py-3">
+                                                <Link
+                                                    href={`/admin/sales/${lead.id}`}
+                                                    className="text-[15px] font-semibold underline"
+                                                >
+                                                    {next}
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 
