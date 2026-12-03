@@ -85,3 +85,52 @@ test("the signature's company line is the one companyDisclosure() gives", () => 
     assert.ok(flat.includes(line), "the signature's company line has drifted");
     assert.ok(signatureText().includes(line), "the text version has drifted");
 });
+
+// The signature names its own ink rather than leaving the colour to
+// the client. That is a deliberate choice and the opposite of the one
+// the transactional emails make, so it is worth pinning: a client that
+// honours dark mode darkens the page and leaves a set colour alone,
+// which is a trade Harry made with his eyes open after seeing it.
+//
+// If this ever needs to go back to letting the client flip the text,
+// the change is to drop these colours and put color:inherit back on
+// the two links -- not to quietly edit one of the two files.
+test("the signature sets its own ink, on the text and on the links", () => {
+    const ink = "#151412";
+
+    // The wrapper, so anything inside starts from it.
+    assert.ok(SIGNATURE_HTML.includes(`color: ${ink}`));
+
+    // Both links, which Gmail would otherwise paint its own blue.
+    const links = [...SIGNATURE_HTML.matchAll(/<a\b[^>]*style="([^"]*)"/g)].map((m) => m[1]);
+    assert.equal(links.length, 2, "there should be two links");
+
+    for (const style of links) {
+        assert.ok(style.includes(`color: ${ink}`), "a link does not set its colour");
+        assert.ok(style.includes("text-decoration: none"), "a link is underlined");
+        assert.ok(style.includes("font-weight: bold"), "a link is not bold");
+    }
+
+    // No lime: it goes murky when a client recolours for dark mode.
+    assert.ok(!SIGNATURE_HTML.toUpperCase().includes("C8F53C"));
+});
+
+// The icon is the one with the thin white border, which is what keeps
+// it readable on a dark background, and it is served from the site
+// because the HTML gets pasted into Gmail, outside the app.
+test("the icon is the white tile, absolute and sized both ways", () => {
+    assert.ok(
+        SIGNATURE_HTML.includes(
+            "https://www.promotello.com/brand/promotello-email-icon-white-120.png",
+        ),
+    );
+
+    // Attributes and inline sizes, because clients honour different ones.
+    assert.ok(SIGNATURE_HTML.includes('width="56"'));
+    assert.ok(SIGNATURE_HTML.includes('height="56"'));
+    assert.ok(SIGNATURE_HTML.includes("width: 56px"));
+    assert.ok(SIGNATURE_HTML.includes("height: 56px"));
+
+    // One image, and nothing served from Drive.
+    assert.equal(SIGNATURE_HTML.match(/<img\b/g)?.length, 1);
+});
