@@ -35,7 +35,19 @@ export function PhonePicture() {
         order: 1,
       }}
     >
-      <div style={{ marginTop: "70px", lineHeight: "normal" }}>
+      {/* Bigger, and pushed far enough down that the bottom of
+          the phone runs off the panel: it reads as the page coming
+          up out of the card rather than a picture sitting in one.
+          The panel already clips, so the overflow is the effect. */}
+      <div
+        style={{
+          marginTop: "40px",
+          marginBottom: "-40px",
+          lineHeight: "normal",
+          transform: "scale(1.22)",
+          transformOrigin: "top center",
+        }}
+      >
         <div
           role="img"
           aria-label="A place’s page on a phone"

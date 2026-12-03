@@ -42,7 +42,7 @@ const marketingFooter = {
                 { label: "How it works", href: "/how-it-works" },
                 // There is no bio section on the features page yet, and
                 // the demo is the only place that shows a real one.
-                { label: "Your bio page", href: "/demo" },
+                { label: "Your page", href: "/demo" },
                 { label: "Offers", href: "/features#offers" },
                 { label: "Stamp cards", href: "/features#stamp card" },
                 { label: "QR posters", href: "/features#posters" },
