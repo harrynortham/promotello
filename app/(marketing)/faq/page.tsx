@@ -293,7 +293,7 @@ export default function BusinessFaqPage() {
                                             {item.question}
                                         </summary>
 
-                                        <p className="mt-2.5 max-w-3xl leading-7 text-brand-ink">
+                                        <p className="mt-2.5 leading-7 text-brand-ink">
                                             {item.answer}
                                         </p>
                                     </details>

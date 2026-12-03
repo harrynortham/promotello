@@ -38,7 +38,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
 
     return (
         <>
-            <p className="text-lg leading-8 text-brand-ink/70">
+            <p className="text-lg leading-8 text-brand-ink">
                 Promotello is launching city by city, starting with {liveCities}, so each place has enough
                 businesses and customers to be worth it. Tell us where you are and we&apos;ll email you when we
                 arrive. The towns with the most interest are first in line.

@@ -453,13 +453,13 @@ export default function HomePage() {
                                     <span className="flex size-11 items-center justify-center rounded-xl bg-brand-accent/10 text-brand-accent-text">
                                         <Icon aria-hidden="true" className="size-5" />
                                     </span>
-                                    <span className="text-sm font-semibold text-brand-ink/65">
+                                    <span className="text-sm font-semibold text-brand-ink">
                                         Step {index + 1}
                                     </span>
                                 </div>
 
                                 <h3 className="mt-5 text-xl font-semibold">{step.title}</h3>
-                                <p className="mt-2 leading-7 text-brand-ink/65">{step.description}</p>
+                                <p className="mt-2 leading-7 text-brand-ink">{step.description}</p>
                             </div>
                         );
                     })}
