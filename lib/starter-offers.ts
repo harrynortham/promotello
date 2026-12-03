@@ -29,6 +29,11 @@ type Kind = {
     // keeps what they said.
     slug: string | null;
     offers: [string, string, string];
+    // The line under each offer, saying why it works. Mockups 176 and
+    // 186 write these for a cafe and for "something else"; the other
+    // five are in the same voice and are as changeable as the offers
+    // above them, which the starter-offers file says they all are.
+    reasons: [string, string, string];
     // The hint in "Or write your own", which follows the kind too.
     placeholder: string;
 };
@@ -42,6 +47,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "2 for 1 on flat whites before 10",
             "10% off your first visit",
         ],
+        reasons: [
+            "Easy, and it gets them to the pastries.",
+            "Fills your quiet first hour.",
+            "A nudge for people who've never been in.",
+        ],
         placeholder: "Free side with any main",
     },
     restaurant: {
@@ -51,6 +61,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "Free starter with any main",
             "2 for 1 on mains, Monday to Wednesday",
             "Free dessert when you book for four",
+        ],
+        reasons: [
+            "Easy to say yes to, and it fills the table.",
+            "Fills the nights that need filling.",
+            "Bigger tables, and a reason to book.",
         ],
         placeholder: "Free side with any main",
     },
@@ -62,6 +77,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "Free bar snack with your first round",
             "10% off food, Sunday to Thursday",
         ],
+        reasons: [
+            "Fills the hour before the rush.",
+            "Keeps them for a second one.",
+            "For the nights the kitchen is quiet.",
+        ],
         placeholder: "Free bar snack with your first round",
     },
     barber: {
@@ -71,6 +91,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "£5 off your first cut",
             "Free beard trim with any haircut",
             "10% off before noon on weekdays",
+        ],
+        reasons: [
+            "Gets a new head in the chair.",
+            "Costs you minutes, feels like plenty.",
+            "Fills the mornings.",
         ],
         placeholder: "£5 off your first cut",
     },
@@ -82,6 +107,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "Free treatment with any colour",
             "£10 off when you bring a friend",
         ],
+        reasons: [
+            "Worth trying somewhere new for.",
+            "Turns one booking into a longer one.",
+            "Your regulars do the inviting.",
+        ],
         placeholder: "15% off your first appointment",
     },
     shop: {
@@ -92,6 +122,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "Free gift when you spend £20",
             "2 for £10 on selected items",
         ],
+        reasons: [
+            "A nudge for people who've walked past.",
+            "Nudges the basket up.",
+            "Shifts what you want to shift.",
+        ],
         placeholder: "10% off your first visit",
     },
     other: {
@@ -101,6 +136,11 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
             "Free first consultation",
             "10% off your first visit",
             "Bring a friend and you both save £10",
+        ],
+        reasons: [
+            "An easy yes for someone who has never been in.",
+            "A nudge for people who've walked past.",
+            "Your regulars do the inviting.",
         ],
         placeholder: "Free check-up for new patients",
     },

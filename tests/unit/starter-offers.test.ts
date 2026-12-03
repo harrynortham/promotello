@@ -48,3 +48,21 @@ test("isPlaceKind keeps anything else out", () => {
     assert.ok(isPlaceKind("cafe"));
     assert.ok(!isPlaceKind("bakery"));
 });
+
+// Mockups 176 and 186 write the reason lines for a cafe and for
+// "something else"; the rest are in the same voice. Every offer has
+// one either way, because a starter with no reason under it is a
+// different screen from the one that was drawn.
+test("every starter says why it works", () => {
+    for (const kind of PLACE_KINDS) {
+        assert.equal(PLACE_KIND[kind].reasons.length, 3, kind);
+        for (const reason of PLACE_KIND[kind].reasons) assert.ok(reason.trim().length > 0, kind);
+    }
+});
+
+test("the mockups' own reason lines are kept word for word", () => {
+    assert.equal(PLACE_KIND.cafe.reasons[0], "Easy, and it gets them to the pastries.");
+    assert.equal(PLACE_KIND.cafe.reasons[1], "Fills your quiet first hour.");
+    assert.equal(PLACE_KIND.other.reasons[0], "An easy yes for someone who has never been in.");
+    assert.equal(PLACE_KIND.other.reasons[2], "Your regulars do the inviting.");
+});
