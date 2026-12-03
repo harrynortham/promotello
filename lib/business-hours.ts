@@ -129,3 +129,59 @@ export function openingLabel(rows: HoursRow[], now = new Date()): string {
 
     return "Closed now";
 }
+
+// The three quick ways to fill a week in, from mockups 174 and 182.
+//
+// They are a faster way to type the same seven rows, not a second
+// way to store hours: each one spreads a handful of times across the
+// week and hands back the same DayValues[] every form here collects.
+// Nothing about business_hours changes.
+export type HoursPattern = "same" | "split" | "each";
+
+export const HOURS_PATTERNS: { id: HoursPattern; label: string }[] = [
+    { id: "same", label: "Same every day" },
+    { id: "split", label: "Weekdays and weekends" },
+    { id: "each", label: "Each day on its own" },
+];
+
+function open(opensAt: string, closesAt: string): DayValues {
+    return { status: "open", opensAt, closesAt };
+}
+
+const SHUT: DayValues = { status: "closed", opensAt: "", closesAt: "" };
+
+// WEEK is Monday first, so 0-4 are the weekdays and 5-6 the weekend.
+export function spreadHours(
+    pattern: HoursPattern,
+    times: { weekday: { opensAt: string; closesAt: string }; weekend?: { opensAt: string; closesAt: string } | null },
+    current: DayValues[],
+): DayValues[] {
+    if (pattern === "each") return current;
+
+    const weekday = open(times.weekday.opensAt, times.weekday.closesAt);
+
+    if (pattern === "same") return WEEK.map(() => ({ ...weekday }));
+
+    const weekend = times.weekend ? open(times.weekend.opensAt, times.weekend.closesAt) : SHUT;
+
+    return WEEK.map((_, index) => ({ ...(index < 5 ? weekday : weekend) }));
+}
+
+// Which pattern a week already matches, so somebody coming back to a
+// page that has hours lands on the one that describes them rather
+// than on the first button.
+export function patternOf(days: DayValues[]): HoursPattern {
+    const same = (a: DayValues, b: DayValues) =>
+        a.status === b.status && a.opensAt === b.opensAt && a.closesAt === b.closesAt;
+
+    if (days.every((day) => same(day, days[0]))) return "same";
+
+    const weekdays = days.slice(0, 5);
+    const weekend = days.slice(5);
+
+    if (weekdays.every((day) => same(day, weekdays[0])) && weekend.every((day) => same(day, weekend[0]))) {
+        return "split";
+    }
+
+    return "each";
+}
