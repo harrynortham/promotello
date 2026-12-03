@@ -44,8 +44,8 @@ const marketingFooter = {
                 // the demo is the only place that shows a real one.
                 { label: "Your page", href: "/demo" },
                 { label: "Offers", href: "/features#offers" },
-                { label: "Stamp cards", href: "/features#stamp card" },
-                { label: "QR posters", href: "/features#posters" },
+                { label: "Stamp cards", href: "/features#stamp-card" },
+                { label: "QR posters", href: "/features#qr-posters" },
                 { label: "Pricing", href: "/pricing" },
             ],
         },
