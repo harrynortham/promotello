@@ -397,9 +397,12 @@ export default function HelpCentre({
                                                                 />
                                                             }
                                                             nativeButton={false}
-                                                            variant="outline"
-                                                            size="sm"
-                                                            className="mt-5"
+                                                            // The pill the messages wear, not
+                                                            // a small outline one: the same
+                                                            // press in the same place should
+                                                            // look the same.
+                                                            size="lg"
+                                                            className="mt-5 rounded-full bg-brand-ink text-brand-paper hover:bg-brand-ink/90"
                                                         >
                                                             {guide.link.label}
                                                             <FiArrowRight aria-hidden="true" />
