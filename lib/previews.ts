@@ -94,3 +94,29 @@ export function previewBeingClaimed(next: string) {
 export function bioClaimLink(handle: string, token: string) {
     return `/@${handle}?c=${token}`;
 }
+
+// The places a person actually runs, out of their business_members
+// rows: the ones with a business on them, minus any unclaimed preview.
+//
+// Both the chooser at /business/dashboard and the "Switch place" count
+// in the avatar menu have to answer this the same way. They did not:
+// the chooser filtered previews out and the menu counted the raw
+// memberships, so an admin with one shop and nine previews they had
+// built was offered "Switch place · 10 places", and pressing it put
+// them straight back where they were -- the chooser found one real
+// place and redirected to it.
+//
+// docs/ACCOUNT-MENU.md is about exactly this: the menu looks like one
+// component and is really five, and the cases that are not your own
+// account are the ones that break. An admin is one of those cases.
+export function placesYouRun<
+    T extends { businesses?: unknown },
+>(memberships: T[] | null | undefined) {
+    return (memberships ?? []).filter((seat) => {
+        const row = (
+            Array.isArray(seat.businesses) ? seat.businesses[0] : seat.businesses
+        ) as { id?: string; business_previews?: unknown } | null | undefined;
+
+        return Boolean(row?.id) && !unclaimedPreview(row as Parameters<typeof unclaimedPreview>[0]);
+    });
+}

@@ -11,6 +11,7 @@ import { AppFooter } from "@/components/site/footers";
 import { DashboardPhoneBar } from "@/components/dashboard-phone-bar";
 import { DashboardSurface } from "@/components/dashboard-surface";
 import { businessPlan } from "@/lib/billing";
+import { placesYouRun } from "@/lib/previews";
 import { createClient } from "@/utils/supabase/server";
 
 type BusinessLayoutProps = {
@@ -94,6 +95,11 @@ async function BusinessLayoutContent({
         )
         .eq("user_id", user.id);
 
+    // What "Switch place" counts. The chooser it links to drops
+    // unclaimed previews, so counting raw memberships offered an admin
+    // ten places and then sent them back to the one they were on.
+    const placesRun = Math.max(placesYouRun(memberships).length, 1);
+
     const membership = memberships?.find(
         (item) => item.business_id === businessId,
     );
@@ -130,7 +136,7 @@ async function BusinessLayoutContent({
             <div className="mx-auto max-w-[1400px] lg:hidden">
                 <DashboardPhoneBar
                     businessName={currentBusiness.name}
-                    shopCount={memberships?.length ?? 1}
+                    shopCount={placesRun}
                     role={membership.role}
                 />
             </div>
@@ -140,7 +146,7 @@ async function BusinessLayoutContent({
                     businessId={businessId}
                     businessName={currentBusiness.name}
                     canManage={canManage}
-                    shopCount={memberships?.length ?? 1}
+                    shopCount={placesRun}
                     role={membership.role}
                     plan={{
                         // A trial says so: the clock is running and

@@ -15,7 +15,7 @@ import { daysAgo } from "@/lib/dates";
 import { trialOnOffer } from "@/lib/founding-places";
 import { storedImage } from "@/lib/images";
 import { stillRunning } from "@/lib/offers";
-import { unclaimedPreview } from "@/lib/previews";
+import { placesYouRun } from "@/lib/previews";
 import {
     nextStep,
     setupFlowSteps,
@@ -476,13 +476,12 @@ async function ChooserContent() {
     // listing it would bury the shops they actually run.
     const seats = (memberships ?? []) as unknown as Membership[];
 
-    const mine = seats
+    const mine = placesYouRun(seats)
         .map((seat) => ({
             role: seat.role,
-            row: (Array.isArray(seat.businesses) ? seat.businesses[0] : seat.businesses) as Row | null,
+            row: (Array.isArray(seat.businesses) ? seat.businesses[0] : seat.businesses) as Row,
         }))
-        .filter((one): one is { role: string; row: Row } => Boolean(one.row?.id && one.row?.name))
-        .filter((one) => !unclaimedPreview(one.row));
+        .filter((one): one is { role: string; row: Row } => Boolean(one.row?.name));
 
     const rows: Row[] = mine.map((one) => one.row);
 
