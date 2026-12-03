@@ -412,7 +412,7 @@ export function YourPosterPicture() {
                 style={{ flex: "none", width: "36cqw", height: "36cqw" }}
                 viewBox="0 0 21 21"
                 fill="#151412"
-                shape-rendering="crispEdges"
+                shapeRendering="crispEdges"
               >
                 <rect x="0" y="0" width="1.03" height="1.03" />
                 <rect x="1" y="0" width="1.03" height="1.03" />
