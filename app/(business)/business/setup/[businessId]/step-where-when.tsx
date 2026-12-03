@@ -25,9 +25,15 @@ import { ChoicePills, StepHeading } from "../setup-fields";
 export function HoursPatterns({
     days,
     onDays,
+    each,
 }: {
     days: DayValues[];
     onDays: (next: DayValues[]) => void;
+    // What "Each day on its own" shows: the seven-day editor the app
+    // already has. It was missing entirely here, so that third
+    // button did nothing -- a place with different hours on a
+    // Thursday had no way to say so.
+    each: React.ReactNode;
 }) {
     // Where they already are, so coming back to a page that has hours
     // lands on the button that describes them.
@@ -63,7 +69,9 @@ export function HoursPatterns({
                 onChange={(next) => spread(next)}
             />
 
-            {pattern !== "each" && (
+            {pattern === "each" ? (
+                each
+            ) : (
                 <div className="flex flex-col gap-3">
                     <TimeRow
                         label={pattern === "same" ? "Every day" : "Monday to Friday"}

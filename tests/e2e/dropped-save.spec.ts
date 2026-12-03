@@ -77,13 +77,18 @@ test("a save that gets dropped on the way is sent again", async ({ browser }) =>
         });
 
         await page.goto(`/business/setup/${businessId}?step=place`);
+        // Mockups 174 and 182 put three patterns over the hours, and
+        // a fresh place opens on one of them. The seven-day editor is
+        // the third, for somebody whose Thursday is different.
+        await page.getByRole("radio", { name: "Each day on its own" }).click();
         await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
 
-        await page.getByRole("button", { name: "Save and continue" }).click();
+        await page.getByRole("button", { name: "Carry on" }).click();
 
         // It lands, and they never hear about it: the next step opens.
         await expect(
-            page.getByRole("heading", { name: "Drop your first offer", level: 2 }),
+            // The step heading is the page heading in the new frame.
+            page.getByRole("heading", { name: /Drop your first offer/ }),
         ).toBeVisible({ timeout: 20_000 });
         expect(writes, "the dropped save was sent again").toBeGreaterThan(1);
         await expect(page.getByText("Unable to save your hours")).toHaveCount(0);
@@ -116,13 +121,17 @@ test("a connection that stays down says so in words, and keeps their answers", a
         );
 
         await page.goto(`/business/setup/${businessId}?step=place`);
+        // Mockups 174 and 182 put three patterns over the hours, and
+        // a fresh place opens on one of them. The seven-day editor is
+        // the third, for somebody whose Thursday is different.
+        await page.getByRole("radio", { name: "Each day on its own" }).click();
         await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
 
         // Something of theirs to lose.
         const monday = page.getByRole("group", { name: "Monday open or closed" });
         await monday.getByRole("button", { name: "Closed" }).click();
 
-        await page.getByRole("button", { name: "Save and continue" }).click();
+        await page.getByRole("button", { name: "Carry on" }).click();
 
         await expect(page.getByText(/check your connection and try again/)).toBeVisible({ timeout: 30_000 });
         // Not the raw one it used to show.
@@ -130,6 +139,10 @@ test("a connection that stays down says so in words, and keeps their answers", a
 
         // Still on the step, with Monday still closed: pressing the button
         // again is all it takes.
+        // Mockups 174 and 182 put three patterns over the hours, and
+        // a fresh place opens on one of them. The seven-day editor is
+        // the third, for somebody whose Thursday is different.
+        await page.getByRole("radio", { name: "Each day on its own" }).click();
         await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible();
         await expect(monday.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-pressed", "true");
 

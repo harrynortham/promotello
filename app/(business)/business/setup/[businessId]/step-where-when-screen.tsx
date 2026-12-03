@@ -7,10 +7,14 @@ import { z } from "zod";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LocationFields } from "@/components/location-fields";
-import { hoursRowsFor, type DayValues } from "@/lib/business-hours";
+import { hoursRowsFor, hoursSchema, type DayValues } from "@/lib/business-hours";
+import { HoursFields } from "@/components/hours-fields";
+import type { Control, UseFormRegister, UseFormSetValue } from "react-hook-form";
+import type { HoursValues } from "@/lib/business-hours";
 import { locationShape, postcodeInCity, requiredText, optionalText } from "@/lib/validation";
 import type { CityOption } from "@/lib/locations";
 import { createClient } from "@/utils/supabase/client";
+import { savingProblem, tryToSave } from "@/lib/saving";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 import { HoursPatterns } from "./step-where-when";
@@ -33,6 +37,12 @@ function schemaFor(cities: CityOption[]) {
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
             ...locationShape,
+            // The hours live in the same form as the address, so the
+            // existing seven-day editor can be used as it is for
+            // "Each day on its own" -- it knows about open and
+            // closed, the labels a screen reader needs, and the
+            // closing-after-opening rule.
+            ...hoursSchema.shape,
         })
         .superRefine(postcodeInCity(cities));
 }
@@ -63,13 +73,15 @@ export function WhereAndWhenStep({
 }) {
     type Values = z.input<ReturnType<typeof schemaFor>>;
 
-    const [week, setWeek] = useState<DayValues[]>(days);
     const [problem, setProblem] = useState("");
 
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        control,
+        setValue,
+        watch,
+        formState: { errors, isSubmitting, isSubmitted },
     } = useForm<Values>({
         resolver: zodResolver(schemaFor(cities)),
         defaultValues: {
@@ -78,8 +90,11 @@ export function WhereAndWhenStep({
             city: location?.city ?? cities[0]?.name ?? "",
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
+            days,
         },
     });
+
+    const week = watch("days");
 
     async function save(values: Values) {
         setProblem("");
@@ -97,30 +112,39 @@ export function WhereAndWhenStep({
 
         // The database resolves the names to a city and an area, and
         // refuses a postcode that isn't in the city.
-        const saved = location
-            ? await supabase
-                  .from("business_locations")
-                  .update(address)
-                  .eq("id", location.id)
-                  .eq("business_id", businessId)
-            : await supabase
-                  .from("business_locations")
-                  .insert({ ...address, business_id: businessId, name: "Main location" });
+        // Through tryToSave, the same as the step this replaces: a
+        // save that never arrives is sent again rather than being
+        // reported as a failure the person has to repeat by hand.
+        // Dropping that was a regression, and the dropped-save test
+        // is what found it.
+        const saved = await tryToSave(() =>
+            location
+                ? supabase
+                      .from("business_locations")
+                      .update(address)
+                      .eq("id", location.id)
+                      .eq("business_id", businessId)
+                : supabase
+                      .from("business_locations")
+                      .insert({ ...address, business_id: businessId, name: "Main location" }),
+        );
 
         if (saved.error) {
-            setProblem(saved.error.message);
+            setProblem(savingProblem(saved));
             return;
         }
 
         // The hours in the same breath, because the step is not done
         // until both are there and a door with no opening time is
         // what we are trying not to publish.
-        const hours = await supabase
-            .from("business_hours")
-            .upsert(hoursRowsFor(businessId, week), { onConflict: "business_id,day_of_week" });
+        const hours = await tryToSave(() =>
+            supabase.from("business_hours").upsert(hoursRowsFor(businessId, values.days), {
+                onConflict: "business_id,day_of_week",
+            }),
+        );
 
         if (hours.error) {
-            setProblem(hours.error.message);
+            setProblem(savingProblem(hours));
             return;
         }
 
@@ -174,7 +198,26 @@ export function WhereAndWhenStep({
                 errors={errors}
             />
 
-            <HoursPatterns days={week} onDays={setWeek} />
+            <HoursPatterns
+                days={week}
+                onDays={(next) => setValue("days", next, { shouldValidate: isSubmitted })}
+                each={
+                    // The seven-day editor is typed against a form of
+                    // exactly {days}; this screen's form is that plus
+                    // the address (mockups 174 and 182). Making it
+                    // generic reaches into react-hook-form's own
+                    // types and spreads further than it earns, so the
+                    // narrowing happens here, where the form it is
+                    // handed provably has days on it.
+                    <HoursFields
+                        control={control as unknown as Control<HoursValues>}
+                        register={register as unknown as UseFormRegister<HoursValues>}
+                        setValue={setValue as unknown as UseFormSetValue<HoursValues>}
+                        errors={errors.days}
+                        revalidate={isSubmitted}
+                    />
+                }
+            />
 
             {problem && (
                 <Alert kind="error">
