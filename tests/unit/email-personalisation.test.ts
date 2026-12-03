@@ -62,25 +62,33 @@ test("the name is text, so a blocked image still reads as their email", () => {
     assert.match(row, /alt=""/, "decorative: the name beside it is the information");
 });
 
-test("a business row is drawn above the eyebrow, and left out when there is none", () => {
+test("a business row is drawn above the heading, and left out when there is none", () => {
     const withIt = brandedEmail({
         business: { name: "The Cosy Corner", logoUrl: null },
-        eyebrow: "Offer approved",
         title: "It's live",
         paragraphs: ["Something."],
         footer: "x",
     });
 
-    assert.ok(withIt.html.indexOf("The Cosy Corner") < withIt.html.indexOf("Offer approved"));
+    // The eyebrow this used to measure against is gone, so the
+    // heading is what the business row has to come before. The
+    // heading is escaped on its way in, so this looks for the form
+    // that actually lands in the markup.
+    assert.ok(
+        withIt.html.indexOf("The Cosy Corner") < withIt.html.indexOf("It&#39;s live"),
+    );
 
-    const without = brandedEmail({ eyebrow: "Offer approved", title: "It's live", paragraphs: ["Something."], footer: "x" });
+    const without = brandedEmail({
+        title: "It's live",
+        paragraphs: ["Something."],
+        footer: "x",
+    });
 
     assert.ok(!without.html.includes("The Cosy Corner"));
 });
 
 test("a picture is drawn under the words, and never carries meaning alone", () => {
     const email = brandedEmail({
-        eyebrow: "Offer approved",
         title: "It's live",
         paragraphs: ["Two for one on pizzas is live."],
         picture: { url: `${host}/storage/v1/object/public/offer-images/shot.jpg`, alt: "Two for one on pizzas" },

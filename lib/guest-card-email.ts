@@ -18,7 +18,6 @@ export function guestCardEmail({
     const firstName = name.trim().split(/\s+/)[0];
 
     const { html, text } = brandedEmail({
-        eyebrow: "Your stamp card",
         title: `Your ${businessName} card`,
         paragraphs: [
             `Hi ${firstName}, your stamp card at ${businessName} is ready.`,

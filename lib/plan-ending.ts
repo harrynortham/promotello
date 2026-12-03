@@ -55,8 +55,9 @@ export function planEndingEmail({
             ? `What changes at ${businessName} on ${ends}`
             : `What changes at ${businessName} now your plan has ended`,
         ...brandedEmail({
-            eyebrow: `${businessName} · Your plan`,
-            title: ends ? `Your plan ends on ${ends}` : "Your plan has ended",
+            title: ends
+                ? `${businessName}: your plan ends on ${ends}`
+                : `${businessName}: your plan has ended`,
             paragraphs: [
                 ends
                     ? `Nothing changes before then — you keep everything you are paying for until ${ends}. After that, here is exactly what is different, so none of it is a surprise.`

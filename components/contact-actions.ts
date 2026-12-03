@@ -57,8 +57,7 @@ export async function sendContactMessage(input: ContactInput): Promise<ContactRe
 
     const from = values.business ? `${values.name} (${values.business})` : values.name;
     const { html, text } = brandedEmail({
-        eyebrow: values.audience === "business" ? "Business enquiry" : "Customer message",
-        title: values.subject,
+        title: `${values.audience === "business" ? "Business enquiry" : "Customer message"}: ${values.subject}`,
         paragraphs: [`From ${from} <${values.email}>`, ...values.message.split(/\n{2,}/)],
         action: { label: `Reply to ${values.name}`, url: `mailto:${values.email}` },
         footer: "Sent from the contact form on promotello.com. Reply to this email to answer.",

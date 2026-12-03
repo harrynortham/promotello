@@ -27,3 +27,11 @@ export const BRAND_LINE = "#3A3731";
 // On ink, where the same roles need to be lighter rather than darker.
 export const BRAND_MUTED_ON_INK = "#D9D4C8";
 export const BRAND_FAINT_ON_INK = "#A8A39A";
+
+// Cards on ink, and the two lines that only the emails need: the
+// border round a tile on paper, and the small print under the card.
+// docs/restyle/DESIGN.md lists #5C574E among the muted-on-light pair;
+// BRAND_FAINT is lighter than the email mockups want for 12px text.
+export const BRAND_PANEL = "#24221F";
+export const BRAND_TILE_LINE = "#D8D2C4";
+export const BRAND_SMALL_PRINT = "#5C574E";

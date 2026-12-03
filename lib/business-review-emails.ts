@@ -89,7 +89,6 @@ export function businessReviewedEmail(
         if (review?.previous === "suspended") {
             const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Back up",
                 title: `${business.name} is back on Promotello`,
                 paragraphs: [
                     `${hello}Thanks for sorting that out. ${business.name} is visible to customers again, along with every offer that was live before.`,
@@ -104,7 +103,6 @@ export function businessReviewedEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "You're live",
             title: `${business.name} is live on Promotello`,
             paragraphs: [
                 `${hello}Customers can now find ${business.name} on Promotello, along with your offers once each one is approved.`,
@@ -130,7 +128,6 @@ export function businessReviewedEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Taken down",
             title: `${business.name} is off Promotello for now`,
             paragraphs: parts.paragraphs,
             details: parts.details,
@@ -152,7 +149,6 @@ export function businessReviewedEmail(
 
     const { html, text } = brandedEmail({
         business: mark,
-        eyebrow: "Your sign-up",
         title: `We couldn't approve ${business.name} yet`,
         paragraphs: parts.paragraphs,
         details: parts.details,
@@ -197,7 +193,6 @@ export function offerReviewedEmail(
             const { html, text } = brandedEmail({
                 business: mark,
                 picture,
-                eyebrow: "Back up",
                 title: `"${offer.title}" is back`,
                 paragraphs: [
                     `${hello}It's on ${offer.business.name}'s page and in the offers directory again. Any poster or QR code printed for it works again too, without reprinting anything.`,
@@ -213,7 +208,6 @@ export function offerReviewedEmail(
         const { html, text } = brandedEmail({
             business: mark,
             picture,
-            eyebrow: "Offer approved",
             title: `"${offer.title}" is live`,
             paragraphs: [
                 `${hello}Customers can now see and claim it on ${offer.business.name}'s page and in the Promotello offers directory.`,
@@ -237,7 +231,6 @@ export function offerReviewedEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Offer taken down",
             title: `"${offer.title}" is off the site for now`,
             paragraphs: parts.paragraphs,
             details: parts.details,
@@ -259,7 +252,6 @@ export function offerReviewedEmail(
 
     const { html, text } = brandedEmail({
         business: mark,
-        eyebrow: "Offer not approved",
         title: `"${offer.title}" wasn't approved`,
         paragraphs: parts.paragraphs,
         details: parts.details,
@@ -281,7 +273,6 @@ export function newBusinessAlertEmail(
 ): Email {
     const what = [business.category, business.city].filter(Boolean).join(", ");
     const { html, text } = brandedEmail({
-        eyebrow: claimedPreview ? "Preview claimed" : "New sign-up",
         title: `${business.name} has started setting up`,
         paragraphs: [
             `${business.name}${what ? ` (${what})` : ""} ${claimedPreview ? "was claimed from its preview" : "just signed up"}. Nothing to approve yet — we hear from them again when they send the page for review.`,
@@ -305,7 +296,6 @@ export function businessReadyAlertEmail(
 ): Email {
     const what = [business.category, business.city].filter(Boolean).join(", ");
     const { html, text } = brandedEmail({
-        eyebrow: live ? "Live" : "Ready for review",
         title: live
             ? `${business.name} sent its page and went live`
             : `${business.name} is waiting for approval`,
@@ -332,7 +322,6 @@ export function newOfferAlertEmail(
     submitter: string,
 ): Email {
     const { html, text } = brandedEmail({
-        eyebrow: offer.businessApproved ? "Waiting for review" : "Waiting on the business",
         title: `${offer.business}: ${offer.title}`,
         paragraphs: [
             `${offer.discount}. It stays hidden from customers until it's approved.`,
@@ -384,7 +373,6 @@ export function offerEditAlertEmail(
     submitter: string,
 ): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Changed",
         title: `${edit.business} rewrote “${edit.offer}”`,
         paragraphs: [
             `Was: ${edit.was}`,
@@ -440,7 +428,6 @@ export function offerEditReviewedEmail(
 ): Email {
     if (decision === "approved") {
         const { html, text } = brandedEmail({
-            eyebrow: "Change live",
             title: `Your changes to “${offer.title}” are live`,
             paragraphs: [
                 "We've read the new wording and it's on your offer now. It never came off the site while we looked, so anything printed with its QR code kept working.",
@@ -461,7 +448,6 @@ export function offerEditReviewedEmail(
     );
 
     const { html, text } = brandedEmail({
-        eyebrow: "Change not approved",
         title: `We couldn't approve the new wording for “${offer.title}”`,
         paragraphs: parts.paragraphs,
         details: parts.details,

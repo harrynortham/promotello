@@ -4,9 +4,11 @@ import {
     BRAND_FAINT_ON_INK,
     BRAND_INK,
     BRAND_LINE,
-    BRAND_MUTED,
     BRAND_MUTED_ON_INK,
     BRAND_PAPER,
+    BRAND_PANEL,
+    BRAND_TILE_LINE,
+    BRAND_SMALL_PRINT,
 } from "@/lib/brand";
 import * as Sentry from "@sentry/nextjs";
 
@@ -178,13 +180,25 @@ export async function sendEmails(
 // don't show SVG), at twice its display size for sharp screens, with alt
 // text for apps that block images.
 export function emailLogoRow() {
-    // A client in dark mode paints the shell behind the logo dark, and
-    // the wordmark disappears into it — this was written when the
-    // wordmark was navy, and it is as true of ink. The stroke version
-    // carries a thin light outline that is invisible on white and on
-    // paper, so one file serves both and nothing has to switch on a
-    // media query an email client may not honour.
-    return `<tr><td style="padding:0 0 4px"><img src="${absoluteUrl("/brand/promotello-email-logo-stroke.png")}" width="150" height="40" alt="Promotello" style="display:block;width:150px;height:auto;border:0;outline:none;text-decoration:none;color:${BRAND_ACCENT};font-size:20px;font-weight:700"></td></tr>`;
+    // The icon and the name, rather than one wordmark image.
+    //
+    // The icon carries its own ink tile, so it reads on paper and on
+    // ink alike and one file serves both modes -- which is better than
+    // the two-image swap it replaces, because Gmail and Outlook.com
+    // recolour an email themselves without honouring the dark rules,
+    // and they never recolour an image.
+    //
+    // The name beside it is live text, so it follows the scheme like
+    // every other word here, and it still reads when images are
+    // blocked -- which is when a logo-as-image leaves nothing at all.
+    const icon = absoluteUrl("/brand/promotello-email-icon-paper-120.png");
+
+    return `<tr><td style="padding:0 0 14px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:10px"><img src="${icon}" width="36" height="36" alt="" style="display:block;border:0;width:36px;height:36px;border-radius:10px"></td>
+<td class="p-text" style="font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;color:${BRAND_INK}">promotello<span style="color:${BRAND_ACCENT}">.</span></td>
+</tr></table>
+</td></tr>`;
 }
 
 export function escapeHtml(value: string) {
@@ -232,24 +246,33 @@ export function emailSocialRow() {
 // The company's registered details, at the foot of every email: UK law
 // requires them in business emails.
 export function emailCompanyFooter(width = EMAIL_WIDTH) {
-    return `<p style="max-width:${width}px;margin:12px auto 0;font-size:11px;line-height:1.6;color:${BRAND_FAINT}">${escapeHtml(companyDisclosure())}</p>`;
+    return `<p class="p-muted" style="max-width:${width}px;margin:10px auto 0;font-size:12px;line-height:1.5;color:${BRAND_SMALL_PRINT}">${escapeHtml(companyDisclosure())}</p>`;
 }
 
 // How wide an email's words are allowed to get. One number, shared,
 // because the four templates had drifted to 520 and 560 apiece.
 export const EMAIL_WIDTH = 600;
 
-// The shell every email is drawn in: the logo, one column of content,
-// and the legal footer under it.
+// The shell every email is drawn in: the logo above, one white card,
+// and the small print under it.
 //
-// There is no card and no coloured page behind it. A white email on a
-// white background is the shape every email an ordinary person gets
-// has — a border and a tinted page say "marketing" before a word is
-// read, and they cost about 60px of width on a phone, which is where
-// nearly all of these are opened.
+// It used to be a white email on a white background, on the argument
+// that a card and a tinted page say "marketing" before a word is read.
+// The mockups (docs/restyle/mockups/106-109) settle it the other way,
+// and the reason is dark mode: an email with no card of its own is
+// recoloured wholesale by the client, and we lose any say in what the
+// result looks like. A card we draw ourselves survives, and it is what
+// gives the dark rules below something to repaint.
 //
 // `rows` are table rows, because that is the only layout every mail
 // client agrees on.
+//
+// Dark mode is done twice over. The light colours stay inline, because
+// Gmail strips the <style> block and recolours the email itself; the
+// classes exist so the clients that do keep it can override those
+// inline values, which takes !important. [data-ogsc] is the same
+// again for Outlook.com, which rewrites the markup and hangs that
+// attribute on it.
 export function emailShell({
     rows,
     footer = "",
@@ -268,11 +291,36 @@ export function emailShell({
     social?: boolean;
 }) {
     return `<!doctype html>
-<html><body style="margin:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<style>
+:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.p-page{background:${BRAND_INK}!important}
+.p-card{background:${BRAND_PANEL}!important}
+.p-tile{background:${BRAND_INK}!important;border-color:${BRAND_LINE}!important}
+.p-text{color:${BRAND_PAPER}!important}
+.p-muted{color:${BRAND_FAINT_ON_INK}!important}
+}
+[data-ogsc] .p-page{background:${BRAND_INK}!important}
+[data-ogsc] .p-card{background:${BRAND_PANEL}!important}
+[data-ogsc] .p-tile{background:${BRAND_INK}!important;border-color:${BRAND_LINE}!important}
+[data-ogsc] .p-text{color:${BRAND_PAPER}!important}
+[data-ogsc] .p-muted{color:${BRAND_FAINT_ON_INK}!important}
+[data-ogsc] [data-ogsc] </style>
+</head>
+<body class="p-page" style="margin:0;background:${BRAND_PAPER};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK}">
+<table role="presentation" class="p-page" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_PAPER};padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${width}px">
 ${emailLogoRow()}
+<tr><td class="p-card" style="background:#FFFFFF;border-radius:18px;padding:24px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${rows}
+</table>
+</td></tr>
 </table>
 ${footer}
 ${social ? emailSocialRow() : ""}
@@ -299,12 +347,12 @@ export function emailBusinessRow(business: { name: string; logoUrl?: string | nu
 
     const mark = logo
         ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:${BRAND_PAPER}">`
-        : `<table role="presentation" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:${BRAND_PAPER};border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
+        : `<table role="presentation" class="p-tile" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:${BRAND_PAPER};border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
 
-    return `<tr><td style="padding:4px 0 2px">
+    return `<tr><td style="padding:0 0 14px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:12px">${mark}</td>
-<td style="font-size:15px;font-weight:600;color:${BRAND_INK}">${e(business.name)}</td>
+<td class="p-text" style="font-size:15px;font-weight:600;color:${BRAND_INK}">${e(business.name)}</td>
 </tr></table>
 </td></tr>`;
 }
@@ -354,7 +402,6 @@ export function emailPictureRow(picture: { url: string; alt: string }, width = E
 // A simple branded email: heading, paragraphs and one button. Text is
 // escaped here, so pass plain strings.
 export function brandedEmail({
-    eyebrow,
     title,
     paragraphs,
     business,
@@ -366,11 +413,10 @@ export function brandedEmail({
     footer,
     footerLinks = [],
 }: {
-    eyebrow: string;
     title: string;
     paragraphs: string[];
     // Whose business this email is about: their logo and their name,
-    // above the eyebrow. Left out for anything that is about us.
+    // at the top of the card. Left out for anything about us.
     business?: { name: string; logoUrl?: string | null };
     // A picture of the thing — an offer's photograph, under the words.
     picture?: { url: string; alt: string };
@@ -396,20 +442,18 @@ export function brandedEmail({
     const e = escapeHtml;
 
     const html = emailShell({
-        rows: `${business ? emailBusinessRow(business) : ""}<tr><td style="padding:16px 0 8px">
-<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">${e(eyebrow)}</p>
-<h1 style="margin:12px 0 0;font-size:26px;line-height:1.25">${e(title)}</h1>
-${paragraphs.map((text) => `<p style="margin:14px 0 0;font-size:16px;line-height:1.65;color:${BRAND_MUTED}">${e(text)}</p>`).join("\n")}
+        rows: `${business ? emailBusinessRow(business) : ""}<tr><td style="padding:0">
+<h1 class="p-text" style="margin:0;font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:28px;line-height:1.05;color:${BRAND_INK}">${e(title)}</h1>
+${paragraphs.map((text) => `<p class="p-text" style="margin:16px 0 0;font-size:16px;line-height:1.55;color:${BRAND_INK}">${e(text)}</p>`).join("\n")}
 </td></tr>
 ${picture ? emailPictureRow(picture) : ""}
-${code ? `<tr><td style="padding:20px 0 4px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_PAPER};border-radius:12px"><tr><td align="center" style="padding:18px 16px">
-<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_FAINT}">Your code</p>
-<p style="margin:10px 0 0;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:.18em;text-indent:.18em;color:${BRAND_INK}">${e(code)}</p>
+${code ? `<tr><td style="padding:20px 0 0">
+<table role="presentation" class="p-tile" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_PAPER};border:1px solid ${BRAND_TILE_LINE};border-radius:14px"><tr><td align="center" style="padding:16px 0 16px 0.3em">
+<span class="p-text" style="font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:40px;letter-spacing:.3em;line-height:1;color:${BRAND_INK}">${e(code)}</span>
 </td></tr></table>
 </td></tr>
-` : ""}${voucher ? `<tr><td style="padding:20px 0 4px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_INK};border-radius:16px"><tr><td align="center" style="padding:26px 20px">
+` : ""}${voucher ? `<tr><td style="padding:20px 0 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_INK};border:1px solid ${BRAND_LINE};border-radius:14px"><tr><td align="center" style="padding:26px 20px">
 <span style="display:inline-block;padding:5px 12px;border:1px solid ${BRAND_LINE};border-radius:999px;font-size:12px;font-weight:600;color:${BRAND_MUTED_ON_INK}">Your claimed voucher</span>
 <p style="margin:18px 0 0;font-size:13px;color:${BRAND_FAINT_ON_INK}">Your redemption code</p>
 <img src="${e(voucher.qrUrl)}" width="160" height="160" alt="QR code for your voucher" style="display:block;margin:14px auto 0;width:160px;height:160px;border:0;outline:none;border-radius:12px;background:#ffffff">
@@ -417,19 +461,19 @@ ${code ? `<tr><td style="padding:20px 0 4px">
 <p style="margin:14px auto 0;max-width:340px;font-size:13px;line-height:1.6;color:${BRAND_FAINT_ON_INK}">Show this to staff when you pay. They can scan it or type the code.</p>
 </td></tr></table>
 </td></tr>
-` : ""}${details?.length ? `<tr><td style="padding:18px 0 0">
+` : ""}${details?.length ? `<tr><td style="padding:20px 0 0">
 ${details
     .map(
-        (detail) => `<p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${BRAND_FAINT}">${e(detail.label)}</p>
-<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${BRAND_MUTED};white-space:pre-line">${e(detail.text)}</p>`,
+        (detail) => `<p class="p-muted" style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${BRAND_SMALL_PRINT}">${e(detail.label)}</p>
+<p class="p-text" style="margin:0 0 16px;font-size:15px;line-height:1.55;color:${BRAND_INK};white-space:pre-line">${e(detail.text)}</p>`,
     )
     .join("\n")}
 </td></tr>
-` : ""}${action ? `<tr><td style="padding:20px 0 8px">
-<a href="${e(action.url)}" style="display:inline-block;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:10px">${e(action.label)}</a>
-<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT};word-break:break-all">Or open this link: ${e(action.url)}</p>
+` : ""}${action ? `<tr><td style="padding:24px 0 0">
+<a href="${e(action.url)}" style="display:block;text-align:center;background:${BRAND_ACCENT};color:${BRAND_INK};font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:17px;text-decoration:none;padding:16px 20px;border-radius:999px">${e(action.label)}</a>
+<p class="p-muted" style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${BRAND_SMALL_PRINT};word-break:break-all">Or open this link: ${e(action.url)}</p>
 </td></tr>` : ""}`,
-        footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">${e(footer)}${footerLinks.length ? "<br>" + footerLinks.map((link) => `<a href="${e(link.url)}" style="color:${BRAND_FAINT}">${e(link.label)}</a>`).join(" · ") : ""}</p>`,
+        footer: `<p class="p-muted" style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.5;color:${BRAND_SMALL_PRINT}">${e(footer)}${footerLinks.length ? "<br>" + footerLinks.map((link) => `<a href="${e(link.url)}" style="color:${BRAND_FAINT}">${e(link.label)}</a>`).join(" · ") : ""}</p>`,
     });
 
     const text = [

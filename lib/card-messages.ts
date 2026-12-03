@@ -62,7 +62,6 @@ export function cardMessageEmail(due: DueMessage): Email {
 
     const { html, text } = brandedEmail({
         business: { name: due.business_name, logoUrl: null },
-        eyebrow: due.business_name,
         title: shape.title,
         // Their line is the only part they wrote, and it is text: it
         // goes through the same escaping as every other paragraph.

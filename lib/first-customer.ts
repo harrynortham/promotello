@@ -47,7 +47,6 @@ export function firstCustomerEmail(
 
     const { html, text } = brandedEmail({
         business: { name: business.name, logoUrl: business.logo_url },
-        eyebrow: "First customer",
         title: `${business.name} has its first customer on Promotello`,
         paragraphs: [`${greeting(name)}${what}`, next],
         action: {

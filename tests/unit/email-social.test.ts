@@ -51,7 +51,6 @@ test("the links are absolute, because an email has no site to be relative to", (
 // one word rather than an afternoon.
 test("no email carries the accounts at the moment", () => {
     const sent = brandedEmail({
-        eyebrow: "Quayside Coffee",
         title: "Quayside Coffee is live on Promotello",
         paragraphs: ["Customers can find your page now."],
         footer: "You're getting this because you run a business on Promotello.",

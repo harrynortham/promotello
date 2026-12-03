@@ -224,7 +224,6 @@ export function automationEmail(voucher: IssuedVoucher): Email {
         // not us. emailBusinessRow() stands initials in where there is no
         // logo, so this is safe for a business that never uploaded one.
         business: { name: voucher.business_name, logoUrl: voucher.business_logo_url },
-        eyebrow: voucher.business_name,
         title,
         paragraphs: [intro, `Your reward: ${voucher.reward}.`, `Use it by ${until}.`],
         // Their own photograph, where an offer email shows the offer's.

@@ -418,7 +418,6 @@ export function lifecycleEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Welcome to Promotello",
             title: `${name} is on Promotello`,
             paragraphs: [
                 // Named where we drew them one, described where we
@@ -456,7 +455,6 @@ export function lifecycleEmail(
         const others = missing.slice(1).map((step) => step.label.toLowerCase());
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Your next step",
             title: `${next.label} for ${name}`,
             paragraphs: [
                 `${hello}${next.why}`,
@@ -494,7 +492,6 @@ export function lifecycleEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Still to do",
             title,
             paragraphs: [
                 unsent
@@ -541,7 +538,6 @@ export function lifecycleEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Your plan",
             title: holders > 0
                 ? `${holders === 1 ? "Somebody is" : `${holders} people are`} still collecting stamps at ${name}`
                 : second
@@ -585,7 +581,6 @@ export function lifecycleEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Your free trial",
             title: hasCard
                 ? `Your trial ends on ${trialEnd}`
                 : `${name} goes back to Free on ${trialEnd}`,
@@ -631,7 +626,6 @@ export function lifecycleEmail(
     if (due.kind === "stamp_card_pitch") {
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Stamp cards",
             title: `Turn ${name}'s first-time visitors into regulars`,
             paragraphs: [
                 "Paper stamp cards get lost, forgotten and put through the wash. A Promotello stamp card lives on your customers' phones, so they always have it with them.",
@@ -653,7 +647,6 @@ export function lifecycleEmail(
         const { html, text } = foundingPlacesLeft && foundingPlacesLeft > 0
             ? brandedEmail({
                 business: mark,
-                eyebrow: "Founding members",
                 title: `Lock in ${founding} a month for ${name}, for life`,
                 paragraphs: [
                     `The first ${FOUNDING_MEMBER_LIMIT} businesses on Pro pay ${founding} a month for as long as they stay, instead of ${plans.pro_monthly.price}. ${foundingPlacesLeft === 1 ? "There's 1 place left." : `There are ${foundingPlacesLeft} places left.`}`,
@@ -665,7 +658,6 @@ export function lifecycleEmail(
             })
             : brandedEmail({
                 business: mark,
-                eyebrow: "Promotello Pro",
                 title: `What Pro adds for ${name}`,
                 paragraphs: [proAdds, terms.adds],
                     action: tryPro,
@@ -691,7 +683,6 @@ export function lifecycleEmail(
         if (strength === "visits") {
             const { html, text } = brandedEmail({
                 business: mark,
-                eyebrow: "Your first two weeks",
                 title: `How ${name} is doing on Promotello`,
                 paragraphs: [
                     `Since ${formatDate(d.since)}, ${name} has had ${resultsList(d).join(", ")} through Promotello.`,
@@ -713,7 +704,6 @@ export function lifecycleEmail(
 
             const { html, text } = brandedEmail({
                 business: mark,
-                eyebrow: "Your first two weeks",
                 title: `People are finding ${name}`,
                 paragraphs: [
                     `${interest.join(", and ")} — all since ${formatDate(d.since)}. Nobody has been in and used one yet, which is the next thing to change.`,
@@ -732,7 +722,6 @@ export function lifecycleEmail(
 
         const { html, text } = brandedEmail({
             business: mark,
-            eyebrow: "Your first customers",
             title: `Getting ${name}'s first customers`,
             paragraphs: [
                 "No customers have come through Promotello yet, which is normal in the first couple of weeks.",
@@ -941,7 +930,6 @@ export function trialStartedEmail(
     ];
 
     const { html, text } = brandedEmail({
-        eyebrow: "Your free trial",
         title: `${business.name} is on ${plan}`,
         paragraphs: [
             hasCard
@@ -1005,7 +993,6 @@ export async function sendTrialStartedEmail(stripeSubscriptionId: string) {
 export function businessSignupReminderEmail({ to, fullName }: { to: string; fullName: string | null }): Email {
     const firstName = fullName?.trim().split(/\s+/)[0] || null;
     const { html, text } = brandedEmail({
-        eyebrow: "Finish setting up",
         title: firstName ? `${firstName}, your business is one step away` : "Your business is one step away",
         paragraphs: [
             "You've created your Promotello account, but haven't added your business yet. It takes a couple of minutes: your business name, what you do and where you are.",
