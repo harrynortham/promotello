@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { SIGNATURE_HTML } from "@/lib/email-signature";
-import { SOCIAL_ORDER } from "@/lib/social-links";
+import { SIGNATURE_HTML, signatureText } from "@/lib/email-signature";
+import { companyDisclosure } from "@/lib/legal";
+import { socialProfiles } from "@/lib/site";
 import { asHtml, withSignature } from "@/lib/outreach-queue";
 
 // The file is what a person edits; the constant is what the server
@@ -47,15 +48,40 @@ test("the letter is still the letter", () => {
     assert.ok(body.includes("Harry Northam"), "and ends signed");
 });
 
-// The signature's icons are hand-written HTML rather than a loop over a
-// list, so nothing else would notice them drifting out of the order the
-// footers use. LinkedIn is not on it, which is allowed — what is there
-// has to be in order, not all of it present.
-test("the signature's icons are in the house order", () => {
-    const found = [...SIGNATURE_HTML.matchAll(/https:\/\/www\.([a-z]+)\.com/g)]
-        .map((match) => match[1])
-        .filter((host) => SOCIAL_ORDER.includes(host as (typeof SOCIAL_ORDER)[number]));
+// The five social icons are gone: they were Google Drive images, which
+// arrive blocked or broken often enough not to be worth it, and the
+// social row is off everywhere else until there is a following to send
+// anybody to (see emailSocialRow() in lib/email.ts). Instagram stays
+// as a text link, and the URL has to be the one the rest of the site
+// uses -- the HTML file cannot import, so this is what keeps them in
+// step.
+test("the only social link is Instagram, at the address the site uses", () => {
+    const instagram = socialProfiles.find((profile) => profile.network === "instagram");
 
-    assert.deepEqual(found, SOCIAL_ORDER.filter((key) => found.includes(key)));
-    assert.ok(found.length >= 4, `only found ${found.join(", ")}`);
+    assert.ok(instagram, "there is no Instagram profile to match against");
+    assert.ok(SIGNATURE_HTML.includes(`href="${instagram.url}"`));
+
+    // Nothing from Drive, and no other network.
+    assert.ok(!SIGNATURE_HTML.includes("googleusercontent.com"));
+
+    for (const profile of socialProfiles) {
+        if (profile.network === "instagram") continue;
+        assert.ok(
+            !SIGNATURE_HTML.includes(profile.url),
+            `${profile.network} is still on the signature`,
+        );
+    }
+});
+
+// The company line is typed into the signature, because the HTML file
+// cannot call anything. This is what stops it drifting from the one
+// every other page and email prints.
+test("the signature's company line is the one companyDisclosure() gives", () => {
+    const line = companyDisclosure();
+
+    // The HTML wraps it across lines, so compare on collapsed spaces.
+    const flat = SIGNATURE_HTML.replace(/\s+/g, " ");
+
+    assert.ok(flat.includes(line), "the signature's company line has drifted");
+    assert.ok(signatureText().includes(line), "the text version has drifted");
 });
