@@ -28,6 +28,7 @@ import {
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
 import { LinkAndColourStep } from "./step-link-colour";
+import { WhereAndWhenStep } from "./step-where-when-screen";
 import { PreviewFrame, SetupFrame } from "../setup-frame";
 import { SetupPreview, initialsOf } from "../setup-preview";
 import { recordAddressSaved } from "./actions";
@@ -192,6 +193,42 @@ export function SetupFlow({
         viewed.current = active;
         trackStep(businessId, active, "step_viewed");
     }, [businessId, active]);
+
+    // Mockups 174 and 182: the door and the hours together. The step
+    // list has always counted "place" done only when both exist, so
+    // this is the two halves on one screen rather than a new rule.
+    if (!finished && active === "place") {
+        return (
+            <SetupFrame
+                step={3}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            initials={initialsOf(businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <WhereAndWhenStep
+                    businessId={businessId}
+                    cities={cities}
+                    location={location}
+                    days={days}
+                    onDraft={(where) =>
+                        setDraft((current) => ({ ...current, city: where.city, area: where.area }))
+                    }
+                    onSaved={() => completed("place")}
+                    back={`/business/setup/${businessId}?step=colour`}
+                />
+            </SetupFrame>
+        );
+    }
 
     // Mockups 173 and 181: the link and the colour are one screen
     // now, in the new setup frame. The steps below it are still the
