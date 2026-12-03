@@ -12,7 +12,13 @@ export default function MarketingLayout({
     children: React.ReactNode
 }) {
     return <div className="flex flex-col min-h-dvh">
-        <Suspense fallback={<header className="sticky top-0 z-50 h-20 bg-background/95 backdrop-blur-md" />}>
+        {/* The stand-in has to be the colour the header will be,
+            or the page opens cream and turns dark as the real one
+            arrives. Every marketing page is on ink while the
+            directory is off; /waitlist is the one that is not, and
+            it is better for that one to settle than for the other
+            ten to flash. */}
+        <Suspense fallback={<header className="sticky top-0 z-50 h-20 bg-brand-ink/95 backdrop-blur-md" />}>
             <MarketingHeader />
         </Suspense>
         {children}

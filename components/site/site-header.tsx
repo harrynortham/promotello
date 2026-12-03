@@ -97,10 +97,13 @@ const breakpoints = {
 // placeholder; layouts don't need to wrap it.
 export function SiteHeader(props: SiteHeaderProps) {
   return (
+    // The stand-in wears the variant it is standing in for.
+    // It was always cream, so a dark header opened light and
+    // turned over as the real one arrived.
     <Suspense
       fallback={
         <div
-          className={`sticky top-0 z-50 h-20 bg-background/95 ${props.variant === "app" ? "border-b border-border" : ""}`}
+          className={`sticky top-0 z-50 h-20 ${props.variant === "dark" ? "bg-brand-ink/95" : "bg-background/95"} ${props.variant === "app" ? "border-b border-border" : ""}`}
         />
       }
     >
