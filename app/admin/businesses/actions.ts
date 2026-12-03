@@ -183,26 +183,21 @@ export async function deleteBusinessCompletely(businessId: string, confirmName: 
 export async function markBusinessChecked(businessId: string) {
     const supabase = await createClient();
 
-    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
-
-    if (!isAdmin) {
-        return { error: "Only platform admins can do that." };
-    }
-
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    const { error } = await supabase
-        .from("businesses")
-        .update({ checked_at: new Date().toISOString(), checked_by: user?.id ?? null })
-        .eq("id", businessId);
+    // Through the function rather than straight at the table.
+    // businesses_update_admins is membership-only, so a platform admin
+    // matched no rows -- and neither Postgres nor PostgREST calls that
+    // an error, so this returned success having done nothing
+    // (20270506090000).
+    const { data: marked, error } = await supabase.rpc("mark_business_checked", {
+        requested_business_id: businessId,
+    });
 
     if (error) {
         return { error: "That didn't save. Try again." };
     }
 
     revalidatePath("/admin/businesses");
+    revalidatePath("/admin/review");
 
-    return { error: null };
+    return { error: null, marked: Boolean(marked) };
 }
