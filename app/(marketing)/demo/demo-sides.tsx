@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { PagePicture } from "@/app/(marketing)/features/product-pictures";
+
 // docs/restyle/mockups/25-demo.html: the two sides of the same day,
 // one toggle between them. The customer's phone on one side, what the
 // owner sees on the other.
@@ -68,56 +70,10 @@ export function DemoSides() {
             {side === "customer" ? (
                 <div className="mt-9 flex flex-wrap items-center gap-x-12 gap-y-10">
                     <div className="flex min-w-0 flex-[2_1_280px] justify-center">
-                        <div className="w-full max-w-[320px] rounded-[36px] bg-brand-ink p-3 shadow-2xl ring-1 ring-brand-paper/15">
-                            <div className="flex flex-col gap-3 rounded-[26px] bg-brand-paper p-4 text-brand-ink">
-                                <p className="font-heading text-lg font-extrabold">Odd Sock Coffee</p>
-
-                                <div className="rounded-2xl bg-brand-ink p-4 text-brand-paper">
-                                    <p className="font-heading text-base font-extrabold leading-snug">
-                                        Free flat white with any breakfast
-                                    </p>
-
-                                    <p className="mt-1.5 text-xs text-brand-paper/60">
-                                        Weekdays before 11am
-                                    </p>
-
-                                    <span className="mt-3 inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 font-heading text-xs font-extrabold text-brand-on-accent">
-                                        Grab it
-                                    </span>
-                                </div>
-
-                                <div className="rounded-[14px] bg-[#E8E2D3] px-3.5 py-3">
-                                    <p className="font-heading text-[15px] font-extrabold">
-                                        Stamp card: 3 more for a free coffee
-                                    </p>
-
-                                    <div
-                                        aria-hidden="true"
-                                        className="mt-2 grid grid-cols-8 gap-[5px]"
-                                    >
-                                        {Array.from({ length: 8 }, (_, index) => (
-                                            <span
-                                                key={index}
-                                                className={`aspect-square rounded-full ${
-                                                    index < 5
-                                                        ? "bg-brand-ink"
-                                                        : "border-2 border-dashed border-[#6B665D]"
-                                                }`}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {["Menu", "Directions", "Instagram"].map((label) => (
-                                    <span
-                                        key={label}
-                                        className="rounded-[10px] border-2 border-brand-ink px-3 py-2.5 text-sm font-semibold"
-                                    >
-                                        {label}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
+                        {/* The same phone the Features page shows under
+                            "Get found / Your page". This drew its own, which
+                            meant two pictures of one product to keep in step. */}
+                        <PagePicture upright />
                     </div>
 
                     <Explainers

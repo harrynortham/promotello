@@ -19,11 +19,19 @@
 // Decoration: aria-hidden, nothing focusable, out of the tab order.
 // The wrapper carries the tilt; these carry what is inside it.
 
-export function PagePicture() {
+// Every picture on the features page sits at a slight angle; that is
+// the house style there. The demo page shows this one straight, so
+// the tilt is a choice the caller makes rather than something baked
+// into the picture.
+export function PagePicture({ upright = false }: { upright?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      style={{ width: "100%", maxWidth: "310px", transform: "rotate(3deg)" }}
+      style={{
+        width: "100%",
+        maxWidth: "310px",
+        transform: upright ? undefined : "rotate(3deg)",
+      }}
     >
       <div
         role="img"
