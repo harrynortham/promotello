@@ -9,6 +9,7 @@ import {
     isLiveOffer,
     businessTier,
 } from "@/lib/billing";
+import { PLACE_KIND, kindForCategory } from "@/lib/starter-offers";
 import { readStarter } from "@/lib/starter";
 import { qrTarget, todayInUk } from "@/lib/qr-target";
 import { createAdminClient } from "@/utils/supabase/admin";
@@ -21,15 +22,33 @@ type PageProps = {
     }>;
     searchParams: Promise<{
         created?: string;
-        // Arrived from "Use this offer" on the dashboard.
+        // Arrived from "Use this offer" on the dashboard, or from the
+        // last step of setup.
         from?: string;
+        // Which of the three starters that step offered. An index and
+        // not the words themselves: the text is then one of ours by
+        // construction rather than whatever was in the address bar.
+        starter?: string;
     }>;
 };
+
+// The three starters setup offered, by the kind of place. Resolved
+// here from the index rather than taken from the address bar, so the
+// words are one of ours. Still only a suggestion: it lands in the
+// editor as "Something else" for them to confirm, because the type
+// is what an offer promises (docs/LAUNCH-FUNNEL.md).
+function starterFromSetup(category: string | null, index: string | undefined) {
+    const which = Number(index);
+
+    if (!Number.isInteger(which) || which < 0 || which > 2) return null;
+
+    return PLACE_KIND[kindForCategory(category)].offers[which] ?? null;
+}
 
 async function NewOfferPageContent({ params, searchParams }: PageProps) {
     await connection();
 
-    const [{ businessId }, { created, from }] = await Promise.all([params, searchParams]);
+    const [{ businessId }, { created, from, starter }] = await Promise.all([params, searchParams]);
     const supabase = await createClient();
 
     const {
@@ -76,7 +95,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     // are for the live preview card.
     const { data: business } = await supabase
         .from("businesses")
-        .select("name, logo_url, category_id")
+        .select("name, logo_url, category_id, category")
         .eq("id", businessId)
         .maybeSingle();
 
@@ -147,9 +166,12 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     // that offers it. Only the title: the type decides what the offer
     // promises, and guessing that from a sentence would put a promise on
     // their page that they never made (docs/LAUNCH-FUNNEL.md).
-    const suggestedTitle = from === "email"
-        ? (await readStarter(supabase, businessId)).offer
-        : null;
+    const suggestedTitle =
+        from === "email"
+            ? (await readStarter(supabase, businessId)).offer
+            : from === "setup"
+              ? starterFromSetup(business?.category ?? null, starter)
+              : null;
 
     return (
         <NewOfferForm

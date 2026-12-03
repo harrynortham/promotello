@@ -28,6 +28,11 @@ type Kind = {
     // else" has none: the business types its own and the database
     // keeps what they said.
     slug: string | null;
+    // What the categories table calls it. businesses.category keeps
+    // the display name, not the slug, so a lookup that only knew
+    // slugs sent every cafe to "Something else" -- which is how this
+    // was found.
+    categoryName: string | null;
     offers: [string, string, string];
     // The line under each offer, saying why it works. Mockups 176 and
     // 186 write these for a cafe and for "something else"; the other
@@ -42,6 +47,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     cafe: {
         label: "Cafe",
         slug: "cafes-coffee",
+        categoryName: "Cafés & coffee",
         offers: [
             "Free pastry with any coffee",
             "2 for 1 on flat whites before 10",
@@ -57,6 +63,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     restaurant: {
         label: "Restaurant",
         slug: "restaurants",
+        categoryName: "Restaurants",
         offers: [
             "Free starter with any main",
             "2 for 1 on mains, Monday to Wednesday",
@@ -72,6 +79,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     pub: {
         label: "Pub or bar",
         slug: "pubs-bars",
+        categoryName: "Pubs & bars",
         offers: [
             "2 for 1 on pints before 7",
             "Free bar snack with your first round",
@@ -87,6 +95,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     barber: {
         label: "Barber",
         slug: "hair-barbers",
+        categoryName: "Hair & barbers",
         offers: [
             "£5 off your first cut",
             "Free beard trim with any haircut",
@@ -102,6 +111,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     salon: {
         label: "Salon",
         slug: "beauty-nails",
+        categoryName: "Beauty & nails",
         offers: [
             "15% off your first appointment",
             "Free treatment with any colour",
@@ -117,6 +127,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     shop: {
         label: "Shop",
         slug: "shopping",
+        categoryName: "Shopping",
         offers: [
             "10% off your first visit",
             "Free gift when you spend £20",
@@ -132,6 +143,7 @@ export const PLACE_KIND: Record<PlaceKind, Kind> = {
     other: {
         label: "Something else",
         slug: null,
+        categoryName: null,
         offers: [
             "Free first consultation",
             "10% off your first visit",
@@ -154,10 +166,18 @@ export function isPlaceKind(value: string): value is PlaceKind {
 // page we built arrives at step 5 with the right three. Anything not
 // one of the six named kinds falls to "Something else", whose offers
 // are written to suit any trade.
+// Takes either, because the database holds one and the setup
+// form holds the other.
 export function kindForCategory(slug: string | null | undefined): PlaceKind {
     if (!slug) return "other";
 
-    const found = PLACE_KINDS.find((kind) => PLACE_KIND[kind].slug === slug);
+    const wanted = slug.trim().toLowerCase();
+
+    const found = PLACE_KINDS.find(
+        (kind) =>
+            PLACE_KIND[kind].slug === wanted ||
+            PLACE_KIND[kind].categoryName?.toLowerCase() === wanted,
+    );
 
     return found ?? "other";
 }

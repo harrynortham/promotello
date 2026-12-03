@@ -66,3 +66,18 @@ test("the mockups' own reason lines are kept word for word", () => {
     assert.equal(PLACE_KIND.other.reasons[0], "An easy yes for someone who has never been in.");
     assert.equal(PLACE_KIND.other.reasons[2], "Your regulars do the inviting.");
 });
+
+// businesses.category keeps the display name, not the slug. A lookup
+// that only knew slugs sent every cafe to "Something else", which is
+// how this was found -- so both have to work.
+test("the kind is found by display name as well as by slug", () => {
+    assert.equal(kindForCategory("Cafés & coffee"), "cafe");
+    assert.equal(kindForCategory("cafes-coffee"), "cafe");
+    assert.equal(kindForCategory("Pubs & bars"), "pub");
+    assert.equal(kindForCategory("Hair & barbers"), "barber");
+    assert.equal(kindForCategory("Beauty & nails"), "salon");
+    // Case and stray spacing are not the business's problem.
+    assert.equal(kindForCategory("  RESTAURANTS "), "restaurant");
+    // Anything we have no buttons for is still Something else.
+    assert.equal(kindForCategory("Bakeries"), "other");
+});

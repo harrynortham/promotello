@@ -95,12 +95,17 @@ export function PreviewFrame({ children }: { children: React.ReactNode }) {
 // keyboard; on a desktop it sits in the flow.
 export function StepActions({
     label,
+    href,
     onNext,
     pending = false,
     back,
     skip,
 }: {
     label: string;
+    // When the next thing is a page rather than a save -- step 5
+    // hands over to the offer editor -- the main action is a link,
+    // so it opens in a tab and shows its address like any other.
+    href?: string;
     onNext?: () => void;
     pending?: boolean;
     back?: string;
@@ -111,14 +116,23 @@ export function StepActions({
             className="sticky bottom-0 -mx-6 flex flex-col items-center gap-3 bg-[#151412] px-6 pt-3 lg:static lg:mx-0 lg:items-start lg:bg-transparent lg:px-0"
             style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
         >
-            <button
-                type={onNext ? "button" : "submit"}
-                onClick={onNext}
-                disabled={pending}
-                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#C8F53C] px-7 font-heading text-[18px] font-extrabold text-[#151412] disabled:opacity-60 lg:w-auto"
-            >
-                {pending ? "Saving…" : label}
-            </button>
+            {href ? (
+                <Link
+                    href={href}
+                    className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#C8F53C] px-7 font-heading text-[18px] font-extrabold text-[#151412] lg:w-auto"
+                >
+                    {label}
+                </Link>
+            ) : (
+                <button
+                    type={onNext ? "button" : "submit"}
+                    onClick={onNext}
+                    disabled={pending}
+                    className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#C8F53C] px-7 font-heading text-[18px] font-extrabold text-[#151412] disabled:opacity-60 lg:w-auto"
+                >
+                    {pending ? "Saving…" : label}
+                </button>
+            )}
 
             {(back || skip) && (
                 <div className="flex items-center gap-5">

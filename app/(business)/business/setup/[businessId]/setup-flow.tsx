@@ -30,6 +30,7 @@ import { ColourStep, HandleStep } from "./handle-colour-steps";
 import { LinkAndColourStep } from "./step-link-colour";
 import { WhereAndWhenStep } from "./step-where-when-screen";
 import { AboutAndLogoStep } from "./step-about-logo";
+import { FirstOfferStep } from "./step-first-offer";
 import { PreviewFrame, SetupFrame } from "../setup-frame";
 import { SetupPreview, initialsOf } from "../setup-preview";
 import { recordAddressSaved } from "./actions";
@@ -194,6 +195,37 @@ export function SetupFlow({
         viewed.current = active;
         trackStep(businessId, active, "step_viewed");
     }, [businessId, active]);
+
+    // Mockups 176, 184, 186 and 187: three starters for the kind of
+    // place, the first one already picked.
+    if (!finished && active === "offer") {
+        return (
+            <SetupFrame
+                step={5}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            initials={initialsOf(businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <FirstOfferStep
+                    businessId={businessId}
+                    category={draft.category ?? null}
+                    fromEmail={starterOffer}
+                    onSkip={() => completed("offer")}
+                    back={`/business/setup/${businessId}?step=description`}
+                />
+            </SetupFrame>
+        );
+    }
 
     // Mockups 175 and 183: the words and the logo together. The step
     // is done when the words are in -- a page with no logo has a real
