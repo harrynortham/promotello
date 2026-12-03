@@ -62,19 +62,23 @@ test("a business nothing on the list fits says what it is, and is shelved later"
     try {
         await signInWithCode(page, email, "/business/setup/new");
 
-        await expect(page.getByRole("heading", { name: /Let's get you set up, Nel/ })).toBeVisible({
+        await expect(page.getByRole("heading", { name: /What's your place called\?/ })).toBeVisible({
             timeout: 60_000,
         });
         await page.locator("#businessName").fill("E2E Tattoo Studio");
 
         // Nothing is asked until somebody says none of the list is them.
         await expect(page.locator("#otherCategory")).toHaveCount(0);
+        // Mockup 172 asks the kind of place as buttons. "Something
+        // else" opens the whole list, and "Something else" inside
+        // that list is still where their own words go.
+        await page.getByRole("radio", { name: "Something else" }).click();
         await page.locator("#category").selectOption({ label: "Something else" });
         await expect(page.locator("#otherCategory")).toBeVisible();
 
         // And then it is asked for properly: no business goes through
         // with "Something else" and nothing else.
-        await page.getByRole("button", { name: "Add my business" }).click();
+        await page.getByRole("button", { name: /Carry on|different place/ }).click();
         await expect(page.getByText("Tell us in a few words what you do.")).toBeVisible();
 
         const { count: early } = await admin
@@ -84,7 +88,7 @@ test("a business nothing on the list fits says what it is, and is shelved later"
         expect(early).toBe(0);
 
         await page.locator("#otherCategory").fill(said);
-        await page.getByRole("button", { name: "Add my business" }).click();
+        await page.getByRole("button", { name: /Carry on|different place/ }).click();
 
         await page.waitForURL(/\/business\/setup\/[0-9a-f-]+\?welcome=1/, {
             timeout: 30_000,

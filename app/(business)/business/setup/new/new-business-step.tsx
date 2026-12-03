@@ -261,6 +261,7 @@ export function NewBusinessStep({
                     label="What kind of place is it?"
                     options={kindOptions}
                     value={kind}
+                    error={kind === null ? errors.category?.message : undefined}
                     onChange={(next) => {
                         setKind(next);
                         // The six named kinds are categories of their
@@ -280,7 +281,15 @@ export function NewBusinessStep({
                                 id="category"
                                 name="category"
                                 allowOther
-                                registration={register("category")}
+                                registration={register("category", {
+                                    // The one answer that asks another
+                                    // question: "Something else" inside
+                                    // the list is where their own words
+                                    // go, and nothing shows that box
+                                    // unless this is watched.
+                                    onChange: (event) =>
+                                        setChosenCategory(event.target.value),
+                                })}
                                 className="w-full bg-transparent text-[16px] text-[#F4F0E6]"
                             />
                         </div>

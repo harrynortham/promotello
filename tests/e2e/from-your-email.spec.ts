@@ -137,7 +137,10 @@ test("the setup checklist hands it back too, not just the dashboard", async ({ b
         // saying both at once would be us not noticing what we sent them.
         await expect(page.getByText("a free side, 20% off")).toHaveCount(0);
 
-        await page.getByRole("button", { name: "Use the offer from your email" }).click({ timeout: 30_000 });
+        // Mockups 176 and 184: the emailed offer is the first of the
+        // choices and already picked, so the main button is what
+        // takes it to the editor rather than a button of its own.
+        await page.getByRole("link", { name: "Put me on the street" }).click({ timeout: 30_000 });
         await expect(page.locator("#discount")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });
     } finally {
         await removeBusiness(businessId);
@@ -152,8 +155,14 @@ test("a business with no preview still gets the plain offer step", async ({ brow
     const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
     await page.goto(`/business/setup/${businessId}?step=offer`, { timeout: 120_000 });
 
-    await expect(page.getByText("a free side, 20% off")).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByRole("button", { name: "Create my first offer" })).toBeVisible();
+    // Mockups 176 and 184: a business with no emailed offer gets
+    // three real starters for its kind of place, the first already
+    // chosen, where the old step showed one generic line.
+    await expect(page.getByRole("radio").first()).toHaveAttribute("aria-checked", "true", {
+        timeout: 90_000,
+    });
+    await expect(page.getByRole("radio")).toHaveCount(3);
+    await expect(page.getByRole("link", { name: "Put me on the street" })).toBeVisible();
 });
 
 test("a first stamp card opens on the reward from the email", async ({ browser }) => {

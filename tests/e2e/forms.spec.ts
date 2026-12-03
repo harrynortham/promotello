@@ -51,11 +51,11 @@ test.describe("business forms", () => {
         await page.goto("/onboarding");
         await page.waitForURL("**/business/setup/new");
 
-        await page.getByRole("button", { name: "Add my business" }).click();
+        await page.getByRole("button", { name: /Carry on|different place/ }).click();
 
         await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
         await expect(page.getByText("Choose a category.")).toBeVisible();
-        await expect(page.getByRole("heading", { name: /Let's get you set up/ })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /What's your place called\?/ })).toBeVisible();
     });
 
     test("editing a business saves its details", async ({ page }) => {

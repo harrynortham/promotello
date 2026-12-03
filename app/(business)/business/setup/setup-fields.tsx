@@ -68,11 +68,16 @@ export function ChoicePills<T extends string>({
     options,
     value,
     onChange,
+    error,
 }: {
     label: string;
     options: { value: T; label: string }[];
     value: T | null;
     onChange: (next: T) => void;
+    // Pressing on without choosing one has to say so. Without this
+    // the message had nowhere to appear and the button simply did
+    // nothing, which is the worst of both.
+    error?: string;
 }) {
     return (
         <div className="flex flex-col gap-2">
@@ -104,6 +109,12 @@ export function ChoicePills<T extends string>({
                     );
                 })}
             </div>
+
+            {error && (
+                <span role="alert" className="text-[14px] text-[#FF9F8F]">
+                    {error}
+                </span>
+            )}
         </div>
     );
 }

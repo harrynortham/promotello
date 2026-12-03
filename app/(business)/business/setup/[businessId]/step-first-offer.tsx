@@ -34,6 +34,13 @@ export function FirstOfferStep({
     const kind = kindForCategory(category);
     const { offers, reasons, placeholder } = PLACE_KIND[kind];
 
+    // The offer we put in their outreach email goes first and is the
+    // one already chosen: it is the thing they said yes to, and the
+    // three below it are suggestions nobody has agreed to yet.
+    const choices = fromEmail
+        ? [{ offer: fromEmail, reason: "The one from your email." }, ...offers.map((offer, i) => ({ offer, reason: reasons[i] }))]
+        : offers.map((offer, i) => ({ offer, reason: reasons[i] }));
+
     // The first is chosen when the step opens, so the quickest way
     // through is one press.
     const [chosen, setChosen] = useState(0);
@@ -45,16 +52,18 @@ export function FirstOfferStep({
     // the editor is next.
     const href = writingTheirOwn
         ? `/business/${businessId}/offers/new?from=setup&own=${encodeURIComponent(own.trim())}`
-        : fromEmail
+        : fromEmail && chosen === 0
           ? `/business/${businessId}/offers/new?from=email`
-          : `/business/${businessId}/offers/new?from=setup&starter=${chosen}`;
+          : // With an emailed offer on top, the starters have shifted
+            // down by one.
+            `/business/${businessId}/offers/new?from=setup&starter=${fromEmail ? chosen - 1 : chosen}`;
 
     return (
         <div className="flex flex-col gap-6">
             <StepHeading title="Drop your first offer." />
 
             <div role="radiogroup" aria-label="A first offer" className="flex flex-col gap-3">
-                {offers.map((offer, index) => {
+                {choices.map(({ offer, reason }, index) => {
                     const on = !writingTheirOwn && index === chosen;
 
                     return (
@@ -78,7 +87,7 @@ export function FirstOfferStep({
                             <span
                                 className={`text-[14px] ${on ? "text-[#4F4A42]" : "text-[#A8A39A]"}`}
                             >
-                                {reasons[index]}
+                                {reason}
                             </span>
                         </button>
                     );
