@@ -21,6 +21,9 @@ export type PlanCard = {
     points: string[];
     cta: string;
     featured?: boolean;
+    // The founding offer, said on the card it applies to rather than
+    // only in the band underneath. Same badge as the home page's.
+    badge?: string;
 };
 
 export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLabel: string }) {
@@ -65,6 +68,15 @@ export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLa
                                 : "bg-[#24221F] text-brand-paper"
                         }`}
                     >
+                        {plan.badge && (
+                            <span
+                                className="mb-3 self-start rounded-[8px] bg-brand-accent px-3 py-1.5 font-heading text-[13px] font-extrabold uppercase tracking-[0.5px] text-brand-on-accent"
+                                style={{ transform: "rotate(-2deg)" }}
+                            >
+                                {plan.badge}
+                            </span>
+                        )}
+
                         <h2 className="font-heading text-xl font-extrabold">{plan.name}</h2>
 
                         <p className="mt-2 font-heading text-5xl font-extrabold tracking-tight">

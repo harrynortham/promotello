@@ -68,6 +68,7 @@ function planCardsFor(founding: boolean): PlanCard[] {
       // one they would actually pay. It said the full price with
       // the founding offer in a band underneath, which asked
       // somebody to read two numbers and work out which was theirs.
+      badge: founding ? "Founding price" : undefined,
       monthly: founding
         ? plans.pro_founding_monthly.price
         : plans.pro_monthly.price,
