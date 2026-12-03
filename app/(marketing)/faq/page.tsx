@@ -274,7 +274,7 @@ export default function BusinessFaqPage() {
                                 {section.title}
                             </h2>
 
-                            <p className="mt-3 text-brand-ink/65">{section.description}</p>
+                            <p className="mt-3 text-brand-ink">{section.description}</p>
 
                             <div className="mt-7 flex flex-col">
                                 {section.questions.map((item) => (
@@ -285,14 +285,15 @@ export default function BusinessFaqPage() {
                                         <summary className="flex cursor-pointer items-start gap-3 font-heading text-xl font-extrabold leading-tight tracking-tight">
                                             <span
                                                 aria-hidden="true"
-                                                className="mt-1.5 shrink-0 transition-transform group-open:rotate-90"
+                                                className="mt-0.5 flex size-6 shrink-0 items-center justify-center text-2xl font-extrabold leading-none text-brand-ink"
                                             >
-                                                ›
+                                                <span className="group-open:hidden">+</span>
+                                                <span className="hidden group-open:inline">−</span>
                                             </span>
                                             {item.question}
                                         </summary>
 
-                                        <p className="mt-2.5 max-w-3xl leading-7 text-[#2E2B26]">
+                                        <p className="mt-2.5 max-w-3xl leading-7 text-brand-ink">
                                             {item.answer}
                                         </p>
                                     </details>
