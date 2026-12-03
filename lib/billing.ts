@@ -65,6 +65,16 @@ export const REVIEW_POSTER_LIMIT = 3;
 
 // Subscription states that give a business Pro features. Must match
 // public.business_has_pro(); past_due keeps Pro while Stripe retries.
+// What counts as having taken one of the fifty: a live paying
+// relationship. "past_due" is one -- the payment is late, not absent.
+//
+// Not "canceled", and that is a judgement rather than an oversight: a
+// cancelled subscription cannot say whether it ever took a payment or
+// was dropped during the trial, and counting them all would put the
+// trial places straight back in. Somebody who paid for a year and
+// left therefore frees their place. Running over fifty is the
+// cheaper mistake.
+
 export const PRO_SUBSCRIPTION_STATUSES = ["trialing", "active", "past_due"];
 
 export type PlanKey =
@@ -162,8 +172,18 @@ export function getPlanPriceIds() {
     return priceIdsPromise;
 }
 
-// Businesses that have taken a founding place. Cancelled members keep
-// counting, so the first 50 places can't be reused.
+// Businesses that have taken a founding place.
+//
+// Paying ones only. A business in its free trial has not taken a place
+// yet: most of the fifty would otherwise be held by people who never
+// reach a first payment, and the offer would read as gone while nobody
+// had bought anything. Running over fifty is the cheaper mistake --
+// a trial that converts keeps the founding price it signed up on,
+// because the price is on the subscription from checkout, so nobody
+// is moved off it by this count.
+//
+// Cancelled members keep counting, so the first fifty places can't be
+// reused by somebody who left.
 export async function countFoundingMembers() {
     const priceIds = await getPlanPriceIds();
 
@@ -171,7 +191,7 @@ export async function countFoundingMembers() {
         .from("subscriptions")
         .select("business_id")
         .eq("price_id", priceIds.pro_founding_monthly)
-        .not("status", "in", "(incomplete,incomplete_expired)");
+        .in("status", ["active", "past_due"]);
 
     if (error) {
         throw error;
