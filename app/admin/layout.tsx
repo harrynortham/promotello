@@ -105,26 +105,26 @@ async function AdminNavWithCounts() {
     // they belong to already run, so a count and the list behind it
     // cannot say different things.
     const [
-        { count: businesses },
-        { count: offers },
-        { count: edits },
+        { count: unread },
+        { data: editRows },
         { count: billing },
         { count: feedback },
         { data: waitingRows },
         { data: me },
     ] = await Promise.all([
+        // What To read holds: a live page nobody here has looked at
+        // yet. Not a queue -- a finished page publishes itself
+        // (20270503090000) -- so counting approval_status = 'pending'
+        // counted a state that no longer happens and read as nought
+        // whatever was waiting.
         supabase
             .from("businesses")
             .select("id", { count: "exact", head: true })
-            .eq("approval_status", "pending"),
-        supabase
-            .from("offers")
-            .select("id", { count: "exact", head: true })
-            .eq("approval_status", "pending"),
-        supabase
-            .from("business_edits")
-            .select("id", { count: "exact", head: true })
-            .is("reviewed_at", null),
+            .in("approval_status", ["approved", "pending"])
+            .is("checked_at", null)
+            .not("review_requested_at", "is", null)
+            .is("closed_at", null),
+        supabase.from("business_edits").select("business_id").is("reviewed_at", null),
         supabase
             .from("billing_alerts")
             .select("id", { count: "exact", head: true })
@@ -137,9 +137,14 @@ async function AdminNavWithCounts() {
         supabase.auth.getUser(),
     ]);
 
+    // One per business, as To read groups them.
+    const changed = new Set(
+        (editRows ?? []).map((row) => (row as { business_id: string }).business_id),
+    ).size;
+
     const due = dueToday(toDueLeads(waitingRows ?? []), new Date());
     const sales = due.followUp.length + due.letter.length;
-    const review = (businesses ?? 0) + (offers ?? 0) + (edits ?? 0);
+    const review = (unread ?? 0) + changed;
 
     const counts = {
         // Today carries the sum of everything below it, so the one
