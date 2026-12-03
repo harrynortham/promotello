@@ -9,7 +9,17 @@ import Link from "next/link";
 // site where the logo is not the logo. These pages sit on ink, so
 // they take the white horizontal mark the dark header uses.
 
-export function Wordmark({ className = "" }: { className?: string }) {
+// 404 sits on ink and the error page sits on cream, so the mark
+// follows the surface as the header's does: white on ink, the
+// primary mark on cream. One hardcoded white mark put white on
+// cream, which is no logo at all.
+export function Wordmark({
+    className = "",
+    on = "ink",
+}: {
+    className?: string;
+    on?: "ink" | "paper";
+}) {
     return (
         <Link
             href="/"
@@ -17,7 +27,11 @@ export function Wordmark({ className = "" }: { className?: string }) {
             className={`inline-flex min-h-11 shrink-0 items-center ${className}`}
         >
             <Image
-                src="/brand/promotello-horizontal-white.svg"
+                src={
+                    on === "ink"
+                        ? "/brand/promotello-horizontal-white.svg"
+                        : "/brand/promotello-horizontal-primary.svg"
+                }
                 alt="Promotello"
                 width={180}
                 height={48}

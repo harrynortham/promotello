@@ -32,7 +32,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         // the same black as a 404.
         <main className="flex min-h-dvh flex-col bg-brand-paper px-5 py-6 text-brand-ink">
             <header className="mx-auto w-full max-w-[1120px]">
-                <Wordmark />
+                <Wordmark on="paper" />
             </header>
 
             <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-wrap items-center gap-x-12 gap-y-12 py-10">
