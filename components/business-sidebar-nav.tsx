@@ -15,7 +15,9 @@ import { EVENTS_ENABLED } from "@/lib/features";
 // all have the rail, and a phone keeps the bottom bar -- 55 and 56 are
 // the phone screens and have neither.
 
-const paths: Record<DashboardTab["id"], { d: string; width: string }> = {
+// Exported so the demo page draws the same rail rather than a
+// picture of one that was right in March.
+export const paths: Record<DashboardTab["id"], { d: string; width: string }> = {
     today: { d: "M4 11l8-7 8 7v9H4z", width: "2.2" },
     offers: {
         d: "M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2zM14 7v10",
