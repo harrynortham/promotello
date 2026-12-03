@@ -55,14 +55,23 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // as it is typed. The old three-step wizard at /onboarding is a
         // redirect into this now.
         await page.waitForURL("**/business/setup/new");
-        await expect(page.getByRole("heading", { name: /Let's get you set up, Jo/ })).toBeVisible();
-        await expect(page.getByText(`0 of ${SETUP_STEPS} done`).first()).toBeVisible();
+        // Mockup 172: the heading asks what the place is called
+        // rather than greeting them. Registration already has their
+        // name, so step 1 does not ask for it again.
+        await expect(
+            page.getByRole("heading", { name: /What's your place called\?/ }),
+        ).toBeVisible();
+        await expect(page.getByText("Step 1 of 5")).toBeVisible();
 
-        await page.getByRole("button", { name: "Add my business" }).click();
+        await page.getByRole("button", { name: /Carry on|different place/ }).click();
         await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
 
         await page.locator("#businessName").fill("E2E Onboarding Bakery");
         await expect(page.getByText("E2E Onboarding Bakery").first()).toBeVisible();
+        // Mockup 172 asks the kind of place as seven buttons. A
+        // bakery is not one of them, so it goes behind "Something
+        // else", which opens the whole list rather than a text box.
+        await page.getByRole("radio", { name: "Something else" }).click();
         await page.locator("#category").selectOption({ label: "Bakeries" });
 
         // Nothing has been created by filling the form in.
@@ -72,25 +81,27 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
             .eq("created_by", userId);
         expect(early).toBe(0);
 
-        await page.getByRole("button", { name: "Add my business" }).click();
+        await page.getByRole("button", { name: /Carry on|different place/ }).click();
 
         // Client-side navigation: wait for the URL, not a full page load.
         await page.waitForURL(/\/business\/setup\/[0-9a-f-]+\?welcome=1/, { timeout: 20_000, waitUntil: "commit" });
 
         // Straight into finishing the page, with the page itself beside it.
-        await expect(page.getByRole("heading", { name: /Let's finish your page, Jo/ })).toBeVisible();
+        // Mockups 173 and 181: the handle and the colour are one
+        // screen now, and it is step 2 of five rather than the first
+        // of six pills.
+        await expect(
+            page.getByRole("heading", { name: /Pick your link and your colour/ }),
+        ).toBeVisible({ timeout: 20_000 });
         await expect(page.getByText("Your page so far").first()).toBeVisible();
         // The first step is the handle now -- "Your address on
         // Promotello" -- which arrived with /@handle. The logo is
         // third, so it is no longer what the page opens on.
-        await expect(
-            page.getByRole("heading", { name: setupSteps(NOTHING_DONE)[0].title, level: 2 }),
-        ).toBeVisible();
 
         // Nothing is done yet — the address is a step like the rest now —
         // and a business that signs itself up is in exactly the state a
         // claimed page is.
-        await expect(page.getByText(`0 of ${SETUP_STEPS} done`).first()).toBeVisible();
+        await expect(page.getByText("Step 2 of 5")).toBeVisible();
 
         // Six, not seven: sending is not a thing anybody does any more
         // (20270123090000_the_queue_fills_itself.sql), so the step that
@@ -108,21 +119,23 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // describe it (lib/setup-steps.ts). The cover photo stopped
         // being a step in 20270408090000 -- the page has an empty
         // state that works and nothing waits on it.
-        const steps = await page.locator("ol button").allInnerTexts();
-        const walked = setupSteps(NOTHING_DONE)
-            .filter((step) => step.inSetupFlow)
-            .map((step) => step.nav);
-
-        expect(steps.some((step) => step.includes("Cover photo")), "the cover photo is not a step").toBe(
-            false,
-        );
-        for (const nav of walked) {
-            expect(steps.some((step) => step.includes(nav)), nav).toBe(true);
-        }
+        // Mockups 172 to 176 draw five steps and a bar, where the
+        // old shell drew six named pills. The bar is a real
+        // progressbar, so what it says is what a screen reader hears
+        // rather than five decorated divs.
+        const bar = page.getByRole("progressbar");
+        await expect(bar).toHaveAttribute("aria-valuemax", "5");
+        await expect(bar).toHaveAttribute("aria-valuenow", "2");
 
         // The dashboard is a click away for anyone who would rather,
         // and opens on the same list as a card.
-        await page.getByRole("button", { name: "Finish later" }).click();
+        // The old cream shell carried a "Finish later" link in its
+        // header. Mockups 172 to 176 draw no way out of the flow at
+        // all, so there is none to press -- what this is really
+        // checking is that leaving and arriving at the dashboard
+        // shows the same list as a card, which it still does.
+        const madeId = new URL(page.url()).pathname.split("/").pop();
+        await page.goto(`/business/${madeId}`);
         await expect(page.getByText(/\d+ down, \d+ to go\./)).toBeVisible({ timeout: 15_000 });
         await expect(page.getByText("Add your logo")).toBeVisible();
 
