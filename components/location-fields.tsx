@@ -9,6 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normalisePostcode, type CityOption } from "@/lib/locations";
 
+// The dark setup flow (mockups 174 and 182) wants the same fields in
+// the frame's own colours. A prop rather than a second copy of this
+// component, and "light" by default so the six screens already using
+// it cannot change.
+const darkField =
+    "min-h-[52px] w-full rounded-[14px] border-2 border-[#4A463F] bg-[#151412] px-3.5 text-[16px] text-[#F4F0E6] outline-none focus:border-[#C8F53C]";
+
 const selectClass = "h-12 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 type LocationField = "city" | "region" | "postalCode";
@@ -27,6 +34,7 @@ export function LocationFields({
     errors,
     waitlist = true,
     optional = false,
+    tone = "light",
 }: {
     cities: CityOption[];
     defaults?: { city?: string | null; area?: string | null; postalCode?: string | null };
@@ -44,6 +52,9 @@ export function LocationFields({
     // junk address could be overwritten but never taken away, and it sat
     // there looking postable.
     optional?: boolean;
+    // "dark" is the setup flow's frame; everything else is
+    // on cream and leaves this alone.
+    tone?: "light" | "dark";
 }) {
     const [cityName, setCityName] = useState(
         cities.find((city) => city.name === defaults?.city)?.name ?? cities[0]?.name ?? "",
@@ -79,7 +90,12 @@ export function LocationFields({
                     <Label htmlFor="city">Town or city</Label>
                     {cities.length === 1 ? (
                         <>
-                            <Input id="city" value={cities[0].name} readOnly className="bg-muted/40" />
+                            <Input
+                                id="city"
+                                value={cities[0].name}
+                                readOnly
+                                className={tone === "dark" ? darkField : "bg-muted/40"}
+                            />
                             <input type="hidden" value={cities[0].name} {...(fields?.city ?? { name: "city" })} />
                         </>
                     ) : (
@@ -93,7 +109,7 @@ export function LocationFields({
                                 void fields?.city.onChange(event);
                                 setCityName(event.target.value);
                             }}
-                            className={selectClass}
+                            className={tone === "dark" ? darkField : selectClass}
                         >
                             {cities.map((option) => (
                                 <option key={option.id} value={option.name}>
@@ -112,7 +128,7 @@ export function LocationFields({
                         required
                         key={cityName}
                         defaultValue={city?.areas.some((area) => area.name === defaults?.area) ? defaults?.area ?? "" : ""}
-                        className={selectClass}
+                        className={tone === "dark" ? darkField : selectClass}
                         {...fields?.region}
                         {...invalidProps("region-error", errors?.region)}
                     >
@@ -139,7 +155,7 @@ export function LocationFields({
                     defaultValue={defaults?.postalCode ?? ""}
                     placeholder="e.g. BS7 8AA"
                     autoComplete="postal-code"
-                    className="max-w-48"
+                    className={tone === "dark" ? `${darkField} max-w-48` : "max-w-48"}
                     onChange={(event) => checkPostcode(event.currentTarget)}
                     onBlur={(event) => checkPostcode(event.currentTarget)}
                     {...fields?.postalCode}
@@ -150,7 +166,7 @@ export function LocationFields({
             </div>
 
             {waitlist && (
-                <p className="text-xs text-brand-ink/70">
+                <p className={tone === "dark" ? "text-xs text-[#A8A39A]" : "text-xs text-brand-ink/70"}>
                     Promotello is in {cities.map((option) => option.name).join(", ")} for now.{" "}
                     <Link href="/waitlist" className="font-medium text-brand-accent-text underline underline-offset-2">
                         Somewhere else? Join the waitlist
