@@ -78,26 +78,30 @@ test("admins can browse every business and open one", async ({ browser }) => {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin/businesses");
 
-        // Not a queue any more: a finished page publishes itself
-        // (20270409090000), so the first tab is the pages nobody here
-        // has read yet. It gates nothing; it is a read-later list.
+        // A directory now: the pages worth a look live in To read, so
+        // this opens on the live ones with the samples hidden.
         await expect(page.getByRole("heading", { name: "Businesses", level: 1 })).toBeVisible();
-        await expect(page.getByText("nobody here has read them yet")).toBeVisible();
+        await expect(page.getByText("Every place on Promotello")).toBeVisible();
+        await expect(page.getByRole("button", { name: "Live" })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
 
-        await page.getByRole("button", { name: "All businesses" }).click();
-        await expect(page.getByText("Every business on Promotello")).toBeVisible();
-        await expect(page.getByLabel("Status")).toBeVisible();
+        // Ours are hidden until you ask for them.
+        await expect(page.getByLabel("Hide samples")).toBeChecked();
+        await page.getByLabel("Hide samples").uncheck();
         await expect(page.getByRole("button", { name: "Open", exact: true }).first()).toBeVisible();
 
-        // Filtering by a status nobody has leaves nothing behind.
-        await page.getByLabel("Status").selectOption("rejected");
+        // Filtering by a status nobody has leaves nothing behind. The
+        // select became the tabs it duplicated.
+        await page.getByRole("button", { name: "Taken down" }).click();
         await expect(
             page.getByText("No businesses found").or(page.getByRole("button", { name: "Open", exact: true }).first()),
         ).toBeVisible();
 
         // Back to every business: the filter above may have left none on
         // screen, which is the point of that assertion.
-        await page.getByLabel("Status").selectOption("all");
+        await page.getByRole("button", { name: "All" }).click();
         await expect(page.getByRole("button", { name: "Open", exact: true }).first()).toBeVisible();
 
         // A reviewer has to be able to see what they are approving, and a

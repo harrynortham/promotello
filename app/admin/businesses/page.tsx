@@ -8,7 +8,6 @@ import { FiExternalLink } from "react-icons/fi";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Dialog,
@@ -94,8 +93,8 @@ export default function AdminBusinessesPage() {
     // itself (20270409090000), so this is the pages that went live
     // without anybody here reading them yet, oldest first. Everything
     // else is the directory, newest first, for looking something up.
-    const [tab, setTab] = useState<"pending" | "all">("pending");
-    const [status, setStatus] = useState<Status | "all">("all");
+    const [hideSamples, setHideSamples] = useState(true);
+    const [status, setStatus] = useState<Status | "all">("approved");
     // What is typed, and what the list is filtered by: the box changes on
     // every keystroke, the query on submit.
     const [search, setSearch] = useState("");
@@ -116,7 +115,6 @@ export default function AdminBusinessesPage() {
     const [deleting, setDeleting] = useState(false);
     // Edits a business made to its own page after we approved it. They
     // are already live; this is how many nobody has read yet.
-    const [unreadEdits, setUnreadEdits] = useState(0);
     // Businesses still describing themselves in their own words,
     // because the list had nothing for them.
     const [withoutCategory, setWithoutCategory] = useState(0);
@@ -135,7 +133,7 @@ export default function AdminBusinessesPage() {
     const loadBusinesses = useCallback(async (
         requestedSearch: string,
         requestedPage: number,
-        requestedTab: "pending" | "all",
+        requestedHideSamples: boolean,
         requestedStatus: Status | "all",
     ) => {
         const requestId = ++latestRequest.current;
@@ -176,20 +174,17 @@ export default function AdminBusinessesPage() {
         `,
                 { count: "exact" },
             )
-            .order("created_at", { ascending: requestedTab === "pending" })
+            .order("created_at", { ascending: false })
             .range(from, to);
 
-        if (requestedTab === "pending") {
-            // Live, and nobody here has read it yet. Pending is kept in
-            // the same list: a page can still be sitting short of the
-            // three, and it is the same thing worth a look.
-            query = query
-                .in("approval_status", ["approved", "pending"])
-                .is("checked_at", null)
-                .not("review_requested_at", "is", null)
-                .is("closed_at", null);
-        } else if (requestedStatus !== "all") {
+        if (requestedStatus !== "all") {
             query = query.eq("approval_status", requestedStatus);
+        }
+
+        // Samples are ours, and there are nineteen of them: they bury
+        // the real places unless you ask for them.
+        if (requestedHideSamples) {
+            query = query.eq("is_sample", false);
         }
 
         if (requestedSearch.trim()) {
@@ -253,12 +248,6 @@ export default function AdminBusinessesPage() {
         const supabase = createClient();
 
         void supabase
-            .from("business_edits")
-            .select("id", { count: "exact", head: true })
-            .is("reviewed_at", null)
-            .then(({ count }) => setUnreadEdits(count ?? 0));
-
-        void supabase
             .rpc("businesses_without_a_category")
             .then(({ data }) => setWithoutCategory((data ?? []).length));
     }, [isAllowed, refreshKey]);
@@ -268,11 +257,11 @@ export default function AdminBusinessesPage() {
         if (!isAllowed) return;
 
         async function run() {
-            await loadBusinesses(appliedSearch, page, tab, status);
+            await loadBusinesses(appliedSearch, page, hideSamples, status);
         }
 
         void run();
-    }, [isAllowed, appliedSearch, page, tab, status, refreshKey, loadBusinesses]);
+    }, [isAllowed, appliedSearch, page, hideSamples, status, refreshKey, loadBusinesses]);
 
     async function reviewBusiness(
         businessId: string,
@@ -325,62 +314,65 @@ export default function AdminBusinessesPage() {
         <div>
             <div>
 
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                <header className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="min-w-0">
+                        <h1 className="font-heading text-[44px] font-extrabold leading-none tracking-[-1.2px]">
                             Businesses
                         </h1>
 
-                        <p className="mt-3 text-brand-ink/65">
-                            {tab === "pending"
-                                ? "Already live, and nobody here has read them yet. Oldest first."
-                                : "Every business on Promotello, newest first."}
+                        <p className="mt-2 max-w-2xl text-[16px] text-[#4A463E]">
+                            Every place on Promotello. The new ones worth a look are in To
+                            read.
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex shrink-0 flex-wrap gap-2.5">
                         {withoutCategory > 0 && (
-                            <Button
-                                render={<Link href="/admin/businesses/categories" />}
-                                nativeButton={false}
+                            <Link
+                                href="/admin/businesses/categories"
+                                className="inline-flex min-h-11 items-center rounded-xl border-[1.5px] border-brand-ink bg-white px-4 text-[15px] font-semibold"
                             >
                                 {withoutCategory} without a category
-                            </Button>
+                            </Link>
                         )}
 
-                        <Button
-                            render={<Link href="/admin/businesses/edits" />}
-                            nativeButton={false}
-                            variant={unreadEdits > 0 ? "default" : "outline"}
+                        <Link
+                            href="/business/setup/new"
+                            className="inline-flex min-h-11 items-center rounded-xl bg-brand-ink px-4 text-[15px] font-semibold text-white"
                         >
-                            {unreadEdits > 0
-                                ? `${unreadEdits} edited since approval`
-                                : "Edited since approval"}
-                        </Button>
-
-                        <Button
-                            render={<Link href="/business/setup/new" />}
-                            nativeButton={false}
-                            variant="outline"
-                        >
-                            Set up a business for an owner
-                        </Button>
+                            Set one up for an owner
+                        </Link>
                     </div>
                 </header>
 
-                <div className="mt-8 flex flex-wrap gap-2">
-                    {([["pending", "New, not checked yet"], ["all", "All businesses"]] as const).map(([key, label]) => (
-                        <Button
+                {/* Status, not a queue: reviewing lives in To read
+                    now. "Not asked yet" is a page still being set up,
+                    which never reached us rather than failing here. */}
+                <div className="mt-7 flex flex-wrap gap-2">
+                    {(
+                        [
+                            ["approved", "Live"],
+                            ["pending", "Not asked yet"],
+                            ["suspended", "Taken down"],
+                            ["all", "All"],
+                        ] as const
+                    ).map(([key, label]) => (
+                        <button
                             key={key}
                             type="button"
-                            variant={tab === key ? "default" : "outline"}
+                            aria-current={status === key ? "page" : undefined}
                             onClick={() => {
-                                setTab(key);
+                                setStatus(key);
                                 setPage(1);
                             }}
+                            className={`inline-flex min-h-11 items-center rounded-xl px-4 text-[15px] font-semibold ${
+                                status === key
+                                    ? "bg-brand-ink text-white"
+                                    : "border-[1.5px] border-brand-ink bg-white"
+                            }`}
                         >
                             {label}
-                        </Button>
+                        </button>
                     ))}
                 </div>
 
@@ -405,26 +397,19 @@ export default function AdminBusinessesPage() {
                                 />
                             </div>
 
-                            {tab === "all" && (
-                                <div className="space-y-2">
-                                    <Label htmlFor="status">Status</Label>
+                            <label className="flex min-h-11 shrink-0 items-center gap-2.5 text-[15px] font-semibold">
+                                <input
+                                    type="checkbox"
+                                    checked={hideSamples}
+                                    onChange={(event) => {
+                                        setHideSamples(event.target.checked);
+                                        setPage(1);
+                                    }}
+                                    className="size-4"
+                                />
+                                Hide samples
+                            </label>
 
-                                    <NativeSelect
-                                        id="status"
-                                        value={status}
-                                        onChange={(event) => {
-                                            setStatus(event.target.value as Status | "all");
-                                            setPage(1);
-                                        }}
-                                        className="sm:w-44"
-                                    >
-                                        <option value="all">Any status</option>
-                                        {(Object.keys(statusLabels) as Status[]).map((key) => (
-                                            <option key={key} value={key}>{statusLabels[key]}</option>
-                                        ))}
-                                    </NativeSelect>
-                                </div>
-                            )}
 
                             {/* The same height as the field it sits
                                 beside, which it was not. */}
@@ -476,12 +461,12 @@ export default function AdminBusinessesPage() {
                 ) : businesses.length === 0 ? (
                     <Alert kind="info" className="mt-10">
                         <AlertTitle>
-                            {tab === "pending" ? "No businesses need review" : "No businesses found"}
+                            {"No businesses found"}
                         </AlertTitle>
 
                         <AlertDescription>
-                            {tab === "pending"
-                                ? "Nothing is waiting. Try All businesses to look one up."
+                            {hideSamples
+                                ? "Nothing matched. Samples are hidden — untick that to include ours."
                                 : "Nothing matched that search and status."}
                         </AlertDescription>
                     </Alert>
