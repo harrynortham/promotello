@@ -3,12 +3,10 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FiExternalLink } from "react-icons/fi";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
     Dialog,
     DialogContent,
@@ -19,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/client";
 
@@ -44,6 +41,7 @@ type Business = {
     review_requested_at: string | null;
     // Null means it went live without anybody here reading it.
     checked_at?: string | null;
+    is_sample?: boolean | null;
     closed_at: string | null;
     created_at: string;
     business_locations:
@@ -61,20 +59,6 @@ type Business = {
 
 type Status = "pending" | "approved" | "rejected" | "suspended";
 
-const statusLabels: Record<Status, string> = {
-    pending: "Waiting",
-    approved: "Live",
-    rejected: "Rejected",
-    suspended: "Suspended",
-};
-
-const statusStyles: Record<Status, string> = {
-    pending: "bg-amber-100 text-amber-800 hover:bg-amber-100",
-    approved: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
-    rejected: "bg-red-100 text-red-800 hover:bg-red-100",
-    suspended: "bg-red-100 text-red-800 hover:bg-red-100",
-};
-
 type ReviewAction = {
     businessId: string;
     decision: "approved" | "rejected" | "suspended";
@@ -85,6 +69,87 @@ type ReviewAction = {
 
 const pageSize = 25;
 
+function RowMenu({
+    business,
+    onReview,
+    onDelete,
+}: {
+    business: Business;
+    onReview: (next: {
+        businessId: string;
+        decision: "approved" | "rejected" | "suspended";
+        previous: Status;
+    }) => void;
+    onDelete: () => void;
+}) {
+    const item =
+        "flex w-full min-h-11 items-center px-4 text-left text-[15px] font-semibold hover:bg-brand-paper";
+
+    return (
+        <details className="relative inline-block [&[open]>summary>span]:bg-brand-paper">
+            <summary className="list-none [&::-webkit-details-marker]:hidden">
+                <span
+                    role="button"
+                    aria-label={`More for ${business.name}`}
+                    className="flex size-10 cursor-pointer items-center justify-center rounded-xl text-[18px] font-bold"
+                >
+                    &#8943;
+                </span>
+            </summary>
+
+            <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-[#E5DFD2] bg-white py-1 shadow-lg">
+                {business.slug && (
+                    <Link href={`/@${business.slug}`} className={item}>
+                        Open their page
+                    </Link>
+                )}
+
+                <Link href={`/admin/businesses/${business.id}`} className={item}>
+                    View full profile
+                </Link>
+
+                {business.approval_status === "approved" ? (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onReview({
+                                businessId: business.id,
+                                decision: "suspended",
+                                previous: business.approval_status as Status,
+                            })
+                        }
+                        className={item}
+                    >
+                        Take it down
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onReview({
+                                businessId: business.id,
+                                decision: "approved",
+                                previous: business.approval_status as Status,
+                            })
+                        }
+                        className={item}
+                    >
+                        Put it back
+                    </button>
+                )}
+
+                <button
+                    type="button"
+                    onClick={onDelete}
+                    className={`${item} text-[#9B2C14]`}
+                >
+                    Delete for good
+                </button>
+            </div>
+        </details>
+    );
+}
+
 export default function AdminBusinessesPage() {
     const router = useRouter();
 
@@ -94,6 +159,8 @@ export default function AdminBusinessesPage() {
     // without anybody here reading them yet, oldest first. Everything
     // else is the directory, newest first, for looking something up.
     const [hideSamples, setHideSamples] = useState(true);
+    const [plans, setPlans] = useState<Record<string, { tier: string; trialing: boolean }>>({});
+    const [visits, setVisits] = useState<Record<string, number>>({});
     const [status, setStatus] = useState<Status | "all">("approved");
     // What is typed, and what the list is filtered by: the box changes on
     // every keystroke, the query on submit.
@@ -138,6 +205,7 @@ export default function AdminBusinessesPage() {
     ) => {
         const requestId = ++latestRequest.current;
 
+
         setIsLoading(true);
         setErrorMessage("");
 
@@ -160,6 +228,7 @@ export default function AdminBusinessesPage() {
           approval_status,
           review_requested_at,
           checked_at,
+          is_sample,
           closed_at,
           created_at,
           business_locations (
@@ -205,8 +274,61 @@ export default function AdminBusinessesPage() {
         if (error) {
             setErrorMessage(error.message);
         } else {
-            setBusinesses((data ?? []) as Business[]);
+            const rows = (data ?? []) as Business[];
+            setBusinesses(rows);
             setTotalPages(Math.max(1, Math.ceil((count ?? 0) / pageSize)));
+
+            // Plan and visits are not on the businesses row, so they
+            // come alongside it: one query each over the page we are
+            // showing, keyed by id. A join would be nicer and is not
+            // available across these three tables.
+            const ids = rows.map((row) => row.id);
+
+            if (ids.length > 0) {
+                const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+
+                const [{ data: subs }, { data: views }] = await Promise.all([
+                    supabase
+                        .from("subscriptions")
+                        .select("business_id, tier, status")
+                        .in("business_id", ids)
+                        .in("status", ["trialing", "active", "past_due"]),
+                    supabase
+                        .from("page_views")
+                        .select("business_id")
+                        .in("business_id", ids)
+                        .gte("viewed_at", since),
+                ]);
+
+                const plans: Record<string, { tier: string; trialing: boolean }> = {};
+
+                for (const row of subs ?? []) {
+                    const one = row as { business_id: string; tier: string; status: string };
+                    // Growth wins where a business somehow has both,
+                    // which is the choice lib/billing.ts makes.
+                    if (!plans[one.business_id] || one.tier === "growth") {
+                        plans[one.business_id] = {
+                            tier: one.tier,
+                            trialing: one.status === "trialing",
+                        };
+                    }
+                }
+
+                const seen: Record<string, number> = {};
+
+                for (const row of views ?? []) {
+                    const id = (row as { business_id: string }).business_id;
+                    seen[id] = (seen[id] ?? 0) + 1;
+                }
+
+                if (requestId === latestRequest.current) {
+                    setPlans(plans);
+                    setVisits(seen);
+                }
+            } else {
+                setPlans({});
+                setVisits({});
+            }
         }
 
         setIsLoading(false);
@@ -472,199 +594,106 @@ export default function AdminBusinessesPage() {
                     </Alert>
                 ) : (
                     <>
-                        <section className="mt-10 space-y-6">
-                            {businesses.map((business) => {
-                                const location = business.business_locations?.[0];
-
-                                const address = location
-                                    ? [
-                                        location.address_line_1,
-                                        location.address_line_2,
-                                        location.city,
-                                        location.region,
-                                        location.postal_code,
-                                        location.country_code,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(", ")
-                                    : null;
-
-                                return (
-                                    <Card
-                                        key={business.id}
-                                        className={`border-brand-ink/10 shadow-sm ${business.closed_at ? "bg-brand-ink/[0.02] opacity-70" : ""}`}
-                                    >
-                                        <CardHeader>
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                                <div>
-                                                    <p className="text-sm font-medium text-brand-accent-text">
-                                                        {business.category}
-                                                    </p>
-
-                                                    <CardTitle className="mt-1 text-2xl">
-                                                        {business.name}
-                                                    </CardTitle>
-                                                </div>
-
-                                                <div className="flex w-fit flex-wrap gap-2">
-                                                    <Badge className={`w-fit ${statusStyles[business.approval_status]}`}>
-                                                        {statusLabels[business.approval_status]}
-                                                    </Badge>
-
-                                                    {business.closed_at ? (
-                                                        <Badge variant="outline" className="w-fit text-brand-ink/55">
-                                                            Closed
-                                                        </Badge>
-                                                    ) : (
-                                                        business.approval_status === "pending" &&
-                                                        !business.review_requested_at && (
-                                                            <Badge variant="outline" className="w-fit">
-                                                                Not sent for review
-                                                            </Badge>
-                                                        )
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </CardHeader>
-
-                                        <CardContent>
-                                            {business.description && (
-                                                <p className="leading-7 text-brand-ink/65">
-                                                    {business.description}
-                                                </p>
+                        <section
+                            // A directory is a table: every row answers
+                            // the same five questions, and a card makes
+                            // you read five labels to find one. It
+                            // scrolls sideways in its own box on a
+                            // phone; the page does not.
+                            className="mt-7 overflow-hidden rounded-[20px] border border-[#E5DFD2] bg-white"
+                        >
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[760px] border-collapse text-left">
+                                    <thead>
+                                        <tr className="border-b border-[#EEE9DD]">
+                                            {["Business", "Area", "Plan", "Visits", ""].map(
+                                                (head) => (
+                                                    <th
+                                                        key={head || "more"}
+                                                        scope="col"
+                                                        className="px-4 py-3 text-[13px] font-semibold uppercase tracking-[1px] text-[#5C574E]"
+                                                    >
+                                                        {head || <span className="sr-only">More</span>}
+                                                    </th>
+                                                ),
                                             )}
+                                        </tr>
+                                    </thead>
 
-                                            <div className="mt-5 space-y-2 text-sm text-brand-ink/70">
-                                                {business.contact_email && (
-                                                    <p>Contact: {business.contact_email}</p>
-                                                )}
+                                    <tbody>
+                                        {businesses.map((business) => {
+                                            const location = business.business_locations?.[0];
+                                            const plan = plans[business.id];
 
-                                                {business.website_url && (
-                                                    <p>Website: {business.website_url}</p>
-                                                )}
+                                            const planLabel = business.is_sample
+                                                ? "Sample"
+                                                : plan?.trialing
+                                                  ? "Trial"
+                                                  : plan?.tier === "growth"
+                                                    ? "Growth"
+                                                    : plan?.tier === "pro"
+                                                      ? "Pro"
+                                                      : "Free";
 
-                                                {address && <p>Location: {address}</p>}
-                                            </div>
-
-                                            <Separator className="my-6" />
-
-                                            <div className="flex flex-col gap-3 sm:flex-row">
-                                                <Button
-                                                    render={<Link href={`/admin/businesses/${business.id}`} />}
-                                                    nativeButton={false}
-                                                    variant="outline"
+                                            return (
+                                                <tr
+                                                    key={business.id}
+                                                    className="border-b border-[#EEE9DD] last:border-0"
                                                 >
-                                                    Open
-                                                </Button>
-
-                                                {/* The page as it will look, before saying yes to
-                                                    it. A pending business is readable by an admin,
-                                                    and shows itself as a preview. */}
-                                                <Button
-                                                    render={
+                                                    <td className="px-4 py-3">
                                                         <Link
-                                                            href={`/businesses/${business.slug}`}
-                                                            target="_blank"
-                                                            rel="noreferrer"
+                                                            href={`/admin/businesses/${business.id}`}
+                                                            className="text-[15px] font-semibold underline"
+                                                        >
+                                                            {business.name}
+                                                        </Link>
+
+                                                        <span className="mt-0.5 block text-[14px] text-[#5C574E]">
+                                                            {business.category ?? "No category"}
+                                                        </span>
+                                                    </td>
+
+                                                    <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                        {location?.city ?? "—"}
+                                                    </td>
+
+                                                    <td className="px-4 py-3">
+                                                        <span
+                                                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-semibold ${
+                                                                planLabel === "Pro" ||
+                                                                planLabel === "Growth"
+                                                                    ? "bg-brand-ink text-white"
+                                                                    : "border border-[#E5DFD2]"
+                                                            }`}
+                                                        >
+                                                            {planLabel}
+                                                        </span>
+                                                    </td>
+
+                                                    <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                        {visits[business.id] ?? 0}
+                                                    </td>
+
+                                                    <td className="px-4 py-3 text-right">
+                                                        <RowMenu
+                                                            business={business}
+                                                            onReview={setReviewAction}
+                                                            onDelete={() => {
+                                                                setDeleteTarget({
+                                                                    id: business.id,
+                                                                    name: business.name,
+                                                                });
+                                                                setTypedName("");
+                                                                setDeleteProblem("");
+                                                            }}
                                                         />
-                                                    }
-                                                    nativeButton={false}
-                                                    variant="outline"
-                                                >
-                                                    View full profile
-                                                    <FiExternalLink aria-hidden="true" />
-                                                </Button>
-
-                                                {business.approval_status === "pending" && (
-                                                    <>
-                                                        <Button
-                                                            type="button"
-                                                            disabled={activeBusinessId === business.id}
-                                                            onClick={() =>
-                                                                setReviewAction({
-                                                                    businessId: business.id,
-                                                                    decision: "approved",
-                                                                    previous: business.approval_status,
-                                                                })
-                                                            }
-                                                        >
-                                                            Approve business
-                                                        </Button>
-
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            disabled={activeBusinessId === business.id}
-                                                            onClick={() =>
-                                                                setReviewAction({
-                                                                    businessId: business.id,
-                                                                    decision: "rejected",
-                                                                    previous: business.approval_status,
-                                                                })
-                                                            }
-                                                        >
-                                                            Reject business
-                                                        </Button>
-                                                    </>
-                                                )}
-
-                                                {/* Taking a live business down, and putting it
-                                                    back. Suspension used to be reachable only by
-                                                    hand in SQL, which meant it happened without
-                                                    anybody being told. */}
-                                                {business.approval_status === "approved" && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        disabled={activeBusinessId === business.id}
-                                                        onClick={() =>
-                                                            setReviewAction({
-                                                                businessId: business.id,
-                                                                decision: "suspended",
-                                                                previous: business.approval_status,
-                                                            })
-                                                        }
-                                                    >
-                                                        Take it down
-                                                    </Button>
-                                                )}
-
-                                                {business.approval_status === "suspended" && (
-                                                    <Button
-                                                        type="button"
-                                                        disabled={activeBusinessId === business.id}
-                                                        onClick={() =>
-                                                            setReviewAction({
-                                                                businessId: business.id,
-                                                                decision: "approved",
-                                                                previous: business.approval_status,
-                                                            })
-                                                        }
-                                                    >
-                                                        Put it back
-                                                    </Button>
-                                                )}
-
-                                                {/* Last, and a link rather than a button: it is
-                                                    not a review decision and should not sit
-                                                    beside them looking like one. */}
-                                                <button
-                                                    type="button"
-                                                    disabled={activeBusinessId === business.id}
-                                                    onClick={() => {
-                                                        setDeleteTarget({ id: business.id, name: business.name });
-                                                        setTypedName("");
-                                                        setDeleteProblem("");
-                                                    }}
-                                                    className="ml-auto text-sm font-medium text-red-700 underline-offset-4 hover:underline disabled:opacity-50"
-                                                >
-                                                    Delete for good
-                                                </button>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                );
-                            })}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </section>
 
                         <nav className="mt-8 flex items-center justify-between">

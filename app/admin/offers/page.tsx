@@ -11,10 +11,9 @@ import {
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
     DeclineReason,
     declineReady,
@@ -90,13 +89,6 @@ const statusLabels: Record<Status, string> = {
     suspended: "Suspended",
 };
 
-const statusStyles: Record<Status, string> = {
-    pending: "bg-amber-100 text-amber-800 hover:bg-amber-100",
-    approved: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
-    rejected: "bg-red-100 text-red-800 hover:bg-red-100",
-    suspended: "bg-red-100 text-red-800 hover:bg-red-100",
-};
-
 const pageSize = 25;
 
 function getBusiness(offer: Offer): Business | null {
@@ -113,6 +105,114 @@ function when(value: string) {
         month: "short",
         year: "numeric",
     });
+}
+
+// The row's own menu, as the businesses directory draws it: a
+// details element, so Escape and a click outside close it without a
+// library and without any of that being written here.
+function OfferMenu({
+    offer,
+    businessLive,
+    onRead,
+    onReview,
+}: {
+    offer: Offer;
+    // An offer cannot go live before the place it belongs to. The rule
+    // is enforced under the UI as well, but it has to be visible or
+    // the button is a dead end with no reason given.
+    businessLive: boolean;
+    onRead: () => void;
+    onReview: (next: NonNullable<ReviewAction>) => void;
+}) {
+    const item =
+        "flex w-full min-h-11 items-center px-4 text-left text-[15px] font-semibold hover:bg-brand-paper";
+
+    return (
+        <details className="relative inline-block">
+            <summary className="list-none [&::-webkit-details-marker]:hidden">
+                <span
+                    role="button"
+                    aria-label={`More for ${offer.title}`}
+                    className="flex size-10 cursor-pointer items-center justify-center rounded-xl text-[18px] font-bold"
+                >
+                    &#8943;
+                </span>
+            </summary>
+
+            <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-[#E5DFD2] bg-white py-1 shadow-lg">
+                <button type="button" onClick={onRead} className={item}>
+                    Read it
+                </button>
+
+                <Link href={`/admin/offers/${offer.id}`} className={item}>
+                    View full offer
+                </Link>
+
+                {offer.approval_status === "pending" && (
+                    <>
+                        <button
+                            type="button"
+                            disabled={!businessLive}
+                            onClick={() =>
+                                onReview({
+                                    offerId: offer.id,
+                                    decision: "approved",
+                                    previous: offer.approval_status as Status,
+                                })
+                            }
+                            className={`${item} disabled:cursor-not-allowed disabled:opacity-50`}
+                        >
+                            {businessLive ? "Approve" : "Approve the business first"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                onReview({
+                                    offerId: offer.id,
+                                    decision: "rejected",
+                                    previous: offer.approval_status as Status,
+                                })
+                            }
+                            className={`${item} text-[#9B2C14]`}
+                        >
+                            Reject
+                        </button>
+                    </>
+                )}
+
+                {offer.approval_status === "approved" ? (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onReview({
+                                offerId: offer.id,
+                                decision: "suspended",
+                                previous: offer.approval_status as Status,
+                            })
+                        }
+                        className={`${item} text-[#9B2C14]`}
+                    >
+                        Take it down
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onReview({
+                                offerId: offer.id,
+                                decision: "approved",
+                                previous: offer.approval_status as Status,
+                            })
+                        }
+                        className={item}
+                    >
+                        Put it back
+                    </button>
+                )}
+            </div>
+        </details>
+    );
 }
 
 export default function AdminOffersPage() {
@@ -455,152 +555,100 @@ export default function AdminOffersPage() {
                         {/* No photographs in the queue: a row is for deciding
                             which offer to open, and twenty pictures make that
                             a long scroll. The offer itself carries its photo. */}
-                        <section className="mt-10 space-y-4">
-                            {offers.map((offer) => {
-                                const business = getBusiness(offer);
-                                const businessLive = business?.approval_status === "approved";
-
-                                return (
-                                    <Card key={offer.id} className="border-brand-ink/10 shadow-sm">
-                                        <CardHeader>
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                                <div className="min-w-0">
-                                                    <p className="text-sm font-medium text-brand-accent-text">
-                                                        {getBusinessName(offer)}
-                                                    </p>
-
-                                                    <CardTitle className="mt-1 text-xl">
-                                                        {offer.title}
-                                                    </CardTitle>
-
-                                                    <p className="mt-2 text-sm text-brand-ink/70">
-                                                        {offer.discount} · {offer.category} · submitted{" "}
-                                                        {when(offer.created_at)}
-                                                    </p>
-                                                </div>
-
-                                                <Badge className={`w-fit ${statusStyles[offer.approval_status]}`}>
-                                                    {statusLabels[offer.approval_status]}
-                                                </Badge>
-                                            </div>
-                                        </CardHeader>
-
-                                        <CardContent>
-                                            {!businessLive && (
-                                                <Alert kind="warning" className="mb-5">
-                                                    <AlertTitle>Approve the business first</AlertTitle>
-
-                                                    <AlertDescription>
-                                                        {getBusinessName(offer)} is{" "}
-                                                        {business?.approval_status ?? "not approved"}. An offer
-                                                        stays invisible to customers until its business is
-                                                        live, so it is reviewed after the business, not
-                                                        before.{" "}
-                                                        {business && (
-                                                            <Link
-                                                                href={`/admin/businesses/${business.id}`}
-                                                                className="font-medium text-brand-accent-text"
-                                                            >
-                                                                Open the business
-                                                            </Link>
+                        <section
+                            // The same table the businesses directory
+                            // uses, for the same reason: a list where
+                            // every row answers the same questions.
+                            className="mt-7 overflow-hidden rounded-[20px] border border-[#E5DFD2] bg-white"
+                        >
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[760px] border-collapse text-left">
+                                    <thead>
+                                        <tr className="border-b border-[#EEE9DD]">
+                                            {["Offer", "Business", "Status", "Submitted", ""].map(
+                                                (head) => (
+                                                    <th
+                                                        key={head || "more"}
+                                                        scope="col"
+                                                        className="px-4 py-3 text-[13px] font-semibold uppercase tracking-[1px] text-[#5C574E]"
+                                                    >
+                                                        {head || (
+                                                            <span className="sr-only">More</span>
                                                         )}
-                                                    </AlertDescription>
-                                                </Alert>
+                                                    </th>
+                                                ),
                                             )}
+                                        </tr>
+                                    </thead>
 
-                                            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() => setReading(offer)}
+                                    <tbody>
+                                        {offers.map((offer) => {
+                                            const business = getBusiness(offer);
+                                            const businessLive =
+                                                business?.approval_status === "approved";
+                                            const live =
+                                                offer.approval_status === "approved";
+
+                                            return (
+                                                <tr
+                                                    key={offer.id}
+                                                    className="border-b border-[#EEE9DD] last:border-0"
                                                 >
-                                                    View offer
-                                                </Button>
-
-                                                <Button
-                                                    render={<Link href={`/admin/offers/${offer.id}`} />}
-                                                    nativeButton={false}
-                                                    variant="outline"
-                                                >
-                                                    Open
-                                                </Button>
-
-                                                {offer.approval_status === "pending" && (
-                                                    <>
-                                                        <Button
-                                                            type="button"
-                                                            disabled={activeOfferId === offer.id || !businessLive}
-                                                            onClick={() =>
-                                                                setReviewAction({
-                                                                    offerId: offer.id,
-                                                                    decision: "approved",
-                                                                    previous: offer.approval_status,
-                                                                })
-                                                            }
+                                                    <td className="px-4 py-3">
+                                                        <Link
+                                                            href={`/admin/offers/${offer.id}`}
+                                                            className="text-[15px] font-semibold underline"
                                                         >
-                                                            Approve
-                                                        </Button>
+                                                            {offer.title}
+                                                        </Link>
 
-                                                        {/* Rejecting stays open whatever the
-                                                            business's status. */}
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            disabled={activeOfferId === offer.id}
-                                                            onClick={() =>
-                                                                setReviewAction({
-                                                                    offerId: offer.id,
-                                                                    decision: "rejected",
-                                                                    previous: offer.approval_status,
-                                                                })
-                                                            }
+                                                        <span className="mt-0.5 block text-[14px] text-[#5C574E]">
+                                                            {offer.discount}
+                                                        </span>
+                                                    </td>
+
+                                                    <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                        {getBusinessName(offer)}
+                                                    </td>
+
+                                                    <td className="px-4 py-3">
+                                                        <span
+                                                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-semibold ${
+                                                                live
+                                                                    ? "bg-brand-ink text-white"
+                                                                    : "border border-[#E5DFD2]"
+                                                            }`}
                                                         >
-                                                            Reject
-                                                        </Button>
-                                                    </>
-                                                )}
+                                                            {offer.approval_status === "approved"
+                                                                ? "Live"
+                                                                : offer.approval_status ===
+                                                                    "suspended"
+                                                                  ? "Taken down"
+                                                                  : offer.approval_status ===
+                                                                      "rejected"
+                                                                    ? "Not approved"
+                                                                    : "Waiting"}
+                                                        </span>
+                                                    </td>
 
-                                                {/* Taking a live offer down, and putting it
-                                                    back. Suspension used to be reachable only
-                                                    by hand in SQL, so it happened without
-                                                    anybody being told. */}
-                                                {offer.approval_status === "approved" && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        disabled={activeOfferId === offer.id}
-                                                        onClick={() =>
-                                                            setReviewAction({
-                                                                offerId: offer.id,
-                                                                decision: "suspended",
-                                                                previous: offer.approval_status,
-                                                            })
-                                                        }
-                                                    >
-                                                        Take it down
-                                                    </Button>
-                                                )}
+                                                    <td className="px-4 py-3 text-[15px] text-[#4A463E]">
+                                                        {when(offer.created_at)}
+                                                    </td>
 
-                                                {offer.approval_status === "suspended" && (
-                                                    <Button
-                                                        type="button"
-                                                        disabled={activeOfferId === offer.id || !businessLive}
-                                                        onClick={() =>
-                                                            setReviewAction({
-                                                                offerId: offer.id,
-                                                                decision: "approved",
-                                                                previous: offer.approval_status,
-                                                            })
-                                                        }
-                                                    >
-                                                        Put it back
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                );
-                            })}
+                                                    <td className="px-4 py-3 text-right">
+                                                        <OfferMenu
+                                                            offer={offer}
+                                                            businessLive={businessLive}
+                                                            onRead={() => setReading(offer)}
+                                                            onReview={setReviewAction}
+                                                        />
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </section>
 
                         <nav className="mt-8 flex items-center justify-between">
