@@ -233,6 +233,7 @@ export function SetupFlow({
         return (
             <SetupFrame
                 step={5}
+                finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
                         <SetupPreview
@@ -266,6 +267,7 @@ export function SetupFlow({
         return (
             <SetupFrame
                 step={4}
+                finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
                         <SetupPreview
@@ -306,6 +308,7 @@ export function SetupFlow({
         return (
             <SetupFrame
                 step={3}
+                finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
                         <SetupPreview
@@ -343,6 +346,7 @@ export function SetupFlow({
         return (
             <SetupFrame
                 step={2}
+                finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
                         <SetupPreview

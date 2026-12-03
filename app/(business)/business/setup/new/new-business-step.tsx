@@ -162,6 +162,9 @@ export function NewBusinessStep({
     return (
         <SetupFrame
             step={1}
+            // Nothing has been created yet, so the way out is the
+            // chooser rather than a place that does not exist.
+            finishLater="/business/dashboard"
             aside={
                 <PreviewFrame>
                     <SetupPreview

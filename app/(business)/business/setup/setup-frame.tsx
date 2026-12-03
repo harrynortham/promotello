@@ -19,11 +19,19 @@ export function SetupFrame({
     step,
     children,
     aside,
+    finishLater,
 }: {
     // Which of the five, for the counter and the bar.
     step: number;
     children: React.ReactNode;
     aside: React.ReactNode;
+    // Where "Finish later" goes. Mockups 172 to 176 draw no way out
+    // of the flow, and the shell this replaces had one in its
+    // header: somebody halfway through should be able to leave and
+    // come back to the step they stopped at, which the flow already
+    // supports. A drawing that leaves it out is a drawing, not a
+    // decision to trap them.
+    finishLater?: string;
 }) {
     return (
         <div className="flex min-h-dvh flex-wrap items-start justify-center gap-12 bg-[#151412] px-6 py-9 text-[#F4F0E6] lg:px-12">
@@ -33,8 +41,19 @@ export function SetupFrame({
                         promotello<span className="text-[#C8F53C]">.</span>
                     </span>
 
-                    <span className="text-[14px] font-semibold text-[#A8A39A]">
-                        Step {step} of {SETUP_STEPS}
+                    <span className="flex items-center gap-4">
+                        <span className="text-[14px] font-semibold text-[#A8A39A]">
+                            Step {step} of {SETUP_STEPS}
+                        </span>
+
+                        {finishLater && (
+                            <Link
+                                href={finishLater}
+                                className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#A8A39A] underline underline-offset-4"
+                            >
+                                Finish later
+                            </Link>
+                        )}
                     </span>
                 </header>
 
