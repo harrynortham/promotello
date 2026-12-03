@@ -537,6 +537,7 @@ const sections: LegalSection[] = [
 export default function PrivacyPage() {
     return (
         <LegalDocument
+            self="/legal/privacy"
             title="Privacy policy"
             description="How we handle personal information when you visit or use Promotello."
             updatedAt="23 November 2026"

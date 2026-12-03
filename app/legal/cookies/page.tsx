@@ -186,6 +186,7 @@ const sections: LegalSection[] = [
 export default function CookiesPage() {
     return (
         <LegalDocument
+            self="/legal/cookies"
             title="Cookie policy"
             description="Information about cookies, similar technologies and your choices when using Promotello."
             updatedAt="11 November 2026"

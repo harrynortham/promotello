@@ -148,6 +148,7 @@ const sections: LegalSection[] = [
 export default function RefundsPage() {
     return (
         <LegalDocument
+            self="/legal/refunds"
             title="Refund and cancellation policy"
             description="How cancelling and refunds work for businesses on Promotello's paid plans."
             updatedAt="23 November 2026"

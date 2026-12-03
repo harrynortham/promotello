@@ -1,15 +1,21 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import type { ReactNode } from "react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { companyLine } from "@/lib/legal";
+
+// A legal page, drawn as docs/restyle/mockups/32-legal-page.html has
+// it: one cream card on ink, 780 wide, with the title, when it was
+// last updated, what is in it, and the sections themselves.
+//
+// Every value here is the mockup's own. The page it replaced was
+// never restyled -- it still wore the theme's muted greys and ran
+// the full width of the screen, which is a wall of prose to somebody
+// checking one clause.
+//
+// The text, the dates and the company details are the pages' own and
+// are not touched by this: each page hands over its sections and this
+// draws them.
 
 export type LegalSection = {
     id: string;
@@ -26,6 +32,8 @@ type LegalDocumentProps = {
     summary?: string[];
     sections: LegalSection[];
     draft?: boolean;
+    /** This page's own route, so the pill row can leave it out. */
+    self?: string;
 };
 
 const policies = [
@@ -45,188 +53,131 @@ export function LegalDocument({
     summary,
     sections,
     draft = false,
+    self,
 }: LegalDocumentProps) {
     return (
-        <main>
-            <section className="border-b bg-muted/30">
-                <div className="mx-auto max-w-7xl px-6 py-12 sm:px-10 sm:py-16">
-                    <Badge variant="outline">
-                        Promotello legal
-                    </Badge>
+        <>
+            {/* The breadcrumb is the document's, not the layout's:
+                it names the page, and only the page knows that. */}
+            <nav
+                aria-label="Breadcrumb"
+                className="flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-[normal] text-[#A8A39A]"
+            >
+                <Link
+                    href="/legal/terms"
+                    className="inline-flex min-h-11 items-center text-[#F4F0E6] underline hover:text-[#C8F53C]"
+                >
+                    Legal
+                </Link>
+                <span aria-hidden="true">/</span>
+                {/* The mockup draws this as a link; every href in it
+                    is #top, so that is the mockup being a flat file.
+                    A breadcrumb's last crumb is where you already
+                    are, so it is marked as such and not a link. */}
+                <span aria-current="page" className="inline-flex min-h-11 items-center">
+                    {title}
+                </span>
+            </nav>
 
-                    <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-                        {title}
-                    </h1>
+        <article
+            // 780 and centred, as the mockup has it. Prose reads
+            // badly at 1120, which is what this was.
+            className="mx-auto flex w-full max-w-[780px] flex-col gap-[22px] rounded-[28px] bg-[#F4F0E6] p-[clamp(28px,5vw,64px)] text-[#151412] [line-height:normal]"
+        >
+            <h1 className="m-0 font-heading text-[clamp(36px,5.4vw,56px)] font-extrabold leading-[0.98] tracking-[-1.5px]">
+                {title}
+            </h1>
 
-                    <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-                        {description}
-                    </p>
+            <p className="m-0 text-[15px] font-semibold leading-[normal] text-[#4F4A42]">
+                Last updated {updatedAt}
+            </p>
 
-                    <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-4 text-sm">
-                        <div>
-                            <dt className="text-muted-foreground">
-                                Last updated
-                            </dt>
-                            <dd className="mt-1 font-medium">
-                                {updatedAt}
-                            </dd>
-                        </div>
+            {draft && (
+                <Alert kind="warning">
+                    <AlertDescription>
+                        This policy is a draft and is not in force yet.
+                    </AlertDescription>
+                </Alert>
+            )}
 
-                        {effectiveDate && (
-                            <div>
-                                <dt className="text-muted-foreground">
-                                    Effective from
-                                </dt>
-                                <dd className="mt-1 font-medium">
-                                    {effectiveDate}
-                                </dd>
-                            </div>
-                        )}
+            <nav
+                aria-label="On this page"
+                className="flex flex-col gap-1 rounded-[16px] bg-[#E8E2D3] px-5 py-4"
+            >
+                <span className="text-[13px] font-semibold uppercase leading-[normal] tracking-[1.2px] text-[#4F4A42]">
+                    On this page
+                </span>
 
-                        {version && (
-                            <div>
-                                <dt className="text-muted-foreground">
-                                    Version
-                                </dt>
-                                <dd className="mt-1 font-medium">
-                                    {version}
-                                </dd>
-                            </div>
-                        )}
-                    </dl>
+                {sections.map((section, index) => (
+                    <Link
+                        key={section.id}
+                        href={`#${section.id}`}
+                        className="flex min-h-11 items-center text-[16px] font-semibold leading-[normal] text-[#151412] underline"
+                    >
+                        {index + 1}. {section.title}
+                    </Link>
+                ))}
+            </nav>
 
-                    {draft && (
-                        <Alert kind="warning" className="mt-6 max-w-2xl"><AlertDescription>
-                            Draft template. The sections below are placeholders
-                            for the final policy.
-                        </AlertDescription></Alert>
-                    )}
-                </div>
-            </section>
+            <p className="m-0 text-[18px] leading-[1.6] text-[#2E2B26]">{description}</p>
 
-            <div className="mx-auto grid max-w-7xl gap-10 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
-                <aside>
-                    <div className="lg:sticky lg:top-8">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                            On this page
-                        </p>
+            {summary && summary.length > 0 && (
+                <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-[18px] leading-[1.6] text-[#2E2B26]">
+                    {summary.map((line) => (
+                        <li key={line}>{line}</li>
+                    ))}
+                </ul>
+            )}
 
-                        <nav
-                            aria-label={`${title} contents`}
-                            className="mt-4 space-y-1"
+            {(effectiveDate || version) && (
+                <p className="m-0 text-[15px] font-semibold text-[#4F4A42]">
+                    {[effectiveDate && `In force from ${effectiveDate}`, version]
+                        .filter(Boolean)
+                        .join(" · ")}
+                </p>
+            )}
+
+            {sections.map((section, index) => (
+                <section key={section.id} id={section.id} className="scroll-mt-28">
+                    <h2 className="m-0 mt-2.5 font-heading text-[28px] font-extrabold leading-[1.05] tracking-[-0.6px]">
+                        {index + 1}. {section.title}
+                    </h2>
+
+                    {/* The pages write their own prose, so the type
+                        is set here rather than asked of each of
+                        them. A long URL or a wide table in a policy
+                        must not push the page sideways on a phone. */}
+                    <div className="legal-prose mt-3 text-[18px] leading-[1.6] text-[#2E2B26] [overflow-wrap:anywhere] [&_table]:block [&_table]:overflow-x-auto">
+                        {section.content}
+                    </div>
+                </section>
+            ))}
+
+            <p className="m-0 mt-2.5 border-t-2 border-[#151412] pt-4 text-[15px] text-[#4F4A42]">
+                {companyLine()}
+            </p>
+
+        </article>
+
+            {/* Outside the card, as the mockup has it, and centred
+                under it. These sit on ink, so they take the page's
+                own paper colour rather than the card's. */}
+            <nav
+                aria-label="Other legal pages"
+                className="mx-auto flex w-fit flex-wrap justify-center gap-2 leading-[normal]"
+            >
+                {policies
+                    .filter((policy) => policy.href !== self)
+                    .map((policy) => (
+                        <Link
+                            key={policy.href}
+                            href={policy.href}
+                            className="flex min-h-11 items-center rounded-[999px] border-[1.5px] border-[#4A463F] px-4 text-[15px] font-semibold leading-[normal] no-underline hover:text-[#C8F53C]"
                         >
-                            {sections.map((section, index) => (
-                                <Button
-                                    key={section.id}
-                                    render={
-                                        <Link href={`#${section.id}`} />
-                                    }
-                                    nativeButton={false}
-                                    variant="ghost"
-                                    className="h-auto w-full justify-start whitespace-normal py-2.5 text-left"
-                                >
-                                    <span className="mr-2 shrink-0 text-muted-foreground">
-                                        {index + 1}.
-                                    </span>
-                                    {section.title}
-                                </Button>
-                            ))}
-                        </nav>
-
-                        <div className="mt-8 border-t pt-6">
-                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                Other policies
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap gap-2">
-                                {policies.map((policy) => (
-                                    <Button
-                                        key={policy.href}
-                                        render={
-                                            <Link href={policy.href} />
-                                        }
-                                        nativeButton={false}
-                                        variant="outline"
-                                        size="sm"
-                                    >
-                                        {policy.label}
-                                    </Button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-
-                <article className="min-w-0 max-w-3xl">
-                    {summary && summary.length > 0 && (
-                        <Card className="mb-10 rounded-2xl shadow-none">
-                            <CardHeader>
-                                <CardTitle className="text-lg">
-                                    At a glance
-                                </CardTitle>
-                            </CardHeader>
-
-                            <CardContent>
-                                <ul className="list-disc space-y-3 pl-5 text-sm leading-7 text-muted-foreground">
-                                    {summary.map((item) => (
-                                        <li key={item}>{item}</li>
-                                    ))}
-                                </ul>
-
-                                <p className="mt-5 text-xs leading-6 text-muted-foreground">
-                                    This overview does not replace the full
-                                    policy below.
-                                </p>
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    <div className="divide-y">
-                        {sections.map((section, index) => (
-                            <section
-                                key={section.id}
-                                id={section.id}
-                                aria-labelledby={`${section.id}-heading`}
-                                className="scroll-mt-8 py-8 first:pt-0"
-                            >
-                                <h2
-                                    id={`${section.id}-heading`}
-                                    className="text-xl font-semibold tracking-tight sm:text-2xl"
-                                >
-                                    <span className="mr-2 text-muted-foreground">
-                                        {index + 1}.
-                                    </span>
-                                    {section.title}
-                                </h2>
-
-                                <div className="mt-4 space-y-4 leading-8 text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
-                                    {section.content}
-                                </div>
-                            </section>
-                        ))}
-                    </div>
-
-                    <div className="mt-8 rounded-2xl border bg-muted/30 p-6">
-                        <h2 className="text-lg font-semibold">
-                            Have a question?
-                        </h2>
-
-                        <p className="mt-2 leading-7 text-muted-foreground">
-                            Get in touch if you need help understanding this
-                            document.
-                        </p>
-
-                        <Button
-                            render={<Link href="/contact" />}
-                            nativeButton={false}
-                            variant="outline"
-                            className="mt-4"
-                        >
-                            Contact Promotello
-                        </Button>
-                    </div>
-                </article>
-            </div>
-        </main>
+                            {policy.label}
+                        </Link>
+                    ))}
+            </nav>
+        </>
     );
 }

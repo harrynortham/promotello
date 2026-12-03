@@ -357,6 +357,7 @@ const sections: LegalSection[] = [
 export default function RestrictedBusinessesPage() {
     return (
         <LegalDocument
+            self="/legal/restricted-businesses"
             title="Restricted and prohibited businesses"
             description="Promotello is for lawful local businesses. This page says which trades we can't list, which we list once we've seen a licence, and which offers we won't publish."
             updatedAt="5 November 2026"

@@ -268,6 +268,7 @@ const sections: LegalSection[] = [
 export default function TermsPage() {
     return (
         <LegalDocument
+            self="/legal/terms"
             title="Terms of service"
             description="The terms that apply when you use Promotello, as a customer or a business."
             updatedAt="23 November 2026"
