@@ -18,6 +18,12 @@ export type PlanCard = {
     // Free costs nothing either way, so it says so instead of "a month".
     note?: string;
     trial: string;
+    // What the card says when somebody switches to yearly. The
+    // founding offer is a monthly price -- there is no yearly form of
+    // it -- so a card promising a founding price while showing the
+    // standard yearly one was promising something that does not
+    // exist.
+    yearlyTrial?: string;
     points: string[];
     cta: string;
     featured?: boolean;
@@ -68,7 +74,7 @@ export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLa
                                 : "bg-[#24221F] text-brand-paper"
                         }`}
                     >
-                        {plan.badge && (
+                        {plan.badge && interval === "monthly" && (
                             <span
                                 className="mb-3 self-start rounded-[8px] bg-brand-accent px-3 py-1.5 font-heading text-[13px] font-extrabold uppercase tracking-[0.5px] text-brand-on-accent"
                                 style={{ transform: "rotate(-2deg)" }}
@@ -91,7 +97,9 @@ export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLa
                             {plan.note ?? (interval === "yearly" ? "a year" : "a month")}
                         </p>
 
-                        <p className="mt-4 text-sm font-semibold">{plan.trial}</p>
+                        <p className="mt-4 text-sm font-semibold">
+                            {interval === "yearly" ? (plan.yearlyTrial ?? plan.trial) : plan.trial}
+                        </p>
 
                         <ul
                             className={`mt-6 flex flex-col gap-2.5 text-[15px] leading-6 ${

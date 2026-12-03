@@ -72,6 +72,9 @@ function planCardsFor(founding: boolean): PlanCard[] {
         : plans.pro_monthly.price,
       yearly: plans.pro_yearly.price,
       trial: `${freeFor(founding ? FOUNDING_TRIAL_DAYS : TRIAL_DAYS)} free to try`,
+      // The founding offer is a monthly price and has no yearly
+      // form, so paying for a year is the standard trial.
+      yearlyTrial: `${freeFor(TRIAL_DAYS)} free to try`,
       points: [
         "Everything in Free",
         ...planCardPoints("pro"),
