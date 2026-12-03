@@ -86,10 +86,9 @@ export function stockAlertEmail(alert: StockAlert, to: string): Email {
     const soldOut = alert.kind === "offer_fully_claimed";
 
     const { html, text } = brandedEmail({
-        eyebrow: `${alert.business_name} · ${soldOut ? "Offer fully claimed" : "Running low"}`,
         title: soldOut
-            ? `All ${alert.max_redemptions} of "${alert.offer_title}" have been claimed`
-            : `Only ${plural(alert.remaining, "claim", "claims")} left on "${alert.offer_title}"`,
+            ? `${alert.business_name}: all ${alert.max_redemptions} of "${alert.offer_title}" have been claimed`
+            : `${alert.business_name}: only ${plural(alert.remaining, "claim", "claims")} left on "${alert.offer_title}"`,
         paragraphs: soldOut
             ? [
                 "Nobody else can claim it now. Customers who already have a voucher can still use it until it expires.",

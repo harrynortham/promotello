@@ -18,7 +18,6 @@ export function teamInvitationEmail({
     role: "admin" | "member";
 }): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Team invitation",
         title: `Join ${businessName} on Promotello`,
         paragraphs: [
             `${inviterName} has invited you to join ${businessName} as ${role === "admin" ? "an admin" : "a team member"}.`,
@@ -44,7 +43,6 @@ export function handOverEmail({
     businessName: string;
 }): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Your business is ready",
         title: `${businessName} is set up on Promotello`,
         paragraphs: [
             `We've set up ${businessName} on Promotello for you. Accept to become its owner and take it from here.`,
@@ -103,7 +101,6 @@ export function voucherConfirmationEmail({
         // The thing itself, above the code for it. The voucher card is
         // still the hero — this is what they are going in for.
         picture: offerImageUrl ? { url: offerImageUrl, alt: offerTitle } : undefined,
-        eyebrow: `Your voucher for ${businessName}`,
         title: discount === offerTitle ? offerTitle : `${discount}: ${offerTitle}`,
         paragraphs: until
             ? [`Use it by ${until}.`]
@@ -130,7 +127,6 @@ export function voucherConfirmationEmail({
 // from onboarding instead (lib/business-lifecycle.ts).
 export function accountWelcomeEmail({ to, firstName }: { to: string; firstName: string | null }): Email {
     const { html, text } = brandedEmail({
-        eyebrow: "Welcome to Promotello",
         title: firstName ? `Welcome, ${firstName}` : "Welcome to Promotello",
         paragraphs: [
             "Your account is ready. Promotello is free for you: find offers from local places near you, claim them in a tap and show your voucher when you pay.",

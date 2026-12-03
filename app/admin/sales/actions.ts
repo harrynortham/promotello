@@ -1268,7 +1268,6 @@ export async function releasePageClaim(formData: FormData) {
     const link = absoluteUrl(previewLink(released.token, released.business_name));
 
     const { html, text: body } = brandedEmail({
-        eyebrow: "Your page",
         title: `${released.business_name} is yours to claim`,
         paragraphs: [
             `Thanks for getting in touch about ${released.business_name}. The page is yours — open the link below and it is in your name.`,
