@@ -7,13 +7,11 @@ import {
     FiSearch,
 } from "react-icons/fi";
 
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -163,29 +161,30 @@ export default function HelpCentre({
                 </section>
 
                 <div className="pb-6">
+                {/* An info message, which is what this is: worth
+                    saying, nothing wrong, nothing to do with a plan.
+                    It was a hand-styled Card, which is the one thing
+                    docs/restyle/DESIGN.md says not to do with a
+                    message. */}
                 {gettingStartedHref && !hasFilters && (
-                    <Card className="mb-8 rounded-[22px] border-brand-paper/15 bg-[#24221F] text-brand-paper shadow-none">
-                        <CardHeader>
-                            <CardTitle>New to Promotello?</CardTitle>
+                    <Alert kind="info" className="mb-8">
+                        <AlertTitle>New to Promotello?</AlertTitle>
 
-                            <CardDescription className="leading-7 text-[#D9D4C8]">
-                                Follow our getting started guide to prepare
-                                your business and your first offer.
-                            </CardDescription>
-                        </CardHeader>
+                        <AlertDescription>
+                            Follow our getting started guide to prepare your business and your
+                            first offer.
+                        </AlertDescription>
 
-                        <CardContent>
-                            <Button
-                                render={<Link href={gettingStartedHref} />}
-                                nativeButton={false}
-                                variant="outline"
-                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
-                            >
+                        {/* AlertAction shapes the pill and takes its
+                            colour from the kind above, so the link
+                            needs no styling of its own. */}
+                        <AlertAction>
+                            <Link href={gettingStartedHref}>
                                 Open the setup guide
                                 <FiArrowRight aria-hidden="true" />
-                            </Button>
-                        </CardContent>
-                    </Card>
+                            </Link>
+                        </AlertAction>
+                    </Alert>
                 )}
 
                 {/* The mockup's topic grid, from the categories
@@ -211,13 +210,13 @@ export default function HelpCentre({
                                             <button
                                                 type="button"
                                                 onClick={() => setCategory(item)}
-                                                className="flex h-full w-full flex-col rounded-[22px] bg-brand-paper p-6 text-left text-brand-ink transition-transform hover:-translate-y-0.5"
+                                                className="flex h-full w-full flex-col rounded-[22px] bg-[#24221F] p-6 text-left text-brand-paper transition-colors hover:bg-[#3A3731]"
                                             >
                                                 <span className="font-heading text-xl font-extrabold tracking-tight">
                                                     {item}
                                                 </span>
 
-                                                <span className="mt-2 text-sm text-brand-ink/65">
+                                                <span className="mt-2 text-sm text-[#A8A39A]">
                                                     {count} {count === 1 ? "guide" : "guides"}
                                                 </span>
                                             </button>
@@ -232,22 +231,25 @@ export default function HelpCentre({
                     aria-label="Filter help topics"
                     className="flex flex-wrap gap-2"
                 >
+                    {/* The same pill Features wears over its own
+                        list: #24221F, 16px of padding, 14px
+                        semibold. These were small outline buttons,
+                        which is a different thing in the same
+                        place. */}
                     {categories.map((item) => (
-                        <Button
+                        <button
                             key={item}
                             type="button"
-                            variant={category === item ? "default" : "outline"}
-                            size="sm"
                             aria-pressed={category === item}
                             onClick={() => setCategory(item)}
-                            className={
+                            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${
                                 category === item
-                                    ? undefined
-                                    : "border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
-                            }
+                                    ? "bg-brand-accent text-brand-on-accent"
+                                    : "bg-[#24221F] text-brand-paper hover:bg-[#3A3731]"
+                            }`}
                         >
                             {item}
-                        </Button>
+                        </button>
                     ))}
                 </nav>
 
