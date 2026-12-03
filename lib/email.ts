@@ -1,10 +1,8 @@
 import {
-    BRAND_ACCENT,
     BRAND_FAINT,
     BRAND_FAINT_ON_INK,
     BRAND_INK,
     BRAND_LINE,
-    BRAND_MUTED_ON_INK,
     BRAND_PAPER,
     BRAND_PANEL,
     BRAND_TILE_LINE,
@@ -196,7 +194,7 @@ export function emailLogoRow() {
     return `<tr><td style="padding:0 0 14px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:10px"><img src="${icon}" width="36" height="36" alt="" style="display:block;border:0;width:36px;height:36px;border-radius:10px"></td>
-<td class="p-text" style="font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;color:${BRAND_INK}">promotello<span style="color:${BRAND_ACCENT}">.</span></td>
+<td class="p-text" style="font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;color:${BRAND_INK}">promotello</td>
 </tr></table>
 </td></tr>`;
 }
@@ -304,12 +302,14 @@ export function emailShell({
 .p-tile{background:${BRAND_INK}!important;border-color:${BRAND_LINE}!important}
 .p-text{color:${BRAND_PAPER}!important}
 .p-muted{color:${BRAND_FAINT_ON_INK}!important}
+.email-button{background:#FFFFFF!important;color:${BRAND_INK}!important}
 }
 [data-ogsc] .p-page{background:${BRAND_INK}!important}
 [data-ogsc] .p-card{background:${BRAND_PANEL}!important}
 [data-ogsc] .p-tile{background:${BRAND_INK}!important;border-color:${BRAND_LINE}!important}
 [data-ogsc] .p-text{color:${BRAND_PAPER}!important}
 [data-ogsc] .p-muted{color:${BRAND_FAINT_ON_INK}!important}
+[data-ogsc] .email-button{background:#FFFFFF!important;color:${BRAND_INK}!important}
 [data-ogsc] [data-ogsc] </style>
 </head>
 <body class="p-page" style="margin:0;background:${BRAND_PAPER};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK}">
@@ -347,7 +347,7 @@ export function emailBusinessRow(business: { name: string; logoUrl?: string | nu
 
     const mark = logo
         ? `<img src="${e(logo)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;border-radius:10px;object-fit:cover;background:${BRAND_PAPER}">`
-        : `<table role="presentation" class="p-tile" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:${BRAND_PAPER};border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_ACCENT}">${e(initialsFrom(business.name))}</td></tr></table>`;
+        : `<table role="presentation" class="p-tile" cellpadding="0" cellspacing="0" style="width:44px;height:44px;background:${BRAND_PAPER};border-radius:10px"><tr><td align="center" style="font-size:16px;font-weight:700;color:${BRAND_INK}">${e(initialsFrom(business.name))}</td></tr></table>`;
 
     return `<tr><td style="padding:0 0 14px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
@@ -454,8 +454,8 @@ ${code ? `<tr><td style="padding:20px 0 0">
 </td></tr>
 ` : ""}${voucher ? `<tr><td style="padding:20px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_INK};border:1px solid ${BRAND_LINE};border-radius:14px"><tr><td align="center" style="padding:26px 20px">
-<span style="display:inline-block;padding:5px 12px;border:1px solid ${BRAND_LINE};border-radius:999px;font-size:12px;font-weight:600;color:${BRAND_MUTED_ON_INK}">Your claimed voucher</span>
-<p style="margin:18px 0 0;font-size:13px;color:${BRAND_FAINT_ON_INK}">Your redemption code</p>
+<span style="display:inline-block;padding:5px 12px;border:1px solid #FFFFFF;border-radius:999px;font-size:12px;font-weight:600;color:#FFFFFF">Your claimed voucher</span>
+<p style="margin:18px 0 0;font-size:13px;color:#FFFFFF">Your redemption code</p>
 <img src="${e(voucher.qrUrl)}" width="160" height="160" alt="QR code for your voucher" style="display:block;margin:14px auto 0;width:160px;height:160px;border:0;outline:none;border-radius:12px;background:#ffffff">
 <p style="margin:14px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:.2em;text-indent:.2em;color:#ffffff">${e(voucher.code)}</p>
 <p style="margin:14px auto 0;max-width:340px;font-size:13px;line-height:1.6;color:${BRAND_FAINT_ON_INK}">Show this to staff when you pay. They can scan it or type the code.</p>
@@ -470,7 +470,13 @@ ${details
     .join("\n")}
 </td></tr>
 ` : ""}${action ? `<tr><td style="padding:24px 0 0">
-<a href="${e(action.url)}" style="display:block;text-align:center;background:${BRAND_ACCENT};color:${BRAND_INK};font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:17px;text-decoration:none;padding:16px 20px;border-radius:999px">${e(action.label)}</a>
+<!-- Ink with white on it, not lime. Lime was about 1.3:1 against
+     white and, worse, Gmail and Outlook recolour an email for dark
+     mode themselves: they darkened the lime to a murky green. Black
+     and white have no colour left to shift, so the most those
+     clients can do is flip it, which is the thing we wanted anyway.
+     The rule in the shell does it properly where it is honoured. -->
+<a href="${e(action.url)}" class="email-button" style="display:block;text-align:center;background:${BRAND_INK};color:#FFFFFF;font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:17px;text-decoration:none;padding:16px 20px;border-radius:999px">${e(action.label)}</a>
 <p class="p-muted" style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${BRAND_SMALL_PRINT};word-break:break-all">Or open this link: ${e(action.url)}</p>
 </td></tr>` : ""}`,
         footer: `<p class="p-muted" style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.5;color:${BRAND_SMALL_PRINT}">${e(footer)}${footerLinks.length ? "<br>" + footerLinks.map((link) => `<a href="${e(link.url)}" style="color:${BRAND_FAINT}">${e(link.label)}</a>`).join(" · ") : ""}</p>`,

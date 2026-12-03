@@ -59,7 +59,7 @@ test("the card and the tiles carry the classes the dark rules need", () => {
     assert.ok(html.includes('style="background:#FFFFFF;border-radius:18px'));
 });
 
-test("the button is ink on lime, which is the only pairing that passes", () => {
+test("the button is ink with white on it, and flips in dark mode", () => {
     const { html } = brandedEmail({
         title: "Two for £5 is live",
         paragraphs: ["It is on your page now."],
@@ -67,9 +67,17 @@ test("the button is ink on lime, which is the only pairing that passes", () => {
         footer: "You follow this place.",
     });
 
-    const button = html.slice(html.indexOf("background:#C8F53C"));
-    assert.ok(button.includes("color:#151412"), "the button is not ink on lime");
-    assert.ok(!button.startsWith("background:#C8F53C;color:#ffffff"));
+    // Lime was about 1.3:1 against white, and the clients that
+    // recolour an email for dark mode turned it a murky green.
+    assert.ok(!html.includes("background:#C8F53C;"), "the button is still lime");
+
+    const button = html.slice(html.indexOf('class="email-button"'));
+    assert.ok(button.includes("background:#151412"), "the button is not ink");
+    assert.ok(button.includes("color:#FFFFFF"), "the button is not white on ink");
+
+    // And the rule that flips it, in both places the shell repeats.
+    assert.ok(html.includes(".email-button{background:#FFFFFF!important;color:#151412!important}"));
+    assert.ok(html.includes("[data-ogsc] .email-button{background:#FFFFFF!important;color:#151412!important}"));
 
     // The link under it, for a client that strips the button.
     assert.ok(html.includes("Or open this link:"));
