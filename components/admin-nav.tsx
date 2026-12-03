@@ -40,7 +40,7 @@ export const ADMIN_GROUPS: { label: string | null; items: Item[] }[] = [
     {
         label: "Check",
         items: [
-            { label: "To review", href: "/admin/review", count: "review" },
+            { label: "To read", href: "/admin/review", count: "review" },
             { label: "Feedback", href: "/admin/feedback", count: "feedback" },
         ],
     },

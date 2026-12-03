@@ -168,16 +168,21 @@ async function TodayContent() {
 
     const [
         { data: metricsData },
-        { count: edits },
+        { data: editRows },
+        { count: unread },
         { count: feedback },
         { data: waitingRows },
         { data: stageRows },
     ] = await Promise.all([
             supabase.rpc("platform_metrics"),
+            supabase.from("business_edits").select("business_id").is("reviewed_at", null),
             supabase
-                .from("business_edits")
+                .from("businesses")
                 .select("id", { count: "exact", head: true })
-                .is("reviewed_at", null),
+                .in("approval_status", ["approved", "pending"])
+                .is("checked_at", null)
+                .not("review_requested_at", "is", null)
+                .is("closed_at", null),
             supabase
                 .from("business_feedback")
                 .select("id", { count: "exact", head: true })
@@ -209,8 +214,13 @@ async function TodayContent() {
         top_businesses: { id: string; name: string; visits: number; claims: number; views: number }[];
     };
 
+    // One per business, as To read groups them.
+    const changed = new Set(
+        (editRows ?? []).map((row) => (row as { business_id: string }).business_id),
+    ).size;
+
     const due = dueToday(toDueLeads(waitingRows ?? []), new Date());
-    const review = metrics.businesses.pending + metrics.pending_offers + (edits ?? 0);
+    const review = (unread ?? 0) + changed;
     const billing = metrics.open_billing_alerts;
     const newFeedback = feedback ?? 0;
 
@@ -331,13 +341,13 @@ async function TodayContent() {
 
                                 <Job
                                     count={review}
-                                    title="Review businesses and offers"
+                                    title="Read the new pages"
                                     why={
                                         review
-                                            ? `${metrics.businesses.pending} businesses, ${metrics.pending_offers} offers, ${edits ?? 0} edits`
-                                            : "Nothing is waiting to be read."
+                                            ? `${unread ?? 0} ${unread === 1 ? "page" : "pages"} nobody has looked at, ${changed} changed`
+                                            : "Every page has been looked at."
                                     }
-                                    action={{ label: "Review", href: "/admin/review" }}
+                                    action={{ label: "Open", href: "/admin/review" }}
                                 />
 
                                 <Job
