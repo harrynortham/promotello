@@ -331,7 +331,7 @@ export default function HelpCentre({
                                                             {guide.title}
                                                         </span>
 
-                                                        <span className="mt-1 block text-sm leading-6 text-brand-ink/70">
+                                                        <span className="mt-1 block text-sm leading-6 text-brand-ink">
                                                             {guide.description}
                                                         </span>
                                                     </span>
@@ -350,7 +350,7 @@ export default function HelpCentre({
                                                 </summary>
 
                                                 <div className="px-5 pb-6 sm:px-6">
-                                                    <ol className="list-decimal space-y-3 pl-5 text-sm leading-7 text-muted-foreground">
+                                                    <ol className="list-decimal space-y-3 pl-5 text-sm leading-7 text-brand-ink">
                                                         {guide.steps.map(
                                                             (step, index) => (
                                                                 <li
@@ -365,11 +365,11 @@ export default function HelpCentre({
 
                                                     {(guide.lists ?? []).map((list) => (
                                                         <div key={list.title} className="mt-5">
-                                                            <p className="text-sm font-semibold text-foreground">
+                                                            <p className="text-sm font-semibold text-brand-ink">
                                                                 {list.title}
                                                             </p>
 
-                                                            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
+                                                            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-7 text-brand-ink">
                                                                 {list.items.map((item, index) => (
                                                                     <li key={index} className="pl-1">
                                                                         {item}
@@ -380,7 +380,7 @@ export default function HelpCentre({
                                                     ))}
 
                                                     {guide.note && (
-                                                        <p className="mt-5 rounded-xl bg-muted/50 p-4 text-sm leading-7 text-muted-foreground">
+                                                        <p className="mt-5 rounded-xl bg-[#E8E2D3] p-4 text-sm leading-7 text-brand-ink">
                                                             {guide.note}
                                                         </p>
                                                     )}
