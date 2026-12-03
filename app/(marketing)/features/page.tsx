@@ -11,7 +11,7 @@ import {
 
 import { Pill, TearLine, Ticket } from "@/components/brand-shapes";
 import { FREE_LIVE_OFFER_LIMIT, plans } from "@/lib/billing";
-import { planColumns } from "@/lib/plan-features";
+import { planColumnsGrouped } from "@/lib/plan-features";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { FOUNDING_MEMBER_LIMIT } from "@/lib/billing";
 
@@ -348,8 +348,8 @@ export default async function FeaturesPage() {
                         )}
 
                         <dl className="mt-9 grid gap-7 sm:grid-cols-3">
-                            {planColumns().map((column) => ({
-                                name: column.name,
+                            {planColumnsGrouped().map((column) => ({
+                                ...column,
                                 price:
                                     column.tier === "free"
                                         ? "£0"
@@ -360,23 +360,47 @@ export default async function FeaturesPage() {
                                                       : "growth_monthly"
                                               ].price
                                           } a month`,
-                                items:
-                                    column.tier === "free"
-                                        ? column.items
-                                        : [`Everything in ${column.tier === "pro" ? "Free" : "Pro"}`, ...column.items],
                             })).map((plan) => (
                                 <div key={plan.name}>
-                                    <dt className="font-heading text-2xl font-extrabold tracking-tight">
+                                    <dt className="font-heading text-2xl font-extrabold tracking-[-0.5px]">
                                         {plan.name}{" "}
                                         <span className="text-brand-ink/50">{plan.price}</span>
                                     </dt>
 
                                     <dd>
-                                        <ul className="mt-3 flex flex-col gap-2 text-[15px] leading-6 text-brand-ink/75">
-                                            {plan.items.map((item) => (
-                                                <li key={item}>{item}</li>
-                                            ))}
-                                        </ul>
+                                        {/* Under headings rather than in
+                                            one run of ten. The rows have
+                                            not changed; finding the one
+                                            you came for has. The same
+                                            shape the comparison table
+                                            uses, from the same list. */}
+                                        {plan.tier !== "free" && (
+                                            <p className="mt-3 text-[15px] font-semibold leading-7 text-brand-ink">
+                                                Everything in{" "}
+                                                {plan.tier === "pro" ? "Free" : "Pro"}, and:
+                                            </p>
+                                        )}
+
+                                        {plan.groups.map((group) => (
+                                            <div
+                                                key={group.title}
+                                                // 28px between groups, which is
+                                                // what the comparison table gives
+                                                // its headings; the first sits
+                                                // closer, under the plan name.
+                                                className="mt-7 first:mt-4"
+                                            >
+                                                <p className="text-xs font-semibold uppercase tracking-[1px] text-brand-ink/50">
+                                                    {group.title}
+                                                </p>
+
+                                                <ul className="mt-2 flex flex-col gap-2 text-[15px] leading-7 text-brand-ink">
+                                                    {group.items.map((item) => (
+                                                        <li key={item}>{item}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ))}
                                     </dd>
                                 </div>
                             ))}

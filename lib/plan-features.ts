@@ -25,6 +25,14 @@ type ComparisonRow = Record<PlanTier, Availability> & {
     card?: boolean;
     // How the feature reads in a plan's "plus" list, when the plan adds it.
     plus?: string;
+    // How it reads in a plan's list instead of "Feature: value",
+    // for a value that is a qualifier rather than a number.
+    freeLine?: string;
+    // How it reads in a list when the plan's allowance is exactly one.
+    // "Live offers: 1" is a table cell read aloud; a list wants
+    // English. Only used while the number really is 1, so raising the
+    // limit falls back to "Live offers: 2" rather than lying.
+    one?: string;
 };
 
 // What each plan includes. The features page and the billing page both show
@@ -34,10 +42,10 @@ export const planComparison: ComparisonRow[] = [
     // listing to be in and saying otherwise sells something that does
     // not exist. The page itself is the link-in-bio row below, which
     // is what a business actually gets.
-    { feature: "Live offers", card: true, group: "found", free: String(FREE_LIVE_OFFER_LIMIT), pro: "Unlimited", growth: "Unlimited", plus: "Unlimited live offers" },
+    { feature: "Live offers", one: "One live offer at a time", card: true, group: "found", free: String(FREE_LIVE_OFFER_LIMIT), pro: "Unlimited", growth: "Unlimited", plus: "Unlimited live offers" },
     { feature: "Scan-to-redeem vouchers", card: true, group: "found", free: true, pro: true, growth: true },
-    { feature: "QR posters with scan counts", card: true, group: "found", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
-    { feature: "Team members for your staff", group: "running", free: true, pro: true, growth: true },
+    { feature: "QR posters with scan counts", one: "One QR poster, with its scans counted", card: true, group: "found", free: "1", pro: "Unlimited", growth: "Unlimited", plus: "A QR poster for every spot, with scans compared" },
+    { feature: "Team accounts for your staff", group: "running", free: true, pro: true, growth: true },
     { feature: "Digital stamp card", card: true, group: "back", free: false, pro: true, growth: true, plus: "A digital stamp card, stamped by your staff" },
     // The page opens on every plan, but what it lists is the people
     // on the stamp card, and the card is Pro. On Free it shows a
@@ -58,9 +66,9 @@ export const planComparison: ComparisonRow[] = [
     // told apart from the rest on the How it's going page.
     // Free for the same reason the bio link is: a business with
     // something worth claiming on its page is a page worth visiting.
-    { feature: "Offer templates to start from", group: "found", free: true, pro: true, growth: true },
+    { feature: "Ready-made offer templates", group: "found", free: true, pro: true, growth: true },
     {
-        feature: "Link-in-bio page you arrange", card: true, group: "found",
+        feature: "Your page, customisable", card: true, group: "found",
         free: true,
         pro: true,
         growth: true,
@@ -81,13 +89,6 @@ export const planComparison: ComparisonRow[] = [
         plus: "A welcome when somebody starts your stamp card, and a nudge when it is full",
     },
     {
-        feature: "New offer email to your followers", group: "messages",
-        free: false,
-        pro: true,
-        growth: true,
-        plus: "Your followers emailed every new offer",
-    },
-    {
         feature: "Bring a friend reward", card: true, group: "back",
         free: false,
         pro: true,
@@ -95,11 +96,11 @@ export const planComparison: ComparisonRow[] = [
         plus: "A reward when a customer brings somebody new in",
     },
     {
-        feature: "Welcome, birthday, win-back and nearly-there messages", card: true, group: "messages",
+        feature: "New-follower welcome, birthday, win-back and nearly-there messages", card: true, group: "messages",
         free: false,
         pro: false,
         growth: true,
-        plus: "Welcome, birthday, win-back and one-stamp-to-go emails that run themselves",
+        plus: "A welcome for new followers, plus birthday, win-back and one-stamp-to-go emails that run themselves",
     },
     {
         feature: "Write the words each message sends", group: "messages",
@@ -111,14 +112,15 @@ export const planComparison: ComparisonRow[] = [
     // The report is the proof, and the business that most needs it is
     // the one deciding whether to pay (docs/LAUNCH-FUNNEL.md). What
     // Growth buys is the detail behind it, not the evidence itself.
-    { feature: "Monthly report by email", card: true, group: "knowing", free: "Short", pro: "Short", growth: "Full", plus: "The whole month in your monthly email, every number with last month beside it" },
+    { feature: "Monthly report by email", freeLine: "A short monthly report by email", card: true, group: "knowing", free: "Short", pro: "Short", growth: "Full", plus: "The whole month in your monthly email, every number with last month beside it" },
     // Every plan says when an offer runs; Growth is the voucher
     // itself refusing outside those hours when staff scan it.
-    { feature: "Quiet hours enforced when scanned", card: true, group: "running", free: false, pro: false, growth: true, plus: "Quiet hours: outside an offer's times the voucher won't mark as used" },
+    { feature: "Quiet hours enforced when scanned", card: true, group: "running", free: false, pro: false, growth: true, plus: "A voucher scanned outside an offer's hours won't be marked as used" },
     // The one a stamp card app can't print: it was never there for the
     // first visit.
     {
         feature: "First-time customers and who came back", group: "knowing",
+        freeLine: "How many came for the first time, and how many came back",
         free: "Totals",
         pro: "Totals",
         growth: "Month by month",
@@ -143,7 +145,9 @@ export function freeIncludes() {
         .filter((row) => row.free !== false)
         .map((row) =>
             typeof row.free === "string" && row.free !== "true"
-                ? `${row.feature}: ${row.free}`
+                ? (row.one && row.free === "1"
+                      ? row.one
+                      : (row.freeLine ?? `${row.feature}: ${row.free}`))
                 : row.feature,
         );
 }
@@ -159,6 +163,9 @@ export function freeIncludes() {
 export function planColumns() {
     const say = (row: ComparisonRow, tier: PlanTier) => {
         const value = row[tier];
+
+        if (value === "1" && row.one) return row.one;
+        if (tier === "free" && row.freeLine) return row.freeLine;
 
         return typeof value === "string" && value !== "true"
             ? `${row.feature}: ${value}`
@@ -191,7 +198,11 @@ export function planCardPoints(tier: PlanTier) {
         return rows
             .filter((row) => row.free === true || /^\d+$/.test(String(row.free)))
             .map((row) =>
-                typeof row.free === "string" ? `${row.feature}: ${row.free}` : row.feature,
+                typeof row.free === "string"
+                    ? (row.one && row.free === "1"
+                          ? row.one
+                          : (row.freeLine ?? `${row.feature}: ${row.free}`))
+                    : row.feature,
             );
     }
 
@@ -209,6 +220,9 @@ export function planCardPoints(tier: PlanTier) {
 export function planColumnsGrouped() {
     const say = (row: ComparisonRow, tier: PlanTier) => {
         const value = row[tier];
+
+        if (value === "1" && row.one) return row.one;
+        if (tier === "free" && row.freeLine) return row.freeLine;
 
         return typeof value === "string" && value !== "true"
             ? `${row.feature}: ${value}`
