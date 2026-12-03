@@ -452,7 +452,13 @@ const guides: HelpGuide[] = [
         link: { label: "Open business dashboard", href: "/business/dashboard" },
     },
     {
-        id: "stamp-card",
+        // Not "stamp-card": that is the guide above, about
+        // starting one. Two guides shared the id, so React
+        // drew one of them with a duplicate key and the page
+        // carried two elements with the same DOM id -- which
+        // also meant an anchor to it could only ever reach the
+        // first.
+        id: "stamp-a-card",
         category: "Stamp cards",
         title: "Stamp a customer’s card",
         description: "Add a stamp by scanning their phone.",
