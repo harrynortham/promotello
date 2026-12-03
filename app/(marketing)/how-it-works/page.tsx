@@ -144,7 +144,7 @@ function Part({
 
   return (
     <section
-      className={`mx-auto box-border flex w-full max-w-[1040px] flex-wrap items-stretch gap-7 rounded-[30px] p-[clamp(20px,3vw,36px)] ${t.section}`}
+      className={`mx-auto box-border flex w-full max-w-[1280px] flex-wrap items-stretch gap-7 rounded-[30px] p-[clamp(20px,3vw,36px)] ${t.section}`}
     >
       <div className="flex min-w-0 flex-[1.5_1_380px] flex-col gap-3.5">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -196,7 +196,7 @@ function Section({
 }) {
   return (
     <section
-      className={`mx-auto box-border w-full max-w-[1040px] ${className}`}
+      className={`mx-auto box-border w-full max-w-[1280px] ${className}`}
     >
       {children}
     </section>
@@ -236,7 +236,7 @@ export default function HowItWorksPage() {
   ];
 
   return (
-    <main className="flex flex-col gap-7 bg-brand-ink px-5 pb-10 pt-4 text-brand-paper sm:gap-9 sm:px-[clamp(20px,5vw,64px)] sm:pb-14 sm:pt-5">
+    <main className="flex flex-col gap-7 bg-brand-ink px-6 pb-10 pt-4 text-brand-paper sm:gap-9 sm:pb-14 sm:pt-5">
       {/* Hero */}
       {/* Mockup 166: the heading block moves into a left
                 column with a photograph beside it. Measured off the

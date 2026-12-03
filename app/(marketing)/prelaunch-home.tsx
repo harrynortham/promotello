@@ -169,9 +169,9 @@ export async function PrelaunchHome() {
     ];
 
     return (
-        <main className="flex flex-col gap-[88px] bg-brand-ink px-5 pb-14 pt-5 text-brand-paper sm:px-8 lg:px-16">
+        <main className="flex flex-col gap-[88px] bg-brand-ink px-6 pb-14 pt-5 text-brand-paper">
             {/* Hero */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-10">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-10">
                 <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-[22px]">
                     {founding && (
                         <span
@@ -232,7 +232,7 @@ export async function PrelaunchHome() {
                 four across on a desktop, two by two on a phone, which
                 the flex basis does on its own -- 200px at 1040 wide
                 fits four, 140px at 390 fits two. */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 lg:gap-[18px]">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 lg:gap-[18px]">
                 <h2 className="m-0 font-heading text-[26px] font-extrabold leading-[1.05] tracking-[-0.6px] lg:text-[28px]">
                     Made for the places on your street
                 </h2>
@@ -262,7 +262,7 @@ export async function PrelaunchHome() {
             </section>
 
             {/* Three things, one sign-up */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-[26px]">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-col gap-[26px]">
                 <div className="flex flex-col gap-2.5">
                     <Eyebrow>Three things, one sign-up</Eyebrow>
                     <Heading>Found online. Found on the street. Found again.</Heading>
@@ -295,7 +295,7 @@ export async function PrelaunchHome() {
             </section>
 
             {/* What it counts */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap gap-4">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-wrap gap-4">
                 <div className="flex min-w-0 flex-[1.2_1_380px] flex-col gap-3 rounded-[28px] bg-brand-accent p-[34px] text-brand-ink">
                     <span className="text-[13px] font-semibold uppercase tracking-[1.5px]">
                         See who walked in
@@ -338,7 +338,7 @@ export async function PrelaunchHome() {
             </section>
 
             {/* Three steps */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-col gap-6">
                 <Heading>Three steps. One cuppa.</Heading>
 
                 <ol className="flex flex-wrap gap-4">
@@ -378,7 +378,7 @@ export async function PrelaunchHome() {
             </section>
 
             {/* Two plans, and a line about the third */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-col gap-6">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-col gap-6">
                 <div className="flex flex-col gap-2.5">
                     <Heading>Free to be found. Pro when it pays.</Heading>
 
@@ -505,7 +505,7 @@ export async function PrelaunchHome() {
                 and 165). Wider on a desktop than on a phone: 21:9
                 there, 16:9 here, because a 21:9 strip at 390 is a
                 letterbox with nothing in it. */}
-            <section className="mx-auto w-full max-w-[1040px]">
+            <section className="mx-auto w-full max-w-[1280px]">
                 <Image
                     src="/images/home/09-street.jpg"
                     alt="People walking along a busy shopping street"
@@ -518,7 +518,7 @@ export async function PrelaunchHome() {
             </section>
 
             {/* The last word */}
-            <section className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-5 rounded-[28px] bg-brand-accent p-9 text-brand-ink">
+            <section className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-5 rounded-[28px] bg-brand-accent p-9 text-brand-ink">
                 <Heading className="min-w-0 flex-[1_1_380px] text-brand-ink">
                     Your street is already walking past.
                 </Heading>
@@ -534,7 +534,7 @@ export async function PrelaunchHome() {
 export function PrelaunchLoading() {
     return (
         <main className="bg-brand-ink text-brand-paper">
-            <div className="mx-auto w-full max-w-[1040px] px-5 pb-14 pt-5 sm:px-8 lg:px-16">
+            <div className="mx-auto w-full max-w-[1280px] px-5 pb-14 pt-5 sm:px-8 lg:px-16">
                 <div className="h-[72px] w-3/4 animate-pulse rounded-2xl bg-brand-paper/10" />
                 <div className="mt-[22px] h-16 w-full max-w-[520px] animate-pulse rounded-lg bg-brand-paper/10" />
                 <div className="mt-[22px] h-[52px] w-56 animate-pulse rounded-full bg-brand-paper/10" />

@@ -83,8 +83,8 @@ export function MarketingFooter() {
     const instagram = socialLinks.find((social) => social.network === "instagram");
 
     return (
-        <footer className="mt-auto bg-brand-ink px-5 pb-16 pt-6 text-brand-paper print:hidden">
-            <div className="mx-auto max-w-[1120px]">
+        <footer className="mt-auto bg-brand-ink px-6 pb-16 pt-6 text-brand-paper print:hidden">
+            <div className="mx-auto w-full max-w-[1280px]">
                 <div className="flex flex-col gap-11 border-t-2 border-[#3A3731] pt-12">
                     <div className="flex flex-wrap gap-x-8 gap-y-10">
                         <div className="flex min-w-0 flex-[2_1_280px] flex-col items-start gap-4">

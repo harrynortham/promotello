@@ -114,7 +114,7 @@ export default async function FeaturesPage() {
 
     return (
         <main className="bg-brand-ink text-brand-paper">
-            <div className="mx-auto max-w-[1120px] px-5 pb-16 pt-6">
+            <div className="mx-auto w-full max-w-[1328px] px-6 pb-16 pt-6">
                 <Section>
                     <span className="inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[1.5px] text-brand-on-accent">
                         Features
