@@ -90,27 +90,34 @@ test("admins can browse every business and open one", async ({ browser }) => {
         // Ours are hidden until you ask for them.
         await expect(page.getByLabel("Hide samples")).toBeChecked();
         await page.getByLabel("Hide samples").uncheck();
-        await expect(page.getByRole("button", { name: "Open", exact: true }).first()).toBeVisible();
+        await expect(page.locator("tbody tr").first()).toBeVisible();
 
         // Filtering by a status nobody has leaves nothing behind. The
         // select became the tabs it duplicated.
         await page.getByRole("button", { name: "Taken down" }).click();
         await expect(
-            page.getByText("No businesses found").or(page.getByRole("button", { name: "Open", exact: true }).first()),
+            page.getByText("No businesses found").or(page.locator("tbody tr").first()),
         ).toBeVisible();
 
         // Back to every business: the filter above may have left none on
         // screen, which is the point of that assertion.
         await page.getByRole("button", { name: "All" }).click();
-        await expect(page.getByRole("button", { name: "Open", exact: true }).first()).toBeVisible();
+        await expect(page.locator("tbody tr").first()).toBeVisible();
 
         // A reviewer has to be able to see what they are approving, and a
         // business waiting for review has no public page yet — an admin
         // sees it as a preview.
-        // Rendered as a link styled as a button, which Base UI gives
-        // role="button".
-        const profile = page.getByRole("button", { name: /View full profile/ }).first();
-        await expect(profile).toHaveAttribute("href", /^\/businesses\//);
+        // Both live in the row's own menu now: "Open their page" is
+        // the public one, "View full profile" is ours.
+        await page
+            .locator("tbody tr")
+            .first()
+            .getByRole("button", { name: /More for/ })
+            .click();
+
+        await expect(
+            page.getByRole("link", { name: "View full profile" }).first(),
+        ).toHaveAttribute("href", /^\/admin\/businesses\//);
 
         await page.goto(`/admin/businesses/${businessId}`);
         await expect(page.getByRole("heading", { name: "E2E Test Business", level: 1 })).toBeVisible();
@@ -202,9 +209,15 @@ test("an offer can't be approved before its business", async ({ browser }) => {
         // to read is the edits. Anything newly made is under "All
         // offers".
         await page.getByRole("button", { name: "All offers" }).click();
-        const card = page.locator('[data-slot="card"]', { hasText: title });
-        await expect(card.getByText("Approve the business first")).toBeVisible({ timeout: 15_000 });
-        await expect(card.getByRole("button", { name: "Approve" })).toBeDisabled();
+        const card = page.locator("tbody tr", { hasText: title });
+        await card.getByRole("button", { name: /More for/ }).click();
+
+        // The press says why it cannot be pressed, rather than being a
+        // dead end with no reason given.
+        await expect(
+            card.getByRole("button", { name: "Approve the business first" }),
+        ).toBeDisabled({ timeout: 15_000 });
+
         // Turning it down never needs the business approved first.
         await expect(card.getByRole("button", { name: "Reject" })).toBeEnabled();
 
@@ -347,14 +360,17 @@ test("the offer queue opens an offer in full, and a page of its history", async 
         // offers".
         await page.getByRole("button", { name: "All offers" }).click();
 
-        const card = page.locator('[data-slot="card"]', { hasText: title });
+        const card = page.locator("tbody tr", { hasText: title });
         await expect(card).toBeVisible({ timeout: 15_000 });
 
         // A row is for choosing which offer to open: no photographs in it.
         await expect(card.locator("img")).toHaveCount(0);
 
         // The whole offer, without leaving the queue.
-        await card.getByRole("button", { name: "View offer" }).click();
+        // Reading it is behind the row's own menu now, and called
+        // what it does.
+        await card.getByRole("button", { name: /More for/ }).click();
+        await card.getByRole("button", { name: "Read it" }).click();
         const dialog = page.getByRole("dialog");
         await expect(dialog.getByRole("heading", { name: title })).toBeVisible();
         await expect(dialog.getByText("Every cocktail on the list, Monday to Thursday.")).toBeVisible();
@@ -365,9 +381,9 @@ test("the offer queue opens an offer in full, and a page of its history", async 
         await page.keyboard.press("Escape");
         await expect(dialog).toBeHidden();
 
-        // And everything we hold about it.
-        // A Button rendering a Link is an <a role="button">, not a link.
-        await card.getByRole("button", { name: "Open", exact: true }).click();
+        // And everything we hold about it. The row links by name;
+        // the rest is behind its own menu.
+        await card.getByRole("link", { name: title }).click();
         await page.waitForURL(`**/admin/offers/${offerId}`);
         await expect(page.getByRole("heading", { name: title })).toBeVisible();
         await expect(page.getByText("Claimed", { exact: true })).toBeVisible();
@@ -405,7 +421,7 @@ test("the offer catalogue filters by status", async ({ browser }) => {
 
         // The rows themselves: the filter panel above them is a card
         // too, and its status menu lists every word we are checking for.
-        const rows = page.locator('section [data-slot="card"]');
+        const rows = page.locator("tbody tr");
         await expect(rows.filter({ hasText: "Live" }).first()).toBeVisible({ timeout: 15_000 });
         await expect(rows.filter({ hasText: "Waiting" })).toHaveCount(0);
     } finally {
@@ -662,7 +678,7 @@ test("choosing a tab and a status straight after each other shows the offers", a
 
         await expect(page.getByText("No offers found")).toHaveCount(0, { timeout: 15_000 });
         await expect(
-            page.locator('section [data-slot="card"]').filter({ hasText: "Live" }).first(),
+            page.locator("tbody tr").filter({ hasText: "Live" }).first(),
         ).toBeVisible();
 
         // And the filter the page is showing is the one it answered.
