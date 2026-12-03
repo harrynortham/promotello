@@ -27,6 +27,9 @@ import {
     type BusinessLocation,
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
+import { LinkAndColourStep } from "./step-link-colour";
+import { PreviewFrame, SetupFrame } from "../setup-frame";
+import { SetupPreview, initialsOf } from "../setup-preview";
 import { recordAddressSaved } from "./actions";
 import { trackStep } from "./track";
 
@@ -80,6 +83,10 @@ export function SetupFlow({
     // What the page looks like as they fill it in. It starts as whatever
     // is saved — for a page we built, that is already most of it.
     const [draft, setDraft] = useState<SetupDraft>(page);
+    // What the preview paints with while they are still tapping
+    // swatches. The draft is the page's own shape and carries no
+    // accent, so this is its own piece of state.
+    const [previewColour, setPreviewColour] = useState<string | null>(accent);
     const [done, setDone] = useState<SetupStepId[]>(steps.filter((step) => step.done).map((step) => step.id));
 
     // Which step they are on lives in the address bar, not in here: the
@@ -185,6 +192,47 @@ export function SetupFlow({
         viewed.current = active;
         trackStep(businessId, active, "step_viewed");
     }, [businessId, active]);
+
+    // Mockups 173 and 181: the link and the colour are one screen
+    // now, in the new setup frame. The steps below it are still the
+    // old ones in the old shell while they are rebuilt -- so this is
+    // a seam, not the finished flow.
+    if (!finished && (active === "handle" || active === "colour")) {
+        return (
+            <SetupFrame
+                step={2}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            initials={initialsOf(businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <LinkAndColourStep
+                    businessId={businessId}
+                    handle={handle}
+                    accent={accent}
+                    onColour={setPreviewColour}
+                    onSaved={() => {
+                        // Both halves at once: the screen saved them
+                        // together, so the list hears about them
+                        // together.
+                        setDone((current) =>
+                            current.includes("colour") ? current : [...current, "handle", "colour"],
+                        );
+                        completed("colour");
+                    }}
+                    back="/business/setup/new"
+                />
+            </SetupFrame>
+        );
+    }
 
     return (
         <SetupShell

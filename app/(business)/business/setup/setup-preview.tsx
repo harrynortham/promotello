@@ -30,6 +30,7 @@ export function SetupPreview({
     where,
     initials,
     colour = "#151412",
+    handle,
 }: {
     name: string;
     kind: string | null;
@@ -38,6 +39,8 @@ export function SetupPreview({
     where?: string | null;
     initials: string;
     colour?: string;
+    // Shown under the card once they have one (mockup 173).
+    handle?: string | null;
 }) {
     return (
         <div className="w-full max-w-[300px]">
@@ -83,6 +86,14 @@ export function SetupPreview({
                     <Placeholder>Your hours and how to find you</Placeholder>
                 )}
             </div>
+
+            {handle && (
+                <span className="mt-4 flex justify-center">
+                    <span className="rounded-full bg-[#151412] px-3.5 py-2 font-mono text-[13px] font-semibold text-[#D9D4C8]">
+                        promotello.com/@{handle}
+                    </span>
+                </span>
+            )}
         </div>
     );
 }
