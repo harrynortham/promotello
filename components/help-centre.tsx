@@ -323,22 +323,22 @@ export default function HelpCentre({
                                             <details
                                                 key={guide.id}
                                                 id={guide.id}
-                                                className="group scroll-mt-28 rounded-2xl border bg-card text-card-foreground"
+                                                className="group scroll-mt-28 rounded-[22px] bg-brand-paper text-brand-ink"
                                             >
                                                 <summary className="flex cursor-pointer list-none items-start justify-between gap-5 rounded-2xl p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6 [&::-webkit-details-marker]:hidden">
                                                     <span>
-                                                        <span className="block font-semibold leading-7">
+                                                        <span className="block font-heading text-[19px] font-extrabold leading-7">
                                                             {guide.title}
                                                         </span>
 
-                                                        <span className="mt-1 block text-sm leading-6 text-muted-foreground">
+                                                        <span className="mt-1 block text-sm leading-6 text-brand-ink/70">
                                                             {guide.description}
                                                         </span>
                                                     </span>
 
                                                     <span
                                                         aria-hidden="true"
-                                                        className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted"
+                                                        className="mt-1 flex size-6 shrink-0 items-center justify-center font-heading text-2xl font-extrabold leading-none text-brand-ink"
                                                     >
                                                         <span className="group-open:hidden">
                                                             +
@@ -414,42 +414,45 @@ export default function HelpCentre({
                     </div>
                 )}
 
-                <section className="mt-14 rounded-3xl bg-[#E8E2D3] px-6 py-10 text-center sm:px-10">
-                    <h2 className="font-heading text-4xl font-extrabold tracking-tight text-brand-ink">
-                        Can&apos;t find it?
-                    </h2>
+                {/* Another info message: nothing is wrong, nothing
+                    is theirs to fix, it is worth saying. Drawn by
+                    Alert like every other message rather than as a
+                    panel of its own. */}
+                <Alert kind="info" className="mt-14">
+                    <AlertTitle>Can&apos;t find it?</AlertTitle>
 
-                    <p className="mx-auto mt-3 max-w-xl leading-7 text-brand-ink/70">
-                        Tell us what you were trying to do and what happened.
-                        Please don’t send passwords, payment details, or
-                        redemption codes.
-                    </p>
+                    <AlertDescription>
+                        Tell us what you were trying to do and what happened. Please
+                        don&rsquo;t send passwords, payment details, or redemption codes.
+                    </AlertDescription>
 
-                    <Button
-                        render={<Link href={contactHref} />}
-                        nativeButton={false}
-                        className="mt-6"
-                    >
-                        Contact support
-                        <FiArrowRight aria-hidden="true" />
-                    </Button>
+                    <AlertAction>
+                        <Link href={contactHref}>
+                            Contact support
+                            <FiArrowRight aria-hidden="true" />
+                        </Link>
+                    </AlertAction>
 
-                    <p className="mt-4 text-sm text-brand-ink/70">
+                    {/* The two ways out that were under the old panel.
+                        Dropping them with it would have taken the
+                        email address and the other help centre off
+                        the page. */}
+                    <p className="mt-4 text-sm">
                         Or email{" "}
-                        <a href={`mailto:${company.supportEmail}`} className="font-medium underline underline-offset-4">
+                        <a
+                            href={`mailto:${company.supportEmail}`}
+                            className="font-medium underline underline-offset-4"
+                        >
                             {company.supportEmail}
                         </a>
                     </p>
 
-                    <p className="mt-6 text-sm text-brand-ink/65">
-                        <Link
-                            href={alternateHref}
-                            className="font-medium underline underline-offset-4"
-                        >
+                    <p className="mt-2 text-sm">
+                        <Link href={alternateHref} className="font-medium underline underline-offset-4">
                             {alternateLabel}
                         </Link>
                     </p>
-                </section>
+                </Alert>
                 </div>
             </div>
         </main>
