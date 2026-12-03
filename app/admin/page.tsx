@@ -1,412 +1,503 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
-import { Suspense, type ReactNode } from "react";
-import {
-    FiAlertTriangle,
-    FiArrowRight,
-    FiBriefcase,
-    FiGift,
-} from "react-icons/fi";
 
-import { DailyBars } from "@/components/daily-bars";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPlanPriceIds, type PlanKey } from "@/lib/billing";
+import { monthlyRecurringRevenue } from "@/lib/admin-revenue";
+import { dueColumns, toDueLeads, WAITING_STAGES } from "@/lib/sales-due";
+import { dueToday, STAGE_LABELS } from "@/lib/sales-pipeline";
 import { createClient } from "@/utils/supabase/server";
 
-type Change = { current: number; previous: number };
+export const metadata: Metadata = { title: "Today" };
 
-type PlatformMetrics = {
-    generated_at: string;
-    businesses: { approved: number; pending: number; new: number; new_previous: number };
-    pending_offers: number;
-    open_billing_alerts: number;
-    subscriptions: {
-        trialing: number;
-        active: number;
-        past_due: number;
-        paying_price_ids: (string | null)[];
-        canceled: number;
-        // Trials that have run their course, and how many went on to pay.
-        trials_finished?: number;
-        trials_converted?: number;
-    };
-    weekly_active: { paid_active: number; paid_total: number; all_active: number };
-    customers: {
-        accounts: number;
-        new: number;
-        new_previous: number;
-        followers: number;
-        stamp_card_holders: number;
-        visitors: number;
-        repeat_visitors: number;
-        cross_visitors: number;
-    };
-    activity: Partial<
-        Record<"claims" | "used" | "stamps" | "qr_scans" | "page_views" | "review_clicks" | "follows", Change>
-    >;
-    daily: { day: string; signups: number; claims: number; visits: number }[];
-    top_businesses: { id: string; name: string; visits: number; claims: number; views: number; pro: boolean }[];
-};
+// Today: what is waiting, and the one press that starts it.
+//
+// The admin opened on a wall of figures, which answered "how is it
+// going" when the question on arriving is "what do I do". The figures
+// are at /admin/numbers now, with a tile here that links to them.
 
-// Monthly value of each plan in pounds; yearly is spread over 12 months.
-const monthlyValue: Record<PlanKey, number> = {
-    pro_founding_monthly: 19,
-    pro_monthly: 24,
-    pro_yearly: 20,
-    growth_monthly: 39,
-    growth_yearly: 32.5,
-};
+const pounds = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    maximumFractionDigits: 0,
+});
 
-// Targets from the roadmap (end of Phase 2).
-const targets = { weeklyActive: 70, repeatRate: 35, crossVisits: 15, churn: 5, trialToPaid: 40 };
+// The five stages the board is read by, out of the twelve it has.
+const PIPELINE: { key: string; label: string }[] = [
+    { key: "new", label: "New" },
+    { key: "emailable", label: STAGE_LABELS.emailable ?? "Company checked" },
+    { key: "emailed", label: STAGE_LABELS.emailed ?? "Emailed" },
+    { key: "followed_up", label: STAGE_LABELS.followed_up ?? "Followed up" },
+    { key: "claimed", label: STAGE_LABELS.claimed ?? "Claimed" },
+];
 
-const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
-
-function percent(part: number, whole: number) {
-    return whole > 0 ? Math.round((part / whole) * 100) : null;
-}
-
-async function monthlyRecurringRevenue(priceIds: (string | null)[]) {
-    if (priceIds.length === 0) return 0;
-
-    try {
-        const planByPrice = Object.fromEntries(
-            Object.entries(await getPlanPriceIds()).map(([plan, priceId]) => [priceId, plan as PlanKey]),
-        );
-
-        return priceIds.reduce((total, priceId) => {
-            const plan = priceId ? planByPrice[priceId] : undefined;
-            return total + (plan ? monthlyValue[plan] : monthlyValue.pro_monthly);
-        }, 0);
-    } catch {
-        return null;
-    }
-}
-
-function ChangeLabel({ metric }: { metric: Change }) {
-    if (metric.previous === 0) {
-        return <span className="text-brand-ink/65">{metric.current > 0 ? "New this period" : "None yet"}</span>;
-    }
-
-    const change = Math.round(((metric.current - metric.previous) / metric.previous) * 100);
-
-    return (
-        <span className={change > 0 ? "text-emerald-700" : "text-brand-ink/70"}>
-            {change > 0 ? "▲" : change < 0 ? "▼" : ""} {Math.abs(change)}%{" "}
-            <span className="text-brand-ink/65">vs previous 30 days</span>
-        </span>
-    );
-}
-
-// "4 signed up in 30 days (2 before)": new sign-ups, which may not be live yet.
-function SignupsLabel({ current, previous, noun }: { current: number; previous: number; noun: string }) {
-    return (
-        <span>
-            {current} {noun} in 30 days
-            <span className="text-brand-ink/65"> · {previous} the 30 days before</span>
-        </span>
-    );
-}
-
-function Stat({
-    label,
-    value,
+function Card({
+    title,
+    action,
     children,
 }: {
-    label: string;
-    value: ReactNode;
-    children?: ReactNode;
+    title?: string;
+    action?: React.ReactNode;
+    children: React.ReactNode;
 }) {
     return (
-        <div role="group" aria-label={label} className="rounded-xl border border-brand-ink/10 bg-white p-5">
-            <p className="text-sm font-medium text-brand-ink/70">{label}</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
-            {children && <div className="mt-1 text-xs text-brand-ink/70">{children}</div>}
-        </div>
-    );
-}
+        <section className="rounded-[20px] border border-[#E5DFD2] bg-white p-5 sm:p-6">
+            {title && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="font-heading text-[22px] font-extrabold tracking-[-0.3px]">
+                        {title}
+                    </h2>
 
-function RateTarget({ label, rate, target, detail }: { label: string; rate: number | null; target: number; detail: string }) {
-    return (
-        <div role="group" aria-label={label} className="rounded-xl border border-brand-ink/10 bg-white p-5">
-            <div className="flex items-baseline justify-between gap-3">
-                <p className="text-sm font-medium text-brand-ink/70">{label}</p>
-                <p className="text-xs text-brand-ink/65">Target {target}%</p>
-            </div>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{rate === null ? "–" : `${rate}%`}</p>
-            <Progress value={Math.min(rate ?? 0, 100)} className="mt-3 h-1.5" />
-            <p className="mt-2 text-xs text-brand-ink/70">{detail}</p>
-        </div>
-    );
-}
+                    {action}
+                </div>
+            )}
 
-function AttentionLink({ href, icon, count, label }: { href: string; icon: ReactNode; count: number; label: string }) {
-    return (
-        <Link
-            href={href}
-            className="group flex items-center gap-4 rounded-xl border border-brand-ink/10 bg-white p-4 transition-colors hover:border-brand-accent-text/40"
-        >
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${count > 0 ? "bg-brand-accent/10 text-brand-accent-text" : "bg-brand-ink/5 text-brand-ink/65"}`}>
-                {icon}
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className="block text-2xl font-semibold tabular-nums">{count}</span>
-                <span className="block text-sm text-brand-ink/70">{label}</span>
-            </span>
-            <FiArrowRight aria-hidden="true" className="text-brand-ink/30 transition-colors group-hover:text-brand-accent-text" />
-        </Link>
-    );
-}
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-    return (
-        <section className="mt-10">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {description && <p className="mt-1 text-sm text-brand-ink/70">{description}</p>}
-            <div className="mt-4">{children}</div>
+            {children}
         </section>
     );
 }
 
-function OverviewLoading() {
+// The count beside a job. Lime where there is something to do and
+// paper where there is not, so a glance down the column is the
+// answer rather than five numbers to read.
+function CountTile({ value }: { value: number }) {
     return (
-        <div role="status" aria-label="Loading overview" className="space-y-6">
-            <Skeleton className="h-9 w-48" />
-            <div className="grid gap-4 sm:grid-cols-3">
-                {[1, 2, 3].map((item) => (
-                    <Skeleton key={item} className="h-24 rounded-xl" />
-                ))}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[1, 2, 3, 4].map((item) => (
-                    <Skeleton key={item} className="h-28 rounded-xl" />
-                ))}
-            </div>
-            <Skeleton className="h-64 rounded-2xl" />
+        <span
+            aria-hidden="true"
+            className={`flex size-11 shrink-0 items-center justify-center rounded-xl font-heading text-[18px] font-extrabold ${
+                value > 0 ? "bg-brand-accent text-brand-on-accent" : "bg-brand-paper text-[#5C574E]"
+            }`}
+        >
+            {value}
+        </span>
+    );
+}
+
+function Job({
+    count,
+    title,
+    why,
+    action,
+}: {
+    count: number;
+    title: string;
+    why: string;
+    action?: { label: string; href: string };
+}) {
+    const waiting = count > 0;
+
+    return (
+        <li className="flex items-center gap-4 border-b border-[#EEE9DD] py-4 last:border-0">
+            <CountTile value={count} />
+
+            <span className="min-w-0 flex-1">
+                <span
+                    className={`block text-[16px] font-semibold ${waiting ? "" : "text-[#5C574E]"}`}
+                >
+                    {title}
+                </span>
+
+                <span className="mt-0.5 block text-[15px] text-[#4A463E]">{why}</span>
+            </span>
+
+            {/* Nothing to press on a job with nothing in it: a row of
+                buttons that all lead to empty lists is noise. */}
+            {waiting && action && (
+                <Link
+                    href={action.href}
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-xl border-[1.5px] border-brand-ink px-4 text-[15px] font-semibold"
+                >
+                    {action.label}
+                </Link>
+            )}
+        </li>
+    );
+}
+
+function Tile({ label, value, note }: { label: string; value: string; note: string }) {
+    return (
+        <div className="rounded-2xl bg-brand-paper p-4">
+            <p className="text-[13px] text-[#5C574E]">{label}</p>
+
+            <p className="mt-1 font-heading text-[26px] font-extrabold leading-none tracking-[-0.5px]">
+                {value}
+            </p>
+
+            <p className="mt-1.5 text-[13px] text-[#5C574E]">{note}</p>
         </div>
     );
 }
 
-async function OverviewContent() {
+function TodayLoading() {
+    // The page's own shape: header, then the two columns it lands in.
+    return (
+        <div role="status" aria-label="Loading" className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="mt-2 h-11 w-52" />
+                    <Skeleton className="mt-2 h-5 w-72 max-w-full" />
+                </div>
+
+                <div className="flex gap-2.5">
+                    <Skeleton className="h-11 w-[260px] max-w-full rounded-xl" />
+                    <Skeleton className="h-11 w-28 rounded-xl" />
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+                <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-6">
+                    <Skeleton className="h-[360px] rounded-[20px]" />
+                    <Skeleton className="h-[260px] rounded-[20px]" />
+                </div>
+
+                <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-6">
+                    <Skeleton className="h-[320px] rounded-[20px]" />
+                    <Skeleton className="h-[150px] rounded-[20px]" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+async function TodayContent() {
     await connection();
-
     const supabase = await createClient();
-    const { data, error } = await supabase.rpc("platform_metrics");
 
-    if (error || !data) {
+    const [
+        { data: metricsData },
+        { count: edits },
+        { count: feedback },
+        { data: waitingRows },
+        { data: stageRows },
+    ] = await Promise.all([
+            supabase.rpc("platform_metrics"),
+            supabase
+                .from("business_edits")
+                .select("id", { count: "exact", head: true })
+                .is("reviewed_at", null),
+            supabase
+                .from("business_feedback")
+                .select("id", { count: "exact", head: true })
+                .is("read_at", null),
+            supabase.from("leads").select(dueColumns).in("stage", WAITING_STAGES),
+            supabase.from("leads").select("stage"),
+        ]);
+
+    if (!metricsData) {
         return (
             <Alert kind="error">
-                <AlertTitle>We couldn&apos;t load the overview</AlertTitle>
-                <AlertDescription>Please refresh the page and try again.</AlertDescription>
+                <AlertTitle>The numbers didn&apos;t load</AlertTitle>
+
+                <AlertDescription>
+                    Reload the page. If it keeps happening, platform_metrics is the thing to
+                    look at.
+                </AlertDescription>
             </Alert>
         );
     }
 
-    const metrics = data as PlatformMetrics;
-    const { businesses, subscriptions, weekly_active: weekly, customers, activity } = metrics;
-    const paying = subscriptions.active + subscriptions.past_due;
-    const mrr = await monthlyRecurringRevenue(subscriptions.paying_price_ids);
-    const churn = percent(subscriptions.canceled, paying + subscriptions.canceled);
-    const needsAttention = businesses.pending + metrics.pending_offers + metrics.open_billing_alerts;
-    const empty: Change = { current: 0, previous: 0 };
+    const metrics = metricsData as {
+        businesses: { approved: number; pending: number };
+        pending_offers: number;
+        open_billing_alerts: number;
+        subscriptions: { trialing: number; active: number; past_due: number; paying_price_ids: (string | null)[] };
+        weekly_active: { paid_active: number; paid_total: number };
+        activity: Partial<Record<"qr_scans" | "page_views", { current: number }>>;
+        top_businesses: { id: string; name: string; visits: number; claims: number; views: number }[];
+    };
+
+    const due = dueToday(toDueLeads(waitingRows ?? []), new Date());
+    const review = metrics.businesses.pending + metrics.pending_offers + (edits ?? 0);
+    const billing = metrics.open_billing_alerts;
+    const newFeedback = feedback ?? 0;
+
+    const waiting =
+        due.followUp.length + due.letter.length + review + billing + newFeedback;
+
+    // Named leads rather than a number: "two follow-ups" is a chore,
+    // "Pizzarova and The Cosy Corner" is a person to write to.
+    const names = (leads: { name: string }[]) => {
+        const first = leads.slice(0, 2).map((lead) => lead.name);
+        const rest = leads.length - first.length;
+
+        return rest > 0 ? `${first.join(", ")} and ${rest} more` : first.join(" and ");
+    };
+
+    const stages = Object.fromEntries(
+        PIPELINE.map((stage) => [
+            stage.key,
+            (stageRows ?? []).filter((row) => (row as { stage: string }).stage === stage.key)
+                .length,
+        ]),
+    ) as Record<string, number>;
+
+    const most = Math.max(1, ...Object.values(stages));
+
+    const mrrPrices = metrics.subscriptions.paying_price_ids ?? [];
+    const paying = metrics.subscriptions.active + metrics.subscriptions.past_due;
+
+    // The same sum /admin/numbers prints, from the same function:
+    // which plan each price belongs to decides what it is worth, and
+    // guessing Pro here would have quietly overstated a Growth month
+    // and understated a yearly one.
+    const mrr = await monthlyRecurringRevenue(mrrPrices);
+
+    const today = new Intl.DateTimeFormat("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "Europe/London",
+    }).format(new Date());
+
+    const top = metrics.top_businesses?.[0];
 
     return (
-        <div>
-            <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Overview</h1>
-                    <p className="mt-2 text-brand-ink/65">
-                        How Promotello is doing. Activity covers the last 30 days; sample businesses are left out.
+        <div className="flex flex-col gap-6">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-[15px] text-[#5C574E]">{today}</p>
+
+                    <h1 className="mt-1 font-heading text-[44px] font-extrabold leading-none tracking-[-1.2px]">
+                        Today
+                    </h1>
+
+                    <p className="mt-2 text-[16px] text-[#4A463E]">
+                        {waiting === 0
+                            ? "Nothing is waiting."
+                            : `${waiting} ${waiting === 1 ? "thing is" : "things are"} waiting.`}
                     </p>
                 </div>
-                <p className="text-xs text-brand-ink/65">
-                    Updated{" "}
-                    {new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "Europe/London" }).format(
-                        new Date(metrics.generated_at),
-                    )}
-                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                    {/* A stub: it hands the words to the businesses
+                        search, which is the only search there is. */}
+                    <form action="/admin/businesses" className="flex">
+                        <label htmlFor="admin-search" className="sr-only">
+                            Find a business, lead or offer
+                        </label>
+
+                        <input
+                            id="admin-search"
+                            name="q"
+                            type="search"
+                            placeholder="Find a business, lead or offer"
+                            className="h-11 w-[260px] max-w-full rounded-xl border border-[#E5DFD2] bg-white px-4 text-[15px] placeholder:text-[#5C574E]"
+                        />
+                    </form>
+
+                    <Link
+                        href="/admin/sales/new"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-ink px-4 text-[15px] font-semibold text-white"
+                    >
+                        Add a lead
+                    </Link>
+                </div>
             </header>
 
-            <Section title="Needs attention">
-                {needsAttention === 0 ? (
-                    <Alert kind="info">
-<AlertTitle>All caught up</AlertTitle>
-                        <AlertDescription>No businesses, offers or billing alerts are waiting.</AlertDescription>
-                    </Alert>
-                ) : (
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <AttentionLink href="/admin/businesses" icon={<FiBriefcase />} count={businesses.pending} label="Businesses to review" />
-                        <AttentionLink href="/admin/offers" icon={<FiGift />} count={metrics.pending_offers} label="Offers to review" />
-                        <AttentionLink href="/admin/billing" icon={<FiAlertTriangle />} count={metrics.open_billing_alerts} label="Billing alerts" />
-                    </div>
-                )}
-            </Section>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+                <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                    <Card title="To do">
+                        {waiting === 0 ? (
+                            <Alert kind="info">
+                                <AlertTitle>All caught up</AlertTitle>
 
-            <Section title="Revenue" description="Paying means active or past due; trials aren't counted until they pay.">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Stat label="Monthly recurring revenue" value={mrr === null ? "–" : pounds.format(mrr)}>
-                        {mrr === null ? "Couldn't reach Stripe for prices" : "Yearly plans counted per month"}
-                    </Stat>
-                    <Stat label="Paying businesses" value={paying}>
-                        {subscriptions.past_due > 0 ? `${subscriptions.past_due} past due` : "None past due"}
-                    </Stat>
-                    <Stat label="On free trial" value={subscriptions.trialing} />
-                    {/* The number the whole free trial is a bet on. It
-                        only means something once a trial has finished,
-                        so it reads as – until one has. */}
-                    <RateTarget
-                        label="Trial to paid"
-                        rate={percent(subscriptions.trials_converted ?? 0, subscriptions.trials_finished ?? 0)}
-                        target={targets.trialToPaid}
-                        detail={
-                            (subscriptions.trials_finished ?? 0) === 0
-                                ? "No trial has finished yet"
-                                : `${subscriptions.trials_converted ?? 0} of ${subscriptions.trials_finished} finished trials went on to pay`
+                                <AlertDescription>
+                                    No follow-ups, nothing to review, no letters, no billing
+                                    alerts and no new feedback.
+                                </AlertDescription>
+                            </Alert>
+                        ) : (
+                            <ul className="m-0 flex list-none flex-col p-0">
+                                <Job
+                                    count={due.followUp.length}
+                                    title="Follow up"
+                                    why={
+                                        due.followUp.length
+                                            ? names(due.followUp)
+                                            : "Nobody is due a follow-up."
+                                    }
+                                    action={
+                                        due.followUp[0]
+                                            ? {
+                                                  label: `Start with ${due.followUp[0].name}`,
+                                                  href: `/admin/sales/${due.followUp[0].id}`,
+                                              }
+                                            : undefined
+                                    }
+                                />
+
+                                <Job
+                                    count={review}
+                                    title="Review businesses and offers"
+                                    why={
+                                        review
+                                            ? `${metrics.businesses.pending} businesses, ${metrics.pending_offers} offers, ${edits ?? 0} edits`
+                                            : "Nothing is waiting to be read."
+                                    }
+                                    action={{ label: "Review", href: "/admin/review" }}
+                                />
+
+                                <Job
+                                    count={due.letter.length}
+                                    title="Post a letter"
+                                    why={
+                                        due.letter.length
+                                            ? names(due.letter)
+                                            : "No letters are due."
+                                    }
+                                    action={
+                                        due.letter[0]
+                                            ? {
+                                                  label: "Print the letter",
+                                                  href: `/admin/sales/${due.letter[0].id}`,
+                                              }
+                                            : undefined
+                                    }
+                                />
+
+                                <Job
+                                    count={billing}
+                                    title="Billing alerts"
+                                    why={
+                                        billing
+                                            ? "A payment needs looking at."
+                                            : "No payments need looking at."
+                                    }
+                                    action={{ label: "Open billing", href: "/admin/billing" }}
+                                />
+
+                                <Job
+                                    count={newFeedback}
+                                    title="New feedback"
+                                    why={
+                                        newFeedback
+                                            ? "Somebody has written in."
+                                            : "Nothing new has come in."
+                                    }
+                                    action={{ label: "Read it", href: "/admin/feedback" }}
+                                />
+                            </ul>
+                        )}
+                    </Card>
+                </div>
+
+                {/* Second on a phone, beside the list on a desktop. */}
+                {/* Under To do on a desktop, last on a phone. */}
+                <div className="order-3 min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
+                    <Card
+                        title="Pipeline"
+                        action={
+                            <Link
+                                href="/admin/sales"
+                                className="text-[15px] font-semibold underline"
+                            >
+                                Open the pipeline
+                            </Link>
                         }
-                    />
-                    <Stat label="Cancelled" value={subscriptions.canceled}>
-                        {churn === null ? "Last 30 days" : `${churn}% churn · target under ${targets.churn}%`}
-                    </Stat>
-                </div>
-            </Section>
+                    >
+                        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                            {PIPELINE.map((stage) => (
+                                <li key={stage.key} className="flex items-center gap-4">
+                                    <span className="w-[130px] shrink-0 text-[15px] text-[#4A463E]">
+                                        {stage.label}
+                                    </span>
 
-            <Section
-                title="Engagement"
-                description="A business is active when it stamps a card or a voucher is used there."
-            >
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <RateTarget
-                        label="Weekly active businesses"
-                        rate={percent(weekly.paid_active, weekly.paid_total)}
-                        target={targets.weeklyActive}
-                        detail={`${weekly.paid_active} of ${weekly.paid_total} on Pro or trial this week · ${weekly.all_active} active overall`}
-                    />
-                    <RateTarget
-                        label="Repeat visit rate"
-                        rate={percent(customers.repeat_visitors, customers.visitors)}
-                        target={targets.repeatRate}
-                        detail={`${customers.repeat_visitors} of ${customers.visitors} visiting customers came back`}
-                    />
-                    <RateTarget
-                        label="Cross-visits"
-                        rate={percent(customers.cross_visitors, customers.visitors)}
-                        target={targets.crossVisits}
-                        detail={`${customers.cross_visitors} customers visited 2+ businesses`}
-                    />
-                </div>
-            </Section>
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-2.5 min-w-0 flex-1 rounded-full bg-brand-paper"
+                                    >
+                                        <span
+                                            className="block h-2.5 rounded-full bg-brand-ink"
+                                            style={{
+                                                width: `${Math.round((stages[stage.key] / most) * 100)}%`,
+                                            }}
+                                        />
+                                    </span>
 
-            <Section title="Businesses and customers">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Stat label="Live businesses" value={businesses.approved}>
-                        <SignupsLabel current={businesses.new} previous={businesses.new_previous} noun="signed up" />
-                    </Stat>
-                    <Stat label="Accounts" value={customers.accounts}>
-                        <SignupsLabel current={customers.new} previous={customers.new_previous} noun="joined" />
-                    </Stat>
-                    <Stat label="Following a business" value={customers.followers} />
-                    <Stat label="Holding a stamp card" value={customers.stamp_card_holders} />
-                </div>
-            </Section>
-
-            <Section title="Activity" description="Last 30 days compared with the 30 days before.">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Stat label="Page views" value={(activity.page_views ?? empty).current}>
-                        <ChangeLabel metric={activity.page_views ?? empty} />
-                    </Stat>
-                    <Stat label="Vouchers claimed" value={(activity.claims ?? empty).current}>
-                        <ChangeLabel metric={activity.claims ?? empty} />
-                    </Stat>
-                    <Stat label="Vouchers used" value={(activity.used ?? empty).current}>
-                        <ChangeLabel metric={activity.used ?? empty} />
-                    </Stat>
-                    <Stat label="Stamps" value={(activity.stamps ?? empty).current}>
-                        <ChangeLabel metric={activity.stamps ?? empty} />
-                    </Stat>
-                    <Stat label="QR poster scans" value={(activity.qr_scans ?? empty).current}>
-                        <ChangeLabel metric={activity.qr_scans ?? empty} />
-                    </Stat>
-                    <Stat label="New follows" value={(activity.follows ?? empty).current}>
-                        <ChangeLabel metric={activity.follows ?? empty} />
-                    </Stat>
-                    <Stat label="Review clicks" value={(activity.review_clicks ?? empty).current}>
-                        <ChangeLabel metric={activity.review_clicks ?? empty} />
-                    </Stat>
+                                    <span className="w-10 shrink-0 text-right font-heading text-[17px] font-extrabold">
+                                        {stages[stage.key]}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </Card>
                 </div>
 
-                <Card className="mt-4 border-brand-ink/10 shadow-none">
-                    <CardHeader>
-                        <CardTitle className="text-base">Customer visits per day</CardTitle>
-                        <p className="text-xs text-brand-ink/70">
-                            Vouchers used plus stamps. Hover a day for claims and sign-ups.
-                        </p>
-                    </CardHeader>
-                    <CardContent>
-                        <DailyBars
-                            data={metrics.daily.map((d) => ({
-                                day: d.day,
-                                value: d.visits,
-                                detail: `${d.claims} claims · ${d.signups} sign-ups`,
-                            }))}
-                            unit="visits"
-                            emptyMessage="No customer visits in the last 30 days yet."
-                        />
-                    </CardContent>
-                </Card>
-            </Section>
+                <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-end-3">
+                    <Card
+                        title="Numbers"
+                        action={
+                            <Link
+                                href="/admin/numbers"
+                                className="text-[15px] font-semibold underline"
+                            >
+                                All the numbers
+                            </Link>
+                        }
+                    >
+                        <div className="grid grid-cols-2 gap-3">
+                            <Tile
+                                label="Monthly revenue"
+                                value={mrr === null ? "—" : pounds.format(mrr)}
+                                note={mrr === null ? "Stripe didn't answer" : `${paying} paying`}
+                            />
 
-            <Section title="Most active businesses" description="Ranked by customer visits in the last 30 days.">
-                {metrics.top_businesses.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-brand-ink/15 bg-white px-4 py-8 text-center text-sm text-brand-ink/70">
-                        No business activity in the last 30 days yet.
-                    </p>
-                ) : (
-                    <div className="overflow-x-auto rounded-xl border border-brand-ink/10 bg-white">
-                        <table className="w-full min-w-[32rem] text-left text-sm">
-                            <thead className="text-brand-ink/70">
-                                <tr className="border-b border-brand-ink/10">
-                                    <th className="px-4 py-3 font-medium">Business</th>
-                                    <th className="px-4 py-3 text-right font-medium">Visits</th>
-                                    <th className="px-4 py-3 text-right font-medium">Claims</th>
-                                    <th className="px-4 py-3 text-right font-medium">Page views</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {metrics.top_businesses.map((business) => (
-                                    <tr key={business.id} className="border-b border-brand-ink/5 last:border-0">
-                                        <td className="px-4 py-3">
-                                            <Link href={`/businesses/${business.id}`} className="font-medium hover:text-brand-accent-text">
-                                                {business.name}
-                                            </Link>
-                                            {business.pro && (
-                                                <Badge variant="outline" className="ml-2 border-brand-accent-text/30 text-[#C2341F]">
-                                                    Pro
-                                                </Badge>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3 text-right tabular-nums">{business.visits}</td>
-                                        <td className="px-4 py-3 text-right tabular-nums">{business.claims}</td>
-                                        <td className="px-4 py-3 text-right tabular-nums">{business.views}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Section>
+                            <Tile
+                                label="On free trial"
+                                value={String(metrics.subscriptions.trialing)}
+                                note="Not counted until they pay"
+                            />
 
+                            <Tile
+                                label="Live businesses"
+                                value={String(metrics.businesses.approved)}
+                                note={`${metrics.businesses.pending} waiting`}
+                            />
+
+                            <Tile
+                                label="Weekly active"
+                                value={`${metrics.weekly_active.paid_total ? Math.round((metrics.weekly_active.paid_active / metrics.weekly_active.paid_total) * 100) : 0}%`}
+                                note="Target 70%"
+                            />
+
+                            <Tile
+                                label="Page views"
+                                value={String(metrics.activity.page_views?.current ?? 0)}
+                                note="Last 30 days"
+                            />
+
+                            <Tile
+                                label="QR scans"
+                                value={String(metrics.activity.qr_scans?.current ?? 0)}
+                                note="Last 30 days"
+                            />
+                        </div>
+                    </Card>
+
+                    {top && (
+                        <Card title="Most active">
+                            <p className="font-heading text-[20px] font-extrabold tracking-[-0.3px]">
+                                {top.name}
+                            </p>
+
+                            <p className="mt-1.5 text-[15px] text-[#4A463E]">
+                                {top.visits} visits · {top.claims} claims · {top.views} views
+                            </p>
+                        </Card>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }
 
-export default function AdminOverviewPage() {
+export default function AdminTodayPage() {
     return (
-        <Suspense fallback={<OverviewLoading />}>
-            <OverviewContent />
+        <Suspense fallback={<TodayLoading />}>
+            <TodayContent />
         </Suspense>
     );
 }
