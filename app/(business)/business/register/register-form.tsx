@@ -9,6 +9,7 @@ import { safeNextPath } from "@/lib/redirects";
 import { EmailCodeForm } from "@/components/email-code-form";
 import { SocialSignIn } from "@/components/social-sign-in";
 import { BusinessPagePreview } from "@/components/business-page-preview";
+import { PagePicture } from "@/app/(marketing)/features/product-pictures";
 
 // The page we built for them, looked up from the token in ?next= by the
 // server component in page.tsx. Nothing here comes from the query string:
@@ -250,45 +251,13 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                 everywhere.
                             </p>
 
-                            <div
-                                aria-hidden="true"
-                                className="mt-10 w-full max-w-[320px] rounded-[26px] bg-brand-paper p-4 text-brand-ink"
-                                style={{ transform: "rotate(-3deg)" }}
-                            >
-                                <p className="font-heading text-lg font-extrabold">Your business name</p>
-
-                                <div className="mt-3 rounded-2xl bg-brand-ink p-4 text-brand-paper">
-                                    <p className="font-heading text-base font-extrabold">
-                                        Your first offer
-                                    </p>
-
-                                    <span className="mt-2.5 inline-flex rounded-full bg-brand-accent px-3.5 py-1.5 font-heading text-xs font-extrabold text-brand-on-accent">
-                                        Grab it
-                                    </span>
-                                </div>
-
-                                <div className="mt-3 rounded-[14px] bg-[#E8E2D3] px-3.5 py-3">
-                                    <p className="font-heading text-[15px] font-extrabold">
-                                        Your stamp card
-                                    </p>
-
-                                    <div className="mt-2 grid grid-cols-8 gap-[5px]">
-                                        {Array.from({ length: 8 }, (_, index) => (
-                                            <span
-                                                key={index}
-                                                className={`aspect-square rounded-full ${
-                                                    index < 3
-                                                        ? "bg-brand-ink"
-                                                        : "border-2 border-dashed border-[#6B665D]"
-                                                }`}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <p className="mt-3 rounded-[10px] border-2 border-brand-ink px-3 py-2.5 text-sm font-semibold">
-                                    Your links
-                                </p>
+                            {/* The same picture Features draws under
+                                "Your page" (mockup 168), rather than a
+                                second hand-drawn card of the same
+                                thing: one copy to keep up to date when
+                                a place's page changes. */}
+                            <div className="mt-10 w-full max-w-[320px]">
+                                <PagePicture />
                             </div>
                         </div>
                         </>
