@@ -18,7 +18,10 @@ import { NOTHING_DONE, setupFlowSteps } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import { welcomeNewBusiness } from "@/app/(business)/onboarding/actions";
-import { SetupShell } from "../setup-shell";
+import { PLACE_KIND, PLACE_KINDS, type PlaceKind } from "@/lib/starter-offers";
+import { PreviewFrame, SetupFrame, StepActions } from "../setup-frame";
+import { ChoicePills, Field, StepHeading, TextInput } from "../setup-fields";
+import { SetupPreview, initialsOf } from "../setup-preview";
 
 const schema = z
     .object({
@@ -70,11 +73,13 @@ export function NewBusinessStep({
     // A page we built for them before they ever heard of us
     // (20270310090000). Held rather than acted on: we are guessing from
     // a name, and the person who knows is the one typing it.
+    const [kind, setKind] = useState<PlaceKind | null>(null);
     const [maybeTheirs, setMaybeTheirs] = useState<UnclaimedPage[] | null>(null);
 
     const {
         register,
         handleSubmit,
+        setValue,
         formState: { errors, isSubmitting },
     } = useForm<Values>({
         resolver: zodResolver(schema),
@@ -152,189 +157,190 @@ export function NewBusinessStep({
 
     const busy = isSubmitting || isRedirecting;
 
+    const kindOptions = PLACE_KINDS.map((value) => ({ value, label: PLACE_KIND[value].label }));
+
     return (
-        <SetupShell
-            eyebrow="Add your business"
-            heading={firstName ? `Let's get you set up, ${firstName}.` : "Let's get you set up."}
-            blurb="Start with the name customers know you by. Everything else is a step of its own, and you can see the page taking shape as you go."
-            steps={nothingDone}
-            active={null}
-            page={{ name: name.trim() || "Your business" }}
-            stepTitle="What's your business called?"
-            stepBlurb="This is the name on your page, your offers and your stamp card."
+        <SetupFrame
+            step={1}
+            aside={
+                <PreviewFrame>
+                    <SetupPreview
+                        name={name.trim() || "Your place"}
+                        kind={kind ? PLACE_KIND[kind].label : null}
+                        initials={initialsOf(name.trim() || "Your place")}
+                    />
+                </PreviewFrame>
+            }
         >
-            <form onSubmit={handleSubmit(create)} noValidate>
-                <div className="rounded-2xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-8">
-                    <div className="space-y-5">
-                        {/* First, because it is about them rather than
-                            the business, and because the page beside
-                            this one greets them by it. */}
-                        {needsName && (
-                            <div className="space-y-2">
-                                <Label htmlFor="yourName">Your name</Label>
+            <form onSubmit={handleSubmit(create)} noValidate className="flex flex-col gap-6">
+                <StepHeading
+                    title="What's your place called?"
+                    blurb="The name on your page, your offers and your stamp card."
+                />
 
-                                <Input
-                                    id="yourName"
-                                    maxLength={100}
-                                    autoComplete="name"
-                                    autoFocus
-                                    placeholder="Alex Hart"
-                                    readOnly={busy}
-                                    {...register("yourName")}
-                                    {...invalidProps("yourName-error", errors.yourName)}
-                                />
-                                <FieldError id="yourName-error" message={errors.yourName?.message} />
+                <Field label="Business name" error={errors.businessName?.message}>
+                    <TextInput
+                        id="businessName"
+                        maxLength={160}
+                        autoFocus
+                        placeholder="Harbour Grind"
+                        readOnly={busy}
+                        {...register("businessName", {
+                            // The page beside this takes the name as they
+                            // type it. Changing it also asks the duplicate
+                            // question again: a different name is a
+                            // different question, and the answer to the
+                            // last one was about a different place.
+                            onChange: (event) => {
+                                setName(event.target.value);
+                                setMaybeTheirs(null);
+                            },
+                        })}
+                        {...invalidProps("businessName-error", errors.businessName)}
+                    />
+                </Field>
 
-                                <p className="text-sm text-brand-ink/65">
-                                    So we know who we&apos;re writing to. Customers see your
-                                    business name, never yours.
-                                </p>
-                            </div>
-                        )}
+                {/* We think we have already built this one a page.
+                    Shown instead of making a second, with the way out
+                    underneath for the pub on the next road with the
+                    same name. */}
+                {maybeTheirs !== null && maybeTheirs.length > 0 && (
+                    <div className="flex flex-col gap-3 rounded-[18px] border-2 border-[#4A463F] p-4">
+                        <p className="m-0 text-[15px] font-semibold">
+                            {maybeTheirs.length === 1
+                                ? "We may already have a page for this"
+                                : "We may already have a page for one of these"}
+                        </p>
 
-                        {/* We think we have already built this one a
-                            page. Shown instead of making a second, with
-                            the way out underneath for the pub on the
-                            next road with the same name. */}
-                        {maybeTheirs !== null && maybeTheirs.length > 0 && (
-                            <div className="rounded-xl border border-brand-accent-text/30 bg-brand-accent/[0.04] p-5">
-                                <p className="font-semibold">
-                                    {maybeTheirs.length === 1
-                                        ? "We may already have a page for this"
-                                        : "We may already have a page for one of these"}
-                                </p>
-                                <p className="mt-1 text-sm leading-6 text-brand-ink/70">
-                                    We build pages for local businesses before they join. If one of
-                                    these is you, claim it rather than starting again: it is already
-                                    public, and everything on it becomes yours to change.
-                                </p>
+                        <p className="m-0 text-[14px] leading-[1.5] text-[#A8A39A]">
+                            We build pages for local places before they join. If one of these is
+                            you, claim it rather than starting again: its address is already
+                            public, and everything on it becomes yours to change.
+                        </p>
 
-                                <ul className="mt-4 space-y-3">
-                                    {maybeTheirs.map((page) => (
-                                        <li
-                                            key={page.page_slug}
-                                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-4 py-3"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="font-medium">{page.page_name}</p>
-                                                <p className="truncate text-sm text-brand-ink/65">
-                                                    {[page.page_address, page.page_area, page.page_city]
-                                                        .filter(Boolean)
-                                                        .join(", ")}
-                                                </p>
-                                            </div>
+                        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+                            {maybeTheirs.map((page) => (
+                                <li
+                                    key={page.page_slug}
+                                    className="flex flex-wrap items-center justify-between gap-3"
+                                >
+                                    <span className="min-w-0">
+                                        <span className="block text-[15px] font-medium">
+                                            {page.page_name}
+                                        </span>
 
-                                            <Button
-                                                render={
-                                                    <Link
-                                                        href={`/businesses/${page.page_slug}#claim`}
-                                                        target="_blank"
-                                                    />
-                                                }
-                                                nativeButton={false}
-                                                size="sm"
-                                            >
-                                                That&apos;s us, claim it
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
+                                        <span className="block truncate text-[13px] text-[#A8A39A]">
+                                            {[page.page_address, page.page_area, page.page_city]
+                                                .filter(Boolean)
+                                                .join(", ")}
+                                        </span>
+                                    </span>
 
-                                <p className="mt-4 text-sm text-brand-ink/65">
-                                    {maybeTheirs.length === 1 ? "Not you?" : "None of them you?"}{" "}
-                                    Carry on below and we&apos;ll set up a new one.
-                                </p>
-                            </div>
-                        )}
+                                    <Link
+                                        href={`/businesses/${page.page_slug}`}
+                                        target="_blank"
+                                        className="inline-flex min-h-11 items-center rounded-full border-2 border-[#F4F0E6] px-4 text-[14px] font-semibold"
+                                    >
+                                        That&apos;s us, claim it
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="businessName">Business name</Label>
+                        <p className="m-0 text-[14px] text-[#A8A39A]">
+                            {maybeTheirs.length === 1 ? "Not you?" : "None of them you?"} Carry on
+                            below and we&apos;ll set up a new one.
+                        </p>
+                    </div>
+                )}
 
-                            <Input
-                                id="businessName"
-                                maxLength={160}
-                                // The cursor goes to whichever field is first.
-                                autoFocus={!needsName}
-                                placeholder="Harbour Grind"
-                                readOnly={busy}
-                                {...register("businessName", {
-                                    // The page beside this takes the name as they type it.
-                                    // Changing it also asks the duplicate question again: a
-                                    // different name is a different question, and the answer
-                                    // to the last one was about a different shop.
-                                    onChange: (event) => {
-                                        setName(event.target.value);
-                                        setMaybeTheirs(null);
-                                    },
-                                })}
-                                {...invalidProps("businessName-error", errors.businessName)}
-                            />
-                            <FieldError id="businessName-error" message={errors.businessName?.message} />
-                        </div>
+                <ChoicePills
+                    label="What kind of place is it?"
+                    options={kindOptions}
+                    value={kind}
+                    onChange={(next) => {
+                        setKind(next);
+                        // The six named kinds are categories of their
+                        // own; "Something else" opens the whole list
+                        // rather than a text box, so a bakery or a gym
+                        // can still be listed under what it is.
+                        setValue("category", PLACE_KIND[next].slug ?? "", {
+                            shouldValidate: true,
+                        });
+                    }}
+                />
 
-                        <div className="space-y-2">
-                            <Label htmlFor="category">What kind of business is it?</Label>
-
+                {kind === "other" && (
+                    <Field label="Which one?" error={errors.category?.message}>
+                        <div className="w-full px-3.5 py-2">
                             <CategorySelect
                                 id="category"
                                 name="category"
                                 allowOther
-                                registration={register("category", {
-                                    onChange: (event) => setChosenCategory(event.target.value),
-                                })}
-                                invalid={invalidProps("category-error", errors.category)}
+                                registration={register("category")}
+                                className="w-full bg-transparent text-[16px] text-[#F4F0E6]"
                             />
-                            <FieldError id="category-error" message={errors.category?.message} />
-
-                            {/* Nothing on the list is them. Rather than
-                                making them pick the nearest wrong one,
-                                we ask — and sort it out at our end. */}
-                            {chosenCategory === OTHER_CATEGORY && (
-                                <div className="space-y-2 pt-2">
-                                    <Label htmlFor="otherCategory">
-                                        Tell us in a few words what you do
-                                    </Label>
-
-                                    <Input
-                                        id="otherCategory"
-                                        placeholder="e.g. tattoo studio, car garage, nursery"
-                                        readOnly={busy}
-                                        {...register("otherCategory")}
-                                        {...invalidProps("otherCategory-error", errors.otherCategory)}
-                                    />
-                                    <FieldError
-                                        id="otherCategory-error"
-                                        message={errors.otherCategory?.message}
-                                    />
-
-                                    <p className="text-sm text-brand-ink/65">
-                                        Your page says this until we add a category for you,
-                                        which we do when we check your business over.
-                                    </p>
-                                </div>
-                            )}
                         </div>
-                    </div>
+                    </Field>
+                )}
 
-                    {errorMessage && (
-                        <Alert kind="error" className="mt-5">
-                            <AlertTitle>Unable to add your business</AlertTitle>
-                            <AlertDescription>{errorMessage}</AlertDescription>
-                        </Alert>
-                    )}
+                {kind === "other" && chosenCategory === OTHER_CATEGORY && (
+                    <Field
+                        label="Tell us in a few words"
+                        hint="Your page says this until we add a category for you, which we do when we check your place over."
+                        error={errors.otherCategory?.message}
+                    >
+                        <TextInput
+                            id="otherCategory"
+                            maxLength={100}
+                            placeholder="e.g. tattoo studio, car garage, nursery"
+                            readOnly={busy}
+                            {...register("otherCategory")}
+                            {...invalidProps("otherCategory-error", errors.otherCategory)}
+                        />
+                    </Field>
+                )}
 
-                    <div className="mt-6">
-                        <Button type="submit" size="lg" disabled={busy}>
-                            {busy
-                                ? "Adding your business…"
-                                : maybeTheirs !== null && maybeTheirs.length > 0
-                                    ? "Mine's a different business"
-                                    : "Add my business"}
-                            <FiArrowRight aria-hidden="true" />
-                        </Button>
-                    </div>
-                </div>
+                {/* Last, and optional: registration already asked, so
+                    this only shows for somebody who signed up as a
+                    customer and is opening a place now. */}
+                {needsName && (
+                    <Field
+                        label="Your first name"
+                        optional
+                        hint="So we know what to call you."
+                        error={errors.yourName?.message}
+                    >
+                        <TextInput
+                            id="yourName"
+                            maxLength={100}
+                            autoComplete="name"
+                            placeholder="Alex"
+                            readOnly={busy}
+                            {...register("yourName")}
+                            {...invalidProps("yourName-error", errors.yourName)}
+                        />
+                    </Field>
+                )}
+
+                {errorMessage && (
+                    <Alert kind="error">
+                        <AlertTitle>Unable to add your place</AlertTitle>
+                        <AlertDescription>{errorMessage}</AlertDescription>
+                    </Alert>
+                )}
+
+                <StepActions
+                    label={
+                        busy
+                            ? "Adding your place…"
+                            : maybeTheirs !== null && maybeTheirs.length > 0
+                                ? "Mine's a different place"
+                                : "Carry on"
+                    }
+                    pending={busy}
+                />
             </form>
-        </SetupShell>
+        </SetupFrame>
     );
 }

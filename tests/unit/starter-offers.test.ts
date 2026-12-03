@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+    PLACE_KIND,
+    PLACE_KINDS,
+    isPlaceKind,
+    kindForCategory,
+    startersFor,
+} from "@/lib/starter-offers";
+
+// docs/restyle/mockups/onboarding-starter-offers.md is the source of
+// these; the test is here so a change to the wording is a deliberate
+// one and not a typo.
+test("every kind of place offers three starters", () => {
+    for (const kind of PLACE_KINDS) {
+        assert.equal(startersFor(kind).length, 3, kind);
+        for (const offer of startersFor(kind)) assert.ok(offer.trim().length > 0, kind);
+    }
+});
+
+test("the first starter is the one the step opens on", () => {
+    assert.equal(startersFor("cafe")[0], "Free pastry with any coffee");
+    assert.equal(startersFor("barber")[0], "£5 off your first cut");
+});
+
+// "Something else" is every trade not named -- a dentist, a gym, a
+// garage -- so its three have to read for any of them.
+test("something else has starters of its own", () => {
+    assert.deepEqual(startersFor("other"), [
+        "Free first consultation",
+        "10% off your first visit",
+        "Bring a friend and you both save £10",
+    ]);
+    assert.equal(PLACE_KIND.other.slug, null);
+});
+
+test("a page already listed under a category knows its kind", () => {
+    assert.equal(kindForCategory("cafes-coffee"), "cafe");
+    assert.equal(kindForCategory("pubs-bars"), "pub");
+    // A category with no button of its own is Something else, not a
+    // crash and not an empty step.
+    assert.equal(kindForCategory("bakeries"), "other");
+    assert.equal(kindForCategory(null), "other");
+});
+
+test("isPlaceKind keeps anything else out", () => {
+    assert.ok(isPlaceKind("cafe"));
+    assert.ok(!isPlaceKind("bakery"));
+});
