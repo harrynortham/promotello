@@ -14,6 +14,7 @@ import type { HoursValues } from "@/lib/business-hours";
 import { locationShape, postcodeInCity, requiredText, optionalText } from "@/lib/validation";
 import type { CityOption } from "@/lib/locations";
 import { createClient } from "@/utils/supabase/client";
+import { recordAddressSaved, recordSetupStep } from "./actions";
 import { savingProblem, tryToSave } from "@/lib/saving";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
@@ -147,6 +148,12 @@ export function WhereAndWhenStep({
             setProblem(savingProblem(hours));
             return;
         }
+
+        // The funnel in admin is built on these, and dropping them
+        // left it blind to everything after step 1. address_added is
+        // its own column; the step itself records hours_added.
+        await recordAddressSaved(businessId).catch(() => undefined);
+        await recordSetupStep(businessId, "place", "step_completed").catch(() => undefined);
 
         onDraft({ city: values.city, area: values.region });
         onSaved();

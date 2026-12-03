@@ -287,6 +287,7 @@ export function SetupFlow({
                     businessName={businessName}
                     description={draft.description ?? null}
                     logoUrl={draft.logoUrl ?? null}
+                    ours={ours}
                     onDraft={(text) =>
                         setDraft((current) => ({ ...current, description: text }))
                     }

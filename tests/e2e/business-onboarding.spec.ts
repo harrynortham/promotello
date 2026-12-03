@@ -67,7 +67,8 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
 
         await page.locator("#businessName").fill("E2E Onboarding Bakery");
-        await expect(page.getByText("E2E Onboarding Bakery").first()).toBeVisible();
+        // The phone fold carries a second copy, hidden at this width.
+        await expect(page.getByText("E2E Onboarding Bakery").last()).toBeVisible();
         // Mockup 172 asks the kind of place as seven buttons. A
         // bakery is not one of them, so it goes behind "Something
         // else", which opens the whole list rather than a text box.
@@ -93,7 +94,10 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         await expect(
             page.getByRole("heading", { name: /Pick your link and your colour/ }),
         ).toBeVisible({ timeout: 20_000 });
-        await expect(page.getByText("Your page so far").first()).toBeVisible();
+        // The page they are building is beside the form on a
+        // desktop and behind "See your page so far" on a phone, so
+        // the card itself is what to look for either way.
+        await expect(page.getByRole("img", { name: "Your page so far" }).last()).toBeAttached();
         // The first step is the handle now -- "Your address on
         // Promotello" -- which arrived with /@handle. The logo is
         // third, so it is no longer what the page opens on.

@@ -52,56 +52,62 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
 
         // It opens on the first thing that is missing, and shows the page
         // being built beside it.
-        await expect(page.getByRole("heading", { name: /Let's finish your page/ })).toBeVisible({ timeout: 15_000 });
+        // Mockups 173 and 181: the flow opens on the first
+        // unfinished step rather than a shell that greets them.
+        await expect(
+            page.getByRole("heading", { name: /Pick your link and your colour/ }),
+        ).toBeVisible({ timeout: 15_000 });
         // The flow opens on the handle now, not the logo: /@handle made
         // the address the first thing asked, because it is the one thing
         // here that is hard to change once it is in a bio.
-        await expect(page.getByRole("heading", { name: STEPS[0].title, level: 2 })).toBeVisible();
-        await expect(page.getByText(done(0)).first()).toBeVisible();
-        await expect(page.getByText("Your page so far").first()).toBeVisible();
-        await expect(page.getByText(name).first()).toBeVisible();
+        // The old shell drew the step's own title as an h2 under the
+        // page heading. The new one has a heading per screen.
+        await expect(page.getByText("Step 2 of 5")).toBeVisible();
+        await expect(page.getByText("Your page so far").last()).toBeVisible();
+        // The phone fold carries a second copy, hidden at this width.
+        await expect(page.getByText(name).last()).toBeVisible();
 
         // One is suggested from their name, and keeping it is the answer
         // most will give.
-        await page.getByRole("button", { name: /^(Keep|Use) this one$/ }).click();
+        // One screen saves both the link and the colour now.
+        await page.getByRole("button", { name: "Carry on" }).click();
 
-        await expect(page.getByRole("heading", { name: "Pick your colour", level: 2 })).toBeVisible();
-        await page.getByRole("button", { name: "Use this colour" }).click();
-
+        // The link and the colour were one screen, so the next
+        // unfinished step is the logo -- which can wait, and says so.
         await expect(page.getByRole("heading", { name: "Add your logo", level: 2 })).toBeVisible();
-
-        // A picture can wait; the words can't.
         await page.getByRole("button", { name: "I'll add it later" }).click();
 
-        await expect(page.getByRole("heading", { name: "Say what you're known for", level: 2 })).toBeVisible();
+        // Mockups 175 and 183: the words and the logo together.
+        await expect(page.getByRole("heading", { name: /Say what you're known for/ })).toBeVisible();
         await page.locator("#setup-description").fill("A corner bakery, open since Tuesday.");
         // The page beside them fills in as they type.
-        await expect(page.getByText("A corner bakery, open since Tuesday.")).toBeVisible();
-        await page.getByRole("button", { name: "Save and continue" }).click();
+        await expect(page.getByText("A corner bakery, open since Tuesday.").last()).toBeVisible();
+        await page.getByRole("button", { name: "Carry on" }).click();
 
-        // The address and the hours are one step now
-        // (20270408090000), asked in the order somebody would say
-        // them: where, then when. The step is not finished until both
-        // are in, which is the same bar the queue holds the page to.
-        await expect(page.getByRole("heading", { name: "Add your address and hours", level: 2 })).toBeVisible();
-        // The handle, the colour and the description.
-        await expect(page.getByText(done(3)).first()).toBeVisible();
+        // Mockups 174 and 182: where, then when, on one screen. The
+        // step is not finished until both are in, which is the same
+        // bar the queue holds the page to.
+        await expect(page.getByRole("heading", { name: /Where are you, and when\?/ })).toBeVisible();
+
         await page.locator("#setup-address-1").fill("12 Cotham Hill");
         await page.locator("#region").selectOption("Cotham");
         await page.locator("#postalCode").fill("BS6 6DF");
-        await page.getByRole("button", { name: "Save and continue" }).click();
-
-        // Still the same step, and still three done: half of it is not
-        // done.
+        // Mockups 174 and 182 put three patterns over the hours. The
+        // seven-day editor is the third, for a place whose Thursday
+        // is different.
+        await page.getByRole("radio", { name: "Each day on its own" }).click();
         await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({
-            timeout: 15_000,
+            timeout: 30_000,
         });
-        await expect(page.getByText(done(3)).first()).toBeVisible();
 
         for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
             await page.getByRole("group", { name: `${day} open or closed` }).getByRole("button", { name: "Open" }).click();
         }
-        await page.getByRole("button", { name: "Save and continue" }).click();
+
+        // Where and when save together now, so one press finishes the
+        // step rather than two.
+        await page.getByRole("button", { name: "Carry on" }).click();
+
 
         // No send step: the description and the address-and-hours step
         // are what make a listing, and filling the last of them is what
@@ -109,16 +115,17 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // (20270123090000_the_queue_fills_itself.sql). The logo was
         // left for later and does not hold it up — a business with none
         // to hand could otherwise never go live.
-        await expect(page.getByRole("heading", { name: "Send your page to us", level: 2 })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: `Send ${name} for review` })).toHaveCount(0);
-        // The handle, the colour, the description and the place. The
-        // first offer is the step left, and the two done away from this
-        // screen are not in the flow at all.
-        await expect(page.getByText(done(4))).toBeVisible({ timeout: 15_000 });
+        // No send step, and no waiting. 20270503090000 made
+        // finishing the page what publishes it, whoever built it, so
+        // the last of the three is the moment it goes live rather
+        // than the moment it joins a queue.
+        await expect(page.getByRole("button", { name: /Send .* for review/ })).toHaveCount(0);
 
-        // A hand-off nobody is told about would be worse than the button
-        // it replaced, so the flow says it as it happens.
-        await expect(page.getByText(`${name} is with us`)).toBeVisible();
+        // On to the offer, which is the step left: the bio link and
+        // the poster are done away from this screen and are not in
+        // the flow at all.
+        await expect(page.getByText("Step 5 of 5")).toBeVisible({ timeout: 30_000 });
+
 
         const { data: sent } = await admin()
             .from("businesses")

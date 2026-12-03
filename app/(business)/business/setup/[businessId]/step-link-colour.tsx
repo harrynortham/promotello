@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 import { chooseColour, chooseHandle } from "./handle-colour-actions";
+import { recordSetupStep } from "./actions";
 
 // Step 2 (mockups 173 and 181): the link and the colour on one
 // screen. They were a step each; neither is a screenful on its own,
@@ -73,6 +74,9 @@ export function LinkAndColourStep({
                 setProblem(colourResult.error);
                 return;
             }
+
+            await recordSetupStep(businessId, "handle", "step_completed").catch(() => undefined);
+            await recordSetupStep(businessId, "colour", "step_completed").catch(() => undefined);
 
             onSaved();
         });

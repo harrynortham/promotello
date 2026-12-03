@@ -45,7 +45,10 @@ export function SetupFrame({
   return (
     <Preview.Provider value={aside}>
       <div className="flex min-h-dvh flex-wrap items-start justify-center gap-12 bg-[#151412] px-6 py-9 text-[#F4F0E6] lg:px-12">
-        <div className="flex min-w-0 max-w-[560px] flex-[1_1_480px] flex-col gap-[26px]">
+        {/* The column of questions is the page's main landmark.
+            The frame was a stack of divs, so a screen reader had
+            no way to skip the chrome to the form. */}
+        <main className="flex min-w-0 max-w-[560px] flex-[1_1_480px] flex-col gap-[26px]">
           <header className="flex items-center justify-between gap-4">
             <span className="font-heading text-[24px] font-extrabold tracking-[-0.5px]">
               promotello<span className="text-[#C8F53C]">.</span>
@@ -70,7 +73,7 @@ export function SetupFrame({
           <ProgressBar step={step} />
 
           {children}
-        </div>
+        </main>
 
         <aside className="hidden min-w-0 flex-[1_1_380px] flex-col items-center justify-center gap-4 self-stretch rounded-[32px] bg-[#24221F] p-8 lg:flex">
           {aside}
@@ -107,7 +110,9 @@ function ProgressBar({ step }: { step: number }) {
 export function PreviewFrame({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <span className="text-[12px] font-semibold uppercase tracking-[1.5px] text-[#A8A39A]">
+      {/* The phone's fold says this on its own summary, so the
+          label only belongs beside the desktop column. */}
+      <span className="hidden text-[12px] font-semibold uppercase tracking-[1.5px] text-[#A8A39A] lg:block">
         Your page so far
       </span>
 

@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { createClient } from "@/utils/supabase/client";
+import { recordSetupStep } from "./actions";
 import { Field, StepHeading } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 import { initialsOf } from "../setup-preview";
@@ -35,6 +36,7 @@ export function AboutAndLogoStep({
     onSaved,
     onDraft,
     onPickLogo,
+    ours,
     back,
 }: {
     businessId: string;
@@ -47,6 +49,10 @@ export function AboutAndLogoStep({
     // cropping, size limits and the storage bucket. This screen only
     // says where the button is.
     onPickLogo: () => void;
+    // A page we wrote before they claimed it. The words in the box
+    // are ours, so the screen says so rather than letting them read
+    // as something they wrote and forgot.
+    ours: boolean;
     back: string;
 }) {
     const [problem, setProblem] = useState("");
@@ -73,6 +79,10 @@ export function AboutAndLogoStep({
             return;
         }
 
+        await recordSetupStep(businessId, "description", "step_completed").catch(
+            () => undefined,
+        );
+
         onDraft(values.description.trim());
         onSaved();
     }
@@ -83,6 +93,13 @@ export function AboutAndLogoStep({
                 title="Say what you're known for."
                 blurb="A line or two in your own words. You can polish it later."
             />
+
+            {ours && description?.trim() && (
+                <p className="m-0 rounded-[14px] bg-[#24221F] px-4 py-3 text-[15px] leading-[1.5] text-[#D9D4C8]">
+                    We wrote this from the outside, so read it over — it&apos;s yours to
+                    change, and customers see it as it is here.
+                </p>
+            )}
 
             <Field
                 label="About your place"

@@ -95,9 +95,13 @@ test("a preview becomes a live business", async ({ browser }) => {
         //    than a dashboard they would have to find their way around.
         await page.getByRole("button", { name: `Claim ${name}` }).first().click();
         await page.waitForURL(`**/business/setup/${business!.id}?welcome=1`, { timeout: 20_000 });
-        await expect(page.getByRole("heading", { name: /Let's finish your page/ })).toBeVisible();
+        // Mockups 173 and 181: the flow opens on the first
+        // unfinished step rather than a shell that greets them.
+        await expect(
+            page.getByRole("heading", { name: /Pick your link and your colour/ }),
+        ).toBeVisible();
         // What they are building, beside what they are filling in.
-        await expect(page.getByText("Your page so far").first()).toBeVisible();
+        await expect(page.getByText("Your page so far").last()).toBeVisible();
 
         // Whose words these are is said once, on the field being edited —
         // and never about an offer, because building a preview has never
