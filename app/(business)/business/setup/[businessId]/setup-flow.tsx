@@ -31,6 +31,7 @@ import { LinkAndColourStep } from "./step-link-colour";
 import { WhereAndWhenStep } from "./step-where-when-screen";
 import { AboutAndLogoStep } from "./step-about-logo";
 import { FirstOfferStep } from "./step-first-offer";
+import { YoureLive } from "./step-youre-live";
 import { PreviewFrame, SetupFrame } from "../setup-frame";
 import { SetupPreview, initialsOf } from "../setup-preview";
 import { recordAddressSaved } from "./actions";
@@ -195,6 +196,36 @@ export function SetupFlow({
         viewed.current = active;
         trackStep(businessId, active, "step_viewed");
     }, [businessId, active]);
+
+    // Mockups 177 and 185. The five are behind them; this is what to
+    // do now, and the first screen in the flow that is not a step.
+    if (finished) {
+        return (
+            <SetupFrame
+                step={5}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            initials={initialsOf(businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <YoureLive
+                    businessId={businessId}
+                    businessSlug={businessSlug}
+                    handle={handle}
+                    firstName={firstName}
+                />
+            </SetupFrame>
+        );
+    }
 
     // Mockups 176, 184, 186 and 187: three starters for the kind of
     // place, the first one already picked.
