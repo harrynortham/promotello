@@ -135,7 +135,9 @@ function Part({
   eyebrow: string;
   pill: string;
   title: string;
-  body: string;
+  // A node, not a string: the first part names the address and
+  // wants it set apart from the sentence around it.
+  body: React.ReactNode;
   youDo: string[];
   theyDo: string[];
   art: React.ReactNode;
@@ -300,7 +302,12 @@ export default function HowItWorksPage() {
           eyebrow="For your followers"
           pill="Free"
           title="Your page"
-          body="One address with everything people ask you for. Change it once and it changes everywhere."
+          body={
+            <>
+              One address, <strong className="font-semibold">promotello.com/@yourplace</strong>,
+              with everything people ask you for. Change it once and it changes everywhere.
+            </>
+          }
           youDo={[
             "Claim your handle and pick your colour.",
             "Paste the link into your Instagram bio.",
