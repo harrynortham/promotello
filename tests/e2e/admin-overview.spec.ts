@@ -18,17 +18,29 @@ test("platform admins see the overview and admin navigation", async ({ browser }
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
         await page.goto("/admin");
 
-        await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+
+        // The figures live on their own page now; /admin answers
+        // "what do I do", not "how is it going".
+        await page.goto("/admin/numbers");
+        await expect(page.getByRole("heading", { name: "Numbers", level: 1 })).toBeVisible();
         await expect(page.getByRole("heading", { name: "Revenue" })).toBeVisible();
         await expect(page.getByRole("group", { name: "Weekly active businesses" })).toBeVisible();
 
-        // Same sidebar on every admin page.
+        // Same sidebar on every admin page. They are links now, not
+        // buttons: the sidebar replaced a row of pills.
         const nav = page.getByRole("navigation", { name: "Platform admin" });
-        await nav.getByRole("button", { name: /Audit log/ }).click();
+        await nav.getByRole("link", { name: /Audit log/ }).click();
         await expect(page.getByRole("heading", { name: "Audit log", level: 1 })).toBeVisible();
-        await expect(nav.getByRole("button", { name: /Audit log/ })).toHaveAttribute("aria-current", "page");
+        await expect(nav.getByRole("link", { name: /Audit log/ })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
 
-        // The account menu links admins to /admin.
+        // The account menu links admins to /admin. It is the site
+        // header's, and the admin carries no site header any more, so
+        // this is checked on a page that does.
+        await page.goto("/");
         await page.getByRole("button", { name: /Open account menu/ }).click();
         await expect(page.getByRole("menuitem", { name: "Platform admin" })).toBeVisible();
     } finally {
@@ -75,12 +87,12 @@ test("admins can browse every business and open one", async ({ browser }) => {
         await page.getByRole("button", { name: "All businesses" }).click();
         await expect(page.getByText("Every business on Promotello")).toBeVisible();
         await expect(page.getByLabel("Status")).toBeVisible();
-        await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
+        await expect(page.getByRole("button", { name: "Open", exact: true }).first()).toBeVisible();
 
         // Filtering by a status nobody has leaves nothing behind.
         await page.getByLabel("Status").selectOption("rejected");
         await expect(
-            page.getByText("No businesses found").or(page.getByRole("button", { name: "Open" }).first()),
+            page.getByText("No businesses found").or(page.getByRole("button", { name: "Open", exact: true }).first()),
         ).toBeVisible();
 
         // Back to every business: the filter above may have left none on
@@ -607,7 +619,7 @@ test("the overview answers weekly active, trial to paid and repeat visits", asyn
 
     try {
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto("/admin");
+        await page.goto("/admin/numbers");
 
         for (const label of ["Weekly active businesses", "Trial to paid", "Repeat visit rate"]) {
             const metric = page.getByRole("group", { name: label });
