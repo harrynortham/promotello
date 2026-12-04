@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiPrinter } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
 
 // The explaining panels on the stamp card page. Which two show
 // depends on whether there is a card, and the mockups are consistent
@@ -70,13 +71,10 @@ export function HelpingPanels({
                     back.
                 </p>
 
-                <Link
-                    href={`/staff-guide/${businessId}`}
-                    className="inline-flex h-[52px] items-center gap-2 rounded-full border-2 border-[#4A463F] px-[22px] text-[16px] font-semibold text-[#F4F0E6]"
-                >
+                <Button variant="onInk" render={<Link href={`/staff-guide/${businessId}`} />} nativeButton={false}>
                     <FiPrinter aria-hidden="true" />
                     Print the staff guide
-                </Link>
+                </Button>
             </section>
         </div>
     );

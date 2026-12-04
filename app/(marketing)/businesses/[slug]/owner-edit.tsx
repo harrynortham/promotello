@@ -25,7 +25,7 @@ export function OwnerEdit({
         <Button
             render={<Link href={href} />}
             nativeButton={false}
-            variant="outline"
+            variant="onInk"
             size="sm"
             aria-label={label}
             className={cn(
@@ -66,7 +66,7 @@ export function OwnerBar({
             <Button
                 render={<Link href={`/business/${businessId}`} />}
                 nativeButton={false}
-                variant="outline"
+                variant="onInk"
                 size="sm"
                 className="w-fit shrink-0"
             >

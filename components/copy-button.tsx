@@ -16,7 +16,7 @@ export function CopyButton({
 }: {
     text: string;
     label: string;
-    size?: "sm" | "default";
+    size?: React.ComponentProps<typeof Button>["size"];
     iconOnly?: boolean;
     className?: string;
 }) {

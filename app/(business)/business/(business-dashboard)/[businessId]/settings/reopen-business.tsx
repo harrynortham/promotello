@@ -16,7 +16,7 @@ function Press() {
     const { pending } = useFormStatus();
 
     return (
-        <Button type="submit" disabled={pending}>
+        <Button variant="primary" type="submit" disabled={pending}>
             {pending ? "Opening…" : "Open it again"}
         </Button>
     );

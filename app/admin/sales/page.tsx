@@ -115,7 +115,7 @@ function PublishStreet({
                             Google.
                         </p>
 
-                        <Button
+                        <Button variant="ink"
                             render={<Link href="/admin/sales?confirm=publish_street" />}
                             nativeButton={false}
                             size="sm"
@@ -146,7 +146,7 @@ function PublishStreet({
 
                         <div className="flex items-center gap-3">
                             <form action={publishEveryLeadPage}>
-                                <SubmitButton pendingLabel="Publishing…" size="sm">
+                                <SubmitButton variant="ink" pendingLabel="Publishing…" size="sm">
                                     Yes, build {ready.length === 1 ? "it" : "them all"}
                                 </SubmitButton>
                             </form>
@@ -154,7 +154,7 @@ function PublishStreet({
                             <Button
                                 render={<Link href="/admin/sales" />}
                                 nativeButton={false}
-                                variant="ghost"
+                                variant="quiet"
                                 size="sm"
                             >
                                 Not yet
@@ -570,7 +570,7 @@ async function Board({ searchParams }: PageProps) {
                         row is one line rather than three things that
                         nearly line up. */}
                     <div className="flex items-center gap-2">
-                        <Button type="submit" size="lg" className="h-12 bg-brand-ink px-6 text-white hover:bg-brand-ink/90">
+                        <Button variant="ink" type="submit" size="lg">
                             Filter
                         </Button>
 
@@ -578,9 +578,8 @@ async function Board({ searchParams }: PageProps) {
                             <Button
                                 render={<Link href="/admin/sales" />}
                                 nativeButton={false}
-                                variant="ghost"
+                                variant="quiet"
                                 size="lg"
-                                className="h-12"
                             >
                                 Clear
                             </Button>
@@ -636,7 +635,7 @@ async function Board({ searchParams }: PageProps) {
                             crawler finds their email and the address they publish. Nothing is
                             written to anybody until you say so.
                         </p>
-                        <Button
+                        <Button variant="ink"
                             render={<Link href="/admin/sales/new" />}
                             nativeButton={false}
                             className="mt-6"

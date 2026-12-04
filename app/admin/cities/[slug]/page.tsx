@@ -199,7 +199,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
     if (city === "missing") {
         return (
             <div className="space-y-6">
-                <Button render={<Link href="/admin/cities" />} nativeButton={false} variant="ghost" size="sm">
+                <Button render={<Link href="/admin/cities" />} nativeButton={false} variant="quiet" size="sm">
                     <FiArrowLeft aria-hidden="true" /> Cities and areas
                 </Button>
 
@@ -233,7 +233,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
     return (
         <div className="space-y-8">
-            <Button render={<Link href="/admin/cities" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/cities" />} nativeButton={false} variant="quiet" size="sm">
                 <FiArrowLeft aria-hidden="true" /> Cities and areas
             </Button>
 
@@ -399,7 +399,7 @@ function NameAndAddress({ city, onDone }: { city: AdminCity; onDone: Run }) {
                     </Alert>
                 )}
 
-                <Button type="submit" disabled={!changed || saving}>
+                <Button variant="ink" type="submit" disabled={!changed || saving}>
                     {saving ? "Saving…" : "Save name"}
                 </Button>
             </form>
@@ -624,7 +624,7 @@ function SaysItsInPanel({ city, said, onDone }: { city: AdminCity; said: SaysIts
                             </ul>
 
                             <div className="mt-4 flex flex-wrap gap-2">
-                                <Button
+                                <Button variant="ink"
                                     type="button"
                                     size="sm"
                                     disabled={working === group.town}
@@ -740,7 +740,7 @@ function Areas({ areas, onDone }: { areas: AdminArea[]; onDone: Run }) {
                                 </p>
 
                                 <span className="mt-3 flex flex-wrap gap-2">
-                                    <Button
+                                    <Button variant="ink"
                                         type="button"
                                         size="sm"
                                         onClick={() => {
@@ -833,7 +833,7 @@ function Areas({ areas, onDone }: { areas: AdminArea[]; onDone: Run }) {
                                                 <Button
                                                     type="button"
                                                     size="sm"
-                                                    variant="ghost"
+                                                    variant="quiet"
                                                     onClick={() =>
                                                         void onDone(
                                                             supabase.rpc("mark_area_reviewed", {

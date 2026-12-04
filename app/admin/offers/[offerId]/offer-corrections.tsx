@@ -178,7 +178,7 @@ export function OfferCorrections({
                 </Alert>
             )}
 
-            <Button type="submit" disabled={isSubmitting} size="sm">
+            <Button variant="ink" type="submit" disabled={isSubmitting} size="sm">
                 {isSubmitting ? "Saving…" : "Save the type and availability"}
             </Button>
         </form>

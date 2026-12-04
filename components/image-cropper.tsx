@@ -40,9 +40,14 @@ export function ImageCropper({
                 Capped, and capped again against the window: left to fill a
                 desktop column the square frame was 864px tall and pushed
                 Save 450px below the fold. The cap is on the width, so the
-                shape holds and a phone still gets the full width. */}
+                shape holds and a phone still gets the full width.
+
+                Two points of vh came off each when the buttons grew to
+                their mockup heights: Save finished 12px below an
+                800px-tall laptop window, which is the one thing this
+                cap exists to prevent. */}
             <div
-                className={`relative mx-auto w-full overflow-hidden rounded-2xl bg-brand-ink ${aspect > 1 ? "aspect-[4/3] max-w-[min(30rem,48vh)]" : "aspect-square max-w-[min(22rem,36vh)]"}`}
+                className={`relative mx-auto w-full overflow-hidden rounded-2xl bg-brand-ink ${aspect > 1 ? "aspect-[4/3] max-w-[min(30rem,46vh)]" : "aspect-square max-w-[min(22rem,34vh)]"}`}
             >
                 <Cropper
                     image={src}

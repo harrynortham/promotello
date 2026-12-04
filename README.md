@@ -129,11 +129,11 @@ isn't argued again each time.
 - **Growth runs without them.** Anything that keeps working when nobody at the
   business is thinking about it.
 
-| Plan   | Has today                                                                                                                                                                              | Planned                                                                                                  |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Free   | Page in the directory, 1 live offer, scan-to-redeem vouchers, 1 QR poster with scan counts, team members, share links and Instagram images, a link-in-bio page they arrange, offer templates, 30-day analytics, the short monthly report | The review poster, the print kit, a Wi-Fi poster, refer a neighbour |
-| Pro    | Unlimited live offers, the stamp card, a poster for every spot with scans compared, followers emailed every new offer, review prompts after a visit                                  | Bring a friend, a private feedback option, the staff board                                               |
-| Growth | Welcome, birthday and win-back emails, quiet hours, the full monthly report, first-timers month by month                                                                               | Offers that relaunch themselves, a weekly post ready to share, a second location, the customer list and export, joint offers with a neighbour, events (built, hidden) |
+| Plan   | Has today                                                                                                                                                                                                                                | Planned                                                                                                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Free   | Page in the directory, 1 live offer, scan-to-redeem vouchers, 1 QR poster with scan counts, team members, share links and Instagram images, a link-in-bio page they arrange, offer templates, 30-day analytics, the short monthly report | The review poster, the print kit, a Wi-Fi poster, refer a neighbour                                                                                                   |
+| Pro    | Unlimited live offers, the stamp card, a poster for every spot with scans compared, followers emailed every new offer, review prompts after a visit                                                                                      | Bring a friend, a private feedback option, the staff board                                                                                                            |
+| Growth | Welcome, birthday and win-back emails, quiet hours, the full monthly report, first-timers month by month                                                                                                                                 | Offers that relaunch themselves, a weekly post ready to share, a second location, the customer list and export, joint offers with a neighbour, events (built, hidden) |
 
 `planComparison` in `lib/plan-features.ts` is what the site prints, and it is
 the source for "Has today". The "Planned" column is intent. Move a feature into
@@ -242,19 +242,19 @@ Stripe prices are found by lookup key (`pro_monthly`, `growth_monthly` and so on
 
 ## How it's organised
 
-| Path                                                         | What's there                                                                                    |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `app/(customer-marketing)/`                                  | Public site: home, offers, businesses, explore, categories, city and area pages                 |
-| `app/(business)/business/(business-marketing)/`              | Pages for businesses: features, pricing, demo, waitlist, previews                               |
-| `app/(business)/business/(business-dashboard)/[businessId]/` | A business's dashboard                                                                          |
-| `app/dashboard`, `app/account`                               | A customer's vouchers, stamp cards and settings                                               |
-| `app/admin`                                                  | Platform admin                                                                                  |
+| Path                                                         | What's there                                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `app/(customer-marketing)/`                                  | Public site: home, offers, businesses, explore, categories, city and area pages                        |
+| `app/(business)/business/(business-marketing)/`              | Pages for businesses: features, pricing, demo, waitlist, previews                                      |
+| `app/(business)/business/(business-dashboard)/[businessId]/` | A business's dashboard                                                                                 |
+| `app/dashboard`, `app/account`                               | A customer's vouchers, stamp cards and settings                                                        |
+| `app/admin`                                                  | Platform admin                                                                                         |
 | `app/api/cron/daily`                                         | Daily job: automations, stamp card messages, setup and trial emails, monthly reports, preview clean-up |
-| `components/`                                                | App components; `components/ui/` are shadcn primitives                                          |
-| `lib/`                                                       | Data loading, emails, billing, validation and other shared code                                 |
-| `content/blog/`, `keystatic.config.ts`                       | Blog posts (Markdoc) and the Keystatic editor at `/keystatic`; see [docs/BLOG.md](docs/BLOG.md) |
-| `supabase/migrations/`                                       | Database schema, one file per change                                                            |
-| `tests/e2e/`                                                 | Playwright tests; `tests/global-setup.ts` seeds test users and data                             |
+| `components/`                                                | App components; `components/ui/` are shadcn primitives                                                 |
+| `lib/`                                                       | Data loading, emails, billing, validation and other shared code                                        |
+| `content/blog/`, `keystatic.config.ts`                       | Blog posts (Markdoc) and the Keystatic editor at `/keystatic`; see [docs/BLOG.md](docs/BLOG.md)        |
+| `supabase/migrations/`                                       | Database schema, one file per change                                                                   |
+| `tests/e2e/`                                                 | Playwright tests; `tests/global-setup.ts` seeds test users and data                                    |
 
 ### Addresses
 
@@ -445,18 +445,18 @@ Where each one sits follows [What each plan is for](#what-each-plan-is-for).
 the first replies decide whether the order is right. The sizes are estimates
 from reading the code, not from building anything.
 
-|     | What                           | Plan   | Work                    | What is there already, and what is left                                                                                                                                                                                          |
-| --- | ------------------------------ | ------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Print kit**                  | Free   | Nearly done             | A4, A5, two per sheet and four per sheet are all live, and the review poster layouts with them. Left: the set has no name — a business sees sizes, not a kit — so the QR page and the features page still sell it one sheet at a time |
-| 2   | ~~**Offer templates**~~ **Built** | Free | Already shipped        | `lib/offer-templates.ts` holds 11, `templatesFor()` offers six by category, and pressing one fills every field the form asks for — including the end date and the days, which are the ones a business forgets                   |
-| 3   | ~~**Link-in-bio page**~~ **Built** | Free | Shipped 25 November 2026 | `/@handle` is the page and `/business/<id>/bio` arranges it: order, what is switched on, their own links, a notice, WhatsApp, opening hours, a photo strip, a live preview, and taps counted per row and reported monthly. Left: their own accent colour. See [The bio page is theirs](docs/ROADMAP.md#the-bio-page-is-theirs) |
-| 4   | **Private feedback option**    | Pro    | Small, 2 to 3 days      | `/review/<business_id>` counts the click and forwards to Google. Left: a "tell us directly" choice beside it that emails the owner. Every customer sees both: choosing who gets asked for a review breaks Google's rules         |
-| 5   | **Wi-Fi poster**               | Free   | Small, 2 to 3 days      | The poster designer. Left: a new layout. One code can't both join a network and open a page, so it is two codes on one sheet: Wi-Fi and the offer                                                                                |
-| 6   | **Staff board**                | Pro    | Medium, about a week    | A search found nothing recording which team member scanned a voucher or added a stamp. That comes first, then the board: who brought the most scans and stamps this month                                                        |
-| 7   | **Refer a neighbour**          | Free   | Medium, about a week    | Nothing. An invite link, and a month of Pro for both when the shop next door claims its page. It touches Stripe, which is why it isn't small                                                                                     |
-| 8   | **Bring a friend**             | Pro    | Medium, 1 to 2 weeks    | Automations already issue a voucher to a person, and share links exist. Left: following the friend's first redemption back to who sent them, the reward for both, and limits against abuse                                       |
-| 9   | **Joint offers with a neighbour** | Growth | Large                | Nothing, and worth nothing below ten businesses on a street. Behind stage 3                                                                                                                                                      |
-| 10  | **Wallet passes**              | Pro    | Large, weeks            | [docs/WALLET-PASSES.md](docs/WALLET-PASSES.md). Stays in stage 5, for the reasons given there                                                                                                                                    |
+|     | What                               | Plan   | Work                     | What is there already, and what is left                                                                                                                                                                                                                                                                                        |
+| --- | ---------------------------------- | ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Print kit**                      | Free   | Nearly done              | A4, A5, two per sheet and four per sheet are all live, and the review poster layouts with them. Left: the set has no name — a business sees sizes, not a kit — so the QR page and the features page still sell it one sheet at a time                                                                                          |
+| 2   | ~~**Offer templates**~~ **Built**  | Free   | Already shipped          | `lib/offer-templates.ts` holds 11, `templatesFor()` offers six by category, and pressing one fills every field the form asks for — including the end date and the days, which are the ones a business forgets                                                                                                                  |
+| 3   | ~~**Link-in-bio page**~~ **Built** | Free   | Shipped 25 November 2026 | `/@handle` is the page and `/business/<id>/bio` arranges it: order, what is switched on, their own links, a notice, WhatsApp, opening hours, a photo strip, a live preview, and taps counted per row and reported monthly. Left: their own accent colour. See [The bio page is theirs](docs/ROADMAP.md#the-bio-page-is-theirs) |
+| 4   | **Private feedback option**        | Pro    | Small, 2 to 3 days       | `/review/<business_id>` counts the click and forwards to Google. Left: a "tell us directly" choice beside it that emails the owner. Every customer sees both: choosing who gets asked for a review breaks Google's rules                                                                                                       |
+| 5   | **Wi-Fi poster**                   | Free   | Small, 2 to 3 days       | The poster designer. Left: a new layout. One code can't both join a network and open a page, so it is two codes on one sheet: Wi-Fi and the offer                                                                                                                                                                              |
+| 6   | **Staff board**                    | Pro    | Medium, about a week     | A search found nothing recording which team member scanned a voucher or added a stamp. That comes first, then the board: who brought the most scans and stamps this month                                                                                                                                                      |
+| 7   | **Refer a neighbour**              | Free   | Medium, about a week     | Nothing. An invite link, and a month of Pro for both when the shop next door claims its page. It touches Stripe, which is why it isn't small                                                                                                                                                                                   |
+| 8   | **Bring a friend**                 | Pro    | Medium, 1 to 2 weeks     | Automations already issue a voucher to a person, and share links exist. Left: following the friend's first redemption back to who sent them, the reward for both, and limits against abuse                                                                                                                                     |
+| 9   | **Joint offers with a neighbour**  | Growth | Large                    | Nothing, and worth nothing below ten businesses on a street. Behind stage 3                                                                                                                                                                                                                                                    |
+| 10  | **Wallet passes**                  | Pro    | Large, weeks             | [docs/WALLET-PASSES.md](docs/WALLET-PASSES.md). Stays in stage 5, for the reasons given there                                                                                                                                                                                                                                  |
 
 **The cut before the next fifty emails:** 1, 2 and 3. About a week between
 them, all free, and each one is something a business can be shown on day one.
@@ -507,6 +507,11 @@ cards are held by guests with no account, so they mostly can't fire yet.
 **Behind their gates:** G9 street benchmarks and G10 joint offers need a street
 with enough businesses on it. G11 events is built and switched off
 (`lib/features.ts`) until there are customers to see them.
+
+### Stage 1
+
+Walkthrough full sitein
+Sign up for apple and google developer programs. and they wallet product
 
 ### Stage 2 — What happens when one says yes
 

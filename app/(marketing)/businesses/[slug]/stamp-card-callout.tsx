@@ -117,11 +117,11 @@ export function StampCardCallout({
                     // card" below; this is only for a new arrival.
                     <p className="shrink-0 text-sm text-white/70">Not taking new members.</p>
                 ) : card ? (
-                    <Button
+                    <Button variant="primary"
                         render={<Link href={`/stamp-card/${program.id}`} />}
                         nativeButton={false}
                         size="lg"
-                        className="shrink-0 bg-white text-brand-ink hover:bg-white/90"
+                        className="shrink-0"
                     >
                         Show my card
                         <FiArrowRight aria-hidden="true" />
@@ -130,7 +130,7 @@ export function StampCardCallout({
                     <form action={joinStampCardProgram} className="shrink-0">
                         <input type="hidden" name="programId" value={program.id} />
                         <input type="hidden" name="businessId" value={businessId} />
-                        <SubmitButton pendingLabel="Joining…" className="h-11 bg-brand-accent px-6 text-base text-brand-on-accent hover:bg-brand-accent/90">
+                        <SubmitButton size="sm" variant="primary" pendingLabel="Joining…">
                             Join the stamp card
                         </SubmitButton>
                     </form>

@@ -237,14 +237,11 @@ export function PhotosManager({
 
                 {pagePath && (
                     <div className="flex flex-wrap gap-2.5">
-                        <Link
-                            href={pagePath}
+                        <Button variant="paper" render={<Link href={pagePath}
                             target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex min-h-[52px] items-center rounded-full border-2 border-brand-paper px-[26px] font-heading text-[17px] font-extrabold hover:bg-brand-paper/10"
-                        >
+                            rel="noreferrer" />} nativeButton={false}>
                             View my page
-                        </Link>
+                        </Button>
                     </div>
                 )}
             </header>
@@ -477,7 +474,7 @@ export function PhotosManager({
                             Keep it
                         </DialogClose>
 
-                        <Button
+                        <Button variant="primary"
                             type="button"
                             disabled={busy}
                             onClick={() => {

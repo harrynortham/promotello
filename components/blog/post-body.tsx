@@ -22,7 +22,7 @@ function CallToAction({ heading, text, target = "signup" }: { heading?: string; 
         <aside className="not-prose my-10 rounded-3xl bg-brand-ink p-7 text-white sm:p-9">
             {heading && <p className="text-xl font-semibold sm:text-2xl">{heading}</p>}
             {text && <p className="mt-2 max-w-xl leading-7 text-white/80">{text}</p>}
-            <Button
+            <Button variant="ink"
                 render={
                     link.href === "/business/register" ? <RegisterLink /> : <Link href={link.href} />
                 }

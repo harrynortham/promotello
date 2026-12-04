@@ -12,7 +12,7 @@ type FollowButtonProps = {
     businessId: string;
     initialFollowing: boolean;
     isSignedIn: boolean;
-    size?: "sm" | "default";
+    size?: React.ComponentProps<typeof Button>["size"];
     // Mockup 142 makes Follow the main action on a place's page. The
     // other screens that draw this keep the outline.
     tone?: "outline" | "ink";
@@ -23,7 +23,7 @@ export function FollowButton({
     businessId,
     initialFollowing,
     isSignedIn,
-    size = "default",
+    size = "md",
     tone = "outline",
     // Where to come back to after signing in. The shop's page, where
     // one is known: /businesses/<id> still works and still redirects,

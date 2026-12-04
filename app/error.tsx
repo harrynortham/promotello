@@ -51,20 +51,16 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                    <Button
+                    <Button variant="ink"
                         type="button"
                         onClick={reset}
-                        className="min-h-14 rounded-full px-7 font-heading text-[17px] font-extrabold"
                     >
                         Try again
                     </Button>
 
-                    <Link
-                        href="/"
-                        className="flex min-h-14 items-center rounded-full border-2 border-brand-ink px-7 font-heading text-[17px] font-extrabold"
-                    >
+                    <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
                         Back to the start
-                    </Link>
+                    </Button>
                 </div>
 
                 {error.digest && (

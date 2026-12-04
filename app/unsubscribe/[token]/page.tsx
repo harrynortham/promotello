@@ -74,7 +74,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
 
                             <form action={unsubscribe} className="mt-6">
                                 <input type="hidden" name="token" value={token} />
-                                <SubmitButton className="w-full" pendingLabel="Unsubscribing…">
+                                <SubmitButton variant="ink" className="w-full" pendingLabel="Unsubscribing…">
                                     Stop the setup tips
                                 </SubmitButton>
                             </form>
@@ -147,7 +147,7 @@ async function UnsubscribeContent({ params, searchParams }: PageProps) {
                 <input type="hidden" name="token" value={token} />
 
                 {!stoppedBusiness && (
-                    <SubmitButton className="w-full" pendingLabel="Unsubscribing…">
+                    <SubmitButton variant="ink" className="w-full" pendingLabel="Unsubscribing…">
                         Unsubscribe from {follower.business_name}
                     </SubmitButton>
                 )}

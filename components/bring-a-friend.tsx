@@ -107,7 +107,7 @@ export function BringAFriend({
                     </code>
 
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" onClick={copy}>
+                        <Button variant="ink" type="button" size="sm" onClick={copy}>
                             {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                             {copied ? "Copied" : "Copy your link"}
                         </Button>
@@ -122,7 +122,7 @@ export function BringAFriend({
                 </div>
             ) : (
                 <div className="mt-4">
-                    <Button type="button" size="sm" onClick={getLink} disabled={loading}>
+                    <Button variant="ink" type="button" size="sm" onClick={getLink} disabled={loading}>
                         {loading ? "Getting your link…" : "Get my link"}
                     </Button>
 

@@ -45,7 +45,7 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         await expect(adminPage.getByRole("heading", { name })).toBeVisible({ timeout: 15_000 });
         // Rendered as a link but exposed with role="button" by the Button
         // primitive, so match what is actually in the tree.
-        await adminPage.getByRole("button", { name: "Build the preview" }).click();
+        await adminPage.getByRole("link", { name: "Build the preview" }).click();
 
         await adminPage.locator("#description").fill("A neighbourhood bakery on a test street.");
         await adminPage.locator("#sampleOffer").fill("Free cinnamon bun with any coffee");
@@ -134,9 +134,9 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         // button they have no use for.
         await owner.goto(previewPath);
         await expect(owner.getByRole("heading", { name: `${name} is yours.` })).toBeVisible();
-        await expect(owner.getByRole("button", { name: "Sign in" })).toHaveCount(0);
+        await expect(owner.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
-        await owner.getByRole("button", { name: `Open ${name}` }).click();
+        await owner.getByRole("link", { name: `Open ${name}` }).click();
         await owner.waitForURL(`**/business/${businessId}`, { waitUntil: "commit", timeout: 30_000 });
 
         // Signed in as somebody who isn't on this business — the admin,
@@ -144,8 +144,8 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         // to say it wasn't them, and no sign-in button either.
         await adminPage.goto(previewPath);
         await expect(adminPage.getByText(/not by the account you.re signed in with/)).toBeVisible();
-        await expect(adminPage.getByRole("button", { name: "Sign in" })).toHaveCount(0);
-        await expect(adminPage.getByRole("button", { name: /It wasn.t me/ })).toBeVisible();
+        await expect(adminPage.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+        await expect(adminPage.getByRole("link", { name: /It wasn.t me/ })).toBeVisible();
     } finally {
         await admin().from("platform_admins").delete().eq("user_id", businessUserId);
         // The lead the preview was built from, which the business no

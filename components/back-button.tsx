@@ -10,9 +10,9 @@ export function BackButton({ href }: { href: string }) {
         <Button
             render={<Link href={href} />}
             nativeButton={false}
-            variant="ghost"
+            variant="quiet"
             size="sm"
-            className="-ml-2.5 text-brand-ink/70 hover:text-brand-ink"
+            className="-ml-2.5"
         >
             <FiArrowLeft aria-hidden="true" />
             Back

@@ -8,10 +8,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { joinStampCardAsGuest } from "@/app/(marketing)/businesses/[slug]/actions";
+import { Button } from "@/components/ui/button";
 
-const action =
-    "h-11 w-full bg-brand-accent px-6 text-base font-medium text-brand-on-accent transition hover:bg-brand-accent/90 " +
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 // The panel this sits on. On a business page it is the dark card; on
 // the card's own page it is the cream one, and white-on-cream is not
@@ -66,14 +64,16 @@ export function StampCardJoin({
     if (!open) {
         return (
             <div className="w-full shrink-0 sm:w-auto">
-                <button
+                <Button
+                    variant="primary"
+                    size="sm"
                     type="button"
                     onClick={() => setOpen(true)}
-                    className={`${action} inline-flex items-center justify-center gap-2 rounded-md sm:w-auto`}
+                    className="w-full sm:w-auto"
                 >
                     Get my card
                     <FiArrowRight aria-hidden="true" />
-                </button>
+                </Button>
 
                 <p className={`mt-3 text-center text-xs sm:text-right ${colours.small}`}>
                     Free, and no app to download.
@@ -117,7 +117,7 @@ export function StampCardJoin({
                 />
             </div>
 
-            <SubmitButton pendingLabel="Joining…" className={`${action} mt-3 rounded-md`}>
+            <SubmitButton variant="primary" size="sm" pendingLabel="Joining…" className="mt-3 w-full">
                 Get my card
             </SubmitButton>
 

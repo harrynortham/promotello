@@ -31,7 +31,7 @@ export function BusinessClosedNotice({ name }: { name: string }) {
                     </p>
 
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Button render={<Link href="/explore" />} nativeButton={false} size="lg">
+                        <Button variant="ink" render={<Link href="/explore" />} nativeButton={false} size="lg">
                             Find somewhere nearby
                         </Button>
 

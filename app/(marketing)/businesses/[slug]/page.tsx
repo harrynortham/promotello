@@ -673,7 +673,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                     pointed at a #claim section that no
                                     longer exists. */}
                                 {!isUnclaimed && (
-                                    <Button render={<Link href="#offers" />} nativeButton={false}>
+                                    <Button variant="primary" render={<Link href="#offers" />} nativeButton={false}>
                                         View offers
                                     </Button>
                                 )}
@@ -703,7 +703,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                             />
                                         }
                                         nativeButton={false}
-                                        variant="outline"
+                                        variant="onInk"
                                     >
                                         <FiMapPin aria-hidden="true" />
                                         Directions
@@ -865,7 +865,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                                 <Link href="/explore" />
                                             }
                                             nativeButton={false}
-                                            variant="outline"
+                                            variant="onInk"
                                             size="sm"
                                             className="mt-5"
                                         >
@@ -954,7 +954,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                                     />
                                                 }
                                                 nativeButton={false}
-                                                variant="outline"
+                                                variant="onInk"
                                                 size="sm"
                                                 className="mt-4 w-full"
                                             >
@@ -1093,7 +1093,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                                     />
                                                 }
                                                 nativeButton={false}
-                                                variant="outline"
+                                                variant="onInk"
                                                 size="sm"
                                                 className="w-full justify-between"
                                             >
@@ -1113,7 +1113,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                                                     />
                                                 }
                                                 nativeButton={false}
-                                                variant="outline"
+                                                variant="onInk"
                                                 size="sm"
                                                 className="w-full justify-start"
                                             >

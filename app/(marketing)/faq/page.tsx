@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FOUNDING_MEMBER_LIMIT, FOUNDING_TRIAL_DAYS, TRIAL_DAYS, freeFor } from "@/lib/billing";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 
 export const metadata: Metadata = {
@@ -252,12 +253,9 @@ export default function BusinessFaqPage() {
                     <ul className="mt-8 flex flex-wrap gap-2">
                         {sections.map((section) => (
                             <li key={section.id}>
-                                <Link
-                                    href={`#${section.id}`}
-                                    className="flex min-h-11 items-center rounded-full bg-[#24221F] px-4 text-sm font-semibold hover:bg-[#2f2d29]"
-                                >
+                                <Button variant="quietOnInk" size="sm" render={<Link href={`#${section.id}`} />} nativeButton={false}>
                                     {section.title}
-                                </Link>
+                                </Button>
                             </li>
                         ))}
                     </ul>
@@ -319,12 +317,9 @@ export default function BusinessFaqPage() {
                             </p>
                         </div>
 
-                        <Link
-                            href="/contact"
-                            className="flex min-h-14 items-center rounded-full border-2 border-brand-paper px-7 font-heading text-[17px] font-extrabold"
-                        >
+                        <Button variant="onInk" render={<Link href="/contact" />} nativeButton={false}>
                             Get in touch
-                        </Link>
+                        </Button>
                     </div>
                 </section>
 
@@ -334,12 +329,9 @@ export default function BusinessFaqPage() {
                             Ready when you are.
                         </h2>
 
-                        <Link
-                            href="/business/register"
-                            className="flex min-h-[60px] items-center rounded-full bg-brand-ink px-8 font-heading text-lg font-extrabold text-brand-accent"
-                        >
+                        <Button variant="ink" size="lg" render={<Link href="/business/register" />} nativeButton={false}>
                             Claim your free page
-                        </Link>
+                        </Button>
                     </div>
                 </section>
             </div>

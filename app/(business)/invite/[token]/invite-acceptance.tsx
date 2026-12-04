@@ -42,7 +42,7 @@ export default function InviteAcceptance({ token, businessId, label }: InviteAcc
                 <Alert kind="error" className="mt-6"><AlertDescription>{errorMessage}</AlertDescription></Alert>
             )}
 
-            <Button type="button" onClick={acceptInvitation} disabled={isAccepting} className="mt-8 w-full">
+            <Button variant="ink" type="button" onClick={acceptInvitation} disabled={isAccepting} className="mt-8 w-full">
                 {isAccepting ? "Accepting…" : label}
             </Button>
         </>

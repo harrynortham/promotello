@@ -213,7 +213,7 @@ export function BusinessImageForm({
                                         Choose another
                                     </Button>
 
-                                    <Button type="submit" size="lg" className="sm:flex-1" disabled={isSaving || !cropArea}>
+                                    <Button variant="ink" type="submit" size="lg" className="sm:flex-1" disabled={isSaving || !cropArea}>
                                         {isSaving ? `Saving ${config.name}…` : `Save ${config.name}`}
                                     </Button>
                                 </div>
@@ -248,7 +248,7 @@ export function BusinessImageForm({
                                 )}
 
                                 <div className="space-y-2">
-                                    <Button
+                                    <Button variant="ink"
                                         type="button"
                                         size="lg"
                                         onClick={() => inputRef.current?.click()}

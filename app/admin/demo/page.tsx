@@ -177,7 +177,7 @@ async function Demo() {
                     )}
 
                     <form action={buildDemoBusiness} className="mt-4">
-                        <SubmitButton pendingLabel="Building…">
+                        <SubmitButton variant="ink" pendingLabel="Building…">
                             {business ? "Put it back" : "Build the demo business"}
                         </SubmitButton>
                     </form>

@@ -99,7 +99,7 @@ test("the dashboard hands back the offer and the card from the email", async ({ 
 
         // And the form opens with it in.
         // A Button rendering a Link still reports as a button.
-        await panel.getByRole("button", { name: "Use this offer" }).click({ timeout: 30_000 });
+        await panel.getByRole("link", { name: "Use this offer" }).click({ timeout: 30_000 });
         // The words we suggested, in the one box that promises only
         // the words it is given. The editor has no title box any more.
         await expect(page.locator("#discount")).toHaveValue(SAMPLE_OFFER, { timeout: 60_000 });

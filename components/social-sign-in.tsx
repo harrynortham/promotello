@@ -21,16 +21,23 @@ export const authProviders = (process.env.NEXT_PUBLIC_AUTH_PROVIDERS ?? "")
     .map((value) => value.trim().toLowerCase())
     .filter((value): value is Provider => value === "google" || value === "apple");
 
-const details: Record<Provider, { label: string; icon: React.ReactNode; className: string }> = {
+// Google is the outline button and Apple is the ink one -- which is
+// what their own brand guidance asks for, and what the two variants
+// already are. They were written out as classNames before there were
+// variants to name (mockup 191).
+const details: Record<
+    Provider,
+    { label: string; icon: React.ReactNode; variant: React.ComponentProps<typeof Button>["variant"] }
+> = {
     google: {
         label: "Continue with Google",
         icon: <FcGoogle aria-hidden="true" className="size-5" />,
-        className: "border-brand-ink bg-brand-paper text-brand-ink hover:bg-brand-ink/5",
+        variant: "outline",
     },
     apple: {
         label: "Continue with Apple",
         icon: <FaApple aria-hidden="true" className="size-5" />,
-        className: "border-black bg-black text-white hover:bg-black/85 hover:text-white",
+        variant: "ink",
     },
 };
 
@@ -74,15 +81,10 @@ export function SocialSignIn({
                 <Button
                     key={provider}
                     type="button"
-                    variant="outline"
-                    size="lg"
+                    variant={details[provider].variant}
+                    block
                     disabled={pending !== null}
                     onClick={() => signIn(provider)}
-                    // 54px with a 2px ink border and a pill, as the
-                    // register and sign-in mockups draw it, sitting
-                    // above the ink submit rather than competing with
-                    // it.
-                    className={`min-h-[54px] w-full gap-3 rounded-full border-2 border-brand-ink text-base font-semibold ${details[provider].className}`}
                 >
                     {details[provider].icon}
                     {pending === provider ? "Connecting…" : details[provider].label}

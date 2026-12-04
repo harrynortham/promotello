@@ -470,10 +470,10 @@ export function PosterDesigner({
                     </>
                 )}
 
-                <SubmitButton
+                <SubmitButton variant="primary"
                     size="lg"
                     pendingLabel="Creating…"
-                    className="w-full bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90 sm:w-auto"
+                    className="w-full sm:w-auto"
                 >
                     Make this poster
                 </SubmitButton>

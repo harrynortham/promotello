@@ -676,7 +676,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                 render={<Link href="?scan=1" scroll={false} />}
                                 nativeButton={false}
                                 variant="onInk"
-                                className="min-h-[52px] shrink-0 rounded-full px-[26px] text-base"
+                                className="shrink-0"
                             >
                                 <FiCamera aria-hidden="true" />
                                 Scan a code
@@ -691,17 +691,15 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                                 <Button
                                     render={<Link href={bioLink} target="_blank" rel="noreferrer" />}
                                     nativeButton={false}
-                                    variant="outline"
-                                    className="min-h-[52px] rounded-full border-2 border-brand-paper bg-transparent px-[26px] font-heading text-[17px] font-extrabold text-brand-paper hover:bg-brand-paper/10"
+                                    variant="onInk"
                                 >
                                     View my page
                                 </Button>
                             )
                         ) : (
-                            <Button
+                            <Button variant="primary"
                                 render={<Link href={`${base}/offers/new`} />}
                                 nativeButton={false}
-                                className="min-h-[52px] rounded-full border-0 bg-brand-accent px-[26px] font-heading text-[17px] font-extrabold text-brand-ink hover:bg-brand-accent/90"
                             >
                                 Drop an offer
                             </Button>
@@ -806,7 +804,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
                         <form action={reopenBusiness} className="mt-4">
                             <input type="hidden" name="businessId" value={businessId} />
-                            <Button type="submit" size="sm">
+                            <Button variant="primary" type="submit" size="sm">
                                 Reopen {business.name}
                             </Button>
                         </form>
@@ -855,7 +853,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                             <Button
                                 render={<Link href={businessPath(business)} target="_blank" rel="noreferrer" />}
                                 nativeButton={false}
-                                variant="outline"
+                                variant="onInk"
                                 size="sm"
                             >
                                 See your page

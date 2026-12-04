@@ -171,7 +171,7 @@ export function WalletEmpty({ title, description }: { title: string; description
             <FiGift aria-hidden="true" className="mx-auto size-8 text-brand-accent-text" />
             <h2 className="mt-4 text-xl font-semibold">{title}</h2>
             <p className="mx-auto mt-2 max-w-md text-brand-ink/65">{description}</p>
-            <Button size="lg" render={<Link href="/offers" />} nativeButton={false} className="mt-6">
+            <Button variant="ink" size="lg" render={<Link href="/offers" />} nativeButton={false} className="mt-6">
                 Browse offers
                 <FiArrowRight aria-hidden="true" />
             </Button>

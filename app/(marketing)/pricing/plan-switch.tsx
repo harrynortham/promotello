@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 // The monthly/yearly switch the mockup draws, and the cards under it.
 //
@@ -111,16 +112,19 @@ export function PlanSwitch({ plans, yearlyLabel }: { plans: PlanCard[]; yearlyLa
                             ))}
                         </ul>
 
-                        <Link
-                            href="/business/register"
-                            className={`mt-7 flex min-h-[52px] items-center justify-center rounded-full px-6 font-heading font-extrabold ${
-                                plan.featured
-                                    ? "bg-brand-ink text-brand-accent"
-                                    : "bg-brand-paper text-brand-ink"
-                            }`}
+                        {/* The featured card is lime, so its button is
+                            ink; the others are dark, so theirs is
+                            paper. Both are the surface's own answer
+                            (docs/restyle/DESIGN.md). */}
+                        <Button
+                            variant={plan.featured ? "ink" : "paper"}
+                            block
+                            className="mt-7"
+                            render={<Link href="/business/register" />}
+                            nativeButton={false}
                         >
                             {plan.cta}
-                        </Link>
+                        </Button>
                     </div>
                 ))}
             </div>

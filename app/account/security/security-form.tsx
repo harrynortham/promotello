@@ -207,7 +207,7 @@ export default function SecurityForm({
                         </div>
 
                         <div className="pt-1">
-                            <Button size="lg" type="submit" disabled={isBusy} className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90">
+                            <Button variant="ink" size="lg" type="submit" disabled={isBusy}>
                                 {isBusy
                                     ? "Sending the link…"
                                     : "Send the link"}

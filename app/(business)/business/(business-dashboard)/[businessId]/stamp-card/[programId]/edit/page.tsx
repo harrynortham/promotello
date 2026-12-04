@@ -68,7 +68,7 @@ async function EditStampCardCard({ params }: PageProps) {
 
     return (
         <div className="text-brand-ink">
-            <Button render={<Link href={back} />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href={back} />} nativeButton={false} variant="quietOnInk" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Stamp cards
             </Button>

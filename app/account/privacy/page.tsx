@@ -60,7 +60,7 @@ export default function AccountPrivacyPage() {
                     <Button
                         size="lg"
                         variant="outline"
-                        className="min-h-[50px] self-start rounded-full border-2 border-[#151412] bg-transparent px-6 font-heading text-[16px] font-extrabold text-[#151412]"
+                        className="self-start"
                         render={<Link href="/contact" />}
                         nativeButton={false}
                     >
@@ -85,7 +85,6 @@ export default function AccountPrivacyPage() {
                         render={<Link href="/legal/privacy" />}
                         nativeButton={false}
                         variant="outline"
-                        className="min-h-12 rounded-full border-2 border-[#151412] bg-transparent px-5 text-[16px] font-semibold text-[#151412]"
                     >
                         Privacy policy
                     </Button>
@@ -94,7 +93,6 @@ export default function AccountPrivacyPage() {
                         render={<Link href="/legal/cookies" />}
                         nativeButton={false}
                         variant="outline"
-                        className="min-h-12 rounded-full border-2 border-[#151412] bg-transparent px-5 text-[16px] font-semibold text-[#151412]"
                     >
                         Cookie policy
                     </Button>

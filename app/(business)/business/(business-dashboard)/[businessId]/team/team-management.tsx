@@ -370,7 +370,7 @@ export default function TeamManagement({
                                     <code className="min-w-0 flex-1 truncate rounded-lg bg-[#24221F] px-3 py-2 text-xs text-brand-ink">
                                         {shareLink.url}
                                     </code>
-                                    <Button type="button" variant="outline" size="sm" onClick={copyShareLink}>
+                                    <Button type="button" variant="onInk" size="sm" onClick={copyShareLink}>
                                         {copied ? "Copied" : "Copy link"}
                                     </Button>
                                 </div>
@@ -441,7 +441,7 @@ export default function TeamManagement({
                                 size="lg"
                                 type="submit"
                                 disabled={isSubmitting}
-                                variant="default"
+                                variant="primary"
                             >
                                 {isSubmitting ? "Sending…" : "Send the invite"}
                             </Button>
@@ -521,13 +521,12 @@ export default function TeamManagement({
                                                             id: member.user_id,
                                                         })
                                                     }
-                                                    variant="destructive"
+                                                    variant="danger"
                                                     size="sm"
                                                     // The destructive red is mixed for a
                                                     // paper page; on #24221F it lands at
                                                     // 2.3:1. Still clearly the dangerous
                                                     // button, and now readable.
-                                                    className="bg-[#FF8F7A] text-brand-ink hover:bg-[#FF8F7A]/90"
                                                 >
                                                     Remove
                                                 </Button>
@@ -594,9 +593,8 @@ export default function TeamManagement({
                                                 type="button"
                                                 disabled={activeId === invitation.id}
                                                 onClick={() => sendAgain(invitation.id)}
-                                                variant="outline"
+                                                variant="onInk"
                                                 size="sm"
-                                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                                             >
                                                 {activeId === invitation.id ? "Sending…" : "Send again"}
                                             </Button>
@@ -610,9 +608,8 @@ export default function TeamManagement({
                                                         id: invitation.id,
                                                     })
                                                 }
-                                                variant="outline"
+                                                variant="onInk"
                                                 size="sm"
-                                                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                                             >
                                                 Cancel
                                             </Button>
@@ -652,7 +649,7 @@ export default function TeamManagement({
                                 />
                             </div>
 
-                            <Button size="lg" type="submit" disabled={isHandingOver}>
+                            <Button variant="primary" size="lg" type="submit" disabled={isHandingOver}>
                                 {isHandingOver ? "Creating link…" : "Send hand-over"}
                             </Button>
                         </form>
@@ -686,7 +683,7 @@ export default function TeamManagement({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 onClick={() => setConfirmationAction(null)}
                                 disabled={activeId !== ""}
                             >
@@ -696,7 +693,7 @@ export default function TeamManagement({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="destructive"
+                                variant="danger"
                                 onClick={confirmAction}
                                 disabled={activeId !== ""}
                             >

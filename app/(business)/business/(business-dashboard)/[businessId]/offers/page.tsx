@@ -231,10 +231,10 @@ async function OffersContent({ params }: PageProps) {
                 </div>
 
                 {canCreateOffer ? (
-                    <Button
+                    <Button variant="primary"
                         render={<Link href={`${base}/offers/new`} />}
                         nativeButton={false}
-                        className="min-h-[52px] shrink-0 rounded-full px-[26px] font-heading text-base font-extrabold"
+                        className="shrink-0"
                     >
                         <FiPlus aria-hidden="true" />
                         Drop an offer
@@ -248,7 +248,7 @@ async function OffersContent({ params }: PageProps) {
                             render={<Link href="/pricing" />}
                             nativeButton={false}
                             variant="onInk"
-                            className="min-h-[52px] shrink-0 rounded-full px-[26px] text-base"
+                            className="shrink-0"
                         >
                             Go Pro for more offers
                         </Button>
@@ -309,9 +309,9 @@ async function OffersContent({ params }: PageProps) {
                             </CardText>
 
                             <div>
-                                <Link href="/pricing" className={primaryPill}>
+                                <Button variant="primary" size="sm" render={<Link href="/pricing" />} nativeButton={false}>
                                     See Pro
-                                </Link>
+                                </Button>
                             </div>
                         </Card>
                     ) : hasPro ? (
@@ -343,12 +343,18 @@ async function OffersContent({ params }: PageProps) {
                             )}
 
                             <div>
-                                <Link
-                                    href={newestLive ? `${base}/posters?for=${newestLive.id}` : `${base}/posters`}
-                                    className={primaryPill}
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    render={
+                                        <Link
+                                            href={newestLive ? `${base}/posters?for=${newestLive.id}` : `${base}/posters`}
+                                        />
+                                    }
+                                    nativeButton={false}
                                 >
                                     {newestLive ? "Make a poster for it" : "Make a poster"}
-                                </Link>
+                                </Button>
                             </div>
                         </Card>
                     ) : null}
@@ -420,8 +426,6 @@ function CardText({ children }: { children: React.ReactNode }) {
 }
 
 // The two buttons the mockup draws in these cards.
-const primaryPill =
-    "inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-[14px] font-semibold text-brand-ink";
 
 export default function BusinessOffersPage({ params }: PageProps) {
     return (

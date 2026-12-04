@@ -107,7 +107,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                         key={filter.value}
                         render={<Link href={`/admin/analytics?city=${filter.value}`} />}
                         nativeButton={false}
-                        variant={chosen === filter.value ? "default" : "outline"}
+                        variant={chosen === filter.value ? "ink" : "outline"}
                         size="sm"
                     >
                         {filter.label}
@@ -211,7 +211,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                                                         <Link href={`/admin/analytics/${business.business_id}`} />
                                                     }
                                                     nativeButton={false}
-                                                    variant="ghost"
+                                                    variant="quiet"
                                                     size="sm"
                                                 >
                                                     Timeline

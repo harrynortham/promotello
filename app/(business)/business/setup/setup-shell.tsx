@@ -69,7 +69,7 @@ export function SetupShell({
                 </Link>
 
                 {finishLater && (
-                    <Button render={<Link href={finishLater.href} />} nativeButton={false} variant="ghost" size="sm">
+                    <Button render={<Link href={finishLater.href} />} nativeButton={false} variant="quietOnInk" size="sm">
                         {finishLater.label}
                     </Button>
                 )}
@@ -154,7 +154,7 @@ export function SetupShell({
                         <Button
                             render={<Link href={pageHref} target="_blank" rel="noreferrer" />}
                             nativeButton={false}
-                            variant="ghost"
+                            variant="quietOnInk"
                             size="sm"
                             className="mt-2 -ml-2.5"
                         >

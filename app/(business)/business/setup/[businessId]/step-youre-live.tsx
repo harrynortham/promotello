@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { markBioLinkCopied } from "../../(business-dashboard)/[businessId]/checklist-actions";
+import { Button } from "@/components/ui/button";
 
 // The last screen (mockups 177 and 185). Not a step: the five are
 // behind them and this is what to do now.
@@ -56,23 +57,17 @@ export function YoureLive({
                     {link}
                 </span>
 
-                <button
-                    type="button"
-                    onClick={copy}
-                    className="inline-flex min-h-11 items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-[#F4F0E6]"
-                >
+                <Button variant="onInk" size="sm" type="button"
+                    onClick={copy}>
                     {copied ? "Copied" : "Copy link"}
-                </button>
+                </Button>
 
                 {/* A page with no slug yet has nothing to open,
                     which is rarer than it looks: the trigger makes one
                     from the name. */}
-                <Link
-                    href={businessSlug ? `/businesses/${businessSlug}` : `/business/${businessId}`}
-                    className="inline-flex min-h-11 items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-[#F4F0E6]"
-                >
+                <Button variant="onInk" size="sm" render={<Link href={businessSlug ? `/businesses/${businessSlug}` : `/business/${businessId}`} />} nativeButton={false}>
                     See my page
-                </Link>
+                </Button>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -84,13 +79,10 @@ export function YoureLive({
                     title="Put your link in your Instagram bio"
                     blurb="Copy it, paste it, done."
                     action={
-                        <button
-                            type="button"
-                            onClick={copy}
-                            className="inline-flex min-h-12 items-center rounded-full bg-[#C8F53C] px-5 font-heading text-[16px] font-extrabold text-[#151412]"
-                        >
+                        <Button variant="primary" type="button"
+                            onClick={copy}>
                             {copied ? "Copied" : "Copy my link"}
-                        </button>
+                        </Button>
                     }
                 />
 
@@ -98,23 +90,17 @@ export function YoureLive({
                     title="Print a poster for your window"
                     blurb="One poster is all you need to start."
                     action={
-                        <Link
-                            href={`/business/${businessId}/posters`}
-                            className="inline-flex min-h-12 items-center rounded-full bg-[#C8F53C] px-5 font-heading text-[16px] font-extrabold text-[#151412]"
-                        >
+                        <Button variant="primary" render={<Link href={`/business/${businessId}/posters`} />} nativeButton={false}>
                             Make my poster
-                        </Link>
+                        </Button>
                     }
                 />
             </div>
 
             <div className="flex flex-col items-start gap-2">
-                <Link
-                    href={`/business/${businessId}`}
-                    className="inline-flex min-h-[54px] items-center rounded-full border-2 border-[#F4F0E6] px-7 font-heading text-[18px] font-extrabold text-[#F4F0E6]"
-                >
+                <Button variant="onInk" render={<Link href={`/business/${businessId}`} />} nativeButton={false}>
                     Go to my dashboard
-                </Link>
+                </Button>
 
                 <span className="text-[14px] text-[#A8A39A]">
                     Both jobs are waiting for you there too.

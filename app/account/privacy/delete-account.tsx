@@ -130,11 +130,10 @@ export function DeleteAccount({ outcomes }: { outcomes: DeletionOutcome[] }) {
                         />
                     </div>
 
-                    <Button
+                    <Button variant="ink"
                         size="lg"
                         type="submit"
                         disabled={blockers.length > 0 || pending}
-                        className="min-h-[52px] rounded-full bg-[#FF6B4A] px-6 font-heading text-[16px] font-extrabold text-[#151412] hover:bg-[#FF6B4A]/90"
                     >
                         {pending ? "Deleting…" : "Delete my account"}
                     </Button>

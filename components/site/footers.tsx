@@ -6,6 +6,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 import { company, companyDisclosure } from "@/lib/legal";
 import { socialProfiles } from "@/lib/site";
+import { Button } from "@/components/ui/button";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -100,12 +101,13 @@ export function MarketingFooter() {
                                 {config.tagline}
                             </p>
 
-                            <Link
-                                href="/business/register"
-                                className="flex min-h-[50px] items-center rounded-full bg-brand-accent px-[22px] font-heading text-[17px] font-extrabold text-brand-on-accent"
+                            <Button
+                                variant="primary"
+                                render={<Link href="/business/register" />}
+                                nativeButton={false}
                             >
                                 Claim your free page
-                            </Link>
+                            </Button>
 
                             {instagram && (
                                 <a

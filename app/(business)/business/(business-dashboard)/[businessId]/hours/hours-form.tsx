@@ -106,7 +106,7 @@ export default function HoursForm({
                                 </Alert>
                             )}
 
-                            <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+                            <Button variant="primary" type="submit" disabled={isSubmitting} size="lg" className="w-full">
                                 {isSubmitting ? "Saving hours…" : "Save hours"}
                             </Button>
                         </form>

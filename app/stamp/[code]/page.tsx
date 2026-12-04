@@ -160,7 +160,7 @@ async function StampContent({ params, searchParams }: PageProps) {
             <Button
                 render={<Link href={`/business/${card.business_id}/stamp-card`} />}
                 nativeButton={false}
-                variant="ghost"
+                variant="quiet"
                 size="sm"
                 className="-ml-2"
             >
@@ -265,7 +265,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                         {rewardReady && (
                             <form action={redeemReward}>
                                 <input type="hidden" name="code" value={card.card_code} />
-                                <SubmitButton pendingLabel="Redeeming…" className="h-12 w-full bg-brand-ink text-base text-white hover:bg-brand-ink/90">
+                                <SubmitButton variant="ink" pendingLabel="Redeeming…" className="w-full">
                                     <FiGift aria-hidden="true" />
                                     Redeem reward
                                 </SubmitButton>
@@ -277,8 +277,8 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 <input type="hidden" name="code" value={card.card_code} />
                                 <SubmitButton
                                     pendingLabel="Stamping…"
-                                    variant={rewardReady ? "outline" : "default"}
-                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"}
+                                    variant={rewardReady ? "outline" : "primary"}
+                                    block
                                 >
                                     Add a stamp
                                 </SubmitButton>
@@ -292,8 +292,8 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 <input type="hidden" name="code" value={newCard.code} />
                                 <SubmitButton
                                     pendingLabel="Stamping…"
-                                    variant={rewardReady ? "outline" : "default"}
-                                    className={rewardReady ? "h-12 w-full text-base" : "h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"}
+                                    variant={rewardReady ? "outline" : "primary"}
+                                    block
                                 >
                                     Add a stamp on {newCard.name}
                                 </SubmitButton>
@@ -305,7 +305,7 @@ async function StampContent({ params, searchParams }: PageProps) {
                                 render={<Link href={`/business/${card.business_id}/stamp-card`} />}
                                 nativeButton={false}
                                 variant="outline"
-                                className="h-12 w-full text-base"
+                                className="w-full"
                             >
                                 Back to stamp card dashboard
                             </Button>

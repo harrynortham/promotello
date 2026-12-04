@@ -57,7 +57,7 @@ export function PointQrCode({
                 </select>
             </div>
 
-            <Button type="submit" size="sm" variant="outline" className="shrink-0">
+            <Button type="submit" size="sm" variant="onInk" className="shrink-0">
                 Point it there
             </Button>
         </form>

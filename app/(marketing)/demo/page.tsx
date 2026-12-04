@@ -4,6 +4,7 @@ import Link from "next/link";
 import { qrSvg } from "@/lib/qr";
 import { DemoDashboard } from "./demo-dashboard";
 import { DemoSides } from "./demo-sides";
+import { Button } from "@/components/ui/button";
 
 // A self-serve tour of the business dashboard with made-up data, for
 // outreach emails. Nothing here touches the database.
@@ -93,12 +94,9 @@ export default async function DemoPage() {
                             happens. Nothing you do there is real, so press everything.
                         </p>
 
-                        <Link
-                            href={`/@${DEMO_SHOP}`}
-                            className="flex min-h-[54px] items-center rounded-full bg-brand-ink px-7 font-heading text-lg font-extrabold text-brand-paper"
-                        >
+                        <Button variant="ink" render={<Link href={`/@${DEMO_SHOP}`} />} nativeButton={false}>
                             Open the demo page
-                        </Link>
+                        </Button>
                     </div>
 
                     <div
@@ -125,12 +123,9 @@ export default async function DemoPage() {
                             Seen enough? Make it yours.
                         </h2>
 
-                        <Link
-                            href="/business/register"
-                            className="flex min-h-14 items-center rounded-full bg-brand-ink px-7 font-heading text-[17px] font-extrabold text-brand-accent"
-                        >
+                        <Button variant="ink" render={<Link href="/business/register" />} nativeButton={false}>
                             Claim your free page
-                        </Link>
+                        </Button>
                     </div>
                 </section>
             </div>

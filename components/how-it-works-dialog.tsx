@@ -135,10 +135,10 @@ export function HowItWorksDialog({
 
                     {footer}
 
-                    <Button
+                    <Button variant="primary"
                         type="button"
                         size="lg"
-                        className="w-full bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
+                        className="w-full"
                         onClick={() => setIsOpen(false)}
                     >
                         Got it

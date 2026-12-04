@@ -303,7 +303,7 @@ export function StampCardDesignPicker({
                                     Cancel
                                 </Button>
 
-                                <Button
+                                <Button variant="ink"
                                     type="button"
                                     disabled={!(isHexColour(draft.header) && isHexColour(draft.accent))}
                                     onClick={() => {

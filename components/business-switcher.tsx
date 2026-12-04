@@ -47,7 +47,7 @@ export function BusinessSwitcher({
                 render={
                     <Button
                         variant="outline"
-                        className="h-auto w-full cursor-pointer justify-between gap-2 border-brand-ink/15 py-2 pl-2 text-brand-ink hover:bg-brand-ink/[0.04] data-popup-open:bg-brand-ink/[0.04]"
+                        className="h-auto w-full cursor-pointer justify-between gap-2 pl-2 data-popup-open:bg-brand-ink/[0.04]"
                     />
                 }
             >

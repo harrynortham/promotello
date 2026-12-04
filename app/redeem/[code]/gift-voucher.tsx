@@ -120,7 +120,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
                 <form action={markGiftUsed} className="mt-6">
                     <input type="hidden" name="code" value={gift.code} />
                     <input type="hidden" name="voucherId" value={gift.voucher_id} />
-                    <SubmitButton pendingLabel="Marking as used…" className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90">
+                    <SubmitButton variant="primary" pendingLabel="Marking as used…" className="w-full">
                         Mark as used
                     </SubmitButton>
                 </form>
@@ -129,7 +129,7 @@ export function GiftVoucher({ gift, done, error, now }: { gift: StaffGift; done:
             <Button
                 render={<Link href={`/business/${gift.business_id}/automations`} />}
                 nativeButton={false}
-                variant="ghost"
+                variant="quiet"
                 className="mt-4 w-full"
             >
                 Automations

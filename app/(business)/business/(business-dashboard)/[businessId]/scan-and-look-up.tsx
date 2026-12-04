@@ -14,6 +14,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { readScannedCode } from "@/lib/card-code";
+import { Button } from "@/components/ui/button";
 import {
     addScannedStamp,
     giveScannedReward,
@@ -145,14 +146,11 @@ export function ScanAndLookUp({
                         : "One button. It finds the offer they grabbed."}
                 </p>
 
-                <button
-                    type="button"
-                    onClick={() => setStage({ at: "camera" })}
-                    className="mt-auto flex min-h-[60px] items-center justify-center gap-3 self-stretch rounded-full bg-brand-ink px-7 font-heading text-[20px] font-extrabold text-brand-paper sm:self-start"
-                >
+                <Button variant="ink" size="lg" className="mt-auto self-stretch sm:self-start" type="button"
+                    onClick={() => setStage({ at: "camera" })}>
                     <FiCamera aria-hidden="true" size={26} />
                     Scan a code
-                </button>
+                </Button>
             </div>
 
             <form
@@ -185,12 +183,9 @@ export function ScanAndLookUp({
                         className="box-border min-h-[56px] min-w-0 flex-[1_1_150px] rounded-[14px] border-2 border-brand-ink bg-white px-4 font-mono text-[20px] font-semibold uppercase tracking-[2px] text-brand-ink"
                     />
 
-                    <button
-                        type="submit"
-                        className="min-h-[56px] flex-none rounded-full border-2 border-brand-ink px-6 font-heading text-[17px] font-extrabold text-brand-ink"
-                    >
+                    <Button variant="outline" className="flex-none" type="submit">
                         Find it
-                    </button>
+                    </Button>
                 </div>
             </form>
 
@@ -535,14 +530,11 @@ function Primary({
     onClick?: () => void;
 }) {
     return (
-        <button
-            type="button"
+        <Button variant="primary" type="button"
             disabled={disabled}
-            onClick={onClick}
-            className="flex min-h-[56px] items-center justify-center rounded-full bg-brand-accent px-5 font-heading text-[18px] font-extrabold text-brand-ink disabled:opacity-60"
-        >
+            onClick={onClick}>
             {children}
-        </button>
+        </Button>
     );
 }
 
@@ -554,13 +546,10 @@ function Secondary({
     onClick?: () => void;
 }) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            className="flex min-h-[56px] items-center justify-center rounded-full border-2 border-brand-paper px-5 font-heading text-[18px] font-extrabold"
-        >
+        <Button variant="onInk" type="button"
+            onClick={onClick}>
             {children}
-        </button>
+        </Button>
     );
 }
 

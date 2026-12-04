@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import {
     Alert,
+    AlertAction,
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert";
@@ -233,7 +234,7 @@ export default function RedeemButton({
                             <Link href={`/dashboard/offers/${redemption.id}`} />
                         }
                         nativeButton={false}
-                        variant="secondary"
+                        variant="quietOnInk"
                         className="mt-6"
                     >
                         View my voucher
@@ -285,15 +286,9 @@ export default function RedeemButton({
                     New claims are no longer available.
                 </AlertDescription>
 
-                <Button
-                    render={<Link href="/offers" />}
-                    nativeButton={false}
-                    variant="outline"
-                    size="sm"
-                    className="mt-4"
-                >
-                    Browse other offers
-                </Button>
+                <AlertAction>
+                    <Link href="/offers">Browse other offers</Link>
+                </AlertAction>
             </Alert>
         );
     }
@@ -311,15 +306,9 @@ export default function RedeemButton({
                     voucher.
                 </AlertDescription>
 
-                <Button
-                    render={<Link href="/offers" />}
-                    nativeButton={false}
-                    variant="outline"
-                    size="sm"
-                    className="mt-4"
-                >
-                    Browse other offers
-                </Button>
+                <AlertAction>
+                    <Link href="/offers">Browse other offers</Link>
+                </AlertAction>
             </Alert>
         );
     }
@@ -327,7 +316,7 @@ export default function RedeemButton({
     if (!isSignedIn) {
         return (
             <div className="mt-6 space-y-3">
-                <Button
+                <Button variant="primary"
                     render={<Link href={`/login?next=${encodeURIComponent(`${returnPath}?claim=1`)}`} />}
                     nativeButton={false}
                     size="lg"
@@ -351,7 +340,7 @@ export default function RedeemButton({
 
     return (
         <div className="mt-6">
-            <Button
+            <Button variant="primary"
                 type="button"
                 size="lg"
                 onClick={redeemOffer}

@@ -159,7 +159,7 @@ export function ImagePicker({
                 Choose another
             </Button>
 
-            <Button
+            <Button variant="ink"
                 type="button"
                 size="lg"
                 className="sm:flex-1"
@@ -219,12 +219,11 @@ export function ImagePicker({
     if (bare) {
         return (
             <>
-                <Button
+                <Button size="sm" variant="ink"
                     type="button"
                     disabled={disabled}
                     onClick={() => inputRef.current?.click()}
                     aria-describedby={`${id}-hint`}
-                    className="min-h-11 rounded-full px-4 font-sans text-sm font-semibold"
                 >
                     {label}
                 </Button>
@@ -270,7 +269,7 @@ export function ImagePicker({
                         <Button
                             type="button"
                             size="lg"
-                            variant={preview ? "outline" : "default"}
+                            variant={preview ? "outline" : "ink"}
                             disabled={disabled}
                             onClick={() => inputRef.current?.click()}
                             aria-describedby={`${id}-hint`}

@@ -7,6 +7,7 @@ import { CARD_COLOURS, startsAsPlaceColour } from "@/lib/stamp-card-design";
 import { savePosterLook } from "./actions";
 import { MakeItYours, type LayoutChoice } from "./make-it-yours";
 import { PosterPreview, type PreviewBase } from "./poster-preview";
+import { Button } from "@/components/ui/button";
 
 // Mockup 101 for a poster already on a wall. The only thing that is
 // different is what it says at the bottom: the code does not change,
@@ -151,19 +152,13 @@ export function ChangeTheLook({
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#3A3731] pt-6">
-                    <button
-                        type="submit"
-                        disabled={name.trim().length < 2}
-                        className="min-h-[52px] rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412] disabled:opacity-50"
-                    >
+                    <Button variant="primary" type="submit"
+                        disabled={name.trim().length < 2}>
                         Save the look
-                    </button>
-                    <Link
-                        href={base}
-                        className="inline-flex min-h-[52px] items-center rounded-full border-2 border-[#4A463F] px-[26px] text-[15px] font-semibold no-underline"
-                    >
+                    </Button>
+                    <Button variant="onInk" className="no-underline" render={<Link href={base} />} nativeButton={false}>
                         Cancel
-                    </Link>
+                    </Button>
                 </div>
             </form>
         </div>

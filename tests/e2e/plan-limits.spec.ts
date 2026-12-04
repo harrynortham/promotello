@@ -71,7 +71,7 @@ test("making another offer is the first thing in the list", async ({ page }) => 
     // "Create offer" above it were two doors to the same room.
     await page.goto(`/business/${businessId}/offers`);
 
-    const add = page.getByRole("button", { name: "Drop an offer" });
+    const add = page.getByRole("link", { name: "Drop an offer" });
     await expect(add).toBeVisible({ timeout: 20_000 });
     await expect(add).toHaveAttribute("href", `/business/${businessId}/offers/new`);
 

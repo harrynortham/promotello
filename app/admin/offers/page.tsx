@@ -442,7 +442,7 @@ export default function AdminOffersPage() {
                         <Button
                             key={key}
                             type="button"
-                            variant={tab === key ? "default" : "outline"}
+                            variant={tab === key ? "ink" : "outline"}
                             onClick={() => {
                                 setTab(key);
                                 setPage(1);
@@ -498,7 +498,7 @@ export default function AdminOffersPage() {
 
                             {/* The same height as the field it sits
                                 beside, which it was not. */}
-                            <Button type="submit" size="lg" className="h-12 px-6">
+                            <Button variant="ink" type="submit" size="lg">
                                 Search
                             </Button>
                         </form>
@@ -762,7 +762,7 @@ export default function AdminOffersPage() {
                                 </Button>
 
                                 {reading.approval_status === "pending" && (
-                                    <Button
+                                    <Button variant="ink"
                                         type="button"
                                         disabled={getBusiness(reading)?.approval_status !== "approved"}
                                         onClick={() =>
@@ -838,8 +838,8 @@ export default function AdminOffersPage() {
                             type="button"
                             variant={
                                 reviewAction?.decision === "approved"
-                                    ? "default"
-                                    : "destructive"
+                                    ? "ink"
+                                    : "danger"
                             }
                             onClick={() => {
                                 if (reviewAction) {

@@ -84,7 +84,7 @@ async function Importer({ searchParams }: PageProps) {
 
     return (
         <div className="text-brand-ink">
-            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="quiet" size="sm">
                 ← The pipeline
             </Button>
 
@@ -310,7 +310,7 @@ async function Importer({ searchParams }: PageProps) {
                             </NativeSelect>
                         </div>
 
-                            <SubmitButton pendingLabel="Sweeping…">Sweep it</SubmitButton>
+                            <SubmitButton variant="ink" pendingLabel="Sweeping…">Sweep it</SubmitButton>
                         </div>
 
                         {/* Which trades, rather than how wide. A street
@@ -349,7 +349,7 @@ async function Importer({ searchParams }: PageProps) {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <SubmitButton
+                            <SubmitButton variant="ink"
                                 pendingLabel="Importing…"
                                 size="sm"
                                 name="intent"

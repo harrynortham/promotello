@@ -295,11 +295,10 @@ export default function NotificationSettingsForm({
 
                         <div className="flex flex-wrap items-center gap-4 border-t border-[#E4DFD3] pt-4">
 
-                            <Button
+                            <Button variant="ink"
                                 size="lg"
                                 type="submit"
                                 disabled={isSaving || !hasChanges}
-                                className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90"
                             >
                                 {isSaving ? "Saving…" : "Save"}
                             </Button>
@@ -351,7 +350,7 @@ export default function NotificationSettingsForm({
                         nativeButton={false}
                         variant="outline"
                         size="lg"
-                        className="min-h-[50px] self-start rounded-full border-2 border-[#151412] bg-transparent px-[22px] text-[16px] font-semibold text-[#151412]"
+                        className="self-start"
                     >
                         Open your place&rsquo;s settings
                     </Button>

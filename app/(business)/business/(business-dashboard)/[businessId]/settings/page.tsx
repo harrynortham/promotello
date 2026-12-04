@@ -15,6 +15,7 @@ import { ChangeHandle } from "./change-handle";
 import { CloseBusiness } from "./close-business";
 import { NotificationSwitches, type NotificationSettings } from "./notification-switches";
 import { ReopenBusiness } from "./reopen-business";
+import { Button } from "@/components/ui/button";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -226,13 +227,10 @@ async function SettingsContent({ params, searchParams }: PageProps) {
                             </div>
                         </dl>
 
-                        <Link
-                            href="/account"
-                            className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-11 px-4 text-sm font-medium"
-                        >
+                        <Button variant="paper" size="sm" className="mt-5" render={<Link href="/account" />} nativeButton={false}>
                             Change these
                             <FiArrowRight aria-hidden="true" />
-                        </Link>
+                        </Button>
                     </section>
 
                     {/* 2. The three the product sends. */}

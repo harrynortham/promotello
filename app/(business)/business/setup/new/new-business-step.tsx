@@ -239,13 +239,10 @@ export function NewBusinessStep({
                                         </span>
                                     </span>
 
-                                    <Link
-                                        href={`/businesses/${page.page_slug}`}
-                                        target="_blank"
-                                        className="inline-flex min-h-11 items-center rounded-full border-2 border-[#F4F0E6] px-4 text-[14px] font-semibold"
-                                    >
+                                    <Button variant="onInk" size="sm" render={<Link href={`/businesses/${page.page_slug}`}
+                                        target="_blank" />} nativeButton={false}>
                                         That&apos;s us, claim it
-                                    </Link>
+                                    </Button>
                                 </li>
                             ))}
                         </ul>

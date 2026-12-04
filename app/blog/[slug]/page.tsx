@@ -9,6 +9,7 @@ import { PostCard } from "@/components/blog/post-card";
 import { formatPostDate, getPost, getPosts, type Post } from "@/lib/blog";
 import { absoluteUrl, jsonLd, siteName } from "@/lib/site";
 import { company } from "@/lib/legal";
+import { Button } from "@/components/ui/button";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -252,12 +253,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                         Try it on your own place.
                     </h2>
 
-                    <Link
-                        href="/business/register"
-                        className="flex min-h-14 items-center rounded-full bg-brand-ink px-7 font-heading text-[17px] font-extrabold text-brand-accent"
-                    >
+                    <Button variant="ink" render={<Link href="/business/register" />} nativeButton={false}>
                         Claim your free page
-                    </Link>
+                    </Button>
                 </div>
             </section>
 

@@ -93,7 +93,7 @@ test("a missing offer gets a page that fits a phone", async ({ page }) => {
     // Above the fold, with the first action reachable without scrolling.
     const box = (await heading.boundingBox())!;
     expect(box.y, "the headline is on the first screen").toBeLessThan(400);
-    await expect(page.getByRole("button", { name: "Browse all deals" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Browse all deals" })).toBeInViewport();
 
     // Nothing spills sideways: the illustration is rotated and it would
     // be easy to push the page wider than the screen.
@@ -113,7 +113,7 @@ test("a missing business gets one too", async ({ page }) => {
 
     const box = (await heading.boundingBox())!;
     expect(box.y, "the headline is on the first screen").toBeLessThan(400);
-    await expect(page.getByRole("button", { name: "Browse local businesses" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Browse local businesses" })).toBeInViewport();
 
     const [scrollWidth, innerWidth] = await page.evaluate(() => [
         document.documentElement.scrollWidth,

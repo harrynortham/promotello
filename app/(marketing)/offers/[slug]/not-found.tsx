@@ -65,7 +65,7 @@ export default function OfferNotFound() {
                     </p>
 
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Button render={<Link href="/offers" />} nativeButton={false} size="lg">
+                        <Button variant="primary" render={<Link href="/offers" />} nativeButton={false} size="lg">
                             Browse all deals
                             <FiArrowRight aria-hidden="true" />
                         </Button>

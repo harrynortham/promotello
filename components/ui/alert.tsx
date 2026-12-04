@@ -201,7 +201,14 @@ export function AlertAction({ className, ...props }: React.ComponentProps<"div">
         <div
             data-slot="alert-action"
             className={cn(
-                "mt-1.5 flex [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:self-start [&>*]:rounded-full [&>*]:px-[18px] [&>*]:text-[15px] [&>*]:font-semibold",
+                // Mockup 191's size="sm", to the pixel: 44px tall, 18px
+                // of side padding, Inter 600 at 15px, and an 8px gap so
+                // an icon does not sit against the word. The 2px border
+                // is the button's too -- without it a bordered action
+                // here is a hairline where everywhere else it is two.
+                // The colours stay the alert's, from the kind already on
+                // the box above.
+                "mt-1.5 flex [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:gap-2 [&>*]:self-start [&>*]:rounded-full [&>*]:border-2 [&>*]:px-[18px] [&>*]:text-[15px] [&>*]:font-semibold",
                 className,
             )}
             {...props}

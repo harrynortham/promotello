@@ -171,14 +171,14 @@ export function NotificationList({
                                 {/* Somewhere to go marks it read on the way;
                                     a row with nowhere needs its own button. */}
                                 {!row.href && unreadRow && (
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => read(row.id)}>
+                                    <Button type="button" variant="quiet" size="sm" onClick={() => read(row.id)}>
                                         Mark as read
                                     </Button>
                                 )}
 
                                 <Button
                                     type="button"
-                                    variant="ghost"
+                                    variant="quiet"
                                     size="sm"
                                     aria-label={`Delete notification: ${row.title}`}
                                     onClick={() =>

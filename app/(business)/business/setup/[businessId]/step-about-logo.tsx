@@ -11,6 +11,7 @@ import { recordSetupStep } from "./actions";
 import { Field, StepHeading } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 import { initialsOf } from "../setup-preview";
+import { Button } from "@/components/ui/button";
 
 // Step 4 (mockups 175 and 183): the words and the logo on one
 // screen.
@@ -141,13 +142,10 @@ export function AboutAndLogoStep({
                         </span>
                     )}
 
-                    <button
-                        type="button"
-                        onClick={onPickLogo}
-                        className="inline-flex min-h-11 items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-[#F4F0E6]"
-                    >
+                    <Button variant="onInk" size="sm" type="button"
+                        onClick={onPickLogo}>
                         {logoUrl ? "Change logo" : "Add a logo"}
-                    </button>
+                    </Button>
                 </div>
 
                 <span className="text-[14px] text-[#A8A39A]">

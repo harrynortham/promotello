@@ -66,7 +66,7 @@ export function FromYourEmail({
                             <p className="mt-2 font-semibold leading-6">{offer}</p>
                         </div>
 
-                        <Button
+                        <Button variant="ink"
                             render={<Link href={`/business/${businessId}/offers/new?from=email`} />}
                             nativeButton={false}
                             size="sm"

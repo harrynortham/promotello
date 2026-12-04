@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { POSTER_SIZES } from "@/lib/poster-sizes";
 import { StepBar } from "./step-bar";
+import { Button } from "@/components/ui/button";
 
 // Mockup 102. The poster is made; this is what to do with it.
 //
@@ -10,11 +11,7 @@ import { StepBar } from "./step-bar";
 // Printing from inside the dashboard would put the rail and the tabs
 // on the sheet.
 
-const LEAD =
-    "inline-flex min-h-[52px] items-center rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412]";
 
-const QUIET =
-    "inline-flex min-h-[52px] items-center rounded-full border-2 border-[#4A463F] px-[26px] text-[15px] font-semibold text-brand-paper";
 
 const SIZE_PILL = "min-h-[46px] rounded-full border-2 px-[18px] text-[15px] font-semibold";
 
@@ -73,12 +70,12 @@ export function PrintIt({
             <div className="flex flex-wrap items-start gap-6">
                 <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-4">
                     <div className="flex flex-wrap gap-2.5">
-                        <Link href={printHref} className={LEAD}>
+                        <Button variant="primary" render={<Link href={printHref} />} nativeButton={false}>
                             Print
-                        </Link>
-                        <Link href={`${base}/${codeId}/image?size=${size}`} className={QUIET}>
+                        </Button>
+                        <Button variant="onInk" render={<Link href={`${base}/${codeId}/image?size=${size}`} />} nativeButton={false}>
                             Download as an image
-                        </Link>
+                        </Button>
                     </div>
 
                     <div className="flex flex-col gap-2">
@@ -133,12 +130,12 @@ export function PrintIt({
                             What&apos;s next
                         </h2>
                         <div className="flex flex-wrap gap-2.5">
-                            <Link href={`${base}/new`} className={QUIET}>
+                            <Button variant="onInk" render={<Link href={`${base}/new`} />} nativeButton={false}>
                                 Make another poster
-                            </Link>
-                            <Link href={base} className={QUIET}>
+                            </Button>
+                            <Button variant="onInk" render={<Link href={base} />} nativeButton={false}>
                                 Back to my posters
-                            </Link>
+                            </Button>
                         </div>
                     </section>
                 </div>

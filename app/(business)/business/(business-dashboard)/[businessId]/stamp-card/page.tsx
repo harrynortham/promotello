@@ -101,7 +101,7 @@ function Pager({
     return (
         <nav aria-label={label} className="mt-5 flex items-center justify-between gap-3">
             {page > 1 ? (
-                <Button render={<Link href={href(page - 1)} />} nativeButton={false} variant="outline" size="sm">
+                <Button render={<Link href={href(page - 1)} />} nativeButton={false} variant="onInk" size="sm">
                     Previous
                 </Button>
             ) : (
@@ -113,7 +113,7 @@ function Pager({
             </span>
 
             {page < totalPages ? (
-                <Button render={<Link href={href(page + 1)} />} nativeButton={false} variant="outline" size="sm">
+                <Button render={<Link href={href(page + 1)} />} nativeButton={false} variant="onInk" size="sm">
                     Next
                 </Button>
             ) : (
@@ -244,12 +244,9 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         card to replace. With none, 151's panel carries
                         its own, and with none on offer, 153's does. */}
                     {program && canManage && (
-                        <Link
-                            href={`${basePath}/new`}
-                            className="inline-flex min-h-[52px] shrink-0 items-center justify-center rounded-full bg-[#C8F53C] px-[26px] font-heading text-[17px] font-extrabold text-[#151412]"
-                        >
+                        <Button variant="primary" className="shrink-0" render={<Link href={`${basePath}/new`} />} nativeButton={false}>
                             Start a new card
-                        </Link>
+                        </Button>
                     )}
                 </div>
 

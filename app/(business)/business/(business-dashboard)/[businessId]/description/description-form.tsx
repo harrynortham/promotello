@@ -111,7 +111,7 @@ export default function DescriptionForm({
                             </Alert>
                         )}
 
-                        <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+                        <Button variant="primary" type="submit" disabled={isSubmitting} size="lg" className="w-full">
                             {isSubmitting ? "Saving description…" : "Save description"}
                         </Button>
                     </form>

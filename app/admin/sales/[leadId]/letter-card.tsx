@@ -93,9 +93,8 @@ export function LetterCard({
                 {!confirming ? (
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant="quiet"
                         size="sm"
-                        className="px-0 text-brand-accent-text"
                         onClick={() => setConfirming(true)}
                     >
                         Post this letter
@@ -118,10 +117,10 @@ export function LetterCard({
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Button type="submit" size="sm">Post it</Button>
+                            <Button variant="ink" type="submit" size="sm">Post it</Button>
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="quiet"
                                 size="sm"
                                 onClick={() => setConfirming(false)}
                             >

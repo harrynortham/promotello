@@ -102,7 +102,7 @@ export function PostcodeCheckPanel() {
                     />
                 </div>
 
-                <Button type="submit" disabled={checking || !typed.trim()}>
+                <Button variant="ink" type="submit" disabled={checking || !typed.trim()}>
                     {checking ? "Checking…" : "Check"}
                 </Button>
             </form>

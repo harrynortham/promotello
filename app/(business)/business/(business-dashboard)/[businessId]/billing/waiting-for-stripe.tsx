@@ -56,7 +56,7 @@ export function WaitingForStripe() {
                     </p>
 
                     <div className="mt-4 flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" onClick={() => router.refresh()}>
+                        <Button size="sm" variant="onInk" onClick={() => router.refresh()}>
                             Check again
                         </Button>
                     </div>

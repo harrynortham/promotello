@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Pill } from "@/components/brand-shapes";
 import { formatHour, WEEK, type HoursRow } from "@/lib/business-hours";
+import { Button } from "@/components/ui/button";
 
 // The blocks a shop page is made of, below the links
 // (docs/restyle/mockups/05-shop-page-example.html).
@@ -168,14 +169,11 @@ export function FindUsBlock({
                     <p className="m-0 text-[16px] leading-[1.45]">{address}</p>
 
                     {directions && (
-                        <a
-                            href={directions}
+                        <Button variant="outline" className="mt-1 w-fit no-underline" render={<a href={directions}
                             target="_blank"
-                            rel="noreferrer"
-                            className="mt-1 flex min-h-[50px] w-fit items-center justify-center rounded-full bg-[#E7E2D6] px-5 font-heading text-base font-extrabold text-[#151412] no-underline"
-                        >
+                            rel="noreferrer" />} nativeButton={false}>
                             Directions
-                        </a>
+                        </Button>
                     )}
                 </section>
             )}

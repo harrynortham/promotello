@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { inkOn } from "@/lib/bio-sections";
 import { stampCardLine } from "@/lib/stamp-card-state";
+import { Button } from "@/components/ui/button";
 
 // The stamp card on a place's page (mockups 142 and 143): a white box
 // under a band in the business's colour. The other of the two places
@@ -120,13 +121,16 @@ export function PlaceStampCardBox({
                 )}
 
                 {action && (
-                    <Link
-                        href={action.href}
-                        className="mt-1 flex min-h-[50px] items-center justify-center rounded-full px-5 font-heading text-base font-extrabold"
+                    <Button
+                        render={<Link href={action.href} />}
+                        nativeButton={false}
+                        variant="ink"
+                        block
+                        className="mt-1"
                         style={{ background: INK, color: PAPER }}
                     >
                         {action.label}
-                    </Link>
+                    </Button>
                 )}
             </div>
         </section>

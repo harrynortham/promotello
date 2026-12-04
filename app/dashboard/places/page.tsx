@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ShopLogo } from "@/components/shop-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/server";
+import { Button } from "@/components/ui/button";
 
 // Places you follow (mockups 75 and 81 put it in the navigation).
 //
@@ -51,12 +52,9 @@ async function Places() {
                     Follow a place and you&apos;ll hear when it puts up a new offer.
                 </p>
 
-                <Link
-                    href="/explore"
-                    className="mt-4 inline-flex min-h-[50px] items-center rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
-                >
+                <Button variant="ink" size="sm" className="mt-4" render={<Link href="/explore" />} nativeButton={false}>
                     Find places near you
-                </Link>
+                </Button>
             </div>
         );
     }

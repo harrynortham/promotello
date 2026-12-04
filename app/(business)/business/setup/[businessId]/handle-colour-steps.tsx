@@ -70,7 +70,7 @@ export function HandleStep({
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button
+                <Button variant="primary"
                     type="button"
                     disabled={saving}
                     onClick={() =>
@@ -154,7 +154,7 @@ export function ColourStep({
             )}
 
             <div className="mt-6">
-                <Button
+                <Button variant="primary"
                     type="button"
                     disabled={saving}
                     onClick={() =>

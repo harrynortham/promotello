@@ -363,11 +363,11 @@ export function StampCardCardBuilder({
                                         : `It is included in Pro, free for ${trialLength} and no card to start.`}
                                 </p>
 
-                                <Button
+                                <Button variant="primary"
                                     render={<Link href={`/business/${businessId}/billing`} />}
                                     nativeButton={false}
                                     size="lg"
-                                    className="mt-4 bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
+                                    className="mt-4"
                                 >
                                     {trialSpent ? "Go Pro to publish" : "Start free trial to publish"}
                                 </Button>
@@ -377,10 +377,9 @@ export function StampCardCardBuilder({
                         <form action={saveStampCardProgram} className="space-y-5">
                             {fields}
 
-                            <SubmitButton
+                            <SubmitButton variant="primary"
                                 size="lg"
                                 pendingLabel="Saving…"
-                                className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                             >
                                 {submitLabel}
                             </SubmitButton>
@@ -472,10 +471,9 @@ export function ProgramSettingsForm({
                             setIcon={setIcon}
                         />
 
-                        <SubmitButton
+                        <SubmitButton variant="primary"
                             size="lg"
                             pendingLabel="Saving…"
-                            className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                         >
                             {submitLabel}
                         </SubmitButton>
