@@ -43,6 +43,49 @@ A suggestion is only a button for Harry. Nothing is filed by a suggestion.
 
 **Leads** are filed by the same names.
 
+## Added after the first draft
+
+Three things decided once the work was under way. Each belongs to a
+numbered step below.
+
+**Messy town names** (step 3). The field is freehand and people fill it
+the way they write an envelope: "Clifton, Bristol", "Bristol, UK",
+"bristol, avon", "Bristol City Centre", a postcode, sometimes their own
+business name. Before `name_key`, a typed town is cleaned: trailing
+country and county words go ("UK", "United Kingdom", "England",
+"Scotland", "Wales", and old counties such as Avon), and so does
+anything shaped like a full postcode or an outcode. The lists live once
+in TypeScript and once in SQL, held together by a unit test. Filing then
+tries each comma-separated part **from the last**, because the last part
+of an envelope is the wider place: a part sorted to a town files the
+location there, and the part before it becomes the area when the
+business left the area field empty, so "Clifton, Bristol" is Bristol,
+area Clifton. No part matching means the whole cleaned name goes to To
+sort as one name. **Cleaning only decides filing. A business's page
+always shows exactly what they typed.**
+
+**A gentle check on the town field** (step 4). Under Town or city, after
+they leave the field and never blocking: something postcode-shaped gets
+"That looks like a postcode. Which town or city is it in?", and
+something matching their own business name gets "That's your business
+name. Which town or city are you in?". They can still save either way.
+
+**Sorting in bulk, and the count where it is seen** (step 5). On To
+sort: a checkbox per card and a bar that appears when any are ticked
+("Put 3 in…", "New town or city for each", "Clear"), drawn from the
+mockups' own dark panel and buttons; and "Accept all suggestions" when
+two or more cards have one, which previews a line per name and a total
+before anything moves, and writes one audit entry per name rather than
+one for the lot. Cards are ordered by most businesses first, then
+oldest. On `/admin`, a line with the count and the age of the oldest
+("4 names to sort, oldest 3 days"), hidden at zero, using the same query
+as the nav count so the two cannot disagree.
+
+**Leads.** The table has a postcode and a `city_id` and no typed town,
+so there is nothing to file them by name with. Their `city_id` is left
+as it is -- no lead moves -- and giving leads a town of their own is its
+own piece of work.
+
 ## Mockups
 
 `docs/restyle/mockups/`: **188** (towns and cities list, redrawn), **189** (one town or city, redrawn: "Names that go here" replaces councils and "Says it's in"), **190** (postcode check results and confirmations, redrawn), **194** (To sort, new), **195** (one area, new). Build from them; don't approximate. Mockup 191 is the buttons, not this work.
