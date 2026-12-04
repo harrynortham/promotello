@@ -40,7 +40,7 @@ Free sources worth evaluating:
 
 | Source                   | Covers                    | Notes                                              |
 | ------------------------ | ------------------------- | -------------------------------------------------- |
-| postcodes.io             | UK                        | What we use. No key, open data, attribution needed |
+| postcodes.io             | GB, not NI                | What we use. No key, open data, attribution needed |
 | GeoNames postal codes    | Many countries            | Downloads, loaded into Supabase. Attribution needed |
 | US Census geocoder       | US                        | Returns the county, which is the district          |
 | Nominatim (OpenStreetMap)| Everywhere                | Public server has strict limits — self-host it     |

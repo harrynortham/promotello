@@ -73,8 +73,11 @@ itself** — it reaches the cities page and an admin decides.
 ### What is not UK-wide yet
 
 Northern Ireland. A BT postcode is refused at setup with a "not yet"
-message, the same as the leads import does. Everything else about the model
-would work — postcodes.io covers NI — so this is a decision, not a limit.
+message, the same as the leads import does. postcodes.io does not cover NI:
+BT postcodes need a licence from Land and Property Services, as
+`20270204090000_the_postcode_is_the_key.sql` sets out. So there is nothing to
+look a BT postcode up in, and a location we cannot file is worse than one we
+politely decline.
 
 ## The one rule that matters
 
@@ -370,7 +373,8 @@ And the journeys that are easy to get wrong:
   worse answer than postcode to a place name, and we have the postcode.
 - **No paid location service.** postcodes.io is free, needs no key, and is
   Ordnance Survey and ONS open data. It requires attribution, which
-  `lib/places/gb.ts` exports and the footer shows.
+  `lib/places/gb.ts` exports and the footer shows. Northern Ireland is the
+  price of that: its postcodes are licensed, not open.
 - **`?area=` across two cities that both have that name** can't be resolved,
   so the listing stays as it is and each card names its city. The UI never
   generates such a link.

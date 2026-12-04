@@ -27,7 +27,7 @@ Both are rebuilt from their councils. "Bristol" is Bristol City Council's area, 
 
 |     | Decision                                                                                                                                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A   | **Northern Ireland is refused for now.** A BT postcode gets a field error under Postcode saying Promotello isn't there yet, as the leads import does. postcodes.io covers NI, so this is a decision, not a limit. |
+| A   | **Northern Ireland is refused for now.** A BT postcode gets a field error under Postcode saying Promotello isn't there yet, as the leads import does. postcodes.io does not cover NI -- BT postcodes are licensed by Land and Property Services (`20270204090000_the_postcode_is_the_key.sql`) -- so there is nothing to look one up in. |
 | B   | **Past five places, copy says "the UK".** `listPlaces()` names up to five and then stops counting, because a count that grows reads like a database and is stale the moment a new council signs up.               |
 | F   | **30 km.** A typed town that is one of our cities is believed when that city's centre is within 30 km of the postcode. Bristol→Kingswood is 8 km, Bath→Keynsham 9 km, Leeds→Bristol 270 km.                      |
 
