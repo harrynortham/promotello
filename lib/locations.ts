@@ -33,12 +33,3 @@ export async function getCityOptions({ includeNotLive = false } = {}): Promise<C
             .sort((a, b) => a.name.localeCompare(b.name)),
     }));
 }
-
-// "bs7 8aa" → "BS7 8AA", or null if it isn't a full UK postcode. Must
-// match public.normalise_postcode().
-export function normalisePostcode(raw: string) {
-    const compact = raw.replace(/\s/g, "").toUpperCase();
-    return /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/.test(compact)
-        ? `${compact.slice(0, -3)} ${compact.slice(-3)}`
-        : null;
-}

@@ -7,7 +7,8 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 import { FieldError, invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalisePostcode, type CityOption } from "@/lib/locations";
+import type { CityOption } from "@/lib/locations";
+import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
 
 // The dark setup flow (mockups 174 and 182) wants the same fields in
 // the frame's own colours. A prop rather than a second copy of this
@@ -66,7 +67,7 @@ export function LocationFields({
         // react-hook-form forms check it with Zod instead.
         if (fields) return;
 
-        const postcode = normalisePostcode(input.value);
+        const postcode = normalisePostcode(DEFAULT_COUNTRY, input.value);
         const message = !input.value.trim()
             ? ""
             : !postcode

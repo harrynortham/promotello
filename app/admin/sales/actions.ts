@@ -19,7 +19,7 @@ import { createAdminClient } from "@/utils/supabase/admin";
 import { brandedEmail, sendEmails } from "@/lib/email";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { compare, postcodeFrom, splitAddress } from "@/lib/lead-enrichment";
-import { normalisePostcode } from "@/lib/locations";
+import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
 import { socialUrl } from "@/lib/social-links";
 import { STAGE_LABELS } from "@/lib/sales-pipeline";
 import { checkCompaniesHouse, findContactDetails, findOpeningHours } from "@/lib/lead-jobs";
@@ -201,7 +201,7 @@ export async function addLead(
         return { error: "Give the business a name." };
     }
 
-    const postcode = normalisePostcode(text(formData, "postalCode"));
+    const postcode = normalisePostcode(DEFAULT_COUNTRY, text(formData, "postalCode"));
     const line1 = text(formData, "addressLine1");
 
     // Shown once, and only once: pressing Add again after reading them is
