@@ -2,21 +2,23 @@ import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { throwawayBusinesses } from "../throwaway";
+import { placeKey } from "@/lib/places/similar";
 
-// How a location gets filed: the whole model from docs/MULTI-CITY.md, case
-// by case, with no browser in it.
+// How a location gets filed: the whole model from docs/UK-WIDE-SORTING.md,
+// case by case, with no browser in it.
 //
 // It is here rather than in tests/unit because the model lives in the
-// database -- file_location(), city_for_district(), area_for_city() -- and
-// the thing worth checking is what the trigger does, not what a copy of it
-// in TypeScript would do.
+// database -- file_location(), town_names, place_key() -- and the thing
+// worth checking is what the trigger does, not what a copy of it in
+// TypeScript would do.
 //
-// The postcode lookups are written straight into postcode_lookups instead
-// of being fetched, so nothing here touches the network and nothing here
-// changes when postcodes.io reorganises its wards. Four of them are the
-// real answers, saved in tests/fixtures/postcodes-io/; the last two are
-// invented, because two councils whose names collide is a case that needs
-// making.
+// The postcode lookups are written straight into postcode_lookups
+// instead of being fetched, so nothing here touches the network and
+// nothing here changes when postcodes.io reorganises its wards.
+//
+// A town is a name somebody sorted. Nothing is made from a council any
+// more, so these tests make the city themselves and then sort a name
+// into it, which is exactly what an admin does on To sort.
 
 const admin = () =>
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -25,34 +27,104 @@ const admin = () =>
 
 const remember = throwawayBusinesses();
 
-// Councils, as postcodes.io reports them and the adapter cleans them.
+const BRISTOL = "E06000023";
+const SOUTH_GLOS = "E06000025";
+const SURREY = "X99000009";
+
 const lookups = [
-    { postcode: "BS7 8AA", district_code: "E06000023", district_name: "Bristol", latitude: 51.470761, longitude: -2.593052, ward: "Ashley" },
+    { postcode: "BS7 8AA", district_code: BRISTOL, district_name: "Bristol", latitude: 51.470761, longitude: -2.593052 },
     // The case the whole model turns on: a BS15 postcode in a different
     // council from the Bristol everybody there would name.
-    { postcode: "BS15 1AD", district_code: "E06000025", district_name: "South Gloucestershire", latitude: 51.4625, longitude: -2.5078, ward: "Kingswood" },
-    { postcode: "BS31 1AA", district_code: "E06000022", district_name: "Bath and North East Somerset", latitude: 51.411183, longitude: -2.497899, ward: "Keynsham South" },
-    { postcode: "LS6 1AA", district_code: "E08000035", district_name: "Leeds", latitude: 53.817875, longitude: -1.574508, ward: "Headingley & Hyde Park" },
-    // Two councils that clean to the same name. Invented: a real pair
-    // would tie this test to a boundary review. Far apart on purpose, so
-    // that the second business naming "Samefield" is not simply the first
-    // city being near enough to believe -- which is a different rule, and
-    // is what happened when these were 29km apart.
-    { postcode: "ZE1 0AA", district_code: "X99000001", district_name: "Samefield", latitude: 60.1538, longitude: -1.1446, ward: "North" },
-    { postcode: "ZE2 9AA", district_code: "X99000002", district_name: "Samefield", latitude: 58.6, longitude: -3.1, ward: "South" },
+    { postcode: "BS15 1AD", district_code: SOUTH_GLOS, district_name: "South Gloucestershire", latitude: 51.461, longitude: -2.5 },
+    // Kingswood again, 150 km away and in another council. Invented, so
+    // that a boundary review cannot break this test.
+    { postcode: "KT6 4AA", district_code: SURREY, district_name: "Surrey Test", latitude: 51.39, longitude: -0.3 },
 ];
 
 async function writeLookups(client: SupabaseClient) {
     const { error } = await client.from("postcode_lookups").upsert(
-        lookups.map((row) => ({ ...row, country: "GB", outcode: row.postcode.split(" ")[0], sector: `${row.postcode.split(" ")[0]} ${row.postcode.split(" ")[1][0]}`, time_zone: "Europe/London" })),
+        lookups.map((row) => ({
+            ...row,
+            country: "GB",
+            outcode: row.postcode.split(" ")[0],
+            sector: `${row.postcode.split(" ")[0]} ${row.postcode.split(" ")[1][0]}`,
+        })),
         { onConflict: "country,postcode" },
     );
 
     expect(error, error?.message).toBeNull();
 }
 
-// A business with one location, typed the way a form sends it: a street, a
-// town, an area and a postcode, and nothing about cities or ids.
+const made: string[] = [];
+
+async function makeCity(client: SupabaseClient, name: string) {
+    const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
+    const { data, error } = await client
+        .from("cities")
+        .insert({ name: `${name} ${Date.now()}`, slug })
+        .select("id, name")
+        .single();
+
+    expect(error, error?.message).toBeNull();
+    made.push(data!.id);
+
+    return data!;
+}
+
+// What an admin does on To sort. The row and the re-filing, not
+// sort_town_name() itself: that function checks auth.uid() against
+// platform_admins, and the service role has no uid -- which is the
+// gate working, not a problem to route around. Step 5 drives the real
+// function through the page, signed in.
+async function sortName(
+    client: SupabaseClient,
+    name: string,
+    district: string,
+    cityId: string,
+    areaId: string | null = null,
+) {
+    const { error } = await client.from("town_names").upsert(
+        {
+            country: "GB",
+            // The key the database would compute, computed here: if the
+            // two rules ever drift, these tests stop finding the row.
+            name_key: placeKey(name),
+            district_code: district,
+            city_id: cityId,
+            area_id: areaId,
+            example_name: name,
+        },
+        { onConflict: "country,name_key,district_code" },
+    );
+
+    if (error) return error;
+
+    const { error: refiled } = await client.rpc("refile_for_town_name", {
+        in_country: "GB",
+        in_name_key: placeKey(name),
+        in_district_code: district,
+    });
+
+    return refiled;
+}
+
+async function unsortName(client: SupabaseClient, name: string, district: string) {
+    await client
+        .from("town_names")
+        .delete()
+        .eq("country", "GB")
+        .eq("name_key", placeKey(name)!)
+        .eq("district_code", district);
+
+    const { error } = await client.rpc("refile_for_town_name", {
+        in_country: "GB",
+        in_name_key: placeKey(name),
+        in_district_code: district,
+    });
+
+    return error;
+}
+
 async function fileALocation(
     client: SupabaseClient,
     { postcode, town, area }: { postcode: string; town: string; area?: string },
@@ -64,7 +136,6 @@ async function fileALocation(
         .insert({
             name: `E2E Filing ${stamp}`,
             slug: `e2e-filing-${stamp}`,
-            // Required, and nothing here is about categories.
             category: "Cafés & coffee",
             approval_status: "pending",
         })
@@ -84,52 +155,18 @@ async function fileALocation(
             region: area ?? null,
             postal_code: postcode,
         })
-        .select("city_id, area_id, city, region, town_as_given, looked_up_at, postal_code, time_zone")
+        .select("id, city_id, area_id, city, region, looked_up_at, postal_code")
         .single();
 
     return { business: business!.id, location: data, error };
 }
 
-async function cityOf(client: SupabaseClient, cityId: string | null) {
-    if (!cityId) return null;
+async function areaName(client: SupabaseClient, areaId: string | null) {
+    if (!areaId) return null;
 
-    const { data } = await client.from("cities").select("name, slug, aliases, latitude").eq("id", cityId).single();
+    const { data } = await client.from("areas").select("name").eq("id", areaId).single();
 
-    return data;
-}
-
-// A city made by one of these tests outlives the business that made it,
-// because deleting a business does not delete the city it joined -- nor
-// should it, in the product. So the cities this run made are taken back
-// out, but only while nothing is in them: a council that a real business
-// has since joined is left exactly as it is.
-async function removeTheCitiesThisMade(client: SupabaseClient) {
-    const { data: districts } = await client
-        .from("city_districts")
-        .select("city_id, district_code")
-        .in("district_code", lookups.map((row) => row.district_code));
-
-    for (const district of districts ?? []) {
-        const [{ count: locations }, { count: leads }] = await Promise.all([
-            client
-                .from("business_locations")
-                .select("id", { count: "exact", head: true })
-                .eq("city_id", district.city_id),
-            client.from("leads").select("id", { count: "exact", head: true }).eq("city_id", district.city_id),
-        ]);
-
-        // Areas and councils cascade with the city.
-        if (!locations && !leads) {
-            await client.from("cities").delete().eq("id", district.city_id);
-        }
-    }
-
-    // The two invented councils, which are not real answers and should not
-    // sit in the cache pretending to be.
-    await client
-        .from("postcode_lookups")
-        .delete()
-        .in("postcode", ["ZE1 0AA", "ZE2 9AA"]);
+    return data?.name ?? null;
 }
 
 test.describe("filing a location", () => {
@@ -137,11 +174,26 @@ test.describe("filing a location", () => {
         await writeLookups(admin());
     });
 
-    test.afterAll(async () => {
-        await removeTheCitiesThisMade(admin());
+    // Each test sorts its own names in the same three councils, so it
+    // starts from nothing sorted. Without this, a test that means "no
+    // one has sorted this yet" inherits the one before it.
+    test.beforeEach(async () => {
+        await admin()
+            .from("town_names")
+            .delete()
+            .in("district_code", [BRISTOL, SOUTH_GLOS, SURREY]);
     });
 
-    test("a postcode makes the city its council is, named after the council", async () => {
+    test.afterAll(async () => {
+        const client = admin();
+
+        await client.from("town_names").delete().in("district_code", [BRISTOL, SOUTH_GLOS, SURREY]);
+        await client.from("postcode_lookups").delete().eq("postcode", "KT6 4AA");
+
+        for (const id of made) await client.from("cities").delete().eq("id", id);
+    });
+
+    test("a name nobody has sorted leaves the business unsorted, with its own words", async () => {
         const client = admin();
         const { location, error } = await fileALocation(client, {
             postcode: "BS7 8AA",
@@ -150,185 +202,189 @@ test.describe("filing a location", () => {
         });
 
         expect(error, error?.message).toBeNull();
+        // Looked up, so we know where it is -- and unfiled, because
+        // nobody has said where "Bristol" belongs in this council.
         expect(location!.looked_up_at).not.toBeNull();
-
-        const city = await cityOf(client, location!.city_id);
-
-        expect(city!.name).toBe("Bristol");
-        expect(city!.slug).toBe("bristol");
-        // The city's centre comes from the first business filed there.
-        expect(city!.latitude).not.toBeNull();
-        // city and region keep holding the names, as they always have.
+        expect(location!.city_id).toBeNull();
+        expect(location!.area_id).toBeNull();
+        // Their words, exactly as typed. This is what their page shows.
         expect(location!.city).toBe("Bristol");
         expect(location!.region).toBe("Bishopston");
-        expect(location!.town_as_given).toBeNull();
-        // Typed lower case with no space, written the way people write it.
         expect(location!.postal_code).toBe("BS7 8AA");
     });
 
-    test("a Keynsham postcode makes Bath and North East Somerset, not Bath", async () => {
+    test("once the name is sorted, the next business that types it files itself", async () => {
         const client = admin();
-        const { location } = await fileALocation(client, { postcode: "BS31 1AA", town: "Keynsham" });
-        const city = await cityOf(client, location!.city_id);
+        const city = await makeCity(client, "Bristol");
 
-        // The council's name, which the cities page is where somebody
-        // shortens to Bath.
-        expect(city!.name).toBe("Bath and North East Somerset");
-        // And "Keynsham" was their own word for it, so it is kept.
-        expect(location!.town_as_given).toBe("Keynsham");
-    });
+        expect(await sortName(client, "Bristol", BRISTOL, city.id)).toBeNull();
 
-    test("a Kingswood business that says Bristol is filed under Bristol", async () => {
-        const client = admin();
-        // Bristol has to exist for them to be able to name it.
-        await fileALocation(client, { postcode: "BS7 8AA", town: "Bristol" });
-
-        const { location } = await fileALocation(client, {
-            postcode: "BS15 1AD",
-            town: "Bristol",
-            area: "Kingswood",
-        });
-
-        const city = await cityOf(client, location!.city_id);
-
-        // Their postcode's council is South Gloucestershire. They said
-        // Bristol, Bristol is 8km away, and they are right about where
-        // they are.
-        expect(city!.name).toBe("Bristol");
-        expect(location!.town_as_given).toBeNull();
-        expect(location!.region).toBe("Kingswood");
-    });
-
-    test("the same postcode that says Kingswood is filed under its council and keeps its words", async () => {
-        const client = admin();
-        const { location } = await fileALocation(client, { postcode: "BS15 1AD", town: "Kingswood" });
-        const city = await cityOf(client, location!.city_id);
-
-        expect(city!.name).toBe("South Gloucestershire");
-        expect(location!.town_as_given).toBe("Kingswood");
-        // The city column is the city's name; their own word is beside it.
-        expect(location!.city).toBe("South Gloucestershire");
-    });
-
-    test("a Leeds business that says Bristol is filed under Leeds", async () => {
-        const client = admin();
-        await fileALocation(client, { postcode: "BS7 8AA", town: "Bristol" });
-
-        const { location } = await fileALocation(client, { postcode: "LS6 1AA", town: "Bristol" });
-        const city = await cityOf(client, location!.city_id);
-
-        // 270km is not a business knowing its own town, so the postcode
-        // wins -- and they are not told they are wrong.
-        expect(city!.name).toBe("Leeds");
-        expect(location!.town_as_given).toBe("Bristol");
-    });
-
-    test("an area a business types is made, and the next one that means it is reused", async () => {
-        const client = admin();
-
-        const first = await fileALocation(client, { postcode: "LS6 1AA", town: "Leeds", area: "Headingley" });
-        expect(first.location!.region).toBe("Headingley");
-
-        // Spacing and case are not differences.
-        const second = await fileALocation(client, { postcode: "LS6 1AA", town: "Leeds", area: "  headingley " });
-
-        expect(second.location!.area_id).toBe(first.location!.area_id);
-        // And the area keeps the name the first business gave it.
-        expect(second.location!.region).toBe("Headingley");
-    });
-
-    test("a location with no area has no area", async () => {
-        const client = admin();
         const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: "Bristol" });
 
-        expect(location!.area_id).toBeNull();
-        expect(location!.region).toBeNull();
+        expect(location!.city_id).toBe(city.id);
     });
 
-    test("a city's old name still matches what a business types", async () => {
+    test("the same name typed differently is the same name", async () => {
         const client = admin();
-        const { location: first } = await fileALocation(client, { postcode: "BS31 1AA", town: "Keynsham" });
+        const city = await makeCity(client, "Bristol two");
 
-        // Renamed the way the cities page renames: the old name becomes an
-        // alias.
-        const { error: renamed } = await client
-            .from("cities")
-            .update({ name: "Bath", aliases: ["Bath and North East Somerset"] })
-            .eq("id", first!.city_id!);
+        await sortName(client, "Bristol", BRISTOL, city.id);
 
-        expect(renamed, renamed?.message).toBeNull();
+        // Trailing space, wrong case: one name_key, one answer.
+        const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: "bristol " });
 
-        try {
-            const { location } = await fileALocation(client, {
-                postcode: "BS31 1AA",
-                town: "Bath and North East Somerset",
-            });
+        expect(location!.city_id).toBe(city.id);
+    });
 
-            expect(location!.city_id).toBe(first!.city_id);
-            expect(location!.city).toBe("Bath");
-            // They named the city, by a name it answers to, so there is
-            // nothing of theirs to keep.
-            expect(location!.town_as_given).toBeNull();
-        } finally {
-            await client
-                .from("cities")
-                .update({ name: "Bath and North East Somerset", aliases: [] })
-                .eq("id", first!.city_id!);
+    test("the same name in another council is a different question", async () => {
+        const client = admin();
+        const city = await makeCity(client, "Kingswood");
+
+        await sortName(client, "Kingswood", SOUTH_GLOS, city.id);
+
+        const near = await fileALocation(client, { postcode: "BS15 1AD", town: "Kingswood" });
+        const far = await fileALocation(client, { postcode: "KT6 4AA", town: "Kingswood" });
+
+        expect(near.location!.city_id).toBe(city.id);
+        // Kingswood in Surrey is not Kingswood near Bristol, and nobody
+        // has sorted it, so it waits.
+        expect(far.location!.city_id).toBeNull();
+        expect(far.location!.city).toBe("Kingswood");
+    });
+
+    test("a name can be sorted as an area of a town", async () => {
+        const client = admin();
+        const city = await makeCity(client, "Bristol three");
+
+        const { data: area } = await client
+            .from("areas")
+            .insert({ city_id: city.id, name: "Clifton", slug: "clifton" })
+            .select("id")
+            .single();
+
+        await sortName(client, "Clifton", BRISTOL, city.id, area!.id);
+
+        // Somebody who types their neighbourhood as their town.
+        const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: "Clifton" });
+
+        expect(location!.city_id).toBe(city.id);
+        expect(location!.area_id).toBe(area!.id);
+        // And their page still says Clifton, because that is what they
+        // typed.
+        expect(location!.city).toBe("Clifton");
+    });
+
+    // docs/UK-WIDE-SORTING.md, "Messy town names". None of this is
+    // refused and none of it changes what their page shows.
+    test("an envelope-shaped town is cleaned before it is matched", async () => {
+        const client = admin();
+        const city = await makeCity(client, "Bristol four");
+
+        await sortName(client, "Bristol", BRISTOL, city.id);
+
+        for (const typed of ["Bristol, UK", "bristol, avon", "Bristol, Avon, UK"]) {
+            const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: typed });
+
+            expect(location!.city_id, `${typed} should file`).toBe(city.id);
+            // Still their words on the page.
+            expect(location!.city).toBe(typed);
         }
     });
 
-    test("two councils with the same name get two cities and two slugs", async () => {
+    test("a comma'd town files by its last part and takes the one before as the area", async () => {
         const client = admin();
+        const city = await makeCity(client, "Bristol five");
 
-        const first = await fileALocation(client, { postcode: "ZE1 0AA", town: "Samefield" });
-        const second = await fileALocation(client, { postcode: "ZE2 9AA", town: "Samefield" });
+        await sortName(client, "Bristol", BRISTOL, city.id);
 
-        const one = await cityOf(client, first.location!.city_id);
-        const two = await cityOf(client, second.location!.city_id);
+        const { location } = await fileALocation(client, {
+            postcode: "BS7 8AA",
+            town: "Clifton, Bristol",
+        });
 
-        expect(first.location!.city_id).not.toBe(second.location!.city_id);
-        expect(one!.name).toBe("Samefield");
-        expect(two!.name).toBe("Samefield");
-        expect(new Set([one!.slug, two!.slug]).size).toBe(2);
-        expect([one!.slug, two!.slug].sort()).toEqual(["samefield", "samefield-2"]);
-
-        // The second business named "Samefield", the nearer one is 200km
-        // away so it was not believed, and the council it is actually in
-        // is also called Samefield -- so there is still nothing of theirs
-        // to keep.
-        expect(second.location!.town_as_given).toBeNull();
+        expect(location!.city_id).toBe(city.id);
+        expect(await areaName(client, location!.area_id)).toBe("Clifton");
+        expect(location!.city).toBe("Clifton, Bristol");
     });
 
-    test("a postcode nobody has looked up is saved, not refused", async () => {
+    test("a postcode in the town field leaves nothing to file by", async () => {
         const client = admin();
-        // A real postcode shape that is not in postcode_lookups: this is
-        // what an outage, or a postcode too new for the service, looks like.
+        const city = await makeCity(client, "Bristol six");
+
+        await sortName(client, "Bristol", BRISTOL, city.id);
+
+        const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: "BS7 8NZ" });
+
+        expect(location!.city_id).toBeNull();
+        expect(location!.city).toBe("BS7 8NZ");
+    });
+
+    test("a comma'd name that matches nothing waits as one name", async () => {
+        const client = admin();
+        const { location } = await fileALocation(client, {
+            postcode: "BS7 8AA",
+            town: "The Old Bakehouse, Nowhere",
+        });
+
+        expect(location!.city_id).toBeNull();
+        expect(location!.city).toBe("The Old Bakehouse, Nowhere");
+    });
+
+    test("a postcode nobody has looked up yet is saved as typed and filed later", async () => {
+        const client = admin();
         const { location, error } = await fileALocation(client, {
-            postcode: "EX1 1AA",
-            town: "Exeter",
-            area: "St Davids",
+            postcode: "LS6 1AA",
+            town: "Leeds",
         });
 
         expect(error, error?.message).toBeNull();
         expect(location!.looked_up_at).toBeNull();
         expect(location!.city_id).toBeNull();
-        expect(location!.area_id).toBeNull();
-        // Their own words, kept exactly, which is what their page shows.
-        expect(location!.city).toBe("Exeter");
-        expect(location!.region).toBe("St Davids");
+        expect(location!.city).toBe("Leeds");
     });
 
-    test("a postcode that isn't a postcode is refused", async () => {
-        const { error } = await fileALocation(admin(), { postcode: "BS7", town: "Bristol" });
+    test("Northern Ireland is refused, by postcode and not by name", async () => {
+        const client = admin();
+        const { error } = await fileALocation(client, { postcode: "BT1 1AA", town: "Belfast" });
 
-        expect(error?.message).toContain("Enter a full postcode");
+        expect(error).not.toBeNull();
+        expect(error!.message).toContain("Northern Ireland");
     });
 
-    test("a Northern Ireland postcode is refused by name", async () => {
-        const { error } = await fileALocation(admin(), { postcode: "BT1 1AA", town: "Belfast" });
+    // The promise the live backfill rests on: sorting a name moves the
+    // businesses that already typed it, and unsorting puts them back.
+    // That is the same mechanism the migration uses to keep every
+    // business where it is, so it is worth proving here rather than
+    // only on the day it ships.
+    test("sorting a name moves what already typed it, and unsorting lets it go", async () => {
+        const client = admin();
+        const city = await makeCity(client, "Bristol seven");
 
-        // Not "your area", and not a shrug: the place is named, because
-        // the reason is a licence and not a mistake they made.
-        expect(error?.message).toBe("Promotello isn't in Northern Ireland yet.");
+        // Filed before anybody sorted anything.
+        const { location } = await fileALocation(client, { postcode: "BS7 8AA", town: "Bristol" });
+
+        expect(location!.city_id).toBeNull();
+
+        await sortName(client, "Bristol", BRISTOL, city.id);
+
+        const after = await client
+            .from("business_locations")
+            .select("city_id")
+            .eq("id", location!.id)
+            .single();
+
+        expect(after.data!.city_id, "sorting refiles what was waiting").toBe(city.id);
+
+        const error = await unsortName(client, "Bristol", BRISTOL);
+
+        expect(error, error?.message).toBeNull();
+
+        const back = await client
+            .from("business_locations")
+            .select("city_id")
+            .eq("id", location!.id)
+            .single();
+
+        expect(back.data!.city_id, "unsorting puts it back on To sort").toBeNull();
     });
 });

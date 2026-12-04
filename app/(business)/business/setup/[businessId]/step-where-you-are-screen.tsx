@@ -39,12 +39,15 @@ function schemaFor() {
 
 export function WhereYouAreStep({
     businessId,
+    businessName,
     location,
     onSaved,
     onDraft,
     back,
 }: {
     businessId: string;
+    // Only to notice somebody typing it in the town field.
+    businessName: string;
     location: {
         id: string;
         address_line_1: string | null;
@@ -151,6 +154,7 @@ export function WhereYouAreStep({
                 other two in: it says which council they are in, and the
                 council is the city (docs/MULTI-CITY.md). */}
             <LocationFields
+                businessName={businessName}
                 tone="dark"
                 defaults={{
                     city: location?.city,
@@ -163,11 +167,6 @@ export function WhereYouAreStep({
                     postalCode: register("postalCode"),
                 }}
                 errors={errors}
-                fill={(values) => {
-                    for (const [field, value] of Object.entries(values)) {
-                        setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
-                    }
-                }}
                 street={
                     <>
                         <Field label="Address line 1" error={errors.addressLine1?.message}>

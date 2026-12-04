@@ -187,16 +187,18 @@ test("a business can save its own address, and only a bad postcode is refused", 
         owner.from("business_locations").delete().eq("business_id", freeBusinessId).eq("name", "E2E location");
 
     try {
-        // A town that is not one of our cities. Saved, and their words
-        // are kept to show on their page.
+        // A town nobody has sorted. Saved, and their words are kept to
+        // show on their page: the town column is what they typed now,
+        // and city_id waits until somebody sorts the name.
         const theirOwnTown = await owner
             .from("business_locations")
             .insert(location("Kingswood", "Kingswood", "BS8 4AA"))
-            .select("city, town_as_given")
+            .select("city, city_id")
             .single();
 
         expect(theirOwnTown.error?.message ?? null).toBeNull();
-        expect(theirOwnTown.data!.town_as_given).toBe("Kingswood");
+        expect(theirOwnTown.data!.city).toBe("Kingswood");
+        expect(theirOwnTown.data!.city_id).toBeNull();
         await clear();
 
         // An area nobody has used before. Made, not refused.
@@ -222,8 +224,11 @@ test("a business can save its own address, and only a bad postcode is refused", 
         expect(noArea.data!.region).toBeNull();
         await clear();
 
-        // Case and spacing are not differences, and the postcode is
-        // written back the way people write it.
+        // The postcode is written back the way people write it. The
+        // town and the area are not touched at all: they are the
+        // business's own words, and the page shows them as typed
+        // (docs/UK-WIDE-SORTING.md). Case is only ignored when the
+        // name is matched, which is name_key's job.
         const tidied = await owner
             .from("business_locations")
             .insert(location("bristol", "clifton", "bs8 4aa"))
@@ -231,7 +236,7 @@ test("a business can save its own address, and only a bad postcode is refused", 
             .single();
 
         expect(tidied.error?.message ?? null).toBeNull();
-        expect(tidied.data).toEqual({ city: "Bristol", region: "Clifton", postal_code: "BS8 4AA" });
+        expect(tidied.data).toEqual({ city: "bristol", region: "clifton", postal_code: "BS8 4AA" });
         await clear();
 
         // The one refusal left.
@@ -260,13 +265,22 @@ test("the setup checklist goes once there is nothing left to do", async ({ brows
         .limit(1)
         .single();
 
-    const { data: area } = await admin
-        .from("areas")
-        .select("id, name, city_id, cities ( name )")
-        .limit(1)
+    // Its own town and area, rather than borrowing one: nothing is made
+    // from a council any more, so a fresh database has none until
+    // somebody sorts a name (docs/UK-WIDE-SORTING.md).
+    const stamp = Date.now();
+
+    const { data: city } = await admin
+        .from("cities")
+        .insert({ name: `E2E Town ${stamp}`, slug: `e2e-town-${stamp}` })
+        .select("id, name")
         .single();
 
-    const city = Array.isArray(area!.cities) ? area!.cities[0] : area!.cities;
+    const { data: area } = await admin
+        .from("areas")
+        .insert({ city_id: city!.id, name: `E2E Area ${stamp}`, slug: `e2e-area-${stamp}` })
+        .select("id, name, city_id")
+        .single();
 
     try {
         const { data: business } = await admin
@@ -550,19 +564,18 @@ test("the description and the address each have a page of their own", async ({ b
         }
 
         // A postcode has to be a postcode, and that is the only thing
-        // about an address this page refuses now: it cannot disagree with
-        // a town, because the postcode is what decides the town
-        // (20270508090000).
+        // about an address this page refuses: it never disagrees with a
+        // town, because the town is whatever the business says it is
+        // (docs/UK-WIDE-SORTING.md).
         await page.locator("#addressLine1").fill("12 Cotham Hill");
         await page.locator("#postalCode").fill("BS6");
         await page.getByRole("button", { name: "Save address" }).click();
         await expect(page.getByText("Enter a full postcode, like BS7 8AA.")).toBeVisible();
 
-        // And a real one fills the town in, so nobody has to type it.
-        await page.locator("#city").fill("");
+        // The town is typed. Nothing fills it in any more, and nothing
+        // waits on it being a town we know.
         await page.locator("#postalCode").fill("BS6 6DF");
-        await page.locator("#postalCode").blur();
-        await expect(page.locator("#city")).toHaveValue("Bristol");
+        await page.locator("#city").fill("Bristol");
         await page.locator("#region").fill("Cotham");
         await page.getByRole("button", { name: "Save address" }).click();
 
@@ -588,9 +601,11 @@ test("the description and the address each have a page of their own", async ({ b
             region: "Cotham",
             postal_code: "BS6 6DF",
         });
-        // The database filed it from the postcode (docs/MULTI-CITY.md).
-        expect(location!.city_id).not.toBeNull();
-        expect(location!.area_id).not.toBeNull();
+        // Saved in their own words, and waiting to be sorted: nothing
+        // is filed from a postcode any more (docs/UK-WIDE-SORTING.md).
+        expect(location!.city).toBe("Bristol");
+        expect(location!.region).toBe("Cotham");
+        expect(location!.city_id).toBeNull();
     } finally {
         await admin.from("business_locations").delete().eq("business_id", businessId);
         await admin.from("businesses").update(before!).eq("id", businessId);

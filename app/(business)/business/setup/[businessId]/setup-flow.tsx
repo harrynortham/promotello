@@ -333,6 +333,7 @@ export function SetupFlow({
             >
                 <WhereYouAreStep
                     businessId={businessId}
+                    businessName={businessName}
                     location={location}
                     onDraft={(where) =>
                         setDraft((current) => ({

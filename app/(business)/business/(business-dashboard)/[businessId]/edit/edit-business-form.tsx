@@ -878,14 +878,6 @@ function BusinessForm({
                                             postalCode: register("postalCode"),
                                         }}
                                         errors={errors}
-                                        fill={(values) => {
-                                            for (const [field, value] of Object.entries(values)) {
-                                                setValue(field as "city" | "region", value, {
-                                                    shouldValidate: isSubmitted,
-                                                    shouldDirty: true,
-                                                });
-                                            }
-                                        }}
                                         street={
                                             <StreetPrivateField
                                                 defaultChecked={location.street_private ?? false}
