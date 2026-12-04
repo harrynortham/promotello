@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>189 Admin: one city</title>
+<title>189 Admin: one town or city</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -11,81 +11,66 @@ a{color:#151412}a:hover{color:#000}
 .h{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 td,th{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(21,20,18,.08);font-size:14px;vertical-align:middle}
 th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:#5F5A51}
+.sb{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif;color:#151412}
+.sd{min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 13px Inter,sans-serif}
 </style>
 </head>
 <body>
-<div style="min-height:1900px;background:#F4F0E6;font-family:Inter,system-ui,sans-serif;color:#151412;display:flex;flex-wrap:wrap;gap:24px;padding:20px;box-sizing:border-box">
+<div style="min-height:1700px;background:#F4F0E6;font-family:Inter,system-ui,sans-serif;color:#151412;display:flex;flex-wrap:wrap;gap:24px;padding:20px;box-sizing:border-box">
 
 <nav aria-label="Admin" style="flex:0 0 248px;background:#151412;border-radius:24px;padding:18px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;min-height:600px;align-self:flex-start">
 <div style="padding:0 12px;display:flex;align-items:baseline;gap:8px"><span class="h" style="font-size:22px;font-weight:800;color:#F4F0E6;letter-spacing:-.5px">promotello<span style="color:#C8F53C">.</span></span><span style="font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Admin</span></div>
 <div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Today</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Pipeline</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Businesses</a></div>
 <div><p style="margin:0 0 6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Set up</p>
-<div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Categories</a><a href="188-admin-cities-list.html" aria-current="page" style="display:flex;min-height:40px;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#F4F0E6;color:#151412;text-decoration:none">Cities and areas<span style="margin-left:auto;min-width:24px;height:22px;border-radius:999px;background:#C8F53C;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">3</span></a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Audit log</a></div></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Categories</a><a href="188-admin-cities-list.html" aria-current="page" style="display:flex;min-height:40px;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#F4F0E6;color:#151412;text-decoration:none">Towns and cities<span style="margin-left:auto;min-width:24px;height:22px;border-radius:999px;background:#C8F53C;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">4</span></a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Audit log</a></div></div>
 </nav>
 
 <main style="flex:999 1 560px;min-width:0;padding:16px 8px 40px;display:flex;flex-direction:column;gap:20px;max-width:1120px">
-<a href="188-admin-cities-list.html" style="font-size:14px;font-weight:600;color:#5F5A51">← Cities and areas</a>
+<a href="188-admin-cities-list.html" style="font-size:14px;font-weight:600;color:#5F5A51">← Towns and cities</a>
 <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
-<div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 class="h" style="margin:0;font-size:44px;font-weight:800;letter-spacing:-1px">Bath and North East Somerset</h1><span style="padding:5px 12px;border-radius:999px;background:#C8F53C;font-size:13px;font-weight:800">New</span></div>
-<p style="margin:10px 0 0;font-size:16px;color:#5F5A51">promotello.com/offers/bath-and-north-east-somerset · 5 live businesses of 7 · 21 leads · 2 say they're somewhere else · on the site</p></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 15px Inter,sans-serif;color:#151412">Hide this city</button><button type="button" style="min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:700 15px Inter,sans-serif">Mark reviewed</button></div>
+<div><h1 class="h" style="margin:0;font-size:44px;font-weight:800;letter-spacing:-1px">Bath</h1>
+<p style="margin:10px 0 0;font-size:16px;color:#5F5A51">promotello.com/offers/bath · 4 live businesses of 5 · 12 leads · on the site</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 15px Inter,sans-serif;color:#151412">Merge into another town or city</button><button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 15px Inter,sans-serif;color:#151412">Hide</button></div>
 </header>
-
-<div role="status" style="display:flex;gap:12px;align-items:flex-start;background:#E3F0FF;border-radius:16px;padding:14px 16px">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#151412" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
-<p style="margin:0;font-size:14px;line-height:1.5"><b>Info.</b> This city made itself on 2 Dec, when Sally's Bakes in Keynsham signed up. Check the name and the areas, then mark it reviewed. Until you do, it stays in New.</p></div>
 
 <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
 <div style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
 
 <section aria-labelledby="s1" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:22px">
 <h2 id="s1" class="h" style="margin:0 0 4px;font-size:22px;font-weight:800">Name and address</h2>
-<p style="margin:0 0 16px;font-size:14px;color:#5F5A51">The council's name is where it starts. Call it what people say.</p>
-<div style="display:flex;flex-wrap:wrap;gap:14px">
-<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px"><label for="nm" style="font-size:14px;font-weight:600">Name</label><input id="nm" value="Bath" style="min-height:46px;border-radius:12px;border:2px solid #151412;padding:0 14px;font:600 15px Inter,sans-serif;background:#fff"></div>
-<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px"><label for="sl" style="font-size:14px;font-weight:600">Address</label><div style="display:flex;align-items:center;min-height:46px;border-radius:12px;border:1px solid rgba(21,20,18,.2);background:#fff;padding:0 14px;font-size:15px"><span style="color:#5F5A51">/offers/</span><input id="sl" value="bath" style="border:0;flex:1;font:600 15px Inter,sans-serif;background:transparent;outline:none"></div></div></div>
-<div role="status" style="margin-top:14px;display:flex;gap:10px;background:#FFF3C4;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#151412" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span><b>Warning.</b> The old address, /offers/bath-and-north-east-somerset, will keep working and send people here. Pages and posters already printed don't change.</span></div>
-<div style="margin-top:16px;display:flex;justify-content:flex-end"><button type="button" style="min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#C8F53C;font:700 15px Inter,sans-serif;color:#151412">Save name</button></div>
+<p style="margin:0 0 16px;font-size:14px;color:#5F5A51">Renaming keeps the old name and the old address working.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px"><label for="nm" style="font-size:14px;font-weight:600">Name</label><input id="nm" value="Bath" style="min-height:46px;border-radius:12px;border:1px solid rgba(21,20,18,.2);padding:0 14px;font:600 15px Inter,sans-serif;background:#fff"></div>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px"><label for="sl" style="font-size:14px;font-weight:600">Address</label><div style="display:flex;align-items:center;min-height:46px;border-radius:12px;border:1px solid rgba(21,20,18,.2);background:#fff;padding:0 14px;font-size:15px"><span style="color:#5F5A51">/offers/</span><input id="sl" value="bath" style="border:0;flex:1;font:600 15px Inter,sans-serif;background:transparent;outline:none"></div></div>
+<button type="button" style="min-height:46px;padding:0 20px;border-radius:999px;border:0;background:#C8F53C;font:700 15px Inter,sans-serif;color:#151412">Save</button></div>
 </section>
 
-<section aria-labelledby="s2" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:22px">
-<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start"><div><h2 id="s2" class="h" style="margin:0 0 4px;font-size:22px;font-weight:800">Councils in this city</h2>
-<p style="margin:0;font-size:14px;color:#5F5A51;max-width:520px">Every postcode in these councils comes here. Merge in another city to put two councils together.</p></div>
-<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 15px Inter,sans-serif">Merge in another city</button></div>
-<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid rgba(21,20,18,.1);border-radius:14px;padding:14px 16px">
-<div><p style="margin:0;font-weight:700">Bath and North East Somerset</p><p style="margin:2px 0 0;font-size:13px;color:#5F5A51">E06000022 · 7 businesses · 21 leads · since 2 Dec</p></div>
-<span style="font-size:13px;color:#5F5A51">The only council here, so it can't be split out.</span></div>
+<section aria-labelledby="s2" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;overflow:hidden">
+<div style="padding:22px 22px 8px"><h2 id="s2" class="h" style="margin:0 0 4px;font-size:22px;font-weight:800">Names that go here</h2>
+<p style="margin:0;font-size:14px;color:#5F5A51;max-width:620px">What businesses typed as their town, and you sorted into Bath. Move one somewhere else, or unsort it to put it back on the list.</p></div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px">
+<thead><tr><th>Typed</th><th>Council</th><th>Goes to</th><th>Businesses</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+<tbody>
+<tr><td><b>Bath</b> <span style="font-size:12px;color:#5F5A51">also "bath", "Bath Spa"</span></td><td>Bath and North East Somerset</td><td>Bath</td><td>3</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Move</button> <button type="button" class="sb">Unsort</button></td></tr>
+<tr><td><a href="195-admin-area-page.html" style="font-weight:700">Widcombe</a></td><td>Bath and North East Somerset</td><td>Bath, area Widcombe</td><td>1</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Move</button> <button type="button" class="sb">Unsort</button></td></tr>
+<tr><td><a href="195-admin-area-page.html" style="font-weight:700">Larkhall</a></td><td>Bath and North East Somerset</td><td>Bath, area Larkhall</td><td>1</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Move</button> <button type="button" class="sb">Unsort</button></td></tr>
+</tbody></table></div>
 </section>
 
-<section aria-labelledby="s7" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:22px">
-<h2 id="s7" class="h" style="margin:0 0 4px;font-size:22px;font-weight:800">Says it's in</h2>
-<p style="margin:0 0 14px;font-size:14px;color:#5F5A51;max-width:600px">Businesses filed here by their postcode that typed a different town. Their page shows their own words until you choose.</p>
-<div style="border:1px solid rgba(21,20,18,.1);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between"><p class="h" style="margin:0;font-size:20px;font-weight:800">2 businesses say Keynsham</p><span style="font-size:13px;color:#5F5A51">Keynsham is already an area here</span></div>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px">
-<li><b>Sally's Bakes</b> · BS31 1EB · no area given</li>
-<li><b>Keynsham Cuts</b> · BS31 2AA · area given: High Street</li></ul>
-<div style="display:flex;flex-wrap:wrap;gap:8px">
-<button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:700 14px Inter,sans-serif">Make Keynsham their area</button>
-<button type="button" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 14px Inter,sans-serif">Leave it</button></div>
-<p style="margin:0;font-size:13px;color:#5F5A51">"Rename this city to Keynsham" shows only when every business here says the same.</p>
-</div>
-</section>
-
-<section aria-labelledby="s3"style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;overflow:hidden">
+<section aria-labelledby="s3" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;overflow:hidden">
 <div style="padding:22px 22px 8px"><h2 id="s3" class="h" style="margin:0 0 4px;font-size:22px;font-weight:800">Areas</h2>
-<p style="margin:0;font-size:14px;color:#5F5A51">Businesses add these as they sign up. Rename or merge them; an old name keeps working in links and when someone types it.</p></div>
+<p style="margin:0;font-size:14px;color:#5F5A51">From what businesses typed as their area. Rename or merge; an old name keeps working in links and when someone types it.</p></div>
 <div style="margin:12px 22px;background:#151412;color:#F4F0E6;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-<div><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#A8A39A">Possible duplicate</p><p class="h" style="margin:4px 0 0;font-size:19px;font-weight:800">Larkhal <span style="color:#C8F53C">→</span> Larkhall</p><p style="margin:2px 0 0;font-size:13px;color:#D9D4CA">1 lead would move. "Larkhal" stays as an old name.</p></div>
+<div><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#A8A39A">Possible duplicate</p><p class="h" style="margin:4px 0 0;font-size:19px;font-weight:800">Bear Flatt <span style="color:#C8F53C">→</span> Bear Flat</p><p style="margin:2px 0 0;font-size:13px;color:#D9D4CA">1 business would move. "Bear Flatt" stays as an old name.</p></div>
 <div style="display:flex;gap:8px"><button type="button" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,240,230,.3);background:transparent;color:#F4F0E6;font:600 14px Inter,sans-serif">Not the same</button><button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#C8F53C;color:#151412;font:700 14px Inter,sans-serif">Merge</button></div></div>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px">
 <thead><tr><th>Area</th><th>Businesses</th><th>Leads</th><th>Old names</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
 <tbody>
-<tr><td><b>Keynsham</b> <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#C8F53C;font-size:11px;font-weight:800">New</span></td><td>3</td><td>9</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Rename</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Merge into…</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 13px Inter,sans-serif">Looks right</button></td></tr>
-<tr><td><b>City Centre</b></td><td>2</td><td>6</td><td>Bath centre</td><td style="text-align:right;white-space:nowrap"><button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Rename</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Merge into…</button></td></tr>
-<tr><td><b>Widcombe</b></td><td>1</td><td>3</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Rename</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Merge into…</button></td></tr>
-<tr><td><b>Larkhall</b> <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#C8F53C;font-size:11px;font-weight:800">New</span></td><td>1</td><td>2</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Rename</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Merge into…</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 13px Inter,sans-serif">Looks right</button></td></tr>
-<tr><td><b>Larkhal</b> <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#C8F53C;font-size:11px;font-weight:800">New</span></td><td>0</td><td>1</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Rename</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 13px Inter,sans-serif">Merge into…</button> <button type="button" style="min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 13px Inter,sans-serif">Looks right</button></td></tr>
+<tr><td><a href="195-admin-area-page.html" style="font-weight:700">City Centre</a></td><td>2</td><td>6</td><td>Bath centre</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Rename</button> <button type="button" class="sb">Merge into…</button></td></tr>
+<tr><td><b>Widcombe</b></td><td>1</td><td>3</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Rename</button> <button type="button" class="sb">Merge into…</button></td></tr>
+<tr><td><b>Larkhall</b></td><td>1</td><td>2</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Rename</button> <button type="button" class="sb">Merge into…</button></td></tr>
+<tr><td><a href="195-admin-area-page.html" style="font-weight:700">Bear Flat</a> <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#C8F53C;font-size:11px;font-weight:800">New</span></td><td>0</td><td>1</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Rename</button> <button type="button" class="sb">Merge into…</button> <button type="button" class="sd">Looks right</button></td></tr>
+<tr><td><a href="195-admin-area-page.html" style="font-weight:700">Bear Flatt</a> <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#C8F53C;font-size:11px;font-weight:800">New</span></td><td>1</td><td>0</td><td>—</td><td style="text-align:right;white-space:nowrap"><button type="button" class="sb">Rename</button> <button type="button" class="sb">Merge into…</button> <button type="button" class="sd">Looks right</button></td></tr>
 </tbody></table></div>
 </section>
 </div>
@@ -93,24 +78,24 @@ th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;
 <aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
 <section aria-labelledby="s4" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:20px">
 <h2 id="s4" class="h" style="margin:0 0 4px;font-size:20px;font-weight:800">Photos</h2>
-<p style="margin:0 0 14px;font-size:14px;color:#5F5A51">Optional. Without them, the city's pages use a plain stock photo, never another city's.</p>
+<p style="margin:0 0 14px;font-size:14px;color:#5F5A51">Optional. Without them, the pages use a plain stock photo, never another place's.</p>
 <div style="display:flex;flex-direction:column;gap:10px">
 <button type="button" style="min-height:96px;border-radius:14px;border:2px dashed rgba(21,20,18,.25);background:#F4F0E6;font:600 14px Inter,sans-serif;color:#151412">Add a hero photo</button>
 <button type="button" style="min-height:72px;border-radius:14px;border:2px dashed rgba(21,20,18,.25);background:#F4F0E6;font:600 14px Inter,sans-serif;color:#151412">Add a feature photo</button></div>
 </section>
 <section aria-labelledby="s5" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:20px">
 <h2 id="s5" class="h" style="margin:0 0 4px;font-size:20px;font-weight:800">Centre</h2>
-<p style="margin:0 0 12px;font-size:14px;color:#5F5A51">Used to spot visitors near the city. Set from the first business.</p>
-<p style="margin:0;font:600 15px Inter,sans-serif">51.4123, −2.4967</p>
-<p style="margin:4px 0 12px;font-size:13px;color:#5F5A51">BS31 1EB · within 15 km counts as nearby</p>
-<button type="button" style="min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(21,20,18,.2);background:transparent;font:600 14px Inter,sans-serif">Move the centre</button>
+<p style="margin:0 0 12px;font-size:14px;color:#5F5A51">Used to spot visitors nearby and to make suggestions. Set from the first business.</p>
+<p style="margin:0;font:600 15px Inter,sans-serif">51.3811, −2.3590</p>
+<p style="margin:4px 0 12px;font-size:13px;color:#5F5A51">BA1 1LN · within 15 km counts as nearby</p>
+<button type="button" class="sb" style="min-height:40px;padding:0 16px">Move the centre</button>
 </section>
 <section aria-labelledby="s6" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;padding:20px">
 <h2 id="s6" class="h" style="margin:0 0 10px;font-size:20px;font-weight:800">Recent changes</h2>
 <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px">
-<li><b>Larkhal</b> added by Larkhall Barbers' lead<br><span style="font-size:13px;color:#5F5A51">Today, 10:12</span></li>
-<li><b>Larkhall</b> added by Bean There<br><span style="font-size:13px;color:#5F5A51">Yesterday, 16:40</span></li>
-<li>City made when <b>Sally's Bakes</b> signed up<br><span style="font-size:13px;color:#5F5A51">2 Dec, 09:05</span></li></ul>
+<li><b>Bear Flatt</b> added by Flatt White Café<br><span style="font-size:13px;color:#5F5A51">Today, 10:12</span></li>
+<li>You sorted <b>Larkhall</b> as an area of Bath<br><span style="font-size:13px;color:#5F5A51">Yesterday, 16:40</span></li>
+<li>You made <b>Bath</b> from the name "Bath"<br><span style="font-size:13px;color:#5F5A51">1 Dec, 09:05</span></li></ul>
 <a href="#" style="display:inline-block;margin-top:12px;font-size:14px;font-weight:600">Everything in the audit log</a>
 </section>
 </aside>

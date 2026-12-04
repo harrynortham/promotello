@@ -9,6 +9,7 @@ import {
     setupSteps,
     type SetupState,
     type SetupStepId,
+    type TodayStepId,
 } from "@/lib/setup-steps";
 import { absoluteUrl } from "@/lib/site";
 import { handlePath } from "@/lib/slugs";
@@ -424,7 +425,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     };
 
     const doing: Record<
-        SetupStepId,
+        TodayStepId,
         { href: string; action: string; short?: string; answer?: string }
     > = {
         handle: {

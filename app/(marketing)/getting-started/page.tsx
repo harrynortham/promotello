@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { NOTHING_DONE, setupSteps, type SetupStepId } from "@/lib/setup-steps";
+import { NOTHING_DONE, setupSteps, type SetupStepId, type TodayStepId } from "@/lib/setup-steps";
 import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/27-getting-started.html.
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 // A line of our own for each step: setup-steps.ts explains what to do
 // while you are doing it, and this explains why it is worth doing
 // before you have started.
-const why: Record<SetupStepId, { body: string; tip: string }> = {
+const why: Record<TodayStepId, { body: string; tip: string }> = {
     handle: {
         body: "Your page's address, promotello.com/@yourshop. Match your Instagram name if it's free.",
         tip: "Short is good. It has to fit on a sticker.",

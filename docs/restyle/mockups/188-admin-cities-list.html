@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>188 Admin: cities and areas</title>
+<title>188 Admin: towns and cities</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@ th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;
 
 <nav aria-label="Admin" style="flex:0 0 248px;background:#151412;border-radius:24px;padding:18px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;min-height:1040px">
 <div style="padding:0 12px;display:flex;align-items:baseline;gap:8px"><span class="h" style="font-size:22px;font-weight:800;color:#F4F0E6;letter-spacing:-.5px">promotello<span style="color:#C8F53C">.</span></span><span style="font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Admin</span></div>
-<div style="display:flex;flex-direction:column;gap:2px"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;border-radius:12px;color:#D9D4CA;text-decoration:none;font-size:14px;font-weight:600">Today</a></div>
+<div style="display:flex;flex-direction:column;gap:2px"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none;font-size:14px;font-weight:600">Today</a></div>
 <div><p style="margin:0 0 6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Sell</p>
 <div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Pipeline</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Outbox</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Demo business</a></div></div>
 <div><p style="margin:0 0 6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Check</p>
@@ -26,48 +26,47 @@ th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;
 <div><p style="margin:0 0 6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Run</p>
 <div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Businesses</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Offers</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Numbers</a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Billing</a></div></div>
 <div><p style="margin:0 0 6px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#A8A39A">Set up</p>
-<div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Categories</a><a href="#" aria-current="page" style="display:flex;min-height:40px;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#F4F0E6;color:#151412;text-decoration:none">Cities and areas<span style="margin-left:auto;min-width:24px;height:22px;border-radius:999px;background:#C8F53C;color:#151412;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">3</span></a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Audit log</a></div></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600"><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Categories</a><a href="#" aria-current="page" style="display:flex;min-height:40px;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#F4F0E6;color:#151412;text-decoration:none">Towns and cities<span style="margin-left:auto;min-width:24px;height:22px;border-radius:999px;background:#C8F53C;color:#151412;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">4</span></a><a href="#" style="display:flex;min-height:40px;align-items:center;padding:0 12px;color:#D9D4CA;text-decoration:none">Audit log</a></div></div>
 </nav>
 
 <main style="flex:999 1 560px;min-width:0;padding:16px 8px 40px;display:flex;flex-direction:column;gap:24px;max-width:1120px">
 <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
-<div><h1 class="h" style="margin:0;font-size:44px;font-weight:800;letter-spacing:-1px">Cities and areas</h1>
-<p style="margin:10px 0 0;font-size:16px;color:#5F5A51;max-width:640px">A city makes itself from the council of the first business there. Tidy them up here. Nothing on this page can stop a business joining.</p></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(21,20,18,.1);font-size:14px;font-weight:600">14 cities</span><a href="#" style="padding:8px 14px;border-radius:999px;background:#C8F53C;font-size:14px;font-weight:700;text-decoration:none">3 new cities</a><a href="#" style="padding:8px 14px;border-radius:999px;background:#C8F53C;font-size:14px;font-weight:700;text-decoration:none">5 new areas</a><a href="#" style="padding:8px 14px;border-radius:999px;background:#151412;color:#F4F0E6;font-size:14px;font-weight:700;text-decoration:none">4 say they're somewhere else</a></div>
+<div><h1 class="h" style="margin:0;font-size:44px;font-weight:800;letter-spacing:-1px">Towns and cities</h1>
+<p style="margin:10px 0 0;font-size:16px;color:#5F5A51;max-width:640px">Businesses type their own town. You sort each new name once, and every business that types it after goes straight in. Nobody waits on you.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(21,20,18,.1);font-size:14px;font-weight:600">12 towns and cities</span><a href="194-admin-cities-to-sort.html" style="padding:8px 14px;border-radius:999px;background:#C8F53C;font-size:14px;font-weight:700;text-decoration:none">4 names to sort</a><a href="#" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(21,20,18,.1);font-size:14px;font-weight:600;text-decoration:none">5 new areas</a></div>
 </header>
 
 <section aria-labelledby="pc" style="background:#151412;color:#F4F0E6;border-radius:20px;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-<div style="flex:1 1 300px"><h2 id="pc" class="h" style="margin:0;font-size:22px;font-weight:800">Where does a postcode go?</h2>
-<p style="margin:6px 0 16px;font-size:14px;color:#C9C3B8">Type any postcode in Great Britain to see its city and area, and why.</p>
-<form style="display:flex;gap:8px"><label for="pcin" style="position:absolute;left:-9999px">Postcode</label><input id="pcin" value="BS31 1EB" style="flex:1;min-height:48px;border-radius:14px;border:0;padding:0 16px;font:600 16px Inter,sans-serif;background:#F4F0E6;color:#151412"><button type="button" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#C8F53C;font:700 15px Inter,sans-serif;color:#151412">Check</button></form></div>
-<div style="flex:1 1 360px;background:#26241F;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
-<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#A8A39A">BS31 1EB lands in</p>
-<p class="h" style="margin:0;font-size:24px;font-weight:800">Bath and North East Somerset <span style="color:#C8F53C">·</span> Keynsham</p>
-<p style="margin:0;font-size:14px;color:#D9D4CA">City: council Bath and North East Somerset (E06000022) belongs to it.<br>Area: Keynsham is what 3 businesses in BS31 1 chose, so setup would pick it first.</p>
-<a href="#" style="font-size:14px;font-weight:600;color:#C8F53C">Open Bath and North East Somerset</a></div>
+<div style="flex:1 1 300px"><h2 id="pc" class="h" style="margin:0;font-size:22px;font-weight:800">Check a postcode</h2>
+<p style="margin:6px 0 16px;font-size:14px;color:#C9C3B8">See what the lookup says about it, and where the names already sorted there go.</p>
+<form style="display:flex;gap:8px"><label for="pcin" style="position:absolute;left:-9999px">Postcode</label><input id="pcin" value="BS15 8LZ" style="flex:1;min-height:48px;border-radius:14px;border:0;padding:0 16px;font:600 16px Inter,sans-serif;background:#F4F0E6;color:#151412"><button type="button" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#C8F53C;font:700 15px Inter,sans-serif;color:#151412">Check</button></form></div>
+<div style="flex:1 1 380px;background:#26241F;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#A8A39A">BS15 8LZ</p>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#D9D4CA">Built-up area <b style="color:#F4F0E6">Kingswood and Fishponds</b> · travel-to-work area <b style="color:#F4F0E6">Bristol</b> · council <b style="color:#F4F0E6">South Gloucestershire</b></p>
+<p style="margin:4px 0 0;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#A8A39A">Names sorted around here</p>
+<p style="margin:0;font-size:15px;line-height:1.6">Kingswood <span style="color:#C8F53C">→</span> Bristol <span style="color:#A8A39A">(3 businesses)</span><br>Hanham <span style="color:#C8F53C">→</span> Bristol, area Hanham <span style="color:#A8A39A">(1)</span></p></div>
 </section>
 
 <section aria-labelledby="list" style="background:#FFFDF8;border:1px solid rgba(21,20,18,.1);border-radius:20px;overflow:hidden">
 <div style="padding:20px 20px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-<h2 id="list" style="position:absolute;left:-9999px">Cities</h2>
-<div role="group" aria-label="Show" style="display:flex;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600">
-<button type="button" aria-pressed="true" style="min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 14px Inter,sans-serif">All 14</button>
-<button type="button" aria-pressed="false" style="min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 14px Inter,sans-serif">New 3</button>
+<h2 id="list" style="position:absolute;left:-9999px">Towns and cities</h2>
+<div role="group" aria-label="Show" style="display:flex;gap:6px;flex-wrap:wrap">
+<button type="button" aria-pressed="true" style="min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#151412;color:#F4F0E6;font:600 14px Inter,sans-serif">All 12</button>
 <button type="button" aria-pressed="false" style="min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 14px Inter,sans-serif">With businesses 9</button>
 <button type="button" aria-pressed="false" style="min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(21,20,18,.15);background:transparent;font:600 14px Inter,sans-serif">Hidden 1</button></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><label for="q" style="position:absolute;left:-9999px">Search cities</label><input id="q" placeholder="Search cities" style="min-height:40px;width:220px;border-radius:12px;border:1px solid rgba(21,20,18,.15);padding:0 14px;font:500 14px Inter,sans-serif;background:#fff"><label for="sort" style="position:absolute;left:-9999px">Sort</label><select id="sort" style="min-height:40px;border-radius:12px;border:1px solid rgba(21,20,18,.15);padding:0 12px;font:600 14px Inter,sans-serif;background:#fff"><option>Most businesses</option><option>Newest</option><option>A to Z</option></select></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><label for="q" style="position:absolute;left:-9999px">Search</label><input id="q" placeholder="Search towns and cities" style="min-height:40px;width:240px;border-radius:12px;border:1px solid rgba(21,20,18,.15);padding:0 14px;font:500 14px Inter,sans-serif;background:#fff"><label for="sort" style="position:absolute;left:-9999px">Sort</label><select id="sort" style="min-height:40px;border-radius:12px;border:1px solid rgba(21,20,18,.15);padding:0 12px;font:600 14px Inter,sans-serif;background:#fff"><option>Most businesses</option><option>Newest</option><option>A to Z</option></select></div></div>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:820px">
-<thead><tr><th>City</th><th>Councils</th><th>Businesses</th><th>Leads</th><th>Areas</th><th>Made</th><th><span style="position:absolute;left:-9999px">Status</span></th></tr></thead>
+<thead><tr><th>Town or city</th><th>Names that go here</th><th>Businesses</th><th>Leads</th><th>Areas</th><th>Made</th></tr></thead>
 <tbody>
-<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Bristol</a></td><td>Bristol</td><td><b>18</b> live of 24</td><td>212</td><td>14</td><td>1 Dec</td><td>Reviewed</td></tr>
-<tr style="background:#F8FCE8"><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Bath and North East Somerset</a></td><td>Bath and North East Somerset</td><td><b>5</b> live of 7</td><td>21</td><td>5 <span style="font-size:12px;color:#5F5A51">(2 new)</span></td><td>2 Dec</td><td><span style="padding:4px 10px;border-radius:999px;background:#C8F53C;font-size:12px;font-weight:800">New</span></td></tr>
-<tr style="background:#F8FCE8"><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">South Gloucestershire</a></td><td>South Gloucestershire</td><td><b>2</b> live of 4</td><td>38</td><td>3 <span style="font-size:12px;color:#5F5A51">(1 new)</span></td><td>1 Dec</td><td><span style="padding:4px 10px;border-radius:999px;background:#C8F53C;font-size:12px;font-weight:800">New</span></td></tr>
-<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Brighton and Hove</a></td><td>Brighton and Hove</td><td><b>3</b> live of 3</td><td>0</td><td>2</td><td>28 Nov</td><td>Reviewed</td></tr>
-<tr style="background:#F8FCE8"><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Leeds</a></td><td>Leeds</td><td><b>0</b> live of 1</td><td>0</td><td>1 <span style="font-size:12px;color:#5F5A51">(1 new)</span></td><td>Today</td><td><span style="padding:4px 10px;border-radius:999px;background:#C8F53C;font-size:12px;font-weight:800">New</span></td></tr>
-<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Cheltenham</a></td><td>Cheltenham</td><td><b>1</b> live of 2</td><td>0</td><td>1</td><td>25 Nov</td><td>Reviewed</td></tr>
-<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none;color:#5F5A51">Test Town</a></td><td>North Somerset</td><td><b>0</b> live of 1</td><td>0</td><td>1</td><td>20 Nov</td><td><span style="padding:4px 10px;border-radius:999px;background:#E4DFD4;font-size:12px;font-weight:700">Hidden</span></td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Bristol</a></td><td>Bristol, Kingswood, Clifton <span style="color:#5F5A51">and 4 more</span></td><td><b>21</b> live of 28</td><td>246</td><td>15</td><td>1 Dec</td></tr>
+<tr><td><a href="189-admin-city-page.html" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Bath</a></td><td>Bath, Widcombe, Larkhall</td><td><b>4</b> live of 5</td><td>12</td><td>4 <span style="font-size:12px;color:#5F5A51">(1 new)</span></td><td>1 Dec</td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Keynsham</a></td><td>Keynsham</td><td><b>2</b> live of 2</td><td>9</td><td>1</td><td>2 Dec</td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Brighton and Hove</a></td><td>Brighton, Hove</td><td><b>3</b> live of 3</td><td>0</td><td>2</td><td>28 Nov</td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Yate</a></td><td>Yate, Chipping Sodbury</td><td><b>1</b> live of 2</td><td>14</td><td>1</td><td>3 Dec</td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none">Cheltenham</a></td><td>Cheltenham</td><td><b>1</b> live of 2</td><td>0</td><td>1</td><td>25 Nov</td></tr>
+<tr><td><a href="#" class="h" style="font-size:17px;font-weight:800;text-decoration:none;color:#5F5A51">Test Town</a></td><td>test town</td><td><b>0</b> live of 1</td><td>0</td><td>0</td><td>20 Nov <span style="margin-left:6px;padding:3px 9px;border-radius:999px;background:#E4DFD4;font-size:12px;font-weight:700">Hidden</span></td></tr>
 </tbody></table></div>
-<p style="margin:0;padding:14px 20px;font-size:13px;color:#5F5A51">Showing 7 of 14. A city with no live business isn't on the site yet; it shows here so you can see it coming. 1 business couldn't be looked up yet; it will be filed tonight.</p>
+<p style="margin:0;padding:14px 20px;font-size:13px;color:#5F5A51">Showing 7 of 12. A town or city with no live business isn't on the site yet. 1 business couldn't be looked up yet; it will be tried again tonight.</p>
 </section>
 </main>
 </div>

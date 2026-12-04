@@ -61,7 +61,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         await expect(
             page.getByRole("heading", { name: /What's your place called\?/ }),
         ).toBeVisible();
-        await expect(page.getByText("Step 1 of 5")).toBeVisible();
+        await expect(page.getByText("Step 1 of 6")).toBeVisible();
 
         await page.getByRole("button", { name: /Carry on|different place/ }).click();
         await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
@@ -105,7 +105,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // Nothing is done yet — the address is a step like the rest now —
         // and a business that signs itself up is in exactly the state a
         // claimed page is.
-        await expect(page.getByText("Step 2 of 5")).toBeVisible();
+        await expect(page.getByText("Step 2 of 6")).toBeVisible();
 
         // Six, not seven: sending is not a thing anybody does any more
         // (20270123090000_the_queue_fills_itself.sql), so the step that
@@ -123,12 +123,12 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         // describe it (lib/setup-steps.ts). The cover photo stopped
         // being a step in 20270408090000 -- the page has an empty
         // state that works and nothing waits on it.
-        // Mockups 172 to 176 draw five steps and a bar, where the
-        // old shell drew six named pills. The bar is a real
+        // Mockups 172 to 176 and 192 draw six steps and a bar, where
+        // the old shell drew named pills. The bar is a real
         // progressbar, so what it says is what a screen reader hears
-        // rather than five decorated divs.
+        // rather than six decorated divs.
         const bar = page.getByRole("progressbar");
-        await expect(bar).toHaveAttribute("aria-valuemax", "5");
+        await expect(bar).toHaveAttribute("aria-valuemax", "6");
         await expect(bar).toHaveAttribute("aria-valuenow", "2");
 
         // The dashboard is a click away for anyone who would rather,

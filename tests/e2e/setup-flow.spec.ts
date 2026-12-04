@@ -62,7 +62,7 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // here that is hard to change once it is in a bio.
         // The old shell drew the step's own title as an h2 under the
         // page heading. The new one has a heading per screen.
-        await expect(page.getByText("Step 2 of 5")).toBeVisible();
+        await expect(page.getByText("Step 2 of 6")).toBeVisible();
         await expect(page.getByText("Your page so far").last()).toBeVisible();
         // The phone fold carries a second copy, hidden at this width.
         await expect(page.getByText(name).last()).toBeVisible();
@@ -72,40 +72,47 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // One screen saves both the link and the colour now.
         await page.getByRole("button", { name: "Carry on" }).click();
 
-        // The link and the colour were one screen, so the next
-        // unfinished step is the logo -- which can wait, and says so.
-        await expect(page.getByRole("heading", { name: "Add your logo", level: 2 })).toBeVisible();
-        await page.getByRole("button", { name: "I'll add it later" }).click();
-
-        // Mockups 175 and 183: the words and the logo together.
-        await expect(page.getByRole("heading", { name: /Say what you're known for/ })).toBeVisible();
-        await page.locator("#setup-description").fill("A corner bakery, open since Tuesday.");
-        // The page beside them fills in as they type.
-        await expect(page.getByText("A corner bakery, open since Tuesday.").last()).toBeVisible();
-        await page.getByRole("button", { name: "Carry on" }).click();
-
-        // Mockups 174 and 182: where, then when, on one screen. The
-        // step is not finished until both are in, which is the same
-        // bar the queue holds the page to.
-        await expect(page.getByRole("heading", { name: /Where are you, and when\?/ })).toBeVisible();
+        // Mockups 174 and 182: where the door is. The hours used to
+        // share this screen and are step 4 of their own now.
+        await expect(page.getByRole("heading", { name: /Where are you\?/ })).toBeVisible();
 
         await page.locator("#setup-address-1").fill("12 Cotham Hill");
         await page.locator("#region").fill("Cotham");
         await page.locator("#postalCode").fill("BS6 6DF");
-        // Mockups 174 and 182 put three patterns over the hours. The
-        // seven-day editor is the third, for a place whose Thursday
-        // is different.
-        await page.getByRole("radio", { name: "Each day on its own" }).click();
-        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({
+
+        // The postcode fills the town in, and it is a lookup: pressing
+        // Carry on before it lands submits an empty town. The hours
+        // used to sit on this screen and gave it time by accident.
+        await expect(page.locator("#city")).not.toHaveValue("", { timeout: 20_000 });
+
+        await page.getByRole("button", { name: "Carry on" }).click();
+
+        // Mockups 192 and 193: the hours, step 4 of their own, with
+        // three patterns over them. The seven-day editor is the third,
+        // for a place whose Thursday is different.
+        await expect(page.getByRole("heading", { name: /When are you open\?/ })).toBeVisible({
             timeout: 30_000,
         });
+        await page.getByRole("button", { name: "Each day on its own" }).click();
 
+        // One switch a row now, rather than Open and Closed buttons.
         for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
-            await page.getByRole("group", { name: `${day} open or closed` }).getByRole("button", { name: "Open" }).click();
+            const open = page.getByRole("switch", { name: `${day} open` });
+
+            await expect(open).toBeVisible({ timeout: 30_000 });
+
+            if ((await open.getAttribute("aria-checked")) !== "true") await open.click();
         }
 
-        // Where and when save together now, so one press finishes the
-        // step rather than two.
+        await page.getByRole("button", { name: "Carry on" }).click();
+
+        // Mockups 175 and 183: the words and the logo together, step 5.
+        await expect(page.getByRole("heading", { name: /Say what you're known for/ })).toBeVisible({
+            timeout: 30_000,
+        });
+        await page.locator("#setup-description").fill("A corner bakery, open since Tuesday.");
+        // The page beside them fills in as they type.
+        await expect(page.getByText("A corner bakery, open since Tuesday.").last()).toBeVisible();
         await page.getByRole("button", { name: "Carry on" }).click();
 
 
@@ -124,7 +131,7 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         // On to the offer, which is the step left: the bio link and
         // the poster are done away from this screen and are not in
         // the flow at all.
-        await expect(page.getByText("Step 5 of 5")).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText("Step 6 of 6")).toBeVisible({ timeout: 30_000 });
 
 
         const { data: sent } = await admin()
@@ -153,13 +160,15 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         expect(completed, "the steps they finished").toEqual(
             expect.arrayContaining(["description_added", "address_added", "hours_added"]),
         );
-        // The cover photo stopped being a step in 20270408090000, so
-        // there is no cover_added to see any more. The logo is still
-        // one, and still skippable.
+        // The cover photo stopped being a step in 20270408090000, and
+        // the logo stopped being one of its own when the flow became
+        // six: mockup 175 puts it beside the words, so what is seen is
+        // that screen rather than a logo step.
         expect(viewed, "and the ones they were shown").toEqual(
-            expect.arrayContaining(["logo_added"]),
+            expect.arrayContaining(["hours_added", "description_added"]),
         );
         expect(viewed, "the cover is not a step").not.toContain("cover_added");
+        expect(viewed, "and neither is the logo now").not.toContain("logo_added");
 
         await page.close();
     } finally {

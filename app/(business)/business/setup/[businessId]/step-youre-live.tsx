@@ -6,7 +6,7 @@ import Link from "next/link";
 import { markBioLinkCopied } from "../../(business-dashboard)/[businessId]/checklist-actions";
 import { Button } from "@/components/ui/button";
 
-// The last screen (mockups 177 and 185). Not a step: the five are
+// The last screen (mockups 177 and 185). Not a step: the six are
 // behind them and this is what to do now.
 //
 // Two jobs, because they are the two that happen away from this

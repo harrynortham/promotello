@@ -141,7 +141,20 @@ test("hiding the checklist does not hide the finished card", () => {
 test("the setup flow walks the steps that build the page", () => {
     const flow = setupFlowSteps(NOTHING_DONE).map((step) => step.id);
 
-    assert.deepEqual(flow, ["handle", "colour", "logo", "description", "place", "offer"]);
+    // The mockups' order (172 to 177, and 192 for the hours): where you
+    // are is step 3, the hours step 4, and the words and the logo share
+    // step 5, so the logo is not a step of its own here. The hours are
+    // the other way round -- a screen of their own in the flow, and one
+    // line on Today under the address.
+    assert.deepEqual(flow, ["handle", "colour", "place", "hours", "description", "offer"]);
+    assert.equal(flow.includes("logo"), false);
+    // Today's ids exclude the hours at the type level, so this reads
+    // them as strings: the point is that the list really is the eight,
+    // not that the compiler agrees.
+    assert.equal(
+        setupSteps(NOTHING_DONE).map((step) => String(step.id)).includes("hours"),
+        false,
+    );
     assert.equal(flow.includes("bio_link"), false);
     assert.equal(flow.includes("poster"), false);
 

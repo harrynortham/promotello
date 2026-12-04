@@ -4,7 +4,8 @@ import { createContext, useContext } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-// The frame every setup step sits in (mockups 172 to 177 on a desktop,
+// The frame every setup step sits in (mockups 172 to 177 and 192 on a
+// desktop,
 // 180 to 185 on a phone).
 //
 // Dark, full screen, no dashboard chrome: no rail, no tabs, no footer,
@@ -17,11 +18,11 @@ import { Button } from "@/components/ui/button";
 // columns, a 560 form against a 380 aside, 6px of progress bar with
 // 6px between the five.
 
-export const SETUP_STEPS = 5;
+export const SETUP_STEPS = 6;
 
 // The preview, handed down so StepActions can fold it in above the
 // button -- which is where mockups 180 to 184 put it. Passing it
-// through five step components instead would be five call sites
+// through six step components instead would be six call sites
 // repeating the same thing.
 const Preview = createContext<React.ReactNode>(null);
 
@@ -45,11 +46,19 @@ export function SetupFrame({
 }) {
   return (
     <Preview.Provider value={aside}>
-      <div className="flex min-h-dvh flex-wrap items-start justify-center gap-12 bg-[#151412] px-6 py-9 text-[#F4F0E6] lg:px-12">
+      <div className="flex min-h-dvh flex-wrap items-start lg:h-dvh lg:min-h-0 lg:flex-nowrap lg:overflow-hidden justify-center gap-12 bg-[#151412] px-6 py-9 text-[#F4F0E6] lg:px-12">
         {/* The column of questions is the page's main landmark.
             The frame was a stack of divs, so a screen reader had
             no way to skip the chrome to the form. */}
-        <main className="flex min-w-0 max-w-[560px] flex-[1_1_480px] flex-col gap-[26px]">
+        {/* On a desktop the page is one screen tall and this column is
+            the only thing that scrolls, so the preview beside it never
+            moves. Below lg the two stack and the page scrolls as one.
+            
+            relative matters: the sr-only labels inside are absolutely
+            positioned, and without a positioned ancestor they anchor to
+            the document rather than this column -- which left 154px of
+            black under the fold on the patterns that have them. */}
+        <main className="relative flex min-w-0 max-w-[560px] flex-[1_1_480px] flex-col gap-[26px] lg:h-full lg:overflow-y-auto lg:pr-3 lg:[color-scheme:dark]">
           <header className="flex items-center justify-between gap-4">
             <span className="font-heading text-[24px] font-extrabold tracking-[-0.5px]">
               promotello<span className="text-[#C8F53C]">.</span>
@@ -76,7 +85,10 @@ export function SetupFrame({
           {children}
         </main>
 
-        <aside className="hidden min-w-0 flex-[1_1_380px] flex-col items-center justify-center gap-4 self-stretch rounded-[32px] bg-[#24221F] p-8 lg:flex">
+        {/* Full height and fixed: it used to stretch with the form, so
+            opening "each day on its own" pushed the card down the page
+            and it read as a jump. */}
+        <aside className="hidden h-full min-w-0 flex-[1_1_380px] flex-col items-center justify-center gap-4 rounded-[32px] bg-[#24221F] p-8 lg:flex">
           {aside}
         </aside>
       </div>

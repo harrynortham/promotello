@@ -1,59 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LocationFields, StreetPrivateField } from "@/components/location-fields";
-import { hoursRowsFor, hoursSchema, type DayValues } from "@/lib/business-hours";
-import { HoursFields } from "@/components/hours-fields";
-import type { Control, UseFormRegister, UseFormSetValue } from "react-hook-form";
-import type { HoursValues } from "@/lib/business-hours";
 import { locationShape, requiredText, optionalText } from "@/lib/validation";
 import { createClient } from "@/utils/supabase/client";
 import { recordAddressSaved, recordSetupStep } from "./actions";
 import { savingProblem, tryToSave } from "@/lib/saving";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
-import { HoursPatterns } from "./step-where-when";
 
-// Step 3 (mockups 174 and 182): the door and the hours, saved
-// together.
+// Step 3 (mockups 174 and 182): where the door is.
 //
-// They were two halves of one step already -- the list has always
-// counted "place" done only when both an address and hours exist --
-// so this is the two halves on one screen rather than a new rule.
+// The hours used to share this screen and are step 4 of their own now
+// (192 and 193). Nothing about the address changed in the move --
+// docs/UK-WIDE-PLAN.md's postcode lookup fills the town and the area,
+// and the street is still saved whether or not it is published.
 //
 // Every field and every check the app had stays, address line 2
 // included: the mockup leaves it out, and it is the difference
-// between a flat above a shop and the shop. The hours still go in as
-// the same seven rows.
+// between a flat above a shop and the shop.
 
 function schemaFor() {
-    return z
-        .object({
-            addressLine1: requiredText("The street address", { min: 2, max: 200 }),
-            addressLine2: optionalText("Address line 2", 200),
-            // Mobile trades and home businesses. The street is still
-            // required and still saved; this decides whether their page
-            // ever shows it (20270508090000).
-            streetPrivate: z.boolean().optional(),
-            ...locationShape,
-            // The hours live in the same form as the address, so the
-            // existing seven-day editor can be used as it is for
-            // "Each day on its own" -- it knows about open and
-            // closed, the labels a screen reader needs, and the
-            // closing-after-opening rule.
-            ...hoursSchema.shape,
-        });
+    return z.object({
+        addressLine1: requiredText("The street address", { min: 2, max: 200 }),
+        addressLine2: optionalText("Address line 2", 200),
+        // Mobile trades and home businesses. The street is still
+        // required and still saved; this decides whether their page
+        // ever shows it (20270508090000).
+        streetPrivate: z.boolean().optional(),
+        ...locationShape,
+    });
 }
 
-export function WhereAndWhenStep({
+export function WhereYouAreStep({
     businessId,
     location,
-    days,
     onSaved,
     onDraft,
     back,
@@ -68,9 +54,8 @@ export function WhereAndWhenStep({
         postal_code: string | null;
         street_private: boolean | null;
     } | null;
-    days: DayValues[];
     onSaved: () => void;
-    onDraft: (where: { city: string; area: string }) => void;
+    onDraft: (where: { city: string; area: string; street: string }) => void;
     back: string;
 }) {
     type Values = z.input<ReturnType<typeof schemaFor>>;
@@ -80,7 +65,6 @@ export function WhereAndWhenStep({
     const {
         register,
         handleSubmit,
-        control,
         setValue,
         watch,
         formState: { errors, isSubmitting, isSubmitted },
@@ -93,11 +77,24 @@ export function WhereAndWhenStep({
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
             streetPrivate: location?.street_private ?? false,
-            days,
         },
     });
 
-    const week = watch("days");
+    const city = watch("city");
+    const area = watch("region");
+    const street = watch("addressLine1");
+
+    // The card says it fills in as you go, so it hears the answers as
+    // they are typed rather than when the step is saved.
+    //
+    // onDraft is a new function every render, so it is held in a ref
+    // rather than listed as a dependency, which would loop.
+    const tell = useRef(onDraft);
+    tell.current = onDraft;
+
+    useEffect(() => {
+        tell.current({ city: city ?? "", area: area ?? "", street: street ?? "" });
+    }, [city, area, street]);
 
     async function save(values: Values) {
         setProblem("");
@@ -116,11 +113,10 @@ export function WhereAndWhenStep({
 
         // The database files the location from the postcode and what they
         // typed, and refuses a postcode that isn't one.
-        // Through tryToSave, the same as the step this replaces: a
-        // save that never arrives is sent again rather than being
-        // reported as a failure the person has to repeat by hand.
-        // Dropping that was a regression, and the dropped-save test
-        // is what found it.
+        // Through tryToSave: a save that never arrives is sent again
+        // rather than being reported as a failure the person has to
+        // repeat by hand. Dropping that was a regression once, and the
+        // dropped-save test is what found it.
         const saved = await tryToSave(() =>
             location
                 ? supabase
@@ -138,36 +134,18 @@ export function WhereAndWhenStep({
             return;
         }
 
-        // The hours in the same breath, because the step is not done
-        // until both are there and a door with no opening time is
-        // what we are trying not to publish.
-        const hours = await tryToSave(() =>
-            supabase.from("business_hours").upsert(hoursRowsFor(businessId, values.days), {
-                onConflict: "business_id,day_of_week",
-            }),
-        );
-
-        if (hours.error) {
-            setProblem(savingProblem(hours));
-            return;
-        }
-
-        // The funnel in admin is built on these, and dropping them
-        // left it blind to everything after step 1. address_added is
-        // its own column; the step itself records hours_added.
+        // The funnel in admin is built on these. address_added is its
+        // own column; the step records its own completion.
         await recordAddressSaved(businessId).catch(() => undefined);
         await recordSetupStep(businessId, "place", "step_completed").catch(() => undefined);
 
-        onDraft({ city: values.city, area: values.region });
+        onDraft({ city: values.city, area: values.region ?? "", street: values.addressLine1 });
         onSaved();
     }
 
     return (
         <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
-            <StepHeading
-                title="Where are you, and when?"
-                blurb="So people can find the door, and find it open."
-            />
+            <StepHeading title="Where are you?" blurb="So people can find the door." />
 
             {/* Postcode first, because it is the field that fills the
                 other two in: it says which council they are in, and the
@@ -221,27 +199,6 @@ export function WhereAndWhenStep({
                             field={register("streetPrivate")}
                         />
                     </>
-                }
-            />
-
-            <HoursPatterns
-                days={week}
-                onDays={(next) => setValue("days", next, { shouldValidate: isSubmitted })}
-                each={
-                    // The seven-day editor is typed against a form of
-                    // exactly {days}; this screen's form is that plus
-                    // the address (mockups 174 and 182). Making it
-                    // generic reaches into react-hook-form's own
-                    // types and spreads further than it earns, so the
-                    // narrowing happens here, where the form it is
-                    // handed provably has days on it.
-                    <HoursFields
-                        control={control as unknown as Control<HoursValues>}
-                        register={register as unknown as UseFormRegister<HoursValues>}
-                        setValue={setValue as unknown as UseFormSetValue<HoursValues>}
-                        errors={errors.days}
-                        revalidate={isSubmitted}
-                    />
                 }
             />
 

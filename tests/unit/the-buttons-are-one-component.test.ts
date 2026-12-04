@@ -199,6 +199,10 @@ const NOT_BUTTONS = [
     // A save bar that appears when something is dirty and has to match
     // the bar it sits in, not the page behind it.
     "components/profile-save-bar.tsx",
+    // The same three choices again, drawn from mockup 192 on the
+    // hours step: one is pressed and the other two are not, which no
+    // variant says.
+    "app/(business)/business/setup/setup-hours.tsx",
     // A row of choices behind role="radiogroup": "Same every day",
     // "Weekdays and weekends", "Each day on its own". One is chosen.
     "app/(business)/business/setup/setup-fields.tsx",

@@ -14,6 +14,7 @@ export type SetupStepId =
     | "logo"
     | "description"
     | "place"
+    | "hours"
     | "bio_link"
     | "offer"
     | "poster";
@@ -45,8 +46,17 @@ export type SetupState = {
     sentForReview: boolean;
 };
 
+// The ids Today can show. The flow has one more -- the hours, which
+// Today keeps folded into "place" -- so a map keyed by what Today draws
+// should not have to carry an entry it will never look up.
+export type TodayStepId = Exclude<SetupStepId, "hours">;
+
 export type SetupStep = {
     id: SetupStepId;
+    // Today asks what is worth doing next; the flow asks what to put on
+    // a screen. The hours are their own screen (mockups 192 and 193)
+    // and still one line on Today, under the address they belong with.
+    onToday?: boolean;
     // In the progress list, where there is room for two words.
     nav: string;
     title: string;
@@ -88,6 +98,7 @@ const steps: {
     nav: string;
     title: string;
     blurb: string;
+    onToday?: boolean;
     blocksReview: boolean;
     inSetupFlow: boolean;
     done: (state: SetupState) => boolean;
@@ -117,7 +128,12 @@ const steps: {
     {
         id: "logo",
         blocksReview: false,
-        inSetupFlow: true,
+        // Not a step of its own in the flow any more: mockup 175 puts
+        // the words and the logo on one screen, and that screen is
+        // done when the words are in, logo or no logo. It stays a
+        // checklist line on the dashboard, where it is still worth
+        // doing on its own.
+        inSetupFlow: false,
         nav: "Logo",
         title: "Add your logo",
         blurb: "Or we use your initials.",
@@ -134,15 +150,27 @@ const steps: {
     },
     {
         id: "place",
-        // Two columns, one step. The queue wants both, and asking for
-        // them separately made a page look half finished when the only
-        // thing missing was a closing time.
+        // One line on Today, two screens in the flow: the address is
+        // step 3 (mockups 174 and 182) and the hours step 4 (192 and
+        // 193). Today still asks for both together, because a page with
+        // an address and no hours is half a listing either way.
         blocksReview: true,
         inSetupFlow: true,
         nav: "Where you are",
         title: "Add your address and hours",
         blurb: "So people can find the door.",
         done: (state) => state.hasAddress && state.hasHours,
+    },
+    {
+        id: "hours",
+        blocksReview: true,
+        inSetupFlow: true,
+        // Not on Today: "place" above covers both there.
+        onToday: false,
+        nav: "When you're open",
+        title: "Add your opening hours",
+        blurb: "So nobody turns up to a locked door.",
+        done: (state) => state.hasHours,
     },
     {
         id: "bio_link",
@@ -190,13 +218,35 @@ export const NOTHING_DONE: SetupState = {
     sentForReview: false,
 };
 
-export function setupSteps(state: SetupState): SetupStep[] {
+// Today's list, and its ids are Today's: the hours never appear here,
+// so anything keyed by what Today draws can say so.
+export type TodayStep = SetupStep & { id: TodayStepId };
+
+// Every step there is, Today's and the flow's together. The two lists
+// below are both cut from this one, so a step is only ever described
+// once.
+function allSteps(state: SetupState): SetupStep[] {
     return steps.map(({ done, ...step }) => ({ ...step, done: done(state) }));
 }
 
-// The ones /business/setup walks through, in the same order.
+export function setupSteps(state: SetupState): TodayStep[] {
+    return allSteps(state).filter((step): step is TodayStep => step.onToday !== false);
+}
+
+// The ones /business/setup walks through. Their order is the mockups'
+// (172 to 177 and 192), not the checklist's: the flow asks where you are
+// before it asks what you are known for, because somebody filling this
+// in on the day they open has the address to hand and the words still
+// to find. Today's checklist keeps its own order, which is a different
+// question -- what is worth doing next, not what to ask first.
+const FLOW_ORDER: SetupStepId[] = ["handle", "colour", "place", "hours", "description", "offer"];
+
 export function setupFlowSteps(state: SetupState): SetupStep[] {
-    return setupSteps(state).filter((step) => step.inSetupFlow);
+    const inFlow = allSteps(state).filter((step) => step.inSetupFlow);
+
+    return FLOW_ORDER.map((id) => inFlow.find((step) => step.id === id)).filter(
+        (step): step is SetupStep => Boolean(step),
+    );
 }
 
 // The next thing worth doing, which is the one the checklist lights up
