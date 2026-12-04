@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { safeNextPath } from "@/lib/redirects";
 import { DIRECTORY_ENABLED } from "@/lib/features";
-import { isLiveCitySegment, movedAddress } from "@/lib/slugs";
+import { isLiveCitySegment, movedAddress, movedCityAddress } from "@/lib/slugs";
 
 // 1. A business's handle, /@harbourgrind, is served by /bio/<handle>.
 //    Rewritten here rather than routed, because a folder named "@..."
@@ -47,6 +47,19 @@ export async function proxy(request: NextRequest) {
 
         const moved = await movedAddress(pathname);
         return moved ? NextResponse.redirect(new URL(`${moved}${search}`, request.url), 308) : NextResponse.next();
+    }
+
+    // A city that has been renamed or merged away keeps its old address
+    // working, on the routes where the slug can only ever be a city.
+    // Here rather than in the pages for the same reason as above: those
+    // pages stream, so the 200 has gone before anything knows the city
+    // has moved.
+    if (pathname.startsWith("/explore/") || pathname.startsWith("/categories/")) {
+        const moved = await movedCityAddress(pathname);
+
+        if (moved) {
+            return NextResponse.redirect(new URL(`${moved}${search}`, request.url), 308);
+        }
     }
 
     let response = NextResponse.next({ request });

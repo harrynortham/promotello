@@ -57,6 +57,7 @@ export const ADMIN_GROUPS: { label: string | null; items: Item[] }[] = [
         label: "Set up",
         items: [
             { label: "Categories", href: "/admin/categories" },
+            { label: "Cities and areas", href: "/admin/cities" },
             { label: "Audit log", href: "/admin/audit-logs" },
         ],
     },
