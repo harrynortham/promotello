@@ -4,6 +4,30 @@ Version 5, 3 Dec 2026. Version 4 dropped postcode rules and started cities, area
 
 For Claude Code in the promotello repo. The same plan is kept in Harry's Promotello project as `claude/uk-wide-locations-plan.md`; if the two differ, ask which is current.
 
+
+## Built, 4 Dec 2026
+
+All seven phases, one pull request each, stacked in order:
+
+| Phase | What landed |
+| --- | --- |
+| 1 | `docs/MULTI-CITY.md` rewritten for this model; `docs/COUNTRIES.md` new; decisions A, B and F settled |
+| 2 | `lookupPostcode()`, the postcodes.io adapter, `postcode_lookups`, `npm run places:lookup-all` |
+| 3 | `cities`, `city_districts` and `areas` made again; `file_location()`; `shown_cities`; the demo business and the sample data file themselves |
+| 4 | Postcode-first address form, `suggestAddress()`, "Keep my street address private", the waitlist narrowed to other countries |
+| 5 | `/admin/cities` and `/admin/cities/<slug>` built from mockups 188–190, with previews, confirmations and the audit log |
+| 6 | A business's page in its own words, `listPlaces()` past five, Bristol out of the copy, distance order, alias and old-slug links |
+| 7 | `timeZoneFor()` and `DEFAULT_TIME_ZONE`; the two schedule functions take a time zone; a test keeps the string out of the code |
+
+What the plan asked for that was deliberately not done, and why:
+
+- **`lib/postcodes.ts`** (Phase 2). The migration that names it was superseded by `20270206090000`; a one-line re-export nothing imports would be dead code, so the attribution lives in `lib/places/gb.ts`.
+- **Filling the lead coordinate columns** (Phase 2). `20270206090000` dropped them, with the argument that the same fact beside every row sharing a postcode is storage nothing reads. `postcode_lookups` honours that argument rather than reversing it.
+- **A `country` column on `business_locations`** (Phase 3). It has had `country_code` since the table was made.
+- **The `is_live` references in `app/q/unavailable/page.tsx`, `new-poster.tsx` and `qr-posters.spec.ts`** (Phase 3). Those are about a *page* being live, not a city.
+- **Mockups 174 and 182** (Phase 4) are unchanged in the files. They draw the four fields correctly; the filled-in line and the private checkbox are not in them.
+- **One line of mockup 190** (Phase 5): "A business with it can't save its address yet" under an unknown postcode. It can, so the page says so.
+
 ## What is decided
 
 1. **Promotello is open to every location in Great Britain by default.** A business anywhere in GB can sign up and go live. Nothing a person does or doesn't do in admin can stop that.
