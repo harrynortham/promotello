@@ -364,7 +364,7 @@ test("a code that points at nothing explains itself", async ({ page, request }) 
 
     await page.goto("/q/unavailable");
     await expect(page.getByRole("heading", { name: "That code isn't live yet." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Browse local offers" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Browse local offers" })).toBeVisible();
 });
 
 // Printing is what this page is for, and a print dialog is nothing like

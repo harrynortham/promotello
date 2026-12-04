@@ -128,17 +128,15 @@ export function NothingPanel({
             <p className="m-0 text-[16px] leading-[1.5] text-[#4F4A42]">{line}</p>
 
             {actions.map((action) => (
-                <Link
+                <Button
                     key={action.href}
-                    href={action.href}
-                    className={
-                        action.quiet
-                            ? "inline-flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-[#151412] px-3 font-heading text-[16px] font-extrabold text-[#151412]"
-                            : "inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#151412] px-3 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
-                    }
+                    render={<Link href={action.href} />}
+                    nativeButton={false}
+                    variant={action.quiet ? "outline" : "ink"}
+                    block
                 >
                     {action.label}
-                </Link>
+                </Button>
             ))}
         </div>
     );

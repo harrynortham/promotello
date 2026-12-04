@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { inkOn } from "@/lib/bio-sections";
+import { Button } from "@/components/ui/button";
 
 // The offer box on a place's page (mockups 142 and 143). One of the
 // two places colour appears; everything else on the page sits on the
@@ -35,13 +36,15 @@ export function PlaceOfferBox({
     const quiet = ink === "#151412" ? "#151412" : PAPER;
 
     const button = (
-        <Link
-            href={href}
-            className="flex min-h-[50px] flex-1 items-center justify-center gap-1.5 self-stretch rounded-full px-5 font-heading text-base font-extrabold no-underline"
+        <Button
+            render={<Link href={href} />}
+            nativeButton={false}
+            variant="ink"
+            className="flex-1 self-stretch no-underline"
             style={{ background: ink, color: ink === "#151412" ? PAPER : "#151412" }}
         >
             {action}
-        </Link>
+        </Button>
     );
 
     if (slim) {

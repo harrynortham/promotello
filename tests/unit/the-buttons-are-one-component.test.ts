@@ -181,6 +181,16 @@ const NOT_BUTTONS = [
     // they hid behind this entry once and should not again.
     "app/(marketing)/pricing/plan-switch.tsx",
     "components/blog/blog-listing.tsx",
+    // "Show: all / live / used" over the customer's own offers, with
+    // aria-current="page" on the one being shown. Its action buttons
+    // on the same page are Buttons.
+    "app/dashboard/offers/offer-parts.tsx",
+    // The customer's nav, and the account menu behind the avatar.
+    "components/site/customer-nav.tsx",
+    "components/dashboard-account-menu.tsx",
+    // Swatches of the colour a business is picking. The colour is the
+    // content, so the swatch cannot take a variant's.
+    "app/(business)/business/setup/[businessId]/step-link-colour.tsx",
     // The nav: an active page, and a bell that carries a count.
     "components/site/marketing-menu.tsx",
     "components/dashboard-bell.tsx",
@@ -250,15 +260,19 @@ test("no link or element is hand-styled to look like a button", () => {
             if (end < 0) continue;
 
             const attrs = text.slice(match.index + match[0].length, end);
-            const className = attrs.match(/className=(?:"([^"]*)"|\{`([^`]*)`\})/);
-            if (!className) continue;
-
-            const value = `${className[1] ?? ""} ${className[2] ?? ""}`;
+            const value = classNameLiterals(attrs).join(" ");
+            if (!value.trim()) continue;
 
             // A pill: round, filled or firmly bordered, and tall enough
             // to be pressed. That is a button, whatever its tag.
+            //
+            // The fill can arrive as a style prop rather than a class --
+            // a place's page paints its buttons in the business's own
+            // colour, which is data. Three of those sat here unseen
+            // because the test only ever looked at classes.
             const round = /\brounded-full\b/.test(value);
-            const filled = /\bbg-[a-z[]/.test(value) || /\bborder-2\b/.test(value);
+            const painted = /style=\{\{[^}]*\b(background|backgroundColor)\b/.test(attrs);
+            const filled = /\bbg-[a-z[]/.test(value) || /\bborder-2\b/.test(value) || painted;
             const tall = /\b(h-\d|min-h-|size-\d)/.test(value);
 
             if (round && filled && tall) {

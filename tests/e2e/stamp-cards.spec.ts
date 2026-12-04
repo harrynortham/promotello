@@ -331,7 +331,7 @@ test("both lists on the stamp card page turn a page at a time", async ({ browser
         // them in three sections, and ten active cards is the ceiling
         // the database enforces, so the list cannot run long enough to
         // need turning. The cards customers are carrying still can.
-        await issued.getByRole("button", { name: "Next" }).click();
+        await issued.getByRole("link", { name: "Next" }).click();
         await page.waitForURL(/issued=2/, { timeout: 15_000 });
         await expect(page.locator("#issued").getByRole("listitem")).toHaveCount(2);
         await expect(page.locator("#issued").getByText("Page 2 of 2")).toBeVisible();

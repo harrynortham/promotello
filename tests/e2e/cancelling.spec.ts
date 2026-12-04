@@ -113,7 +113,7 @@ test("the way out says what it costs, in the business's own numbers", async ({ b
         await expect(page.getByText("Nothing is deleted", { exact: true })).toBeVisible();
 
         // Leaving is a click away, and so is staying.
-        await page.getByRole("button", { name: "Keep my plan" }).click({ timeout: 30_000 });
+        await page.getByRole("link", { name: "Keep my plan" }).click({ timeout: 30_000 });
         await page.waitForURL(/\/billing$/, { timeout: 30_000 });
     } finally {
         await removePoster();

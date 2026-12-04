@@ -125,7 +125,7 @@ test("admins can browse every business and open one", async ({ browser }) => {
         // Not their dashboard: an admin isn't a member, so that link only
         // ever bounced to /business/dashboard.
         await expect(page.getByRole("button", { name: /Their dashboard/i })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: /Public page|Preview their page/ })).toBeVisible();
+        await expect(page.getByRole("link", { name: /Public page|Preview their page/ })).toBeVisible();
 
         for (const section of ["Contact", "Billing", "Activity", "Emails we have sent"]) {
             await expect(page.getByRole("heading", { name: section })).toBeVisible();

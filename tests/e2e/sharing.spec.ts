@@ -24,7 +24,7 @@ test("businesses can share an offer from their offers list", async ({ browser, r
         .getByRole("article")
         .filter({ hasText: "E2E Claim Test Offer" })
         .first()
-        .getByRole("button", { name: "Share it" })
+        .getByRole("link", { name: "Share it" })
         .click();
 
     // The offer as a customer reads it, where the sharing lives.
