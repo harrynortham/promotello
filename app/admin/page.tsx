@@ -10,6 +10,7 @@ import { dueColumns, toDueLeads, WAITING_STAGES } from "@/lib/sales-due";
 import { dueToday, STAGE_LABELS } from "@/lib/sales-pipeline";
 import { createClient } from "@/utils/supabase/server";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { ageInDays, countToSort } from "@/lib/to-sort.server";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -225,8 +226,13 @@ async function TodayContent() {
     const billing = metrics.open_billing_alerts;
     const newFeedback = feedback ?? 0;
 
+    // The same read as the nav badge and the To sort page, so the
+    // three numbers are one number.
+    const toSort = await countToSort(supabase);
+    const oldestToSort = ageInDays(toSort.oldest);
+
     const waiting =
-        due.followUp.length + due.letter.length + review + billing + newFeedback;
+        due.followUp.length + due.letter.length + review + billing + newFeedback + toSort.count;
 
     // Named leads rather than a number: "two follow-ups" is a chore,
     // "Pizzarova and The Cosy Corner" is a person to write to.
@@ -390,6 +396,28 @@ async function TodayContent() {
                                     }
                                     action={{ label: "Read it", href: "/admin/feedback" }}
                                 />
+
+                                {/* Hidden at zero, unlike the lines
+                                    above it: an empty To sort is the
+                                    ordinary state once everything is
+                                    placed, not a chore nobody has done
+                                    (docs/UK-WIDE-SORTING.md). */}
+                                {toSort.count > 0 && (
+                                    <Job
+                                        count={toSort.count}
+                                        title={
+                                            toSort.count === 1
+                                                ? "1 name to sort"
+                                                : `${toSort.count} names to sort`
+                                        }
+                                        why={
+                                            oldestToSort === null
+                                                ? "Towns businesses have typed that nobody has placed yet."
+                                                : `Oldest ${oldestToSort} ${oldestToSort === 1 ? "day" : "days"}.`
+                                        }
+                                        action={{ label: "Sort them", href: "/admin/cities/to-sort" }}
+                                    />
+                                )}
                             </ul>
                         )}
                     </Card>

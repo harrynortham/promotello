@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { dueColumns, toDueLeads, WAITING_STAGES } from "@/lib/sales-due";
 import { dueToday } from "@/lib/sales-pipeline";
 import { createClient } from "@/utils/supabase/server";
+import { countToSort } from "@/lib/to-sort.server";
 
 // Signed-in area: keep it out of search results.
 export const metadata: Metadata = {
@@ -137,6 +138,8 @@ async function AdminNavWithCounts() {
         supabase.auth.getUser(),
     ]);
 
+    const toSort = await countToSort(supabase);
+
     // One per business, as To read groups them.
     const changed = new Set(
         (editRows ?? []).map((row) => (row as { business_id: string }).business_id),
@@ -150,11 +153,12 @@ async function AdminNavWithCounts() {
         // Today carries the sum of everything below it, so the one
         // number on the first row says whether there is anything to
         // open the admin for.
-        today: sales + review + (billing ?? 0) + (feedback ?? 0),
+        today: sales + review + (billing ?? 0) + (feedback ?? 0) + toSort.count,
         sales,
         review,
         feedback: feedback ?? 0,
         billing: billing ?? 0,
+        toSort: toSort.count,
     };
 
     const user = me.user;

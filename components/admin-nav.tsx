@@ -23,6 +23,10 @@ export type AdminCounts = {
     review: number;
     feedback: number;
     billing: number;
+    // Names businesses have typed that nobody has placed yet
+    // (docs/UK-WIDE-SORTING.md). The same read as the page and the
+    // line on Today, so the three cannot disagree.
+    toSort: number;
 };
 
 type Item = { label: string; href: string; count?: keyof AdminCounts };
@@ -57,7 +61,7 @@ export const ADMIN_GROUPS: { label: string | null; items: Item[] }[] = [
         label: "Set up",
         items: [
             { label: "Categories", href: "/admin/categories" },
-            { label: "Cities and areas", href: "/admin/cities" },
+            { label: "Towns and cities", href: "/admin/cities", count: "toSort" },
             { label: "Audit log", href: "/admin/audit-logs" },
         ],
     },
