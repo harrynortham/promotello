@@ -36,13 +36,22 @@ rebuilds it from scratch in seconds. There is nothing in it worth
 keeping and nobody else can see it. **You cannot do damage there.** Be
 as careless as you like; that is what it is for.
 
-**On the live one:** only two commands reach it, and neither can happen
-by accident.
+**On the live one:** only three commands reach it, and none of them can
+happen by accident.
 
 | | What it does |
 | --- | --- |
 | `npm run db:ship` | Shows you what it would do, then asks you to type **ship** before doing it |
+| `npm run places:fill-live` | Looks up the postcodes live already holds and files every location by council. Says what is waiting, then asks you to type **fill** |
 | `supabase migration repair` | Writes one bookkeeping table. Cannot change a single table, column or function — see [the one-off job](#the-one-off-job-telling-the-live-database-what-it-has) |
+
+`places:fill-live` is there because one migration cannot finish its own
+job: filing a location needs its postcode looked up over the network, and
+a migration has no network (`20270508090000`). So it ships, every location
+sits as the business typed it with no city, and this is the command that
+fills them in. It is safe to run again — it only asks about postcodes it
+has no answer for — and after the first run the daily cron keeps up with
+whatever arrives.
 
 Nothing else you run day to day can touch it. Not `npm run dev`, not the
 tests, not `db:reset`.
@@ -67,6 +76,12 @@ npm run db:reset      # rebuild it from scratch — do this freely
 npm run dev           # the app, pointed at your local copy
 npm run test:e2e      # the tests, now safe to run whenever
 npm run db:ship       # send migrations to the live database, with a confirmation
+```
+
+And once, after shipping a migration that files locations by postcode:
+
+```bash
+npm run places:fill-live   # look up live's postcodes and file every location
 ```
 
 That is the day-to-day. The rest of this document is setting it up once,
