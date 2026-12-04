@@ -42,8 +42,63 @@ export async function movedAddress(pathname: string): Promise<string | null> {
     const [, section, segment, extra] = pathname.split("/");
 
     if (!segment || extra !== undefined) return null;
-    if (section === "businesses") return canonicalPath("business", segment);
-    if (section === "offers") return canonicalPath("offer", segment);
+    if (section !== "businesses" && section !== "offers") return null;
+
+    // A renamed or merged city first: /offers/bath-and-north-east-somerset
+    // is nobody's offer, and canonicalPath() would say so rather than
+    // sending them to /offers/bath.
+    const city = await cityMovedFrom(segment);
+
+    if (city) return `/${section}/${city}`;
+
+    return canonicalPath(section === "businesses" ? "business" : "offer", segment);
+}
+
+// A city's current slug, when the one in the address is an old one.
+//
+// Renaming is what the cities page is most used for -- the council's name
+// is rarely what people say -- and a city's address is on posters, in
+// shared links and in search results. So an old slug keeps working: it is
+// kept in slug_history, and this is what turns it back into the city.
+//
+// Null when the slug is current, or is no city at all.
+export async function cityMovedFrom(slug: string): Promise<string | null> {
+    const { data } = await createPublicClient()
+        .from("cities")
+        .select("slug")
+        .contains("slug_history", [slug])
+        .maybeSingle();
+
+    return data?.slug ?? null;
+}
+
+// The city routes, and where the city's slug sits in each. /offers and
+// /businesses are handled by movedAddress() above, because the same
+// address can be a single offer or shop.
+const cityRoutes: { prefix: string; at: number }[] = [
+    { prefix: "/explore/", at: 2 },
+    { prefix: "/categories/", at: 3 },
+];
+
+// A city route whose city has been renamed or merged away, and the
+// address it is now at. Keeps the rest of the path and the area in it.
+export async function movedCityAddress(pathname: string): Promise<string | null> {
+    const parts = pathname.split("/");
+
+    for (const route of cityRoutes) {
+        if (!pathname.startsWith(route.prefix)) continue;
+
+        const slug = parts[route.at];
+
+        if (!slug) continue;
+
+        const now = await cityMovedFrom(slug);
+
+        if (!now) return null;
+
+        parts[route.at] = now;
+        return parts.join("/");
+    }
 
     return null;
 }
