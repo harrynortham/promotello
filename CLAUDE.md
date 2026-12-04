@@ -7,6 +7,10 @@ themselves, the cities page): docs/UK-WIDE-PLAN.md -- built, and the
 record of what was decided and what was deliberately not done. For how
 any of it works, docs/MULTI-CITY.md is the rules; this is the history.
 
+Towns sorted by name instead of made from councils: docs/UK-WIDE-SORTING.md
+-- not built yet. Where it and UK-WIDE-PLAN.md or MULTI-CITY.md disagree,
+it is the change being made.
+
 How Promotello works in more than one city: docs/MULTI-CITY.md (read before
 touching anything that groups, counts or links by area, or copy that names a
 place)

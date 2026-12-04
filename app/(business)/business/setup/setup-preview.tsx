@@ -14,6 +14,18 @@ function Placeholder({ children }: { children: React.ReactNode }) {
     );
 }
 
+// A label with its answer to the right, under a hairline: how mockup
+// 192 draws the hours and the address once they are known, in place of
+// the dashed box they share.
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <span className="flex justify-between gap-2 border-t border-[#D3CDBF] py-[9px] text-[12.5px] font-semibold">
+            {label}
+            <span className="text-right font-medium text-[#4F4A42]">{children}</span>
+        </span>
+    );
+}
+
 function Filled({ children }: { children: React.ReactNode }) {
     return (
         <span className="rounded-[12px] bg-[#E8E2D3] p-2.5 text-center text-[11px] font-semibold text-[#151412]">
@@ -22,12 +34,16 @@ function Filled({ children }: { children: React.ReactNode }) {
     );
 }
 
+import { inkOn } from "@/lib/bio-sections";
+
 export function SetupPreview({
     name,
     kind,
     description,
     offer,
     where,
+    hours,
+    street,
     initials,
     colour = "#151412",
     handle,
@@ -37,6 +53,8 @@ export function SetupPreview({
     description?: string | null;
     offer?: string | null;
     where?: string | null;
+    hours?: string | null;
+    street?: string | null;
     initials: string;
     colour?: string;
     // Shown under the card once they have one (mockup 173).
@@ -52,7 +70,7 @@ export function SetupPreview({
                 <span className="flex items-center gap-2">
                     <span
                         className="flex size-8 flex-none items-center justify-center rounded-full font-heading text-[12px] font-extrabold"
-                        style={{ background: colour, color: "#F4F0E6" }}
+                        style={{ background: colour, color: inkOn(colour) }}
                     >
                         {initials}
                     </span>
@@ -80,8 +98,16 @@ export function SetupPreview({
                     <Placeholder>Your first offer</Placeholder>
                 )}
 
-                {where?.trim() ? (
-                    <Filled>{where.trim()}</Filled>
+                {/* One dashed box until either is answered, then the
+                    rows mockup 192 draws in its place: Hours above
+                    Find us, each a label with its answer to the right. */}
+                {hours?.trim() || street?.trim() || where?.trim() ? (
+                    <span className="flex flex-col">
+                        {hours?.trim() && <Row label="Hours">{hours.trim()}</Row>}
+                        {(street?.trim() || where?.trim()) && (
+                            <Row label="Find us">{street?.trim() || where?.trim()}</Row>
+                        )}
+                    </span>
                 ) : (
                     <Placeholder>Your hours and how to find you</Placeholder>
                 )}

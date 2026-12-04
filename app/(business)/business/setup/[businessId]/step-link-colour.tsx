@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { BIO_ACCENTS } from "@/lib/bio-sections";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { normaliseHandle } from "@/lib/reserved-handles";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 import { chooseColour, chooseHandle } from "./handle-colour-actions";
@@ -40,12 +40,16 @@ export function LinkAndColourStep({
     const [value, setValue] = useState(handle);
     const [colour, setColour] = useState(accent ?? BIO_ACCENTS[0].hex);
     const [problem, setProblem] = useState<string | null>(null);
+    // What they typed that a link cannot hold. Saying nothing and
+    // quietly dropping it reads as a broken keyboard.
+    const [dropped, setDropped] = useState<string | null>(null);
     const [saving, startSaving] = useTransition();
 
     const unchanged = value === handle;
 
     function save() {
         setProblem(null);
+        setDropped(null);
 
         startSaving(async () => {
             // The handle first: if it is taken there is nothing to
@@ -92,14 +96,31 @@ export function LinkAndColourStep({
             <Field
                 label="Your link"
                 hint="Hard to change once it's on a poster, so pick one you like."
-                error={problem ?? undefined}
+                error={problem ?? dropped ?? undefined}
             >
                 <span className="pl-3.5 text-[16px] text-[#8A857B]">promotello.com/@</span>
 
                 <TextInput
                     id="handle"
                     value={value}
-                    onChange={(event) => setValue(event.target.value.toLowerCase())}
+                    onChange={(event) => {
+                        const typed = event.target.value;
+                        const clean = normaliseHandle(typed);
+
+                        setValue(clean);
+
+                        // Said once it has happened, and left there.
+                        // Clearing it on the next keystroke meant the
+                        // space vanished and so did the reason.
+                        const note = / /.test(typed)
+                            ? "A link has no spaces. Use a hyphen instead."
+                            : clean !== typed.toLowerCase().replace(/^@/, "")
+                                ? "A link is letters, numbers and hyphens only."
+                                : null;
+
+                        if (note) setDropped(note);
+                        else if (!clean) setDropped(null);
+                    }}
                     className="px-0"
                     autoCapitalize="none"
                     autoCorrect="off"
@@ -159,13 +180,6 @@ export function LinkAndColourStep({
                     })}
                 </div>
             </div>
-
-            {problem && (
-                <Alert kind="error">
-                    <AlertTitle>That link isn&apos;t free</AlertTitle>
-                    <AlertDescription>{problem}</AlertDescription>
-                </Alert>
-            )}
 
             <StepActions label="Carry on" onNext={save} pending={saving} back={back} />
         </div>

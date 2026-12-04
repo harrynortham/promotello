@@ -1,6 +1,6 @@
-# Starter offers for onboarding step 5
+# Starter offers for onboarding step 6
 
-Step 5 of onboarding (mockups 176, 184, 186 and 187) shows three ready-made offers. Which three depends on the kind of place chosen in step 1. Each is only a starting point: the business can change every word, write its own, or skip the step.
+Step 6 of onboarding (mockups 176, 184, 186 and 187) shows three ready-made offers. Which three depends on the kind of place chosen in step 1. Each is only a starting point: the business can change every word, write its own, or skip the step.
 
 These are first suggestions, not tested wording. Harry may change any of them.
 

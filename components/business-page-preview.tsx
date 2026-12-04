@@ -9,6 +9,10 @@ export type PagePreview = {
     category?: string | null;
     area?: string | null;
     city?: string | null;
+    // "Open till 5" and "14 Gloucester Road", the two rows mockup 192
+    // draws under the dashed boxes as each is answered.
+    hours?: string | null;
+    street?: string | null;
     description?: string | null;
     logoUrl?: string | null;
     coverImageUrl?: string | null;

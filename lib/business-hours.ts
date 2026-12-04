@@ -77,6 +77,28 @@ export function formatHour(value: string) {
     return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}${suffix}`;
 }
 
+// The opening window itself, for the card beside the setup flow.
+//
+// Not openingLabel: that answers "are they open now", which on the
+// screen where somebody is still typing their hours reads as "Closed
+// today" against the hours they just entered. This answers what the
+// hours are. Where the week is not all one window -- a late Thursday,
+// a short Sunday -- it shows the one that covers the most days, which
+// is the one a reader would call "their hours".
+export function hoursSummary(days: DayValues[]): string {
+    const windows = days
+        .filter((day) => day.status === "open" && day.opensAt && day.closesAt)
+        .map((day) => `${formatHour(day.opensAt)}–${formatHour(day.closesAt)}`);
+
+    if (windows.length === 0) return "";
+
+    const seen = new Map<string, number>();
+
+    for (const window of windows) seen.set(window, (seen.get(window) ?? 0) + 1);
+
+    return [...seen].sort((a, b) => b[1] - a[1])[0][0];
+}
+
 // Open or shut, right now, in words.
 //
 // For the bio page, where "Opening hours" is a link somebody has to

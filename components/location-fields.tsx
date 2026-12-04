@@ -14,7 +14,7 @@ import { suggestAddress, type AddressSuggestion } from "@/lib/places/suggest-add
 // component, and "light" by default so the screens already using it
 // cannot change.
 const darkField =
-    "min-h-[52px] w-full rounded-[14px] border-2 border-[#4A463F] bg-[#151412] px-3.5 text-[16px] text-[#F4F0E6] outline-none focus:border-[#C8F53C]";
+    "min-h-[52px] w-full rounded-[14px] border-2 border-[#4A463F] bg-[#151412] px-3.5 text-[16px] text-[#F4F0E6] outline-none focus:border-[#C8F53C] placeholder:text-[#8A857B]";
 
 type LocationField = "city" | "region" | "postalCode";
 
@@ -293,7 +293,11 @@ export function StreetPrivateField({
                 type="checkbox"
                 name="streetPrivate"
                 defaultChecked={defaultChecked}
-                className={`mt-0.5 size-4 flex-none ${dark ? "accent-[#C8F53C]" : "accent-brand-accent"}`}
+                // color-scheme tells the browser to draw its own
+                // checkbox dark: unchecked it was a white square on a
+                // near-black page, which is the one part of the field
+                // that still looked like the light theme.
+                className={`mt-0.5 size-4 flex-none ${dark ? "accent-[#C8F53C] [color-scheme:dark]" : "accent-brand-accent"}`}
                 {...field}
             />
             <span className="space-y-1">

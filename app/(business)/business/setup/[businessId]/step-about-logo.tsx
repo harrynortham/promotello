@@ -13,7 +13,7 @@ import { StepActions } from "../setup-frame";
 import { initialsOf } from "../setup-preview";
 import { Button } from "@/components/ui/button";
 
-// Step 4 (mockups 175 and 183): the words and the logo on one
+// Step 5 (mockups 175 and 183): the words and the logo on one
 // screen.
 //
 // They were a step each, and the logo one could already be skipped:

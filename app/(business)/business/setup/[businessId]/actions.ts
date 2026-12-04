@@ -17,13 +17,16 @@ import { createClient } from "@/utils/supabase/server";
 const funnelStep: Partial<Record<SetupStepId, FunnelStepId>> = {
     logo: "logo_added",
     description: "description_added",
-    // The address and the hours are one step on the page now
-    // (20270408090000) but stayed two milestones on the chart, because
-    // renaming or merging one would break the comparison with
-    // everything recorded before. Finishing the step means the hours
-    // are in, so it records hours_added; the address half records its
-    // own as it is saved, through recordAddressSaved() below.
-    place: "hours_added",
+    // Two milestones on the chart, and two screens again since the
+    // flow became six steps (mockups 174 and 192). They were one step
+    // between 20270408090000 and that, which is why the names do not
+    // match the step ids: renaming either would break the comparison
+    // with everything recorded before.
+    //
+    // "place" is deliberately absent: the address screen records
+    // address_added itself as it saves, through recordAddressSaved()
+    // below, and putting it here too would count it twice.
+    hours: "hours_added",
     offer: "first_offer_published",
 };
 

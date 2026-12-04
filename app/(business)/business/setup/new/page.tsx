@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 function LoadingState() {
     return (
-        <main className="min-h-dvh bg-brand-paper px-6 py-10">
+        <main className="min-h-dvh bg-[#151412] px-6 py-10">
             <div className="mx-auto w-full max-w-6xl space-y-6">
-                <Skeleton className="h-4 w-40 rounded-full" />
-                <Skeleton className="h-10 w-80 max-w-full rounded-lg" />
-                <Skeleton className="h-64 w-full max-w-xl rounded-2xl" />
+                <Skeleton className="h-4 w-40 rounded-full bg-white/10" />
+                <Skeleton className="h-10 w-80 max-w-full rounded-lg bg-white/10" />
+                <Skeleton className="h-64 w-full max-w-xl rounded-2xl bg-white/10" />
             </div>
         </main>
     );

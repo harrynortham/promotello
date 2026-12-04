@@ -303,18 +303,14 @@ export function EmailCodeForm({
                     }}
                 />
 
+                {/* A wrong code is a mistake in this field, so it is
+                    shown under it. It used to be a banner beside a
+                    field error, which is the same message twice. */}
                 <FieldError
                     id={`${idPrefix}-code-error`}
-                    message={codeForm.formState.errors.code?.message}
+                    message={codeForm.formState.errors.code?.message ?? errorMessage ?? undefined}
                 />
             </div>
-
-            {errorMessage && (
-                <Alert kind="error">
-                    <AlertTitle>Unable to sign you in</AlertTitle>
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
-            )}
 
             <Button type="submit" variant="ink" size="lg" block disabled={isVerifying}>
                 {isVerifying ? "Signing you in…" : "Sign in"}

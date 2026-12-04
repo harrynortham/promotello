@@ -5,7 +5,7 @@ import { PLACE_KIND, kindForCategory } from "@/lib/starter-offers";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
 
-// Step 5 (mockups 176, 184, 186 and 187): three offers chosen by the
+// Step 6 (mockups 176, 184, 186 and 187): three offers chosen by the
 // kind of place, with the first one already picked.
 //
 // Choosing one does not create it. The offer editor is where an

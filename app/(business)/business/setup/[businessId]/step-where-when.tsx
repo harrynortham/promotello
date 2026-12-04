@@ -58,7 +58,10 @@ export function HoursPatterns({
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-                <span className="font-heading text-[20px] font-extrabold">When are you open?</span>
+                {/* The page above says "When are you open?" now that
+                    the hours are step 4 (mockup 192), so this names the
+                    section rather than repeating the question. */}
+                <span className="font-heading text-[20px] font-extrabold">Your opening hours</span>
                 <span className="text-[15px] text-[#A8A39A]">Pick the closest, then tweak.</span>
             </div>
 

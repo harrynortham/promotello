@@ -20,19 +20,26 @@ function StatusButton({
     pressed,
     onClick,
     children,
+    dark = false,
 }: {
     pressed: boolean;
     onClick: () => void;
     children: React.ReactNode;
+    dark?: boolean;
 }) {
     return (
         <button
             type="button"
             aria-pressed={pressed}
             onClick={onClick}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition ${pressed
-                ? "bg-brand-ink text-white"
-                : "text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink"
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                dark
+                    ? pressed
+                        ? "bg-[#F4F0E6] text-[#151412]"
+                        : "text-[#A8A39A] hover:bg-white/10 hover:text-[#F4F0E6]"
+                    : pressed
+                        ? "bg-brand-ink text-white"
+                        : "text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink"
                 }`}
         >
             {children}
@@ -48,6 +55,7 @@ function DayRow({
     setValue,
     errors,
     revalidate,
+    dark = false,
 }: {
     index: number;
     name: string;
@@ -57,6 +65,7 @@ function DayRow({
     errors?: { status?: { message?: string }; closesAt?: { message?: string } };
     // After a failed save, check each change straight away so errors clear.
     revalidate: boolean;
+    dark?: boolean;
 }) {
     const [status, opensAt, closesAt] = useWatch({
         control,
@@ -76,19 +85,38 @@ function DayRow({
 
     return (
         // Open days are white, closed days grey, and unset days cream.
-        <li className={`rounded-xl border p-4 transition sm:p-5 ${error ? "border-destructive/50" : "border-brand-ink/10"} ${status === "open" ? "bg-white" : status === "closed" ? "bg-brand-ink/[0.06]" : "bg-brand-paper"}`}>
+        // On ink the same three steps, darkest for a day that is shut.
+        <li className={`rounded-xl border p-4 transition sm:p-5 ${
+            error
+                ? "border-destructive/50"
+                : dark
+                    ? "border-[#4A463F]"
+                    : "border-brand-ink/10"
+        } ${
+            dark
+                ? status === "open"
+                    ? "bg-[#24221F]"
+                    : status === "closed"
+                        ? "bg-[#1A1917]"
+                        : "bg-[#1F1E1B]"
+                : status === "open"
+                    ? "bg-white"
+                    : status === "closed"
+                        ? "bg-brand-ink/[0.06]"
+                        : "bg-brand-paper"
+        }`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p className={`font-semibold ${status === "closed" ? "text-brand-ink/65" : ""}`}>{name}</p>
-                    {!status && <p className="text-xs text-brand-ink/65">Not set yet</p>}
-                    {status === "closed" && <p className="text-xs text-brand-ink/65">Closed all day</p>}
+                    <p className={`font-semibold ${dark ? "text-[#F4F0E6]" : ""} ${status === "closed" ? (dark ? "text-[#A8A39A]" : "text-brand-ink/65") : ""}`}>{name}</p>
+                    {!status && <p className={`text-xs ${dark ? "text-[#A8A39A]" : "text-brand-ink/65"}`}>Not set yet</p>}
+                    {status === "closed" && <p className={`text-xs ${dark ? "text-[#A8A39A]" : "text-brand-ink/65"}`}>Closed all day</p>}
                 </div>
 
-                <div role="group" aria-label={`${name} open or closed`} className="inline-flex rounded-full border border-brand-ink/15 bg-white p-1">
-                    <StatusButton pressed={status === "open"} onClick={() => choose("open")}>
+                <div role="group" aria-label={`${name} open or closed`} className={`inline-flex rounded-full border p-1 ${dark ? "border-[#4A463F] bg-[#151412]" : "border-brand-ink/15 bg-white"}`}>
+                    <StatusButton dark={dark} pressed={status === "open"} onClick={() => choose("open")}>
                         Open
                     </StatusButton>
-                    <StatusButton pressed={status === "closed"} onClick={() => choose("closed")}>
+                    <StatusButton dark={dark} pressed={status === "closed"} onClick={() => choose("closed")}>
                         Closed
                     </StatusButton>
                 </div>
@@ -99,14 +127,14 @@ function DayRow({
                     <Input
                         type="time"
                         aria-label={`${name} opens`}
-                        className="w-auto"
+                        className={`w-auto ${dark ? "border-[#4A463F] bg-[#151412] text-[#F4F0E6] [color-scheme:dark]" : ""}`}
                         {...register(`days.${index}.opensAt`)}
                     />
-                    <span className="text-sm text-brand-ink/65">to</span>
+                    <span className={`text-sm ${dark ? "text-[#A8A39A]" : "text-brand-ink/65"}`}>to</span>
                     <Input
                         type="time"
                         aria-label={`${name} closes`}
-                        className="w-auto"
+                        className={`w-auto ${dark ? "border-[#4A463F] bg-[#151412] text-[#F4F0E6] [color-scheme:dark]" : ""}`}
                         {...register(`days.${index}.closesAt`)}
                         {...invalidProps(`day-${index}-error`, error ? { message: error } : undefined)}
                     />
@@ -127,13 +155,16 @@ export function HoursFields({
     setValue,
     errors,
     revalidate,
+    tone = "light",
 }: {
     control: Control<HoursValues>;
     register: UseFormRegister<HoursValues>;
     setValue: UseFormSetValue<HoursValues>;
     errors?: FieldErrors<HoursValues>["days"];
     revalidate: boolean;
+    tone?: "light" | "dark";
 }) {
+    const dark = tone === "dark";
     return (
         <ul className="space-y-3">
             {WEEK.map((day, index) => (
@@ -146,6 +177,7 @@ export function HoursFields({
                     setValue={setValue}
                     errors={errors?.[index]}
                     revalidate={revalidate}
+                    dark={dark}
                 />
             ))}
         </ul>

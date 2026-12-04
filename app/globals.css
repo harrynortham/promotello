@@ -65,8 +65,13 @@
 }
 
 :root {
-  --background: var(--promotello-cream);
-  --foreground: var(--promotello-ink);
+  /* Ink is the primary surface now: the marketing site, the business
+     dashboard and the setup flow are all dark. The four cream areas --
+     the customer dashboard, account, notifications and admin -- each
+     set their own min-h-dvh background, so they are unaffected.
+     Before this, a dark page flashed cream on refresh. */
+  --background: var(--promotello-ink);
+  --foreground: var(--promotello-cream);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);

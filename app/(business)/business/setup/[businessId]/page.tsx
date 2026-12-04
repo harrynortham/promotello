@@ -22,14 +22,14 @@ type PageProps = {
 
 function LoadingState() {
     return (
-        <main className="min-h-dvh bg-brand-paper px-6 py-10">
+        <main className="min-h-dvh bg-[#151412] px-6 py-10">
             <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="space-y-6">
-                    <Skeleton className="h-4 w-40 rounded-full" />
-                    <Skeleton className="h-10 w-80 max-w-full rounded-lg" />
-                    <Skeleton className="h-80 w-full rounded-2xl" />
+                    <Skeleton className="h-4 w-40 rounded-full bg-white/10" />
+                    <Skeleton className="h-10 w-80 max-w-full rounded-lg bg-white/10" />
+                    <Skeleton className="h-80 w-full rounded-2xl bg-white/10" />
                 </div>
-                <Skeleton className="hidden h-96 w-full rounded-2xl lg:block" />
+                <Skeleton className="hidden h-96 w-full rounded-2xl lg:block bg-white/10" />
             </div>
         </main>
     );

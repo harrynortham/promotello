@@ -76,19 +76,21 @@ test("a save that gets dropped on the way is sent again", async ({ browser }) =>
             return writes === 1 ? route.abort("failed") : route.continue();
         });
 
-        await page.goto(`/business/setup/${businessId}?step=place`);
-        // Mockups 174 and 182 put three patterns over the hours, and
+        await page.goto(`/business/setup/${businessId}?step=hours`);
+        // Mockups 192 and 193 put three patterns over the hours, and
         // a fresh place opens on one of them. The seven-day editor is
         // the third, for somebody whose Thursday is different.
-        await page.getByRole("radio", { name: "Each day on its own" }).click();
-        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
+        await page.getByRole("button", { name: "Each day on its own" }).click();
+        await expect(page.getByRole("switch", { name: "Monday open" })).toBeVisible({ timeout: 15_000 });
 
         await page.getByRole("button", { name: "Carry on" }).click();
 
         // It lands, and they never hear about it: the next step opens.
+        // The hours are step 4 now, so what follows is the words and
+        // the logo (mockup 175), not the offer.
         await expect(
             // The step heading is the page heading in the new frame.
-            page.getByRole("heading", { name: /Drop your first offer/ }),
+            page.getByRole("heading", { name: /Say what you're known for/ }),
         ).toBeVisible({ timeout: 20_000 });
         expect(writes, "the dropped save was sent again").toBeGreaterThan(1);
         await expect(page.getByText("Unable to save your hours")).toHaveCount(0);
@@ -120,16 +122,24 @@ test("a connection that stays down says so in words, and keeps their answers", a
             route.request().method() === "POST" ? route.abort("failed") : route.continue(),
         );
 
-        await page.goto(`/business/setup/${businessId}?step=place`);
-        // Mockups 174 and 182 put three patterns over the hours, and
+        await page.goto(`/business/setup/${businessId}?step=hours`);
+        // Mockups 192 and 193 put three patterns over the hours, and
         // a fresh place opens on one of them. The seven-day editor is
         // the third, for somebody whose Thursday is different.
-        await page.getByRole("radio", { name: "Each day on its own" }).click();
-        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible({ timeout: 15_000 });
+        await page.getByRole("button", { name: "Each day on its own" }).click();
+        await expect(page.getByRole("switch", { name: "Monday open" })).toBeVisible({ timeout: 15_000 });
 
-        // Something of theirs to lose.
-        const monday = page.getByRole("group", { name: "Monday open or closed" });
-        await monday.getByRole("button", { name: "Closed" }).click();
+        // Something of theirs to lose. Each row is one switch now
+        // (mockup 192), so flipping Monday is the change that has to
+        // survive the save that never arrives. Which way it flips
+        // depends on what the seeded week already says, so it is read
+        // rather than assumed.
+        const monday = page.getByRole("switch", { name: "Monday open" });
+        const was = await monday.getAttribute("aria-checked");
+        const flipped = was === "true" ? "false" : "true";
+
+        await monday.click();
+        await expect(monday).toHaveAttribute("aria-checked", flipped);
 
         await page.getByRole("button", { name: "Carry on" }).click();
 
@@ -137,14 +147,17 @@ test("a connection that stays down says so in words, and keeps their answers", a
         // Not the raw one it used to show.
         await expect(page.getByText("Failed to fetch")).toHaveCount(0);
 
-        // Still on the step, with Monday still closed: pressing the button
+        // Still on the step, with Monday as they left it: pressing the button
         // again is all it takes.
-        // Mockups 174 and 182 put three patterns over the hours, and
+        // Mockups 192 and 193 put three patterns over the hours, and
         // a fresh place opens on one of them. The seven-day editor is
         // the third, for somebody whose Thursday is different.
-        await page.getByRole("radio", { name: "Each day on its own" }).click();
-        await expect(page.getByRole("group", { name: "Monday open or closed" })).toBeVisible();
-        await expect(monday.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-pressed", "true");
+        await page.getByRole("button", { name: "Each day on its own" }).click();
+        await expect(page.getByRole("switch", { name: "Monday open" })).toBeVisible();
+        await expect(page.getByRole("switch", { name: "Monday open" })).toHaveAttribute(
+            "aria-checked",
+            flipped,
+        );
 
         await page.close();
     } finally {

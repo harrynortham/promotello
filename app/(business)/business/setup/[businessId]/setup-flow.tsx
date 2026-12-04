@@ -27,7 +27,8 @@ import {
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
 import { LinkAndColourStep } from "./step-link-colour";
-import { WhereAndWhenStep } from "./step-where-when-screen";
+import { WhereYouAreStep } from "./step-where-you-are-screen";
+import { OpeningHoursStep } from "./step-opening-hours-screen";
 import { AboutAndLogoStep } from "./step-about-logo";
 import { FirstOfferStep } from "./step-first-offer";
 import { YoureLive } from "./step-youre-live";
@@ -194,12 +195,12 @@ export function SetupFlow({
         trackStep(businessId, active, "step_viewed");
     }, [businessId, active]);
 
-    // Mockups 177 and 185. The five are behind them; this is what to
+    // Mockups 177 and 185. The six are behind them; this is what to
     // do now, and the first screen in the flow that is not a step.
     if (finished) {
         return (
             <SetupFrame
-                step={5}
+                step={6}
                 aside={
                     <PreviewFrame>
                         <SetupPreview
@@ -207,6 +208,8 @@ export function SetupFlow({
                             kind={draft.category ?? null}
                             description={draft.description}
                             where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
                             initials={initialsOf(businessName)}
                             handle={handle}
                             colour={previewColour ?? undefined}
@@ -229,7 +232,7 @@ export function SetupFlow({
     if (!finished && active === "offer") {
         return (
             <SetupFrame
-                step={5}
+                step={6}
                 finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
@@ -238,6 +241,8 @@ export function SetupFlow({
                             kind={draft.category ?? null}
                             description={draft.description}
                             where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
                             initials={initialsOf(businessName)}
                             handle={handle}
                             colour={previewColour ?? undefined}
@@ -263,7 +268,7 @@ export function SetupFlow({
     if (!finished && active === "description") {
         return (
             <SetupFrame
-                step={4}
+                step={5}
                 finishLater={`/business/${businessId}`}
                 aside={
                     <PreviewFrame>
@@ -272,6 +277,8 @@ export function SetupFlow({
                             kind={draft.category ?? null}
                             description={draft.description}
                             where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
                             initials={initialsOf(businessName)}
                             handle={handle}
                             colour={previewColour ?? undefined}
@@ -293,7 +300,7 @@ export function SetupFlow({
                     // button goes to it rather than a second copy here.
                     onPickLogo={() => go("logo")}
                     onSaved={() => completed("description")}
-                    back={`/business/setup/${businessId}?step=place`}
+                    back={`/business/setup/${businessId}?step=hours`}
                 />
             </SetupFrame>
         );
@@ -301,7 +308,8 @@ export function SetupFlow({
 
     // Mockups 174 and 182: the door and the hours together. The step
     // list has always counted "place" done only when both exist, so
-    // this is the two halves on one screen rather than a new rule.
+    // Mockups 174 and 182: where the door is. The hours were the other
+    // half of this step until the flow became six.
     if (!finished && active === "place") {
         return (
             <SetupFrame
@@ -314,6 +322,8 @@ export function SetupFlow({
                             kind={draft.category ?? null}
                             description={draft.description}
                             where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
                             initials={initialsOf(businessName)}
                             handle={handle}
                             colour={previewColour ?? undefined}
@@ -321,15 +331,53 @@ export function SetupFlow({
                     </PreviewFrame>
                 }
             >
-                <WhereAndWhenStep
+                <WhereYouAreStep
                     businessId={businessId}
                     location={location}
-                    days={days}
                     onDraft={(where) =>
-                        setDraft((current) => ({ ...current, city: where.city, area: where.area }))
+                        setDraft((current) => ({
+                            ...current,
+                            city: where.city,
+                            area: where.area,
+                            street: where.street,
+                        }))
                     }
                     onSaved={() => completed("place")}
                     back={`/business/setup/${businessId}?step=colour`}
+                />
+            </SetupFrame>
+        );
+    }
+
+    // Mockups 192 and 193: the hours, on their own screen since the
+    // flow became six steps.
+    if (!finished && active === "hours") {
+        return (
+            <SetupFrame
+                step={4}
+                finishLater={`/business/${businessId}`}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
+                            initials={initialsOf(businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <OpeningHoursStep
+                    businessId={businessId}
+                    days={days}
+                    onDraft={(hours) => setDraft((current) => ({ ...current, hours }))}
+                    onSaved={() => completed("hours")}
+                    back={`/business/setup/${businessId}?step=place`}
                 />
             </SetupFrame>
         );
