@@ -263,9 +263,12 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
         // offers".
         await page.getByRole("button", { name: "All offers" }).click();
 
-        const card = page.locator('[data-slot="card"]', { hasText: title });
-        await expect(card).toBeVisible({ timeout: 15_000 });
-        await card.getByRole("button", { name: "Approve", exact: true }).click();
+        // Offers are a table now, and a row keeps its decisions behind
+        // its own menu.
+        const offerRow = page.getByRole("row").filter({ hasText: title });
+        await expect(offerRow).toBeVisible({ timeout: 15_000 });
+        await page.getByRole("button", { name: `More for ${title}` }).click();
+        await page.getByRole("button", { name: "Approve", exact: true }).click();
         await page.getByRole("button", { name: "Approve offer" }).click();
 
         // Telling the business happens in the same click as the
@@ -275,7 +278,8 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
         // "All offers" keeps showing it once it is approved -- it is the
         // whole list, not a queue -- so what proves the decision landed
         // is that there is nothing left to decide on it.
-        await expect(card.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0, {
+        await page.getByRole("button", { name: `More for ${title}` }).click();
+        await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0, {
             timeout: 20_000,
         });
 
