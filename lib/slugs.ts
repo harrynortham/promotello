@@ -56,10 +56,9 @@ export async function movedAddress(pathname: string): Promise<string | null> {
 // as canonicalPath() above, which has always been called from there.
 export async function isLiveCitySegment(segment: string): Promise<boolean> {
     const { data } = await createPublicClient()
-        .from("cities")
+        .from("shown_cities")
         .select("slug")
         .eq("slug", segment)
-        .eq("is_live", true)
         .maybeSingle();
 
     return Boolean(data);

@@ -58,7 +58,7 @@ async function FunnelContent({ searchParams }: PageProps) {
             requested_city_id: cityId,
             only_without_city: noCityOnly,
         }),
-        getCityOptions({ includeNotLive: true }),
+        getCityOptions(),
     ]);
 
     if (error || !data) {

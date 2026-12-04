@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { hoursRowsFor, hoursSchema, type DayValues, type HoursValues } from "@/lib/business-hours";
 import { uploadBusinessImage, type BusinessImageKind, isGeneratedCover } from "@/lib/business-images";
 import type { CityOption } from "@/lib/locations";
-import { locationShape, optionalText, postcodeInCity, requiredText } from "@/lib/validation";
+import { locationShape, optionalText, requiredText } from "@/lib/validation";
 import { createClient } from "@/utils/supabase/client";
 import { savingProblem, tryToSave } from "@/lib/saving";
 
@@ -333,8 +333,7 @@ function addressSchemaFor(cities: CityOption[]) {
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
             ...locationShape,
-        })
-        .superRefine(postcodeInCity(cities));
+        });
 }
 
 export function AddressStep({

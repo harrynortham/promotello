@@ -3,9 +3,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { listPlaces } from "@/lib/places/names";
 import { createPublicClient } from "@/utils/supabase/public";
 
-// Live cities for the customer pages. Listing pages show every live city
+// The cities the customer pages show. Listing pages show every shown city
 // by default, and one city when it's added to the URL: /offers/bristol,
 // /businesses/bristol, /explore/bristol, /categories/<category>/bristol.
+//
+// "Shown" is a city with at least one live business that isn't hidden --
+// public.shown_cities decides, not a flag somebody switches
+// (20270508090000). So a city appears the moment a business there goes
+// live, and there is no moment at which anybody has to remember.
 
 export type City = { id: string; slug: string; name: string };
 
@@ -15,7 +20,10 @@ export type Place = City & {
     areaSlugs: Record<string, string>;
     latitude: number | null;
     longitude: number | null;
-    radiusKm: number;
+    // Old names and old slugs, so a renamed or merged place keeps its
+    // links and still matches what a business or a visitor types.
+    aliases: string[];
+    slugHistory: string[];
     heroImageUrl: string | null;
     featureImageUrl: string | null;
 };
@@ -26,9 +34,8 @@ export async function getLiveCities(): Promise<Place[]> {
     cacheTag("cities");
 
     const { data } = await createPublicClient()
-        .from("cities")
-        .select("id, slug, name, latitude, longitude, radius_km, hero_image_url, feature_image_url, areas ( name, slug, is_active )")
-        .eq("is_live", true)
+        .from("shown_cities")
+        .select("id, slug, name, latitude, longitude, aliases, slug_history, hero_image_url, feature_image_url, areas ( name, slug )")
         .order("name");
 
     return (data ?? []).map((city) => ({
@@ -36,15 +43,13 @@ export async function getLiveCities(): Promise<Place[]> {
         slug: city.slug,
         name: city.name,
         areas: (city.areas ?? [])
-            .filter((area) => area.is_active)
             .map((area) => area.name)
             .sort((a, b) => a.localeCompare(b)),
-        areaSlugs: Object.fromEntries(
-            (city.areas ?? []).filter((area) => area.is_active).map((area) => [area.name, area.slug]),
-        ),
+        areaSlugs: Object.fromEntries((city.areas ?? []).map((area) => [area.name, area.slug])),
         latitude: city.latitude,
         longitude: city.longitude,
-        radiusKm: city.radius_km,
+        aliases: city.aliases ?? [],
+        slugHistory: city.slug_history ?? [],
         heroImageUrl: city.hero_image_url,
         featureImageUrl: city.feature_image_url,
     }));
@@ -79,7 +84,7 @@ export async function placeIsOneCity(city: City | null) {
     return Boolean(city) || (await getLiveCities()).length === 1;
 }
 
-// Photos for a city's pages. With no city chosen and only one live city,
+// Photos for a city's pages. With no city chosen and only one shown city,
 // that city's photos are used; with several there is no one city's photo to
 // borrow, so the pages fall back to Promotello's own.
 export async function cityPhotosFor(city: City | null) {

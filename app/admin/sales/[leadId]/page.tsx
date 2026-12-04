@@ -189,7 +189,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
     // The same list the add form offers, so a lead can be moved to any
     // town or area it could have been added to.
-    const cities = await getCityOptions({ includeNotLive: true });
+    const cities = await getCityOptions();
 
 
 

@@ -1,15 +1,15 @@
 // Sample businesses and offers for demos before launch.
 //
-//   node --env-file=.env.local scripts/sample-data.mjs seed      # add them
-//   node --env-file=.env.local scripts/sample-data.mjs seed --reset   # replace them
-//   node --env-file=.env.local scripts/sample-data.mjs remove    # delete them
+//   node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs seed      # add them
+//   node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs seed --reset   # replace them
+//   node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs remove    # delete them
 //
 // A second city, to check that the customer pages adapt to more than one
 // place. This one adds the city and its areas as well as the businesses,
 // and takes all three away again:
 //
-//   node --env-file=.env.local scripts/sample-data.mjs seed-city bath
-//   node --env-file=.env.local scripts/sample-data.mjs remove-city bath
+//   node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs seed-city bath
+//   node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs remove-city bath
 //
 // `remove` deletes every sample business, including another city's, but
 // leaves the city and its areas; `remove-city` is the one that tidies those.
@@ -20,6 +20,8 @@
 import { randomBytes } from "node:crypto";
 
 import { createClient } from "@supabase/supabase-js";
+
+import { catchUpOnPostcodes } from "@/lib/places/catch-up";
 import sharp from "sharp";
 
 import { guessKind } from "../lib/offer-kinds.ts";
@@ -130,6 +132,33 @@ async function upload(bucket, path, buffer, contentType) {
     );
 
     return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+// Sample businesses are typed with real postcodes, and a location is
+// filed by its postcode (20270508090000). Nothing is looked up at insert
+// time, so the seed looks the new postcodes up and files them, which is
+// what makes the cities exist.
+async function lookUpAndFile() {
+    const run = await catchUpOnPostcodes();
+
+    console.log(
+        `\nLooked up ${run.learned} postcodes; filed ${run.locationsFiled} locations and ${run.leadsFiled} leads.`,
+    );
+
+    if (run.unavailable > 0) {
+        console.log(
+            `${run.unavailable} postcodes went unanswered, so postcodes.io was unreachable.`
+            + " Those businesses show what they typed until the daily cron files them.",
+        );
+    }
+
+    return run;
+}
+
+// Files everything again, for when a city has been renamed underneath its
+// businesses.
+async function refile() {
+    check(await supabase.rpc("refile_locations"), "file the locations again");
 }
 
 async function getSampleOwner() {
@@ -387,6 +416,10 @@ async function seed({ reset }) {
     }
 
     console.log(`\nAdded ${sampleBusinesses.length} sample businesses and ${offerCount} offers.`);
+
+    // Bristol does not exist until these are filed: the city comes from
+    // the council their postcodes are in.
+    await lookUpAndFile();
 }
 
 async function removeFolder(bucket, folder) {
@@ -450,46 +483,21 @@ function fixtureFor(slug) {
     return fixture;
 }
 
-// Adds the city, its areas and its sample businesses, and switches it live.
-// Safe to run twice: the city and its areas are matched on their slug.
+// Adds a second city's sample businesses, then tidies the city they made.
+//
+// Nothing here inserts a city. The businesses are typed with their own
+// postcodes and towns, and filing them makes the council's city -- "Bath
+// and North East Somerset" from BA1, BA2 and BS31 -- exactly as a real
+// business signing up would (20270508090000).
+//
+// What the seed then does by hand is what an admin does on the cities page:
+// renames it to Bath, keeping the council's name as an alias, and adds the
+// three empty areas that no business would ever create.
+//
+// Safe to run twice: the businesses are matched by name on the way out, and
+// the rename is idempotent.
 async function seedCity(slug) {
     const { city, businesses } = fixtureFor(slug);
-
-    const existing = check(
-        await supabase.from("cities").select("id").eq("slug", city.slug).maybeSingle(),
-        `look for ${city.name}`,
-    );
-
-    const row = {
-        name: city.name,
-        slug: city.slug,
-        postcode_districts: city.postcodeDistricts,
-        latitude: city.latitude,
-        longitude: city.longitude,
-        radius_km: city.radiusKm,
-        hero_image_url: city.heroImageUrl,
-        feature_image_url: city.featureImageUrl,
-        is_live: true,
-    };
-
-    const cityId = existing
-        ? (check(await supabase.from("cities").update(row).eq("id", existing.id).select("id").single(), `update ${city.name}`)).id
-        : (check(await supabase.from("cities").insert(row).select("id").single(), `create ${city.name}`)).id;
-
-    const haveAreas = check(
-        await supabase.from("areas").select("slug").eq("city_id", cityId),
-        `areas in ${city.name}`,
-    ).map((area) => area.slug);
-
-    const newAreas = city.areas
-        .map((name) => ({ city_id: cityId, name, slug: slugify(name) }))
-        .filter((area) => !haveAreas.includes(area.slug));
-
-    if (newAreas.length > 0) {
-        check(await supabase.from("areas").insert(newAreas), `areas for ${city.name}`);
-    }
-
-    console.log(`✓ ${city.name} is live, with ${city.areas.length} areas (${newAreas.length} added)`);
 
     const categories = check(await supabase.from("categories").select("id, slug"), "load categories");
     const categoryIds = Object.fromEntries(categories.map((category) => [category.slug, category.id]));
@@ -501,12 +509,73 @@ async function seedCity(slug) {
         offerCount += await createSampleBusiness({ sample, index, cityName: city.name, categoryIds, ownerId });
     }
 
-    console.log(`\nAdded ${businesses.length} sample businesses and ${offerCount} offers in ${city.name}.`);
+    console.log(`\nAdded ${businesses.length} sample businesses and ${offerCount} offers typed as ${city.name}.`);
+
+    await lookUpAndFile();
+
+    // The city the councils made. Found by its council name, because the
+    // businesses typed "Bath" and that is not what the council is called.
+    const made = check(
+        await supabase
+            .from("cities")
+            .select("id, name, slug, aliases")
+            .or(`name.eq.${city.councilName},name.eq.${city.name}`)
+            .maybeSingle(),
+        `look for ${city.councilName}`,
+    );
+
+    if (!made) {
+        throw new Error(
+            `No city was made for ${city.name}. Did the postcodes look up? Try npm run places:lookup-all.`,
+        );
+    }
+
+    if (made.name !== city.name) {
+        check(
+            await supabase
+                .from("cities")
+                .update({
+                    name: city.name,
+                    slug: city.slug,
+                    // The old name keeps matching what a business types,
+                    // and the old slug keeps old links working.
+                    aliases: [...new Set([...(made.aliases ?? []), made.name])],
+                    slug_history: [...new Set([made.slug])],
+                    reviewed_at: new Date().toISOString(),
+                })
+                .eq("id", made.id),
+            `rename ${made.name} to ${city.name}`,
+        );
+
+        console.log(`✓ Renamed ${made.name} to ${city.name} (${city.slug}), keeping the old name as an alias.`);
+    }
+
+    // Areas with nothing in them, which is a case the customer pages have
+    // to handle and which businesses never produce.
+    const haveAreas = check(
+        await supabase.from("areas").select("slug").eq("city_id", made.id),
+        `areas in ${city.name}`,
+    ).map((area) => area.slug);
+
+    const empty = city.areas
+        .map((name) => ({ city_id: made.id, name, slug: slugify(name), created_by_business: false }))
+        .filter((area) => !haveAreas.includes(area.slug));
+
+    if (empty.length > 0) {
+        check(await supabase.from("areas").insert(empty), `empty areas for ${city.name}`);
+    }
+
+    console.log(`✓ ${city.name} has ${haveAreas.length + empty.length} areas (${empty.length} with nothing in them).`);
+
+    // The businesses were filed before the rename, so their city column
+    // still says the council's name.
+    await refile();
 }
 
-// Takes the city back out again: its sample businesses first, then its
-// areas, then the city. Only ever deletes sample businesses, so a real one
-// that signed up in the meantime stops the city being removed.
+// Takes the city back out again: its sample businesses first, then the
+// city, which its areas and councils cascade from. Only ever deletes
+// sample businesses, so a real one that signed up in the meantime stops
+// the city being removed.
 async function removeCity(slug) {
     const { city } = fixtureFor(slug);
 
@@ -548,7 +617,7 @@ async function removeCity(slug) {
         );
     }
 
-    check(await supabase.from("areas").delete().eq("city_id", found.id), `areas in ${city.name}`);
+    // Areas and the city's councils cascade with it (20270508090000).
     check(await supabase.from("cities").delete().eq("id", found.id), `delete ${city.name}`);
 
     console.log(`Removed ${city.name}, its areas and ${locations.length} sample businesses.`);
@@ -582,7 +651,7 @@ try {
     } else if (command === "remove-city") {
         await removeCity(process.argv[3]);
     } else {
-        console.log("Usage: node --env-file=.env.local scripts/sample-data.mjs <seed [--reset] | remove | seed-city <slug> | remove-city <slug>>");
+        console.log("Usage: node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/sample-data.mjs <seed [--reset] | remove | seed-city <slug> | remove-city <slug>>");
         process.exitCode = 1;
     }
 } catch (error) {

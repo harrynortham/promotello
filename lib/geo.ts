@@ -1,6 +1,12 @@
 // Distance and nearest-city helpers, safe for the browser and the server.
 
-export type CityArea = { slug: string; name: string; latitude: number | null; longitude: number | null; radiusKm: number };
+export type CityArea = { slug: string; name: string; latitude: number | null; longitude: number | null };
+
+// How near a city's centre a visitor has to be for it to be their city.
+// One number for every city, because there is a city per council now and
+// there are 360 councils: nobody is going to tune a radius each. A council
+// district is roughly city-sized, so one number is also about right.
+export const NEAREST_CITY_KM = 15;
 
 export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
     const rad = Math.PI / 180;
@@ -19,7 +25,7 @@ export function nearestCity<T extends CityArea>(cities: T[], latitude: number, l
 
         const distance = distanceKm(latitude, longitude, city.latitude, city.longitude);
 
-        if (distance <= city.radiusKm && (!best || distance < best.distance)) {
+        if (distance <= NEAREST_CITY_KM && (!best || distance < best.distance)) {
             best = { city, distance };
         }
     }
@@ -36,7 +42,7 @@ export function citiesWithTown<T extends { areas: string[] }>(cities: T[], town:
     return cities.filter((city) => city.areas.some((area) => area.toLowerCase() === wanted));
 }
 
-// How far outside its own radius a town match is still believed. Area names
+// How far outside that radius a town match is still believed. Area names
 // repeat around the country — there is a Weston near Bath and a Weston in
 // Lincolnshire — so a match that is nowhere near the city is ignored.
 const TOWN_MATCH_SLACK = 2;
@@ -61,7 +67,7 @@ export function cityForVisitor<T extends CityArea & { areas: string[] }>(
         const city = named[0];
         const known = latitude !== null && longitude !== null && city.latitude !== null && city.longitude !== null;
         const far = known
-            && distanceKm(latitude, longitude, city.latitude!, city.longitude!) > city.radiusKm * TOWN_MATCH_SLACK;
+            && distanceKm(latitude, longitude, city.latitude!, city.longitude!) > NEAREST_CITY_KM * TOWN_MATCH_SLACK;
 
         if (!far) return city;
     }

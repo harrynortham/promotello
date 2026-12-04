@@ -140,6 +140,23 @@ test("a postcode with no council counts as not found", () => {
     assert.equal(answer.reason, "not_found");
 });
 
+// The form answers before the save and the database answers on the save.
+// A business reading two different sentences about the same postcode would
+// not know which one to believe.
+test("the form and the database refuse Northern Ireland in the same words", () => {
+    const migration = readFileSync("supabase/migrations/20270508090000_a_city_makes_itself.sql", "utf8");
+
+    assert.ok(
+        migration.includes("'Promotello isn''t in '"),
+        "the migration should build the message from the place's name",
+    );
+    assert.ok(migration.includes("then 'Northern Ireland'"), "the migration should name Northern Ireland");
+    assert.equal(
+        lookupProblem({ reason: "unsupported_country", place: "Northern Ireland" }),
+        "Promotello isn't in Northern Ireland yet.",
+    );
+});
+
 test("the attribution is the whole of what postcodes.io asks for", () => {
     for (const owed of ["OS data", "Royal Mail", "National Statistics", "Crown copyright", "database right"]) {
         assert.ok(GB_ATTRIBUTION.includes(owed), owed);

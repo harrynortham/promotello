@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LocationFields } from "@/components/location-fields";
 import type { CityOption } from "@/lib/locations";
-import { locationShape, optionalText, postcodeInCity, requiredText } from "@/lib/validation";
+import { locationShape, optionalText, requiredText } from "@/lib/validation";
 import { savingProblem, tryToSave } from "@/lib/saving";
 import { createClient } from "@/utils/supabase/client";
 
@@ -29,16 +29,15 @@ export type BusinessLocation = {
     postal_code: string | null;
 };
 
-// The city, area and postcode rules are the database's, repeated here so
-// the answer comes before the save (see lib/validation).
-function schemaFor(cities: CityOption[]) {
+// The address rules are the database's, repeated here so the answer comes
+// before the save (see lib/validation).
+function schemaFor() {
     return z
         .object({
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
             ...locationShape,
-        })
-        .superRefine(postcodeInCity(cities));
+        });
 }
 
 type Values = z.input<ReturnType<typeof schemaFor>>;
@@ -65,7 +64,7 @@ export default function AddressForm({
         handleSubmit,
         formState: { errors, isSubmitting },
     } = useForm<Values>({
-        resolver: zodResolver(schemaFor(cities)),
+        resolver: zodResolver(schemaFor()),
         defaultValues: {
             addressLine1: location?.address_line_1 ?? "",
             addressLine2: location?.address_line_2 ?? "",
