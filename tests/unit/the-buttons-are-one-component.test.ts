@@ -225,8 +225,6 @@ const NOT_BUTTONS = [
     // Previous and next, drawn in white over a photograph. There is no
     // variant for "on somebody's photo" and there should not be one.
     "components/business-gallery.tsx",
-    // The mobile menu pill. Nav, and it opens the nav.
-    "components/site/site-header.tsx",
     // ON and OFF: a poster's look, toggled. The constant is the shape
     // both states share, which is what a toggle needs and a variant is
     // not.
