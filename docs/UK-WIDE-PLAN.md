@@ -43,14 +43,19 @@ What the plan asked for that was deliberately not done, and why:
 
 ## What is decided
 
+> **Replaced where it differs.** `docs/UK-WIDE-SORTING.md` (4 Dec 2026)
+> changed how a town or city is decided: towns are sorted by name, not made
+> from councils, and the address form is freehand. Items 2, 4, 5 and 8 below
+> and decision F are superseded by it. Everything else here still stands.
+
 1. **Promotello is open to every location in Great Britain by default.** A business anywhere in GB can sign up and go live. Nothing a person does or doesn't do in admin can stop that.
-2. **A city is a council district.** It is created automatically the first time a business there signs up. There are **no postcode rules**. The only way to change which city a council belongs to is to merge whole cities on the cities page.
+2. ~~**A city is a council district.**~~ **Replaced by `UK-WIDE-SORTING.md`:** a town or city is a name somebody sorted, once per name and council. Councils still come from the postcode and nobody sees them.
 3. **Cities, areas and the cities page are built from scratch.** The old tables are dropped and made again; the old admin page is deleted, not adapted. All data is demo.
-4. **The address form fills itself from the postcode, and the business can change anything.** Town or city and area are filled in; every field stays editable. Nobody is told they're wrong or blocked.
-5. **A town a business types that isn't one of our cities reaches the cities page**, as "says it's in". The admin decides what to do about it. A typed town never creates a city by itself.
+4. ~~**The address form fills itself from the postcode.**~~ **Replaced by `UK-WIDE-SORTING.md`:** the form is freehand. No filling in, no suggestions, no dropdowns. Nobody is told they're wrong or blocked, as before.
+5. ~~**...reaches the cities page as "says it's in".**~~ **Replaced by `UK-WIDE-SORTING.md`:** an unsorted name reaches **To sort**, and is sorted once per name and council. A typed town still never creates one by itself.
 6. **Area is optional**, as in mockups 174 and 182. A business with no area shows just its town.
 7. **A business can keep its street address private** (mobile trades, home businesses). The postcode is still asked for, because it decides the city and area; the page shows the area and town only.
-8. **Managing cities is optional tidying**, on the new cities page, built from mockups 188 to 190.
+8. **Managing towns and cities** is sorting and tidying, on the cities page, built from mockups 188, 189, 190, 194 and 195 as redrawn by `UK-WIDE-SORTING.md`.
 9. **The postcode is the source of truth for where a business is filed.** Coordinates, district and ward come from postcodes.io (free, no key, Ordnance Survey and ONS open data, attribution required). Always look up the postcode. Never reverse geocode coordinates, for the reason given in `20270204090000_the_postcode_is_the_key.sql`.
 10. **No paid location service.**
 11. **Built so another country is an addition, not a rewrite.** Every location carries a country and a time zone, and geocoding sits behind one function with one adapter per country. Required, not optional.
@@ -58,7 +63,7 @@ What the plan asked for that was deliberately not done, and why:
 
 ## What this means for Bristol and Bath
 
-Both are rebuilt from their councils. "Bristol" is Bristol City Council's area, so businesses in parts of BS15 and BS16 are filed under South Gloucestershire unless they type "Bristol" (decided item 4 and The model). Keynsham belongs to Bath and North East Somerset, which can be renamed "Bath" on the cities page. Their hand-made areas are not kept; areas come back from the demo businesses' own area names when they are re-filed.
+~~Both are rebuilt from their councils.~~ **Replaced by `UK-WIDE-SORTING.md`:** both are names somebody sorted. A Kingswood business that types "Bristol" is filed under Bristol once "Bristol" is sorted in South Gloucestershire; one that types "Kingswood" is filed wherever Kingswood was sorted, which can be Bristol as an area. Keynsham is its own name in Bath and North East Somerset and goes wherever it is sorted. Areas still come from businesses' own area names.
 
 ## Decisions settled (4 Dec 2026)
 
@@ -66,7 +71,7 @@ Both are rebuilt from their councils. "Bristol" is Bristol City Council's area, 
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A   | **Northern Ireland is refused for now.** A BT postcode gets a field error under Postcode saying Promotello isn't there yet, as the leads import does. postcodes.io does answer BT postcodes (BT1 1AA is Belfast), so this is a licence question and not a data one: `20270204090000_the_postcode_is_the_key.sql` records that NI postcodes are licensed by Land and Property Services rather than open. Refusing is the answer until that is settled. |
 | B   | **Past five places, copy says "the UK".** `listPlaces()` names up to five and then stops counting, because a count that grows reads like a database and is stale the moment a new council signs up.               |
-| F   | **30 km.** A typed town that is one of our cities is believed when that city's centre is within 30 km of the postcode. Bristol→Kingswood is 8 km, Bath→Keynsham 9 km, Leeds→Bristol 270 km.                      |
+| F   | ~~**30 km.**~~ **Withdrawn by `UK-WIDE-SORTING.md`.** Distance cannot tell Kingswood from Yate inside one council, which is the case that mattered. A name is sorted once instead. Distance is still what "near me" and the To sort suggestions use. |
 
 ## How to work
 

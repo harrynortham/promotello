@@ -18,22 +18,36 @@ The change that got us here, and the phases it is being built in, is
 | -------------------- | ----------------------------------------------------------------------------- |
 | `postcode_lookups`   | One row per postcode we have ever looked up: coordinates, council, ward       |
 | `cities`             | Name, old names, slug, slug history, centre, time zone, photos, `hidden`      |
-| `city_districts`     | Which council districts a city owns, `(country, district_code)`               |
+| `town_names`         | Where a typed town goes: `(country, name_key, district_code)` → city, area    |
 | `areas`              | The neighbourhoods and towns of one city, each with its own slug and old names |
 | `business_locations` | A business's address, resolved to a `city_id` and an `area_id`                |
 
-**A city is a council district.** Bristol is Bristol City Council's area.
-Bath is Bath and North East Somerset, renamed. There are **no postcode
-rules**: a district is not a list of outcodes, it is what postcodes.io says
-the postcode's council is. The only way to change which city a council
-belongs to is to merge or split whole cities on the cities page.
+**A town or city is a name somebody sorted**, not a council. A business
+types the town it says it is in, and the first time anybody types a
+name in a given council it goes on the **To sort** list at
+`/admin/cities/to-sort`. An admin says once where that name belongs --
+a town or city of its own, or an area of one -- and every business that
+types the same name in the same council files itself from then on.
 
-**A city is created automatically** the first time a business in that council
-signs up, named from the council. It carries a **New** badge on the cities
-page until an admin has looked at it.
+Councils made a city before (`docs/UK-WIDE-SORTING.md`, 4 Dec 2026, says
+why that was changed). One council can hold both a city's suburbs and a
+separate town: South Gloucestershire has Kingswood, which is Bristol to
+anybody who lives there, and Yate, which is its own town. No merge of
+councils is right for both, and no lookup answers it -- it is a
+judgement, made once per name.
 
-**The postcode is the source of truth.** Coordinates, district and ward all
-come from looking the postcode up — never from reverse geocoding the
+**A name is sorted per name and council**, because names repeat:
+Kingswood near Bristol is not Kingswood in Surrey. The council comes
+from the postcode lookup and nobody sees it.
+
+**Nothing waits on sorting.** A business whose town has not been sorted
+has a working page in its own words from the moment it saves, shows in
+every-location listings and in distance order, and joins its town's
+listing when the name is sorted.
+
+**The postcode is the source of truth for where a place is**, not for
+what it is called. Coordinates, council, ward, built-up area,
+travel-to-work area and parish all come from looking the postcode up — never from reverse geocoding the
 coordinates, for the reason set out in
 `20270204090000_the_postcode_is_the_key.sql`. `lookupPostcode()` in
 `lib/places/index.ts` is the one way to do it, with one adapter per country.
@@ -46,29 +60,33 @@ postcode, town or area changes:
 1. **Normalise the postcode.** Not a postcode for the country → a field error
    under Postcode.
 2. **Read its row from `postcode_lookups`.** No row means the lookup service
-   was down when they saved, so the location is saved **as typed** with
+   was down when they saved, so the location is saved **as typed**, with
    `looked_up_at` null and no city. The business is never held up; the daily
-   cron files it later.
-3. **Copy coordinates and time zone** from the lookup.
-4. **City**, in order:
-   - **What they typed, if it is one of our cities** — matching the city's
-     name or one of its old names, ignoring case, spacing and punctuation,
-     **and** the city's centre within 30 km of the postcode. A Kingswood café
-     that types "Bristol" is filed under Bristol.
-   - **Otherwise the city that owns the postcode's council**, through
-     `city_districts`. A council no city owns yet gets a new city.
-   - **If they typed something else** — "Kingswood" — their words are kept on
-     the location as `town_as_given` and shown on their page in place of the
-     city name. The location is still filed by its council, and the group
-     appears on that city's admin page under "Says it's in".
-5. **Area**, optional: the area they chose; otherwise an area of that city
-   whose name or old name matches what they typed; otherwise a new area,
-   live straight away and marked new. Left empty, the location has no area
-   and the page shows just its town.
+   cron looks it up and files it later.
+3. **Copy coordinates, time zone and the areas** the lookup knows: council,
+   ward, built-up area, travel-to-work area and parish. None of them file
+   anything by themselves; the last three only feed the suggestions on To
+   sort.
+4. **Town or city**, by the name they typed:
+   - `(name_key(town), district_code)` has a `town_names` row → filed where
+     that row says: a town or city, or an area of one. Somebody who types
+     their neighbourhood as their town — "Clifton" — is filed under Bristol,
+     area Clifton, because that is what the row says.
+   - No row → **unsorted**. `city_id` and `area_id` stay null, and the name
+     goes on To sort.
+5. **Area**, optional, once a town is filed and the name did not already give
+   one: the typed area matches an area of that town by the same name rule, or
+   becomes a new one, live straight away and marked new. Left empty, the
+   location has no area and the page shows just its town.
+
+**`name_key`** is the one rule for comparing names: lower case, trimmed,
+spaces collapsed, punctuation and a leading "the" dropped, "st." and "saint"
+read as "st". The same rule in TypeScript and SQL, held in step by a unit
+test. Areas match by it too.
 
 Nobody is ever told their town is wrong, and no town is ever refused. A town
-a business types that is not one of our cities **never creates a city by
-itself** — it reaches the cities page and an admin decides.
+nobody has sorted **never creates a town or city by itself** — it reaches To
+sort and an admin decides.
 
 ### What is not UK-wide yet
 
@@ -122,8 +140,8 @@ working.
 ## Which cities are shown
 
 A city is shown once it **has at least one live business and isn't hidden**.
-There is no switch to flip: the first live business in a new council puts its
-city in the location search, the sitemap and `llms.txt`. An admin can hide a
+There is no switch to flip: the first live business in a town somebody has
+sorted puts that town in the location search, the sitemap and `llms.txt`. An admin can hide a
 city with a reason, which takes it off those lists — but businesses there keep
 their pages and can still sign up.
 
@@ -147,8 +165,8 @@ hand when cities were made by hand.
    to Bath and North East Somerset and its businesses are filed under Bath.
 4. **The nearest city centre** within one radius, the same for every city
    (`NEAREST_CITY_KM` in `lib/geo.ts`, 15 km). Cities no longer carry their
-   own radius: there are too many of them to tune one by one, and a council
-   district is roughly city-sized anyway.
+   own radius: there are too many of them to tune one by one, and a town or
+   city is roughly that size anyway.
 5. **Every location.** Nothing is said about where they might be.
 
 A **detected** city is never written to the cookie. Only a choice, or a city
@@ -206,7 +224,7 @@ first-time visitors see. Two things keep it honest:
 
 That last step is the one thing many cities changed. A count that grows —
 "Bristol, Bath and 212 more places" — reads like a database, and it is stale
-the moment a business in a new council signs up. Past five, copy says where
+the moment a business in a new town signs up. Past five, copy says where
 Promotello is in the only way that stays true: across the UK.
 
 It always reads correctly after a preposition — "offers in X", "across X" —
@@ -279,29 +297,32 @@ one's pages.
 
 ## Tidying a city
 
-Cities, councils and areas are made by businesses signing up, so the cities
-page at `/admin/cities` is **optional tidying**, not a step anything waits
-for. Nothing on it can stop a business signing up or going live.
+Areas are made by businesses signing up and towns are made by somebody
+sorting a name, so the cities page at `/admin/cities` is **sorting and
+tidying**. Nothing on it can stop a business signing up or going live: an
+unsorted business has a working page in its own words from the moment it
+saves. Sorting only decides which listing it joins.
 
 What it is for:
 
 - **Renaming.** "Bath and North East Somerset" → "Bath". The old name becomes
   an alias, so it still matches what a business types; the old slug goes into
   `slug_history` and redirects permanently.
-- **Merging two cities**, when one council's area is really part of another's
-  city in everyone's head. Its councils, areas, businesses and leads move;
-  its slug redirects; its name becomes an alias.
-- **Splitting a council out** into its own city again.
-- **"Says it's in".** The groups of businesses whose typed town matched no
-  city, by what they typed. Make it their area, rename the city to it, or
-  leave it — they keep showing their own words.
+- **Sorting a name**, on To sort: where a typed town belongs, decided once
+  per name and council. A town or city of its own, an area of an existing
+  one, or a name of a town already sorted.
+- **Moving or unsorting a name** that was sorted wrongly. Both show what
+  would move before they move it.
+- **Merging two towns or cities**, when one is really part of another in
+  everyone's head. Its names, areas, businesses and leads move; its slug
+  redirects; its name becomes an alias.
 - **Areas:** rename, merge, mark reviewed, and the possible duplicates that
   come of letting businesses type their own ("Headingly" next to
   "Headingley").
 - **Photos and the centre**, both optional.
 - **Hiding** a city, with a reason.
-- **The postcode check:** type any postcode and see which city and area it
-  lands in and why.
+- **The postcode check:** type any postcode and see its council, built-up
+  area and travel-to-work area, and the names already sorted around there.
 
 Every change that moves things **shows how many first** — "12 businesses and
 40 leads will move to Bath" — and asks to confirm. Every change is written to
@@ -324,7 +345,8 @@ sharing an area name, legacy locations with no area id, searching by city.
 names and reading postcodes.io's answers, from saved fixtures and no network.
 
 The end-to-end rules need a second city, and now they get one for free: seed
-two businesses with postcodes in two councils and the cities make themselves.
+two businesses with postcodes in two councils, and sorting their two names
+makes the two towns.
 `tests/e2e/multi-city.spec.ts` skips itself when fewer than two cities are
 shown.
 
@@ -380,10 +402,16 @@ And the journeys that are easy to get wrong:
   under the first one only. This plan does not change that; branches are their
   own piece of work, and `business_locations` is already a table of many rows
   per business so that they can be.
-- **A typed town is never refused and never creates a city.** Both halves
-  matter. Refusing it would mean telling a business its own address is wrong.
-  Letting it create a city would mean "Kingswood", "kingswood" and "Kingswood,
-  Bristol" as three cities within a week.
+- **A typed town is never refused and never creates a town by itself.** Both
+  halves matter. Refusing it would mean telling a business its own address is
+  wrong. Letting it create one would mean "Kingswood", "kingswood" and
+  "Kingswood, Bristol" as three towns within a week -- which is what `name_key`
+  and sorting once per name are for.
+- **No distance rule decides a town.** A typed town used to be believed when
+  the city's centre was within 30 km (decision F). Distance cannot tell
+  Kingswood from Yate inside one council, which is the case that mattered, so
+  the judgement is made once per name instead. Distance is still what
+  "near me" and the suggestions on To sort use.
 - **No reverse geocoding.** Coordinates to a place name is a different,
   worse answer than postcode to a place name, and we have the postcode.
 - **No paid location service.** postcodes.io is free, needs no key, and is
