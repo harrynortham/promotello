@@ -167,9 +167,11 @@ export function NewBusinessStep({
             finishLater="/business/dashboard"
             aside={
                 <PreviewFrame>
+                    {/* The category it will be filed under, not the word
+                        on the button: "Pubs & bars", not "Pub or bar". */}
                     <SetupPreview
                         name={name.trim() || "Your place"}
-                        kind={kind ? PLACE_KIND[kind].label : null}
+                        kind={kind ? PLACE_KIND[kind].categoryName : null}
                         initials={initialsOf(name.trim() || "Your place")}
                     />
                 </PreviewFrame>

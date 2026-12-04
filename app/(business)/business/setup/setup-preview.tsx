@@ -22,6 +22,8 @@ function Filled({ children }: { children: React.ReactNode }) {
     );
 }
 
+import { inkOn } from "@/lib/bio-sections";
+
 export function SetupPreview({
     name,
     kind,
@@ -52,7 +54,7 @@ export function SetupPreview({
                 <span className="flex items-center gap-2">
                     <span
                         className="flex size-8 flex-none items-center justify-center rounded-full font-heading text-[12px] font-extrabold"
-                        style={{ background: colour, color: "#F4F0E6" }}
+                        style={{ background: colour, color: inkOn(colour) }}
                     >
                         {initials}
                     </span>
