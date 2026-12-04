@@ -268,7 +268,7 @@ export default function HowItWorksPage() {
               { label: "4 Stamp card", href: "#stamp-card" },
             ].map((pill) => (
               <li key={pill.href}>
-                <Button variant="onInk" size="sm" render={<Link href={pill.href} />} nativeButton={false}>
+                <Button variant="chipOnInk" size="sm" render={<Link href={pill.href} />} nativeButton={false}>
                   {pill.label}
                 </Button>
               </li>

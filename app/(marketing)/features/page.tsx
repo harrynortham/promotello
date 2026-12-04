@@ -152,7 +152,7 @@ export default async function FeaturesPage() {
                         ].map((label) => (
                             <li key={label}>
                                 <Button
-                                    variant="onInk"
+                                    variant="chipOnInk"
                                     size="sm"
                                     render={<a href={`#${slug(label)}`} />}
                                     nativeButton={false}

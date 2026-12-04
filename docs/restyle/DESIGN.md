@@ -31,7 +31,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
 | Dashboard | Today with a scan and look-up section first: one scanner for offers and stamp cards, a box to type a code, and what shows after (offer, stamp card, not found, already used, ended). Adds to `91` to `93` | `128-dashboard-today-scan-desktop.html`, `129-dashboard-today-scan-phone.html`, `130-dashboard-today-scan-states.html` |
 | Components | Messages (alerts): five kinds, info, success, warning, error and plan, each with its own colour, icon and label, plus the field error and one-line forms | `131-messages-five-kinds.html` |
-| Components | Buttons: the eight variants (primary, onInk, quietOnInk, paper, ink, outline, quiet, danger) on ink, cream and lime, the three sizes and two icon sizes, full width, with an icon, pairs, the six states, and the stock shadcn buttons each one replaces. Every value is in the inline styles | `191-buttons.html` |
+| Components | Buttons: the nine variants (primary, onInk, quietOnInk, chipOnInk, paper, ink, outline, quiet, danger) on ink, cream and lime, the three sizes and two icon sizes, full width, with an icon, pairs, the six states, and the stock shadcn buttons each one replaces. Every value is in the inline styles | `191-buttons.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
 | 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
@@ -303,6 +303,13 @@ idea of the house button.
 
 `paper` is the fourth on ink: a cream fill for a press inside a dark card
 where lime would be the second lime on one screen.
+
+`chipOnInk` is the fifth: a solid dark-grey fill for a jump to a section
+further down the same page, the row of them under a heading on /features
+and /how-it-works. It is filled rather than outlined so a row of eight
+reads as one block instead of eight buttons competing with the words
+around them. It is not a second choice and never finishes anything -- a
+chip that does something belongs to one of the four above.
 
 **One `primary` per screen.** It is the thing the page is asking for. A
 screen with two is a screen that has not decided.

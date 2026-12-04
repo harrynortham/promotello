@@ -12,10 +12,10 @@ import { cn } from "cn"
 // which surface, and a unit test fails the build if anybody styles a
 // button by hand again.
 //
-// Eight variants, and the thing that picks one is the surface it sits on,
+// Nine variants, and the thing that picks one is the surface it sits on,
 // not how important it feels:
 //
-//   on ink      primary · onInk · quietOnInk · paper
+//   on ink      primary · onInk · quietOnInk · chipOnInk · paper
 //   on cream    ink · outline · quiet · danger
 //   on lime, or a place's own colour   ink · outline · quiet
 //
@@ -56,7 +56,7 @@ const base = [
     // nothing to keep in step. Busy is deliberately not this -- a button
     // that is working is not a button that is unavailable, and the mockup
     // draws it at full strength.
-    "disabled:pointer-events-none disabled:opacity-[0.45]",
+    "disabled:pointer-events-none disabled:opacity-[0.45] data-busy:opacity-100",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 ].join(" ")
 
@@ -93,6 +93,15 @@ const buttonVariants = cva(base, {
                 // alike under a cursor.
                 "hover:bg-[#E3DFD2] hover:border-[#E3DFD2]",
                 "active:bg-[#E3DFD2] active:border-[#E3DFD2]",
+                "focus-visible:outline-brand-paper",
+            ].join(" "),
+            // A jump to a section further down the same page. Filled,
+            // so a row of them reads as one block rather than eight
+            // outlines competing with the words around them.
+            chipOnInk: [
+                "bg-[#24221F] text-brand-paper border-[#24221F]",
+                "hover:bg-[#2E2B26] hover:border-[#2E2B26]",
+                "active:bg-[#2E2B26] active:border-[#2E2B26]",
                 "focus-visible:outline-brand-paper",
             ].join(" "),
             // What finishes a form, on cream.
@@ -175,6 +184,7 @@ function Button({
     size,
     block,
     busy = false,
+    disabled,
     children,
     ...props
 }: ButtonPrimitive.Props &
@@ -205,10 +215,10 @@ function Button({
             aria-busy={busy || undefined}
             className={cn(
                 buttonVariants({ variant, size, block }),
-                busy && "pointer-events-none",
                 className,
             )}
             {...props}
+            disabled={busy || disabled}
         >
             {busy && <Spinner />}
             {children}

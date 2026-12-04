@@ -50,11 +50,12 @@ field goes under that field, not in a banner.
 
 Buttons: every button, and every link that looks like one, is the
 Button component in components/ui/button.tsx, built from mockup 191
-(docs/restyle/mockups/191-buttons.html). Eight variants, and the thing
+(docs/restyle/mockups/191-buttons.html). Nine variants, and the thing
 that picks one is the surface it sits on and the job it does:
 
   on ink    primary (the one thing the screen asks for, one per screen)
             onInk (the second choice) · quietOnInk (a way out) · paper
+            chipOnInk (a jump to a section further down the page)
   on cream  ink (what finishes a form) · outline (the second choice)
             quiet (a way out) · danger (only the step that deletes)
   on lime, or a place's own colour   ink · outline · quiet
