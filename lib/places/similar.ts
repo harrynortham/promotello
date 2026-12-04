@@ -11,19 +11,36 @@
 // No Next.js, no Supabase and no network, so the cities page and the unit
 // tests use the same code.
 
-// A name with everything that varies taken out of it. Must agree with
-// public.place_key(), which the database matches with: lower case, no
-// spacing, no punctuation, "&" as "and", accents folded.
+// A name with everything that varies taken out of it. This is the
+// `name_key` docs/UK-WIDE-SORTING.md names: the one rule for deciding
+// that two typed names are the same place, used for town names and for
+// areas alike.
+//
+// Lower case, trimmed, spaces collapsed, punctuation dropped, "&" as
+// "and", accents folded, a leading "the" dropped, and "saint" read as
+// "st" -- "St. Ives" and "Saint Ives" are one place typed two ways.
+//
+// Must agree with public.place_key(), which the database matches with.
+// tests/unit/places.test.ts holds the two together.
 export function placeKey(value: string | null | undefined) {
-    const folded = (value ?? "")
+    const words = (value ?? "")
         .toLowerCase()
         .replace(/&/g, " and ")
         .replace(/['’]/g, "")
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9]+/g, "");
+        .replace(/\p{Diacritic}/gu, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .split(" ")
+        .filter(Boolean)
+        .map((word) => (word === "saint" ? "st" : word));
 
-    return folded || null;
+    // Only a leading one, and only when there is a name left after it:
+    // "The Mall" is the Mall, but "The" on its own is all somebody
+    // typed.
+    if (words[0] === "the" && words.length > 1) words.shift();
+
+    return words.join("") || null;
 }
 
 // Whether a typed name is one this place answers to: its own name, or a

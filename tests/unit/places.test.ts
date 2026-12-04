@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { NEAREST_CITY_KM, citiesWithTown, cityForVisitor, nearestCity } from "@/lib/geo";
 import { listPlaces } from "@/lib/places/names";
+import { placeKey } from "@/lib/places/similar";
+import {
+    COUNTRY_WORDS,
+    COUNTY_WORDS,
+    cleanTownName,
+    looksLikeAPostcode,
+    townNameParts,
+} from "@/lib/places/town-name";
 
 test("listPlaces names up to five places, then says the UK", () => {
     assert.equal(listPlaces([]), "");
@@ -110,4 +119,73 @@ test("one radius, and it is the same for every city", () => {
 
     assert.equal(nearestCity(located, inside, -2.5879)?.slug, "bristol");
     assert.equal(nearestCity(located, outside, -2.5879), null);
+});
+
+// --- name_key and cleaning a typed town ------------------------------
+//
+// Both rules live twice: in TypeScript, for the pages and the cities
+// admin, and in SQL, for filing. These hold the two together the way
+// reserved-handles.test.ts does, because a rule that agrees today and
+// drifts tomorrow is worse than one rule in one place.
+
+const SORTING_SQL = readFileSync(
+    "supabase/migrations/20270513090000_a_town_is_a_name_somebody_sorted.sql",
+    "utf8",
+);
+
+test("name_key reads two spellings of one place as one name", () => {
+    assert.equal(placeKey("St. Ives"), placeKey("Saint Ives"));
+    assert.equal(placeKey("The Mall"), placeKey("Mall"));
+    assert.equal(placeKey("Bristol"), placeKey("bristol "));
+    assert.equal(placeKey("Weston-super-Mare"), placeKey("weston super mare"));
+
+    // A leading "the" only goes when there is a name left after it.
+    assert.equal(placeKey("The"), "the");
+
+    // And the SQL says the same two things, which is what makes it the
+    // same rule rather than a similar one.
+    assert.match(SORTING_SQL, /when x = 'saint' then 'st'/);
+    assert.match(SORTING_SQL, /w\[1\] = 'the'/);
+});
+
+test("the words dropped from a typed town are the same list in both languages", () => {
+    const sqlList = (name: string) => {
+        const body = SORTING_SQL.split(`create or replace function public.${name}()`)[1] ?? "";
+        const array = body.slice(0, body.indexOf("$$;")).match(/array\[([^\]]*)\]/)?.[1] ?? "";
+
+        return array
+            .split(",")
+            .map((word) => word.trim().replace(/^'|'$/g, ""))
+            .filter(Boolean);
+    };
+
+    assert.deepEqual(sqlList("country_words"), COUNTRY_WORDS);
+    assert.deepEqual(sqlList("county_words"), COUNTY_WORDS);
+});
+
+test("a typed town is cleaned before it is matched, and never changed on the page", () => {
+    // The cases people actually type.
+    assert.equal(cleanTownName("Bristol, UK"), "Bristol");
+    assert.equal(cleanTownName("bristol, avon"), "bristol");
+    assert.equal(cleanTownName("Bristol, Avon, UK"), "Bristol");
+
+    // A postcode in the town field leaves nothing to match by.
+    assert.equal(cleanTownName("BS7 8NZ"), null);
+    assert.equal(cleanTownName("BS7"), null);
+    assert.ok(looksLikeAPostcode("BS7 8NZ") && looksLikeAPostcode("bs7"));
+
+    // Anything else is kept whole, including a name with a comma that
+    // matches nothing: it goes to To sort as one name.
+    assert.equal(cleanTownName("Bristol City Centre"), "Bristol City Centre");
+    assert.equal(cleanTownName("The Old Bakehouse, Yate"), "The Old Bakehouse, Yate");
+});
+
+test("a comma'd town is tried from the last part first", () => {
+    // "Clifton, Bristol" asks about Bristol before Clifton, because the
+    // last part of an envelope is the wider place. Filing uses the
+    // match; the part before it becomes the area.
+    assert.deepEqual(townNameParts("Clifton, Bristol"), ["Bristol", "Clifton"]);
+    assert.deepEqual(townNameParts("Bristol, UK"), ["Bristol"]);
+    assert.deepEqual(townNameParts("BS7 8NZ"), []);
+    assert.deepEqual(townNameParts("The Old Bakehouse, Yate"), ["Yate", "The Old Bakehouse"]);
 });
