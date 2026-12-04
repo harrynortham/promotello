@@ -64,8 +64,28 @@ export type PostcodesIoResult = {
     longitude: number | null;
     admin_district: string | null;
     admin_ward: string | null;
+    // Three more that only feed the suggestions on To sort. None of
+    // them files anything (docs/UK-WIDE-SORTING.md).
+    bua: string | null;
+    ttwa: string | null;
+    parish: string | null;
     codes?: { admin_district?: string | null };
 };
+
+// postcodes.io answers with a name for every postcode, including where
+// there is nothing to name: a place with no parish comes back as
+// "Westminster, unparished area", and a field it cannot answer comes
+// back as one of the pseudo-codes ONS uses for "none of these". Both
+// are an absence, so both are null here.
+const NOTHING = /, unparished area$|^unparished area$|^nonbua$/i;
+
+export function realPlaceName(name: string | null | undefined) {
+    if (!name) return null;
+
+    const trimmed = name.trim();
+
+    return !trimmed || NOTHING.test(trimmed) ? null : trimmed;
+}
 
 const country: Country = "GB";
 
@@ -101,6 +121,9 @@ export function readPostcodesIo(result: PostcodesIoResult): LookupResult {
         districtCode,
         districtName: cleanDistrictName(result.admin_district),
         ward: result.admin_ward ?? null,
+        builtUpArea: realPlaceName(result.bua),
+        travelToWorkArea: realPlaceName(result.ttwa),
+        parish: realPlaceName(result.parish),
         timeZone: timeZoneForCountry(country),
     };
 
