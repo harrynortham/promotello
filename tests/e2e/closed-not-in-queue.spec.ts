@@ -36,8 +36,9 @@ test("a closed business leaves the review queue but stays findable", async ({ br
     try {
         // Sent for review, so it is in the queue to start with.
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto("/admin/businesses");
-        await expect(page.getByText(name)).toBeVisible({ timeout: 15_000 });
+        // The queue is To read now; /admin/businesses is the directory.
+        await page.goto("/admin/review");
+        await expect(page.getByText(name).first()).toBeVisible({ timeout: 15_000 });
 
         const { error } = await db
             .from("businesses")
@@ -48,9 +49,10 @@ test("a closed business leaves the review queue but stays findable", async ({ br
         await page.reload();
         await expect(page.getByText(name)).toHaveCount(0);
 
-        // Still there under All businesses, marked as closed.
-        await page.getByRole("button", { name: "All businesses" }).click();
-        await expect(page.getByText(name)).toBeVisible({ timeout: 15_000 });
+        // Still in the directory, under All, marked as closed.
+        await page.goto("/admin/businesses");
+        await page.getByRole("button", { name: "All", exact: true }).click();
+        await expect(page.getByText(name).first()).toBeVisible({ timeout: 15_000 });
         await expect(page.getByText("Closed", { exact: true }).first()).toBeVisible();
 
         await page.close();

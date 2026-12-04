@@ -74,6 +74,7 @@ test("an offer cannot be declined without a reason, and the reason reaches the b
         await page.getByRole("button", { name: "Search", exact: true }).click();
 
         await expect(page.getByText(offer.title)).toBeVisible({ timeout: 60_000 });
+        await page.getByRole("button", { name: `More for ${offer.title}` }).click();
         await page.getByRole("button", { name: "Reject", exact: true }).click();
 
         // The confirm button is the thing being changed: there is now
@@ -242,6 +243,7 @@ test("a live offer can be taken down with a reason, and put back", async ({ brow
         await page.getByRole("button", { name: "Search", exact: true }).click();
 
         await expect(page.getByText(offer.title)).toBeVisible({ timeout: 60_000 });
+        await page.getByRole("button", { name: `More for ${offer.title}` }).click();
         await page.getByRole("button", { name: "Take it down", exact: true }).click();
 
         const confirm = page.getByRole("button", { name: "Take it down", exact: true }).last();
@@ -275,6 +277,7 @@ test("a live offer can be taken down with a reason, and put back", async ({ brow
         await expect(business.getByText("What puts it back").first()).toBeVisible();
 
         // And back again.
+        await page.getByRole("button", { name: `More for ${offer.title}` }).click();
         await page.getByRole("button", { name: "Put it back", exact: true }).click();
         await page.getByRole("button", { name: "Put it back", exact: true }).last().click({ timeout: 30_000 });
         await expect(page.getByRole("dialog")).toBeHidden({ timeout: 120_000 });

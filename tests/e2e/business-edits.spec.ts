@@ -118,18 +118,21 @@ test("what a business changes after approval is written down, and read in admin"
 
         // Admin sees it, with both versions, and can mark it read.
         const platform = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await platform.goto("/admin/businesses");
-        // A Button that renders a Link is exposed as a button.
-        await platform
-            .getByRole("button", { name: /edited since approval/i })
-            .click({ timeout: 30_000 });
-        await platform.waitForURL(/\/admin\/businesses\/edits$/, { timeout: 30_000 });
+        // Edits are read in To read now, beside the new pages: the
+        // button on /admin/businesses that used to lead here went when
+        // that page became a directory (8278c2e0).
+        await platform.goto("/admin/review?tab=edits");
 
-        await expect(platform.getByText("Changed description", { exact: false })).toBeVisible({
+        // The list names the place; opening it shows the field that
+        // changed, struck through, with what it became under it.
+        await platform.getByText("Changed").first().click({ timeout: 30_000 });
+        await expect(platform.getByText("description", { exact: false }).first()).toBeVisible({
             timeout: 30_000,
         });
         await expect(platform.getByText(`A description written at ${run}.`)).toBeVisible();
-        await expect(platform.getByText("Approved", { exact: true }).first()).toBeVisible();
+        // The old edits page printed the approval status beside it. To
+        // read names the place instead -- it only ever holds live ones.
+        await expect(platform.getByRole("heading", { level: 2 }).first()).toBeVisible();
 
         await platform.getByRole("button", { name: "Mark as read" }).first().click({ timeout: 30_000 });
         await expect(platform.getByText(/Nothing to read/)).toBeVisible({ timeout: 30_000 });

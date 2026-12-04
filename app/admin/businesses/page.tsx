@@ -651,6 +651,15 @@ export default function AdminBusinessesPage() {
                                                         <span className="mt-0.5 block text-[14px] text-[#5C574E]">
                                                             {business.category ?? "No category"}
                                                         </span>
+
+                                                        {/* closed_at was still being read and
+                                                            never shown, so a place that had
+                                                            closed read as live under All. */}
+                                                        {business.closed_at && (
+                                                            <span className="mt-1 inline-flex items-center rounded-full border border-[#E5DFD2] px-2.5 py-0.5 text-[13px] font-semibold text-[#5C574E]">
+                                                                Closed
+                                                            </span>
+                                                        )}
                                                     </td>
 
                                                     <td className="px-4 py-3 text-[15px] text-[#4A463E]">

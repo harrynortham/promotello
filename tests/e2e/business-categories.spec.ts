@@ -131,9 +131,8 @@ test("a business nothing on the list fits says what it is, and is shelved later"
         await admin.from("platform_admins").insert({ user_id: userId });
 
         await page.goto("/admin/businesses", { timeout: 90_000 });
-        // A Button that renders a Link is exposed as a button.
         await page
-            .getByRole("button", { name: /without a category/i })
+            .getByRole("link", { name: /without a category/i })
             .click({ timeout: 60_000 });
         await page.waitForURL(/\/admin\/businesses\/categories$/, { timeout: 30_000 });
 

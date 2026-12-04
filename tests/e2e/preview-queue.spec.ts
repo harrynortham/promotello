@@ -54,8 +54,10 @@ test("a page reaches the queue only when the business sends it, whoever built it
         ).toBeNull();
 
         const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
-        await page.goto("/admin/businesses");
-        await expect(page.getByRole("heading", { name: "Businesses", level: 1 })).toBeVisible({ timeout: 15_000 });
+        // The queue is To read. /admin/businesses is the directory of
+        // every place now, which is a different question.
+        await page.goto("/admin/review");
+        await expect(page.getByRole("heading", { name: "To read", level: 1 })).toBeVisible({ timeout: 15_000 });
         await expect(page.getByText(name)).toHaveCount(0);
 
         // Claiming is "this account is mine", not "publish that": still
@@ -76,7 +78,7 @@ test("a page reaches the queue only when the business sends it, whoever built it
         expect(reviewError).toBeNull();
 
         await page.reload();
-        await expect(page.getByText(name)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText(name).first()).toBeVisible({ timeout: 15_000 });
 
         // And the same for a business nobody built a preview for: it waits
         // to be sent exactly as this one did.
@@ -106,7 +108,7 @@ test("a page reaches the queue only when the business sends it, whoever built it
                 .eq("id", own!.id);
 
             await page.reload();
-            await expect(page.getByText(ownName)).toBeVisible({ timeout: 15_000 });
+            await expect(page.getByText(ownName).first()).toBeVisible({ timeout: 15_000 });
         } finally {
             await db.from("businesses").delete().eq("id", own!.id);
         }
