@@ -425,7 +425,7 @@ export default function ProfileForm({
                                 <Input
                                     id="profile-city"
                                     autoComplete="address-level2"
-                                    placeholder="For example, Bristol"
+                                    placeholder="Where you live"
                                     maxLength={100}
                                     readOnly={isBusy}
                                     {...register("city")}

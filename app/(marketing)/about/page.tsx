@@ -112,8 +112,9 @@ export default function AboutPage() {
                         </h2>
 
                         <p className="mt-5 max-w-2xl text-lg leading-8">
-                            We&apos;re starting in Bristol, one street at a time, so that every
-                            business on it gets our full attention.
+                            Promotello is open to every town in Great Britain, and we still work
+                            one street at a time, so that every business on it gets our full
+                            attention.
                         </p>
                     </div>
                 </Section>

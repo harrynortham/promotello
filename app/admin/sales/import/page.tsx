@@ -127,6 +127,19 @@ async function Importer({ searchParams }: PageProps) {
                 </Alert>
             )}
 
+            {params.error === "no_city" && (
+                <Alert kind="error" className="mt-6">
+                    <AlertTitle>That area has no city</AlertTitle>
+                    <AlertDescription>
+                        Every area belongs to a city, so this is a read that came back
+                        short rather than an area that is nowhere. Nothing was searched
+                        and nothing was billed: Google would have been asked about the
+                        wrong town. Try again, and if it keeps happening the area is
+                        worth looking at on the cities page.
+                    </AlertDescription>
+                </Alert>
+            )}
+
             {params.error === "no_trades" && (
                 <Alert kind="error" className="mt-6">
                     <AlertTitle>Nothing was swept</AlertTitle>

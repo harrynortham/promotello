@@ -3,9 +3,10 @@ import { cookies, headers } from "next/headers";
 import { ALL_LOCATIONS, CITY_COOKIE } from "@/lib/city-cookie";
 import { getLiveCities, type Place } from "@/lib/cities";
 import { cityForVisitor } from "@/lib/geo";
+import { slugWasEver } from "@/lib/places/similar";
 
 export type VisitorContext = {
-    // The live city to show, or null for every location.
+    // The shown city to show, or null for every location.
     city: Place | null;
     // How we know: their choice, their approximate location, or nothing.
     source: "chosen" | "detected" | "default";
@@ -18,7 +19,7 @@ function readNumber(value: string | null) {
 
 // Works out which city a visitor is browsing. Their choice in the location
 // search wins; otherwise their approximate location from Vercel's IP
-// headers is matched to the nearest live city. Nothing is stored about
+// headers is matched to the nearest shown city. Nothing is stored about
 // them. Locally (no Vercel headers) everyone sees every location.
 export async function getVisitorContext(): Promise<VisitorContext> {
     const [cookieStore, headerStore, cities] = await Promise.all([cookies(), headers(), getLiveCities()]);
@@ -29,7 +30,11 @@ export async function getVisitorContext(): Promise<VisitorContext> {
         return { city: null, source: "chosen" };
     }
 
-    const chosenCity = cities.find((city) => city.slug === chosen);
+    // Old slugs too: the cookie outlives a rename, and somebody who chose
+    // Bath and North East Somerset last week chose Bath.
+    const chosenCity = chosen
+        ? cities.find((city) => slugWasEver({ slug: city.slug, slugHistory: city.slugHistory }, chosen))
+        : undefined;
 
     if (chosenCity) {
         return { city: chosenCity, source: "chosen" };

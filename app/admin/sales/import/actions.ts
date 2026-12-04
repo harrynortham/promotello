@@ -91,6 +91,13 @@ export async function sweepArea(formData: FormData) {
 
     const city = Array.isArray(area.cities) ? area.cities[0] : area.cities;
 
+    // An area always belongs to a city, so a missing one means the join
+    // came back short rather than that the city is Bristol. Searching
+    // Google for the wrong city would quietly import the wrong street.
+    if (!city?.name) {
+        redirect(`${IMPORT}?area=${area.id}&error=no_city`);
+    }
+
     const [{ data: categories }, leadNames, businessNames] = await Promise.all([
         supabase
             .from("categories")
@@ -190,7 +197,7 @@ export async function sweepArea(formData: FormData) {
 
         try {
             const answer = await searchPlacesReportingLimit(
-                placesQuery(trade.name, area.name, city?.name ?? "Bristol"),
+                placesQuery(trade.name, area.name, city.name),
                 {
                     onRequest: () => {
                         requests += 1;
@@ -460,7 +467,10 @@ export async function deepenSweep(formData: FormData) {
     if (!area || trades.length === 0) redirect(`${IMPORT}?area=${areaId}&error=no_trades`);
 
     const city = Array.isArray(area.cities) ? area.cities[0] : area.cities;
-    const cityName = city?.name ?? "Bristol";
+
+    if (!city?.name) redirect(`${IMPORT}?area=${areaId}&error=no_city`);
+
+    const cityName = city.name;
 
     const viewport = await areaViewport(`${area.name}, ${cityName}`);
 

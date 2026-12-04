@@ -168,14 +168,27 @@ function usePicker({
         setMessage("Finding you…");
         navigator.geolocation.getCurrentPosition(
             ({ coords }) => {
+                // Where they are, carried in the address so the listing can
+                // order by it. Nothing is stored about them: it is in the
+                // URL and gone when they leave (docs/MULTI-CITY.md).
+                const near = `${coords.latitude.toFixed(5)},${coords.longitude.toFixed(5)}`;
                 const city = nearestCity(places, coords.latitude, coords.longitude);
 
-                if (!city) {
-                    setMessage("Promotello isn't in your area yet. Pick a city to look around.");
-                    return;
-                }
-
-                go({ label: city.name, detail: "City", href: `${basePath}/${city.slug}`, remember: city.slug });
+                // A city near them is still the better page -- its heading
+                // and its area filter are about where they are. Without
+                // one they stay on every location, ordered by distance,
+                // which is the honest answer rather than a shrug: there is
+                // nowhere in Great Britain Promotello is not.
+                go(
+                    city
+                        ? {
+                            label: city.name,
+                            detail: "City",
+                            href: `${basePath}/${city.slug}?near=${near}`,
+                            remember: city.slug,
+                        }
+                        : { label: "Near you", detail: "Nearest first", href: `${basePath}?near=${near}` },
+                );
             },
             () => setMessage("We couldn't get your location. Type a place instead."),
             { timeout: 10_000, maximumAge: 600_000 },

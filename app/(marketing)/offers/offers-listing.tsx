@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LocationSearch } from "@/components/location-search";
 import { topLevelFor } from "@/lib/categories";
 import { absoluteUrl, jsonLd } from "@/lib/site";
-import { getLiveCities, placeIsOneCity, placeName, type City, type Place } from "@/lib/cities";
+import { areaNameFor, getLiveCities, placeIsOneCity, placeName, type City, type Place } from "@/lib/cities";
 import {
     areasFrom,
     citiesWithArea,
@@ -28,6 +28,7 @@ import {
     kindsFrom,
     pageOf,
     parseOfferSort,
+    pointNear,
 } from "@/lib/listings";
 
 // The offers listing, for every live city (/offers) or one (/offers/bristol).
@@ -49,6 +50,10 @@ type SearchParams = {
     // The kind of offer, as its slug: ?type=2-for-1.
     type?: string;
     sort?: string;
+    // Where to measure "nearest" from: "51.45,-2.58" from the browser, or
+    // a postcode the visitor typed. Nothing about them is stored -- it is
+    // in the address bar and gone when they leave.
+    near?: string;
     // How many offers to render; see pageOf.
     show?: string;
 };
@@ -58,10 +63,13 @@ type ListingProps = {
     searchParams: Promise<SearchParams>;
 };
 
-const sortOptions = [
+const sortOptions: { value: string; label: string; needsNear?: boolean }[] = [
     { value: "newest", label: "Newest" },
     { value: "ending-soon", label: "Ending soon" },
     { value: "popular", label: "Most popular" },
+    // Only offered once we know where to measure from, which is the
+    // visitor's own doing: "Use my location", or a postcode they typed.
+    { value: "nearest", label: "Nearest first", needsNear: true },
 ] as const;
 
 function ResultsLoading() {
@@ -87,6 +95,20 @@ async function OffersCatalogue({ city, searchParams }: ListingProps) {
         placeIsOneCity(city),
     ]);
     const sort = parseOfferSort(params.sort);
+    const near = await pointNear(params.near);
+
+    // An area that has been renamed or merged keeps its old links working:
+    // the name in the address is resolved to what the area is called now
+    // and the address settles on it, so a shared ?area=Larkhal finds
+    // Larkhall (docs/MULTI-CITY.md).
+    if (params.area && city) {
+        const here = places.find((item) => item.id === city.id);
+        const now = here ? areaNameFor(here, params.area) : null;
+
+        if (now && now !== params.area) {
+            redirect(hrefWith(base, params, { area: now }));
+        }
+    }
 
     // An area belongs to one city, so an area filter only means something
     // inside one. When this isn't the city that has it — a link shared from
@@ -111,12 +133,13 @@ async function OffersCatalogue({ city, searchParams }: ListingProps) {
         kind: params.type,
         search: params.search,
         sort,
+        near,
     });
 
     // Across cities, newest-first hands the whole first screen to whichever
     // city joined last. "Ending soon" and "Most popular" are answers the
     // visitor asked for, so those orders stand.
-    const results = !city && sort === "newest"
+    const results = !city && sort === "newest" && !near
         ? interleaveByCity(found, (offer) => offer.business.cityId)
         : found;
 
@@ -154,11 +177,15 @@ async function OffersCatalogue({ city, searchParams }: ListingProps) {
                         sections={[
                             {
                                 title: "Sort by",
-                                options: sortOptions.map((option) => ({
-                                    label: option.label,
-                                    href: hrefWith(base, current, { sort: option.value === "newest" ? null : option.value }),
-                                    active: sort === option.value,
-                                })),
+                                options: sortOptions
+                                    .filter((option) => !option.needsNear || near)
+                                    .map((option) => ({
+                                        label: option.label,
+                                        href: hrefWith(base, current, {
+                                            sort: option.value === "newest" ? null : option.value,
+                                        }),
+                                        active: sort === option.value,
+                                    })),
                             },
                             ...(kinds.length > 1
                                 ? [
@@ -343,7 +370,13 @@ async function OffersSearch({ city, searchParams }: ListingProps) {
             // asks where. See the note on the businesses listing.
             placeholder="Free coffee or 2 for 1"
             label="Search offers"
-            hidden={{ category: params.category, area: params.area, type: params.type, sort: params.sort }}
+            hidden={{
+                category: params.category,
+                area: params.area,
+                type: params.type,
+                sort: params.sort,
+                near: params.near,
+            }}
             size="lg"
         />
     );

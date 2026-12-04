@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
 import { BusinessClosedNotice } from "@/components/closed-notice";
-import { addressParts, directionsUrl } from "@/lib/address";
+import { addressParts, directionsUrl, townToShow } from "@/lib/address";
 import { readStarterRow } from "@/lib/starter";
 import { absoluteUrl, siteName, truncate } from "@/lib/site";
 import { handlePath, offerPath } from "@/lib/slugs";
@@ -81,6 +81,8 @@ type BioBusiness = {
         region: string | null;
         postal_code: string | null;
         country_code: string | null;
+        town_as_given: string | null;
+        street_private: boolean | null;
     }[];
 };
 
@@ -109,7 +111,8 @@ async function findByHandle(handle: string) {
                 whatsapp, bio_notice, bio_notice_until, bio_accent, google_review_url,
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
                 business_locations (
-                    address_line_1, address_line_2, city, region, postal_code, country_code
+                    address_line_1, address_line_2, city, region, postal_code, country_code,
+                    town_as_given, street_private
                 )
             `,
         )
@@ -148,13 +151,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const location = business.business_locations?.[0] ?? null;
 
-    // "Harbour Grind, Clifton, Bristol": the area and the city people
+    // "Harbour Grind, Clifton, Bristol": the area and the town people
     // search for. The address is not in the URL any more, so the title
     // is where it has to be.
-    const where = [location?.region, location?.city]
+    //
+    // The town is theirs where they gave one: a Kingswood café filed
+    // under South Gloucestershire is searched for as Kingswood, and that
+    // is what it calls itself (docs/MULTI-CITY.md).
+    const town = townToShow(location);
+    const where = [location?.region, town]
         .filter((part, index, parts) => part && parts.indexOf(part) === index)
         .join(", ");
-    const place = location?.city ? ` in ${location.city}` : "";
+    const place = town ? ` in ${town}` : "";
 
     // A page published before it was claimed has no offers and no card
     // and cannot have, so neither the title nor the description may
@@ -349,9 +357,12 @@ async function BioContent({ params, searchParams }: PageProps) {
     })();
 
     const location = business.business_locations?.[0] ?? null;
+    // addressParts() leaves the street out when the business asked it to,
+    // so the directions link goes to the area and the town -- which is
+    // what a mobile trade would want it to do anyway.
     const lines = addressParts(location);
     const directions = directionsUrl(lines);
-    const where = [location?.region, location?.city]
+    const where = [location?.region, townToShow(location)]
         .filter((part, index, parts) => part && parts.indexOf(part) === index)
         .join(", ");
     const card = cards?.[0] ?? null;
@@ -387,6 +398,8 @@ async function BioContent({ params, searchParams }: PageProps) {
         !business.is_sample &&
         worthIndexing({ unclaimed: business.approval_status !== "approved" });
     const pageUrl = absoluteUrl(handlePath(handle));
+    // The breadcrumb goes to the city's page, so it is the city's own
+    // name and slug -- their word for their town has no page of its own.
     const cityPage = location?.city
         ? ((await getLiveCities()).find((city) => city.name === location.city) ?? null)
         : null;

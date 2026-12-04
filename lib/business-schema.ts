@@ -42,6 +42,8 @@ export type SchemaLocation = {
     region?: string | null;
     postal_code?: string | null;
     country_code?: string | null;
+    town_as_given?: string | null;
+    street_private?: boolean | null;
 } | null;
 
 export type SchemaHours = {
@@ -93,8 +95,13 @@ export function businessJsonLd({
         address: location
             ? {
                 "@type": "PostalAddress",
-                streetAddress: location.address_line_1,
-                addressLocality: location.city,
+                // A private street is private here too. Structured data
+                // is the copy of a page that gets read most widely, so
+                // leaving the street in it would publish exactly what
+                // the business asked us not to (20270508090000).
+                streetAddress: location.street_private ? undefined : (location.address_line_1 ?? undefined),
+                // Their own word for their town, as the page says it.
+                addressLocality: location.town_as_given?.trim() || location.city || undefined,
                 addressRegion: location.region ?? undefined,
                 postalCode: location.postal_code ?? undefined,
                 addressCountry: location.country_code,

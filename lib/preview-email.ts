@@ -90,11 +90,15 @@ export function senderName(fullName: unknown) {
 // founding price make sense and the rest believable. Not apologised for —
 // "we're just starting out, bear with us" is a plea, and nobody buys from
 // one.
-export function introduction(sender: string, town: string, street: string | null) {
+// town is the lead's own, and may be missing: a lead whose postcode has
+// not been looked up yet has no town, and naming the wrong one is worse
+// than naming none (docs/MULTI-CITY.md).
+export function introduction(sender: string, town: string | null, street: string | null) {
+    const here = town ? ` here in ${town}` : "";
     const who =
         sender === DEFAULT_SENDER
-            ? `We're building Promotello here in ${town}`
-            : `I'm ${sender.trim().split(/\s+/)[0]} — I'm building Promotello here in ${town}`;
+            ? `We're building Promotello${here}`
+            : `I'm ${sender.trim().split(/\s+/)[0]} — I'm building Promotello${here}`;
 
     return street ? `${who}. It's new, and I'm starting with ${street}.` : `${who}, and it's new.`;
 }
@@ -310,7 +314,7 @@ export function outreachMessage({
     );
     const built = isBuilt(preview) ? builtPage(preview) : null;
     const location = preview.businesses?.business_locations?.[0];
-    const town = location?.cities?.name ?? location?.city?.trim() ?? "Bristol";
+    const town = location?.cities?.name ?? location?.city?.trim() ?? null;
     // Their street, not their city. "The Bristol directory" is a place
     // in general; "the Gloucester Road page" is the one they are
     // standing on, and it exists -- /explore/[city]/[area] is a real
@@ -370,8 +374,10 @@ export function outreachMessage({
         ...(DIRECTORY_ENABLED
             ? [
                   area
-                      ? `Claim it and you're on the ${area} page of our ${town} directory too.`
-                      : `Claim it and you're in our ${town} directory too.`,
+                      ? `Claim it and you're on the ${area} page of our directory too.`
+                      : town
+                          ? `Claim it and you're in our ${town} directory too.`
+                          : "Claim it and you're in our directory too.",
                   "",
               ]
             : [`Claim it and Google can find you on it too.`, ""]),
@@ -423,11 +429,18 @@ export function outreachLetter({
 }) {
     const name = preview.businesses?.name ?? "your business";
     const url = absoluteUrl(previewLink(preview.token, preview.businesses?.name));
+    // Their own town, or no town. Promotello is not starting anywhere any
+    // more, and a letter to Leeds saying "in Bristol" is the one sentence
+    // on the page they would know was wrong.
+    const letterTown =
+        preview.businesses?.business_locations?.[0]?.cities?.name
+        ?? preview.businesses?.business_locations?.[0]?.city?.trim()
+        ?? null;
 
     return [
         `Dear ${contactName || "Sir or Madam"},`,
         "",
-        `${personalOpening(personalLine)}I have built ${name} a page on Promotello, a new site for local businesses in Bristol, and it is waiting for you to claim.`,
+        `${personalOpening(personalLine)}I have built ${name} a page on Promotello, a new site for local businesses${letterTown ? ` in ${letterTown}` : ""}, and it is waiting for you to claim.`,
         "",
         "Scan the code at the bottom of this page, or type:",
         "",
@@ -530,7 +543,15 @@ export function outreachDm({
             : previewLink(preview.token, name),
     );
     const location = preview.businesses?.business_locations?.[0];
-    const town = location?.cities?.name ?? location?.city?.trim() ?? "Bristol";
+    const town = location?.cities?.name ?? location?.city?.trim() ?? null;
+
+    // "a listing in our Leeds directory" when we know where they are, and
+    // just "a listing in our directory" when we do not.
+    const listing = DIRECTORY_ENABLED
+        ? town
+            ? ` — and a listing in our ${town} directory`
+            : " — and a listing in our directory"
+        : "";
 
     // A DM goes to the shop's own account, so with no contact name the
     // business name is the right thing to say — not "there", which in a
@@ -561,8 +582,8 @@ export function outreachDm({
             // tried to solve. A directory page is a thing we want; a
             // tidier bio link is a thing they want.
             isBuilt(preview)
-                ? `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${DIRECTORY_ENABLED ? ` — and a listing in our ${town} directory` : ""}. Nobody can see it but you.`
-                : `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${DIRECTORY_ENABLED ? ` — and a listing in our ${town} directory` : ""}.`,
+                ? `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${listing}. Nobody can see it but you.`
+                : `I've made ${name} a free link for your bio — your offers, a stamp card and your hours on one page${listing}.`,
             "Want me to send it?",
         ]
             .filter(Boolean)
@@ -597,7 +618,7 @@ export function outreachDm({
         "Your offers, a stamp card and your hours on one link, arranged how you like. It tells you what people tapped.",
         "",
         DIRECTORY_ENABLED
-            ? `Claim it and you're in the ${town} directory too, with a QR poster for your window.`
+            ? `Claim it and you're in the ${town ?? "Promotello"} directory too, with a QR poster for your window.`
             : "Claim it and you get a QR poster for your window.",
         "",
         founding,
