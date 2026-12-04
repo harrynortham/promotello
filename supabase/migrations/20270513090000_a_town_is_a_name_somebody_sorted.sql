@@ -237,6 +237,7 @@ declare
   sorted public.town_names;
   parts text[];
   at int;
+  matched_at int;
   from_name text;
   area uuid;
 begin
@@ -287,6 +288,9 @@ begin
   -- postcode-shaped are already out.
   parts := public.town_name_parts(typed_town);
 
+  -- matched_at, not the loop variable: an integer FOR loop in plpgsql
+  -- makes its own copy, so "at" is null again the moment the loop ends
+  -- and the area would never be taken from the town.
   for at in 1 .. coalesce(array_length(parts, 1), 0) loop
     select * into sorted
     from public.town_names
@@ -294,7 +298,10 @@ begin
       and name_key = public.place_key(parts[at])
       and district_code = look.district_code;
 
-    exit when sorted.city_id is not null;
+    if sorted.city_id is not null then
+      matched_at := at;
+      exit;
+    end if;
   end loop;
 
   -- Nobody has sorted this name here yet. Unsorted is not an error and
@@ -319,7 +326,8 @@ begin
   -- the area field empty: "Clifton, Bristol" is Bristol, area Clifton.
   -- In parts, which is last-first, that is the next one along.
   from_name := case
-    when typed_area = '' and array_length(parts, 1) > at then parts[at + 1]
+    when typed_area = '' and matched_at is not null
+         and array_length(parts, 1) > matched_at then parts[matched_at + 1]
     else typed_area
   end;
 
