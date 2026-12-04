@@ -132,7 +132,7 @@ export async function generateMetadata({
     const { data: business } = await createPublicClient()
         .from("businesses")
         .select(
-            "id, slug, name, category, description, logo_url, is_sample, approval_status, business_locations ( city, region )",
+            "id, slug, name, category, description, logo_url, is_sample, approval_status, business_locations ( city, region, town_as_given )",
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -248,7 +248,9 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                     city,
                     region,
                     postal_code,
-                    country_code
+                    country_code,
+                    town_as_given,
+                    street_private
                 ),
                 business_hours (
                     day_of_week,
@@ -576,7 +578,7 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                         <CoverBackLink
                             href={directoryPath}
                             label={cityPage ? cityPage.name : "All businesses"}
-                            city={cityPage ? cityPage.name : "your area"}
+                            city={cityPage?.name ?? null}
                         />
                         {business.is_sample && <CoverExampleBadge />}
                     </div>

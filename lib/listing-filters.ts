@@ -1,5 +1,7 @@
 import { isInCategory, topLevelFor, type CategoryGroup } from "@/lib/categories";
 import { OFFER_KINDS, kindFromSlug, type OfferKind } from "@/lib/offer-kinds";
+import { distanceKm } from "@/lib/geo";
+import { placeKey } from "@/lib/places/similar";
 
 // Shapes, grouping and filtering for the public listings. Kept apart from
 // lib/listings.ts, which fetches them, so this file imports nothing from
@@ -11,6 +13,15 @@ export type ListingPlace = {
     areaId: string | null;
     city: string | null;
     cityId: string | null;
+    // From the postcode (20270507090000), and only ever used to order a
+    // listing by how near it is. Nothing about the visitor is stored to
+    // work that out: the point they are measured from is in the address
+    // bar and goes when they leave.
+    //
+    // Optional, because a listing that will never be ordered by distance
+    // -- the preview the edit form draws -- has no reason to carry it.
+    latitude?: number | null;
+    longitude?: number | null;
 };
 
 export type ListingOffer = {
@@ -64,6 +75,8 @@ export type LocationRow = {
     city: string | null;
     city_id: string | null;
     area_id: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
 };
 
 // A business can have several locations; its first one is the one shown.
@@ -75,6 +88,29 @@ export function placeOf(locations: LocationRow | LocationRow[] | null): ListingP
         areaId: location?.area_id ?? null,
         city: location?.city ?? null,
         cityId: location?.city_id ?? null,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
+    };
+}
+
+// Where the visitor said they are, for ordering by distance. Either a
+// point from their browser or a postcode they typed; nothing is kept.
+export type Near = { latitude: number; longitude: number };
+
+// Nearest first, and anything we have no coordinates for last -- behind
+// the furthest business rather than in front of the nearest, because a
+// listing with no postcode looked up yet is not nearby, it is unknown.
+export function byDistanceFrom<T>(near: Near, placeOfItem: (item: T) => ListingPlace) {
+    return (a: T, b: T) => {
+        const far = (item: T) => {
+            const place = placeOfItem(item);
+
+            return place.latitude == null || place.longitude == null
+                ? Number.POSITIVE_INFINITY
+                : distanceKm(near.latitude, near.longitude, place.latitude, place.longitude);
+        };
+
+        return far(a) - far(b);
     };
 }
 
@@ -82,10 +118,30 @@ export function placeOf(locations: LocationRow | LocationRow[] | null): ListingP
 // Filtering and sorting
 // ---------------------------------------------------------------------------
 
-export type OfferSort = "newest" | "ending-soon" | "popular";
+export type OfferSort = "newest" | "ending-soon" | "popular" | "nearest";
 
 export function parseOfferSort(value: string | undefined): OfferSort {
-    return value === "ending-soon" || value === "popular" ? value : "newest";
+    return value === "ending-soon" || value === "popular" || value === "nearest" ? value : "newest";
+}
+
+// "lat,lng" from the browser, or a postcode the visitor typed. Parsed
+// here; a postcode is looked up by the page, because that needs the
+// network and this file has none.
+export function parseNear(value: string | undefined): Near | { postcode: string } | null {
+    if (!value?.trim()) return null;
+
+    const point = value.trim().match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+
+    if (point) {
+        const latitude = Number(point[1]);
+        const longitude = Number(point[2]);
+
+        return latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+            ? { latitude, longitude }
+            : null;
+    }
+
+    return { postcode: value.trim() };
 }
 
 function matchesSearch(text: string, search: string) {
@@ -97,7 +153,7 @@ function matchesSearch(text: string, search: string) {
 export function filterOffers(
     offers: ListingOffer[],
     groups: CategoryGroup[],
-    { category, area, kind, search, sort = "newest" }: {
+    { category, area, kind, search, sort = "newest", near }: {
         category?: string;
         area?: string;
         // The ?type= slug, not the kind itself. One nobody recognises
@@ -106,6 +162,9 @@ export function filterOffers(
         kind?: string;
         search?: string;
         sort?: OfferSort;
+        // Where to measure from, for sort === "nearest". Without it that
+        // sort has nothing to do and falls back to newest.
+        near?: Near | null;
     },
 ) {
     const wanted = kindFromSlug(kind);
@@ -121,6 +180,10 @@ export function filterOffers(
                     search,
                 )),
     );
+
+    if (sort === "nearest" && near) {
+        return filtered.sort(byDistanceFrom(near, (offer) => offer.business));
+    }
 
     return filtered.sort((a, b) => {
         if (sort === "ending-soon") {
@@ -234,22 +297,31 @@ export function kindsFrom(offers: ListingOffer[]): ListingKind[] {
 export function isInArea(place: ListingPlace, area: ListingArea) {
     return area.id && place.areaId
         ? place.areaId === area.id
-        : place.area === area.name && place.cityId === area.cityId;
+        : placeKey(place.area) === placeKey(area.name) && place.cityId === area.cityId;
 }
 
 // Whether a listing is in the area the visitor picked. Areas are filtered by
 // name because that is what the address bar carries (?area=Clifton), which
 // only works once the listings have been narrowed to one city — so callers
 // showing every city send people to the city's own page first.
+//
+// Matched on place keys, so a hand-typed or hand-edited link works:
+// ?area=clifton and ?area=Clifton are the same request. An area that has
+// been renamed is resolved before this, by areaNameFor().
 export function inArea(place: ListingPlace, area: string | undefined) {
-    return !area || place.area === area;
+    return !area || placeKey(place.area) === placeKey(area);
 }
 
 // The live cities an area name belongs to. Used to send a bare
 // /offers?area=Clifton to the city that owns Clifton.
 export function citiesWithArea(places: ListingPlace[], area: string) {
-    return [...new Set(places.filter((place) => place.area === area).map((place) => place.cityId))]
-        .filter((cityId): cityId is string => cityId !== null);
+    const wanted = placeKey(area);
+
+    return [
+        ...new Set(
+            places.filter((place) => placeKey(place.area) === wanted).map((place) => place.cityId),
+        ),
+    ].filter((cityId): cityId is string => cityId !== null);
 }
 
 // Takes one listing from each city in turn, keeping each city's own order.

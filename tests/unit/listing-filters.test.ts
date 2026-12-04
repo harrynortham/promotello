@@ -5,18 +5,21 @@ import type { CategoryGroup } from "@/lib/categories";
 import {
     areaPhoto,
     areasFrom,
+    BUSINESS_PAGE_SIZE,
+    byDistanceFrom,
     categoryPageImage,
     citiesWithArea,
     filterBusinesses,
     filterOffers,
     inArea,
     interleaveByCity,
-    kindsFrom,
-    BUSINESS_PAGE_SIZE,
     isInArea,
+    kindsFrom,
     MAX_PAGES,
     PAGE_SIZE,
     pageOf,
+    parseNear,
+    parseOfferSort,
     type ListingBusiness,
     type ListingOffer,
     type ListingPlace,
@@ -392,4 +395,42 @@ test("a category page shows a subcategory's own picture, else its parent's", () 
         categoryPageImage({ slug: "things-to-do", image_url: "https://cdn.example/group.jpg" }),
         "https://cdn.example/group.jpg",
     );
+});
+
+// Ordering a listing by how near it is. The point comes from the address
+// bar -- "Use my location", or a postcode the visitor typed -- and nothing
+// about them is stored to work it out (docs/MULTI-CITY.md).
+test("a point in the address bar is read, and nonsense in it is not", () => {
+    assert.deepEqual(parseNear("51.4545,-2.5879"), { latitude: 51.4545, longitude: -2.5879 });
+    assert.deepEqual(parseNear("51.4545, -2.5879"), { latitude: 51.4545, longitude: -2.5879 });
+    // A postcode is handed back to be looked up, because that needs the
+    // network and this file has none.
+    assert.deepEqual(parseNear("BS7 8AA"), { postcode: "BS7 8AA" });
+    assert.equal(parseNear(undefined), null);
+    assert.equal(parseNear("   "), null);
+    // Off the planet, so not a point.
+    assert.equal(parseNear("91,0"), null);
+    assert.equal(parseNear("0,181"), null);
+});
+
+test("nearest first, and anything with no coordinates last", () => {
+    const bristol = { latitude: 51.4545, longitude: -2.5879 };
+    const items = [
+        { id: "far", place: { area: null, areaId: null, city: null, cityId: null, latitude: 53.8, longitude: -1.57 } },
+        { id: "unknown", place: { area: null, areaId: null, city: null, cityId: null, latitude: null, longitude: null } },
+        { id: "near", place: { area: null, areaId: null, city: null, cityId: null, latitude: 51.46, longitude: -2.59 } },
+    ];
+
+    const order = [...items].sort(byDistanceFrom(bristol, (item) => item.place)).map((item) => item.id);
+
+    // Behind the furthest rather than in front of the nearest: a business
+    // whose postcode has not been looked up yet is not nearby, it is
+    // unknown, and putting it first would be a guess dressed as an answer.
+    assert.deepEqual(order, ["near", "far", "unknown"]);
+});
+
+test("nearest is only an order when there is somewhere to measure from", () => {
+    assert.equal(parseOfferSort("nearest"), "nearest");
+    assert.equal(parseOfferSort("sideways"), "newest");
+    assert.equal(parseOfferSort(undefined), "newest");
 });

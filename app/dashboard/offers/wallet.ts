@@ -55,7 +55,9 @@ export async function getWallet(userId: string, id?: string): Promise<{ vouchers
                             address_line_2,
                             city,
                             region,
-                            postal_code
+                            postal_code,
+                            town_as_given,
+                            street_private
                         )
                     )
                 )

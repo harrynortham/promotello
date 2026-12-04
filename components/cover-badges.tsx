@@ -11,11 +11,14 @@ const pill =
     "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium shadow-sm backdrop-blur " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text";
 
-export function CoverBackLink({ href, label, city }: { href: string; label: string; city: string }) {
+export function CoverBackLink({ href, label, city }: { href: string; label: string; city?: string | null }) {
     return (
         <Link
             href={href}
-            aria-label={`Back to businesses in ${city}`}
+            // With no city this is every listing, and saying so beats
+            // "in your area", which tells a screen reader nothing and is
+            // the sentence docs/MULTI-CITY.md exists to stop.
+            aria-label={city ? `Back to businesses in ${city}` : "Back to all businesses"}
             className={`${pill} absolute left-3 top-3 z-10 bg-white/90 text-brand-ink ring-1 ring-brand-ink/10 hover:bg-white`}
         >
             <FiArrowLeft aria-hidden="true" className="size-4" />

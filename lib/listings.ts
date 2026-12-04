@@ -26,6 +26,9 @@ import { createPublicClient } from "@/utils/supabase/public";
 // lib/listing-filters.ts and re-exported here.
 export * from "@/lib/listing-filters";
 
+import { parseNear, type Near } from "@/lib/listing-filters";
+import { DEFAULT_COUNTRY, lookupPostcode } from "@/lib/places/index";
+
 function inCity(locations: LocationRow | LocationRow[] | null, cityId: string | undefined) {
     if (!cityId) return true;
     const rows = Array.isArray(locations) ? locations : locations ? [locations] : [];
@@ -57,7 +60,7 @@ export async function getLiveOffers(cityId?: string): Promise<ListingOffer[]> {
                 kind, redemption_count, max_redemptions,
                 businesses!inner (
                     id, slug, name, logo_url, is_sample, closed_at,
-                    business_locations ( region, city, city_id, area_id )
+                    business_locations ( region, city, city_id, area_id, latitude, longitude )
                 )
             `,
         )
@@ -118,7 +121,7 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
                 closed_at, approval_status,
                 business_handles ( handle, is_current ),
                 business_photos ( storage_path, sort_order, plan_paused_at ),
-                business_locations ( region, city, city_id, area_id ),
+                business_locations ( region, city, city_id, area_id, latitude, longitude ),
                 offers ( slug, title, discount, image_url, created_at )
             `,
         )
@@ -177,4 +180,22 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
                 : null,
         };
     });
+}
+
+// Where to measure "nearest" from, given what is in the address bar.
+//
+// Either a point the browser gave ("51.45,-2.58") or a postcode the
+// visitor typed, which is looked up the same way a business's is
+// (lib/places). Nothing about the visitor is stored either way: the point
+// is in the URL, and the only thing kept is the postcode's own answer,
+// which is about the postcode and not about them (20270507090000).
+export async function pointNear(value: string | undefined): Promise<Near | null> {
+    const asked = parseNear(value);
+
+    if (!asked) return null;
+    if ("latitude" in asked) return asked;
+
+    const answer = await lookupPostcode(DEFAULT_COUNTRY, asked.postcode);
+
+    return answer.ok ? { latitude: answer.lookup.latitude, longitude: answer.lookup.longitude } : null;
 }

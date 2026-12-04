@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { listPlaces } from "@/lib/places/names";
+import { placeKey } from "@/lib/places/similar";
 import { createPublicClient } from "@/utils/supabase/public";
 
 // The cities the customer pages show. Listing pages show every shown city
@@ -18,6 +19,10 @@ export type Place = City & {
     areas: string[];
     // Area name to its slug, for /explore/<city>/<area>.
     areaSlugs: Record<string, string>;
+    // An old area name, by place key, to what it is called now. A renamed
+    // or merged area keeps its links working: ?area=Larkhal still finds
+    // Larkhall (docs/MULTI-CITY.md).
+    areaWasCalled: Record<string, string>;
     latitude: number | null;
     longitude: number | null;
     // Old names and old slugs, so a renamed or merged place keeps its
@@ -35,7 +40,9 @@ export async function getLiveCities(): Promise<Place[]> {
 
     const { data } = await createPublicClient()
         .from("shown_cities")
-        .select("id, slug, name, latitude, longitude, aliases, slug_history, hero_image_url, feature_image_url, areas ( name, slug )")
+        .select(
+            "id, slug, name, latitude, longitude, aliases, slug_history, hero_image_url, feature_image_url, areas ( name, slug, aliases )",
+        )
         .order("name");
 
     return (data ?? []).map((city) => ({
@@ -46,6 +53,15 @@ export async function getLiveCities(): Promise<Place[]> {
             .map((area) => area.name)
             .sort((a, b) => a.localeCompare(b)),
         areaSlugs: Object.fromEntries((city.areas ?? []).map((area) => [area.name, area.slug])),
+        areaWasCalled: Object.fromEntries(
+            (city.areas ?? []).flatMap((area) =>
+                ((area.aliases ?? []) as string[]).flatMap((alias) => {
+                    const key = placeKey(alias);
+
+                    return key ? [[key, area.name] as const] : [];
+                }),
+            ),
+        ),
         latitude: city.latitude,
         longitude: city.longitude,
         aliases: city.aliases ?? [],
@@ -58,6 +74,17 @@ export async function getLiveCities(): Promise<Place[]> {
 export async function getLiveCity(slug: string): Promise<City | null> {
     const city = (await getLiveCities()).find((item) => item.slug === slug);
     return city ? { id: city.id, slug: city.slug, name: city.name } : null;
+}
+
+// What an area is called now, given any name it has ever answered to, or
+// null if this city has no such area. Case, spacing and punctuation are
+// not differences, so a link typed by hand still works.
+export function areaNameFor(place: Pick<Place, "areas" | "areaWasCalled">, typed: string | undefined) {
+    const key = placeKey(typed);
+
+    if (!key) return null;
+
+    return place.areas.find((name) => placeKey(name) === key) ?? place.areaWasCalled[key] ?? null;
 }
 
 // An area's own page, e.g. /explore/bristol/gloucester-road.

@@ -18,7 +18,7 @@ import { LocationSearch } from "@/components/location-search";
 import { SearchLauncher } from "@/components/search-launcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { absoluteUrl, jsonLd } from "@/lib/site";
-import { getLiveCities, placeIsOneCity, placeName, type City, type Place } from "@/lib/cities";
+import { areaNameFor, getLiveCities, placeIsOneCity, placeName, type City, type Place } from "@/lib/cities";
 import {
     areasFrom,
     byDirectoryOrder,
@@ -29,6 +29,8 @@ import {
     getCategories,
     getPublicBusinesses,
     pageOf,
+    pointNear,
+    byDistanceFrom,
 } from "@/lib/listings";
 
 // The business directory, for every live city (/businesses) or one
@@ -48,6 +50,10 @@ type SearchParams = {
     search?: string;
     category?: string;
     area?: string;
+    // Where to measure "nearest" from: "51.45,-2.58" from the browser, or
+    // a postcode the visitor typed. Nothing about them is stored -- it is
+    // in the address bar and gone when they leave.
+    near?: string;
     // How many businesses to render; see pageOf.
     show?: string;
 };
@@ -80,6 +86,19 @@ async function Directory({ city, searchParams }: ListingProps) {
         placeIsOneCity(city),
     ]);
 
+    // An area that has been renamed or merged keeps its old links working:
+    // the name in the address is resolved to what the area is called now
+    // and the address settles on it, so a shared ?area=Larkhal finds
+    // Larkhall (docs/MULTI-CITY.md).
+    if (params.area && city) {
+        const here = places.find((item) => item.id === city.id);
+        const now = here ? areaNameFor(here, params.area) : null;
+
+        if (now && now !== params.area) {
+            redirect(hrefWith(base, params, { area: now }));
+        }
+    }
+
     // An area belongs to one city. When this isn't the city that has it — a
     // shared link, or a city remembered from an earlier visit — send them to
     // the city that does, rather than showing them an empty list.
@@ -96,11 +115,17 @@ async function Directory({ city, searchParams }: ListingProps) {
         }
     }
 
-    const found = filterBusinesses(businesses, groups, params).sort(byDirectoryOrder);
+    // Nearest first when they have said where they are, and the
+    // directory's own order otherwise. A distance they asked for is an
+    // answer to their question, so nothing is interleaved over it.
+    const near = await pointNear(params.near);
+    const found = near
+        ? filterBusinesses(businesses, groups, params).sort(byDistanceFrom(near, (business) => business))
+        : filterBusinesses(businesses, groups, params).sort(byDirectoryOrder);
 
     // Across cities, one from each in turn, so the newest city doesn't take
     // the whole first screen.
-    const results = city ? found : interleaveByCity(found, (business) => business.cityId);
+    const results = city || near ? found : interleaveByCity(found, (business) => business.cityId);
 
     const areas = areasFrom(businesses);
     const hasFilters = Boolean(params.search || params.category || params.area);
@@ -292,7 +317,7 @@ async function DirectorySearch({ city, searchParams }: ListingProps) {
             // nothing: there is no dog yoga.
             placeholder="Bakery, barbers or yoga"
             label="Search businesses"
-            hidden={{ category: params.category, area: params.area }}
+            hidden={{ category: params.category, area: params.area, near: params.near }}
             size="lg"
         />
     );
