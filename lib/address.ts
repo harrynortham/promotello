@@ -1,23 +1,24 @@
 type AddressFields = {
     address_line_1?: string | null;
     address_line_2?: string | null;
+    // What the business typed. Since 20270513090000 this is always
+    // their own word for their town: the column holds what they wrote,
+    // whether or not anybody has sorted the name yet.
     city?: string | null;
     region?: string | null;
     postal_code?: string | null;
-    // The business's own word for its town, when that was not one of our
-    // cities. Their page shows what they said (docs/MULTI-CITY.md).
-    town_as_given?: string | null;
     // Mobile trades and businesses run from home. The street is still
     // held -- Promotello needs it, and a poster's small print uses it --
     // and never shown (20270508090000).
     street_private?: boolean | null;
 };
 
-// The town to show: their own word for it where they gave one, and the
-// city's name otherwise. A Kingswood café filed under South
-// Gloucestershire says Kingswood, because that is where it is.
+// The town to show, which is simply what they typed. A Kingswood café
+// filed under Bristol still says Kingswood, because that is where it
+// is; filing decides which listing it joins, never what its own page
+// says (docs/UK-WIDE-SORTING.md).
 export function townToShow(location: AddressFields | null | undefined) {
-    return location?.town_as_given?.trim() || location?.city?.trim() || null;
+    return location?.city?.trim() || null;
 }
 
 // Address lines in display order, skipping blanks and repeats, so a street

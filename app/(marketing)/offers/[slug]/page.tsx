@@ -89,7 +89,7 @@ export async function generateMetadata({
     const { data: offer } = await createPublicClient()
         .from("offers")
         .select(
-            "slug, title, discount, description, image_url, businesses!inner ( name, logo_url, is_sample, business_handles ( handle, is_current ), business_locations ( city, region, town_as_given ) )",
+            "slug, title, discount, description, image_url, businesses!inner ( name, logo_url, is_sample, business_handles ( handle, is_current ), business_locations ( city, region ) )",
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -187,7 +187,6 @@ async function OfferContent({ params }: OfferPageProps) {
                         city,
                         region,
                         postal_code,
-                        town_as_given,
                         street_private
                     )
                 )

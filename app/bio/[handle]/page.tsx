@@ -81,7 +81,6 @@ type BioBusiness = {
         region: string | null;
         postal_code: string | null;
         country_code: string | null;
-        town_as_given: string | null;
         street_private: boolean | null;
         time_zone: string | null;
     }[];
@@ -113,7 +112,7 @@ async function findByHandle(handle: string) {
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
                 business_locations (
                     address_line_1, address_line_2, city, region, postal_code, country_code,
-                    town_as_given, street_private, time_zone
+                    street_private, time_zone
                 )
             `,
         )
