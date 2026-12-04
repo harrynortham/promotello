@@ -14,7 +14,7 @@ import {
     isShown,
     type AdminArea,
     type AdminCity,
-    type SaysItsIn,
+    type TownNameHere,
 } from "@/lib/cities-admin";
 import { possibleDuplicates } from "@/lib/places/similar";
 import { createClient } from "@/utils/supabase/client";
@@ -22,18 +22,22 @@ import { createClient } from "@/utils/supabase/client";
 import { Confirm, usePreview } from "./confirm";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
-// One city (mockup 189).
+// One town or city (mockup 189).
 //
 // Everything here is optional, and nothing here can stop a business
-// signing up or going live. What it is for: the council's name is rarely
-// what people say, two councils are sometimes one city, and areas typed
-// by businesses pick up near-duplicates.
+// signing up or going live. What it is for: the names businesses type
+// have to go somewhere, a town is sometimes called two things, and
+// areas typed by businesses pick up near-duplicates.
+//
+// "Names that go here" is where a choice made on To sort gets changed,
+// which is what that page promises at the foot of it. There is no
+// council panel any more: a town is not made from a council, so there
+// is nothing to split out of one (docs/UK-WIDE-SORTING.md).
 //
 // Every change that moves anything shows how much first (mockup 190) and
 // is written to the audit log by the function that makes it
-// (20270510090000).
+// (20270510090000, 20270515090000).
 
-type Council = { district_code: string; district_name: string; businesses: number; leads: number };
 
 const when = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -88,9 +92,8 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
     const [city, setCity] = useState<AdminCity | null | "missing">(null);
     const [others, setOthers] = useState<AdminCity[]>([]);
-    const [councils, setCouncils] = useState<Council[]>([]);
     const [areas, setAreas] = useState<AdminArea[]>([]);
-    const [said, setSaid] = useState<SaysItsIn[]>([]);
+    const [names, setNames] = useState<TownNameHere[]>([]);
     const [problem, setProblem] = useState("");
     const [done, setDone] = useState("");
 
@@ -112,8 +115,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
                 city: AdminCity;
                 others: AdminCity[];
                 areas: AdminArea[];
-                said: SaysItsIn[];
-                councils: Council[];
+                names: TownNameHere[];
             };
 
         async function read(): Promise<Loaded> {
@@ -128,43 +130,16 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
             if (!found) return { missing: true };
 
-            const [areaRows, saidRows, districtRows] = await Promise.all([
+            const [areaRows, nameRows] = await Promise.all([
                 supabase.rpc("areas_for_admin", { for_city_id: found.id }),
-                supabase.rpc("says_its_in", { for_city_id: found.id }),
-                supabase
-                    .from("city_districts")
-                    .select("district_code, district_name")
-                    .eq("city_id", found.id)
-                    .order("district_name"),
+                supabase.rpc("town_names_for_city", { for_city_id: found.id }),
             ]);
-
-            // Each council's own numbers, for the split-out preview beside
-            // it: "4 businesses move" has to be there before anybody
-            // presses, not after.
-            const rows = (districtRows.data ?? []) as { district_code: string; district_name: string }[];
-            const counted = await Promise.all(
-                rows.map(async (row) => {
-                    const { data: preview } = await supabase
-                        .rpc("split_council_preview", {
-                            in_country: found.country,
-                            in_district_code: row.district_code,
-                        })
-                        .maybeSingle<{ businesses: number; leads: number }>();
-
-                    return {
-                        ...row,
-                        businesses: Number(preview?.businesses ?? 0),
-                        leads: Number(preview?.leads ?? 0),
-                    };
-                }),
-            );
 
             return {
                 city: found,
                 others: all.filter((row) => row.id !== found.id && row.country === found.country),
                 areas: (areaRows.data ?? []) as AdminArea[],
-                said: (saidRows.data ?? []) as SaysItsIn[],
-                councils: counted,
+                names: (nameRows.data ?? []) as TownNameHere[],
             };
         }
 
@@ -185,8 +160,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
             setCity(answer.city);
             setOthers(answer.others);
             setAreas(answer.areas);
-            setSaid(answer.said);
-            setCouncils(answer.councils);
+            setNames(answer.names);
         });
 
         return () => {
@@ -254,7 +228,6 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
                     promotello.com/offers/{city.slug} · {city.live_businesses} live{" "}
                     {city.live_businesses === 1 ? "business" : "businesses"} of {city.all_businesses} ·{" "}
                     {city.leads} {city.leads === 1 ? "lead" : "leads"}
-                    {Number(city.says_its_in) > 0 && <> · {city.says_its_in} say they&apos;re somewhere else</>}
                     {" · "}
                     {isShown(city)
                         ? "on the site"
@@ -308,8 +281,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
             )}
 
             <NameAndAddress city={city} onDone={run} />
-            <Councils city={city} councils={councils} others={others} onDone={run} />
-            <SaysItsInPanel city={city} said={said} onDone={run} />
+            <NamesThatGoHere city={city} names={names} others={others} onDone={run} />
             <Areas areas={areas} onDone={run} />
             <PhotosAndCentre city={city} onDone={run} />
 
@@ -407,289 +379,196 @@ function NameAndAddress({ city, onDone }: { city: AdminCity; onDone: Run }) {
     );
 }
 
-function Councils({
+// "Names that go here" (mockup 189): what businesses typed as their
+// town, and which of them somebody sorted into this one.
+//
+// This is where a choice gets changed, which is what the line at the
+// foot of To sort promises. Move sends the name to another town;
+// Unsort puts it back on the list and the businesses with it, because
+// a name nobody has sorted is exactly what To sort is for.
+//
+// The council is a column of its own because it is part of a name's
+// identity: Kingswood in South Gloucestershire and Kingswood in Surrey
+// are two names, sorted separately, and seeing them side by side is
+// how somebody tells which one they are looking at.
+function NamesThatGoHere({
     city,
-    councils,
+    names,
     others,
     onDone,
 }: {
     city: AdminCity;
-    councils: Council[];
+    names: TownNameHere[];
     others: AdminCity[];
     onDone: Run;
 }) {
     const supabase = createClient();
-    const [merging, setMerging] = useState(false);
-    const [from, setFrom] = useState("");
-    const [splitting, setSplitting] = useState<Council | null>(null);
-    const [working, setWorking] = useState(false);
-
-    const mergePreview = usePreview(merging && from ? from : null, async () => {
-        const { data } = await supabase
-            .rpc("merge_city_preview", { from_city_id: from, into_city_id: city.id })
-            .maybeSingle<{
-                businesses: number;
-                leads: number;
-                areas_joining: number;
-                areas_merging: number;
-                councils: number;
-                from_slug: string;
-            }>();
-
-        return data ?? null;
-    });
-
-    const source = others.find((row) => row.id === from);
-
-    return (
-        <Panel
-            title="Councils in this city"
-            describe="Every postcode in these councils comes here. Merge in another city to put two councils together."
-            action={
-                others.length > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setMerging(true)}>
-                        Merge in another city
-                    </Button>
-                )
-            }
-        >
-            <ul className="space-y-3">
-                {councils.map((council) => (
-                    <li
-                        key={council.district_code}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-ink/10 p-4"
-                    >
-                        <div>
-                            <p className="font-medium">{council.district_name}</p>
-                            <p className="text-sm text-brand-ink/65">
-                                {council.district_code} · {council.businesses}{" "}
-                                {council.businesses === 1 ? "business" : "businesses"} · {council.leads}{" "}
-                                {council.leads === 1 ? "lead" : "leads"}
-                            </p>
-                        </div>
-
-                        {councils.length > 1 ? (
-                            <Button type="button" variant="outline" size="sm" onClick={() => setSplitting(council)}>
-                                Split it out
-                            </Button>
-                        ) : (
-                            <p className="text-sm text-brand-ink/55">
-                                The only council here, so it can&apos;t be split out.
-                            </p>
-                        )}
-                    </li>
-                ))}
-            </ul>
-
-            <Confirm
-                open={merging}
-                title={source ? `Merge ${source.name} into ${city.name}?` : `Merge a city into ${city.name}`}
-                describe={
-                    source
-                        ? `Its council, areas, businesses and leads all move to ${city.name}, and ${source.name} goes.`
-                        : "Pick the city whose councils should come here."
-                }
-                confirmLabel={`Merge into ${city.name}`}
-                counts={
-                    !from
-                        ? []
-                        : mergePreview === null
-                            ? null
-                            : [
-                                { value: Number(mergePreview.businesses), label: "businesses move" },
-                                { value: Number(mergePreview.leads), label: "leads move" },
-                                {
-                                    value: `${Number(mergePreview.areas_joining)} / ${Number(mergePreview.areas_merging)}`,
-                                    label: "areas join / merge",
-                                },
-                            ]
-                }
-                footnote={
-                    from && mergePreview
-                        ? `Links to /offers/${mergePreview.from_slug} will go to ${city.name}, and ${source?.name} will still match what a business types.`
-                        : undefined
-                }
-                working={working}
-                onCancel={() => {
-                    setMerging(false);
-                    setFrom("");
-                }}
-                onConfirm={() => {
-                    if (!from) return;
-                    setWorking(true);
-                    void onDone(
-                        supabase.rpc("merge_city_into", { from_city_id: from, into_city_id: city.id }),
-                        `${source?.name} is part of ${city.name} now.`,
-                    )
-                        .then((ok) => {
-                            if (ok) {
-                                setMerging(false);
-                                setFrom("");
-                            }
-                        })
-                        .finally(() => setWorking(false));
-                }}
-            >
-                <div className="space-y-2">
-                    <Label htmlFor="merge-from">City to merge in</Label>
-                    <select
-                        id="merge-from"
-                        value={from}
-                        onChange={(event) => setFrom(event.target.value)}
-                        className="h-10 w-full rounded-md border border-brand-ink/15 bg-white px-2 text-sm"
-                    >
-                        <option value="">Choose a city</option>
-                        {others.map((option) => (
-                            <option key={option.id} value={option.id}>
-                                {option.name} ({option.all_businesses} businesses)
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </Confirm>
-
-            <Confirm
-                open={splitting !== null}
-                title={`Give ${splitting?.district_name} its own city?`}
-                describe={`Its businesses and leads leave ${city.name} and are filed under a new city named after the council.`}
-                confirmLabel="Split it out"
-                counts={
-                    splitting
-                        ? [
-                            { value: splitting.businesses, label: "businesses move" },
-                            { value: splitting.leads, label: "leads move" },
-                        ]
-                        : []
-                }
-                working={working}
-                onCancel={() => setSplitting(null)}
-                onConfirm={() => {
-                    if (!splitting) return;
-                    setWorking(true);
-                    void onDone(
-                        supabase.rpc("split_council_out", {
-                            in_country: city.country,
-                            in_district_code: splitting.district_code,
-                        }),
-                        `${splitting.district_name} has its own city now.`,
-                    )
-                        .then((ok) => {
-                            if (ok) setSplitting(null);
-                        })
-                        .finally(() => setWorking(false));
-                }}
-            />
-        </Panel>
-    );
-}
-
-function SaysItsInPanel({ city, said, onDone }: { city: AdminCity; said: SaysItsIn[]; onDone: Run }) {
-    const supabase = createClient();
+    const [moving, setMoving] = useState<TownNameHere | null>(null);
+    const [into, setInto] = useState("");
     const [working, setWorking] = useState("");
 
     return (
         <Panel
-            title="Says it's in"
-            describe="Businesses filed here by their postcode that typed a different town. Their page shows their own words until you choose."
+            title="Names that go here"
+            describe={`What businesses typed as their town, and you sorted into ${city.name}. Move one somewhere else, or unsort it to put it back on the list.`}
         >
-            {said.length === 0 ? (
-                <p className="text-sm text-brand-ink/65">
-                    Nobody here has typed a town of their own. Nothing to decide.
-                </p>
+            {names.length === 0 ? (
+                <Alert kind="info">
+                    <AlertTitle>No names yet</AlertTitle>
+
+                    <AlertDescription>
+                        Nothing files into {city.name} on its own. A name sorted here from{" "}
+                        <Link
+                            href="/admin/cities/to-sort"
+                            className="underline underline-offset-2"
+                        >
+                            To sort
+                        </Link>{" "}
+                        will show up here.
+                    </AlertDescription>
+                </Alert>
             ) : (
-                <ul className="space-y-4">
-                    {said.map((group) => (
-                        <li key={group.town} className="rounded-2xl border border-brand-ink/10 p-4">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-medium">
-                                    {group.businesses}{" "}
-                                    {Number(group.businesses) === 1 ? "business says" : "businesses say"}{" "}
-                                    {group.town}
-                                </p>
+                <div className="overflow-x-auto">
+                    <table className="w-full border-collapse">
+                        <thead className="text-left text-xs uppercase tracking-wide text-brand-ink/55">
+                            <tr>
+                                <th className="px-4 py-3 font-semibold">Typed</th>
+                                <th className="px-4 py-3 font-semibold">Council</th>
+                                <th className="px-4 py-3 font-semibold">Goes to</th>
+                                <th className="px-4 py-3 font-semibold">Businesses</th>
+                                <th className="px-4 py-3 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
 
-                                {group.is_already_an_area && (
-                                    <Badge className="bg-brand-ink/5 text-brand-ink/70">
-                                        {group.town} is already an area here
-                                    </Badge>
-                                )}
-                            </div>
-
-                            <ul className="mt-3 space-y-1 text-sm text-brand-ink/70">
-                                {(group.examples ?? []).map((example) => (
-                                    <li key={`${example.name}-${example.postcode}`}>
-                                        {example.name} · {example.postcode ?? "no postcode"} ·{" "}
-                                        {example.area ? `area given: ${example.area}` : "no area given"}
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <div className="mt-4 flex flex-wrap gap-2">
-                                <Button variant="ink"
-                                    type="button"
-                                    size="sm"
-                                    disabled={working === group.town}
-                                    onClick={() => {
-                                        setWorking(group.town);
-                                        void onDone(
-                                            supabase.rpc("make_town_an_area", {
-                                                for_city_id: city.id,
-                                                said: group.town,
-                                            }),
-                                            `${group.town} is an area of ${city.name} now.`,
-                                        ).finally(() => setWorking(""));
-                                    }}
+                        <tbody>
+                            {names.map((name) => (
+                                <tr
+                                    key={`${name.name_key}::${name.district_code}`}
+                                    className="border-t border-brand-ink/10 text-sm"
                                 >
-                                    Make {group.town} their area
-                                </Button>
+                                    <td className="px-4 py-3">
+                                        <span className="font-medium">{name.example_name}</span>
 
-                                {/* Only when everybody here says the same:
-                                    renaming a city after what one business
-                                    out of seven calls it is how a city
-                                    gets the wrong name. */}
-                                {group.every_business_here && (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        disabled={working === group.town}
-                                        onClick={() => {
-                                            setWorking(group.town);
-                                            void onDone(
-                                                supabase.rpc("rename_city", {
-                                                    for_city_id: city.id,
-                                                    new_name: group.town,
-                                                    new_slug: null,
-                                                }),
-                                                `This city is called ${group.town} now.`,
-                                            ).finally(() => setWorking(""));
-                                        }}
-                                    >
-                                        Rename this city to {group.town}
-                                    </Button>
-                                )}
+                                        {name.variants.length > 0 && (
+                                            <span className="block text-brand-ink/55">
+                                                also{" "}
+                                                {name.variants
+                                                    .map((one) => `\u201c${one}\u201d`)
+                                                    .join(", ")}
+                                            </span>
+                                        )}
+                                    </td>
 
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={working === group.town}
-                                    onClick={() => {
-                                        setWorking(group.town);
-                                        void onDone(
-                                            supabase.rpc("keep_town_as_given", {
-                                                for_city_id: city.id,
-                                                said: group.town,
-                                            }),
-                                            `They keep showing ${group.town}, and this group is off the list.`,
-                                        ).finally(() => setWorking(""));
-                                    }}
-                                >
-                                    Leave it
-                                </Button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                                    <td className="px-4 py-3 text-brand-ink/70">
+                                        {name.district_name}
+                                    </td>
+
+                                    <td className="px-4 py-3 text-brand-ink/70">
+                                        {city.name}
+                                        {name.area_name && `, area ${name.area_name}`}
+                                    </td>
+
+                                    <td className="px-4 py-3 text-brand-ink/70">
+                                        {name.businesses}
+                                    </td>
+
+                                    <td className="px-4 py-3">
+                                        <span className="flex flex-wrap gap-2">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    setMoving(name);
+                                                    setInto("");
+                                                }}
+                                            >
+                                                Move
+                                            </Button>
+
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="quiet"
+                                                disabled={working === name.name_key}
+                                                onClick={() => {
+                                                    setWorking(name.name_key);
+                                                    void onDone(
+                                                        supabase.rpc("unsort_town_name", {
+                                                            in_country: name.country,
+                                                            in_name_key: name.name_key,
+                                                            in_district_code: name.district_code,
+                                                        }),
+                                                        `\u201c${name.example_name}\u201d is back on the list to sort.`,
+                                                    ).finally(() => setWorking(""));
+                                                }}
+                                            >
+                                                Unsort
+                                            </Button>
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {moving && (
+                <div className="mt-4 flex flex-wrap items-end gap-3 rounded-[14px] bg-brand-paper p-4">
+                    <span className="flex flex-col gap-1">
+                        <Label htmlFor="move-into">
+                            Move \u201c{moving.example_name}\u201d to
+                        </Label>
+
+                        <select
+                            id="move-into"
+                            value={into}
+                            onChange={(event) => setInto(event.target.value)}
+                            className="min-h-11 rounded-[12px] border border-brand-ink/20 bg-white px-3 text-[15px]"
+                        >
+                            <option value="">Choose a town or city</option>
+                            {others.map((one) => (
+                                <option key={one.id} value={one.id}>
+                                    {one.name}
+                                </option>
+                            ))}
+                        </select>
+                    </span>
+
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="ink"
+                        disabled={!into || working === moving.name_key}
+                        onClick={() => {
+                            setWorking(moving.name_key);
+                            void onDone(
+                                supabase.rpc("move_town_name", {
+                                    in_country: moving.country,
+                                    in_name_key: moving.name_key,
+                                    in_district_code: moving.district_code,
+                                    in_city_id: into,
+                                    in_area_id: null,
+                                }),
+                                `\u201c${moving.example_name}\u201d goes somewhere else now, and its businesses with it.`,
+                            )
+                                .then(() => setMoving(null))
+                                .finally(() => setWorking(""));
+                        }}
+                    >
+                        Move it
+                    </Button>
+
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="quiet"
+                        onClick={() => setMoving(null)}
+                    >
+                        Cancel
+                    </Button>
+                </div>
             )}
         </Panel>
     );

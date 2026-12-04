@@ -137,7 +137,9 @@ export async function catchUpOnPostcodes() {
     // waiting on a lookup that an earlier run already wrote.
     const [filedLocations, filedLeads] = await Promise.all([
         supabase.rpc("refile_locations", { unfiled_only: true }),
-        supabase.rpc("refile_leads", { unfiled_only: true }),
+        // No flag: a lead is filed by its council or not at all, so
+        // there is nothing to skip (20270516090000).
+        supabase.rpc("refile_leads"),
     ]);
 
     return {

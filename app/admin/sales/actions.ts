@@ -20,7 +20,8 @@ import { brandedEmail, sendEmails } from "@/lib/email";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { compare, postcodeFrom, splitAddress } from "@/lib/lead-enrichment";
 import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
-import { suggestAddress } from "@/lib/places/suggest-address";
+import { lookupPostcode } from "@/lib/places/index";
+import { realPlaceName } from "@/lib/places/gb";
 import { socialUrl } from "@/lib/social-links";
 import { STAGE_LABELS } from "@/lib/sales-pipeline";
 import { checkCompaniesHouse, findContactDetails, findOpeningHours } from "@/lib/lead-jobs";
@@ -1007,20 +1008,28 @@ export async function createPreviewFromLead(
         return { error: `The lead still needs ${missing.join(", ")}. Add it on the lead and try again.` };
     }
 
-    // The town and the area come from the postcode, not from the lead: a
-    // lead has no town of its own to type, and the council the postcode is
-    // in is the city it would be filed under anyway (20270508090000). The
-    // same answer the address form fills itself in with, so the business
-    // claiming this preview sees what we saw.
-    const where = await suggestAddress(DEFAULT_COUNTRY, lead.postcode!);
+    // A lead has no town of its own: nobody typed one, because nobody
+    // has filled the form in yet. So the postcode's own place name
+    // stands in -- its built-up area where it has one, else its
+    // council -- and the business can change it when it claims the
+    // page, exactly as it would have typed it in the first place.
+    //
+    // That name then goes on To sort like any other
+    // (docs/UK-WIDE-SORTING.md). Nothing here files anything, and the
+    // preview page works either way.
+    const look = await lookupPostcode(DEFAULT_COUNTRY, lead.postcode!);
 
-    if (!where.filled) {
+    if (!look.ok) {
         return {
-            error: where.isError
-                ? where.message
-                : "That postcode could not be looked up just now. Try again in a minute.",
+            error:
+                look.reason === "invalid"
+                    ? "That postcode doesn't look like a postcode."
+                    : "That postcode could not be looked up just now. Try again in a minute.",
         };
     }
+
+    const town =
+        realPlaceName(look.lookup.builtUpArea) ?? realPlaceName(look.lookup.districtName);
 
     const sampleOffer = text(formData, "sampleOffer");
     const sampleReward = text(formData, "sampleReward");
@@ -1039,8 +1048,8 @@ export async function createPreviewFromLead(
         location_name: "Main location",
         location_address_line_1: lead.address_line_1,
         location_address_line_2: lead.address_line_2,
-        location_city: where.town,
-        location_region: where.area,
+        location_city: town,
+        location_region: null,
         location_postal_code: lead.postcode,
         location_country_code: "GB",
     });

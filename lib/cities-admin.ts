@@ -12,7 +12,10 @@ export type AdminCity = {
     name: string;
     slug: string;
     aliases: string[];
-    councils: string[];
+    // The sorted names that file a business here, which is what the
+    // list's own column shows (mockup 188). A town with none is one
+    // nobody has sorted a name into yet.
+    names_here: string[];
     hidden: boolean;
     hidden_reason: string | null;
     reviewed_at: string | null;
@@ -26,7 +29,6 @@ export type AdminCity = {
     leads: number;
     areas: number;
     new_areas: number;
-    says_its_in: number;
 };
 
 export type AdminArea = {
@@ -40,27 +42,43 @@ export type AdminArea = {
     leads: number;
 };
 
-export type SaysItsIn = {
-    town: string;
+export type TownNameHere = {
+    country: string;
+    name_key: string;
+    example_name: string;
+    variants: string[];
+    district_code: string;
+    district_name: string;
+    area_id: string | null;
+    area_name: string | null;
     businesses: number;
-    is_already_an_area: boolean;
-    every_business_here: boolean;
-    examples: { name: string; postcode: string | null; area: string | null }[];
+    sorted_at: string;
 };
 
-// The five things the postcode check can say (mockup 190). The first four
-// come from the database; "unavailable" is the lookup itself not running,
-// which the page knows about and the database cannot.
+// The five things the postcode check can say (mockup 190). The first
+// four come from the database; "unavailable" is the lookup itself not
+// running, which the page knows about and the database cannot.
+//
+// "nothing_sorted" is not an empty "found": a postcode whose council
+// has no sorted names yet is the ordinary state of most of the
+// country, and the page says what happens next rather than showing a
+// blank.
+export type SortedNameNearby = {
+    typed: string;
+    city_name: string;
+    city_slug: string;
+    area_name: string | null;
+    businesses: number;
+};
+
 export type PostcodeCheck = {
-    outcome: "found" | "would_make_a_city" | "not_found" | "unsupported" | "unavailable";
-    city_id: string | null;
-    city_slug: string | null;
-    city_name: string | null;
+    outcome: "found" | "nothing_sorted" | "not_found" | "unsupported" | "unavailable";
+    built_up_area: string | null;
+    travel_to_work_area: string | null;
     district_code: string | null;
     district_name: string | null;
-    area_name: string | null;
     sector: string | null;
-    businesses_in_sector: number | null;
+    names: SortedNameNearby[] | null;
     unsupported_place: string | null;
 };
 
@@ -83,9 +101,9 @@ export function filterCities(cities: AdminCity[], filter: CityFilter, search: st
 
         if (!wanted) return true;
 
-        // Its old names too, because searching for the council's name is
-        // how somebody finds a city they renamed last week.
-        return [city.name, ...city.aliases, ...city.councils].some((name) =>
+        // Its old names and the names sorted into it, because typing
+        // "Kingswood" is how somebody finds the town it files into.
+        return [city.name, ...city.aliases, ...city.names_here].some((name) =>
             name.toLowerCase().includes(wanted),
         );
     });
