@@ -1,3 +1,5 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // The sums behind "How it's going"
 // (docs/restyle/mockups/69-dashboard-analytics.html).
 //
@@ -28,7 +30,7 @@ export function periodFrom(given: string | undefined): PeriodId {
 
 // A day in London, as YYYY-MM-DD. The business's week, not UTC's.
 export function londonDay(at: Date): string {
-    return at.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+    return at.toLocaleDateString("en-CA", { timeZone: DEFAULT_TIME_ZONE });
 }
 
 function minusDays(day: string, n: number): string {

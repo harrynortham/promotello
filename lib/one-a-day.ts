@@ -1,3 +1,5 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // One message a day from any business.
 //
 // Six of the eight are nudges: us asking somebody to come in. Getting
@@ -19,7 +21,7 @@ export function londonDay(at: Date | string) {
     const when = typeof at === "string" ? new Date(at) : at;
 
     // en-CA gives YYYY-MM-DD, which sorts and compares as a string.
-    return when.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+    return when.toLocaleDateString("en-CA", { timeZone: DEFAULT_TIME_ZONE });
 }
 
 export type Nudge<T> = {

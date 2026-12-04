@@ -2,6 +2,7 @@ import { rewardWording } from "@/lib/stamp-card-design";
 import Link from "next/link";
 
 import { StampCard } from "@/components/stamp-card";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The stamp card page, as mockup 94 draws it: the card on offer
 // with its numbers, then the ones still being finished, then the
@@ -61,8 +62,8 @@ function stoppedWhen(at: string | null): string {
     // Recently stopped is a date; long ago is just the month, which
     // is all anybody remembers of it.
     return months < 2
-        ? `Stopped ${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" })}`
-        : `Stopped in ${when.toLocaleDateString("en-GB", { month: "long", timeZone: "Europe/London" })}`;
+        ? `Stopped ${when.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE })}`
+        : `Stopped in ${when.toLocaleDateString("en-GB", { month: "long", timeZone: DEFAULT_TIME_ZONE })}`;
 }
 
 export function CardsAtAGlance({

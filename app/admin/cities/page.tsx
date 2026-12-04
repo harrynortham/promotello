@@ -20,6 +20,7 @@ import {
 import { createClient } from "@/utils/supabase/client";
 
 import { PostcodeCheckPanel } from "./postcode-check";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Cities and areas (mockup 188).
 //
@@ -41,7 +42,7 @@ const sorts: { id: CitySort; label: string }[] = [
     { id: "name", label: "A to Z" },
 ];
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: DEFAULT_TIME_ZONE });
 
 function madeOn(iso: string) {
     const made = new Date(iso);

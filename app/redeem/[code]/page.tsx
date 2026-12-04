@@ -13,6 +13,7 @@ import { createClient } from "@/utils/supabase/server";
 import { markVoucherUsed } from "./actions";
 import { GiftVoucher, type StaffGift } from "./gift-voucher";
 import { VoucherUsed } from "./voucher-used";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export const metadata: Metadata = {
     title: "Redeem a voucher",
@@ -51,7 +52,7 @@ function formatDateTime(value: string) {
         month: "short",
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(value));
 }
 

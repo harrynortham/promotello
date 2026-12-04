@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The moment the thing works.
 //
@@ -62,7 +63,7 @@ export function VoucherUsed({
     const when = new Intl.DateTimeFormat("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(usedAt));
 
     return (

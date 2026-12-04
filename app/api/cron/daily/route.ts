@@ -16,6 +16,7 @@ import { flagLeadsDueToday } from "@/lib/sales-due";
 import { catchUpOnPostcodes } from "@/lib/places/catch-up";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { deleteOldNotifications } from "@/lib/notify";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Daily job (see vercel.json). Vercel sends CRON_SECRET as a bearer token.
 export async function GET(request: Request) {
@@ -101,7 +102,7 @@ export async function GET(request: Request) {
     });
 
     // Monthly value reports go out on the 1st (UK date).
-    const ukDay = Number(new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "Europe/London" }).format(new Date()));
+    const ukDay = Number(new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: DEFAULT_TIME_ZONE }).format(new Date()));
     const reports = ukDay === 1 ? await sendMonthlyReports() : null;
 
     return Response.json({

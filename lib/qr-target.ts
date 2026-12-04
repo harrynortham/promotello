@@ -1,3 +1,5 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // What a QR code opens, and whether that thing is still there.
 //
 // A code is printed once and then lives in a window for months, so the
@@ -154,5 +156,5 @@ export function needsAttention(target: QrTarget, scans: number) {
 }
 
 export function todayInUk(now = new Date()) {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(now);
+    return new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(now);
 }

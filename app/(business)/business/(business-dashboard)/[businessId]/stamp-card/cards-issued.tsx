@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // "Stamp cards issued" (mockup 152): every card a customer is carrying
 // and how far along it is, paged.
@@ -23,7 +24,7 @@ export type IssuedCard = {
 const JOINED = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
-    timeZone: "Europe/London",
+    timeZone: DEFAULT_TIME_ZONE,
 });
 
 // 10px, 3px apart, lime when collected and #3A3731 when not. Capped so

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // day_of_week is 0 for Sunday, as in Postgres. The week is shown Monday first.
 export const WEEK = [
@@ -85,9 +86,19 @@ export function formatHour(value: string) {
 //
 // A day that runs past midnight closes the next morning, so a bar open
 // until 1am is open at half past midnight rather than shut all day.
-export function openingLabel(rows: HoursRow[], now = new Date()): string {
+//
+// The time zone is the business's own: "Open till 5" is a fact about
+// where they are, and a shop's hours have never been in the reader's
+// time zone. It defaults to ours, which is right for every business in
+// Great Britain and is also what a location saved before its postcode
+// was looked up has (lib/time-zone.ts).
+export function openingLabel(
+    rows: HoursRow[],
+    now = new Date(),
+    timeZone = DEFAULT_TIME_ZONE,
+): string {
     const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/London",
+        timeZone,
         weekday: "short",
         hour: "2-digit",
         minute: "2-digit",

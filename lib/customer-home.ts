@@ -1,3 +1,5 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // The words at the top of the customer area's home page.
 //
 // Mockups 75 and 81 draw one case -- "Morning, Priya." over "One
@@ -6,7 +8,7 @@
 // They are here rather than in the page because they are the kind of
 // sentence that is easier to read as a list than to find inside JSX.
 
-export function timeOfDay(now: Date, timeZone = "Europe/London") {
+export function timeOfDay(now: Date, timeZone = DEFAULT_TIME_ZONE) {
     const hour = Number(
         new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone }).format(now),
     );

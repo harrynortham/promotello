@@ -7,6 +7,7 @@ import { todayInUk } from "@/lib/qr-target";
 import { pointQrCode } from "../../actions";
 import { PosterActionLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Mockup 103. The poster stays where it is; only what opens changes.
 
@@ -232,11 +233,11 @@ async function PointItPage({ params }: PageProps) {
 
 function whenOffer(offer: { expires_at: string | null; starts_at: string | null }, today: string) {
     if (offer.starts_at && offer.starts_at > today) {
-        return `Starts ${new Date(offer.starts_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" })}`;
+        return `Starts ${new Date(offer.starts_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE })}`;
     }
 
     if (offer.expires_at) {
-        return `Live until ${new Date(offer.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" })}`;
+        return `Live until ${new Date(offer.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE })}`;
     }
 
     return "Live now";

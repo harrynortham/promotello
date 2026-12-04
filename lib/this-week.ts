@@ -9,12 +9,13 @@
 // first hour of trade on a Monday in June.
 
 import { londonDay, mondayOf } from "@/lib/how-its-going";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export function weekStarted(now: Date = new Date()): Date {
     const midnight = new Date(`${mondayOf(londonDay(now))}T00:00:00Z`);
 
     // What London was on that morning, applied backwards.
-    const asLondon = new Date(midnight.toLocaleString("en-US", { timeZone: "Europe/London" }));
+    const asLondon = new Date(midnight.toLocaleString("en-US", { timeZone: DEFAULT_TIME_ZONE }));
     const asUtc = new Date(midnight.toLocaleString("en-US", { timeZone: "UTC" }));
 
     return new Date(midnight.getTime() + (asUtc.getTime() - asLondon.getTime()));

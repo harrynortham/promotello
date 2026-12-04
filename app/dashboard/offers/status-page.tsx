@@ -14,6 +14,7 @@ import {
 import { WalletError } from "./voucher-list";
 import type { StatusFilter } from "./voucher-status";
 import { getGroupedWallet } from "./wallet";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The Used and Ran out lists. Mockup 77 only draws Ready, so these
 // are the same tickets in the spent style it uses for the one offer
@@ -22,7 +23,7 @@ import { getGroupedWallet } from "./wallet";
 const WHEN = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
-    timeZone: "Europe/London",
+    timeZone: DEFAULT_TIME_ZONE,
 });
 
 const COPY: Record<StatusFilter, { subtitle: string; empty: string; line: string }> = {

@@ -20,6 +20,7 @@ import { possibleDuplicates } from "@/lib/places/similar";
 import { createClient } from "@/utils/supabase/client";
 
 import { Confirm, usePreview } from "./confirm";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // One city (mockup 189).
 //
@@ -37,7 +38,7 @@ type Council = { district_code: string; district_name: string; businesses: numbe
 const when = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
-    timeZone: "Europe/London",
+    timeZone: DEFAULT_TIME_ZONE,
 });
 
 function Panel({

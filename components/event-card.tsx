@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FiCalendar, FiMapPin } from "react-icons/fi";
 
 import { formatEventTime } from "@/lib/uk-time";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export type EventSummary = {
     id: string;
@@ -16,8 +17,8 @@ export type EventSummary = {
 };
 
 export function EventCard({ event }: { event: EventSummary }) {
-    const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "Europe/London" }).format(new Date(event.starts_at));
-    const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "Europe/London" }).format(new Date(event.starts_at));
+    const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: DEFAULT_TIME_ZONE }).format(new Date(event.starts_at));
+    const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: DEFAULT_TIME_ZONE }).format(new Date(event.starts_at));
 
     return (
         <article className="flex gap-4 rounded-2xl border border-brand-ink/10 bg-white p-5">

@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/server";
 import { setFeedbackStatus } from "./actions";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 type FeedbackRow = {
     id: string;
@@ -44,7 +45,7 @@ function formatDate(value: string) {
         month: "short",
         hour: "numeric",
         minute: "2-digit",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(value));
 }
 

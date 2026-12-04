@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { monthlyRecurringRevenue } from "@/lib/admin-revenue";
 import { createClient } from "@/utils/supabase/server";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 type Change = { current: number; previous: number };
 
@@ -178,7 +179,7 @@ async function OverviewContent() {
                 </div>
                 <p className="text-xs text-brand-ink/65">
                     Updated{" "}
-                    {new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "Europe/London" }).format(
+                    {new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: DEFAULT_TIME_ZONE }).format(
                         new Date(metrics.generated_at),
                     )}
                 </p>

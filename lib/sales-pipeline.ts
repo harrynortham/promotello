@@ -1,3 +1,5 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // The stages a lead moves through, in order, and what each one means.
 // Kept apart from the pages so the board, the lead record and the daily
 // job all agree on one list (tests/unit/sales-pipeline.test.ts).
@@ -99,7 +101,7 @@ export function dueDate(from: string, days: number) {
 // runs on UTC, so the same instant would be two different dates
 // depending on where the page rendered. Every business on here is in
 // the UK, and London is the day they mean.
-const UK = "Europe/London";
+const UK = DEFAULT_TIME_ZONE;
 
 function ukDate(at: Date) {
     // en-CA for YYYY-MM-DD, which subtracts cleanly.

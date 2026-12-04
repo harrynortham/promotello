@@ -1,8 +1,10 @@
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 // UK local dates and times (Europe/London, so GMT or BST).
 
 function londonOffsetMinutes(at: Date) {
     const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
         timeZoneName: "shortOffset",
     }).formatToParts(at);
     const name = parts.find((part) => part.type === "timeZoneName")?.value ?? "GMT";
@@ -23,7 +25,7 @@ export function ukLocalToIso(date: string, time: string) {
 export function isoToUkLocal(iso: string) {
     const parts = Object.fromEntries(
         new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Europe/London",
+            timeZone: DEFAULT_TIME_ZONE,
             year: "numeric",
             month: "2-digit",
             day: "2-digit",
@@ -43,10 +45,10 @@ export function formatEventTime(startsAt: string, endsAt: string | null) {
         weekday: "short",
         day: "numeric",
         month: "short",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(startsAt));
     const time = (iso: string) =>
-        new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Europe/London" })
+        new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: DEFAULT_TIME_ZONE })
             .format(new Date(iso))
             .replace(":00", "")
             .replace(" ", "");
@@ -67,13 +69,13 @@ export function ukDate(iso: string, now = new Date()) {
     if (Number.isNaN(then.getTime())) return "";
 
     const ukYear = (at: Date) =>
-        new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(at).slice(0, 4);
+        new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(at).slice(0, 4);
 
     return new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
         month: "short",
         year: ukYear(now) === ukYear(then) ? undefined : "numeric",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(then);
 }
 
@@ -97,7 +99,7 @@ export function timeAgo(iso: string, now = new Date()) {
     // rather than 24-hour blocks so "Yesterday" lands on the day a
     // person would call yesterday whatever time they read it.
     const ukDay = (at: Date) =>
-        new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(at);
+        new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(at);
     const days = Math.round(
         (Date.parse(`${ukDay(now)}T00:00:00Z`) - Date.parse(`${ukDay(then)}T00:00:00Z`)) / 86_400_000,
     );
@@ -109,6 +111,6 @@ export function timeAgo(iso: string, now = new Date()) {
         day: "numeric",
         month: "short",
         year: ukDay(now).slice(0, 4) === ukDay(then).slice(0, 4) ? undefined : "numeric",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(then);
 }

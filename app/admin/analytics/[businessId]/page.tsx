@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { stepLabel } from "@/lib/funnel";
 import { createClient } from "@/utils/supabase/server";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export const metadata = { title: "A business's journey" };
 
@@ -26,7 +27,7 @@ function when(value: string) {
         month: "short",
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(value));
 }
 

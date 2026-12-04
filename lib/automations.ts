@@ -4,6 +4,7 @@ import { absoluteUrl } from "@/lib/site";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { voucherIssued } from "@/lib/notifications";
 import { notifyUsers } from "@/lib/notify";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export type AutomationKind =
     | "card_welcome"
@@ -215,7 +216,7 @@ export function automationEmail(voucher: IssuedVoucher): Email {
     const until = new Date(voucher.expires_at).toLocaleDateString("en-GB", {
         day: "numeric",
         month: "long",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     });
     const unsubscribeUrl = absoluteUrl(`/unsubscribe/${voucher.unsubscribe_token}`);
 

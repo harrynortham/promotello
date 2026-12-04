@@ -5,6 +5,7 @@ import { absoluteUrl } from "@/lib/site";
 import { businessPath } from "@/lib/slugs";
 import { SIGNED_BY } from "@/lib/email-signature";
 import { bioClaimLink, previewLink } from "@/lib/previews";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // What a preview looks like wherever it is listed or opened.
 // Who to write to, the email and the Instagram handle all used to be
@@ -195,7 +196,7 @@ export const nextStatuses: Record<string, { value: string; label: string }[]> = 
 };
 
 export function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }).format(
+    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: DEFAULT_TIME_ZONE }).format(
         new Date(value),
     );
 }

@@ -15,6 +15,7 @@ import {
 } from "./offer-parts";
 import { WalletError } from "./voucher-list";
 import { getGroupedWallet } from "./wallet";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export const metadata: Metadata = {
     title: "Your offers",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 const ENDED = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
-    timeZone: "Europe/London",
+    timeZone: DEFAULT_TIME_ZONE,
 });
 
 export function chipsFor(

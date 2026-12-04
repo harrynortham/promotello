@@ -1,4 +1,5 @@
 import { csvCell } from "@/lib/csv";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The words the Customers page puts round the numbers
 // (docs/restyle/mockups/68-dashboard-customers.html).
@@ -21,7 +22,7 @@ export function filterFrom(given: string | undefined): Filter {
     return filters.some((f) => f.id === given) ? (given as Filter) : "everyone";
 }
 
-const LONDON = "Europe/London";
+const LONDON = DEFAULT_TIME_ZONE;
 
 function dayIn(at: Date): string {
     return at.toLocaleDateString("en-CA", { timeZone: LONDON });

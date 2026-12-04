@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // A trial that took no card ends by stopping rather than by charging
 // (billing/actions.ts sets missing_payment_method: "cancel"). So the one
@@ -40,7 +41,7 @@ export function TrialNeedsACard({
     const ends = new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
         month: "long",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(trialEnd));
 
     return (
