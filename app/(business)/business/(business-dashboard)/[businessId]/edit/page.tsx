@@ -38,8 +38,7 @@ async function EditBusinessContent({ params }: PageProps) {
         notFound();
     }
 
-    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
-    const cities = await getCityOptions({ includeNotLive: isAdmin === true });
+    const cities = await getCityOptions();
 
     return <EditBusinessForm businessId={businessId} cities={cities} />;
 }

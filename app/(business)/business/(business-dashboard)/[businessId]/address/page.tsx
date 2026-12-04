@@ -32,7 +32,7 @@ async function AddressContent({ params }: PageProps) {
         redirect("/login");
     }
 
-    const [{ data: membership }, { data: business }, { data: location }, { data: isAdmin }] =
+    const [{ data: membership }, { data: business }, { data: location }] =
         await Promise.all([
             supabase
                 .from("business_members")
@@ -48,7 +48,6 @@ async function AddressContent({ params }: PageProps) {
                 .order("created_at", { ascending: true })
                 .limit(1)
                 .maybeSingle(),
-            supabase.rpc("is_platform_admin"),
         ]);
 
     if (!membership || !["owner", "admin"].includes(membership.role) || !business) {
@@ -56,7 +55,7 @@ async function AddressContent({ params }: PageProps) {
     }
 
     // A platform admin builds previews in cities that aren't live yet.
-    const cities = await getCityOptions({ includeNotLive: isAdmin === true });
+    const cities = await getCityOptions();
 
     return (
         <AddressForm

@@ -67,14 +67,11 @@ export function LocationFields({
         // react-hook-form forms check it with Zod instead.
         if (fields) return;
 
+        // Whether it is a postcode, and nothing about where it is: the
+        // postcode decides the town rather than having to agree with it
+        // (20270508090000).
         const postcode = normalisePostcode(DEFAULT_COUNTRY, input.value);
-        const message = !input.value.trim()
-            ? ""
-            : !postcode
-                ? "Enter a full postcode, like BS7 8AA."
-                : city && !city.postcodeDistricts.includes(postcode.split(" ")[0])
-                    ? `That postcode isn't in ${city.name}.`
-                    : "";
+        const message = !input.value.trim() || postcode ? "" : "Enter a full postcode, like BS7 8AA.";
 
         input.setCustomValidity(message);
         setPostcodeError(message);

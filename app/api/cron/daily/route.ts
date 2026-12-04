@@ -13,6 +13,7 @@ import { submitRecentPosts } from "@/lib/indexnow";
 import { sendMonthlyReports } from "@/lib/monthly-report";
 import { retryOfferAnnouncements } from "@/lib/new-offer-email";
 import { flagLeadsDueToday } from "@/lib/sales-due";
+import { catchUpOnPostcodes } from "@/lib/places/catch-up";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { deleteOldNotifications } from "@/lib/notify";
 
@@ -91,6 +92,14 @@ export async function GET(request: Request) {
     );
     const indexNow = await submitRecentPosts().catch(() => ({ submitted: 0 }));
 
+    // The locations and leads still waiting on a postcode lookup, because
+    // the service was down when they saved or their postcode was too new
+    // for it. Logged rather than thrown, like the rest of this run.
+    const postcodes = await catchUpOnPostcodes().catch((error) => {
+        console.error("Catching up on postcodes failed", error);
+        return null;
+    });
+
     // Monthly value reports go out on the 1st (UK date).
     const ukDay = Number(new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "Europe/London" }).format(new Date()));
     const reports = ukDay === 1 ? await sendMonthlyReports() : null;
@@ -112,6 +121,7 @@ export async function GET(request: Request) {
         oldNotifications,
         clearedFromGoogle,
         indexNow,
+        postcodes,
         reports,
     });
 }

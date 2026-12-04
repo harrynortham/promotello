@@ -89,7 +89,6 @@ async function SetupContent({ params, searchParams }: PageProps) {
         { count: offerCount },
         { count: posterCount },
         { count: creatorIsMember },
-        { data: isAdmin },
     ] = await Promise.all([
         supabase
             .from("business_locations")
@@ -116,7 +115,6 @@ async function SetupContent({ params, searchParams }: PageProps) {
             .select("business_id", { count: "exact", head: true })
             .eq("business_id", businessId)
             .eq("user_id", createdBy ?? "00000000-0000-0000-0000-000000000000"),
-        supabase.rpc("is_platform_admin"),
     ]);
 
     const ours = Boolean(createdBy) && !creatorIsMember;
@@ -154,7 +152,7 @@ async function SetupContent({ params, searchParams }: PageProps) {
     };
 
     // Platform admins build pages in cities that aren't live yet.
-    const cities = await getCityOptions({ includeNotLive: isAdmin === true });
+    const cities = await getCityOptions();
 
     const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
 

@@ -45,7 +45,6 @@ import {
     optionalEmail,
     optionalText,
     optionalUrl,
-    postcodeInCity,
     requiredText,
 } from "@/lib/validation";
 import { getCategoryGroups } from "@/lib/categories";
@@ -181,10 +180,9 @@ function saidItThemselves(
     }
 }
 
-function withLocation(cities: CityOption[]) {
+function withLocation() {
     return z
         .object({ ...businessShape, ...locationFieldsShape })
-        .superRefine(postcodeInCity(cities))
         .superRefine(saidItThemselves);
 }
 
@@ -381,7 +379,7 @@ function BusinessForm({
         reset,
         formState: { errors, isSubmitting: isSaving, dirtyFields },
     } = useForm<Values, unknown, Output>({
-        resolver: location ? zodResolver(withLocation(cities)) : zodResolver(withoutLocation),
+        resolver: location ? zodResolver(withLocation()) : zodResolver(withoutLocation),
         defaultValues: {
             businessName: business.name,
             // No category, but words of their own: the select shows

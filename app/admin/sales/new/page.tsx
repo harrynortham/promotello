@@ -32,7 +32,7 @@ async function AddLeadContent({ error }: { error?: string }) {
     const { data: isAdmin } = await supabase.rpc("is_platform_admin");
     if (!isAdmin) redirect("/admin");
 
-    const cities = await getCityOptions({ includeNotLive: true });
+    const cities = await getCityOptions();
 
     return (
         <div className="space-y-8">

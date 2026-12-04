@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import type { CityOption } from "@/lib/locations";
-import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
 
 // Shared rules for forms (react-hook-form + Zod). Messages are shown under
 // the field, so they say what to do, not what went wrong.
@@ -45,7 +43,9 @@ export const optionalEmail = z
     .trim()
     .refine((value) => !value || z.email().safeParse(value).success, "Enter an email address like name@example.com.");
 
-// A full UK postcode, e.g. BS7 8AA. (The database checks it's in a live city.)
+// A full UK postcode, e.g. BS7 8AA. Whether it exists, and which town it
+// is in, is the postcode's answer rather than something the form checks
+// against a list (20270508090000).
 export const ukPostcode = z
     .string()
     .trim()
@@ -57,20 +57,7 @@ export const ukPostcode = z
 
 // A business location's city, area and postcode (see LocationFields).
 export const locationShape = {
-    city: z.string().min(1, "Choose the town or city."),
-    region: z.string().min(1, "Choose your area."),
+    city: z.string().trim().min(1, "Enter your town or city."),
+    region: z.string().trim().min(1, "Choose your area."),
     postalCode: ukPostcode,
 };
-
-// The postcode must be in the chosen city's districts, as the database
-// insists. Use in .superRefine() on a schema that includes locationShape.
-export function postcodeInCity(cities: CityOption[]) {
-    return (values: { city: string; postalCode: string }, ctx: z.RefinementCtx) => {
-        const city = cities.find((option) => option.name === values.city);
-        const postcode = normalisePostcode(DEFAULT_COUNTRY, values.postalCode);
-
-        if (city && postcode && !city.postcodeDistricts.includes(postcode.split(" ")[0])) {
-            ctx.addIssue({ code: "custom", path: ["postalCode"], message: `That postcode isn't in ${city.name}.` });
-        }
-    };
-}

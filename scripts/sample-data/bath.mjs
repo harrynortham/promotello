@@ -37,14 +37,17 @@ const hours = {
 };
 
 export const bathCity = {
+    // What the city is called once it has been tidied. The council is
+    // "Bath and North East Somerset", so seeding files the businesses by
+    // their postcodes -- which makes that city -- and then renames it,
+    // which is exactly what an admin does on the cities page.
     name: "Bath",
     slug: "bath",
-    // BS31 is Keynsham and Saltford: the same two letters as Bristol's
-    // districts, which is worth having in the data.
-    postcodeDistricts: ["BA1", "BA2", "BS31"],
-    latitude: 51.3811,
-    longitude: -2.359,
-    radiusKm: 12,
+    // The council name the city is born with, and which becomes an alias
+    // when it is renamed. BS31 is Keynsham and Saltford: Bristol's two
+    // letters, a different council, which is the case no list of postcode
+    // districts could ever get right.
+    councilName: "Bath and North East Somerset",
     // Left empty on purpose: a newly added city has no photos of its own.
     heroImageUrl: null,
     featureImageUrl: null,

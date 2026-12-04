@@ -11,7 +11,7 @@ import { hoursRowsFor, hoursSchema, type DayValues } from "@/lib/business-hours"
 import { HoursFields } from "@/components/hours-fields";
 import type { Control, UseFormRegister, UseFormSetValue } from "react-hook-form";
 import type { HoursValues } from "@/lib/business-hours";
-import { locationShape, postcodeInCity, requiredText, optionalText } from "@/lib/validation";
+import { locationShape, requiredText, optionalText } from "@/lib/validation";
 import type { CityOption } from "@/lib/locations";
 import { createClient } from "@/utils/supabase/client";
 import { recordAddressSaved, recordSetupStep } from "./actions";
@@ -44,8 +44,7 @@ function schemaFor(cities: CityOption[]) {
             // closed, the labels a screen reader needs, and the
             // closing-after-opening rule.
             ...hoursSchema.shape,
-        })
-        .superRefine(postcodeInCity(cities));
+        });
 }
 
 export function WhereAndWhenStep({
