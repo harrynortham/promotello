@@ -2,9 +2,17 @@
 
 Product roadmap and priorities: docs/ROADMAP.md (read when planning a feature)
 
+Opening Promotello to the whole UK (postcode lookup, cities that make
+themselves, the new cities page): docs/UK-WIDE-PLAN.md (read before
+changing cities, areas, addresses or the address step; where it and
+docs/MULTI-CITY.md disagree, the plan is the change being made)
+
 How Promotello works in more than one city: docs/MULTI-CITY.md (read before
 touching anything that groups, counts or links by area, or copy that names a
 place)
+
+What adding a second country takes, and the rule that nothing new assumes the
+UK: docs/COUNTRIES.md
 
 What Wallet passes will need from the stamp card: docs/WALLET-PASSES.md (read
 before changing how a card is stamped, finished or handed over)
