@@ -6,13 +6,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { LocationFields } from "@/components/location-fields";
+import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { hoursRowsFor, hoursSchema, type DayValues } from "@/lib/business-hours";
 import { HoursFields } from "@/components/hours-fields";
 import type { Control, UseFormRegister, UseFormSetValue } from "react-hook-form";
 import type { HoursValues } from "@/lib/business-hours";
 import { locationShape, requiredText, optionalText } from "@/lib/validation";
-import type { CityOption } from "@/lib/locations";
 import { createClient } from "@/utils/supabase/client";
 import { recordAddressSaved, recordSetupStep } from "./actions";
 import { savingProblem, tryToSave } from "@/lib/saving";
@@ -32,11 +31,15 @@ import { HoursPatterns } from "./step-where-when";
 // between a flat above a shop and the shop. The hours still go in as
 // the same seven rows.
 
-function schemaFor(cities: CityOption[]) {
+function schemaFor() {
     return z
         .object({
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
+            // Mobile trades and home businesses. The street is still
+            // required and still saved; this decides whether their page
+            // ever shows it (20270508090000).
+            streetPrivate: z.boolean().optional(),
             ...locationShape,
             // The hours live in the same form as the address, so the
             // existing seven-day editor can be used as it is for
@@ -49,7 +52,6 @@ function schemaFor(cities: CityOption[]) {
 
 export function WhereAndWhenStep({
     businessId,
-    cities,
     location,
     days,
     onSaved,
@@ -57,7 +59,6 @@ export function WhereAndWhenStep({
     back,
 }: {
     businessId: string;
-    cities: CityOption[];
     location: {
         id: string;
         address_line_1: string | null;
@@ -65,6 +66,7 @@ export function WhereAndWhenStep({
         city: string | null;
         region: string | null;
         postal_code: string | null;
+        street_private: boolean | null;
     } | null;
     days: DayValues[];
     onSaved: () => void;
@@ -83,13 +85,14 @@ export function WhereAndWhenStep({
         watch,
         formState: { errors, isSubmitting, isSubmitted },
     } = useForm<Values>({
-        resolver: zodResolver(schemaFor(cities)),
+        resolver: zodResolver(schemaFor()),
         defaultValues: {
             addressLine1: location?.address_line_1 ?? "",
             addressLine2: location?.address_line_2 ?? "",
-            city: location?.city ?? cities[0]?.name ?? "",
+            city: location?.city ?? "",
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
+            streetPrivate: location?.street_private ?? false,
             days,
         },
     });
@@ -105,13 +108,14 @@ export function WhereAndWhenStep({
             address_line_1: values.addressLine1,
             address_line_2: values.addressLine2 || null,
             city: values.city,
-            region: values.region,
+            region: values.region || null,
             postal_code: values.postalCode,
             country_code: "GB",
+            street_private: values.streetPrivate ?? false,
         };
 
-        // The database resolves the names to a city and an area, and
-        // refuses a postcode that isn't in the city.
+        // The database files the location from the postcode and what they
+        // typed, and refuses a postcode that isn't one.
         // Through tryToSave, the same as the step this replaces: a
         // save that never arrives is sent again rather than being
         // reported as a failure the person has to repeat by hand.
@@ -165,32 +169,11 @@ export function WhereAndWhenStep({
                 blurb="So people can find the door, and find it open."
             />
 
-            <Field label="Address line 1" error={errors.addressLine1?.message}>
-                <TextInput
-                    id="setup-address-1"
-                    maxLength={200}
-                    autoComplete="address-line1"
-                    placeholder="12 Gloucester Road"
-                    {...register("addressLine1")}
-                />
-            </Field>
-
-            <Field
-                label="Address line 2"
-                optional
-                error={errors.addressLine2?.message}
-            >
-                <TextInput
-                    id="setup-address-2"
-                    maxLength={200}
-                    autoComplete="address-line2"
-                    {...register("addressLine2")}
-                />
-            </Field>
-
+            {/* Postcode first, because it is the field that fills the
+                other two in: it says which council they are in, and the
+                council is the city (docs/MULTI-CITY.md). */}
             <LocationFields
                 tone="dark"
-                cities={cities}
                 defaults={{
                     city: location?.city,
                     area: location?.region,
@@ -202,6 +185,43 @@ export function WhereAndWhenStep({
                     postalCode: register("postalCode"),
                 }}
                 errors={errors}
+                fill={(values) => {
+                    for (const [field, value] of Object.entries(values)) {
+                        setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
+                    }
+                }}
+                street={
+                    <>
+                        <Field label="Address line 1" error={errors.addressLine1?.message}>
+                            <TextInput
+                                id="setup-address-1"
+                                maxLength={200}
+                                autoComplete="address-line1"
+                                placeholder="12 Gloucester Road"
+                                {...register("addressLine1")}
+                            />
+                        </Field>
+
+                        <Field
+                            label="Address line 2"
+                            optional
+                            error={errors.addressLine2?.message}
+                        >
+                            <TextInput
+                                id="setup-address-2"
+                                maxLength={200}
+                                autoComplete="address-line2"
+                                {...register("addressLine2")}
+                            />
+                        </Field>
+
+                        <StreetPrivateField
+                            tone="dark"
+                            defaultChecked={location?.street_private ?? false}
+                            field={register("streetPrivate")}
+                        />
+                    </>
+                }
             />
 
             <HoursPatterns

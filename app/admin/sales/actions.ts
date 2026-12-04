@@ -20,6 +20,7 @@ import { brandedEmail, sendEmails } from "@/lib/email";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { compare, postcodeFrom, splitAddress } from "@/lib/lead-enrichment";
 import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
+import { suggestAddress } from "@/lib/places/suggest-address";
 import { socialUrl } from "@/lib/social-links";
 import { STAGE_LABELS } from "@/lib/sales-pipeline";
 import { checkCompaniesHouse, findContactDetails, findOpeningHours } from "@/lib/lead-jobs";
@@ -75,32 +76,58 @@ async function record(
 //
 // The crawler and the Companies House check still do the parts that are
 // genuinely slow by hand.
-// LocationFields submits the city and the area by name, the same as on
-// every other form that uses it; a lead stores their ids. Resolved here
-// rather than by growing a second shape of that component — and in one
-// place, because adding a lead and correcting one have to agree about
-// what a town is.
+// LocationFields submits the town and the area by name; a lead stores
+// their ids. Resolved here rather than by growing a second shape of that
+// component — and in one place, because adding a lead and correcting one
+// have to agree about what a town is.
+//
+// The postcode decides the city, as it does for a business
+// (20270508090000): the council it is in is the city the lead would be
+// filed under, so a typed town that is not one of our cities changes
+// nothing. The area is matched inside that city by what was typed, and
+// nothing is created here — an area made by a lead would be an area no
+// business is in.
+//
+// A postcode nobody has looked up leaves both null, and refile_leads()
+// fills them in from the daily cron. That is the same not-yet state a
+// location has, and it is not an error.
 async function resolveLocation(
     supabase: Awaited<ReturnType<typeof adminClient>>,
     formData: FormData,
 ) {
-    const cityName = text(formData, "city");
+    const postcode = normalisePostcode(DEFAULT_COUNTRY, text(formData, "postalCode"));
     const areaName = text(formData, "region");
 
-    const { data: city } = cityName
-        ? await supabase.from("cities").select("id").eq("name", cityName).maybeSingle()
+    const { data: lookup } = postcode
+        ? await supabase
+              .from("postcode_lookups")
+              .select("district_code")
+              .eq("country", DEFAULT_COUNTRY)
+              .eq("postcode", postcode)
+              .maybeSingle()
         : { data: null };
 
-    const { data: area } = areaName && city
+    const { data: district } = lookup
+        ? await supabase
+              .from("city_districts")
+              .select("city_id")
+              .eq("country", DEFAULT_COUNTRY)
+              .eq("district_code", lookup.district_code)
+              .maybeSingle()
+        : { data: null };
+
+    const cityId: string | null = district?.city_id ?? null;
+
+    const { data: area } = areaName && cityId
         ? await supabase
               .from("areas")
               .select("id")
               .eq("name", areaName)
-              .eq("city_id", city.id)
+              .eq("city_id", cityId)
               .maybeSingle()
         : { data: null };
 
-    return { cityId: city?.id ?? null, areaId: area?.id ?? null };
+    return { cityId, areaId: area?.id ?? null };
 }
 
 // Anything already written down that might be the same shop.
@@ -945,7 +972,7 @@ export async function createPreviewFromLead(
     const { data: lead } = await supabase
         .from("leads")
         .select(
-            "id, name, description, email, contact_name, website, instagram_handle, address_line_1, address_line_2, postcode, category_id, preview_business_id, categories ( slug ), cities ( name ), areas ( name )",
+            "id, name, description, email, contact_name, website, instagram_handle, address_line_1, address_line_2, postcode, category_id, preview_business_id, categories ( slug )",
         )
         .eq("id", leadId)
         .maybeSingle();
@@ -960,8 +987,6 @@ export async function createPreviewFromLead(
         Array.isArray(value) ? value[0] : (value ?? undefined);
 
     const category = one(lead.categories as { slug: string } | { slug: string }[] | null);
-    const city = one(lead.cities as { name: string } | { name: string }[] | null);
-    const area = one(lead.areas as { name: string } | { name: string }[] | null);
 
     // Named rather than counted: "something is missing" sends somebody
     // hunting through a form they cannot see.
@@ -976,12 +1001,25 @@ export async function createPreviewFromLead(
         !category && "a category",
         !lead.address_line_1 && "a street address",
         !lead.postcode && "a postcode",
-        !city && "a town",
-        !area && "an area",
     ].filter(Boolean);
 
     if (missing.length > 0) {
         return { error: `The lead still needs ${missing.join(", ")}. Add it on the lead and try again.` };
+    }
+
+    // The town and the area come from the postcode, not from the lead: a
+    // lead has no town of its own to type, and the council the postcode is
+    // in is the city it would be filed under anyway (20270508090000). The
+    // same answer the address form fills itself in with, so the business
+    // claiming this preview sees what we saw.
+    const where = await suggestAddress(DEFAULT_COUNTRY, lead.postcode!);
+
+    if (!where.filled) {
+        return {
+            error: where.isError
+                ? where.message
+                : "That postcode could not be looked up just now. Try again in a minute.",
+        };
     }
 
     const sampleOffer = text(formData, "sampleOffer");
@@ -1001,8 +1039,8 @@ export async function createPreviewFromLead(
         location_name: "Main location",
         location_address_line_1: lead.address_line_1,
         location_address_line_2: lead.address_line_2,
-        location_city: city!.name,
-        location_region: area!.name,
+        location_city: where.town,
+        location_region: where.area,
         location_postal_code: lead.postcode,
         location_country_code: "GB",
     });

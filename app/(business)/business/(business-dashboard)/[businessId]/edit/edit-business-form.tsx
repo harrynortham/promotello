@@ -36,7 +36,7 @@ import { ProfileSaveBar } from "@/components/profile-save-bar";
 import { BusinessProfileLoading } from "@/components/dashboard-skeletons";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, invalidProps } from "@/components/field-error";
-import { LocationFields } from "@/components/location-fields";
+import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { storedImage } from "@/lib/images";
 import { WEEK, formatHour, openingLabel, type HoursRow } from "@/lib/business-hours";
 import type { CityOption } from "@/lib/locations";
@@ -89,6 +89,7 @@ type Location = {
     region: string | null;
     postal_code: string | null;
     country_code: string;
+    street_private: boolean;
 };
 
 const reviewLink = /^https:\/\/(g\.page|maps\.app\.goo\.gl|(www\.|search\.)?google\.[a-z.]+)\//;
@@ -161,6 +162,9 @@ const locationFieldsShape = {
     locationName: optionalText("The location name", 120),
     addressLine1: requiredText("The street address", { min: 2, max: 200 }),
     addressLine2: optionalText("Address line 2", 200),
+    // The street is kept whatever this says; it decides whether it is
+    // ever published (20270508090000).
+    streetPrivate: z.boolean().optional(),
     ...locationShape,
 };
 
@@ -193,6 +197,7 @@ const withoutLocation = z
         locationName: z.string(),
         addressLine1: z.string(),
         addressLine2: z.string(),
+        streetPrivate: z.boolean().optional(),
         city: z.string(),
         region: z.string(),
         postalCode: z.string(),
@@ -244,7 +249,7 @@ export default function EditBusinessForm({
                     supabase
                         .from("business_locations")
                         .select(
-                            "id, name, address_line_1, address_line_2, city, region, postal_code, country_code",
+                            "id, name, address_line_1, address_line_2, city, region, postal_code, country_code, street_private",
                         )
                         .eq("business_id", businessId)
                         .order("created_at", { ascending: true })
@@ -377,7 +382,7 @@ function BusinessForm({
         setValue,
         watch,
         reset,
-        formState: { errors, isSubmitting: isSaving, dirtyFields },
+        formState: { errors, isSubmitting: isSaving, isSubmitted, dirtyFields },
     } = useForm<Values, unknown, Output>({
         resolver: location ? zodResolver(withLocation()) : zodResolver(withoutLocation),
         defaultValues: {
@@ -408,6 +413,7 @@ function BusinessForm({
             locationName: location?.name ?? "",
             addressLine1: location?.address_line_1 ?? "",
             addressLine2: location?.address_line_2 ?? "",
+            streetPrivate: location?.street_private ?? false,
             city: location?.city ?? "",
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
@@ -484,7 +490,7 @@ function BusinessForm({
             "googleReviewUrl",
             ...SOCIAL_NETWORKS.map((network) => network.key),
         ],
-        location: ["locationName", "addressLine1", "addressLine2", "city", "region", "postalCode"],
+        location: ["locationName", "addressLine1", "addressLine2", "streetPrivate", "city", "region", "postalCode"],
     } as const;
 
     function tabHasError(tab: keyof typeof errorsByTab) {
@@ -562,6 +568,7 @@ function BusinessForm({
                     name: values.locationName || location.name,
                     address_line_1: values.addressLine1,
                     address_line_2: values.addressLine2 || null,
+                    street_private: values.streetPrivate ?? false,
                     city: values.city,
                     region: values.region,
                     postal_code: values.postalCode,
@@ -870,7 +877,6 @@ function BusinessForm({
                                     // two keep what they have.
                                     <div className="flex flex-col gap-4 [&_a]:text-[#C8F53C] [&_input]:h-[52px] [&_input]:w-full [&_input]:rounded-[14px] [&_input]:border-0 [&_input]:bg-[#F4F0E6] [&_input]:px-4 [&_input]:text-[16px] [&_input]:text-[#151412] [&_label]:text-[14px] [&_label]:font-semibold [&_label]:text-[#F4F0E6] [&_p]:text-[13px] [&_p]:text-[#A8A39A] [&_select]:h-[52px] [&_select]:w-full [&_select]:rounded-[14px] [&_select]:border-0 [&_select]:bg-[#F4F0E6] [&_select]:px-4 [&_select]:text-[16px] [&_select]:text-[#151412]">
                                     <LocationFields
-                                        cities={cities}
                                         defaults={{ city: location.city, area: location.region }}
                                         fields={{
                                             city: register("city"),
@@ -878,6 +884,21 @@ function BusinessForm({
                                             postalCode: register("postalCode"),
                                         }}
                                         errors={errors}
+                                        fill={(values) => {
+                                            for (const [field, value] of Object.entries(values)) {
+                                                setValue(field as "city" | "region", value, {
+                                                    shouldValidate: isSubmitted,
+                                                    shouldDirty: true,
+                                                });
+                                            }
+                                        }}
+                                        street={
+                                            <StreetPrivateField
+                                                defaultChecked={location.street_private ?? false}
+                                                field={register("streetPrivate")}
+                                                tone="dark"
+                                            />
+                                        }
                                     />
                                     </div>
                                     )}

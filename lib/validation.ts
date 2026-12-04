@@ -57,7 +57,9 @@ export const ukPostcode = z
 
 // A business location's city, area and postcode (see LocationFields).
 export const locationShape = {
-    city: z.string().trim().min(1, "Enter your town or city."),
-    region: z.string().trim().min(1, "Choose your area."),
+    city: z.string().trim().min(1, "Enter your town or city.").max(100, "That town name is too long."),
+    // Optional, as mockups 174 and 182 have it: a business with no
+    // neighbourhood shows just its town, and plenty of them have none.
+    region: z.string().trim().max(100, "That area name is too long."),
     postalCode: ukPostcode,
 };

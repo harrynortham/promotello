@@ -13,8 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FieldError, invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LocationFields } from "@/components/location-fields";
-import type { CityOption } from "@/lib/locations";
+import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { locationShape, optionalText, requiredText } from "@/lib/validation";
 import { savingProblem, tryToSave } from "@/lib/saving";
 import { createClient } from "@/utils/supabase/client";
@@ -27,6 +26,7 @@ export type BusinessLocation = {
     city: string;
     region: string | null;
     postal_code: string | null;
+    street_private: boolean;
 };
 
 // The address rules are the database's, repeated here so the answer comes
@@ -36,6 +36,10 @@ function schemaFor() {
         .object({
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
+            // Kept whatever the checkbox says: Promotello needs the street,
+            // and a poster's small print uses it. The checkbox decides
+            // whether it is ever published.
+            streetPrivate: z.boolean().optional(),
             ...locationShape,
         });
 }
@@ -45,12 +49,10 @@ type Values = z.input<ReturnType<typeof schemaFor>>;
 export default function AddressForm({
     businessId,
     businessName,
-    cities,
     location,
 }: {
     businessId: string;
     businessName: string;
-    cities: CityOption[];
     // Null for a business that has never had one.
     location: BusinessLocation | null;
 }) {
@@ -62,15 +64,17 @@ export default function AddressForm({
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        setValue,
+        formState: { errors, isSubmitting, isSubmitted },
     } = useForm<Values>({
         resolver: zodResolver(schemaFor()),
         defaultValues: {
             addressLine1: location?.address_line_1 ?? "",
             addressLine2: location?.address_line_2 ?? "",
-            city: location?.city ?? cities[0]?.name ?? "",
+            city: location?.city ?? "",
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
+            streetPrivate: location?.street_private ?? false,
         },
     });
 
@@ -83,14 +87,15 @@ export default function AddressForm({
             address_line_1: values.addressLine1,
             address_line_2: values.addressLine2 || null,
             city: values.city,
-            region: values.region,
+            region: values.region || null,
             postal_code: values.postalCode,
             country_code: "GB",
+            street_private: values.streetPrivate ?? false,
         };
 
-        // The database resolves the city and area names to their ids, and
-        // refuses a postcode that isn't in the city, so its message is the
-        // one worth showing.
+        // The database files the location from the postcode and what they
+        // typed, and refuses a postcode that isn't one, so its message is
+        // the one worth showing.
         const saved = location
             ? await tryToSave(() =>
                   supabase
@@ -130,32 +135,7 @@ export default function AddressForm({
             <Card className="mt-10 border-brand-ink/10">
                 <CardContent className="p-4 sm:p-8">
                     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-                        <div className="space-y-2">
-                            <Label htmlFor="addressLine1">Address line 1</Label>
-
-                            <Input
-                                id="addressLine1"
-                                maxLength={200}
-                                autoComplete="address-line1"
-                                {...register("addressLine1")}
-                                {...invalidProps("addressLine1-error", errors.addressLine1)}
-                            />
-                            <FieldError id="addressLine1-error" message={errors.addressLine1?.message} />
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="addressLine2">Address line 2</Label>
-
-                            <Input
-                                id="addressLine2"
-                                maxLength={200}
-                                autoComplete="address-line2"
-                                {...register("addressLine2")}
-                            />
-                        </div>
-
                         <LocationFields
-                            cities={cities}
                             defaults={{
                                 city: location?.city,
                                 area: location?.region,
@@ -167,6 +147,43 @@ export default function AddressForm({
                                 postalCode: register("postalCode"),
                             }}
                             errors={errors}
+                            fill={(values) => {
+                                for (const [field, value] of Object.entries(values)) {
+                                    setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
+                                }
+                            }}
+                            street={
+                                <>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="addressLine1">Address line 1</Label>
+
+                                        <Input
+                                            id="addressLine1"
+                                            maxLength={200}
+                                            autoComplete="address-line1"
+                                            {...register("addressLine1")}
+                                            {...invalidProps("addressLine1-error", errors.addressLine1)}
+                                        />
+                                        <FieldError id="addressLine1-error" message={errors.addressLine1?.message} />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="addressLine2">Address line 2</Label>
+
+                                        <Input
+                                            id="addressLine2"
+                                            maxLength={200}
+                                            autoComplete="address-line2"
+                                            {...register("addressLine2")}
+                                        />
+                                    </div>
+
+                                    <StreetPrivateField
+                                        defaultChecked={location?.street_private ?? false}
+                                        field={register("streetPrivate")}
+                                    />
+                                </>
+                            }
                         />
 
                         {errorMessage && (

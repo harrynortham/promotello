@@ -10,7 +10,6 @@ import { LocationFields } from "@/components/location-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { CityOption } from "@/lib/locations";
 import { addLead, type PossibleMatch } from "../actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -27,7 +26,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 // can share a name, and only the person looking can tell. Pressing Add
 // again is the answer. Nothing typed is lost while they look, which is
 // why this is a client component and not a redirect.
-export function AddLeadForm({ cities }: { cities: CityOption[] }) {
+export function AddLeadForm() {
     const router = useRouter();
     const [matches, setMatches] = useState<PossibleMatch[] | null>(null);
     const [problem, setProblem] = useState("");
@@ -173,11 +172,12 @@ export function AddLeadForm({ cities }: { cities: CityOption[] }) {
                         </p>
                     </div>
 
-                    <LocationFields cities={cities} waitlist={false} />
+                    <LocationFields />
 
                     <p className="text-xs text-brand-ink/60">
-                        The postcode fixes where they are — it is looked up for the
-                        coordinates and the ward, and it goes on the envelope.
+                        The postcode fixes where they are: it says which council they
+                        are in, which is the city they are filed under, and it goes on
+                        the envelope.
                     </p>
                 </div>
 

@@ -10,7 +10,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SetupShell } from "../setup-shell";
 import type { DayValues } from "@/lib/business-hours";
-import type { CityOption } from "@/lib/locations";
 import {
     firstUnfinished,
     isSetupStepId,
@@ -48,7 +47,6 @@ export function SetupFlow({
     startAt,
     justClaimed,
     justSent,
-    cities,
     page,
     location,
     days,
@@ -66,7 +64,6 @@ export function SetupFlow({
     startAt: SetupStepId | null;
     justClaimed: boolean;
     justSent: boolean;
-    cities: CityOption[];
     page: PagePreview;
     location: BusinessLocation | null;
     days: DayValues[];
@@ -326,7 +323,6 @@ export function SetupFlow({
             >
                 <WhereAndWhenStep
                     businessId={businessId}
-                    cities={cities}
                     location={location}
                     days={days}
                     onDraft={(where) =>
@@ -469,7 +465,6 @@ export function SetupFlow({
                 ) : (
                     <AddressStep
                         businessId={businessId}
-                        cities={cities}
                         location={location}
                         setDraft={setDraft}
                         ours={ours}

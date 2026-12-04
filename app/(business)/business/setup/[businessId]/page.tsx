@@ -6,7 +6,6 @@ import { notFound, redirect } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hoursToValues, type HoursRow } from "@/lib/business-hours";
 import { readStarter } from "@/lib/starter";
-import { getCityOptions } from "@/lib/locations";
 import { isSetupStepId, setupFlowSteps, type SetupState } from "@/lib/setup-steps";
 import { createClient } from "@/utils/supabase/server";
 import { SetupFlow } from "./setup-flow";
@@ -92,7 +91,7 @@ async function SetupContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("business_locations")
-            .select("id, address_line_1, address_line_2, city, region, postal_code")
+            .select("id, address_line_1, address_line_2, city, region, postal_code, street_private")
             .eq("business_id", businessId)
             .order("created_at", { ascending: true })
             .limit(1)
@@ -152,7 +151,6 @@ async function SetupContent({ params, searchParams }: PageProps) {
     };
 
     // Platform admins build pages in cities that aren't live yet.
-    const cities = await getCityOptions();
 
     const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
 
@@ -169,7 +167,6 @@ async function SetupContent({ params, searchParams }: PageProps) {
             startAt={isSetupStepId(search.step) ? search.step : null}
             justClaimed={search.welcome === "1"}
             justSent={search.sent === "1" || search.sent === "live"}
-            cities={cities}
             page={{
                 name: business.name,
                 category: business.category,

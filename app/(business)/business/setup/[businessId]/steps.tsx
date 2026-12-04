@@ -14,11 +14,10 @@ import { HoursFields } from "@/components/hours-fields";
 import { ImagePicker } from "@/components/image-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LocationFields } from "@/components/location-fields";
+import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { Textarea } from "@/components/ui/textarea";
 import { hoursRowsFor, hoursSchema, type DayValues, type HoursValues } from "@/lib/business-hours";
 import { uploadBusinessImage, type BusinessImageKind, isGeneratedCover } from "@/lib/business-images";
-import type { CityOption } from "@/lib/locations";
 import { locationShape, optionalText, requiredText } from "@/lib/validation";
 import { createClient } from "@/utils/supabase/client";
 import { savingProblem, tryToSave } from "@/lib/saving";
@@ -34,6 +33,7 @@ export type BusinessLocation = {
     city: string;
     region: string | null;
     postal_code: string | null;
+    street_private: boolean | null;
 };
 
 type StepProps = {
@@ -327,23 +327,23 @@ export function DescriptionStep({ businessId, draft, setDraft, onDone, ours }: S
     );
 }
 
-function addressSchemaFor(cities: CityOption[]) {
+function addressSchemaFor() {
     return z
         .object({
             addressLine1: requiredText("The street address", { min: 2, max: 200 }),
             addressLine2: optionalText("Address line 2", 200),
+            streetPrivate: z.boolean().optional(),
             ...locationShape,
         });
 }
 
 export function AddressStep({
     businessId,
-    cities,
     location,
     setDraft,
     onDone,
     ours,
-}: Omit<StepProps, "draft"> & { cities: CityOption[]; location: BusinessLocation | null }) {
+}: Omit<StepProps, "draft"> & { location: BusinessLocation | null }) {
     const [errorMessage, setErrorMessage] = useState("");
 
     type Values = z.input<ReturnType<typeof addressSchemaFor>>;
@@ -351,15 +351,17 @@ export function AddressStep({
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        setValue,
+        formState: { errors, isSubmitting, isSubmitted },
     } = useForm<Values>({
-        resolver: zodResolver(addressSchemaFor(cities)),
+        resolver: zodResolver(addressSchemaFor()),
         defaultValues: {
             addressLine1: location?.address_line_1 ?? "",
             addressLine2: location?.address_line_2 ?? "",
-            city: location?.city ?? cities[0]?.name ?? "",
+            city: location?.city ?? "",
             region: location?.region ?? "",
             postalCode: location?.postal_code ?? "",
+            streetPrivate: location?.street_private ?? false,
         },
     });
 
@@ -372,13 +374,14 @@ export function AddressStep({
             address_line_1: values.addressLine1,
             address_line_2: values.addressLine2 || null,
             city: values.city,
-            region: values.region,
+            region: values.region || null,
             postal_code: values.postalCode,
             country_code: "GB",
+            street_private: values.streetPrivate ?? false,
         };
 
-        // The database resolves the names to a city and an area, and
-        // refuses a postcode that isn't in the city.
+        // The database files the location from the postcode and what they
+        // typed, and refuses a postcode that isn't one.
         const saved = location
             ? await tryToSave(() =>
                   supabase
@@ -419,35 +422,47 @@ export function AddressStep({
                 </OurGuess>
 
                 <div className="space-y-5">
-                    <div className="space-y-2">
-                        <Label htmlFor="setup-address-1">Address line 1</Label>
-
-                        <Input
-                            id="setup-address-1"
-                            maxLength={200}
-                            autoComplete="address-line1"
-                            {...register("addressLine1")}
-                            {...invalidProps("setup-address-1-error", errors.addressLine1)}
-                        />
-                        <FieldError id="setup-address-1-error" message={errors.addressLine1?.message} />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="setup-address-2">Address line 2</Label>
-
-                        <Input
-                            id="setup-address-2"
-                            maxLength={200}
-                            autoComplete="address-line2"
-                            {...register("addressLine2")}
-                        />
-                    </div>
-
                     <LocationFields
-                        cities={cities}
                         defaults={{ city: location?.city, area: location?.region, postalCode: location?.postal_code }}
                         fields={{ city: register("city"), region: register("region"), postalCode: register("postalCode") }}
                         errors={errors}
+                        fill={(values) => {
+                            for (const [field, value] of Object.entries(values)) {
+                                setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
+                            }
+                        }}
+                        street={
+                            <>
+                                <div className="space-y-2">
+                                    <Label htmlFor="setup-address-1">Address line 1</Label>
+
+                                    <Input
+                                        id="setup-address-1"
+                                        maxLength={200}
+                                        autoComplete="address-line1"
+                                        {...register("addressLine1")}
+                                        {...invalidProps("setup-address-1-error", errors.addressLine1)}
+                                    />
+                                    <FieldError id="setup-address-1-error" message={errors.addressLine1?.message} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="setup-address-2">Address line 2</Label>
+
+                                    <Input
+                                        id="setup-address-2"
+                                        maxLength={200}
+                                        autoComplete="address-line2"
+                                        {...register("addressLine2")}
+                                    />
+                                </div>
+
+                                <StreetPrivateField
+                                    defaultChecked={location?.street_private ?? false}
+                                    field={register("streetPrivate")}
+                                />
+                            </>
+                        }
                     />
                 </div>
             </StepCard>

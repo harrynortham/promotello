@@ -7,29 +7,25 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCityOptions } from "@/lib/locations";
 import { joinWaitlist } from "./actions";
 
 export const metadata: Metadata = {
     title: "Join the waitlist",
-    description: "Promotello is launching city by city. Tell us where your business is and we'll let you know when we arrive.",
+    description: "Promotello is open to every town in Great Britain. If you are somewhere else, tell us where and we'll let you know when we arrive.",
 };
 
 type PageProps = { searchParams: Promise<{ joined?: string; error?: string }> };
 
 async function WaitlistContent({ searchParams }: PageProps) {
-    // Read the request first so the city lookup runs per request, not
-    // while the page is prerendered at build time.
+    // Read the request first, so this is not prerendered at build time.
     const { joined, error } = await searchParams;
-    const cities = await getCityOptions();
-    const liveCities = cities.map((city) => city.name).join(", ") || "Bristol";
 
     if (joined) {
         return (
             <Alert kind="success">
 <AlertTitle>You&apos;re on the list</AlertTitle>
                 <AlertDescription>
-                    We&apos;ll email you as soon as Promotello opens near you. In the meantime, take a look at{" "}
+                    We&apos;ll email you as soon as Promotello opens where you are. In the meantime, take a look at{" "}
                     <Link href="/demo" className="font-medium underline">the demo</Link>.
                 </AlertDescription>
             </Alert>
@@ -39,9 +35,10 @@ async function WaitlistContent({ searchParams }: PageProps) {
     return (
         <>
             <p className="text-lg leading-8 text-brand-ink">
-                Promotello is launching city by city, starting with {liveCities}, so each place has enough
-                businesses and customers to be worth it. Tell us where you are and we&apos;ll email you when we
-                arrive. The towns with the most interest are first in line.
+                Promotello is open to every town in Great Britain, so if that is where you are, you can
+                <Link href="/business/signup" className="font-medium underline"> sign up now</Link>. This page
+                is for everywhere else: tell us where you are and we&apos;ll email you when we arrive. The
+                places with the most interest are first in line.
             </p>
 
             {error && (
@@ -68,8 +65,8 @@ async function WaitlistContent({ searchParams }: PageProps) {
                         <Input id="businessName" name="businessName" maxLength={160} autoComplete="organization" />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="town">Town or city</Label>
-                        <Input id="town" name="town" required minLength={2} maxLength={100} placeholder="e.g. Bath" autoComplete="address-level2" />
+                        <Label htmlFor="town">Where are you?</Label>
+                        <Input id="town" name="town" required minLength={2} maxLength={100} placeholder="Town and country" autoComplete="address-level2" />
                     </div>
                 </div>
                 <SubmitButton pendingLabel="Joining…">Join the waitlist</SubmitButton>
@@ -86,7 +83,7 @@ export default function WaitlistPage(props: PageProps) {
     return (
         <main className="bg-brand-paper px-6 py-16 text-brand-ink sm:py-24">
             <div className="mx-auto max-w-2xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Coming to your town</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-accent-text">Outside Great Britain</p>
                 <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Join the waitlist</h1>
                 <div className="mt-6">
                     <Suspense fallback={<Skeleton className="h-96 rounded-3xl" />}>

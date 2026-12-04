@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
 import { FormPageLoading } from "@/components/dashboard-skeletons";
-import { getCityOptions } from "@/lib/locations";
 import { createClient } from "@/utils/supabase/server";
 import AddressForm from "./address-form";
 
@@ -43,7 +42,7 @@ async function AddressContent({ params }: PageProps) {
             supabase.from("businesses").select("name").eq("id", businessId).single(),
             supabase
                 .from("business_locations")
-                .select("id, name, address_line_1, address_line_2, city, region, postal_code")
+                .select("id, name, address_line_1, address_line_2, city, region, postal_code, street_private")
                 .eq("business_id", businessId)
                 .order("created_at", { ascending: true })
                 .limit(1)
@@ -54,14 +53,11 @@ async function AddressContent({ params }: PageProps) {
         notFound();
     }
 
-    // A platform admin builds previews in cities that aren't live yet.
-    const cities = await getCityOptions();
 
     return (
         <AddressForm
             businessId={businessId}
             businessName={business.name}
-            cities={cities}
             location={location}
         />
     );
