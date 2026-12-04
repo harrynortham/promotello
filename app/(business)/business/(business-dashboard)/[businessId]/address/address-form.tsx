@@ -136,6 +136,7 @@ export default function AddressForm({
                 <CardContent className="p-4 sm:p-8">
                     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                         <LocationFields
+                            businessName={businessName}
                             defaults={{
                                 city: location?.city,
                                 area: location?.region,
@@ -147,11 +148,6 @@ export default function AddressForm({
                                 postalCode: register("postalCode"),
                             }}
                             errors={errors}
-                            fill={(values) => {
-                                for (const [field, value] of Object.entries(values)) {
-                                    setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
-                                }
-                            }}
                             street={
                                 <>
                                     <div className="space-y-2">

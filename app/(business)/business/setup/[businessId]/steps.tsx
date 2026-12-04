@@ -426,11 +426,6 @@ export function AddressStep({
                         defaults={{ city: location?.city, area: location?.region, postalCode: location?.postal_code }}
                         fields={{ city: register("city"), region: register("region"), postalCode: register("postalCode") }}
                         errors={errors}
-                        fill={(values) => {
-                            for (const [field, value] of Object.entries(values)) {
-                                setValue(field as "city" | "region", value, { shouldValidate: isSubmitted });
-                            }
-                        }}
                         street={
                             <>
                                 <div className="space-y-2">

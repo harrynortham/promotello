@@ -216,29 +216,47 @@ export function AlertAction({ className, ...props }: React.ComponentProps<"div">
     );
 }
 
-// A mistake in one field belongs under that field, not in a banner
+// A message about one field belongs under that field, not in a banner
 // at the top of the form. Wire it up with aria-invalid on the input
 // and aria-describedby pointing here.
+//
+// Two kinds, the same two the Alert box means by them. "error" is a
+// mistake: the input is invalid or the save is blocked. "warning" is
+// something off that they can fix and that stops nothing -- a postcode
+// typed in the town field saves perfectly well, it just will not file.
+// A warning carries no role="alert", because nothing has failed and
+// interrupting a screen reader mid-form would say it had.
 export function AlertFieldError({
     id,
+    kind = "error",
     children,
     className,
 }: {
     id: string;
+    kind?: "error" | "warning";
     children: React.ReactNode;
     className?: string;
 }) {
     if (!children) return null;
 
+    const warn = kind === "warning";
+
     return (
         <span
             id={id}
-            role="alert"
-            className={cn("flex items-center gap-2 text-[14px] font-semibold text-[#FF9C85]", className)}
+            role={warn ? "status" : "alert"}
+            className={cn(
+                "flex items-center gap-2 text-[14px] font-semibold",
+                warn ? "text-[#FFD23F]" : "text-[#FF9C85]",
+                className,
+            )}
         >
             <span
                 aria-hidden="true"
-                className="flex size-5 flex-none items-center justify-center rounded-full bg-[#FF6B4A] text-brand-ink"
+                className={cn(
+                    "flex size-5 flex-none items-center justify-center rounded-full font-bold",
+                    warn ? "bg-[#FFD23F] text-brand-ink" : "bg-[#FF6B4A] text-brand-paper",
+                )}
             >
                 !
             </span>
