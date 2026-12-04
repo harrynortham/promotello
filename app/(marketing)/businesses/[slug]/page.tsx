@@ -132,7 +132,7 @@ export async function generateMetadata({
     const { data: business } = await createPublicClient()
         .from("businesses")
         .select(
-            "id, slug, name, category, description, logo_url, is_sample, approval_status, business_locations ( city, region, town_as_given )",
+            "id, slug, name, category, description, logo_url, is_sample, approval_status, business_locations ( city, region )",
         )
         .eq("slug", slug)
         .maybeSingle();
@@ -249,7 +249,6 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                     region,
                     postal_code,
                     country_code,
-                    town_as_given,
                     street_private,
                     time_zone
                 ),

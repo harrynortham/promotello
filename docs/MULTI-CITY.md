@@ -262,8 +262,8 @@ the city from the URL and say so in the title.
 
 `/@handle` shows, in this order of preference:
 
-- the town the business typed (`town_as_given`) when it has one, else the
-  city's name
+- the town the business typed (`business_locations.city`), which it always
+  has: it is what they wrote, shown whether or not the name has been sorted
 - the area, when it has one
 - the street, **only when the business hasn't kept it private**
 

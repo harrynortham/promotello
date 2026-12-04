@@ -78,13 +78,23 @@ test("a page being read is built, queued, and invisible to everybody else", asyn
     });
 
     try {
-        const { data: area } = await client
-            .from("areas")
-            .select("id, name, city_id, cities ( name )")
-            .limit(1)
+        // Its own town and area rather than the first that happens to
+        // be there: since 20270513090000 a town exists only once
+        // somebody has sorted a name into it, so a fresh database has
+        // none at all (docs/UK-WIDE-SORTING.md).
+        const stamp = Date.now();
+
+        const { data: city } = await client
+            .from("cities")
+            .insert({ name: `E2E Gated ${stamp}`, slug: `e2e-gated-${stamp}` })
+            .select("id, name")
             .single();
 
-        const city = Array.isArray(area!.cities) ? area!.cities[0] : area!.cities;
+        const { data: area } = await client
+            .from("areas")
+            .insert({ city_id: city!.id, name: `E2E Quarter ${stamp}`, slug: `e2e-quarter-${stamp}` })
+            .select("id, name, city_id")
+            .single();
 
         const location = await client.from("business_locations").insert({
             business_id: business!.id,
@@ -180,5 +190,7 @@ test("a page being read is built, queued, and invisible to everybody else", asyn
         expect(await sitemap!.text()).not.toContain(publicSlug);
     } finally {
         await client.from("businesses").delete().eq("id", business!.id);
+        // The town it made, and the area with it.
+        await client.from("cities").delete().ilike("name", "E2E Gated %");
     }
 });

@@ -42,7 +42,6 @@ export type SchemaLocation = {
     region?: string | null;
     postal_code?: string | null;
     country_code?: string | null;
-    town_as_given?: string | null;
     street_private?: boolean | null;
 } | null;
 
@@ -101,7 +100,7 @@ export function businessJsonLd({
                 // the business asked us not to (20270508090000).
                 streetAddress: location.street_private ? undefined : (location.address_line_1 ?? undefined),
                 // Their own word for their town, as the page says it.
-                addressLocality: location.town_as_given?.trim() || location.city || undefined,
+                addressLocality: location.city?.trim() || undefined,
                 addressRegion: location.region ?? undefined,
                 postalCode: location.postal_code ?? undefined,
                 addressCountry: location.country_code,
