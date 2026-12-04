@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { citiesWithTown, cityForVisitor } from "@/lib/geo";
-import { listPlaces } from "@/lib/places";
+import { listPlaces } from "@/lib/places/names";
 
 test("listPlaces names a few places and summarises the rest", () => {
     assert.equal(listPlaces([]), "");

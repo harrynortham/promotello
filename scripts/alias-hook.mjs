@@ -1,10 +1,10 @@
 // Teaches Node's loader the "@/..." paths from tsconfig.json, so the unit
-// tests can import the same modules the app does. Node runs the TypeScript
-// directly (type stripping), so there is no build step.
+// tests and the scripts can import the same modules the app does. Node runs
+// the TypeScript directly (type stripping), so there is no build step.
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = new URL("../../", import.meta.url);
+const root = new URL("../", import.meta.url);
 
 export function resolve(specifier, context, next) {
     if (!specifier.startsWith("@/")) {

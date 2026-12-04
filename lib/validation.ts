@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { normalisePostcode, type CityOption } from "@/lib/locations";
+import type { CityOption } from "@/lib/locations";
+import { DEFAULT_COUNTRY, normalisePostcode } from "@/lib/places/postcodes";
 
 // Shared rules for forms (react-hook-form + Zod). Messages are shown under
 // the field, so they say what to do, not what went wrong.
@@ -66,7 +67,7 @@ export const locationShape = {
 export function postcodeInCity(cities: CityOption[]) {
     return (values: { city: string; postalCode: string }, ctx: z.RefinementCtx) => {
         const city = cities.find((option) => option.name === values.city);
-        const postcode = normalisePostcode(values.postalCode);
+        const postcode = normalisePostcode(DEFAULT_COUNTRY, values.postalCode);
 
         if (city && postcode && !city.postcodeDistricts.includes(postcode.split(" ")[0])) {
             ctx.addIssue({ code: "custom", path: ["postalCode"], message: `That postcode isn't in ${city.name}.` });

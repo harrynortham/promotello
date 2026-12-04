@@ -11,6 +11,7 @@
     "db:status": "supabase status",
     "db:env": "supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY",
     "db:ship": "node scripts/ship-to-prod.mjs",
+    "places:lookup-all": "node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/places-lookup-all.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

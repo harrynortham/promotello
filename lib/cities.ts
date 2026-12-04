@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { listPlaces } from "@/lib/places";
+import { listPlaces } from "@/lib/places/names";
 import { createPublicClient } from "@/utils/supabase/public";
 
 // Live cities for the customer pages. Listing pages show every live city
