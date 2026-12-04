@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs";
 
+import { placeKey } from "../../lib/places/similar";
 import { BUSINESS_AUTH, STATE_PATH } from "../global-setup";
 
 // The cities page's own work: renaming, merging, splitting, and what to do
@@ -44,6 +45,38 @@ async function seedLookups(client: SupabaseClient) {
     );
 
     expect(error, error?.message).toBeNull();
+}
+
+// A town, and the name sorted into it. Nothing makes a town on its own
+// any more (20270513090000), so a test that wants a business filed
+// somewhere has to do what the admin does: make the town, sort the
+// name, and then the business files itself when it saves.
+async function townSorted(
+    client: SupabaseClient,
+    { name, typed, district }: { name: string; typed: string; district: string },
+) {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+    const { data: city, error } = await admin()
+        .from("cities")
+        .insert({ name, slug })
+        .select("id, name, slug")
+        .single();
+
+    expect(error, error?.message).toBeNull();
+
+    const { error: sorted } = await client.rpc("sort_town_name", {
+        in_country: "GB",
+        in_name_key: placeKey(typed),
+        in_district_code: district,
+        in_city_id: city!.id,
+        in_area_id: null,
+        in_example_name: typed,
+    });
+
+    expect(sorted, sorted?.message).toBeNull();
+
+    return city!;
 }
 
 const made: string[] = [];
@@ -125,20 +158,10 @@ test.describe("tidying a city", () => {
             made.length = 0;
         }
 
-        // The cities these made, while nothing is in them.
-        const { data: districts } = await client
-            .from("city_districts")
-            .select("city_id")
-            .in("district_code", ["X99000011", "X99000012"]);
-
-        for (const district of districts ?? []) {
-            const { count } = await client
-                .from("business_locations")
-                .select("id", { count: "exact", head: true })
-                .eq("city_id", district.city_id);
-
-            if (!count) await client.from("cities").delete().eq("id", district.city_id);
-        }
+        // The towns these made. town_names goes with them, by the
+        // foreign key.
+        await client.from("cities").delete().ilike("name", "E2E Town %");
+        await client.from("town_names").delete().in("district_code", ["X99000011", "X99000012"]);
     });
 
     test.afterAll(async () => {
@@ -152,31 +175,34 @@ test.describe("tidying a city", () => {
     test("renaming keeps the old name matching and the old address working", async () => {
         const { client } = await asAdmin();
 
+        const before = await townSorted(client, {
+            name: "E2E Town Northfield",
+            typed: "Northfield",
+            district: "X99000011",
+        });
+
         await business(admin(), { postcode: "ZE1 0AA", town: "Northfield", area: "High Street" });
-
-        const before = await cityNamed(admin(), "Northfield");
-
-        expect(before).not.toBeNull();
 
         const { error } = await client.rpc("rename_city", {
             for_city_id: before!.id,
-            new_name: "Northtown",
+            new_name: "E2E Town Northtown",
             new_slug: null,
         });
 
         expect(error, error?.message).toBeNull();
 
-        const after = await cityNamed(admin(), "Northtown");
+        const after = await cityNamed(admin(), "E2E Town Northtown");
 
-        expect(after!.slug).toBe("northtown");
+        expect(after!.slug).toBe("e2e-town-northtown");
         // The old name still matches what a business types.
-        expect(after!.aliases).toContain("Northfield");
+        expect(after!.aliases).toContain("E2E Town Northfield");
         // And the old address still finds it, which is what a poster has
         // printed on it.
-        expect(after!.slug_history).toContain("northfield");
+        expect(after!.slug_history).toContain("e2e-town-northfield");
 
-        // Their location followed the rename: the city column holds the
-        // name, so it had to be re-filed.
+        // Renaming the town does NOT rewrite what the business typed.
+        // "Northfield" is their word for where they are, and the sorted
+        // name still files them into the town whatever it is called now.
         const { data: location } = await admin()
             .from("business_locations")
             .select("city")
@@ -184,20 +210,20 @@ test.describe("tidying a city", () => {
             .limit(1)
             .single();
 
-        expect(location!.city).toBe("Northtown");
+        expect(location!.city).toBe("Northfield");
 
-        // A business that types the old name is still filed here.
+        // A business that types the same name is still filed here.
         await business(admin(), { postcode: "ZE1 0AB", town: "Northfield" });
 
         const { data: second } = await admin()
             .from("business_locations")
-            .select("city_id, town_as_given")
+            .select("city_id, city")
             .eq("postal_code", "ZE1 0AB")
             .limit(1)
             .single();
 
         expect(second!.city_id).toBe(after!.id);
-        expect(second!.town_as_given).toBeNull();
+        expect(second!.city).toBe("Northfield");
 
         // It is written down.
         const { data: logged } = await admin()
@@ -208,30 +234,50 @@ test.describe("tidying a city", () => {
             .limit(1)
             .single();
 
-        expect(logged!.metadata).toMatchObject({ from: "Northfield", to: "Northtown" });
+        expect(logged!.metadata).toMatchObject({
+            from: "E2E Town Northfield",
+            to: "E2E Town Northtown",
+        });
     });
 
     test("merging two cities moves everything and says how much first", async () => {
         const { client } = await asAdmin();
 
+        const north = await townSorted(client, {
+            name: "E2E Town Northfield",
+            typed: "Northfield",
+            district: "X99000011",
+        });
+        const south = await townSorted(client, {
+            name: "E2E Town Southfield",
+            typed: "Southfield",
+            district: "X99000012",
+        });
+
         await business(admin(), { postcode: "ZE1 0AA", town: "Northfield", area: "High Street" });
         await business(admin(), { postcode: "ZE2 9AA", town: "Southfield", area: "High Street" });
-
-        const north = await cityNamed(admin(), "Northfield");
-        const south = await cityNamed(admin(), "Southfield");
 
         // The preview comes before anything moves, and is what the page
         // shows (mockup 190).
         const { data: preview, error: previewed } = await client
             .rpc("merge_city_preview", { from_city_id: south!.id, into_city_id: north!.id })
-            .maybeSingle<{ businesses: number; areas_joining: number; areas_merging: number; from_slug: string }>();
+            .maybeSingle<{
+                businesses: number;
+                areas_joining: number;
+                areas_merging: number;
+                names: number;
+                from_slug: string;
+            }>();
 
         expect(previewed, previewed?.message).toBeNull();
         expect(Number(preview!.businesses)).toBe(1);
         // Both have a High Street, so the two become one rather than two.
         expect(Number(preview!.areas_merging)).toBe(1);
         expect(Number(preview!.areas_joining)).toBe(0);
-        expect(preview!.from_slug).toBe("southfield");
+        // The preview says what it is really moving: the name that
+        // files a business there.
+        expect(Number(preview!.names)).toBe(1);
+        expect(preview!.from_slug).toBe("e2e-town-southfield");
 
         const { error } = await client.rpc("merge_city_into", {
             from_city_id: south!.id,
@@ -242,12 +288,12 @@ test.describe("tidying a city", () => {
 
         // Southfield has gone, its name answers to Northfield, and its
         // address redirects.
-        expect(await cityNamed(admin(), "Southfield")).toBeNull();
+        expect(await cityNamed(admin(), "E2E Town Southfield")).toBeNull();
 
-        const kept = await cityNamed(admin(), "Northfield");
+        const kept = await cityNamed(admin(), "E2E Town Northfield");
 
-        expect(kept!.aliases).toContain("Southfield");
-        expect(kept!.slug_history).toContain("southfield");
+        expect(kept!.aliases).toContain("E2E Town Southfield");
+        expect(kept!.slug_history).toContain("e2e-town-southfield");
 
         // Both businesses are in it, and there is one High Street.
         const { count: businesses } = await admin()
@@ -261,75 +307,29 @@ test.describe("tidying a city", () => {
 
         expect(areas!.filter((area) => area.name === "High Street")).toHaveLength(1);
 
-        // Both councils are now this city's.
-        const { count: councils } = await admin()
-            .from("city_districts")
-            .select("district_code", { count: "exact", head: true })
-            .eq("city_id", kept!.id);
+        // Both names now file into the town that was kept, each still
+        // under the council it was sorted in.
+        const { data: names } = await admin()
+            .from("town_names")
+            .select("example_name, district_code")
+            .eq("city_id", kept!.id)
+            .order("example_name");
 
-        expect(councils).toBe(2);
-    });
-
-    test("a council can be given its own city back", async () => {
-        const { client } = await asAdmin();
-
-        await business(admin(), { postcode: "ZE1 0AA", town: "Northfield" });
-        await business(admin(), { postcode: "ZE2 9AA", town: "Southfield" });
-
-        const north = await cityNamed(admin(), "Northfield");
-        const south = await cityNamed(admin(), "Southfield");
-
-        await client.rpc("merge_city_into", { from_city_id: south!.id, into_city_id: north!.id });
-
-        const { data: preview } = await client
-            .rpc("split_council_preview", { in_country: "GB", in_district_code: "X99000012" })
-            .maybeSingle<{ businesses: number; district_name: string }>();
-
-        expect(Number(preview!.businesses)).toBe(1);
-        expect(preview!.district_name).toBe("Southfield");
-
-        const { error } = await client.rpc("split_council_out", {
-            in_country: "GB",
-            in_district_code: "X99000012",
-        });
-
-        expect(error, error?.message).toBeNull();
-
-        const back = await cityNamed(admin(), "Southfield");
-
-        expect(back).not.toBeNull();
-
-        const { data: location } = await admin()
-            .from("business_locations")
-            .select("city, city_id")
-            .eq("postal_code", "ZE2 9AA")
-            .limit(1)
-            .single();
-
-        expect(location!.city_id).toBe(back!.id);
-        expect(location!.city).toBe("Southfield");
-    });
-
-    test("the only council in a city cannot be split out", async () => {
-        const { client } = await asAdmin();
-
-        await business(admin(), { postcode: "ZE1 0AA", town: "Northfield" });
-
-        const { error } = await client.rpc("split_council_out", {
-            in_country: "GB",
-            in_district_code: "X99000011",
-        });
-
-        expect(error?.message).toContain("only council in this city");
+        expect(names!.map((row) => row.example_name)).toEqual(["Northfield", "Southfield"]);
+        expect(new Set(names!.map((row) => row.district_code)).size).toBe(2);
     });
 
     test("two areas a letter apart become one, and the old spelling still finds it", async () => {
         const { client } = await asAdmin();
 
+        const city = await townSorted(client, {
+            name: "E2E Town Northfield",
+            typed: "Northfield",
+            district: "X99000011",
+        });
+
         await business(admin(), { postcode: "ZE1 0AA", town: "Northfield", area: "Larkhall" });
         await business(admin(), { postcode: "ZE1 0AB", town: "Northfield", area: "Larkhal" });
-
-        const city = await cityNamed(admin(), "Northfield");
 
         const { data: areas } = await admin()
             .from("areas")
@@ -364,120 +364,35 @@ test.describe("tidying a city", () => {
         // to find this area when they do.
         expect(left![0].aliases).toContain("Larkhal");
 
-        // Both businesses are in the one area, and both read Larkhall.
+        // Both businesses are in the one area now.
         const { data: both } = await admin()
             .from("business_locations")
             .select("region")
             .eq("area_id", right.id);
 
         expect(both).toHaveLength(2);
-        expect(both!.every((row) => row.region === "Larkhall")).toBe(true);
-    });
 
-    test("a business that says it is somewhere else: made an area", async () => {
-        const { client } = await asAdmin();
-
-        // Filed under Northfield by its postcode, having typed Kingswood.
-        await business(admin(), { postcode: "ZE1 0AA", town: "Kingswood" });
-
-        const city = await cityNamed(admin(), "Northfield");
-
-        const { data: groups } = await client.rpc("says_its_in", { for_city_id: city!.id });
-
-        expect(groups).toHaveLength(1);
-        expect(groups![0].town).toBe("Kingswood");
-        expect(Number(groups![0].businesses)).toBe(1);
-        // One business, and it is the only one here, so renaming the city
-        // to what it says is offered.
-        expect(groups![0].every_business_here).toBe(true);
-        expect(groups![0].is_already_an_area).toBe(false);
-
-        const { error } = await client.rpc("make_town_an_area", {
-            for_city_id: city!.id,
-            said: "Kingswood",
-        });
-
-        expect(error, error?.message).toBeNull();
-
-        const { data: location } = await admin()
-            .from("business_locations")
-            .select("city, region, town_as_given")
-            .eq("postal_code", "ZE1 0AA")
-            .limit(1)
-            .single();
-
-        expect(location!.region).toBe("Kingswood");
-        // Their own words are gone, because the area says it now.
-        expect(location!.town_as_given).toBeNull();
-        expect(location!.city).toBe("Northfield");
-
-        const { data: after } = await client.rpc("says_its_in", { for_city_id: city!.id });
-
-        expect(after).toHaveLength(0);
-    });
-
-    test("a business that says it is somewhere else: left alone", async () => {
-        const { client } = await asAdmin();
-
-        await business(admin(), { postcode: "ZE1 0AA", town: "Kingswood" });
-
-        const city = await cityNamed(admin(), "Northfield");
-
-        const { error } = await client.rpc("keep_town_as_given", {
-            for_city_id: city!.id,
-            said: "Kingswood",
-        });
-
-        expect(error, error?.message).toBeNull();
-
-        const { data: location } = await admin()
-            .from("business_locations")
-            .select("town_as_given, says_its_in_dismissed_at")
-            .eq("postal_code", "ZE1 0AA")
-            .limit(1)
-            .single();
-
-        // They keep showing their own words; the group leaves the list.
-        expect(location!.town_as_given).toBe("Kingswood");
-        expect(location!.says_its_in_dismissed_at).not.toBeNull();
-
-        const { data: after } = await client.rpc("says_its_in", { for_city_id: city!.id });
-
-        expect(after).toHaveLength(0);
-    });
-
-    test("a business that says it is somewhere else: the city takes its name", async () => {
-        const { client } = await asAdmin();
-
-        await business(admin(), { postcode: "ZE1 0AA", town: "Kingswood" });
-
-        const city = await cityNamed(admin(), "Northfield");
-
-        const { error } = await client.rpc("rename_city", {
-            for_city_id: city!.id,
-            new_name: "Kingswood",
-            new_slug: null,
-        });
-
-        expect(error, error?.message).toBeNull();
-
-        const { data: location } = await admin()
-            .from("business_locations")
-            .select("city, town_as_given")
-            .eq("postal_code", "ZE1 0AA")
-            .limit(1)
-            .single();
-
-        expect(location!.city).toBe("Kingswood");
-        // Nothing of theirs left to keep: the city is called what they said.
-        expect(location!.town_as_given).toBeNull();
+        // And each still reads what it typed. Merging the areas joins
+        // them up behind the scenes; it does not go and correct
+        // somebody's spelling of their own neighbourhood, any more than
+        // renaming a town rewrites the town they typed
+        // (docs/UK-WIDE-SORTING.md). "Larkhal" is kept as an alias, so
+        // the next business that types it lands in the same area.
+        expect(new Set(both!.map((row) => row.region))).toEqual(
+            new Set(["Larkhall", "Larkhal"]),
+        );
     });
 
     test("hiding a city takes it off the site and leaves the businesses alone", async () => {
         const { client } = await asAdmin();
 
+        const city = await townSorted(client, {
+            name: "E2E Town Northfield",
+            typed: "Northfield",
+            district: "X99000011",
+        });
+
         const id = await business(admin(), { postcode: "ZE1 0AA", town: "Northfield" });
-        const city = await cityNamed(admin(), "Northfield");
 
         const { data: shownBefore } = await admin().from("shown_cities").select("id").eq("id", city!.id);
 
@@ -506,9 +421,15 @@ test.describe("tidying a city", () => {
     });
 
     test("none of it can be done by somebody who isn't a platform admin", async () => {
-        await business(admin(), { postcode: "ZE1 0AA", town: "Northfield" });
+        const { client: asAdminClient } = await asAdmin();
 
-        const city = await cityNamed(admin(), "Northfield");
+        const city = await townSorted(asAdminClient, {
+            name: "E2E Town Northfield",
+            typed: "Northfield",
+            district: "X99000011",
+        });
+
+        await business(admin(), { postcode: "ZE1 0AA", town: "Northfield" });
 
         const { businessEmail, testPassword, businessUserId } = JSON.parse(
             fs.readFileSync(STATE_PATH, "utf8"),
@@ -535,8 +456,35 @@ test.describe("tidying a city", () => {
             expect(error?.message, name).toContain("Admin access is required");
         }
 
+        // Sorting a name is an admin's job too. It says no in its own
+        // words, which are part of what is being checked: a function
+        // that refuses silently is a function somebody trusts.
+        for (const [name, args] of [
+            [
+                "sort_town_name",
+                {
+                    in_country: "GB",
+                    in_name_key: "nope",
+                    in_district_code: "X99000011",
+                    in_city_id: city!.id,
+                    in_area_id: null,
+                    in_example_name: "Nope",
+                },
+            ],
+            [
+                "unsort_town_name",
+                { in_country: "GB", in_name_key: "nope", in_district_code: "X99000011" },
+            ],
+        ] as const) {
+            const { error } = await client.rpc(name, args);
+
+            expect(error?.message, name).toContain("Only a platform admin");
+        }
+
         // And it really is still called what it was.
-        expect((await cityNamed(admin(), "Northfield"))!.name).toBe("Northfield");
+        expect((await cityNamed(admin(), "E2E Town Northfield"))!.name).toBe(
+            "E2E Town Northfield",
+        );
     });
 });
 
@@ -549,47 +497,139 @@ test.describe("the cities page", () => {
     test.beforeAll(async () => {
         const { businessUserId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
         await admin().from("platform_admins").upsert({ user_id: businessUserId }, { onConflict: "user_id" });
+        // The same lookups the rules above use: without them nothing
+        // knows which council a postcode is in, so nothing can file.
+        await seedLookups(admin());
     });
 
     test.afterAll(async () => {
+        const client = admin();
         const { businessUserId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-        await admin().from("platform_admins").delete().eq("user_id", businessUserId);
+
+        await client.from("cities").delete().ilike("name", "E2E Town %");
+        await client.from("postcode_lookups").delete().in("postcode", lookups.map((row) => row.postcode));
+        await client.from("platform_admins").delete().eq("user_id", businessUserId);
     });
 
     test("lists the cities, and the postcode check says where one goes", async ({ page }) => {
         await page.goto("/admin/cities");
 
-        await expect(page.getByRole("heading", { name: "Cities and areas", level: 1 })).toBeVisible();
-        await expect(page.getByText(/Nothing on this page can stop a business joining/)).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Towns and cities", level: 1 })).toBeVisible();
+        await expect(page.getByText(/Nobody waits on you/)).toBeVisible();
 
-        // Bristol is in the sample data, so it is always here.
-        await expect(page.getByRole("link", { name: "Bristol", exact: true })).toBeVisible();
+        // The three numbers mockup 188 shows, and the one that links
+        // to the names waiting.
+        await expect(page.getByText(/towns and cities|town or city/)).toBeVisible();
+        await expect(page.getByRole("link", { name: /names to sort/ })).toBeVisible();
 
         await page.locator("#check-postcode").fill("BS7 8AE");
         await page.getByRole("button", { name: "Check" }).click();
 
-        await expect(page.getByText(/BS7 8AE lands in/)).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByText(/council Bristol \(E06000023\) belongs to it/)).toBeVisible();
+        // The lookup's own three facts, whether or not anything is
+        // sorted around there yet.
+        await expect(page.getByText(/council Bristol/)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText(/travel-to-work area/)).toBeVisible();
     });
 
-    test("a city's own page shows its councils, areas and what it is called", async ({ page }) => {
-        await page.goto("/admin/cities/bristol");
+    test("a town's own page shows the names that go here, its areas and its name", async ({
+        page,
+    }) => {
+        // A town of this test's own: the sample data sorts nothing, so
+        // there is no Bristol to open until somebody does.
+        const { client } = await asAdmin();
+        const city = await townSorted(client, {
+            name: "E2E Town Pageview",
+            typed: "Pageview",
+            district: "X99000011",
+        });
 
-        await expect(page.getByRole("heading", { name: "Bristol", level: 1 })).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Councils in this city" })).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Says it's in" })).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Areas" })).toBeVisible();
+        try {
+            await page.goto(`/admin/cities/${city.slug}`);
 
-        // Its one council, and so it cannot be split out.
-        await expect(page.getByText("E06000023")).toBeVisible();
-        await expect(page.getByText(/only council here/)).toBeVisible();
+            await expect(
+                page.getByRole("heading", { name: "E2E Town Pageview", level: 1 }),
+            ).toBeVisible();
+            await expect(page.getByRole("heading", { name: "Names that go here" })).toBeVisible();
+            await expect(page.getByRole("heading", { name: "Areas" })).toBeVisible();
 
-        // The name is editable, and saving is off until something changes.
-        await expect(page.locator("#city-name")).toHaveValue("Bristol");
-        await expect(page.getByRole("button", { name: "Save name" })).toBeDisabled();
+            // The name that files a business here, with the council it
+            // was sorted under, and the two things that can be done to
+            // it.
+            await expect(page.getByText("Pageview", { exact: true })).toBeVisible();
+            await expect(page.getByText("Northfield")).toBeVisible();
+            await expect(page.getByRole("button", { name: "Unsort" }).first()).toBeVisible();
+            // "Move" is also what an area's own row offers, so this is
+            // the first one: the name's.
+            await expect(page.getByRole("button", { name: "Move" }).first()).toBeVisible();
 
-        await page.locator("#city-name").fill("Bristol!");
-        await expect(page.getByText(/The old address will keep working/)).toBeVisible();
-        await expect(page.getByRole("button", { name: "Save name" })).toBeEnabled();
+            // The name is editable, and saving is off until something changes.
+            await expect(page.locator("#city-name")).toHaveValue("E2E Town Pageview");
+            await expect(page.getByRole("button", { name: "Save name" })).toBeDisabled();
+
+            await page.locator("#city-name").fill("E2E Town Pageview!");
+            await expect(page.getByText(/The old address will keep working/)).toBeVisible();
+            await expect(page.getByRole("button", { name: "Save name" })).toBeEnabled();
+        } finally {
+            await admin().from("cities").delete().eq("id", city.id);
+        }
+    });
+
+    test("unsorting a name from its town puts the businesses back on To sort", async ({ page }) => {
+        const { client } = await asAdmin();
+        const city = await townSorted(client, {
+            name: "E2E Town Unsorting",
+            typed: "Unsorting",
+            district: "X99000011",
+        });
+
+        const id = await business(admin(), { postcode: "ZE1 0AA", town: "Unsorting" });
+
+        try {
+            // It filed itself when it saved, because the name was
+            // already sorted.
+            const { data: filed } = await admin()
+                .from("business_locations")
+                .select("city_id")
+                .eq("business_id", id)
+                .single();
+
+            expect(filed!.city_id).toBe(city.id);
+
+            await page.goto(`/admin/cities/${city.slug}`);
+            await page.getByRole("button", { name: "Unsort" }).first().click();
+
+            // The name goes, and the business it filed comes unfiled
+            // with it: an unsorted name is exactly what To sort is for.
+            await expect
+                .poll(async () => {
+                    const { data } = await admin()
+                        .from("business_locations")
+                        .select("city_id")
+                        .eq("business_id", id)
+                        .single();
+
+                    return data!.city_id;
+                }, { timeout: 20_000 })
+                .toBeNull();
+
+            const { count } = await admin()
+                .from("town_names")
+                .select("name_key", { count: "exact", head: true })
+                .eq("city_id", city.id);
+
+            expect(count ?? 0).toBe(0);
+
+            // Its page still says what they typed.
+            const { data: still } = await admin()
+                .from("business_locations")
+                .select("city")
+                .eq("business_id", id)
+                .single();
+
+            expect(still!.city).toBe("Unsorting");
+        } finally {
+            await admin().from("businesses").delete().eq("id", id);
+            await admin().from("cities").delete().eq("id", city.id);
+        }
     });
 });

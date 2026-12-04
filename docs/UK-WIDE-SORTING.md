@@ -126,3 +126,50 @@ Check first whether the five UK-wide migrations (`20270507` to `20270511`) are o
 **6. Pages and copy.** A business's page already shows its own words; check it reads `town`, not `town_as_given`. "Town or city" wherever a place is named generically, including the admin. Keep the Bristol sweep.
 
 One pull request per numbered step, `npm run lint` and `npm run test:unit` passing at each, `npm run test:e2e` for 4 and 5. Say which message kinds you chose and why.
+
+## What step 3 left behind
+
+Step 3 dropped `city_districts`, `town_as_given`, `says_its_in_dismissed_at`
+and `cities.says_its_in`, as it was meant to, but not "the code paths that
+create or read them". Postgres allowed it: a view or a column reference inside
+a plpgsql body is not checked until the body runs, so `npm run db:reset`
+passed, every unit test passed, and the breakage waited for somebody to press
+something.
+
+What was broken, all of it found in step 5 and fixed there:
+
+- **Customer-facing.** `/@handle`, `/businesses/[slug]`, `/offers/[slug]`, the
+  stamp-card wallet pass and the dashboard page all selected `town_as_given`.
+  A missing column in a `select` is an error, not a null, so those pages
+  failed. Fixed by `townToShow()` reading `business_locations.city`, which is
+  what the model says it should always have been.
+- **`refile_locations()`, `refile_leads()`, `refile_preview()`.** All three
+  read `town_as_given`, `city_named()` or `city_for_district()`.
+  `rename_city`, `merge_city_into`, both area merges and the nightly cron all
+  call them, so renaming a town — the thing the admin is most used for —
+  failed on its last statement and took the rename with it.
+- **`cities_for_admin()`, `says_its_in()`, `postcode_check()`,
+  `merge_city_preview()`, `merge_city_into()`.** All read `city_districts`.
+  The towns list could not load at all.
+- **The audit line for sorting a name.** Wrong column names, a text key where
+  a uuid belongs, and dotted action names the check constraint does not list.
+  Nothing had been mis-sorted: the insert is the last statement in each
+  function, so it took the transaction with it.
+- **No admin read on `business_locations`.** `businesses` has
+  `businesses_platform_admin_select`; its addresses never got the same, so To
+  sort silently left out every business that was not approved yet.
+
+Two behaviour changes fell out of the fixes, both of them the model working as
+intended rather than something chosen here:
+
+- **Renaming a town no longer rewrites what a business typed.** Their page says
+  the town they wrote, whatever the town is called now. The sorted name is what
+  files them, so nothing needs their words changed.
+- **Merging two areas no longer corrects the typed area either.** "Larkhal"
+  stays "Larkhal" on their page and becomes an alias of Larkhall, so the next
+  business that types it lands in the same area.
+
+The lesson for the steps after this one: dropping a column is the easy half.
+`grep -rn "<name>" lib app components supabase` before the migration is
+written, and a function body that reads a dropped thing only announces itself
+when somebody presses the button.
