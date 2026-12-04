@@ -87,8 +87,35 @@ test("Bristol's own postcode reads as Bristol", () => {
         districtCode: "E06000023",
         districtName: "Bristol",
         ward: "Ashley",
+        builtUpArea: "Bristol",
+        travelToWorkArea: "Bristol",
+        // "Bristol, City of, unparished area" is postcodes.io saying
+        // there is no parish, so it is read as none.
+        parish: null,
         timeZone: "Europe/London",
     });
+});
+
+// The three the suggestions on To sort are built from
+// (docs/UK-WIDE-SORTING.md). None of them files anything, and the
+// built-up area is the one that tells a suburb from a town inside one
+// council: Kingswood's is not Bristol's.
+test("the lookup also reads the built-up area, the travel-to-work area and the parish", () => {
+    const kingswood = readPostcodesIo(fixture("kingswood"));
+    const keynsham = readPostcodesIo(fixture("keynsham"));
+    const leeds = readPostcodesIo(fixture("leeds"));
+
+    assert.ok(kingswood.ok && keynsham.ok && leeds.ok);
+
+    assert.equal(kingswood.lookup.builtUpArea, "Kingswood and Fishponds");
+    assert.equal(kingswood.lookup.travelToWorkArea, "Bristol");
+    assert.equal(kingswood.lookup.parish, "Kingswood");
+
+    assert.equal(keynsham.lookup.builtUpArea, "Keynsham");
+    assert.equal(keynsham.lookup.travelToWorkArea, "Bristol");
+
+    // "Leeds, unparished area" is an absence, not a parish called that.
+    assert.equal(leeds.lookup.parish, null);
 });
 
 // The case the whole model turns on. BS15 is a Bristol postcode to anybody

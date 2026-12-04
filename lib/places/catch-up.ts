@@ -39,11 +39,17 @@ export async function lookUpPostcodes(postcodes: string[]): Promise<LookupRun> {
     // every night for ever.
     const { data: known } = await supabase
         .from("postcode_lookups")
-        .select("postcode")
+        .select("postcode, built_up_area")
         .eq("country", DEFAULT_COUNTRY)
         .in("postcode", postcodes);
 
-    const answered = new Set((known ?? []).map((row) => row.postcode));
+    // A row written before 20270512090000 has the council and the ward
+    // and none of the three areas, so it is asked again rather than
+    // counted as answered. That is the backfill: no separate job, just
+    // the nightly one noticing what it does not have yet.
+    const answered = new Set(
+        (known ?? []).filter((row) => row.built_up_area !== null).map((row) => row.postcode),
+    );
     const asking = postcodes.filter((postcode) => !answered.has(postcode));
 
     run.asked = asking.length;
@@ -65,6 +71,9 @@ export async function lookUpPostcodes(postcodes: string[]): Promise<LookupRun> {
                     district_code: answer.lookup.districtCode,
                     district_name: answer.lookup.districtName,
                     ward: answer.lookup.ward,
+                    built_up_area: answer.lookup.builtUpArea,
+                    travel_to_work_area: answer.lookup.travelToWorkArea,
+                    parish: answer.lookup.parish,
                     time_zone: answer.lookup.timeZone,
                 });
             } else if (answer.reason === "unsupported_country") {

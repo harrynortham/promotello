@@ -81,6 +81,14 @@ export type PostcodeLookup = {
     districtCode: string;
     districtName: string;
     ward: string | null;
+    // Three more the lookup knows, and none of them files anything:
+    // they only feed the suggestions on To sort
+    // (docs/UK-WIDE-SORTING.md). A built-up area is the town itself --
+    // BS7 is Bristol's, BS37 is Yate's -- which is the one that tells
+    // a suburb from a town inside one council.
+    builtUpArea: string | null;
+    travelToWorkArea: string | null;
+    parish: string | null;
     timeZone: string;
 };
 
