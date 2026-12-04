@@ -304,17 +304,19 @@ function HeaderContent({
           )}
 
           {hasMobileMenu && marketing && (
-            <button
+            <Button
               ref={menuPill}
               type="button"
               onClick={() => setIsMenuOpen(true)}
               aria-expanded={isMenuOpen}
               aria-haspopup="dialog"
-              className={`flex min-h-12 items-center gap-2 rounded-full border-2 border-brand-paper px-[18px] text-[15px] font-semibold text-brand-paper ${bp.hide}`}
+              variant="onInk"
+              size="sm"
+              className={bp.hide}
             >
               <FiMenu aria-hidden="true" className="size-[18px] stroke-[3]" />
               Menu
-            </button>
+            </Button>
           )}
 
           {hasMobileMenu && !marketing && (
