@@ -42,6 +42,22 @@
 -- 1. Let go of the old filing
 -- ---------------------------------------------------------------------------
 
+-- The old trigger goes first, before a single row is touched.
+--
+-- It has to. Its postcode check runs whenever city_id changes, and the
+-- next statement changes city_id on every location there is -- so a
+-- location whose postal_code is null, or was typed before the rule
+-- existed, would refuse to let go of its city and take the whole
+-- migration down with it: "Enter a full postcode, like BS7 8AA." on an
+-- update that is not about postcodes at all.
+--
+-- It cost a failed ship to find, because every postcode in the sample
+-- data happens to be a good one. The order is the fix, and this comment
+-- is here so nobody tidies the drop back down to where it reads more
+-- naturally.
+drop trigger if exists business_locations_validate on public.business_locations;
+drop function if exists public.validate_business_location();
+
 -- The typed city and region text stays. It becomes what the business
 -- "typed" when the row is re-filed, which is how the areas come back.
 update public.business_locations set city_id = null, area_id = null
@@ -51,9 +67,6 @@ update public.leads set city_id = null, area_id = null
 where city_id is not null or area_id is not null;
 
 update public.lead_candidates set area_id = null where area_id is not null;
-
-drop trigger if exists business_locations_validate on public.business_locations;
-drop function if exists public.validate_business_location();
 
 -- Cascade takes the foreign keys on business_locations, leads and
 -- lead_candidates with it. They are put back below.
