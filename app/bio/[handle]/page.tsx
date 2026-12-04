@@ -83,6 +83,7 @@ type BioBusiness = {
         country_code: string | null;
         town_as_given: string | null;
         street_private: boolean | null;
+        time_zone: string | null;
     }[];
 };
 
@@ -112,7 +113,7 @@ async function findByHandle(handle: string) {
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
                 business_locations (
                     address_line_1, address_line_2, city, region, postal_code, country_code,
-                    town_as_given, street_private
+                    town_as_given, street_private, time_zone
                 )
             `,
         )
@@ -140,6 +141,7 @@ async function findByHandle(handle: string) {
 
 import { stillRunning } from "@/lib/offers";
 import { businessHasPro } from "@/lib/billing";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     await connection();
@@ -352,8 +354,8 @@ async function BioContent({ params, searchParams }: PageProps) {
         const days = Math.round((ends.getTime() - now) / 86_400_000);
 
         return days <= 6
-            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
-            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: DEFAULT_TIME_ZONE })
+            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
     })();
 
     const location = business.business_locations?.[0] ?? null;

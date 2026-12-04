@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { storedImage } from "@/lib/images";
 import { markGiftUsed } from "./actions";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export type StaffGift = {
     voucher_id: string;
@@ -34,7 +35,7 @@ function formatDateTime(value: string) {
         month: "short",
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(value));
 }
 

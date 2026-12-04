@@ -71,6 +71,7 @@ import {
     saveLeadPreviewSamples,
     unpublishLeadPage,
 } from "../actions";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The business, not "Lead". Several of these are open at once while a
 // street is worked through, and every tab saying the same word is no way
@@ -114,7 +115,7 @@ function When({ value }: { value: string }) {
                 month: "short",
                 hour: "2-digit",
                 minute: "2-digit",
-                timeZone: "Europe/London",
+                timeZone: DEFAULT_TIME_ZONE,
             }).format(new Date(value))}
         </>
     );

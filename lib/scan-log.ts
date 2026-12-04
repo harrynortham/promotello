@@ -1,4 +1,5 @@
 import { csvCell } from "@/lib/csv";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The words round the log on Used and stamped
 // (docs/restyle/mockups/67-dashboard-redemptions.html).
@@ -26,7 +27,7 @@ export const whenFrom = (given: string | undefined): When =>
 export const whatFrom = (given: string | undefined): What =>
     whats.some((w) => w.id === given) ? (given as What) : "everything";
 
-const LONDON = "Europe/London";
+const LONDON = DEFAULT_TIME_ZONE;
 
 export const londonDay = (at: Date): string =>
     at.toLocaleDateString("en-CA", { timeZone: LONDON });

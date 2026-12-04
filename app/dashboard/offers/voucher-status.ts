@@ -1,6 +1,7 @@
 // Shared by the vouchers pages, each voucher's page and the dashboard.
 
 import type { OfferSchedule } from "@/lib/schedule";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export type WalletRedemption = {
     id: string;
@@ -63,7 +64,7 @@ export function getStatus(
 }
 
 export function todayInUk() {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    return new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(new Date());
 }
 
 export type StatusedVoucher = { voucher: WalletRedemption; status: VoucherStatus };

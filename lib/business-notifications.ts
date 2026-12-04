@@ -6,6 +6,7 @@ import { releaseClaims } from "@/lib/email-claims";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { offerFullyClaimed, offerLowStock } from "@/lib/notifications";
 import { notifyBusinessManagers } from "@/lib/notify";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Emails to a business's owners and admins about their offers, chosen in
 // Settings → Notifications: a daily summary (off by default) and alerts
@@ -113,7 +114,7 @@ export function stockAlertEmail(alert: StockAlert, to: string): Email {
 // Daily: yesterday's summary (UK date) for businesses that turned it on.
 export async function sendDailySummaries(today = new Date()) {
     const yesterday = new Date(today.getTime() - 86_400_000);
-    const ukDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(yesterday);
+    const ukDate = new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(yesterday);
 
     const { data, error } = await createAdminClient().rpc("claim_daily_summaries", { summary_date: ukDate });
 

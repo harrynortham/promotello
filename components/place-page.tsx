@@ -48,6 +48,7 @@ import {
     type BioKind,
 } from "@/lib/bio-sections";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
+import { DEFAULT_TIME_ZONE, timeZoneFor } from "@/lib/time-zone";
 
 export type BioBusiness = {
     id: string;
@@ -82,6 +83,7 @@ export type BioBusiness = {
         region: string | null;
         postal_code: string | null;
         country_code: string | null;
+        time_zone?: string | null;
     }[];
 };
 
@@ -104,8 +106,8 @@ function offerLabel(expires: string | null, now: number) {
     // in the street would say it. Beyond that it is a date.
     const when =
         days <= 6
-            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Europe/London" })
-            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+            ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: DEFAULT_TIME_ZONE })
+            : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
 
     return `On right now · ends ${when}`;
 }
@@ -307,7 +309,11 @@ function Block({
                         address={addressLine || null}
                         directions={directions}
                         hours={business.hours}
-                        openLabel={business.hours.length > 0 ? openingLabel(business.hours) : null}
+                        openLabel={
+                            business.hours.length > 0
+                                ? openingLabel(business.hours, new Date(), timeZoneFor(business))
+                                : null
+                        }
                     />
                 </BioTap>
             ) : null;
@@ -714,7 +720,9 @@ export function PlacePage({
                             // the only place a visitor reads them, so
                             // what they are stays in it.
                             [
-                                (hours ?? []).length > 0 ? openingLabel(hours ?? []) : null,
+                                (hours ?? []).length > 0
+                                    ? openingLabel(hours ?? [], new Date(), timeZoneFor(business))
+                                    : null,
                                 business.category,
                                 where,
                             ]

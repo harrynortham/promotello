@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { posterSize } from "@/lib/poster-sizes";
 import type { QrTarget } from "@/lib/qr-target";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Mockup 99. One card per poster: what it is, where it points, how
 // many people scanned it, and the four things you can do to it.
@@ -250,6 +251,6 @@ function whenDown(at: string | null) {
     return new Date(at).toLocaleDateString("en-GB", {
         day: "numeric",
         month: "long",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     });
 }

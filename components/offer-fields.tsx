@@ -42,6 +42,7 @@ import {
 import { availabilityLine, availabilityParts, enforcedSchedule, weekdayOrder } from "@/lib/schedule";
 import { requiredText } from "@/lib/validation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The fields, rules and image upload shared by the new and edit offer
 // forms.
@@ -60,7 +61,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 // ask for.
 
 function todayInUk() {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    return new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIME_ZONE }).format(new Date());
 }
 
 // The type and its inputs, as text because that is what an input holds;

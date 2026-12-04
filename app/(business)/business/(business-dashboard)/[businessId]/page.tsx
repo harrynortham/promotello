@@ -35,6 +35,7 @@ import { helloLine } from "@/lib/hello-line";
 import { readStarter, starterToShow } from "@/lib/starter";
 import { businessPath } from "@/lib/slugs";
 import { createClient } from "@/utils/supabase/server";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 type PageProps = {
     params: Promise<{
@@ -471,7 +472,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
         weekday: "long",
         day: "numeric",
         month: "long",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date());
 
     // A shop with nothing to count yet. Not "unfinished checklist":

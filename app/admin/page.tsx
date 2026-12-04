@@ -9,6 +9,7 @@ import { monthlyRecurringRevenue } from "@/lib/admin-revenue";
 import { dueColumns, toDueLeads, WAITING_STAGES } from "@/lib/sales-due";
 import { dueToday, STAGE_LABELS } from "@/lib/sales-pipeline";
 import { createClient } from "@/utils/supabase/server";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -259,7 +260,7 @@ async function TodayContent() {
         weekday: "long",
         day: "numeric",
         month: "long",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date());
 
     const top = metrics.top_businesses?.[0];

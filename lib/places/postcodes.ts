@@ -4,6 +4,8 @@
 // browser and the unit tests can import it as it is. Anything that needs to
 // ask a service where a postcode is goes through lookupPostcode() instead.
 
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+
 export type Country = "GB";
 
 export const DEFAULT_COUNTRY: Country = "GB";
@@ -29,7 +31,7 @@ const rules: Record<Country, PostcodeRule> = {
     GB: {
         pattern: /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/,
         inward: 3,
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     },
 };
 

@@ -3,9 +3,9 @@
 Product roadmap and priorities: docs/ROADMAP.md (read when planning a feature)
 
 Opening Promotello to the whole UK (postcode lookup, cities that make
-themselves, the new cities page): docs/UK-WIDE-PLAN.md (read before
-changing cities, areas, addresses or the address step; where it and
-docs/MULTI-CITY.md disagree, the plan is the change being made)
+themselves, the cities page): docs/UK-WIDE-PLAN.md -- built, and the
+record of what was decided and what was deliberately not done. For how
+any of it works, docs/MULTI-CITY.md is the rules; this is the history.
 
 How Promotello works in more than one city: docs/MULTI-CITY.md (read before
 touching anything that groups, counts or links by area, or copy that names a

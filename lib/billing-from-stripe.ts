@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createStripeClient } from "@/utils/stripe/server";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The two things the app does not keep: the card and the receipts.
 //
@@ -59,7 +60,7 @@ function day(seconds: number) {
         day: "numeric",
         month: "long",
         year: "numeric",
-        timeZone: "Europe/London",
+        timeZone: DEFAULT_TIME_ZONE,
     }).format(new Date(seconds * 1000));
 }
 

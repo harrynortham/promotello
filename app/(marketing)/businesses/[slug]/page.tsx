@@ -250,7 +250,8 @@ async function BusinessContent({ params, searchParams }: BusinessPageProps) {
                     postal_code,
                     country_code,
                     town_as_given,
-                    street_private
+                    street_private,
+                    time_zone
                 ),
                 business_hours (
                     day_of_week,

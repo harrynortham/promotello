@@ -18,6 +18,7 @@ import { readStarterRow, starterToShow } from "@/lib/starter";
 import { loadWhatIsPaused, type WhatIsPaused } from "@/lib/what-is-paused";
 import { cardLine } from "@/lib/stamp-card-state";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // Emails that guide a new business through setup, on to a free Pro trial
 // and through it, in place of an in-person setup visit. The database decides what's due
@@ -248,7 +249,7 @@ function missingSteps(due: LifecycleDue) {
 }
 
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" }).format(new Date(value));
+    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE }).format(new Date(value));
 }
 
 function plural(count: number, one: string, many: string) {
