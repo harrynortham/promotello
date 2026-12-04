@@ -69,7 +69,7 @@ async function WaitlistContent({ searchParams }: PageProps) {
                         <Input id="town" name="town" required minLength={2} maxLength={100} placeholder="Town and country" autoComplete="address-level2" />
                     </div>
                 </div>
-                <SubmitButton pendingLabel="Joining…">Join the waitlist</SubmitButton>
+                <SubmitButton variant="primary" pendingLabel="Joining…">Join the waitlist</SubmitButton>
                 <p className="text-xs text-brand-ink/70">
                     We&apos;ll only use your email to tell you when Promotello opens near you. See our{" "}
                     <Link href="/legal/privacy" className="underline">privacy policy</Link>.

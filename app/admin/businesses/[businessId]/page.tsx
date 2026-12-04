@@ -163,7 +163,7 @@ async function Overview({ params }: PageProps) {
 
     return (
         <div>
-            <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="quiet" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 All businesses
             </Button>
@@ -232,7 +232,7 @@ async function Overview({ params }: PageProps) {
                                             pendingLabel="Removing…"
                                             size="sm"
                                             variant="outline"
-                                            className="h-7 w-full text-xs text-brand-ink/60 hover:text-red-700"
+                                            className="w-full"
                                         >
                                             Remove
                                         </SubmitButton>

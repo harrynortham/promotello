@@ -90,7 +90,7 @@ export function CardDesign({
 
     return (
         <>
-            <Button type="button" variant="outline" size="lg" onClick={open}>
+            <Button type="button" variant="onInk" size="lg" onClick={open}>
                 <span
                     aria-hidden="true"
                     className="size-3 rounded-full"
@@ -128,7 +128,7 @@ export function CardDesign({
                             <div className="flex flex-col-reverse gap-3 sm:flex-row">
                                 <Button
                                     type="button"
-                                    variant="outline"
+                                    variant="onInk"
                                     size="lg"
                                     className="sm:flex-1"
                                     disabled={isSaving}
@@ -137,10 +137,10 @@ export function CardDesign({
                                     Cancel
                                 </Button>
 
-                                <Button
+                                <Button variant="primary"
                                     type="button"
                                     size="lg"
-                                    className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90 sm:flex-1"
+                                    className="sm:flex-1"
                                     disabled={isSaving}
                                     onClick={save}
                                 >

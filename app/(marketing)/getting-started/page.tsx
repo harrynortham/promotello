@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NOTHING_DONE, setupSteps, type SetupStepId } from "@/lib/setup-steps";
+import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/27-getting-started.html.
 //
@@ -193,19 +194,13 @@ export default function GettingStartedPage() {
                         </h2>
 
                         <div className="flex flex-wrap gap-3">
-                            <Link
-                                href="/business/register"
-                                className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
-                            >
+                            <Button variant="primary" render={<Link href="/business/register" />} nativeButton={false}>
                                 Claim your free page
-                            </Link>
+                            </Button>
 
-                            <Link
-                                href="/how-it-works"
-                                className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
-                            >
+                            <Button variant="onInk" render={<Link href="/how-it-works" />} nativeButton={false}>
                                 See how it works
-                            </Link>
+                            </Button>
                         </div>
                     </div>
                 </Section>

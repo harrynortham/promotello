@@ -155,7 +155,7 @@ export function PlanPicker({
                                     <form action={currentTier === "free" ? startCheckout : changePlan}>
                                         <input type="hidden" name="businessId" value={businessId} />
                                         <input type="hidden" name="plan" value={key} />
-                                        <SubmitButton
+                                        <SubmitButton variant="primary"
                                             className="w-full"
                                             pendingLabel={currentTier === "free" ? "Redirecting…" : "Switching…"}
                                         >

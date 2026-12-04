@@ -122,7 +122,7 @@ async function BeforeYouCancel({ params }: PageProps) {
             <Button
                 render={<Link href={`/business/${businessId}/billing`} />}
                 nativeButton={false}
-                variant="ghost"
+                variant="quietOnInk"
                 size="sm"
                 className="-ml-2"
             >
@@ -197,7 +197,7 @@ async function BeforeYouCancel({ params }: PageProps) {
                         <form action={changePlan}>
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="plan" value="pro_monthly" />
-                            <SubmitButton variant="outline" pendingLabel="Switching…">
+                            <SubmitButton variant="onInk" pendingLabel="Switching…">
                                 Switch to Pro
                             </SubmitButton>
                         </form>
@@ -206,13 +206,13 @@ async function BeforeYouCancel({ params }: PageProps) {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button render={<Link href={`/business/${businessId}/billing`} />} nativeButton={false} size="lg">
+                <Button variant="primary" render={<Link href={`/business/${businessId}/billing`} />} nativeButton={false} size="lg">
                     Keep my plan
                 </Button>
 
                 <form action={openBillingPortal}>
                     <input type="hidden" name="businessId" value={businessId} />
-                    <SubmitButton variant="outline" size="lg" pendingLabel="Opening…">
+                    <SubmitButton variant="onInk" size="lg" pendingLabel="Opening…">
                         Continue to cancel
                     </SubmitButton>
                 </form>

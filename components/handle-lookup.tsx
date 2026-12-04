@@ -47,7 +47,7 @@ export function HandleLookup() {
                     />
                 </div>
 
-                <Button type="submit" disabled={!cleaned} className="min-h-[54px] shrink-0 rounded-full px-6 font-heading font-extrabold">
+                <Button variant="ink" type="submit" disabled={!cleaned} className="shrink-0">
                     Go
                 </Button>
             </div>

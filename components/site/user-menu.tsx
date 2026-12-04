@@ -246,7 +246,10 @@ export function UserMenu({
                 render={
                     <Button
                         type="button"
-                        variant="ghost"
+                        // The avatar is in the ink marketing header and
+                        // on cream elsewhere, so it is the one button
+                        // whose variant is a question about the page.
+                        variant={ringed ? "quietOnInk" : "quiet"}
                         aria-label={
                             unread > 0
                                 ? `Open account menu for ${user.displayName}, ${unread} unread ${unread === 1 ? "notification" : "notifications"}`

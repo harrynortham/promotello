@@ -3,6 +3,7 @@ import { FiCreditCard } from "react-icons/fi";
 
 import { StampCard } from "@/components/stamp-card";
 import type { CustomerStampCardCard } from "./cards";
+import { Button } from "@/components/ui/button";
 
 // The stamp cards page, drawn in mockups 76, 159 and 160. The tile is
 // the shared StampCard -- 76 draws the card itself, not a row
@@ -63,15 +64,12 @@ export function CardTile({
             />
 
             {card.rewardReady && !finished && (
-                <Link
-                    href={`/stamp-card/${card.programId}`}
+                <Button variant="ink" className="mt-2.5" render={<Link href={`/stamp-card/${card.programId}`}
                     // Three of these on a page say the same four
                     // words, so the label says which card it opens.
-                    aria-label={`Show your ${card.business?.name ?? "card"} card when you pay`}
-                    className="mt-2.5 inline-flex min-h-12 items-center rounded-full bg-[#151412] px-5 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
-                >
+                    aria-label={`Show your ${card.business?.name ?? "card"} card when you pay`} />} nativeButton={false}>
                     Show it when you pay
-                </Link>
+                </Button>
             )}
         </li>
     );

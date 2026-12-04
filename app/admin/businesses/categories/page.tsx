@@ -56,7 +56,7 @@ async function WaitingList() {
 
     return (
         <div className="text-brand-ink">
-            <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="ghost" size="sm" className="-ml-2">
+            <Button render={<Link href="/admin/businesses" />} nativeButton={false} variant="quiet" size="sm" className="-ml-2">
                 <FiArrowLeft aria-hidden="true" />
                 Businesses
             </Button>
@@ -152,7 +152,7 @@ async function WaitingList() {
                                         </select>
                                     </div>
 
-                                    <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
+                                    <SubmitButton variant="ink" pendingLabel="Saving…">Save</SubmitButton>
                                 </form>
                             </CardContent>
                         </Card>

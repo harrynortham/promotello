@@ -509,7 +509,7 @@ function FinishedCard({
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
-                <Button render={<Link href={`/business/${businessId}`} />} nativeButton={false} size="lg">
+                <Button variant="primary" render={<Link href={`/business/${businessId}`} />} nativeButton={false} size="lg">
                     Go to your dashboard
                     <FiArrowRight aria-hidden="true" />
                 </Button>
@@ -518,7 +518,7 @@ function FinishedCard({
                     <Button
                         render={<Link href={`/businesses/${businessSlug}`} target="_blank" rel="noreferrer" />}
                         nativeButton={false}
-                        variant="outline"
+                        variant="onInk"
                         size="lg"
                     >
                         See your page

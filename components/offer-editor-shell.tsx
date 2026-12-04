@@ -97,21 +97,19 @@ export function OfferEditorShell({
 
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                         {onSaveDraft && (
-                            <Button
+                            <Button size="sm"
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 disabled={busy}
                                 onClick={onSaveDraft}
-                                className="min-h-[46px] rounded-full border-2 border-brand-paper bg-transparent px-[18px] text-[15px] font-semibold text-brand-paper hover:bg-brand-paper/10"
                             >
                                 {saveLabel ?? "Save for later"}
                             </Button>
                         )}
 
-                        <Button
+                        <Button size="sm" variant="primary"
                             type="submit"
                             disabled={busy || !canPublish}
-                            className="min-h-[46px] rounded-full px-[18px] font-heading text-[15px] font-extrabold"
                         >
                             {busy ? "Saving…" : publishLabel}
                         </Button>
@@ -135,12 +133,9 @@ export function OfferEditorShell({
                                 for later, or go Pro and run as many as you like.
                             </p>
 
-                            <Link
-                                href="/pricing"
-                                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-ink px-4 text-sm font-semibold text-brand-accent"
-                            >
+                            <Button variant="ink" size="sm" className="mt-4" render={<Link href="/pricing" />} nativeButton={false}>
                                 See Pro
-                            </Link>
+                            </Button>
                         </div>
                     )}
                 </div>

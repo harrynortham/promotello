@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { deleteQrCode } from "../../actions";
 import { PosterActionLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
+import { Button } from "@/components/ui/button";
 
 // Mockup 104. Every sentence here is checked against what the code
 // actually does:
@@ -66,20 +67,14 @@ async function TakeItDownPage({ params }: PageProps) {
                 <form action={deleteQrCode}>
                     <input type="hidden" name="businessId" value={businessId} />
                     <input type="hidden" name="codeId" value={codeId} />
-                    <button
-                        type="submit"
-                        className="min-h-[52px] rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412]"
-                    >
+                    <Button variant="primary" type="submit">
                         Take it down
-                    </button>
+                    </Button>
                 </form>
 
-                <Link
-                    href={base}
-                    className="inline-flex min-h-[52px] items-center rounded-full border-2 border-[#4A463F] px-[26px] text-[15px] font-semibold no-underline"
-                >
+                <Button variant="onInk" className="no-underline" render={<Link href={base} />} nativeButton={false}>
                     Keep it up
-                </Link>
+                </Button>
             </div>
         </div>
     );

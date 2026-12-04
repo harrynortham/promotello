@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { StampCard } from "@/components/stamp-card";
+import { Button } from "@/components/ui/button";
 
 // "You haven't got a stamp card yet" (mockups 151 and 155).
 //
@@ -58,12 +59,9 @@ export function NoCardYet({
                     ))}
                 </ol>
 
-                <Link
-                    href={`/business/${businessId}/stamp-card/new`}
-                    className="mt-1 inline-flex h-[52px] w-fit items-center rounded-full bg-[#C8F53C] px-[26px] text-[17px] font-extrabold text-[#151412]"
-                >
+                <Button variant="primary" className="mt-1 w-fit" render={<Link href={`/business/${businessId}/stamp-card/new`} />} nativeButton={false}>
                     Start a stamp card
-                </Link>
+                </Button>
             </div>
 
             {/* Theirs, not a stock one: the name and the logo are the

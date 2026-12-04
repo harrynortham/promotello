@@ -330,7 +330,7 @@ async function Lead({ params, searchParams }: PageProps) {
 
     return (
         <div className="text-brand-ink">
-            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="quiet" size="sm">
                 ← The pipeline
             </Button>
 
@@ -1008,7 +1008,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                         name="businessId"
                                                         value={lead.preview_business_id ?? ""}
                                                     />
-                                                    <SubmitButton pendingLabel="Publishing…" size="sm">
+                                                    <SubmitButton variant="ink" pendingLabel="Publishing…" size="sm">
                                                         Publish the page
                                                     </SubmitButton>
                                                 </form>
@@ -1042,7 +1042,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                                     name="back"
                                                                     value={`/admin/sales/${lead.id}`}
                                                                 />
-                                                                <SubmitButton pendingLabel="Sending…" size="sm">
+                                                                <SubmitButton variant="ink" pendingLabel="Sending…" size="sm">
                                                                     Release the page
                                                                 </SubmitButton>
                                                             </form>
@@ -1182,7 +1182,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                         when this one is worth writing to, not before.
                                     </p>
 
-                                    <Button
+                                    <Button variant="ink"
                                         render={<Link href={`/admin/sales/${lead.id}/preview`} />}
                                         nativeButton={false}
                                         size="sm"
@@ -1263,7 +1263,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                             <form action={queueOutreach}>
                                                 <input type="hidden" name="leadId" value={lead.id} />
                                                 <input type="hidden" name="kind" value="first" />
-                                                <SubmitButton pendingLabel="Queueing…" size="sm">
+                                                <SubmitButton variant="ink" pendingLabel="Queueing…" size="sm">
                                                     Queue the first email
                                                 </SubmitButton>
                                             </form>
@@ -1281,7 +1281,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                                     <SubmitButton
                                                         pendingLabel="Queueing…"
                                                         size="sm"
-                                                        variant={followUpDue(firstSentAt) ? "default" : "outline"}
+                                                        variant={followUpDue(firstSentAt) ? "ink" : "outline"}
                                                     >
                                                         Queue a follow-up
                                                     </SubmitButton>
@@ -1458,7 +1458,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                     ))}
                                 </NativeSelect>
 
-                                <SubmitButton pendingLabel="Moving…" size="sm" className="w-full">
+                                <SubmitButton variant="ink" pendingLabel="Moving…" size="sm" className="w-full">
                                     Move
                                 </SubmitButton>
 
@@ -1558,7 +1558,7 @@ async function Lead({ params, searchParams }: PageProps) {
                                             <Button
                                                 render={<Link href={`/admin/sales/${lead.id}`} />}
                                                 nativeButton={false}
-                                                variant="ghost"
+                                                variant="quiet"
                                                 size="sm"
                                             >
                                                 Keep it
@@ -1569,9 +1569,8 @@ async function Lead({ params, searchParams }: PageProps) {
                                     <Button
                                         render={<Link href={`/admin/sales/${lead.id}?confirm=delete`} />}
                                         nativeButton={false}
-                                        variant="ghost"
+                                        variant="quiet"
                                         size="sm"
-                                        className="px-0 text-brand-accent-text"
                                     >
                                         Delete this lead
                                     </Button>

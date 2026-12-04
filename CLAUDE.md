@@ -48,6 +48,30 @@ AlertFieldError, never style a message by hand, and say which kind
 you chose and why in your summary of the change. A mistake in one
 field goes under that field, not in a banner.
 
+Buttons: every button, and every link that looks like one, is the
+Button component in components/ui/button.tsx, built from mockup 191
+(docs/restyle/mockups/191-buttons.html). Eight variants, and the thing
+that picks one is the surface it sits on and the job it does:
+
+  on ink    primary (the one thing the screen asks for, one per screen)
+            onInk (the second choice) · quietOnInk (a way out) · paper
+  on cream  ink (what finishes a form) · outline (the second choice)
+            quiet (a way out) · danger (only the step that deletes)
+  on lime, or a place's own colour   ink · outline · quiet
+
+A link that looks like a button is the same component:
+<Button variant="ink" render={<Link href="/x" />} nativeButton={false}>.
+Never a hand-styled pill. Never a colour, height, padding, font, border
+or radius in a Button's className -- those belong to the variant and the
+size, and a unit test fails the build if one appears. Layout classes
+(margin, width in a grid) are still the caller's. Nothing is under 44px.
+Never add a variant without a mockup. Say which variant you chose and
+why in your summary of the change.
+
+The rules, the variant table and the allow-list of real exceptions
+(tabs, chips, switches, the nav) are in docs/restyle/DESIGN.md under
+Buttons.
+
 What a business is told when it is approved or turned down:
 docs/APPROVAL-AND-DECLINE.md (read before changing a review decision, the
 words a decline sends, or the help articles it links to)

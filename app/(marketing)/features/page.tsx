@@ -14,6 +14,7 @@ import { FREE_LIVE_OFFER_LIMIT, plans } from "@/lib/billing";
 import { planColumnsGrouped } from "@/lib/plan-features";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { FOUNDING_MEMBER_LIMIT } from "@/lib/billing";
+import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/22-features.html.
 //
@@ -150,12 +151,14 @@ export default async function FeaturesPage() {
                             "Reports",
                         ].map((label) => (
                             <li key={label}>
-                                <a
-                                    href={`#${slug(label)}`}
-                                    className="inline-flex rounded-full bg-[#24221F] px-4 py-2 text-sm font-semibold hover:bg-[#3A3731]"
+                                <Button
+                                    variant="onInk"
+                                    size="sm"
+                                    render={<a href={`#${slug(label)}`} />}
+                                    nativeButton={false}
                                 >
                                     {label}
-                                </a>
+                                </Button>
                             </li>
                         ))}
                     </ul>
@@ -326,12 +329,9 @@ export default async function FeaturesPage() {
                                 What&apos;s on which plan.
                             </h2>
 
-                            <Link
-                                href="/pricing"
-                                className="flex min-h-12 items-center rounded-full bg-brand-ink px-6 font-heading font-extrabold text-brand-accent"
-                            >
+                            <Button variant="ink" render={<Link href="/pricing" />} nativeButton={false}>
                                 See pricing
-                            </Link>
+                            </Button>
                         </div>
 
                         {/* Built from planComparison, not written out
@@ -414,12 +414,9 @@ export default async function FeaturesPage() {
                             Start with the page. Add the rest when you&apos;re ready.
                         </h2>
 
-                        <Link
-                            href="/business/register"
-                            className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
-                        >
+                        <Button variant="primary" render={<Link href="/business/register" />} nativeButton={false}>
                             Claim your free page
-                        </Link>
+                        </Button>
                     </div>
                 </Section>
             </div>

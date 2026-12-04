@@ -535,7 +535,7 @@ export default function AdminBusinessesPage() {
 
                             {/* The same height as the field it sits
                                 beside, which it was not. */}
-                            <Button type="submit" size="lg" className="h-12 px-6">
+                            <Button variant="ink" type="submit" size="lg">
                                 Search
                             </Button>
                         </form>
@@ -780,7 +780,7 @@ export default function AdminBusinessesPage() {
 
                         <Button
                             type="button"
-                            variant="destructive"
+                            variant="danger"
                             // Checked again on the server, where it counts.
                             disabled={deleting || typedName.trim() !== deleteTarget?.name}
                             onClick={async () => {
@@ -867,8 +867,8 @@ export default function AdminBusinessesPage() {
                             type="button"
                             variant={
                                 reviewAction?.decision === "approved"
-                                    ? "default"
-                                    : "destructive"
+                                    ? "ink"
+                                    : "danger"
                             }
                             disabled={
                                 activeBusinessId !== ""

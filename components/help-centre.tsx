@@ -266,7 +266,7 @@ export default function HelpCentre({
                     {hasFilters && (
                         <Button
                             type="button"
-                            variant="ghost"
+                            variant="quiet"
                             size="sm"
                             onClick={clearFilters}
                         >
@@ -297,6 +297,7 @@ export default function HelpCentre({
                                 </Button>
 
                                 <Button
+                                    variant="outline"
                                     render={<Link href={contactHref} />}
                                     nativeButton={false}
                                 >
@@ -387,6 +388,7 @@ export default function HelpCentre({
 
                                                     {guide.link && (
                                                         <Button
+                                                            variant="quiet"
                                                             render={
                                                                 <Link
                                                                     href={
@@ -402,7 +404,7 @@ export default function HelpCentre({
                                                             // press in the same place should
                                                             // look the same.
                                                             size="lg"
-                                                            className="mt-5 rounded-full bg-brand-ink text-brand-paper hover:bg-brand-ink/90"
+                                                            className="mt-5"
                                                         >
                                                             {guide.link.label}
                                                             <FiArrowRight aria-hidden="true" />

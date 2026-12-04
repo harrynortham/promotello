@@ -58,16 +58,15 @@ export function FeatureSection({
 export function PrimaryActions({ dark = false }: { dark?: boolean }) {
     return (
         <div className="flex flex-wrap gap-3">
-            <Button render={<RegisterLink />} nativeButton={false} size="lg">
+            <Button variant="ink" render={<RegisterLink />} nativeButton={false} size="lg">
                 Start free
                 <FiArrowRight aria-hidden="true" />
             </Button>
             <Button
                 render={<Link href="/demo" />}
                 nativeButton={false}
-                variant="outline"
+                variant={dark ? "onInk" : "outline"}
                 size="lg"
-                className={dark ? "border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" : ""}
             >
                 Try the demo
             </Button>

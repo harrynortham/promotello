@@ -117,7 +117,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
 
                 <div className="mt-7 flex flex-wrap justify-center gap-3">
                     {audience === "customer" && (
-                        <Button render={<Link href="/explore" />} nativeButton={false}>
+                        <Button variant="outline" render={<Link href="/explore" />} nativeButton={false}>
                             Keep exploring
                             <FiArrowRight aria-hidden="true" />
                         </Button>
@@ -220,7 +220,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                 .
             </p>
 
-            <Button type="submit" variant="submit" size="submit" disabled={isSubmitting}>
+            <Button type="submit" variant="ink" size="lg" block disabled={isSubmitting}>
                 {isSubmitting ? "Sending message…" : "Send your message"}
                 <FiArrowRight aria-hidden="true" />
             </Button>

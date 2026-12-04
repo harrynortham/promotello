@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/28-about.html.
 //
@@ -125,12 +126,9 @@ export default function AboutPage() {
                             Come and see what we built you.
                         </h2>
 
-                        <Link
-                            href="/business/register"
-                            className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
-                        >
+                        <Button variant="primary" render={<Link href="/business/register" />} nativeButton={false}>
                             Claim your free page
-                        </Link>
+                        </Button>
                     </div>
                 </Section>
             </div>

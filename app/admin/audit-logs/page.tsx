@@ -156,7 +156,7 @@ async function AuditLogsContent({ searchParams }: PageProps) {
                             className="flex-1"
                         />
 
-                        <Button type="submit" variant="default">
+                        <Button type="submit" variant="ink">
                             Search
                         </Button>
                     </form>

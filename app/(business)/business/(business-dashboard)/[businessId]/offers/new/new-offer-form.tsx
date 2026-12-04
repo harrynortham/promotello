@@ -235,7 +235,7 @@ export default function NewOfferForm({
                                 {posterStep}
                             </p>
 
-                            <Button
+                            <Button variant="primary"
                                 size="lg"
                                 render={<Link href={posterHref} />}
                                 nativeButton={false}
@@ -251,7 +251,7 @@ export default function NewOfferForm({
                                 size="lg"
                                 render={<Link href={`/business/${businessId}/offers`} />}
                                 nativeButton={false}
-                                variant="outline"
+                                variant="onInk"
                             >
                                 See your offers
                             </Button>
@@ -259,7 +259,7 @@ export default function NewOfferForm({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 onClick={() => router.replace(pathname, { scroll: false })}
                             >
                                 Create another

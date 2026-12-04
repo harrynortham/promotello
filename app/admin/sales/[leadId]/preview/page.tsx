@@ -86,7 +86,7 @@ async function BuildPreview({ params }: PageProps) {
                 <Button
                     render={<Link href={`/admin/sales/${leadId}`} />}
                     nativeButton={false}
-                    variant="ghost"
+                    variant="quiet"
                     size="sm"
                 >
                     <FiArrowLeft aria-hidden="true" />
@@ -111,7 +111,7 @@ async function BuildPreview({ params }: PageProps) {
                                 page can be built from it.
                             </p>
 
-                            <Button
+                            <Button variant="ink"
                                 render={<Link href={`/admin/sales/${leadId}`} />}
                                 nativeButton={false}
                                 size="sm"

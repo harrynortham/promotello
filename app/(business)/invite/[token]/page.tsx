@@ -70,7 +70,7 @@ async function InviteContent({ params }: PageProps) {
                         ? "This invitation has been used. Sign in to open the business dashboard."
                         : "This link has expired or been cancelled. Ask the person who sent it for a new one."}
                 </p>
-                <Button render={<Link href="/business/dashboard" />} nativeButton={false} className="mt-6">
+                <Button variant="ink" render={<Link href="/business/dashboard" />} nativeButton={false} className="mt-6">
                     Business dashboard
                 </Button>
             </Shell>
@@ -109,7 +109,7 @@ async function InviteContent({ params }: PageProps) {
                         Use <strong className="text-brand-ink">{invitation.email}</strong> to continue.
                     </p>
                     <div className="mt-8 grid gap-3">
-                        <Button render={<Link href={`/signup?next=${next}&email=${email}`} />} nativeButton={false}>
+                        <Button variant="ink" render={<Link href={`/signup?next=${next}&email=${email}`} />} nativeButton={false}>
                             Create an account
                         </Button>
                         <Button

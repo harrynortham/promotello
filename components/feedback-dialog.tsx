@@ -88,7 +88,7 @@ export function FeedbackDialog({ businessId }: { businessId: string }) {
                                 </DialogDescription>
                             </DialogHeader>
 
-                            <Button type="button" onClick={() => close(false)} className="mt-2 w-full">
+                            <Button variant="outline" block type="button" onClick={() => close(false)} className="mt-2">
                                 Close
                             </Button>
                         </>
@@ -152,10 +152,10 @@ export function FeedbackDialog({ businessId }: { businessId: string }) {
                             )}
 
                             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                                <Button type="button" variant="ghost" onClick={() => close(false)}>
+                                <Button type="button" variant="quiet" onClick={() => close(false)}>
                                     Cancel
                                 </Button>
-                                <Button type="submit" disabled={state === "sending" || message.trim().length < 10}>
+                                <Button variant="ink" type="submit" disabled={state === "sending" || message.trim().length < 10}>
                                     {state === "sending" ? "Sending…" : "Send feedback"}
                                 </Button>
                             </div>

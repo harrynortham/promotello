@@ -122,14 +122,14 @@ function BirthdayDialog({
                 )}
 
                 <div className="mt-2 flex flex-wrap gap-3">
-                    <Button type="button" size="lg" disabled={!ready || saving} onClick={save}>
+                    <Button variant="ink" type="button" size="lg" disabled={!ready || saving} onClick={save}>
                         {saving ? "Saving…" : "Save"}
                     </Button>
 
                     <Button
                         type="button"
                         size="lg"
-                        variant="ghost"
+                        variant="quiet"
                         onClick={() => onOpenChange(false)}
                     >
                         Cancel
@@ -193,11 +193,11 @@ export function AnnouncementBar({ announcement }: { announcement: Announcement }
 
             <div className="flex shrink-0 items-center gap-2">
                 {"opens" in announcement.action ? (
-                    <Button type="button" onClick={() => setAsking(true)}>
+                    <Button variant="ink" type="button" onClick={() => setAsking(true)}>
                         {announcement.action.label}
                     </Button>
                 ) : (
-                    <Button render={<Link href={announcement.action.href} />} nativeButton={false}>
+                    <Button variant="ink" render={<Link href={announcement.action.href} />} nativeButton={false}>
                         {announcement.action.label}
                     </Button>
                 )}
@@ -211,11 +211,11 @@ export function AnnouncementBar({ announcement }: { announcement: Announcement }
                 of it. */}
             <Button
                 type="button"
-                variant="ghost"
+                variant="quiet"
                 size="icon"
                 aria-label="Dismiss this suggestion"
                 onClick={dismiss}
-                className="absolute right-2 top-2 size-10 shrink-0 sm:static sm:-ml-2 sm:size-9"
+                className="absolute right-2 top-2 shrink-0 sm:static sm:-ml-2 sm:size-9"
             >
                 <FiX aria-hidden="true" className="size-5" />
             </Button>

@@ -278,7 +278,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                             <form action={markVoucherUsed} className="mt-6">
                                 <input type="hidden" name="code" value={voucher.redemption_code} />
                                 <input type="hidden" name="redemptionId" value={voucher.redemption_id} />
-                                <SubmitButton pendingLabel="Marking as used…" className="h-14 w-full bg-brand-accent text-base font-semibold text-brand-on-accent hover:bg-brand-accent/90">
+                                <SubmitButton variant="primary" pendingLabel="Marking as used…" className="w-full">
                                     Mark as used
                                 </SubmitButton>
                             </form>
@@ -289,7 +289,7 @@ async function RedeemContent({ params, searchParams }: PageProps) {
                 <Button
                     render={<Link href={`/business/${voucher.business_id}?scan=1`} />}
                     nativeButton={false}
-                    variant="ghost"
+                    variant="quiet"
                     className="mt-4 w-full"
                 >
                     Back to redemptions

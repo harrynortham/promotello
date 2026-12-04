@@ -40,7 +40,7 @@ export function PreviewHeader({ token }: { token?: string | null }) {
                 {token && (
                     <form action={claimPreview}>
                         <input type="hidden" name="token" value={token} />
-                        <SubmitButton pendingLabel="Claiming…" size="lg">
+                        <SubmitButton variant="ink" pendingLabel="Claiming…" size="lg">
                             Claim your page
                         </SubmitButton>
                     </form>

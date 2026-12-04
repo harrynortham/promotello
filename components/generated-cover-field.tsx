@@ -154,7 +154,7 @@ export function GeneratedCoverField({
                 <Button
                     type="button"
                     size="sm"
-                    variant={url ? "outline" : "secondary"}
+                    variant={url ? "outline" : "quiet"}
                     disabled={disabled || isDrawing}
                     onClick={() => draw(url ? variation + 1 : 0)}
                 >
@@ -165,7 +165,7 @@ export function GeneratedCoverField({
                     <Button
                         type="button"
                         size="sm"
-                        variant="ghost"
+                        variant="quiet"
                         disabled={disabled || isDrawing}
                         onClick={clear}
                     >

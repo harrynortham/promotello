@@ -478,11 +478,11 @@ export default function HomePage() {
                         </p>
                     </div>
 
-                    <Button
+                    <Button variant="primary"
                         render={<Link href="/business" />}
                         nativeButton={false}
                         size="lg"
-                        className="shrink-0 bg-white text-brand-ink hover:bg-white/90"
+                        className="shrink-0"
                     >
                         List your business
                         <FiArrowRight aria-hidden="true" />

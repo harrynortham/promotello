@@ -12,6 +12,7 @@ import {
 } from "@/app/(business)/business/(business-dashboard)/[businessId]/checklist-actions";
 import { cn } from "@/lib/utils";
 import type { SetupStep, SetupStepId } from "@/lib/setup-steps";
+import { Button } from "@/components/ui/button";
 
 // The setup checklist at the top of Today
 // (docs/restyle/mockups/91 to 93): one cream card, eight steps, and
@@ -23,8 +24,6 @@ import type { SetupStep, SetupStepId } from "@/lib/setup-steps";
 // Today used to build its own list of eleven with its own wording; the
 // two had drifted apart, and there is one source now.
 
-const PILL =
-    "inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full px-[18px] text-[15px] font-semibold transition-colors";
 
 export type ChecklistStep = SetupStep & {
     // Where the button goes, and what it says on it.
@@ -130,34 +129,27 @@ function Row({
             {step.done ? (
                 <span className="text-[13px] font-semibold">Done</span>
             ) : isCopy ? (
-                <button
+                <Button
                     type="button"
                     onClick={copy}
                     disabled={copying}
                     // Filled only when it is the next thing to do, like
                     // every other row: two filled buttons on one card
                     // is two next things.
-                    className={cn(
-                        PILL,
-                        next
-                            ? "border-0 bg-brand-ink text-brand-paper"
-                            : "border-2 border-brand-ink text-brand-ink hover:bg-brand-ink/5",
-                    )}
+                    variant={next ? "ink" : "outline"}
+                    size="sm"
                 >
                     {copied ? "Copied" : copying ? "Copying…" : step.action}
-                </button>
+                </Button>
             ) : (
-                <Link
-                    href={step.href}
-                    className={cn(
-                        PILL,
-                        next
-                            ? "bg-brand-ink text-brand-paper"
-                            : "border-2 border-brand-ink text-brand-ink hover:bg-brand-ink/5",
-                    )}
+                <Button
+                    render={<Link href={step.href} />}
+                    nativeButton={false}
+                    variant={next ? "ink" : "outline"}
+                    size="sm"
                 >
                     {step.action}
-                </Link>
+                </Button>
             )}
         </li>
     );
@@ -252,7 +244,7 @@ export function SetupDoneCard({
             </div>
 
             <div>
-                <button
+                <Button
                     type="button"
                     disabled={dismissing}
                     onClick={() =>
@@ -261,10 +253,10 @@ export function SetupDoneCard({
                             router.refresh();
                         })
                     }
-                    className={cn(PILL, "border-0 bg-brand-ink text-brand-paper")}
+                    variant="ink" size="sm"
                 >
                     Got it
-                </button>
+                </Button>
             </div>
         </section>
     );

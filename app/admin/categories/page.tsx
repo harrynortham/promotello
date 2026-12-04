@@ -149,7 +149,7 @@ function EditCategory({
                         Active (visible to businesses and customers)
                     </label>
 
-                    <Button type="submit" size="sm">
+                    <Button variant="ink" type="submit" size="sm">
                         Save changes
                     </Button>
                 </form>
@@ -290,7 +290,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                                                     value={group.id}
                                                 />
                                                 <CategoryFields idPrefix={`new-${group.id}`} />
-                                                <Button type="submit" size="sm">
+                                                <Button variant="ink" type="submit" size="sm">
                                                     Add subcategory
                                                 </Button>
                                             </form>
@@ -311,7 +311,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                         <CardContent>
                             <form action={createCategory} className="space-y-4">
                                 <CategoryFields idPrefix="new-top" />
-                                <Button type="submit" size="sm">
+                                <Button variant="ink" type="submit" size="sm">
                                     Add category
                                 </Button>
                             </form>

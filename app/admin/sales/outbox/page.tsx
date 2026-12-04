@@ -43,7 +43,7 @@ async function Outbox({ searchParams }: PageProps) {
 
     return (
         <div className="text-brand-ink">
-            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="quiet" size="sm">
                 ← The pipeline
             </Button>
 
@@ -172,7 +172,7 @@ async function Outbox({ searchParams }: PageProps) {
                                     <div className="mt-4 flex flex-wrap items-center gap-3">
                                         <form action={sendOutreach}>
                                             <input type="hidden" name="messageId" value={message.id} />
-                                            <SubmitButton
+                                            <SubmitButton variant="ink"
                                                 pendingLabel="Sending…"
                                                 size="sm"
                                                 disabled={!sender}

@@ -614,14 +614,11 @@ function BusinessForm({
                     {/* Mockup 60: the outlined pill beside the heading,
                         pointing at the page itself rather than the old
                         directory listing. */}
-                    <a
-                        href={handle ? `/@${handle}` : `/businesses/${business.slug ?? ""}`}
+                    <Button variant="onInk" className="flex-none" render={<a href={handle ? `/@${handle}` : `/businesses/${business.slug ?? ""}`}
                         target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex h-[52px] flex-none items-center justify-center rounded-full border-2 border-[#F4F0E6] px-[26px] font-heading text-[17px] font-extrabold text-[#F4F0E6]"
-                    >
+                        rel="noopener noreferrer" />} nativeButton={false}>
                         View my page
-                    </a>
+                    </Button>
                 </div>
 
                 {/* scroll-pb keeps the bar off whatever is being
@@ -744,14 +741,11 @@ function BusinessForm({
                                                 {...invalidProps("handle-error", errors.handle)}
                                             />
 
-                                            <a
-                                                href={`/@${draft.handle || handle}`}
+                                            <Button variant="onInk" className="flex-none" render={<a href={`/@${draft.handle || handle}`}
                                                 target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="flex h-[52px] flex-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-[#F4F0E6]"
-                                            >
+                                                rel="noopener noreferrer" />} nativeButton={false}>
                                                 See yours
-                                            </a>
+                                            </Button>
                                         </div>
                                     </Field>
                                 </Panel>

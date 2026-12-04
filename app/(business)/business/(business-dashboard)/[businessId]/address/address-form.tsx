@@ -193,7 +193,7 @@ export default function AddressForm({
                             </Alert>
                         )}
 
-                        <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+                        <Button variant="primary" type="submit" disabled={isSubmitting} size="lg" className="w-full">
                             {isSubmitting ? "Saving address…" : "Save address"}
                         </Button>
                     </form>

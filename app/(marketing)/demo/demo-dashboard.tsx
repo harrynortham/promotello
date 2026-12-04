@@ -959,11 +959,11 @@ export function DemoDashboard({ posterQr, stampQr }: { posterQr: string; stampQr
                     dashboard with made-up data. Press the tabs to explore.
                 </p>
 
-                <Button
+                <Button variant="primary"
                     render={<RegisterLink />}
                     nativeButton={false}
                     size="sm"
-                    className="shrink-0 rounded-full"
+                    className="shrink-0"
                 >
                     Start free with your business
                     <FiArrowRight aria-hidden="true" />
@@ -1125,7 +1125,7 @@ export function DemoDashboard({ posterQr, stampQr }: { posterQr: string; stampQr
                     </p>
                 </div>
 
-                <Button render={<RegisterLink />} nativeButton={false}>
+                <Button variant="primary" render={<RegisterLink />} nativeButton={false}>
                     Start free
                 </Button>
             </section>

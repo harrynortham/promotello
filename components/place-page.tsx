@@ -49,6 +49,7 @@ import {
 } from "@/lib/bio-sections";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { DEFAULT_TIME_ZONE, timeZoneFor } from "@/lib/time-zone";
+import { Button } from "@/components/ui/button";
 
 export type BioBusiness = {
     id: string;
@@ -497,7 +498,7 @@ function OneTap({
                 <input type="hidden" name="token" value={token} />
                 <input type="hidden" name="name" value={businessName} />
 
-                <SubmitButton pendingLabel="Claiming…" className="h-12 w-full text-base">
+                <SubmitButton variant="ink" pendingLabel="Claiming…" className="w-full">
                     Claim {businessName}
                 </SubmitButton>
             </form>
@@ -749,14 +750,11 @@ export function PlacePage({
                         </span>
 
                         {directions && (
-                            <a
-                                href={directions}
+                            <Button variant="outline" className="flex-1 self-stretch no-underline" render={<a href={directions}
                                 target="_blank"
-                                rel="noreferrer"
-                                className="flex min-h-[50px] flex-1 items-center justify-center gap-1.5 self-stretch rounded-full bg-[#E7E2D6] px-5 font-heading text-base font-extrabold text-[#151412] no-underline"
-                            >
+                                rel="noreferrer" />} nativeButton={false}>
                                 Directions
-                            </a>
+                            </Button>
                         )}
                     </div>
                 </header>

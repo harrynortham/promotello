@@ -20,6 +20,7 @@ import {
     type StampIcon,
 } from "@/lib/stamp-card-design";
 import { saveStampCardProgram } from "./actions";
+import { Button } from "@/components/ui/button";
 
 // Building a card, in the three steps mockups 96 to 98 draw: the
 // deal, the look, then a last read of it before anyone can join.
@@ -169,23 +170,19 @@ export function NewCardSteps({
                     <form action={saveStampCardProgram} className="flex flex-wrap gap-3">
                         {hidden}
                         <input type="hidden" name="replacing" value="true" />
-                        <SubmitButton
+                        <SubmitButton size="sm" variant="primary"
                             name="startNow"
                             value="yes"
                             pendingLabel="Swapping…"
-                            className="min-h-[46px] rounded-full bg-brand-accent px-6 text-[15px] font-semibold text-brand-ink"
                         >
                             Swap them
                         </SubmitButton>
                     </form>
 
-                    <button
-                        type="button"
-                        onClick={() => setConfirming(false)}
-                        className="min-h-[46px] rounded-full border-2 border-[#4A463F] px-5 text-[15px] font-semibold"
-                    >
+                    <Button variant="onInk" size="sm" type="button"
+                        onClick={() => setConfirming(false)}>
                         Keep the {swapping.name}
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -352,57 +349,43 @@ export function NewCardSteps({
 
             <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#3A3731] pt-6">
                 {step === 0 ? (
-                    <Link
-                        href={back}
-                        className="min-h-[46px] rounded-full border-2 border-[#4A463F] px-5 py-2 text-[15px] font-semibold"
-                    >
+                    <Button variant="onInk" size="sm" render={<Link href={back} />} nativeButton={false}>
                         Cancel
-                    </Link>
+                    </Button>
                 ) : (
-                    <button
-                        type="button"
-                        onClick={() => setStep(step - 1)}
-                        className="min-h-[46px] rounded-full border-2 border-[#4A463F] px-5 text-[15px] font-semibold"
-                    >
+                    <Button variant="onInk" size="sm" type="button"
+                        onClick={() => setStep(step - 1)}>
                         Back
-                    </button>
+                    </Button>
                 )}
 
                 {step < 2 ? (
-                    <button
-                        type="button"
+                    <Button variant="primary" size="sm" type="button"
                         disabled={step === 0 && !dealDone}
-                        onClick={() => setStep(step + 1)}
-                        className="min-h-[46px] rounded-full bg-brand-accent px-6 text-[15px] font-semibold text-brand-ink disabled:opacity-50"
-                    >
+                        onClick={() => setStep(step + 1)}>
                         {step === 0 ? "Next: the look" : "Next: check it"}
-                    </button>
+                    </Button>
                 ) : swapping ? (
-                    <button
-                        type="button"
-                        onClick={() => setConfirming(true)}
-                        className="min-h-[46px] rounded-full bg-brand-accent px-6 text-[15px] font-semibold text-brand-ink"
-                    >
+                    <Button variant="primary" size="sm" type="button"
+                        onClick={() => setConfirming(true)}>
                         Start handing it out
-                    </button>
+                    </Button>
                 ) : (
                     <form action={saveStampCardProgram} className="flex flex-wrap gap-3">
                         {hidden}
                         {canPublish ? (
                             <>
-                                <SubmitButton
+                                <SubmitButton size="sm" variant="primary"
                                     name="startNow"
                                     value="yes"
                                     pendingLabel="Starting…"
-                                    className="min-h-[46px] rounded-full bg-brand-accent px-6 text-[15px] font-semibold text-brand-ink"
                                 >
                                     Start handing it out
                                 </SubmitButton>
-                                <SubmitButton
+                                <SubmitButton size="sm" variant="primary"
                                     name="startNow"
                                     value="no"
                                     pendingLabel="Saving…"
-                                    className="min-h-[46px] rounded-full border-2 border-[#4A463F] px-5 text-[15px] font-semibold text-brand-paper"
                                 >
                                     Save it for later
                                 </SubmitButton>
@@ -411,11 +394,10 @@ export function NewCardSteps({
                             // Handing it out is what Pro buys. Building
                             // one is not, so the card is still saved --
                             // it waits, switched off, on the page.
-                            <SubmitButton
+                            <SubmitButton size="sm" variant="primary"
                                 name="startNow"
                                 value="no"
                                 pendingLabel="Saving…"
-                                className="min-h-[46px] rounded-full bg-brand-accent px-6 text-[15px] font-semibold text-brand-ink"
                             >
                                 Save it for later
                             </SubmitButton>

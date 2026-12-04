@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { freeFor } from "@/lib/billing";
 import { trialOnOffer } from "@/lib/founding-places";
 import { PosterList, type PosterRow } from "./poster-list";
+import { Button } from "@/components/ui/button";
 
 type PageProps = {
     params: Promise<{ businessId: string }>;
@@ -277,12 +278,9 @@ async function QrContent({ params, searchParams }: PageProps) {
                 </div>
 
                 {canManage && (
-                    <Link
-                        href={`${base}/new`}
-                        className="inline-flex min-h-[52px] items-center rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412]"
-                    >
+                    <Button variant="primary" render={<Link href={`${base}/new`} />} nativeButton={false}>
                         Make a poster
-                    </Link>
+                    </Button>
                 )}
             </div>
 
@@ -304,12 +302,9 @@ async function QrContent({ params, searchParams }: PageProps) {
                             : "Make it now, put it up when your page is live. We check every new business, usually the same day, and the code starts working the moment yours goes through."}
                     </p>
                     {canManage && (
-                        <Link
-                            href={`${base}/new`}
-                            className="mt-2 inline-flex min-h-[52px] w-fit items-center rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412]"
-                        >
+                        <Button variant="primary" className="mt-2 w-fit" render={<Link href={`${base}/new`} />} nativeButton={false}>
                             Make a poster
-                        </Link>
+                        </Button>
                     )}
                 </section>
             ) : (

@@ -25,11 +25,13 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Marketing | How it works v3: v2 with a photograph beside the heading, which moves the heading block into a left column and the photo into a right one (4:5 on a desktop, 4:3 on a phone, same file as the home page's Cafes). The four product pictures are mockup 166's own markup, ported rather than rebuilt, the way the home page's are -- none could be reused from there, because every size, tilt and panel differs and the voucher is not on the home page at all | `166-how-it-works-v3-hero-photo-desktop.html`, `167-how-it-works-v3-hero-photo-phone.html` |
 | Marketing | Features v2: one street photograph between the heading block and the first feature (21:9 on a desktop, 16:9 on a phone), and the four product pictures replaced with mockup 168's own markup, ported. These are the fluid build -- width 100% with container queries, capped at 310/380/270/360 -- so nothing could be reused from the home page's fixed 210/170/230 or How it works' 220/190/240. Each brings its own background, padding and radius, so the page's Card gave up its own and became what the mockup's wrapper is: a width and a tilt | `168-features-v2-street-photo-desktop.html`, `169-features-v2-street-photo-phone.html` |
 | Onboarding | The walk from registering to a live page, one question per screen: create your login, the emailed code, then five steps (your place; link and colour; where and when; about and logo; first offer) and a "you're live" screen with the two jobs that follow. Desktop has the page filling in beside the form; phone has it behind "See your page so far" and the button pinned at the bottom. Maps onto the existing flow at /business/register, /business/setup/new and /business/setup/[businessId] | `170` to `177` (desktop), `178` to `185` (phone); `186` and `187` are step 5 for a place that is not a cafe; the starter offers for every kind of place are in `onboarding-starter-offers.md` |
+| Admin | The cities page, rebuilt for a UK-wide Promotello (docs/UK-WIDE-PLAN.md, Phase 5): the list with a postcode check, counts of new cities, new areas and businesses that say they're somewhere else; one city with rename, councils, "Says it's in", areas and possible duplicates, photos, centre and recent changes; the five postcode check results and the confirmations before anything moves. Replaces today's /admin/cities | `188-admin-cities-list.html`, `189-admin-city-page.html`, `190-admin-cities-checks-and-confirms.html` |
 | Marketing | Features v2: the Features page (22) with the current marketing header, one wide street photograph between the heading and the first feature, and the product pictures as they should be built. Desktop and phone. The photo is `home-photos/10-features-street.jpg` | `168-features-v2-street-photo-desktop.html`, `169-features-v2-street-photo-phone.html` |
 | Marketing | How it works v3: How it works v2 (126 and 127) with one photograph added beside the heading. The four parts keep their product pictures, with no photography. Desktop and phone. The photo is `home-photos/02-cafe.jpg`, the same file the home page uses | `166-how-it-works-v3-hero-photo-desktop.html`, `167-how-it-works-v3-hero-photo-phone.html` |
 | Pages | How it works, second version: bio link, offers, QR posters and stamp card each get a section with what the owner does and what the customer does. Replaces `21-how-it-works.html` | `126-how-it-works-v2-desktop.html`, `127-how-it-works-v2-phone.html` |
 | Dashboard | Today with a scan and look-up section first: one scanner for offers and stamp cards, a box to type a code, and what shows after (offer, stamp card, not found, already used, ended). Adds to `91` to `93` | `128-dashboard-today-scan-desktop.html`, `129-dashboard-today-scan-phone.html`, `130-dashboard-today-scan-states.html` |
 | Components | Messages (alerts): five kinds, info, success, warning, error and plan, each with its own colour, icon and label, plus the field error and one-line forms | `131-messages-five-kinds.html` |
+| Components | Buttons: the eight variants (primary, onInk, quietOnInk, paper, ink, outline, quiet, danger) on ink, cream and lime, the three sizes and two icon sizes, full width, with an icon, pairs, the six states, and the stock shadcn buttons each one replaces. Every value is in the inline styles | `191-buttons.html` |
 | 4 | Business marketing page | `02-business-marketing.html` |
 | 4 | Site footer (also at the bottom of `04-home-page.html`) | `18-site-footer.html` |
 | 5 | Register page (`/business/register`), desktop and mobile | `19-register-desktop.html`, `20-register-mobile.html` |
@@ -282,6 +284,72 @@ Favicons, app icons and the share image are in `Claude outputs/promotello-brand-
 | Save error | An error occurred | That didn't save. Try again. |
 | Marketing headline | Promotion solutions for local businesses | Get the street through your door |
 | Pricing headline | Plans and pricing | Free to be found. Pro when it pays. |
+
+## Buttons
+
+Mockup 191. One component, `components/ui/button.tsx`, and nothing else.
+There were 316 Buttons and 88 links hand-styled to look like one, in
+eight different heights, two faces and four weights. The heights were the
+tell: 32, 44, 46, 48, 50, 52, 54 and 56 pixels, all of them somebody's
+idea of the house button.
+
+### Pick by the surface, then by the job
+
+| Surface | The one thing asked for | The second choice | A way out | Deletes |
+| --- | --- | --- | --- | --- |
+| **ink** — the dashboard, dark bands, over a photo | `primary` (lime) | `onInk` | `quietOnInk` | `danger` |
+| **cream** — admin, the customer area, account | `ink` | `outline` | `quiet` | `danger` |
+| **lime, or a place's own colour** | `ink` | `outline` | `quiet` | `danger` |
+
+`paper` is the fourth on ink: a cream fill for a press inside a dark card
+where lime would be the second lime on one screen.
+
+**One `primary` per screen.** It is the thing the page is asking for. A
+screen with two is a screen that has not decided.
+
+### Sizes
+
+| | height | padding | face | notes |
+| --- | --- | --- | --- | --- |
+| `sm` | 44px | 18px | Inter 600, 15px | the only size in the body face |
+| `md` *(default)* | 52px | 26px | Bricolage 800, 17px | |
+| `lg` | 60px | 30px | Bricolage 800, 18px | a hero, or what finishes a form |
+| `icon-sm` / `icon` | 44 / 52px | square | | nothing smaller than 44 |
+
+`block` makes it full width. `busy` puts a spinner before the words,
+marks it `aria-busy` and stops it answering, so the same form cannot be
+sent twice.
+
+### A link that looks like a button
+
+The same component, rendering the link:
+
+```tsx
+<Button variant="ink" render={<Link href="/x" />} nativeButton={false}>
+    See my page
+</Button>
+```
+
+A real `<a>` reaches the page, so prefetch, middle-click and right-click
+all still work. There are no hand-styled pill links.
+
+### What never happens
+
+- **No colour, height, padding, font, border or radius in a Button's
+  `className`.** Those belong to the variant and the size. Layout —
+  margin, width in somebody else's grid — is still the caller's.
+- **No new variant without a mockup.**
+- **Nothing under 44px.**
+- **No `link` variant.** A link in a sentence is a plain underlined link
+  in the text colour, not a button wearing a different shape.
+
+`tests/unit/the-buttons-are-one-component.test.ts` fails the build on any
+of it. Its allow-list is short and every entry says why it is there:
+tabs, chips, radio groups, the nav, a carousel's arrows over a
+photograph, and the drawings of the product. Each of those carries a
+selected or unread state that no variant expresses -- putting them
+through `Button` would mean a ternary at every call site, which is the
+thing the test exists to stop.
 
 ## Messages
 

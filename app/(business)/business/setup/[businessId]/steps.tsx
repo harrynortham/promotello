@@ -177,7 +177,7 @@ function ImageStep({
             errorTitle={`Unable to save your ${label.toLowerCase()}`}
             footer={
                 <div className="flex flex-wrap items-center gap-4">
-                    <Button type="button" size="lg" disabled={!file || isSaving} onClick={save}>
+                    <Button variant="primary" type="button" size="lg" disabled={!file || isSaving} onClick={save}>
                         {isSaving ? "Saving…" : `Save ${label.toLowerCase()}`}
                         <FiArrowRight aria-hidden="true" />
                     </Button>
@@ -292,7 +292,7 @@ export function DescriptionStep({ businessId, draft, setDraft, onDone, ours }: S
                 error={errorMessage}
                 errorTitle="Unable to save your description"
                 footer={
-                    <Button type="submit" size="lg" disabled={isSubmitting}>
+                    <Button variant="primary" type="submit" size="lg" disabled={isSubmitting}>
                         {isSubmitting ? "Saving…" : "Save and continue"}
                         <FiArrowRight aria-hidden="true" />
                     </Button>
@@ -410,7 +410,7 @@ export function AddressStep({
                 error={errorMessage}
                 errorTitle="Unable to save your address"
                 footer={
-                    <Button type="submit" size="lg" disabled={isSubmitting}>
+                    <Button variant="primary" type="submit" size="lg" disabled={isSubmitting}>
                         {isSubmitting ? "Saving…" : "Save and continue"}
                         <FiArrowRight aria-hidden="true" />
                     </Button>
@@ -527,7 +527,7 @@ export function HoursStep({
                 error={errorMessage}
                 errorTitle="Unable to save your hours"
                 footer={
-                    <Button type="submit" size="lg" disabled={isSubmitting}>
+                    <Button variant="primary" type="submit" size="lg" disabled={isSubmitting}>
                         {isSubmitting ? "Saving…" : "Save and continue"}
                         <FiArrowRight aria-hidden="true" />
                     </Button>
@@ -570,7 +570,7 @@ export function OfferStep({
         <StepCard
             errorTitle="Unable to start an offer"
             footer={
-                <Button
+                <Button variant="primary"
                     render={
                         <Link
                             href={`/business/${businessId}/offers/new?from=${fromEmail ? "email" : "setup"}`}

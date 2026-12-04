@@ -170,7 +170,7 @@ export default function CitiesPage() {
                                 key={option.id}
                                 type="button"
                                 size="sm"
-                                variant={filter === option.id ? "default" : "outline"}
+                                variant={filter === option.id ? "ink" : "outline"}
                                 aria-pressed={filter === option.id}
                                 onClick={() => setFilter(option.id)}
                             >

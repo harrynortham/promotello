@@ -53,8 +53,7 @@ export function CloseBusiness({
                 read. */}
             <Button
                 type="button"
-                variant="outline"
-                className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                variant="onInk"
                 onClick={() => setIsOpen(true)}
             >
                 Close this business
@@ -155,7 +154,7 @@ export function CloseBusiness({
                         <DialogFooter>
                             <Button
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 size="lg"
                                 onClick={() => setIsOpen(false)}
                             >
@@ -170,7 +169,7 @@ export function CloseBusiness({
                                 true, and reads like a failure. */}
                             <SubmitButton
                                 pendingLabel="Closing…"
-                                variant="destructive"
+                                variant="danger"
                                 size="lg"
                                 disabled={!matches}
                             >

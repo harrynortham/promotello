@@ -16,6 +16,7 @@ import {
 } from "@/lib/billing";
 
 import { PlanSwitch, type PlanCard } from "./plan-switch";
+import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/23-pricing.html.
 //
@@ -308,12 +309,9 @@ export default async function PricingPage() {
               Start free. Decide later.
             </h2>
 
-            <Link
-              href="/business/register"
-              className="flex min-h-[60px] items-center rounded-full bg-brand-ink px-8 font-heading text-lg font-extrabold text-brand-accent"
-            >
+            <Button variant="ink" size="lg" render={<Link href="/business/register" />} nativeButton={false}>
               Claim your free page
-            </Link>
+            </Button>
           </div>
         </Section>
       </div>

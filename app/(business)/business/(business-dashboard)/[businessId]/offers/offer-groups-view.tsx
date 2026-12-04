@@ -29,13 +29,6 @@ type Offer = GroupableOffer & {
     used: number;
 };
 
-// The two button looks the mockup uses: ink-on-paper inside the live
-// ticket, and a grey outline on the dark group cards.
-const ticketOutline =
-    "min-h-[46px] rounded-full border-2 border-brand-ink bg-transparent px-[18px] text-[15px] font-semibold text-brand-ink hover:bg-brand-ink/5";
-
-export const rowOutline =
-    "min-h-11 rounded-full border-2 border-[#4A463F] bg-transparent px-4 text-sm font-semibold text-brand-paper hover:bg-brand-paper/10";
 
 const day = (value: string) =>
     new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", {
@@ -106,10 +99,9 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-                <Button
+                <Button size="sm" variant="primary"
                     render={<Link href={`${base}/offers/${offer.id}/edit`} />}
                     nativeButton={false}
-                    className="min-h-[46px] rounded-full border-2 border-brand-ink bg-brand-ink px-[18px] text-[15px] font-semibold text-brand-paper hover:bg-brand-ink/90"
                 >
                     Edit
                 </Button>
@@ -127,7 +119,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                     nativeButton={!offer.plan_paused_at ? false : true}
                     disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
-                    className={ticketOutline}
+                    size="sm"
                 >
                     Share it
                 </Button>
@@ -137,7 +129,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                     nativeButton={!offer.plan_paused_at ? false : true}
                     disabled={Boolean(offer.plan_paused_at)}
                     variant="outline"
-                    className={ticketOutline}
+                    size="sm"
                 >
                     Make a poster
                 </Button>
@@ -152,7 +144,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                         render={<Link href={`${base}/billing`} />}
                         nativeButton={false}
                         variant="outline"
-                        className={ticketOutline}
+                        size="sm"
                     >
                         Go Pro to run it
                     </Button>
@@ -208,8 +200,8 @@ function Row({
                     <Button
                         render={<Link href={`${base}/offers/${offer.id}/edit`} />}
                         nativeButton={false}
-                        variant="outline"
-                        className={rowOutline}
+                        variant="onInk"
+                        size="sm"
                     >
                         {action === "finish" ? "Finish it" : "Edit"}
                     </Button>

@@ -92,7 +92,7 @@ export default function ScanUnavailablePage({
                     <WhoScanned searchParams={searchParams} />
                 </Suspense>
 
-                <Button
+                <Button variant="ink"
                     size="lg"
                     render={<Link href="/offers" />}
                     nativeButton={false}

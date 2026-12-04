@@ -371,12 +371,11 @@ export default function EditOfferForm({
                             {/* The shell carries Save changes; this is
                                 the one action it has no place for. */}
                             <div className="flex">
-                                <Button
+                                <Button size="sm"
                                     type="button"
                                     disabled={isSaving || isDeleting}
                                     onClick={() => setIsDeleteDialogOpen(true)}
-                                    variant="destructive"
-                                    className="min-h-[46px] rounded-full px-[18px] text-[15px] font-semibold"
+                                    variant="danger"
                                 >
                                     Delete offer
                                 </Button>
@@ -440,7 +439,7 @@ export default function EditOfferForm({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 onClick={() => setIsDeleteDialogOpen(false)}
                                 disabled={isDeleting}
                             >
@@ -450,7 +449,7 @@ export default function EditOfferForm({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="destructive"
+                                variant="danger"
                                 onClick={handleDelete}
                                 disabled={isDeleting}
                             >

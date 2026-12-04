@@ -123,7 +123,7 @@ export function SearchForm({
                 className={`min-w-0 flex-1 bg-transparent px-1 text-brand-ink outline-none placeholder:text-brand-ink/65 ${size === "lg" ? "h-12 text-base" : "h-10 text-sm"}`}
             />
 
-            <Button type="submit" size={size === "lg" ? "lg" : "default"} className="shrink-0 rounded-xl">
+            <Button variant="ink" type="submit" size={size === "lg" ? "lg" : "md"} className="shrink-0">
                 Search
             </Button>
         </form>

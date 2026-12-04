@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { Button } from "@/components/ui/button";
 
 // "Stamp cards issued" (mockup 152): every card a customer is carrying
 // and how far along it is, paged.
@@ -120,12 +121,9 @@ export function CardsIssued({
                                     Joined {JOINED.format(new Date(card.created_at))}
                                 </span>
 
-                                <Link
-                                    href={`/stamp/${card.card_code}`}
-                                    className="inline-flex h-11 items-center rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-[#F4F0E6]"
-                                >
+                                <Button variant="onInk" size="sm" render={<Link href={`/stamp/${card.card_code}`} />} nativeButton={false}>
                                     Show card
-                                </Link>
+                                </Button>
                             </span>
                         </li>
                     );

@@ -35,7 +35,7 @@ async function AddLeadContent({ error }: { error?: string }) {
     return (
         <div className="space-y-8">
             <div>
-                <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="ghost" size="sm">
+                <Button render={<Link href="/admin/sales" />} nativeButton={false} variant="quiet" size="sm">
                     <FiArrowLeft aria-hidden="true" />
                     The pipeline
                 </Button>

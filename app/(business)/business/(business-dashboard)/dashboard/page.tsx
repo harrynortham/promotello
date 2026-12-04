@@ -25,6 +25,7 @@ import {
 } from "@/lib/setup-steps";
 import { profileFromUser } from "@/lib/user-profile";
 import { createClient } from "@/utils/supabase/server";
+import { Button } from "@/components/ui/button";
 
 // The shop chooser (docs/restyle/mockups/113, 114 and 115). Only
 // somebody with no shop or several ever sees it: one shop goes
@@ -336,12 +337,9 @@ function NoShopYet({ firstName, trialLength }: { firstName: string | null; trial
                 </div>
 
                 <div>
-                    <Link
-                        href="/business/setup/new"
-                        className="inline-flex min-h-[58px] items-center rounded-full bg-brand-accent px-[30px] font-heading text-xl font-extrabold text-brand-on-accent"
-                    >
+                    <Button variant="primary" render={<Link href="/business/setup/new" />} nativeButton={false}>
                         Set up my place
-                    </Link>
+                    </Button>
                 </div>
 
                 <ul className="flex flex-col gap-2.5">

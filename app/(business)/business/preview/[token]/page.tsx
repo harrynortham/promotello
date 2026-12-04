@@ -77,7 +77,7 @@ function NotAvailable() {
                         Promotello in a few minutes.
                     </p>
 
-                    <Button render={<RegisterLink />} nativeButton={false} size="lg" className="mt-8">
+                    <Button variant="ink" render={<RegisterLink />} nativeButton={false} size="lg" className="mt-8">
                         Add your business
                         <FiArrowRight aria-hidden="true" />
                     </Button>
@@ -160,7 +160,7 @@ async function PreviewContent({ params, searchParams }: PageProps) {
             <form action={claimPreview}>
                 <input type="hidden" name="token" value={token} />
                 <input type="hidden" name="name" value={preview.business_name} />
-                <SubmitButton pendingLabel="Claiming…" className="h-12 px-6 text-base">
+                <SubmitButton variant="ink" pendingLabel="Claiming…">
                     {signedIn ? `Claim ${preview.business_name}` : `Claim ${preview.business_name} for free`}
                 </SubmitButton>
             </form>

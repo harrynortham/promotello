@@ -94,7 +94,7 @@ async function EventContent({ params }: PageProps) {
             )}
 
             {event.business && (
-                <Button render={<Link href={businessPath(event.business)} />} nativeButton={false} className="mt-8">
+                <Button variant="primary" render={<Link href={businessPath(event.business)} />} nativeButton={false} className="mt-8">
                     See {event.business.name}
                 </Button>
             )}
@@ -106,7 +106,7 @@ export default function EventPage(props: PageProps) {
     return (
         <main className="min-h-screen bg-brand-paper px-6 py-10 text-brand-ink sm:px-10">
             <div className="mx-auto max-w-3xl">
-                <Button render={<Link href="/events" />} nativeButton={false} variant="ghost" size="sm">
+                <Button render={<Link href="/events" />} nativeButton={false} variant="quietOnInk" size="sm">
                     <FiArrowLeft aria-hidden="true" />
                     All events
                 </Button>

@@ -64,7 +64,7 @@ function CardNotAvailable() {
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button render={<Link href="/login?next=/dashboard/stamp-cards" />} nativeButton={false} size="lg">
+                <Button variant="ink" render={<Link href="/login?next=/dashboard/stamp-cards" />} nativeButton={false} size="lg">
                     Sign in
                 </Button>
                 <Button
@@ -170,7 +170,7 @@ async function GuestCardView({ params, searchParams }: PageProps) {
                     card was issued to. The match is on the email, and
                     an account made with a different one leaves the
                     stamps here with nothing to say so. */}
-                <Button
+                <Button variant="ink"
                     render={<Link href={`/signup?next=/dashboard/stamp-cards&card=${token}`} />}
                     nativeButton={false}
                     className="mt-4"

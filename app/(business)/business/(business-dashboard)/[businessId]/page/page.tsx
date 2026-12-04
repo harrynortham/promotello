@@ -12,6 +12,7 @@ import { absoluteUrl } from "@/lib/site";
 import { socialsOf } from "@/lib/social-links";
 import { createClient } from "@/utils/supabase/server";
 import { PageEditor } from "./page-editor";
+import { Button } from "@/components/ui/button";
 
 type PageProps = { params: Promise<{ businessId: string }> };
 
@@ -267,14 +268,11 @@ async function BioContent({ params }: PageProps) {
                 below is what people find on it.
             </p>
 
-            <a
-                href={absoluteUrl(`/@${handle.handle}`)}
+            <Button variant="onInk" className="mt-5" render={<a href={absoluteUrl(`/@${handle.handle}`)}
                 target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex h-[52px] items-center justify-center rounded-full border-2 border-[#F4F0E6] px-[26px] font-heading text-[17px] font-extrabold text-[#F4F0E6]"
-            >
+                rel="noopener noreferrer" />} nativeButton={false}>
                 View my page
-            </a>
+            </Button>
 
             <div className="mt-6">
                 <PageEditor

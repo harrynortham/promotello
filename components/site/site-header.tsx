@@ -246,13 +246,10 @@ function HeaderContent({
                   key={item.href}
                   render={<Link href={item.href} />}
                   nativeButton={false}
-                  variant={item.primary ? "default" : "ghost"}
-                  size={item.primary ? "lg" : "default"}
-                  className={
-                    variant === "dark" && !item.primary
-                      ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
-                      : undefined
+                  variant={
+                    item.primary ? "primary" : variant === "dark" ? "quietOnInk" : "quiet"
                   }
+                  size="md"
                 >
                   {item.label}
                 </Button>
@@ -274,12 +271,9 @@ function HeaderContent({
           ) : user ? (
             <div className="flex items-center gap-2.5">
               {marketing && dashboard && (
-                <Link
-                  href={dashboard.href}
-                  className="hidden min-h-[52px] items-center rounded-full bg-brand-accent px-[22px] font-heading text-[17px] font-extrabold text-brand-ink hover:bg-brand-accent/90 lg:flex"
-                >
+                <Button variant="primary" className="hidden lg:flex" render={<Link href={dashboard.href} />} nativeButton={false}>
                   {dashboard.label}
-                </Link>
+                </Button>
               )}
 
               <UserMenu
@@ -298,21 +292,10 @@ function HeaderContent({
                   key={action.href}
                   render={<Link href={action.href} />}
                   nativeButton={false}
-                  variant={action.primary ? "default" : "ghost"}
-                  size={action.primary ? "lg" : "default"}
-                  // "Claim your free page" is the one
-                  // thing on the header we want pressed,
-                  // so it is set in the display face;
-                  // "Sign in" beside it carries the same
-                  // weight without the face.
-                  className={cn(
-                    action.primary
-                      ? "font-heading font-extrabold"
-                      : "font-semibold",
-                    variant === "dark" && !action.primary
-                      ? "text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
-                      : undefined,
-                  )}
+                  variant={
+                    action.primary ? "primary" : variant === "dark" ? "quietOnInk" : "quiet"
+                  }
+                  size="md"
                 >
                   {action.label}
                 </Button>
@@ -340,7 +323,7 @@ function HeaderContent({
                 render={
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="quietOnInk"
                     size="icon"
                     className={bp.hide}
                     aria-label="Open menu"
@@ -414,7 +397,7 @@ function HeaderContent({
                             key={action.href}
                             render={<Link href={action.href} />}
                             nativeButton={false}
-                            variant={action.primary ? "default" : "outline"}
+                            variant={action.primary ? "primary" : "onInk"}
                             size="lg"
                             className="w-full"
                             onClick={() => setIsMenuOpen(false)}

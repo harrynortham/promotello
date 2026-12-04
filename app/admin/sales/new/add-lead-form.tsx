@@ -225,13 +225,13 @@ export function AddLeadForm() {
                         pressed twice and the business went in twice
                         (20270207090000, which stops the race this
                         cannot). */}
-                    <Button type="submit" disabled={isSaving}>
+                    <Button variant="ink" type="submit" disabled={isSaving}>
                         {isSaving ? "Adding…" : matches ? "Add it anyway" : "Add to the pipeline"}
                     </Button>
                     <Button
                         render={<Link href="/admin/sales" />}
                         nativeButton={false}
-                        variant="ghost"
+                        variant="quiet"
                         disabled={isSaving}
                     >
                         Cancel

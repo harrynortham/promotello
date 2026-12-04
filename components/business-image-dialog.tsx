@@ -183,7 +183,7 @@ export function BusinessImageDialog({
                         {imageUrl && (
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="quiet"
                                 className="sm:mr-auto"
                                 disabled={isSaving}
                                 onClick={remove}
@@ -196,7 +196,7 @@ export function BusinessImageDialog({
                             Cancel
                         </Button>
 
-                        <Button type="button" disabled={isSaving || !file} onClick={save}>
+                        <Button variant="ink" type="button" disabled={isSaving || !file} onClick={save}>
                             {isSaving ? "Saving…" : `Save ${config.name}`}
                         </Button>
                     </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TearLine } from "@/components/brand-shapes";
 import { HandleLookup } from "@/components/handle-lookup";
 import { Wordmark } from "@/components/wordmark";
+import { Button } from "@/components/ui/button";
 
 // docs/restyle/mockups/61-404-page.html.
 //
@@ -38,19 +39,13 @@ export default function NotFound() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                    <Link
-                        href="/"
-                        className="flex min-h-14 items-center rounded-full bg-brand-accent px-7 font-heading text-[17px] font-extrabold text-brand-on-accent"
-                    >
+                    <Button variant="primary" render={<Link href="/" />} nativeButton={false}>
                         Back to the start
-                    </Link>
+                    </Button>
 
-                    <Link
-                        href="/help"
-                        className="flex min-h-14 items-center rounded-full border-2 border-brand-paper/25 px-7 font-heading text-[17px] font-extrabold"
-                    >
+                    <Button variant="onInk" render={<Link href="/help" />} nativeButton={false}>
                         Get help
-                    </Link>
+                    </Button>
                 </div>
 
                 <HandleLookup />

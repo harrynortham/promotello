@@ -187,7 +187,7 @@ async function Overview({ params }: PageProps) {
 
     return (
         <div>
-            <Button render={<Link href="/admin/offers" />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href="/admin/offers" />} nativeButton={false} variant="quiet" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 All offers
             </Button>

@@ -46,21 +46,17 @@ export function StaffGuideCard({ businessId }: { businessId: string }) {
                     stamps role="button" on the anchor, which tells a
                     screen reader this presses something when it goes
                     somewhere. */}
-                <Link
-                    href={path}
-                    target="_blank"
-                    className="inline-flex items-center gap-2 rounded-full border border-brand-paper/25 text-brand-paper hover:bg-brand-paper/10 min-h-9 px-3 text-sm font-medium"
-                >
+                <Button variant="paper" size="sm" render={<Link href={path}
+                    target="_blank" />} nativeButton={false}>
                     Open it
                     <FiExternalLink aria-hidden="true" />
-                </Link>
+                </Button>
 
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="onInk"
                     size="sm"
                     onClick={copy}
-                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                 >
                     {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                     {copied ? "Copied" : "Copy the link"}

@@ -15,6 +15,7 @@ import {
     plans,
 } from "@/lib/billing";
 import { foundingPlacesLeft } from "@/lib/founding-places";
+import { Button } from "@/components/ui/button";
 
 // The home page (docs/restyle/mockups/124 desktop, 125 phone, which
 // carry the same words and differ only in how they stack).
@@ -79,9 +80,6 @@ function Heading({ children, className = "" }: { children: React.ReactNode; clas
     );
 }
 
-const BUTTON = "inline-flex min-h-[52px] items-center justify-center rounded-full px-[26px] font-heading text-[18px] font-extrabold";
-const FILLED = `${BUTTON} bg-brand-accent text-brand-on-accent`;
-const OUTLINED = `${BUTTON} border-2 border-[#4A463F] text-brand-paper hover:bg-brand-paper/10`;
 
 export async function PrelaunchHome() {
     const placesLeft = await foundingPlacesLeft();
@@ -194,13 +192,13 @@ export async function PrelaunchHome() {
                     </p>
 
                     <div className="flex flex-wrap gap-2.5">
-                        <Link href="/business/register" className={FILLED}>
+                        <Button variant="primary" render={<Link href="/business/register" />} nativeButton={false}>
                             Claim your free page
-                        </Link>
+                        </Button>
 
-                        <Link href="/how-it-works" className={OUTLINED}>
+                        <Button variant="onInk" render={<Link href="/how-it-works" />} nativeButton={false}>
                             See how it works
-                        </Link>
+                        </Button>
                     </div>
 
                     <p className="text-[15px] text-[#A8A39A]">
@@ -410,9 +408,9 @@ export async function PrelaunchHome() {
                         </ul>
 
                         <div className="mt-auto pt-2">
-                            <Link href="/business/register" className={OUTLINED}>
+                            <Button variant="onInk" render={<Link href="/business/register" />} nativeButton={false}>
                                 Claim your free page
-                            </Link>
+                            </Button>
                         </div>
                     </div>
 
@@ -454,12 +452,9 @@ export async function PrelaunchHome() {
                         </ul>
 
                         <div className="mt-auto pt-2">
-                            <Link
-                                href="/business/register"
-                                className={`${BUTTON} bg-brand-ink text-brand-paper`}
-                            >
+                            <Button variant="ink" render={<Link href="/business/register" />} nativeButton={false}>
                                 {founding ? "Become a founding member" : "Go Pro"}
-                            </Link>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -523,9 +518,9 @@ export async function PrelaunchHome() {
                     Your street is already walking past.
                 </Heading>
 
-                <Link href="/business/register" className={`${BUTTON} bg-brand-ink text-brand-paper`}>
+                <Button variant="ink" render={<Link href="/business/register" />} nativeButton={false}>
                     Claim your free page
-                </Link>
+                </Button>
             </section>
         </main>
     );

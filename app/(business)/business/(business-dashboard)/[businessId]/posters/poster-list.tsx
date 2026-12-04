@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { posterSize } from "@/lib/poster-sizes";
 import type { QrTarget } from "@/lib/qr-target";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { Button } from "@/components/ui/button";
 
 // Mockup 99. One card per poster: what it is, where it points, how
 // many people scanned it, and the four things you can do to it.
@@ -21,11 +22,7 @@ export type PosterRow = {
     stillScanned?: boolean;
 };
 
-const LEAD =
-    "inline-flex min-h-[44px] items-center rounded-full border-0 bg-brand-accent px-4 text-[14px] font-semibold text-[#151412]";
 
-const QUIET =
-    "inline-flex min-h-[44px] items-center rounded-full border-2 border-[#4A463F] bg-transparent px-4 text-[14px] font-semibold text-brand-paper";
 
 // What the business calls this kind of poster. The layout is the
 // code's word; this is the one on the screen.
@@ -127,9 +124,9 @@ function Poster({
             )}
 
             <div className="flex flex-wrap gap-2">
-                <Link href={`${base}/${poster.id}/print`} className={LEAD}>
+                <Button variant="primary" size="sm" render={<Link href={`${base}/${poster.id}/print`} />} nativeButton={false}>
                     Print it again
-                </Link>
+                </Button>
                 {/* Printing one again is any member's job: they are
                     the ones at the printer. Changing where it points,
                     how it looks or whether it exists is the owner's,
@@ -138,15 +135,15 @@ function Poster({
                     does not open. */}
                 {canManage && (
                     <>
-                        <Link href={`${base}/${poster.id}/point`} className={QUIET}>
+                        <Button variant="onInk" size="sm" render={<Link href={`${base}/${poster.id}/point`} />} nativeButton={false}>
                             Point it somewhere else
-                        </Link>
-                        <Link href={`${base}/${poster.id}/look`} className={QUIET}>
+                        </Button>
+                        <Button variant="onInk" size="sm" render={<Link href={`${base}/${poster.id}/look`} />} nativeButton={false}>
                             Change the look
-                        </Link>
-                        <Link href={`${base}/${poster.id}/down`} className={QUIET}>
+                        </Button>
+                        <Button variant="onInk" size="sm" render={<Link href={`${base}/${poster.id}/down`} />} nativeButton={false}>
                             Take it down
-                        </Link>
+                        </Button>
                     </>
                 )}
             </div>
@@ -226,9 +223,9 @@ export function PosterList({
                                     )}
                                     <form action={restore}>
                                         <input type="hidden" name="codeId" value={poster.id} />
-                                        <button type="submit" className={QUIET}>
+                                        <Button variant="onInk" size="sm" type="submit">
                                             Bring it back
-                                        </button>
+                                        </Button>
                                     </form>
                                 </li>
                             ))}

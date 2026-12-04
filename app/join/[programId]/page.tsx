@@ -206,7 +206,7 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                         <form action={joinStampCardProgram}>
                             <input type="hidden" name="programId" value={program.id} />
                             <input type="hidden" name="businessId" value={business.id} />
-                            <SubmitButton pendingLabel="Joining…" className="h-12 w-full text-base">
+                            <SubmitButton variant="ink" pendingLabel="Joining…" className="w-full">
                                 Get my card
                             </SubmitButton>
                         </form>

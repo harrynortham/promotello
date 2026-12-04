@@ -101,7 +101,7 @@ export function PreviewClaimed({
 
                     <div className="mt-8 flex flex-wrap gap-3">
                         {yours ? (
-                            <Button render={<Link href={`/business/${businessId}`} />} nativeButton={false} size="lg">
+                            <Button variant="ink" render={<Link href={`/business/${businessId}`} />} nativeButton={false} size="lg">
                                 Open {name}
                             </Button>
                         ) : (
@@ -109,7 +109,7 @@ export function PreviewClaimed({
                                 {/* Signed in already: offering a sign-in button is
                                     the one thing they cannot usefully do. */}
                                 {!signedIn && (
-                                    <Button
+                                    <Button variant="ink"
                                         render={<Link href="/login?next=/business/dashboard" />}
                                         nativeButton={false}
                                         size="lg"
@@ -121,7 +121,7 @@ export function PreviewClaimed({
                                 <Button
                                     render={<Link href="/contact" />}
                                     nativeButton={false}
-                                    variant={signedIn ? "default" : "outline"}
+                                    variant={signedIn ? "ink" : "outline"}
                                     size="lg"
                                 >
                                     It wasn&rsquo;t me

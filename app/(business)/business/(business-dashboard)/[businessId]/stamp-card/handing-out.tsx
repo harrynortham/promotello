@@ -33,7 +33,7 @@ export function StopHandingOut({
 
     return (
         <>
-            <Button type="button" variant="outline" onClick={() => setIsOpen(true)}>
+            <Button type="button" variant="onInk" onClick={() => setIsOpen(true)}>
                 Stop handing this out
             </Button>
 
@@ -84,14 +84,14 @@ export function StopHandingOut({
                         <DialogFooter>
                             <Button
                                 type="button"
-                                variant="outline"
+                                variant="onInk"
                                 size="lg"
                                 onClick={() => setIsOpen(false)}
                             >
                                 Keep handing it out
                             </Button>
 
-                            <Button type="submit" size="lg">
+                            <Button variant="primary" type="submit" size="lg">
                                 Stop handing it out
                             </Button>
                         </DialogFooter>
@@ -119,7 +119,7 @@ export function StartHandingOutAgain({
 
     return (
         <>
-            <Button type="button" variant="outline" onClick={() => setIsOpen(true)}>
+            <Button type="button" variant="onInk" onClick={() => setIsOpen(true)}>
                 Start handing this out again
             </Button>
 
@@ -141,7 +141,7 @@ export function StartHandingOutAgain({
 
                     {openCardName ? (
                         <DialogFooter>
-                            <Button type="button" size="lg" onClick={() => setIsOpen(false)}>
+                            <Button variant="primary" type="button" size="lg" onClick={() => setIsOpen(false)}>
                                 I see
                             </Button>
                         </DialogFooter>
@@ -153,14 +153,14 @@ export function StartHandingOutAgain({
                             <DialogFooter>
                                 <Button
                                     type="button"
-                                    variant="outline"
+                                    variant="onInk"
                                     size="lg"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     Leave it closed
                                 </Button>
 
-                                <Button type="submit" size="lg">
+                                <Button variant="primary" type="submit" size="lg">
                                     Hand it out again
                                 </Button>
                             </DialogFooter>

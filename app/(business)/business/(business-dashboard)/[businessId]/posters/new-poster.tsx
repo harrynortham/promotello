@@ -10,6 +10,7 @@ import { StepBar } from "./step-bar";
 import { suggestedWords } from "./suggested-words";
 import { PosterPreview, type PreviewBase } from "./poster-preview";
 import { WhatItsFor, type OfferChoice, type TargetOption } from "./what-its-for";
+import { Button } from "@/components/ui/button";
 
 // Mockups 100 to 102, as three steps over one form. Nothing is written
 // until the last press, and what has been typed survives a refresh:
@@ -18,11 +19,7 @@ import { WhatItsFor, type OfferChoice, type TargetOption } from "./what-its-for"
 
 const DRAFT = "promotello:new-poster";
 
-const LEAD =
-    "min-h-[52px] rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412] disabled:opacity-50";
 
-const QUIET =
-    "inline-flex min-h-[52px] items-center rounded-full border-2 border-[#4A463F] px-[26px] text-[15px] font-semibold text-brand-paper no-underline";
 
 export function NewPoster({
     businessId,
@@ -187,12 +184,12 @@ export function NewPoster({
                     />
 
                     <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#3A3731] pt-6">
-                        <button type="button" onClick={() => setStep(1)} className={LEAD}>
+                        <Button variant="primary" type="button" onClick={() => setStep(1)}>
                             Next: make it yours
-                        </button>
-                        <Link href={base} className={QUIET}>
+                        </Button>
+                        <Button variant="onInk" render={<Link href={base} />} nativeButton={false}>
                             Cancel
-                        </Link>
+                        </Button>
                     </div>
                 </>
             ) : (
@@ -284,12 +281,12 @@ export function NewPoster({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#3A3731] pt-6">
-                            <button type="submit" disabled={name.trim().length < 2} className={LEAD}>
+                            <Button variant="primary" type="submit" disabled={name.trim().length < 2}>
                                 Save and print
-                            </button>
-                            <button type="button" onClick={() => setStep(0)} className={QUIET}>
+                            </Button>
+                            <Button variant="onInk" type="button" onClick={() => setStep(0)}>
                                 Back
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 </>

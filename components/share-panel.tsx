@@ -125,7 +125,7 @@ export function SharePanel({
 
                     <div className="flex flex-wrap gap-2">
                         {canNativeShare && (
-                            <Button type="button" onClick={nativeShare} disabled={sharing}>
+                            <Button variant="ink" type="button" onClick={nativeShare} disabled={sharing}>
                                 <FiShare2 aria-hidden="true" />
                                 {sharing ? "Opening…" : "Share…"}
                             </Button>
@@ -154,7 +154,7 @@ export function SharePanel({
                     <div>
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-sm font-medium">Suggested caption</p>
-                            <Button type="button" variant="ghost" size="sm" onClick={() => copy("caption", `${caption} ${url}`)}>
+                            <Button type="button" variant="quiet" size="sm" onClick={() => copy("caption", `${caption} ${url}`)}>
                                 {copied === "caption" ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                                 {copied === "caption" ? "Copied" : "Copy caption"}
                             </Button>

@@ -17,6 +17,7 @@ import { createClient } from "@/utils/supabase/server";
 import { MessageField } from "./message-field";
 import { RewardFields } from "./reward-fields";
 import { saveAutomation } from "./actions";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "On autopilot", robots: { index: false } };
 
@@ -184,13 +185,10 @@ function MessageCard({
                         same reason, and the pill says which plan
                         unlocks both. */}
                     {!allowed ? (
-                        <button
-                            type="button"
-                            disabled
-                            className="inline-flex min-h-11 flex-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold opacity-40"
-                        >
+                        <Button variant="onInk" size="sm" className="flex-none" type="button"
+                            disabled>
                             Change the words
-                        </button>
+                        </Button>
                     ) : (
                     <details className="flex-none open:w-full open:basis-full">
                         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold">
@@ -213,12 +211,9 @@ function MessageCard({
                                 <RewardFields kind={kind} saved={saved} />
                             )}
 
-                            <button
-                                type="submit"
-                                className="min-h-11 self-start rounded-full bg-brand-accent px-5 font-heading font-extrabold text-brand-ink"
-                            >
+                            <Button variant="primary" size="sm" className="self-start" type="submit">
                                 Save
-                            </button>
+                            </Button>
                         </form>
                     </details>
                     )}

@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 // The frame every setup step sits in (mockups 172 to 177 on a desktop,
 // 180 to 185 on a phone).
@@ -176,21 +177,15 @@ export function StepActions({
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
       >
         {href ? (
-          <Link
-            href={href}
-            className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#C8F53C] px-7 font-heading text-[18px] font-extrabold text-[#151412] lg:w-auto"
-          >
+          <Button variant="primary" className="w-full lg:w-auto" render={<Link href={href} />} nativeButton={false}>
             {label}
-          </Link>
+          </Button>
         ) : (
-          <button
-            type={onNext ? "button" : "submit"}
+          <Button variant="primary" className="w-full lg:w-auto" type={onNext ? "button" : "submit"}
             onClick={onNext}
-            disabled={pending}
-            className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#C8F53C] px-7 font-heading text-[18px] font-extrabold text-[#151412] disabled:opacity-60 lg:w-auto"
-          >
+            disabled={pending}>
             {pending ? "Saving…" : label}
-          </button>
+          </Button>
         )}
 
         {(back || skip) && (

@@ -10,6 +10,7 @@ import {
 } from "./product-pictures";
 
 import { FREE_LIVE_OFFER_LIMIT } from "@/lib/billing";
+import { Button } from "@/components/ui/button";
 
 // How it works (docs/restyle/mockups/126 desktop, 127 phone).
 //
@@ -267,12 +268,9 @@ export default function HowItWorksPage() {
               { label: "4 Stamp card", href: "#stamp-card" },
             ].map((pill) => (
               <li key={pill.href}>
-                <Link
-                  href={pill.href}
-                  className="inline-flex min-h-[44px] items-center rounded-full border-2 border-[#4A463F] px-4 text-[15px] font-semibold text-brand-paper hover:bg-brand-paper/10"
-                >
+                <Button variant="onInk" size="sm" render={<Link href={pill.href} />} nativeButton={false}>
                   {pill.label}
-                </Link>
+                </Button>
               </li>
             ))}
           </ul>
@@ -548,19 +546,13 @@ export default function HowItWorksPage() {
         </h2>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link
-            href="/business/register"
-            className="box-border inline-flex min-h-[56px] items-center justify-center rounded-full bg-brand-ink px-[26px] font-heading text-[18px] font-extrabold text-brand-paper"
-          >
+          <Button variant="ink" className="box-border" render={<Link href="/business/register" />} nativeButton={false}>
             Claim your free page
-          </Link>
+          </Button>
 
-          <Link
-            href="/pricing"
-            className="box-border inline-flex min-h-[56px] items-center rounded-full border-2 border-brand-ink px-6 font-heading text-[18px] font-extrabold text-brand-ink"
-          >
+          <Button variant="outline" className="box-border" render={<Link href="/pricing" />} nativeButton={false}>
             See pricing
-          </Link>
+          </Button>
         </div>
       </Section>
     </main>

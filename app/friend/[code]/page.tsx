@@ -60,10 +60,10 @@ async function FriendView({ params }: PageProps) {
                 </p>
 
                 <div className="mt-7 space-y-3">
-                    <Button
+                    <Button variant="primary"
                         render={<Link href={`/signup?next=${next}`} />}
                         nativeButton={false}
-                        className="h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
+                        className="w-full"
                     >
                         Create a free account
                     </Button>
@@ -72,7 +72,7 @@ async function FriendView({ params }: PageProps) {
                         render={<Link href={`/login?next=${next}`} />}
                         nativeButton={false}
                         variant="outline"
-                        className="h-12 w-full"
+                        className="w-full"
                     >
                         I already have one
                     </Button>
@@ -107,10 +107,10 @@ async function FriendView({ params }: PageProps) {
                 code when you pay.
             </p>
 
-            <Button
+            <Button variant="primary"
                 render={<Link href={`${businessPath({ slug: shop.business_slug })}?ref=share`} />}
                 nativeButton={false}
-                className="mt-7 h-12 w-full bg-brand-accent text-base text-brand-on-accent hover:bg-brand-accent/90"
+                className="mt-7 w-full"
             >
                 See what&apos;s on
                 <FiArrowRight aria-hidden="true" />
@@ -165,10 +165,10 @@ function Gone() {
                     There is plenty else nearby.
                 </p>
 
-                <Button
+                <Button variant="ink"
                     render={<Link href="/offers" />}
                     nativeButton={false}
-                    className="mt-6 h-12 w-full"
+                    className="mt-6 w-full"
                 >
                     Find local offers
                 </Button>

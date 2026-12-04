@@ -224,7 +224,7 @@ async function BillingAlertsContent() {
                                                     name="alertId"
                                                     value={alert.id}
                                                 />
-                                                <Button type="submit" size="sm">
+                                                <Button variant="ink" type="submit" size="sm">
                                                     Mark resolved
                                                 </Button>
                                             </form>

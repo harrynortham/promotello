@@ -69,8 +69,8 @@ export function ChangeHandle({
 
                 <Button
                     type="button"
-                    variant="outline"
-                    className="shrink-0 border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                    variant="onInk"
+                    className="shrink-0"
                     onClick={() => setOpen(true)}
                 >
                     Change handle
@@ -107,14 +107,13 @@ export function ChangeHandle({
             )}
 
             <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={busy || !value.trim()}>
+                <Button variant="primary" type="submit" disabled={busy || !value.trim()}>
                     {busy ? "Saving…" : "Save changes"}
                 </Button>
 
                 <Button
                     type="button"
-                    variant="ghost"
-                    className="text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
+                    variant="quietOnInk"
                     onClick={() => {
                         setOpen(false);
                         setValue(handle ?? "");

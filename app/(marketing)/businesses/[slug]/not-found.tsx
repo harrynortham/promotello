@@ -69,7 +69,7 @@ export default function BusinessNotFound() {
                     </p>
 
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Button render={<Link href="/businesses" />} nativeButton={false} size="lg">
+                        <Button variant="primary" render={<Link href="/businesses" />} nativeButton={false} size="lg">
                             Browse local businesses
                             <FiArrowRight aria-hidden="true" />
                         </Button>

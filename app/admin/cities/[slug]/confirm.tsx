@@ -84,7 +84,7 @@ export function Confirm({
                     <Button type="button" variant="outline" onClick={onCancel} disabled={working}>
                         Cancel
                     </Button>
-                    <Button type="button" onClick={onConfirm} disabled={working || counts === null}>
+                    <Button variant="ink" type="button" onClick={onConfirm} disabled={working || counts === null}>
                         {working ? "Working…" : confirmLabel}
                     </Button>
                 </DialogFooter>

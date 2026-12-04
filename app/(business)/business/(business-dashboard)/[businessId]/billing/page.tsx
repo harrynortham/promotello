@@ -26,6 +26,7 @@ import { actionLabel, headlineFor, type Standing } from "@/lib/billing-state";
 import { WaitingForStripe } from "./waiting-for-stripe";
 import { openBillingPortal } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 
 type PageProps = {
     params: Promise<{
@@ -186,7 +187,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
                     <form action={openBillingPortal} className="mt-4">
                         <input type="hidden" name="businessId" value={businessId} />
                         <input type="hidden" name="flow" value="payment_method" />
-                        <SubmitButton pendingLabel="Opening…">Update your card</SubmitButton>
+                        <SubmitButton variant="primary" pendingLabel="Opening…">Update your card</SubmitButton>
                     </form>
                 </section>
             )}
@@ -242,17 +243,14 @@ async function BillingContent({ params, searchParams }: PageProps) {
                         {action && !headline.pastDue && (
                             <div className="mt-5">
                                 {headline.action === "see_pro" ? (
-                                    <Link
-                                        href="#plans"
-                                        className="inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-on-accent"
-                                    >
+                                    <Button variant="primary" size="sm" render={<Link href="#plans" />} nativeButton={false}>
                                         {action}
-                                    </Link>
+                                    </Button>
                                 ) : (
                                     <form action={openBillingPortal}>
                                         <input type="hidden" name="businessId" value={businessId} />
                                         <input type="hidden" name="flow" value="payment_method" />
-                                        <SubmitButton pendingLabel="Opening…">{action}</SubmitButton>
+                                        <SubmitButton variant="primary" pendingLabel="Opening…">{action}</SubmitButton>
                                     </form>
                                 )}
                             </div>
@@ -319,9 +317,8 @@ async function BillingContent({ params, searchParams }: PageProps) {
                                 <input type="hidden" name="businessId" value={businessId} />
                                 <input type="hidden" name="flow" value="payment_method" />
                                 <SubmitButton
-                                    variant="outline"
+                                    variant="onInk"
                                     pendingLabel="Opening…"
-                                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                                 >
                                     {fromStripe.card ? "Update your card" : "Add a card"}
                                 </SubmitButton>
@@ -383,9 +380,8 @@ async function BillingContent({ params, searchParams }: PageProps) {
                             <form action={openBillingPortal} className="mt-5">
                                 <input type="hidden" name="businessId" value={businessId} />
                                 <SubmitButton
-                                    variant="outline"
+                                    variant="onInk"
                                     pendingLabel="Opening…"
-                                    className="border-brand-paper/25 bg-transparent text-brand-paper hover:bg-brand-paper/10 hover:text-brand-paper"
                                 >
                                     See all receipts
                                 </SubmitButton>
@@ -415,14 +411,11 @@ async function BillingContent({ params, searchParams }: PageProps) {
                                 this presses something when it goes
                                 somewhere -- and makes it invisible to
                                 anything looking for a link. */}
-                            <Link
-                                href={`/business/${businessId}/billing/cancel`}
-                                className="mt-5 inline-flex min-h-11 items-center rounded-full border border-brand-paper/25 px-4 text-sm font-medium text-brand-paper hover:bg-brand-paper/10"
-                            >
+                            <Button variant="paper" size="sm" className="mt-5" render={<Link href={`/business/${businessId}/billing/cancel`} />} nativeButton={false}>
                                 {current.cancel_at_period_end
                                     ? "See what stops when it ends"
                                     : "Cancel my plan"}
-                            </Link>
+                            </Button>
                         </section>
                     )}
 

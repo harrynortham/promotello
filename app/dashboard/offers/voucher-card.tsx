@@ -324,7 +324,7 @@ export function VoucherCard({
                         <Button
                             render={<Link href="/contact" />}
                             nativeButton={false}
-                            variant="ghost"
+                            variant="quiet"
                             size="sm"
                         >
                             Need help?

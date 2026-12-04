@@ -341,7 +341,6 @@ export default function ProfileForm({
                                     size="lg"
                                     type="button"
                                     variant="outline"
-                                    className="min-h-[50px] rounded-full border-2 border-[#151412] bg-transparent px-6 font-heading text-[16px] font-extrabold text-[#151412]"
                                     disabled={isBusy}
                                     onClick={() =>
                                         fileInputRef.current?.click()
@@ -358,7 +357,7 @@ export default function ProfileForm({
                                     <Button
                                         size="lg"
                                         type="button"
-                                        variant="ghost"
+                                        variant="quiet"
                                         disabled={isBusy}
                                         onClick={removePhoto}
                                     >
@@ -471,7 +470,7 @@ export default function ProfileForm({
 
 
                         <div className="pt-1">
-                            <Button size="lg" type="submit" disabled={isBusy} className="min-h-[50px] rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6] hover:bg-[#151412]/90">
+                            <Button variant="ink" size="lg" type="submit" disabled={isBusy}>
                                 {isSaving
                                     ? "Saving changes…"
                                     : "Save changes"}

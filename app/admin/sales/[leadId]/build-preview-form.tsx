@@ -240,14 +240,14 @@ export function BuildPreviewForm({
             </div>
 
             <div className="flex items-center gap-3 border-t border-brand-ink/10 pt-6">
-                <Button type="submit" disabled={isSaving}>
+                <Button variant="ink" type="submit" disabled={isSaving}>
                     {isSaving ? "Building…" : "Build it"}
                 </Button>
 
                 <Button
                     render={<Link href={`/admin/sales/${leadId}`} />}
                     nativeButton={false}
-                    variant="ghost"
+                    variant="quiet"
                     disabled={isSaving}
                 >
                     Cancel

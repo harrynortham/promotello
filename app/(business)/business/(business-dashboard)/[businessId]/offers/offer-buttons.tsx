@@ -5,7 +5,6 @@ import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { pauseOffer, resumeOffer, runOfferAgain } from "./actions";
-import { rowOutline } from "./offer-groups-view";
 
 // The buttons on an offer that change it rather than open it.
 //
@@ -18,11 +17,10 @@ export function PauseButton({ offerId, paused }: { offerId: string; paused: bool
     const [busy, start] = useTransition();
 
     return (
-        <Button
+        <Button size="sm"
             type="button"
-            variant="outline"
+            variant="onInk"
             disabled={busy}
-            className="min-h-[46px] rounded-full border-2 border-brand-ink bg-transparent px-[18px] text-[15px] font-semibold text-brand-ink hover:bg-brand-ink/5"
             onClick={() =>
                 start(async () => {
                     await (paused ? resumeOffer(offerId) : pauseOffer(offerId));
@@ -42,9 +40,9 @@ export function RunAgainButton({ offerId }: { offerId: string }) {
     return (
         <Button
             type="button"
-            variant="outline"
+            variant="onInk"
             disabled={busy}
-            className={rowOutline}
+            size="sm"
             onClick={() =>
                 start(async () => {
                     const result = await runOfferAgain(offerId);

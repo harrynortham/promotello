@@ -28,7 +28,7 @@ export function DeleteQrCode({
         <>
             <Button
                 type="button"
-                variant="outline"
+                variant="onInk"
                 size="sm"
                 onClick={() => setIsOpen(true)}
             >
@@ -53,7 +53,7 @@ export function DeleteQrCode({
                     <DialogFooter>
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="onInk"
                             size="lg"
                             onClick={() => setIsOpen(false)}
                         >
@@ -64,7 +64,7 @@ export function DeleteQrCode({
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="codeId" value={codeId} />
 
-                            <Button type="submit" variant="destructive" size="lg">
+                            <Button type="submit" variant="danger" size="lg">
                                 Retire poster
                             </Button>
                         </form>

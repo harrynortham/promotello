@@ -8,6 +8,7 @@ import { pointQrCode } from "../../actions";
 import { PosterActionLoading } from "@/components/dashboard-skeletons";
 import { loadPoster } from "../poster-data";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
+import { Button } from "@/components/ui/button";
 
 // Mockup 103. The poster stays where it is; only what opens changes.
 
@@ -193,18 +194,12 @@ async function PointItPage({ params }: PageProps) {
                 </fieldset>
 
                 <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#3A3731] pt-6">
-                    <button
-                        type="submit"
-                        className="min-h-[52px] rounded-full bg-brand-accent px-[26px] font-heading text-base font-extrabold text-[#151412]"
-                    >
+                    <Button variant="primary" type="submit">
                         Save
-                    </button>
-                    <Link
-                        href={base}
-                        className="inline-flex min-h-[52px] items-center rounded-full border-2 border-[#4A463F] px-[26px] text-[15px] font-semibold no-underline"
-                    >
+                    </Button>
+                    <Button variant="onInk" className="no-underline" render={<Link href={base} />} nativeButton={false}>
                         Cancel
-                    </Link>
+                    </Button>
                 </div>
             </form>
 

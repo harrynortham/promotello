@@ -246,7 +246,7 @@ export function EmailCodeForm({
                     </Alert>
                 )}
 
-                <Button type="submit" variant="submit" size="submit" disabled={isSending}>
+                <Button type="submit" variant="ink" size="lg" block disabled={isSending}>
                     {isSending ? "Sending your code…" : (submitLabel ?? "Email me a code")}
                 </Button>
 
@@ -316,7 +316,7 @@ export function EmailCodeForm({
                 </Alert>
             )}
 
-            <Button type="submit" variant="submit" size="submit" disabled={isVerifying}>
+            <Button type="submit" variant="ink" size="lg" block disabled={isVerifying}>
                 {isVerifying ? "Signing you in…" : "Sign in"}
             </Button>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 // The pieces of the customer area's home page, drawn in mockups 75
 // (phone) and 81 (desktop). Every value here is measured off them.
@@ -145,12 +146,9 @@ export function FollowRow({
             </span>
 
             {href && (
-                <Link
-                    href={href}
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-[#151412] px-3.5 text-[14px] font-semibold"
-                >
+                <Button variant="outline" size="sm" className="shrink-0" render={<Link href={href} />} nativeButton={false}>
                     Look
-                </Link>
+                </Button>
             )}
         </li>
     );
@@ -172,12 +170,9 @@ export function NothingYet({
             <p className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">{line}</p>
 
             {action && href && (
-                <Link
-                    href={href}
-                    className="inline-flex min-h-11 items-center rounded-full border-2 border-[#151412] px-4 text-[14px] font-semibold"
-                >
+                <Button variant="outline" size="sm" render={<Link href={href} />} nativeButton={false}>
                     {action}
-                </Link>
+                </Button>
             )}
         </div>
     );
@@ -215,12 +210,9 @@ export function ReviewPrompt({
                 </span>
             </span>
 
-            <a
-                href={href}
-                className="inline-flex min-h-[50px] w-fit items-center rounded-full bg-[#151412] px-6 font-heading text-[16px] font-extrabold text-[#F4F0E6]"
-            >
+            <Button variant="ink" size="sm" className="w-fit" render={<a href={href} />} nativeButton={false}>
                 Leave a Google review
-            </a>
+            </Button>
         </li>
     );
 }

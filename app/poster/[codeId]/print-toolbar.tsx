@@ -37,7 +37,7 @@ export function PrintToolbar({
 
     return (
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-brand-ink/10 bg-white/95 px-6 py-3 backdrop-blur print:hidden">
-            <Button render={<Link href={backHref} />} nativeButton={false} variant="ghost" size="sm">
+            <Button render={<Link href={backHref} />} nativeButton={false} variant="quiet" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Back to QR posters
             </Button>
@@ -48,9 +48,9 @@ export function PrintToolbar({
                         key={option.value}
                         render={<Link href={sizeHrefs[option.value]} replace />}
                         nativeButton={false}
-                        variant={size === option.value ? "default" : "outline"}
+                        variant={size === option.value ? "ink" : "outline"}
                         size="sm"
-                        className="h-auto flex-col items-start gap-0 py-1.5"
+                        className="h-auto flex-col items-start gap-0"
                     >
                         <span className="text-sm leading-5">{option.label}</span>
                         <span
@@ -68,14 +68,13 @@ export function PrintToolbar({
                     </Button>
                 ))}
 
-                <Button
+                <Button variant="primary"
                     type="button"
                     size="sm"
                     onClick={() => {
                         printed();
                         window.print();
                     }}
-                    className="bg-brand-accent text-brand-on-accent hover:bg-brand-accent/90"
                 >
                     <FiPrinter aria-hidden="true" />
                     Print or save as PDF
