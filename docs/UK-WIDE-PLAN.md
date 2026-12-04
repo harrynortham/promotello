@@ -19,6 +19,19 @@ All seven phases, one pull request each, stacked in order:
 | 6 | A business's page in its own words, `listPlaces()` past five, Bristol out of the copy, distance order, alias and old-slug links |
 | 7 | `timeZoneFor()` and `DEFAULT_TIME_ZONE`; the two schedule functions take a time zone; a test keeps the string out of the code |
 
+Shipping it needs one step the migrations cannot do themselves:
+
+```bash
+npm run db:ship            # the five migrations
+npm run places:fill-live   # look up live's postcodes, then file everything
+```
+
+A migration has no network, so it cannot look a postcode up. Between
+those two commands every live location sits as the business typed it with
+no city. That is a state the product understands -- their page shows
+their own words -- but it is not the answer, so the second command is
+part of the ship rather than a follow-up.
+
 What the plan asked for that was deliberately not done, and why:
 
 - **`lib/postcodes.ts`** (Phase 2). The migration that names it was superseded by `20270206090000`; a one-line re-export nothing imports would be dead code, so the attribution lives in `lib/places/gb.ts`.

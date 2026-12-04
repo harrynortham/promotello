@@ -329,8 +329,17 @@ two businesses with postcodes in two councils and the cities make themselves.
 shown.
 
 `npm run places:lookup-all` fills `postcode_lookups` for every postcode
-already in `business_locations` and `leads`, 100 at a time. A fresh
-`npm run db:reset` needs it before locations can be filed.
+already in `business_locations` and `leads`, 100 at a time, and then files
+them. A fresh `npm run db:reset` needs it before locations can be filed,
+and `npm run db:seed` runs it for you.
+
+On the live database the same step is `npm run places:fill-live`, which
+says what is waiting and asks you to type **fill** first
+(docs/ENVIRONMENTS.md). It has to be run once after a migration that
+files locations by postcode ships, because a migration has no network and
+so cannot look a postcode up. Until it runs, every location shows what
+the business typed and has no city -- which is a state the product
+understands, and not one to leave sitting there.
 
 ### What to look at by hand
 
