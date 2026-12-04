@@ -154,7 +154,18 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
     }
 });
 
-test("locations must be in a live city, in a listed area, with a postcode from the city", async () => {
+// This used to say the opposite: that a location had to be in a live
+// city, in a listed area, with a postcode from that city's districts. All
+// three refusals are gone (20270508090000). The postcode decides where a
+// business is filed, so a town we do not know is not a mistake, an area
+// nobody has used before is just a new area, and a postcode cannot
+// disagree with a town.
+//
+// What is still true, and is what this checks as the business's own user
+// rather than with the service role: a business can save its own address,
+// whatever it says, and only a postcode that is not a postcode is
+// refused. Where each one lands is filing-a-location.spec.ts.
+test("a business can save its own address, and only a bad postcode is refused", async () => {
     const { freeBusinessId, businessEmail, testPassword } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
     const owner = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
@@ -162,7 +173,7 @@ test("locations must be in a live city, in a listed area, with a postcode from t
     });
     await owner.auth.signInWithPassword({ email: businessEmail, password: testPassword });
 
-    const location = (city: string, region: string, postal_code: string) => ({
+    const location = (city: string, region: string | null, postal_code: string) => ({
         business_id: freeBusinessId,
         name: "E2E location",
         address_line_1: "1 Test Street",
@@ -172,20 +183,64 @@ test("locations must be in a live city, in a listed area, with a postcode from t
         country_code: "GB",
     });
 
-    const outsideCity = await owner.from("business_locations").insert(location("Bath", "Centre", "BA1 1AA"));
-    expect(outsideCity.error?.message).toContain("isn't available");
+    const clear = () =>
+        owner.from("business_locations").delete().eq("business_id", freeBusinessId).eq("name", "E2E location");
 
-    const madeUpArea = await owner.from("business_locations").insert(location("Bristol", "Clifton, Southville", "BS8 4AA"));
-    expect(madeUpArea.error?.message).toContain("Choose your area");
+    try {
+        // A town that is not one of our cities. Saved, and their words
+        // are kept to show on their page.
+        const theirOwnTown = await owner
+            .from("business_locations")
+            .insert(location("Kingswood", "Kingswood", "BS8 4AA"))
+            .select("city, town_as_given")
+            .single();
 
-    const wrongPostcode = await owner.from("business_locations").insert(location("Bristol", "Clifton", "BA1 1AA"));
-    expect(wrongPostcode.error?.message).toContain("isn't in Bristol");
+        expect(theirOwnTown.error?.message ?? null).toBeNull();
+        expect(theirOwnTown.data!.town_as_given).toBe("Kingswood");
+        await clear();
 
-    const good = await owner.from("business_locations").insert(location("bristol", "clifton", "bs8 4aa")).select("city, region, postal_code").single();
-    expect(good.error).toBeNull();
-    expect(good.data).toEqual({ city: "Bristol", region: "Clifton", postal_code: "BS8 4AA" });
+        // An area nobody has used before. Made, not refused.
+        const newArea = await owner
+            .from("business_locations")
+            .insert(location("Bristol", "Somewhere New", "BS8 4AA"))
+            .select("region")
+            .single();
 
-    await owner.from("business_locations").delete().eq("business_id", freeBusinessId).eq("name", "E2E location");
+        expect(newArea.error?.message ?? null).toBeNull();
+        expect(newArea.data!.region).toBe("Somewhere New");
+        await clear();
+
+        // No area at all, which is most of the businesses with no
+        // neighbourhood to name.
+        const noArea = await owner
+            .from("business_locations")
+            .insert(location("Bristol", null, "BS8 4AA"))
+            .select("region")
+            .single();
+
+        expect(noArea.error?.message ?? null).toBeNull();
+        expect(noArea.data!.region).toBeNull();
+        await clear();
+
+        // Case and spacing are not differences, and the postcode is
+        // written back the way people write it.
+        const tidied = await owner
+            .from("business_locations")
+            .insert(location("bristol", "clifton", "bs8 4aa"))
+            .select("city, region, postal_code")
+            .single();
+
+        expect(tidied.error?.message ?? null).toBeNull();
+        expect(tidied.data).toEqual({ city: "Bristol", region: "Clifton", postal_code: "BS8 4AA" });
+        await clear();
+
+        // The one refusal left.
+        const notAPostcode = await owner.from("business_locations").insert(location("Bristol", "Clifton", "BS8"));
+
+        expect(notAPostcode.error?.message).toContain("Enter a full postcode");
+    } finally {
+        await clear();
+    }
 });
 
 // The checklist is a thing you finish. With every step done it leaves
@@ -494,14 +549,21 @@ test("the description and the address each have a page of their own", async ({ b
             await expect(address.getByLabel(field)).toHaveCount(0);
         }
 
-        // The city's own rules still apply, and are answered before the save.
+        // A postcode has to be a postcode, and that is the only thing
+        // about an address this page refuses now: it cannot disagree with
+        // a town, because the postcode is what decides the town
+        // (20270508090000).
         await page.locator("#addressLine1").fill("12 Cotham Hill");
-        await page.locator("#region").selectOption("Cotham");
-        await page.locator("#postalCode").fill("BA1 1AA");
+        await page.locator("#postalCode").fill("BS6");
         await page.getByRole("button", { name: "Save address" }).click();
-        await expect(page.getByText("That postcode isn't in Bristol.")).toBeVisible();
+        await expect(page.getByText("Enter a full postcode, like BS7 8AA.")).toBeVisible();
 
+        // And a real one fills the town in, so nobody has to type it.
+        await page.locator("#city").fill("");
         await page.locator("#postalCode").fill("BS6 6DF");
+        await page.locator("#postalCode").blur();
+        await expect(page.locator("#city")).toHaveValue("Bristol");
+        await page.locator("#region").fill("Cotham");
         await page.getByRole("button", { name: "Save address" }).click();
 
         await expect(page).toHaveURL(dashboard);
@@ -526,7 +588,7 @@ test("the description and the address each have a page of their own", async ({ b
             region: "Cotham",
             postal_code: "BS6 6DF",
         });
-        // The database resolved the names it was sent (see docs/MULTI-CITY.md).
+        // The database filed it from the postcode (docs/MULTI-CITY.md).
         expect(location!.city_id).not.toBeNull();
         expect(location!.area_id).not.toBeNull();
     } finally {

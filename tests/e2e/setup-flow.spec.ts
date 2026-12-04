@@ -90,7 +90,7 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         await expect(page.getByRole("heading", { name: /Where are you, and when\?/ })).toBeVisible();
 
         await page.locator("#setup-address-1").fill("12 Cotham Hill");
-        await page.locator("#region").selectOption("Cotham");
+        await page.locator("#region").fill("Cotham");
         await page.locator("#postalCode").fill("BS6 6DF");
         // Mockups 174 and 182 put three patterns over the hours. The
         // seven-day editor is the third, for a place whose Thursday

@@ -32,7 +32,6 @@ import { CopyButton } from "@/components/copy-button";
 import { LetterCard } from "./letter-card";
 import { PreviewPhotoForm } from "./preview-photo-form";
 import { LocationFields } from "@/components/location-fields";
-import { getCityOptions } from "@/lib/locations";
 import { foundingPlacesLeft } from "@/lib/founding-places";
 import { LETTER_COST, letterAddress, letterDestination, lettersConfigured, STANNP_KEY } from "@/lib/letters";
 import {
@@ -189,7 +188,6 @@ async function Lead({ params, searchParams }: PageProps) {
 
     // The same list the add form offers, so a lead can be moved to any
     // town or area it could have been added to.
-    const cities = await getCityOptions();
 
 
 
@@ -573,8 +571,6 @@ async function Lead({ params, searchParams }: PageProps) {
                                     </div>
 
                                     <LocationFields
-                                        cities={cities}
-                                        waitlist={false}
                                         optional
                                         defaults={{
                                             city: city?.name,

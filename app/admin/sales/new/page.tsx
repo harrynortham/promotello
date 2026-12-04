@@ -9,7 +9,6 @@ import { FiArrowLeft } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCityOptions } from "@/lib/locations";
 import { AddLeadForm } from "./add-lead-form";
 import { createClient } from "@/utils/supabase/server";
 
@@ -32,7 +31,6 @@ async function AddLeadContent({ error }: { error?: string }) {
     const { data: isAdmin } = await supabase.rpc("is_platform_admin");
     if (!isAdmin) redirect("/admin");
 
-    const cities = await getCityOptions();
 
     return (
         <div className="space-y-8">
@@ -60,7 +58,7 @@ async function AddLeadContent({ error }: { error?: string }) {
 
             <Card className="border-brand-ink/10">
                 <CardContent className="p-6 sm:p-8">
-                    <AddLeadForm cities={cities} />
+                    <AddLeadForm />
                 </CardContent>
             </Card>
         </div>
