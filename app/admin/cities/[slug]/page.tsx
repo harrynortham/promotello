@@ -282,7 +282,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
             <NameAndAddress city={city} onDone={run} />
             <NamesThatGoHere city={city} names={names} others={others} onDone={run} />
-            <Areas areas={areas} onDone={run} />
+            <Areas city={city} areas={areas} onDone={run} />
             <PhotosAndCentre city={city} onDone={run} />
 
             <Panel
@@ -574,7 +574,7 @@ function NamesThatGoHere({
     );
 }
 
-function Areas({ areas, onDone }: { areas: AdminArea[]; onDone: Run }) {
+function Areas({ city, areas, onDone }: { city: AdminCity; areas: AdminArea[]; onDone: Run }) {
     const supabase = createClient();
     const [renaming, setRenaming] = useState<AdminArea | null>(null);
     const [newName, setNewName] = useState("");
@@ -670,7 +670,12 @@ function Areas({ areas, onDone }: { areas: AdminArea[]; onDone: Run }) {
                             {areas.map((area) => (
                                 <tr key={area.id} className="border-b border-brand-ink/5 last:border-0">
                                     <td className="py-3 pr-4">
-                                        <span className="font-medium">{area.name}</span>
+                                        <Link
+                                            href={`/admin/cities/${city.slug}/areas/${area.slug}`}
+                                            className="font-medium underline-offset-2 hover:underline"
+                                        >
+                                            {area.name}
+                                        </Link>
                                         {area.reviewed_at === null && (
                                             <Badge className="ml-2 bg-brand-accent/25 text-brand-ink">New</Badge>
                                         )}

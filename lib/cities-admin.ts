@@ -131,3 +131,53 @@ export function cityStatus(city: AdminCity): "Hidden" | "New" | "Reviewed" {
     if (city.reviewed_at === null) return "New";
     return "Reviewed";
 }
+
+// One area's own page (mockup 195).
+export type AdminAreaPage = {
+    id: string;
+    city_id: string;
+    city_name: string;
+    city_slug: string;
+    name: string;
+    slug: string;
+    aliases: string[];
+    created_by_business: boolean;
+    reviewed_at: string | null;
+    live_businesses: number;
+    all_businesses: number;
+    leads: number;
+};
+
+// The three ways a business ends up in an area. Only a sorted name can
+// be moved or unsorted; the other two are what an alias is for.
+export type AreaRoute = {
+    typed: string;
+    variants: string[];
+    kind: "area" | "alias" | "sorted_name";
+    name_key: string | null;
+    district_code: string | null;
+    district_name: string | null;
+    businesses: number;
+};
+
+export type AreaBusiness = {
+    id: string;
+    name: string;
+    slug: string;
+    street: string | null;
+    street_private: boolean;
+    postcode: string | null;
+    says_town: string | null;
+    says_area: string | null;
+    live: boolean;
+};
+
+// "Area, with Bristol as their town" / "Area (an old name)" / "Town,
+// sorted as this area" -- the column that says which of the three
+// brought them.
+export function routeDescription(route: AreaRoute, cityName: string) {
+    if (route.kind === "sorted_name") return "Town, sorted as this area";
+    if (route.kind === "alias") return "Area (an old name)";
+
+    return `Area, with ${cityName} as their town`;
+}
