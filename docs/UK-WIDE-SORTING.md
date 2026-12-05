@@ -178,3 +178,35 @@ The lesson for the steps after this one: dropping a column is the easy half.
 `grep -rn "<name>" lib app components supabase` before the migration is
 written, and a function body that reads a dropped thing only announces itself
 when somebody presses the button.
+
+## What step 6 found
+
+The copy sweep was the easy half. Two things it turned up:
+
+**A seeded database had no towns in it at all.** Towns used to make
+themselves from councils, so `npm run db:reset` produced Bristol for free;
+since step 3 a town exists only once somebody has sorted a name, and nothing
+sorted one. Every sample business had a working page in its own words and no
+listing to be on, which is the model behaving correctly and a useless local
+site. The seed now does what somebody would do on To sort and accepts the
+obvious suggestion: one town per name per council, named as it was typed. It
+writes the `town_names` row and calls `refile_for_town_name` itself, because
+`sort_town_name()` asks who is sorting and the service role has no
+`auth.uid()`.
+
+That also removed the old second-city dance in `seed-city`, which made a city
+from a council and then renamed it: the town is now named as typed from the
+start, so there is nothing to rename.
+
+**`sorting-a-name.spec.ts` was deleting the seed's own sorted name.** Its
+cleanup took every `town_names` row in Bristol's council, including the one
+the seed writes, so any spec that ran after it saw an unsorted Bristol and a
+business that would not file. It passed on its own and failed in company,
+which is the worst shape a test can have. It now deletes only the keys it
+sorted.
+
+The copy itself: "Town or city" wherever a place is named generically, in the
+location search (where the detail doubles as the filter, so the string had to
+move in three places at once), the admin's headings, labels and aria-labels,
+and the lead form. The Bristol sweep still holds -- every mention of Bristol
+under `app`, `lib` and `components` is a comment or an example.

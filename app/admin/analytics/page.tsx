@@ -101,7 +101,7 @@ async function FunnelContent({ searchParams }: PageProps) {
                 </p>
             </header>
 
-            <nav aria-label="City" className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label="Town or city" className="mt-6 flex flex-wrap gap-2">
                 {filters.map((filter) => (
                     <Button
                         key={filter.value}

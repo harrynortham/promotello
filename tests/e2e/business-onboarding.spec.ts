@@ -225,10 +225,17 @@ test("a business can save its own address, and only a bad postcode is refused", 
         await clear();
 
         // The postcode is written back the way people write it. The
-        // town and the area are not touched at all: they are the
-        // business's own words, and the page shows them as typed
-        // (docs/UK-WIDE-SORTING.md). Case is only ignored when the
-        // name is matched, which is name_key's job.
+        // town is not touched at all: it is the business's own word,
+        // and the page shows it as typed, so "bristol" stays
+        // "bristol" (docs/UK-WIDE-SORTING.md). Case is only ignored
+        // when the name is matched, which is name_key's job.
+        //
+        // The area is the other way round. It is a choice from the
+        // town's areas rather than free text, so file_location writes
+        // back the area it matched: "clifton" lands in Clifton and
+        // reads Clifton. That only happens once the town exists --
+        // before a name is sorted there is nothing to match against,
+        // and the words stay exactly as typed.
         const tidied = await owner
             .from("business_locations")
             .insert(location("bristol", "clifton", "bs8 4aa"))
@@ -236,7 +243,7 @@ test("a business can save its own address, and only a bad postcode is refused", 
             .single();
 
         expect(tidied.error?.message ?? null).toBeNull();
-        expect(tidied.data).toEqual({ city: "bristol", region: "clifton", postal_code: "BS8 4AA" });
+        expect(tidied.data).toEqual({ city: "bristol", region: "Clifton", postal_code: "BS8 4AA" });
         await clear();
 
         // The one refusal left.
@@ -601,11 +608,24 @@ test("the description and the address each have a page of their own", async ({ b
             region: "Cotham",
             postal_code: "BS6 6DF",
         });
-        // Saved in their own words, and waiting to be sorted: nothing
-        // is filed from a postcode any more (docs/UK-WIDE-SORTING.md).
+        // Saved in their own words, and filed because somebody has
+        // already sorted "Bristol" in this council -- the seed does it,
+        // as whoever ran To sort would (docs/UK-WIDE-SORTING.md).
+        // Nothing is filed from a postcode: the postcode only says
+        // which council to look the name up in.
         expect(location!.city).toBe("Bristol");
         expect(location!.region).toBe("Cotham");
-        expect(location!.city_id).toBeNull();
+        expect(location!.city_id).not.toBeNull();
+
+        // And the town it filed into is the one that name was sorted
+        // into, not one made from the council.
+        const { data: town } = await admin
+            .from("cities")
+            .select("name")
+            .eq("id", location!.city_id)
+            .single();
+
+        expect(town!.name).toBe("Bristol");
     } finally {
         await admin.from("business_locations").delete().eq("business_id", businessId);
         await admin.from("businesses").update(before!).eq("id", businessId);

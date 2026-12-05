@@ -68,7 +68,7 @@ async function WaitingList() {
 
                 <p className="mt-2 max-w-2xl text-brand-ink/65">
                     They chose &ldquo;Something else&rdquo; and told us what they do. Their
-                    page says that, and they are in the city listing and the search —
+                    page says that, and they are in their town&rsquo;s listing and the search —
                     they are only missing from the category pages. Put them on a shelf,
                     or{" "}
                     <Link href="/admin/categories" className="font-medium text-brand-accent-text hover:underline">

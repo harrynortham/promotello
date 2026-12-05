@@ -362,7 +362,7 @@ export async function BusinessesListing({ city, searchParams }: ListingProps) {
 
                         <p className="mt-3 hidden max-w-2xl text-lg text-brand-ink/65 sm:block">
                             Cafés, shops, studios and stays run by people who
-                            live and work {oneCity ? "in the city" : "nearby"}.
+                            live and work {oneCity ? "here" : "nearby"}.
                         </p>
 
                         <div className="mt-4 sm:hidden">

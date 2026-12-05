@@ -22,6 +22,7 @@ import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 import { catchUpOnPostcodes } from "@/lib/places/catch-up";
+import { placeKey } from "@/lib/places/similar";
 import sharp from "sharp";
 
 import { guessKind } from "../lib/offer-kinds.ts";
@@ -138,6 +139,107 @@ async function upload(bucket, path, buffer, contentType) {
 // filed by its postcode (20270508090000). Nothing is looked up at insert
 // time, so the seed looks the new postcodes up and files them, which is
 // what makes the cities exist.
+// Sorting the names the sample businesses typed, which is what makes
+// the towns exist.
+//
+// They used to make themselves from the council of the first business
+// there. Since 20270513090000 a town is a name somebody sorted, so a
+// seeded database had no towns at all: every sample business had a
+// working page in its own words and nothing to be listed under, and 13
+// of the multi-city tests skipped for want of a second place.
+//
+// So the seed does what somebody would do on To sort, and accepts the
+// obvious suggestion: one town per name per council, named as it was
+// typed. sort_town_name() is not used, because it asks who is sorting
+// and the service role has no auth.uid(); the row and the re-filing
+// are its two halves.
+async function sortSampleTowns() {
+    const { data: waiting } = await supabase
+        .from("business_locations")
+        .select("city, postal_code")
+        .is("city_id", null)
+        .not("city", "is", null);
+
+    const typed = (waiting ?? []).filter((row) => (row.city ?? "").trim());
+
+    if (typed.length === 0) return 0;
+
+    const { data: lookups } = await supabase
+        .from("postcode_lookups")
+        .select("postcode, district_code")
+        .in("postcode", [...new Set(typed.map((row) => row.postal_code))]);
+
+    const districtOf = new Map((lookups ?? []).map((row) => [row.postcode, row.district_code]));
+    const names = new Map();
+
+    for (const row of typed) {
+        const district = districtOf.get(row.postal_code);
+
+        if (!district) continue;
+
+        const key = placeKey(row.city);
+
+        if (!key) continue;
+
+        names.set(`${key}::${district}`, {
+            key,
+            district,
+            name: row.city.trim(),
+        });
+    }
+
+    for (const one of names.values()) {
+        const slug = one.name
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+
+        let { data: city } = await supabase
+            .from("cities")
+            .select("id")
+            .ilike("name", one.name)
+            .maybeSingle();
+
+        if (!city) {
+            city = check(
+                await supabase.from("cities").insert({ name: one.name, slug }).select("id").single(),
+                `make ${one.name}`,
+            );
+        }
+
+        check(
+            await supabase.from("town_names").upsert(
+                {
+                    country: "GB",
+                    name_key: one.key,
+                    district_code: one.district,
+                    city_id: city.id,
+                    example_name: one.name,
+                },
+                { onConflict: "country,name_key,district_code" },
+            ),
+            `sort ${one.name}`,
+        );
+
+        check(
+            await supabase.rpc("refile_for_town_name", {
+                in_country: "GB",
+                in_name_key: one.key,
+                in_district_code: one.district,
+            }),
+            `file what typed ${one.name}`,
+        );
+    }
+
+    console.log(
+        `Sorted ${names.size} ${names.size === 1 ? "name" : "names"}, so their towns exist.`,
+    );
+
+    return names.size;
+}
+
 async function lookUpAndFile() {
     const run = await catchUpOnPostcodes();
 
@@ -417,9 +519,11 @@ async function seed({ reset }) {
 
     console.log(`\nAdded ${sampleBusinesses.length} sample businesses and ${offerCount} offers.`);
 
-    // Bristol does not exist until these are filed: the city comes from
-    // the council their postcodes are in.
+    // Their towns do not exist until the names they typed are sorted:
+    // the postcodes are looked up first, because a name is sorted per
+    // council and the council comes from the postcode.
     await lookUpAndFile();
+    await sortSampleTowns();
 }
 
 async function removeFolder(bucket, folder) {
@@ -513,41 +617,38 @@ async function seedCity(slug) {
 
     await lookUpAndFile();
 
-    // The city the councils made. Found by its council name, because the
-    // businesses typed "Bath" and that is not what the council is called.
+    // The town their name was sorted into, found by its own name:
+    // sortSampleTowns names it exactly as the businesses typed it, so
+    // there is no council name to find it by and nothing to rename.
+    // That dance was the old model -- a city made itself from a council
+    // and was called "Bath and North East Somerset" until somebody
+    // fixed it (20270513090000 removed it).
+    await sortSampleTowns();
+
     const made = check(
         await supabase
             .from("cities")
             .select("id, name, slug, aliases")
-            .or(`name.eq.${city.councilName},name.eq.${city.name}`)
+            .eq("name", city.name)
             .maybeSingle(),
-        `look for ${city.councilName}`,
+        `look for ${city.name}`,
     );
 
     if (!made) {
         throw new Error(
-            `No city was made for ${city.name}. Did the postcodes look up? Try npm run places:lookup-all.`,
+            `No town was made for ${city.name}. Did the postcodes look up?`
+            + " Try npm run places:lookup-all, then this again.",
         );
     }
 
-    if (made.name !== city.name) {
+    if (made.slug !== city.slug) {
         check(
             await supabase
                 .from("cities")
-                .update({
-                    name: city.name,
-                    slug: city.slug,
-                    // The old name keeps matching what a business types,
-                    // and the old slug keeps old links working.
-                    aliases: [...new Set([...(made.aliases ?? []), made.name])],
-                    slug_history: [...new Set([made.slug])],
-                    reviewed_at: new Date().toISOString(),
-                })
+                .update({ slug: city.slug, reviewed_at: new Date().toISOString() })
                 .eq("id", made.id),
-            `rename ${made.name} to ${city.name}`,
+            `give ${city.name} the slug ${city.slug}`,
         );
-
-        console.log(`✓ Renamed ${made.name} to ${city.name} (${city.slug}), keeping the old name as an alias.`);
     }
 
     // Areas with nothing in them, which is a case the customer pages have

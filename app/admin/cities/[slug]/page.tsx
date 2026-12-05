@@ -73,7 +73,7 @@ function Panel({
 
 function Loading() {
     return (
-        <div role="status" aria-label="Loading the city" className="space-y-8">
+        <div role="status" aria-label="Loading the town" className="space-y-8">
             <Skeleton className="h-5 w-36" />
             <div className="space-y-3">
                 <Skeleton className="h-11 w-80" />
@@ -178,7 +178,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
                 </Button>
 
                 <Alert kind="error">
-                    <AlertTitle>No city at that address</AlertTitle>
+                    <AlertTitle>No town or city at that address</AlertTitle>
                     <AlertDescription>
                         {problem || "It may have been merged into another one. The list has them all."}
                     </AlertDescription>
@@ -272,9 +272,10 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
             {city.reviewed_at === null && (
                 <Alert kind="info">
-                    <AlertTitle>This city made itself on {when.format(new Date(city.created_at))}</AlertTitle>
+                    <AlertTitle>Made on {when.format(new Date(city.created_at))}</AlertTitle>
                     <AlertDescription>
-                        It is named after its council. Check the name and the areas, then mark it reviewed.
+                        It is called whatever it was called when somebody sorted the first name
+                        into it. Check the name and the areas, then mark it reviewed.
                         Until you do, it stays in New.
                     </AlertDescription>
                 </Alert>
@@ -287,7 +288,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
             <Panel
                 title="Recent changes"
-                describe="Every change to this city is written down. The audit log has all of it."
+                describe="Every change to this town is written down. The audit log has all of it."
             >
                 <Button render={<Link href="/admin/audit-logs" />} nativeButton={false} variant="outline">
                     Everything in the audit log
@@ -854,7 +855,7 @@ function PhotosAndCentre({ city, onDone }: { city: AdminCity; onDone: Run }) {
         <>
             <Panel
                 title="Photos"
-                describe="Optional. Without them, the city's pages use a plain stock photo, never another city's."
+                describe="Optional. Without them, the town's pages use a plain stock photo, never another town's."
             >
                 <form
                     className="space-y-4"
@@ -900,7 +901,7 @@ function PhotosAndCentre({ city, onDone }: { city: AdminCity; onDone: Run }) {
 
             <Panel
                 title="Centre"
-                describe="Used to spot visitors near the city. Set from the first business filed here, and within 15 km counts as nearby."
+                describe="Used to spot visitors near the town. Set from the first business filed here, and within 15 km counts as nearby."
             >
                 <form
                     className="flex flex-wrap items-end gap-3"
