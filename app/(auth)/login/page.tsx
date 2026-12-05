@@ -118,7 +118,7 @@ function LoginContent() {
                                 Don’t have an account?{" "}
                                 <Link
                                     href={registerHref}
-                                    className="font-semibold text-foreground underline underline-offset-4"
+                                    className="font-semibold text-brand-ink underline underline-offset-4"
                                 >
                                     Create one
                                 </Link>

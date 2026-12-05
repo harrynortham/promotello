@@ -127,7 +127,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                         Already use Promotello?{" "}
                                         <Link
                                             href={signInHref}
-                                            className="font-medium text-foreground underline underline-offset-4"
+                                            className="font-medium text-brand-ink underline underline-offset-4"
                                         >
                                             Sign in with your existing account
                                         </Link>
@@ -139,14 +139,14 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                     our{" "}
                                     <Link
                                         href="/legal/terms"
-                                        className="text-foreground underline underline-offset-4"
+                                        className="text-brand-ink underline underline-offset-4"
                                     >
                                         Terms of Service
                                     </Link>
                                     . Read our{" "}
                                     <Link
                                         href="/legal/privacy"
-                                        className="text-foreground underline underline-offset-4"
+                                        className="text-brand-ink underline underline-offset-4"
                                     >
                                         Privacy Policy
                                     </Link>{" "}
@@ -156,7 +156,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                                     a licence:{" "}
                                     <Link
                                         href="/legal/restricted-businesses"
-                                        className="text-foreground underline underline-offset-4"
+                                        className="text-brand-ink underline underline-offset-4"
                                     >
                                         restricted businesses
                                     </Link>
