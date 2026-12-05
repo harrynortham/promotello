@@ -8,7 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FiCamera } from "react-icons/fi";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { createClient } from "@/utils/supabase/client";
 import { initialsFor } from "@/lib/user-profile";
 import { optionalText, requiredText } from "@/lib/validation";
@@ -411,7 +411,7 @@ export default function ProfileForm({
                                     {...register("name")}
                                     {...invalidProps("profile-name-error", errors.name)}
                                 />
-                                <FieldError id="profile-name-error" message={errors.name?.message} />
+                                <AlertFieldError id="profile-name-error">{errors.name?.message}</AlertFieldError>
                                 <p className="text-xs leading-6 text-muted-foreground">
                                     Shown in your account menu.
                                 </p>
@@ -430,7 +430,7 @@ export default function ProfileForm({
                                     {...register("city")}
                                     {...invalidProps("profile-city-error", errors.city)}
                                 />
-                                <FieldError id="profile-city-error" message={errors.city?.message} />
+                                <AlertFieldError id="profile-city-error">{errors.city?.message}</AlertFieldError>
                             </div>
                         </div>
 
@@ -462,7 +462,7 @@ export default function ProfileForm({
                                     ))}
                                 </select>
                             </div>
-                            <FieldError id="profile-birthday-error" message={errors.birthDay?.message} />
+                            <AlertFieldError id="profile-birthday-error">{errors.birthDay?.message}</AlertFieldError>
                             <p className="text-xs leading-6 text-muted-foreground">
                                 Places you follow may send you a birthday treat. We never ask for the year.
                             </p>

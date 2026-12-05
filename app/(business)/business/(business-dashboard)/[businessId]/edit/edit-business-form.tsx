@@ -8,11 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { BusinessCard } from "@/components/business-card";
 import { SOCIAL_NETWORKS, socialHandle, socialUrl } from "@/lib/social-links";
 import { CategorySelect, OTHER_CATEGORY } from "@/components/category-select";
@@ -35,7 +31,7 @@ import {
 import { ProfileSaveBar } from "@/components/profile-save-bar";
 import { BusinessProfileLoading } from "@/components/dashboard-skeletons";
 import { Textarea } from "@/components/ui/textarea";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { storedImage } from "@/lib/images";
 import { WEEK, formatHour, openingLabel, type HoursRow } from "@/lib/business-hours";
@@ -639,10 +635,7 @@ function BusinessForm({
                                             id="businessName"
                                             label="Business name"
                                             error={
-                                                <FieldError
-                                                    id="businessName-error"
-                                                    message={errors.businessName?.message}
-                                                />
+                                                <AlertFieldError id="businessName-error">{errors.businessName?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -659,10 +652,7 @@ function BusinessForm({
                                             label="Category"
                                             hint="Not listed? Pick Other and tell us in a few words."
                                             error={
-                                                <FieldError
-                                                    id="category-error"
-                                                    message={errors.category?.message}
-                                                />
+                                                <AlertFieldError id="category-error">{errors.category?.message}</AlertFieldError>
                                             }
                                         >
                                             <CategorySelect
@@ -685,10 +675,7 @@ function BusinessForm({
                                             id="otherCategory"
                                             label="Tell us in a few words what you do"
                                             error={
-                                                <FieldError
-                                                    id="otherCategory-error"
-                                                    message={errors.otherCategory?.message}
-                                                />
+                                                <AlertFieldError id="otherCategory-error">{errors.otherCategory?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -706,10 +693,7 @@ function BusinessForm({
                                         label="Description"
                                         hint="What you sell, what you're known for, and why someone should come in."
                                         error={
-                                            <FieldError
-                                                id="description-error"
-                                                message={errors.description?.message}
-                                            />
+                                            <AlertFieldError id="description-error">{errors.description?.message}</AlertFieldError>
                                         }
                                     >
                                         <textarea
@@ -730,7 +714,7 @@ function BusinessForm({
                                         label="Your link"
                                         hint="The address in your Instagram bio and behind every poster."
                                         error={
-                                            <FieldError id="handle-error" message={errors.handle?.message} />
+                                            <AlertFieldError id="handle-error">{errors.handle?.message}</AlertFieldError>
                                         }
                                     >
                                         <div className="flex items-center gap-2">
@@ -797,10 +781,7 @@ function BusinessForm({
                                             id="locationName"
                                             label="Location name"
                                             error={
-                                                <FieldError
-                                                    id="locationName-error"
-                                                    message={errors.locationName?.message}
-                                                />
+                                                <AlertFieldError id="locationName-error">{errors.locationName?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -818,10 +799,7 @@ function BusinessForm({
                                             id="addressLine1"
                                             label="Address line 1"
                                             error={
-                                                <FieldError
-                                                    id="addressLine1-error"
-                                                    message={errors.addressLine1?.message}
-                                                />
+                                                <AlertFieldError id="addressLine1-error">{errors.addressLine1?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -837,10 +815,7 @@ function BusinessForm({
                                             id="addressLine2"
                                             label="Address line 2"
                                             error={
-                                                <FieldError
-                                                    id="addressLine2-error"
-                                                    message={errors.addressLine2?.message}
-                                                />
+                                                <AlertFieldError id="addressLine2-error">{errors.addressLine2?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -901,10 +876,7 @@ function BusinessForm({
                                             label="Phone number"
                                             hint="Adds a Call button to your page. Never put in an email."
                                             error={
-                                                <FieldError
-                                                    id="phone-error"
-                                                    message={errors.phone?.message}
-                                                />
+                                                <AlertFieldError id="phone-error">{errors.phone?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -920,10 +892,7 @@ function BusinessForm({
                                             label="WhatsApp number"
                                             hint="Adds a WhatsApp button to your page."
                                             error={
-                                                <FieldError
-                                                    id="whatsapp-error"
-                                                    message={errors.whatsapp?.message}
-                                                />
+                                                <AlertFieldError id="whatsapp-error">{errors.whatsapp?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -940,10 +909,7 @@ function BusinessForm({
                                             id="contactEmail"
                                             label="Contact email"
                                             error={
-                                                <FieldError
-                                                    id="contactEmail-error"
-                                                    message={errors.contactEmail?.message}
-                                                />
+                                                <AlertFieldError id="contactEmail-error">{errors.contactEmail?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -960,10 +926,7 @@ function BusinessForm({
                                             id="website"
                                             label="Website"
                                             error={
-                                                <FieldError
-                                                    id="website-error"
-                                                    message={errors.website?.message}
-                                                />
+                                                <AlertFieldError id="website-error">{errors.website?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -978,10 +941,7 @@ function BusinessForm({
                                             id="menuUrl"
                                             label="Menu link"
                                             error={
-                                                <FieldError
-                                                    id="menuUrl-error"
-                                                    message={errors.menuUrl?.message}
-                                                />
+                                                <AlertFieldError id="menuUrl-error">{errors.menuUrl?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -999,10 +959,7 @@ function BusinessForm({
                                             id="bookingUrl"
                                             label="Booking link"
                                             error={
-                                                <FieldError
-                                                    id="bookingUrl-error"
-                                                    message={errors.bookingUrl?.message}
-                                                />
+                                                <AlertFieldError id="bookingUrl-error">{errors.bookingUrl?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -1017,10 +974,7 @@ function BusinessForm({
                                             id="googleReviewUrl"
                                             label="Google review link"
                                             error={
-                                                <FieldError
-                                                    id="googleReviewUrl-error"
-                                                    message={errors.googleReviewUrl?.message}
-                                                />
+                                                <AlertFieldError id="googleReviewUrl-error">{errors.googleReviewUrl?.message}</AlertFieldError>
                                             }
                                         >
                                             <input
@@ -1044,10 +998,7 @@ function BusinessForm({
                                                 id={network.key}
                                                 label={network.label}
                                                 error={
-                                                    <FieldError
-                                                        id={`${network.key}-error`}
-                                                        message={errors[network.key as keyof typeof errors]?.message}
-                                                    />
+                                                    <AlertFieldError id={`${network.key}-error`}>{errors[network.key as keyof typeof errors]?.message}</AlertFieldError>
                                                 }
                                             >
                                                 <input

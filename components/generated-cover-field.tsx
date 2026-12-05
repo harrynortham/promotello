@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AlertFieldError } from "@/components/ui/alert";
 
 import { Button } from "@/components/ui/button";
 import { DEFAULT_ICON } from "@/lib/cover-icon-default";
@@ -180,7 +181,7 @@ export function GeneratedCoverField({
                     : "Their logo's colour and their trade, with no words on it — the page prints the name right underneath. For a business with no photo worth using."}
             </p>
 
-            {problem && <p className="text-xs text-red-700">{problem}</p>}
+            {problem && <AlertFieldError id="cover-error">{problem}</AlertFieldError>}
         </div>
     );
 }

@@ -184,6 +184,25 @@ test.describe("an edit that keeps its place", () => {
 
         nameKey = placeKey(here!.city!) || undefined;
 
+        // If that name is already sorted -- the seed sorts "Bristol",
+        // and the test business types it -- then the business is
+        // already filed and there is nothing to arrange. Touching it
+        // would delete the seed's own row in afterAll and leave every
+        // spec that runs later looking at an unsorted Bristol.
+        const { data: already } = await client
+            .from("town_names")
+            .select("city_id")
+            .eq("country", "GB")
+            .eq("name_key", nameKey!)
+            .eq("district_code", district)
+            .maybeSingle();
+
+        if (already) {
+            nameKey = undefined;
+            district = undefined;
+            return;
+        }
+
         const { data: town } = await client
             .from("cities")
             .insert({ name: `E2E Filed Town ${stamp}`, slug: `e2e-filed-town-${stamp}` })

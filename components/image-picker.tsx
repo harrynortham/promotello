@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AlertFieldError } from "@/components/ui/alert";
 import type { Area } from "react-easy-crop";
 import { FiImage, FiUpload } from "react-icons/fi";
 
@@ -13,7 +14,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError } from "@/components/field-error";
 import { ImageCropper, cropImage } from "@/components/image-cropper";
 import { Label } from "@/components/ui/label";
 import { IMAGE_ACCEPT, imageFileError } from "@/lib/business-images";
@@ -183,7 +183,7 @@ export function ImagePicker({
                     onCropChange={setCropArea}
                 />
 
-                <FieldError id={`${id}-error`} message={fileError || undefined} />
+                <AlertFieldError id={`${id}-error`}>{fileError || undefined}</AlertFieldError>
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">{cropControls}</div>
 
@@ -232,7 +232,7 @@ export function ImagePicker({
                     {hint}
                 </span>
 
-                <FieldError id={`${id}-error`} message={fileError || error} />
+                <AlertFieldError id={`${id}-error`}>{fileError || error}</AlertFieldError>
 
                 <input
                     ref={inputRef}
@@ -296,7 +296,7 @@ export function ImagePicker({
                 </div>
             </div>
 
-            <FieldError id={`${id}-error`} message={fileError || error} />
+            <AlertFieldError id={`${id}-error`}>{fileError || error}</AlertFieldError>
 
             <input
                 ref={inputRef}
@@ -337,7 +337,7 @@ export function ImagePicker({
                             />
                         )}
 
-                        <FieldError id={`${id}-crop-error`} message={fileError || undefined} />
+                        <AlertFieldError id={`${id}-crop-error`}>{fileError || undefined}</AlertFieldError>
 
                         <DialogFooter className="flex-col-reverse gap-3 sm:flex-row">
                             {cropControls}

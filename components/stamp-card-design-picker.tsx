@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertFieldError } from "@/components/ui/alert";
 import {
     FiCheck,
     FiCoffee,
@@ -288,9 +289,9 @@ export function StampCardDesignPicker({
                                 </div>
 
                                 {!(isHexColour(draft.header) && isHexColour(draft.accent)) && (
-                                    <p className="text-sm text-destructive">
+                                    <AlertFieldError id="card-colours-error">
                                         Both need to be a colour like #17233B.
-                                    </p>
+                                    </AlertFieldError>
                                 )}
                             </div>
 

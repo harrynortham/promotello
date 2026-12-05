@@ -78,7 +78,7 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                                 Already have an account?{" "}
                                 <Link
                                     href={loginHref}
-                                    className="font-semibold text-foreground underline underline-offset-4"
+                                    className="font-semibold text-brand-ink underline underline-offset-4"
                                 >
                                     Sign in
                                 </Link>
@@ -89,14 +89,14 @@ export function SignupForm({ defaultEmail }: { defaultEmail?: string }) {
                             By creating an account, you agree to our{" "}
                             <Link
                                 href="/legal/terms"
-                                className="text-foreground underline underline-offset-4"
+                                className="text-brand-ink underline underline-offset-4"
                             >
                                 Terms of Service
                             </Link>
                             . Read our{" "}
                             <Link
                                 href="/legal/privacy"
-                                className="text-foreground underline underline-offset-4"
+                                className="text-brand-ink underline underline-offset-4"
                             >
                                 Privacy Policy
                             </Link>{" "}

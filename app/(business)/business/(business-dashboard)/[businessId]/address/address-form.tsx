@@ -6,11 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LocationFields, StreetPrivateField } from "@/components/location-fields";
@@ -160,7 +160,7 @@ export default function AddressForm({
                                             {...register("addressLine1")}
                                             {...invalidProps("addressLine1-error", errors.addressLine1)}
                                         />
-                                        <FieldError id="addressLine1-error" message={errors.addressLine1?.message} />
+                                        <AlertFieldError id="addressLine1-error">{errors.addressLine1?.message}</AlertFieldError>
                                     </div>
 
                                     <div className="space-y-2">

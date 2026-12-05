@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FiLock, FiMail } from "react-icons/fi";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { email as emailField } from "@/lib/validation";
 import { createClient } from "@/utils/supabase/client";
 
@@ -194,7 +194,7 @@ export default function SecurityForm({
                                 {...emailForm.register("newEmail")}
                                 {...invalidProps("new-email-error", emailErrors.newEmail)}
                             />
-                            <FieldError id="new-email-error" message={emailErrors.newEmail?.message} />
+                            <AlertFieldError id="new-email-error">{emailErrors.newEmail?.message}</AlertFieldError>
                         </div>
 
                         <p className="text-sm leading-7 text-muted-foreground">

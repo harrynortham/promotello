@@ -7,9 +7,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FiArrowRight } from "react-icons/fi";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { HoursFields } from "@/components/hours-fields";
 import { ImagePicker } from "@/components/image-picker";
 import { Input } from "@/components/ui/input";
@@ -320,7 +320,7 @@ export function DescriptionStep({ businessId, draft, setDraft, onDone, ours }: S
                         {...invalidProps("setup-description-error", errors.description)}
                     />
 
-                    <FieldError id="setup-description-error" message={errors.description?.message} />
+                    <AlertFieldError id="setup-description-error">{errors.description?.message}</AlertFieldError>
                 </div>
             </StepCard>
         </form>
@@ -438,7 +438,7 @@ export function AddressStep({
                                         {...register("addressLine1")}
                                         {...invalidProps("setup-address-1-error", errors.addressLine1)}
                                     />
-                                    <FieldError id="setup-address-1-error" message={errors.addressLine1?.message} />
+                                    <AlertFieldError id="setup-address-1-error">{errors.addressLine1?.message}</AlertFieldError>
                                 </div>
 
                                 <div className="space-y-2">
@@ -537,9 +537,9 @@ export function HoursStep({
                 />
 
                 {errors.days && (
-                    <p role="alert" className="mt-4 text-sm text-destructive">
+                    <AlertFieldError id="days-error" className="mt-4">
                         Finish the highlighted days to save.
-                    </p>
+                    </AlertFieldError>
                 )}
             </StepCard>
         </form>

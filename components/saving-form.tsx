@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FiAlertCircle, FiCheck } from "react-icons/fi";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // A form that saves without leaving the page.
 //
@@ -33,26 +33,19 @@ export function SavingForm({
             {children}
 
             {state?.error && (
-                <p
-                    role="alert"
-                    className="flex items-center gap-2 text-sm font-medium text-red-700"
-                >
-                    <FiAlertCircle aria-hidden="true" className="size-4 shrink-0" />
-                    {state.error}
-                </p>
+                <Alert kind="error">
+                    <AlertDescription>{state.error}</AlertDescription>
+                </Alert>
             )}
 
             {state?.saved && !state.error && (
-                // Polite rather than assertive: it is a confirmation, and
-                // it should not interrupt somebody already typing in the
-                // next field.
-                <p
-                    aria-live="polite"
-                    className="flex items-center gap-2 text-sm font-medium text-emerald-700"
-                >
-                    <FiCheck aria-hidden="true" className="size-4 shrink-0" />
-                    {state.saved}
-                </p>
+                // Alert gives a success role="status" rather than
+                // role="alert", which is the polite announcement this
+                // wanted: a confirmation should not interrupt somebody
+                // already typing in the next field.
+                <Alert kind="success">
+                    <AlertDescription>{state.saved}</AlertDescription>
+                </Alert>
             )}
         </form>
     );

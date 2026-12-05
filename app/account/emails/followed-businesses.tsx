@@ -1,6 +1,7 @@
 "use client";
 
 import { businessPath } from "@/lib/slugs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Link from "next/link";
 import { useState } from "react";
 import { FiHeart } from "react-icons/fi";
@@ -140,9 +141,10 @@ export function FollowedBusinesses({ follows: initialFollows }: { follows: Follo
                 )}
 
                 {error && (
-                    <p role="alert" className="mt-4 text-sm text-red-700">
-                        That didn&apos;t save. Please try again.
-                    </p>
+                    <Alert kind="error" className="mt-4">
+                        <AlertTitle>That didn&rsquo;t save</AlertTitle>
+                        <AlertDescription>Please try again.</AlertDescription>
+                    </Alert>
                 )}
             </CardContent>
         </Card>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -196,9 +197,10 @@ async function JoinCardContent({ params, searchParams }: PageProps) {
                 </div>
 
                 {problem && problems[problem] && (
-                    <p role="alert" className="mt-5 rounded-lg bg-white px-4 py-3 text-sm text-red-700">
-                        {problems[problem]}
-                    </p>
+                    <Alert kind="error" className="mt-5">
+                        <AlertTitle>That didn&rsquo;t work</AlertTitle>
+                        <AlertDescription>{problems[problem]}</AlertDescription>
+                    </Alert>
                 )}
 
                 <div className="mt-6">

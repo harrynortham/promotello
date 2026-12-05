@@ -8,8 +8,8 @@ import { useForm } from "react-hook-form";
 import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import { z } from "zod";
 
-import { FieldError, invalidProps } from "@/components/field-error";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { invalidProps } from "@/components/field-error";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,7 +143,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                         {...register("name")}
                         {...invalidProps(id("name-error"), errors.name)}
                     />
-                    <FieldError id={id("name-error")} message={errors.name?.message} />
+                    <AlertFieldError id={id("name-error")}>{errors.name?.message}</AlertFieldError>
                 </div>
 
                 <div className="space-y-2">
@@ -157,7 +157,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                         {...register("email")}
                         {...invalidProps(id("email-error"), errors.email)}
                     />
-                    <FieldError id={id("email-error")} message={errors.email?.message} />
+                    <AlertFieldError id={id("email-error")}>{errors.email?.message}</AlertFieldError>
                 </div>
             </div>
 
@@ -183,7 +183,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                     {...register("subject")}
                     {...invalidProps(id("subject-error"), errors.subject)}
                 />
-                <FieldError id={id("subject-error")} message={errors.subject?.message} />
+                <AlertFieldError id={id("subject-error")}>{errors.subject?.message}</AlertFieldError>
             </div>
 
             <div className="space-y-2">
@@ -196,7 +196,7 @@ export function ContactForm({ audience }: { audience: "customer" | "business" })
                     {...register("message")}
                     {...invalidProps(id("message-error"), errors.message)}
                 />
-                <FieldError id={id("message-error")} message={errors.message?.message} />
+                <AlertFieldError id={id("message-error")}>{errors.message?.message}</AlertFieldError>
                 <p className="text-xs leading-6 text-muted-foreground">{text.messageHint}</p>
             </div>
 

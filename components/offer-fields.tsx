@@ -18,7 +18,7 @@ import { z } from "zod";
 import { OfferSection } from "@/components/offer-editor-shell";
 import { offerInOneSentence } from "@/lib/offer-sentence";
 import { CategorySelect, nativeSelectClassName } from "@/components/category-select";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import {
     getCategoryGroups,
     offerTitleExample,
@@ -41,7 +41,7 @@ import {
 } from "@/lib/offer-kinds";
 import { availabilityLine, availabilityParts, enforcedSchedule, weekdayOrder } from "@/lib/schedule";
 import { requiredText } from "@/lib/validation";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError } from "@/components/ui/alert";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The fields, rules and image upload shared by the new and edit offer
@@ -532,7 +532,7 @@ export function OfferKindFields({
                 ))}
             </select>
 
-            <FieldError id="kind-error" message={errors.kind?.message} />
+            <AlertFieldError id="kind-error">{errors.kind?.message}</AlertFieldError>
 
             {chosen && spec && words && (
                 <div className="space-y-3 pt-1">
@@ -554,10 +554,7 @@ export function OfferKindFields({
                                         {...invalidProps("kindQuantity-error", errors.kindQuantity)}
                                     />
 
-                                    <FieldError
-                                        id="kindQuantity-error"
-                                        message={errors.kindQuantity?.message}
-                                    />
+                                    <AlertFieldError id="kindQuantity-error">{errors.kindQuantity?.message}</AlertFieldError>
                                 </div>
                             )}
 
@@ -574,7 +571,7 @@ export function OfferKindFields({
                                         invalid={invalidProps("kindValue-error", errors.kindValue)}
                                     />
 
-                                    <FieldError id="kindValue-error" message={errors.kindValue?.message} />
+                                    <AlertFieldError id="kindValue-error">{errors.kindValue?.message}</AlertFieldError>
                                 </div>
                             )}
                         </div>
@@ -594,7 +591,7 @@ export function OfferKindFields({
                                 {...invalidProps("kindItem-error", errors.kindItem)}
                             />
 
-                            <FieldError id="kindItem-error" message={errors.kindItem?.message} />
+                            <AlertFieldError id="kindItem-error">{errors.kindItem?.message}</AlertFieldError>
                         </div>
                     )}
 
@@ -612,7 +609,7 @@ export function OfferKindFields({
                                 {...invalidProps("discount-error", errors.discount)}
                             />
 
-                            <FieldError id="discount-error" message={errors.discount?.message} />
+                            <AlertFieldError id="discount-error">{errors.discount?.message}</AlertFieldError>
 
                             <p className="text-xs leading-5 text-muted-foreground">
                                 Use this only if none of the others fit. It won&apos;t
@@ -786,7 +783,7 @@ export function OfferAvailabilityFields({
                                 })}
                             </div>
 
-                            <FieldError id="availableDays-error" message={errors.availableDays?.message} />
+                            <AlertFieldError id="availableDays-error">{errors.availableDays?.message}</AlertFieldError>
                         </div>
 
                         {when === "times" && (
@@ -801,10 +798,7 @@ export function OfferAvailabilityFields({
                                         {...invalidProps("availableFrom-error", errors.availableFrom)}
                                     />
 
-                                    <FieldError
-                                        id="availableFrom-error"
-                                        message={errors.availableFrom?.message}
-                                    />
+                                    <AlertFieldError id="availableFrom-error">{errors.availableFrom?.message}</AlertFieldError>
                                 </div>
 
                                 <div className="space-y-2">
@@ -817,10 +811,7 @@ export function OfferAvailabilityFields({
                                         {...invalidProps("availableUntil-error", errors.availableUntil)}
                                     />
 
-                                    <FieldError
-                                        id="availableUntil-error"
-                                        message={errors.availableUntil?.message}
-                                    />
+                                    <AlertFieldError id="availableUntil-error">{errors.availableUntil?.message}</AlertFieldError>
                                 </div>
                             </div>
                         )}
@@ -985,7 +976,7 @@ export function OfferFields({
                     {...register("title")}
                     {...invalidProps("title-error", errors.title)}
                 />
-                <FieldError id="title-error" message={errors.title?.message} />
+                <AlertFieldError id="title-error">{errors.title?.message}</AlertFieldError>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -1000,7 +991,7 @@ export function OfferFields({
                         registration={register("category")}
                         invalid={invalidProps("category-error", errors.category)}
                     />
-                    <FieldError id="category-error" message={errors.category?.message} />
+                    <AlertFieldError id="category-error">{errors.category?.message}</AlertFieldError>
                 </div>
 
                 {/* react-hook-form's generics are invariant, so the big
@@ -1027,7 +1018,7 @@ export function OfferFields({
                     {...register("description")}
                     {...invalidProps("description-error", errors.description)}
                 />
-                <FieldError id="description-error" message={errors.description?.message} />
+                <AlertFieldError id="description-error">{errors.description?.message}</AlertFieldError>
             </div>
 
             {/* Same invariance as the kind picker above: the names and
@@ -1058,7 +1049,7 @@ export function OfferFields({
                     {...register("expiresAt")}
                     {...invalidProps("expiresAt-error", errors.expiresAt)}
                 />
-                <FieldError id="expiresAt-error" message={errors.expiresAt?.message} />
+                <AlertFieldError id="expiresAt-error">{errors.expiresAt?.message}</AlertFieldError>
             </div>
 
             <div className="space-y-2">
@@ -1072,7 +1063,7 @@ export function OfferFields({
                     {...register("maxRedemptions")}
                     {...invalidProps("maxRedemptions-error", errors.maxRedemptions)}
                 />
-                <FieldError id="maxRedemptions-error" message={errors.maxRedemptions?.message} />
+                <AlertFieldError id="maxRedemptions-error">{errors.maxRedemptions?.message}</AlertFieldError>
                 <p className="text-xs leading-5 text-brand-ink/70">
                     {minRedemptions > 0
                         ? "The limit cannot be lower than the number already claimed. Leave empty for unlimited redemptions."
@@ -1092,7 +1083,7 @@ export function OfferFields({
                     {...register("terms")}
                     {...invalidProps("terms-error", errors.terms)}
                 />
-                <FieldError id="terms-error" message={errors.terms?.message} />
+                <AlertFieldError id="terms-error">{errors.terms?.message}</AlertFieldError>
             </div>
             </OfferSection>
         </>

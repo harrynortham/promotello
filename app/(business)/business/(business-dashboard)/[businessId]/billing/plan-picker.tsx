@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FiCheck } from "react-icons/fi";
 
 import { SubmitButton } from "@/components/submit-button";
@@ -176,9 +177,12 @@ export function PlanPicker({
             {/* The founding price is a thing you can lose by pressing a
                 button, so it says so before the button. */}
             {currentPlan === "pro_founding_monthly" && (
-                <p className="mt-4 text-sm leading-6 text-[#FFD23F]">
-                    Switching gives up your founding member price, and it can&apos;t be got back.
-                </p>
+                <Alert kind="warning" className="mt-4">
+                    <AlertDescription>
+                        Switching gives up your founding member price, and it can&apos;t be got
+                        back.
+                    </AlertDescription>
+                </Alert>
             )}
 
             <p className="mt-4 text-sm leading-6 text-[#A8A39A]">

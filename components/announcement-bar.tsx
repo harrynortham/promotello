@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AlertFieldError } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FiGift, FiX } from "react-icons/fi";
@@ -116,9 +117,9 @@ function BirthdayDialog({
                 </div>
 
                 {(tooLate || problem) && (
-                    <p role="alert" className="text-sm text-destructive">
+                    <AlertFieldError id="announcement-error">
                         {tooLate ? "That date doesn't exist." : problem}
-                    </p>
+                    </AlertFieldError>
                 )}
 
                 <div className="mt-2 flex flex-wrap gap-3">

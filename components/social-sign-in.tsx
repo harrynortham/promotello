@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FaApple } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 
@@ -92,9 +93,10 @@ export function SocialSignIn({
             ))}
 
             {errorMessage && (
-                <p role="alert" className="text-sm text-destructive">
-                    {errorMessage}
-                </p>
+                <Alert kind="error">
+                    <AlertTitle>That didn&rsquo;t work</AlertTitle>
+                    <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
             )}
 
             <div

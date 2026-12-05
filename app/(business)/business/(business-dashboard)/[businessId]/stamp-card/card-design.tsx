@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { StampCard } from "@/components/stamp-card";
 import { StampCardDesignPicker } from "@/components/stamp-card-design-picker";
 import { StampQr } from "@/components/stamp-qr";
@@ -120,9 +121,10 @@ export function CardDesign({
                             />
 
                             {errorMessage && (
-                                <p role="alert" className="text-sm text-destructive">
-                                    {errorMessage}
-                                </p>
+                                <Alert kind="error">
+                                    <AlertTitle>That didn&rsquo;t save</AlertTitle>
+                                    <AlertDescription>{errorMessage}</AlertDescription>
+                                </Alert>
                             )}
 
                             <div className="flex flex-col-reverse gap-3 sm:flex-row">

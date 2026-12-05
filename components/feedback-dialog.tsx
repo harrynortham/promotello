@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useState } from "react";
 import { FiCheckCircle, FiMessageSquare } from "react-icons/fi";
 
@@ -146,9 +147,12 @@ export function FeedbackDialog({ businessId }: { businessId: string }) {
                             </div>
 
                             {state === "failed" && (
-                                <p role="alert" className="mt-3 text-sm text-red-600">
-                                    That didn&apos;t send. Please try again, or email support@promotello.com.
-                                </p>
+                                <Alert kind="error" className="mt-3">
+                                    <AlertTitle>That didn&rsquo;t send</AlertTitle>
+                                    <AlertDescription>
+                                        Please try again, or email support@promotello.com.
+                                    </AlertDescription>
+                                </Alert>
                             )}
 
                             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
