@@ -150,9 +150,11 @@ export function WhereYouAreStep({
         <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-6">
             <StepHeading title="Where are you?" blurb="So people can find the door." />
 
-            {/* Postcode first, because it is the field that fills the
-                other two in: it says which council they are in, and the
-                council is the city (docs/MULTI-CITY.md). */}
+            {/* Postcode first, because it is what decides where this
+                ends up filed: it says which council they are in, and a
+                sorted name plus a council is what files a business
+                (docs/UK-WIDE-SORTING.md). It fills nothing in -- the
+                town and the area are theirs to type. */}
             <LocationFields
                 businessName={businessName}
                 tone="dark"

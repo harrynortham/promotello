@@ -22,12 +22,13 @@ import { createClient } from "@/utils/supabase/client";
 import { PostcodeCheckPanel } from "./postcode-check";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
-// Cities and areas (mockup 188).
+// Towns and cities (mockup 188).
 //
-// A city makes itself from the council of the first business there
-// (20270508090000), so this page is tidying rather than a step anything
-// waits for, and it says so at the top. Nothing on it can stop a business
-// joining.
+// A town exists once somebody has sorted a name into it
+// (20270513090000), so this page is tidying rather than a step anything
+// waits for, and it says so at the top. Nothing on it can stop a
+// business joining: an unsorted business has a working page in its own
+// words from the moment it saves.
 
 // The three mockup 188 shows. A town nobody has reviewed is still
 // marked -- the Status column badges it New -- so it is findable
@@ -59,7 +60,7 @@ function madeOn(iso: string) {
 // fades in rather than rearranging.
 function Loading() {
     return (
-        <div role="status" aria-label="Loading cities" className="space-y-8">
+        <div role="status" aria-label="Loading towns and cities" className="space-y-8">
             <div className="space-y-3">
                 <Skeleton className="h-11 w-72" />
                 <Skeleton className="h-5 w-full max-w-xl" />
@@ -149,7 +150,7 @@ export function CitiesList({ toSort }: { toSort: number }) {
 
             {problem && (
                 <Alert kind="error">
-                    <AlertTitle>Unable to load the cities</AlertTitle>
+                    <AlertTitle>Unable to load the towns and cities</AlertTitle>
                     <AlertDescription>{problem}</AlertDescription>
                 </Alert>
             )}
@@ -167,7 +168,7 @@ export function CitiesList({ toSort }: { toSort: number }) {
 
             <section className="rounded-3xl border border-brand-ink/10 bg-white">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-ink/10 p-6">
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Which cities">
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Which towns and cities">
                         {filters.map((option) => (
                             <Button
                                 key={option.id}
@@ -188,7 +189,7 @@ export function CitiesList({ toSort }: { toSort: number }) {
                     <div className="flex flex-wrap items-end gap-3">
                         <div className="space-y-1.5">
                             <Label htmlFor="city-search" className="text-xs">
-                                Search cities
+                                Search towns and cities
                             </Label>
                             <Input
                                 id="city-search"

@@ -90,10 +90,20 @@ async function seed(client: SupabaseClient) {
     }
 }
 
+// Only the names this spec sorted. Deleting everything in the council
+// would take the seed's own "Bristol" with it, and the specs that run
+// after this one expect a business typing Bristol to file.
+const myKeys = () => [placeKey(names.fishponds), placeKey(names.thornbury)];
+
 async function cleanUp(client: SupabaseClient) {
     for (const id of made) await client.from("businesses").delete().eq("id", id);
 
-    await client.from("town_names").delete().in("district_code", [BRISTOL, SOUTH_GLOS]);
+    await client
+        .from("town_names")
+        .delete()
+        .in("district_code", [BRISTOL, SOUTH_GLOS])
+        .in("name_key", myKeys());
+
     await client.from("cities").delete().ilike("name", `%${run}%`);
 }
 
@@ -218,7 +228,11 @@ test.describe("sorting a name", () => {
         // unsort_town_name does after the delete. The service role
         // cannot call that -- it has no auth.uid() for the admin check
         // -- so this does the two halves itself.
-        await client.from("town_names").delete().in("district_code", [BRISTOL, SOUTH_GLOS]);
+        await client
+            .from("town_names")
+            .delete()
+            .in("district_code", [BRISTOL, SOUTH_GLOS])
+            .in("name_key", myKeys());
 
         for (const [town, district] of [
             [names.fishponds, BRISTOL],
@@ -246,7 +260,8 @@ test.describe("sorting a name", () => {
         const { count } = await client
             .from("town_names")
             .select("name_key", { count: "exact", head: true })
-            .in("district_code", [BRISTOL, SOUTH_GLOS]);
+            .in("district_code", [BRISTOL, SOUTH_GLOS])
+            .in("name_key", myKeys());
 
         expect(count ?? 0, "cancelling moves nothing").toBe(0);
 

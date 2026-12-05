@@ -104,7 +104,7 @@ function usePicker({
     const suggestions = useMemo<Suggestion[]>(() => {
         const text = query.trim().toLowerCase();
         const all: Suggestion[] = places.flatMap((city) => [
-            { label: city.name, detail: "City", href: `${basePath}/${city.slug}`, remember: city.slug },
+            { label: city.name, detail: "Town or city", href: `${basePath}/${city.slug}`, remember: city.slug },
             ...(citiesOnly ? [] : city.areas).map((area) => ({
                 label: area,
                 detail: city.name,
@@ -121,7 +121,7 @@ function usePicker({
             ? all.filter((item) => `${item.label} ${item.detail}`.toLowerCase().includes(text))
             : browse
                 ? all
-                : all.filter((item) => item.detail === "City");
+                : all.filter((item) => item.detail === "Town or city");
 
         const extras: Suggestion[] = text
             ? []
@@ -183,7 +183,7 @@ function usePicker({
                     city
                         ? {
                             label: city.name,
-                            detail: "City",
+                            detail: "Town or city",
                             href: `${basePath}/${city.slug}?near=${near}`,
                             remember: city.slug,
                         }
@@ -458,7 +458,7 @@ function ModalPicker({ places, basePath, current = null, placeholder, size = "md
                                     aria-controls={listId}
                                     aria-autocomplete="list"
                                     value={query}
-                                    placeholder="City or neighbourhood"
+                                    placeholder="Town, city or neighbourhood"
                                     onChange={(event) => {
                                         setQuery(event.target.value);
                                         setActive(0);

@@ -82,12 +82,13 @@ async function record(
 // component — and in one place, because adding a lead and correcting one
 // have to agree about what a town is.
 //
-// The postcode decides the city, as it does for a business
-// (20270508090000): the council it is in is the city the lead would be
-// filed under, so a typed town that is not one of our cities changes
-// nothing. The area is matched inside that city by what was typed, and
-// nothing is created here — an area made by a lead would be an area no
-// business is in.
+// The postcode decides the council, and the council decides the town
+// only when every name sorted there points at one (20270516090000). A
+// lead has nobody to type a town, so there is nothing else to go on;
+// two towns in one council leaves it unfiled until somebody claims the
+// page and types. The area is matched inside that town by what was
+// typed, and nothing is created here -- an area made by a lead would
+// be an area no business is in.
 //
 // A postcode nobody has looked up leaves both null, and refile_leads()
 // fills them in from the daily cron. That is the same not-yet state a

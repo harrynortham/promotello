@@ -176,8 +176,8 @@ export function AddLeadForm() {
 
                     <p className="text-xs text-brand-ink/60">
                         The postcode fixes where they are: it says which council they
-                        are in, which is the city they are filed under, and it goes on
-                        the envelope.
+                        are in, and so which town they are filed under once a name
+                        there is sorted. It goes on the envelope either way.
                     </p>
                 </div>
 

@@ -20,13 +20,14 @@ async function liveCities(page: Page) {
     await page.getByRole("combobox", { name: "Location" }).first().click();
     await expect(page.getByRole("option").first()).toBeVisible();
 
-    // Each option is "<label>\n<detail>"; a city's detail is exactly "City",
-    // which keeps "Use my location" and the neighbourhoods out.
+    // Each option is "<label>\n<detail>"; a town's detail is exactly
+    // "Town or city", which keeps "Use my location" and the
+    // neighbourhoods out.
     const options = await page.getByRole("option").allInnerTexts();
 
     return options
         .map((text) => text.split("\n").map((line) => line.trim()))
-        .filter((parts) => parts[1] === "City")
+        .filter((parts) => parts[1] === "Town or city")
         .map((parts) => parts[0]);
 }
 

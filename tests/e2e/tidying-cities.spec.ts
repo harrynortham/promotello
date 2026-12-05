@@ -516,7 +516,7 @@ test.describe("the cities page", () => {
 
         // The three numbers mockup 188 shows, and the one that links
         // to the names waiting.
-        await expect(page.getByText(/towns and cities|town or city/)).toBeVisible();
+        await expect(page.getByText(/towns and cities|town or city/).first()).toBeVisible();
         await expect(page.getByRole("link", { name: /names to sort/ })).toBeVisible();
 
         await page.locator("#check-postcode").fill("BS7 8AE");

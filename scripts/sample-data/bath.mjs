@@ -43,10 +43,12 @@ export const bathCity = {
     // which is exactly what an admin does on the cities page.
     name: "Bath",
     slug: "bath",
-    // The council name the city is born with, and which becomes an alias
-    // when it is renamed. BS31 is Keynsham and Saltford: Bristol's two
-    // letters, a different council, which is the case no list of postcode
-    // districts could ever get right.
+    // The council these postcodes are in. A town is no longer born with
+    // it -- the name businesses type is the town's name from the start
+    // (20270513090000) -- but it is worth recording, because BS31 is
+    // Keynsham and Saltford: Bristol's two letters, a different
+    // council, which is the case no list of postcode districts could
+    // ever get right.
     councilName: "Bath and North East Somerset",
     // Left empty on purpose: a newly added city has no photos of its own.
     heroImageUrl: null,
