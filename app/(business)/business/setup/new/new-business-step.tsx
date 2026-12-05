@@ -10,7 +10,7 @@ import { FiArrowRight } from "react-icons/fi";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CategorySelect, OTHER_CATEGORY } from "@/components/category-select";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requiredText } from "@/lib/validation";

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { AlertFieldError } from "@/components/ui/alert";
 import { Controller, type Control, type UseFormRegister } from "react-hook-form";
 
-import { FieldError } from "@/components/field-error";
 import {
     CONDITION_MAX,
     ITEM_MAX,
@@ -103,7 +103,7 @@ function Field({
             </label>
             {children}
             {hint && <span className={HINT}>{hint}</span>}
-            {error && <FieldError id={`${htmlFor}-error`} message={error} />}
+            {error && <AlertFieldError id={`${htmlFor}-error`}>{error}</AlertFieldError>}
         </div>
     );
 }

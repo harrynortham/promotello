@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AlertFieldError } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import {
@@ -424,9 +425,9 @@ export function UserMenu({
                 </DropdownMenuGroup>
 
                 {error && (
-                    <p role="alert" className="px-3 pb-2 text-xs text-destructive">
+                    <AlertFieldError id="user-menu-error" className="px-3 pb-2">
                         {error}
-                    </p>
+                    </AlertFieldError>
                 )}
             </DropdownMenuContent>
         </DropdownMenu>

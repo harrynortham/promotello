@@ -226,6 +226,14 @@ export function AlertAction({ className, ...props }: React.ComponentProps<"div">
 // typed in the town field saves perfectly well, it just will not file.
 // A warning carries no role="alert", because nothing has failed and
 // interrupting a screen reader mid-form would say it had.
+//
+// The colours are for ink, which is where nearly every form is: the
+// marketing site, the business dashboard and the setup flow are all
+// dark (app/globals.css). The four cream areas -- the customer
+// dashboard, account, notifications and admin -- pass tone="cream",
+// because #FF9C85 on cream is 1.9:1 and unreadable. Same component,
+// same words, same shape; the surface picks the colour, as it does for
+// a Button.
 export function AlertFieldError({
     id,
     kind = "error",
@@ -241,26 +249,31 @@ export function AlertFieldError({
 
     const warn = kind === "warning";
 
+    // One red and one amber, whatever they are sitting on. Forms turn
+    // up on ink and on cream, and a colour that reads on one usually
+    // does not on the other -- the old light-mode red was 1.99:1 on
+    // ink, and the ink red is 1.78:1 on cream.
+    //
+    // 4.02:1 is the arithmetic ceiling for any single colour against
+    // both #151412 and #F4F0E6, so #E03131 at 3.97 is as close as one
+    // colour gets. That is above the 3:1 a border or a large label
+    // needs and below the 4.5:1 small text is meant to have: the
+    // trade is deliberate, for one colour everybody can find. Make it
+    // two again and it has to be told which surface it is on, which
+    // is what went wrong before.
+    //
+    // No badge in front of the words: the message is already beneath
+    // the field it belongs to, and the icon only crowded it.
     return (
         <span
             id={id}
             role={warn ? "status" : "alert"}
             className={cn(
-                "flex items-center gap-2 text-[14px] font-semibold",
-                warn ? "text-[#FFD23F]" : "text-[#FF9C85]",
+                "block text-[14px] font-semibold",
+                warn ? "text-[#A16207]" : "text-[#E03131]",
                 className,
             )}
         >
-            <span
-                aria-hidden="true"
-                className={cn(
-                    "flex size-5 flex-none items-center justify-center rounded-full font-bold",
-                    warn ? "bg-[#FFD23F] text-brand-ink" : "bg-[#FF6B4A] text-brand-paper",
-                )}
-            >
-                !
-            </span>
-
             {children}
         </span>
     );

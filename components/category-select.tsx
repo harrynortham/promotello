@@ -31,7 +31,7 @@ export const OTHER_CATEGORY = "other";
 // A native select dressed like our Input, shared with the other native
 // selects on the offer form so they don't drift apart.
 export const nativeSelectClassName =
-    "h-12 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm";
+    "h-12 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[#E03131] aria-invalid:ring-3 aria-invalid:ring-[#E03131]/25 md:text-sm";
 
 // Subcategories grouped under their top-level category. Submits the
 // subcategory id.

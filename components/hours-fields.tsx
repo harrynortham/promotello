@@ -8,7 +8,8 @@ import {
     type UseFormSetValue,
 } from "react-hook-form";
 
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
+import { AlertFieldError } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { WEEK, type DayValues, type HoursValues } from "@/lib/business-hours";
 
@@ -142,7 +143,7 @@ function DayRow({
             )}
 
             <div className="mt-2">
-                <FieldError id={`day-${index}-error`} message={error} />
+                <AlertFieldError id={`day-${index}-error`}>{error}</AlertFieldError>
             </div>
         </li>
     );

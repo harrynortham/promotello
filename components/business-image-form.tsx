@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import type { Area } from "react-easy-crop";
 import { FiImage, FiUpload } from "react-icons/fi";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FieldError } from "@/components/field-error";
 import { ImageCropper, cropImage } from "@/components/image-cropper";
 import { IMAGE_ACCEPT, imageFileError, uploadBusinessImage, type BusinessImageKind, uploadedCover } from "@/lib/business-images";
 import { createClient } from "@/utils/supabase/client";
@@ -258,7 +257,7 @@ export function BusinessImageForm({
                                         Upload from device
                                     </Button>
 
-                                    <FieldError id={`${kind}-error`} message={fileError || undefined} />
+                                    <AlertFieldError id={`${kind}-error`}>{fileError || undefined}</AlertFieldError>
                                     <p id={`${kind}-hint`} className="text-xs text-brand-ink/65">
                                         {config.hint}
                                     </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { AlertFieldError } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -108,9 +109,9 @@ export function PreviewPhotoForm({
             {saving && <p className="text-xs text-brand-ink/55">Saving the photo…</p>}
 
             {failed && (
-                <p role="alert" className="text-xs text-red-700">
+                <AlertFieldError id="preview-photo-error">
                     {failed}
-                </p>
+                </AlertFieldError>
             )}
         </div>
     );

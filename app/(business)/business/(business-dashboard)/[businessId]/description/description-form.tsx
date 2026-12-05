@@ -6,11 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { savingProblem, tryToSave } from "@/lib/saving";
@@ -101,7 +101,7 @@ export default function DescriptionForm({
                                 {...register("description")}
                                 {...invalidProps("description-error", errors.description)}
                             />
-                            <FieldError id="description-error" message={errors.description?.message} />
+                            <AlertFieldError id="description-error">{errors.description?.message}</AlertFieldError>
                         </div>
 
                         {errorMessage && (

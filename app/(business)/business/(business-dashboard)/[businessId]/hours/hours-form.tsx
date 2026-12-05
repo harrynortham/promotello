@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -94,9 +94,9 @@ export default function HoursForm({
                             />
 
                             {errors.days && (
-                                <p role="alert" className="text-sm text-destructive">
+                                <AlertFieldError id="days-error">
                                     Finish the highlighted days to save.
-                                </p>
+                                </AlertFieldError>
                             )}
 
                             {errorMessage && (

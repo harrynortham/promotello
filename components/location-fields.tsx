@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { AlertFieldError } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -97,7 +97,7 @@ export function LocationFields({
                     {...fields?.postalCode}
                     {...invalidProps("postalCode-error", errors?.postalCode)}
                 />
-                <FieldError id="postalCode-error" message={errors?.postalCode?.message} />
+                <AlertFieldError id="postalCode-error">{errors?.postalCode?.message}</AlertFieldError>
             </div>
 
             {street}
@@ -122,7 +122,7 @@ export function LocationFields({
                         }}
                         {...invalidProps("city-error", errors?.city)}
                     />
-                    <FieldError id="city-error" message={errors?.city?.message} />
+                    <AlertFieldError id="city-error">{errors?.city?.message}</AlertFieldError>
 
                     {townNote && !errors?.city?.message && (
                         <AlertFieldError id="city-note" kind="warning">
@@ -151,7 +151,7 @@ export function LocationFields({
                         {...fields?.region}
                         {...invalidProps("region-error", errors?.region)}
                     />
-                    <FieldError id="region-error" message={errors?.region?.message} />
+                    <AlertFieldError id="region-error">{errors?.region?.message}</AlertFieldError>
 
                     {!errors?.region?.message && (
                         <p className={hint}>

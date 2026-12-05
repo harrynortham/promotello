@@ -12,6 +12,7 @@
 // whoever draws it.
 
 import Link from "next/link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
     FiBookOpen,
     FiCalendar,
@@ -491,7 +492,9 @@ function OneTap({
             </p>
 
             {error && (
-                <p className="mt-4 rounded-lg bg-white px-3 py-2 text-sm text-red-700">{error}</p>
+                <Alert kind="error" className="mt-4">
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
             )}
 
             <form action={claimPreview} className="mt-5">

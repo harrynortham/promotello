@@ -1,5 +1,7 @@
 "use client";
 
+import { AlertFieldError } from "@/components/ui/alert";
+
 // The form parts every setup step is built from, at the mockups'
 // values: a 52px field in a 2px #4A463F box on the dark background, a
 // 44px pill for a choice, and the heading pair over them.
@@ -36,14 +38,21 @@ export function Field({
                 {optional && <span className="ml-1.5 font-normal text-[#A8A39A]">(optional)</span>}
             </span>
 
-            <div className="flex items-center rounded-[14px] border-2 border-[#4A463F] bg-[#151412] focus-within:border-[#C8F53C]">
+            {/* The same error colour as the message under it, and as
+                every other field on the site: a field that failed
+                validation looks failed, not merely unfocused. */}
+            <div
+                className={`flex items-center rounded-[14px] border-2 bg-[#151412] ${
+                    error ? "border-[#E03131]" : "border-[#4A463F] focus-within:border-[#C8F53C]"
+                }`}
+            >
                 {children}
             </div>
 
             {error ? (
-                <span role="alert" className="text-[14px] text-[#FF9F8F]">
+                <AlertFieldError id={`${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-error`}>
                     {error}
-                </span>
+                </AlertFieldError>
             ) : (
                 hint && <span className="text-[14px] text-[#A8A39A]">{hint}</span>
             )}
@@ -111,9 +120,9 @@ export function ChoicePills<T extends string>({
             </div>
 
             {error && (
-                <span role="alert" className="text-[14px] text-[#FF9F8F]">
+                <AlertFieldError id={`${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-error`}>
                     {error}
-                </span>
+                </AlertFieldError>
             )}
         </div>
     );

@@ -6,9 +6,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertFieldError, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FieldError, invalidProps } from "@/components/field-error";
+import { invalidProps } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { email as emailField, requiredText } from "@/lib/validation";
@@ -199,10 +199,7 @@ export function EmailCodeForm({
                             {...invalidProps(`${idPrefix}-name-error`, emailForm.formState.errors.name)}
                         />
 
-                        <FieldError
-                            id={`${idPrefix}-name-error`}
-                            message={emailForm.formState.errors.name?.message}
-                        />
+                        <AlertFieldError id={`${idPrefix}-name-error`}>{emailForm.formState.errors.name?.message}</AlertFieldError>
                     </div>
                 )}
 
@@ -219,10 +216,7 @@ export function EmailCodeForm({
                         {...invalidProps(`${idPrefix}-email-error`, emailForm.formState.errors.email)}
                     />
 
-                    <FieldError
-                        id={`${idPrefix}-email-error`}
-                        message={emailForm.formState.errors.email?.message}
-                    />
+                    <AlertFieldError id={`${idPrefix}-email-error`}>{emailForm.formState.errors.email?.message}</AlertFieldError>
                 </div>
 
                 {errorMessage && (
@@ -306,10 +300,7 @@ export function EmailCodeForm({
                 {/* A wrong code is a mistake in this field, so it is
                     shown under it. It used to be a banner beside a
                     field error, which is the same message twice. */}
-                <FieldError
-                    id={`${idPrefix}-code-error`}
-                    message={codeForm.formState.errors.code?.message ?? errorMessage ?? undefined}
-                />
+                <AlertFieldError id={`${idPrefix}-code-error`}>{codeForm.formState.errors.code?.message ?? errorMessage ?? undefined}</AlertFieldError>
             </div>
 
             <Button type="submit" variant="ink" size="lg" block disabled={isVerifying}>
