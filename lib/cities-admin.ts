@@ -181,3 +181,31 @@ export function routeDescription(route: AreaRoute, cityName: string) {
 
     return `Area, with ${cityName} as their town`;
 }
+
+// "Recent changes" on a town's page and an area's: the businesses that
+// arrived and the ones that left, by their own edit.
+export type RecentMove = {
+    at: string;
+    business_id: string;
+    business_name: string;
+    from_city: string | null;
+    to_city: string | null;
+    from_area: string | null;
+    to_area: string | null;
+    joined: boolean;
+};
+
+// "Pond Life Coffee moved from Fishponds to Staple Hill", and the two
+// one-sided versions of it: a business that was not filed anywhere
+// before has nowhere to have come from, and one that is unsorted now
+// has nowhere to have gone.
+export function moveLine(move: RecentMove) {
+    const from = move.from_area ?? move.from_city;
+    const to = move.to_area ?? move.to_city;
+
+    if (from && to) return `${move.business_name} moved from ${from} to ${to}`;
+    if (to) return `${move.business_name} moved to ${to}`;
+    if (from) return `${move.business_name} left ${from}, and is waiting to be sorted`;
+
+    return `${move.business_name} moved`;
+}

@@ -267,4 +267,99 @@ test.describe("sorting a name", () => {
 
         await page.close();
     });
+
+    // A business moving itself (docs/UK-WIDE-SORTING.md, added after
+    // step 6).
+    //
+    // Sorting a name is already written down. This is the other half:
+    // the business retypes its town, the filing follows, and the town
+    // it left is where somebody would look for the reason.
+    test("a business that retypes its town is written down, and says where it came from", async ({
+        browser,
+    }) => {
+        const client = admin();
+
+        // Sort the name first, so there is somewhere to move out of.
+        const { data: town } = await client
+            .from("cities")
+            .insert({ name: `E2E Left Behind ${run}`, slug: `e2e-left-behind-${run}` })
+            .select("id, name, slug")
+            .single();
+
+        await client.from("town_names").upsert(
+            {
+                country: "GB",
+                name_key: placeKey(names.fishponds),
+                district_code: BRISTOL,
+                city_id: town!.id,
+                example_name: names.fishponds,
+            },
+            { onConflict: "country,name_key,district_code" },
+        );
+
+        await client.rpc("refile_for_town_name", {
+            in_country: "GB",
+            in_name_key: placeKey(names.fishponds),
+            in_district_code: BRISTOL,
+        });
+
+        const { data: filed } = await client
+            .from("business_locations")
+            .select("id, business_id, city")
+            .eq("city_id", town!.id)
+            .limit(1)
+            .single();
+
+        expect(filed, "the business is filed before it moves").not.toBeNull();
+
+        // Its own edit, retyping the town to one nobody has sorted.
+        // The service role stands in for the business here: what is
+        // being tested is the trigger, and the trigger does not care
+        // who saved -- only that it was not a re-file.
+        await client
+            .from("business_locations")
+            .update({ city: `Somewhere Unsorted ${run}` })
+            .eq("id", filed!.id);
+
+        // Written down, with both sides of the move.
+        const { data: logged } = await client
+            .from("audit_logs")
+            .select("metadata")
+            .eq("action", "business_moved")
+            .eq("business_id", filed!.business_id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        expect(logged, "the move is in the audit log").not.toBeNull();
+        expect((logged!.metadata as { from_city?: string }).from_city).toBe(town!.name);
+        expect((logged!.metadata as { to_city?: string | null }).to_city).toBeNull();
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        // The town it left says so, under "Recent changes".
+        await page.goto(`/admin/cities/${town!.slug}`);
+
+        await expect(page.getByRole("heading", { name: "Recent changes" })).toBeVisible({
+            timeout: 20_000,
+        });
+        await expect(page.getByText(/left E2E Left Behind/)).toBeVisible();
+
+        // And its card on To sort says where it came from.
+        await page.goto("/admin/cities/to-sort");
+
+        const card = page.locator("article").filter({ hasText: `Somewhere Unsorted ${run}` });
+
+        await expect(card).toBeVisible({ timeout: 20_000 });
+        await expect(card).toContainText(`moved from ${town!.name}`);
+
+        await page.close();
+
+        await client
+            .from("audit_logs")
+            .delete()
+            .eq("action", "business_moved")
+            .eq("business_id", filed!.business_id);
+        await client.from("cities").delete().eq("id", town!.id);
+    });
 });

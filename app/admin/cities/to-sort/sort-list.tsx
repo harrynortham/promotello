@@ -313,6 +313,19 @@ function Card({
                 {card.businesses.length > 6 && ` and ${card.businesses.length - 6} more`}
             </p>
 
+            {/* A business that was filed somewhere until it retyped its
+                town. Worth saying under the name, because this card is
+                not a new shop arriving -- it is one that has left a
+                listing, and somebody may want to know why before
+                putting it back (20270519090000). */}
+            {card.businesses
+                .filter((one) => one.moved_from)
+                .map((one) => (
+                    <p key={`${one.name}-moved`} className="m-0 text-[14px] text-[#5F5A51]">
+                        {one.name} moved from {one.moved_from}
+                    </p>
+                ))}
+
             {/* The same name under another council is a separate
                 choice, and looks like one already made. warning: it is
                 off and the person can fix it by reading it. */}

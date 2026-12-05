@@ -22,7 +22,7 @@ import {
 export async function readToSort(supabase: SupabaseClient): Promise<ToSortCard[]> {
     const { data: locations } = await supabase
         .from("business_locations")
-        .select("city, postal_code, country_code, created_at, businesses ( name )")
+        .select("business_id, city, postal_code, country_code, created_at, businesses ( name )")
         .is("city_id", null)
         .not("city", "is", null);
 
@@ -32,7 +32,7 @@ export async function readToSort(supabase: SupabaseClient): Promise<ToSortCard[]
 
     const postcodes = [...new Set(waiting.map((row) => row.postal_code).filter(Boolean))];
 
-    const [{ data: lookups }, { data: names }, { data: cities }] = await Promise.all([
+    const [{ data: lookups }, { data: names }, { data: cities }, { data: moved }] = await Promise.all([
         supabase
             .from("postcode_lookups")
             .select("postcode, district_code, district_name, built_up_area, latitude, longitude")
@@ -43,9 +43,19 @@ export async function readToSort(supabase: SupabaseClient): Promise<ToSortCard[]
                 "name_key, example_name, district_code, city_id, area_id, cities ( name ), areas ( name )",
             ),
         supabase.from("cities").select("id, name, latitude, longitude"),
+        // Where a business was filed before its own edit took it off
+        // the list (20270519090000). Most have never been filed, so
+        // most are not in here.
+        supabase.rpc("moved_from_for_unsorted"),
     ]);
 
     const byPostcode = new Map((lookups ?? []).map((row) => [row.postcode, row]));
+    const cameFrom = new Map(
+        ((moved ?? []) as { business_id: string; from_city: string }[]).map((row) => [
+            row.business_id,
+            row.from_city,
+        ]),
+    );
 
     // A name with no lookup yet is not on this list: nobody can decide
     // where it belongs without knowing which council it is in, and the
@@ -69,6 +79,7 @@ export async function readToSort(supabase: SupabaseClient): Promise<ToSortCard[]
                 business_name: (business as { name?: string } | null)?.name ?? "A business",
                 postcode: row.postal_code,
                 first_seen: row.created_at,
+                moved_from: cameFrom.get(row.business_id) ?? null,
             },
         ];
     });
