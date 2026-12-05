@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
+import { placeKey } from "../../lib/places/similar";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 
 // The address form, from the business's side of it (mockups 174 and 182).
@@ -20,6 +21,7 @@ import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 //   it saves whatever they type, including a name nobody has sorted
 //   it says something when the town looks wrong, and still saves
 //   a postcode service that is down changes nothing they see
+//   an edit whose new postcode cannot be looked up keeps its place
 
 test.use({ storageState: BUSINESS_AUTH });
 
@@ -150,4 +152,185 @@ test("a postcode the service cannot answer changes nothing they see", async ({ p
     // not ask it anything any more.
     await expect(page.locator("#city-note")).toHaveCount(0);
     await expect(page.getByText(/couldn't check that postcode/i)).toHaveCount(0);
+});
+
+// Keeping its place through an edit (docs/UK-WIDE-SORTING.md, added
+// after step 6).
+//
+// Both of these need the business to be filed somewhere, and the test
+// business types a town nobody has sorted -- so this sorts it, the way
+// somebody would on To sort. sort_town_name() is not used: it asks who
+// is sorting and the service role has no auth.uid(), so the row and
+// the re-filing are its two halves, as filing-a-location.spec.ts does.
+test.describe("an edit that keeps its place", () => {
+    const stamp = Date.now();
+    let townId: string | undefined;
+    let nameKey: string | undefined;
+    let district: string | undefined;
+
+    test.beforeAll(async () => {
+        const client = admin();
+        const here = await location(businessId());
+
+        const { data: look } = await client
+            .from("postcode_lookups")
+            .select("district_code")
+            .eq("postcode", here!.postal_code!)
+            .maybeSingle();
+
+        district = look?.district_code ?? undefined;
+
+        if (!district) return;
+
+        nameKey = placeKey(here!.city!) || undefined;
+
+        const { data: town } = await client
+            .from("cities")
+            .insert({ name: `E2E Filed Town ${stamp}`, slug: `e2e-filed-town-${stamp}` })
+            .select("id")
+            .single();
+
+        townId = town!.id;
+
+        await client.from("town_names").upsert(
+            {
+                country: "GB",
+                name_key: nameKey,
+                district_code: district,
+                city_id: townId,
+                example_name: here!.city!,
+            },
+            { onConflict: "country,name_key,district_code" },
+        );
+
+        await client.rpc("refile_for_town_name", {
+            in_country: "GB",
+            in_name_key: nameKey,
+            in_district_code: district,
+        });
+    });
+
+    test.afterAll(async () => {
+        const client = admin();
+
+        if (nameKey && district) {
+            await client
+                .from("town_names")
+                .delete()
+                .eq("name_key", nameKey)
+                .eq("district_code", district);
+
+            await client.rpc("refile_for_town_name", {
+                in_country: "GB",
+                in_name_key: nameKey,
+                in_district_code: district,
+            });
+        }
+
+        if (townId) await client.from("cities").delete().eq("id", townId);
+    });
+
+    // A postcode nobody can look up does not take a business off its
+    // listing.
+    //
+    // A new postcode and an unreachable service are the same case at
+    // the database: neither leaves a lookup row, so file_location has
+    // no council to look the name up in. It used to unfile the business
+    // for that, which meant correcting a postcode while postcodes.io
+    // was down dropped a live shop out of its town's listing until the
+    // nightly catch-up put it back. Now the filing it had is kept.
+    test("a postcode that cannot be looked up keeps the business where it was", async ({ page }) => {
+        const id = businessId();
+        const before = await location(id);
+
+        expect(before?.city_id, "the business starts out filed").not.toBeNull();
+
+        await page.goto(`/business/${id}/address`);
+
+        const postcode = page.locator("#postalCode");
+
+        // The form fills itself in from the server after it mounts, so
+        // anything typed before that arrives is appended to rather than
+        // replaced. Waiting for it to be populated is what makes this
+        // deterministic rather than usually right.
+        await expect(postcode).not.toHaveValue("");
+
+        // Well-formed and not a real postcode, so the service answers
+        // "no such postcode" and nothing is cached -- the same state as
+        // the service being unreachable.
+        await postcode.clear();
+        await expect(postcode).toHaveValue("");
+        await postcode.fill("ZZ99 9ZZ");
+        await expect(postcode).toHaveValue("ZZ99 9ZZ");
+
+        await page.getByRole("button", { name: /Save/i }).first().click();
+
+        await expect
+            .poll(async () => (await location(id))?.postal_code, { timeout: 20_000 })
+            .toBe("ZZ99 9ZZ");
+
+        const after = await location(id);
+
+        // Still in its town, and still saying what it typed.
+        expect(after?.city_id, "it keeps the town it was filed in").toBe(before?.city_id);
+        expect(after?.city).toBe(before?.city);
+
+        // Put it back, and the real postcode files it the same way again.
+        await postcode.clear();
+        await expect(postcode).toHaveValue("");
+        await postcode.fill(before!.postal_code!);
+        await page.getByRole("button", { name: /Save/i }).first().click();
+
+        await expect
+            .poll(async () => (await location(id))?.postal_code, { timeout: 20_000 })
+            .toBe(before!.postal_code);
+
+        expect((await location(id))?.city_id).toBe(before?.city_id);
+    });
+
+    // The other half of the same rule: a street edit is not a move, so
+    // it never looks a postcode up and never re-files.
+    test("changing only the street does not re-file the business", async ({ page }) => {
+        const id = businessId();
+        const before = await location(id);
+
+        await page.goto(`/business/${id}/address`);
+
+        const street = page.locator("#addressLine1");
+
+        await expect(street).not.toHaveValue("");
+
+        const was = await street.inputValue();
+
+        await street.clear();
+        await expect(street).toHaveValue("");
+        await street.fill("99 Nothing To Do With Filing Street");
+        await expect(street).toHaveValue("99 Nothing To Do With Filing Street");
+
+        await page.getByRole("button", { name: /Save/i }).first().click();
+
+        await expect
+            .poll(async () => {
+                const { data } = await admin()
+                    .from("business_locations")
+                    .select("address_line_1")
+                    .eq("business_id", id)
+                    .order("created_at", { ascending: true })
+                    .limit(1)
+                    .maybeSingle();
+
+                return data?.address_line_1;
+            }, { timeout: 20_000 })
+            .toBe("99 Nothing To Do With Filing Street");
+
+        const after = await location(id);
+
+        expect(after?.city_id).toBe(before?.city_id);
+        expect(after?.city).toBe(before?.city);
+
+        await street.clear();
+        await expect(street).toHaveValue("");
+        await street.fill(was);
+        await page.getByRole("button", { name: /Save/i }).first().click();
+    });
 });

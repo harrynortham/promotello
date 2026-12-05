@@ -10,11 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+    moveLine,
     routeDescription,
     type AdminArea,
     type AdminAreaPage,
     type AreaBusiness,
     type AreaRoute,
+    type RecentMove,
 } from "@/lib/cities-admin";
 import { createClient } from "@/utils/supabase/client";
 
@@ -39,12 +41,14 @@ export function AreaPage({
     businesses,
     cities,
     siblings,
+    moves,
 }: {
     area: AdminAreaPage;
     routes: AreaRoute[];
     businesses: AreaBusiness[];
     cities: City[];
     siblings: AdminArea[];
+    moves: RecentMove[];
 }) {
     const supabase = createClient();
     const router = useRouter();
@@ -450,6 +454,34 @@ export function AreaPage({
                             </tbody>
                         </table>
                     </div>
+                )}
+            </Panel>
+
+            {/* The same panel the town's page has, for the same
+                reason: an area losing a shop is the half nobody would
+                otherwise notice (20270519090000). */}
+            <Panel
+                title="Recent changes"
+                describe={`Businesses that moved themselves in or out of ${area.name}.`}
+            >
+                {moves.length === 0 ? (
+                    <p className="text-[14px] text-brand-ink/65">
+                        Nothing has moved in or out. A business that retypes its area shows up
+                        here.
+                    </p>
+                ) : (
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        {moves.map((move) => (
+                            <li
+                                key={`${move.business_id}-${move.at}`}
+                                className="text-sm"
+                            >
+                                <span className={move.joined ? "font-medium" : "text-brand-ink/70"}>
+                                    {moveLine(move)}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
                 )}
             </Panel>
 

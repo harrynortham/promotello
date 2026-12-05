@@ -24,6 +24,10 @@ export type UnsortedRow = {
     business_name: string;
     postcode: string | null;
     first_seen: string;
+    // The town it was filed in before its own edit took it off the
+    // list, when there was one. A business that has never been filed
+    // has nothing here, which is most of them.
+    moved_from?: string | null;
 };
 
 // What a sorted name already says, for the suggestions and the warning.
@@ -58,7 +62,7 @@ export type ToSortCard = {
     variants: string[];
     district_code: string;
     district_name: string;
-    businesses: { name: string; postcode: string | null }[];
+    businesses: { name: string; postcode: string | null; moved_from?: string | null }[];
     leads: number;
     first_seen: string;
     suggestion: Suggestion | null;
@@ -197,7 +201,13 @@ export function cardsFrom(
                 variants: [],
                 district_code: row.district_code,
                 district_name: row.district_name,
-                businesses: [{ name: row.business_name, postcode: row.postcode }],
+                businesses: [
+                    {
+                        name: row.business_name,
+                        postcode: row.postcode,
+                        moved_from: row.moved_from ?? null,
+                    },
+                ],
                 leads: leadsByKey[id] ?? 0,
                 first_seen: row.first_seen,
                 suggestion: null,
@@ -211,7 +221,11 @@ export function cardsFrom(
             continue;
         }
 
-        card.businesses.push({ name: row.business_name, postcode: row.postcode });
+        card.businesses.push({
+            name: row.business_name,
+            postcode: row.postcode,
+            moved_from: row.moved_from ?? null,
+        });
 
         if (row.town.trim() !== card.name && !card.variants.includes(row.town.trim())) {
             card.variants.push(row.town.trim());

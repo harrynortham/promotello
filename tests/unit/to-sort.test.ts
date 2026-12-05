@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { moveLine } from "@/lib/cities-admin";
 import { cardsFrom, distanceKm, suggestFor, type SortedElsewhere, type UnsortedRow } from "@/lib/to-sort";
 
 // The suggestions on To sort (docs/UK-WIDE-SORTING.md, mockup 194).
@@ -146,4 +147,42 @@ test("one card per name and council, most businesses first then oldest", () => {
 test("distance is in whole kilometres, and unknown where a point is missing", () => {
     assert.equal(distanceKm({ latitude: 51.45, longitude: -2.58 }, BRISTOL_CENTRE), 1);
     assert.equal(distanceKm({ latitude: null, longitude: null }, BRISTOL_CENTRE), null);
+});
+
+// "Recent changes" reads as a sentence, including the two one-sided
+// cases (docs/UK-WIDE-SORTING.md, added after step 6).
+test("a move reads as a sentence, whichever side of it is missing", () => {
+    const base = {
+        at: "2026-12-05T00:00:00Z",
+        business_id: "b1",
+        business_name: "Pond Life Coffee",
+        from_city: null,
+        to_city: null,
+        from_area: null,
+        to_area: null,
+        joined: true,
+    };
+
+    assert.equal(
+        moveLine({ ...base, from_city: "Fishponds", to_city: "Staple Hill" }),
+        "Pond Life Coffee moved from Fishponds to Staple Hill",
+    );
+
+    // An area is more specific than its town, so it wins.
+    assert.equal(
+        moveLine({ ...base, from_city: "Bristol", to_city: "Bristol", from_area: "Clifton", to_area: "Redland" }),
+        "Pond Life Coffee moved from Clifton to Redland",
+    );
+
+    // Never filed before.
+    assert.equal(
+        moveLine({ ...base, to_city: "Bristol" }),
+        "Pond Life Coffee moved to Bristol",
+    );
+
+    // Filed, then retyped its town to one nobody has sorted.
+    assert.equal(
+        moveLine({ ...base, from_city: "Bristol" }),
+        "Pond Life Coffee left Bristol, and is waiting to be sorted",
+    );
 });

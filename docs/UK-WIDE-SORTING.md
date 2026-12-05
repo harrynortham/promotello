@@ -210,3 +210,54 @@ location search (where the detail doubles as the filter, so the string had to
 move in three places at once), the admin's headings, labels and aria-labels,
 and the lead form. The Bristol sweep still holds -- every mention of Bristol
 under `app`, `lib` and `components` is a comment or an example.
+
+## Added after step 6
+
+Two more, both about an edit a business makes itself.
+
+**1. An edit keeps its place when the new postcode cannot be looked up.**
+A postcode edit used to unfile the business: `file_location()` sets `city_id`
+and `area_id` to null when there is no lookup row, which is right for a brand
+new location and wrong for one that was already somewhere. Correcting a
+postcode while postcodes.io was down dropped a live shop out of its town's
+listing until the nightly catch-up put it back.
+
+Now the filing it had is kept, and the catch-up re-files it properly once the
+lookup succeeds. Only the trigger can do this, because only the trigger has the
+old row; the signal is `looked_up_at`, which `file_location` leaves null in that
+one branch. "Looked up, name not sorted" is a different case and still unfiles,
+because nobody has sorted the name they typed.
+
+A street-only edit never looked a postcode up or re-filed -- the trigger's
+`changed` test has always ignored `address_line_1` -- and there is now a test
+saying so, because it is the kind of thing that stays true by accident.
+
+While doing this: **a business could not change its town at all.**
+`validate_business_location()` was never rewritten for the sorted model and
+still assigned to `new.town_as_given`. A record field that does not exist is a
+runtime error rather than a no-op, but only on the branch that runs it, so
+inserts and street edits were fine and changing the town failed with
+`record "new" has no field "town_as_given"`. One more thing step 3 left behind,
+found four steps later.
+
+**2. A business that moves itself is written down.** Sorting a name is already
+in the audit log; a business retyping its town was invisible -- it left one
+listing for another and nothing anywhere said so. A `business_moved` line now
+records both sides, and the refiling flag keeps an admin's sorting out of it,
+since that has its own three actions.
+
+It shows up in three places:
+
+- **"Recent changes"** on the town's page and the area's, both directions,
+  because a town losing a shop is the half nobody would otherwise notice. The
+  panel replaces the stub of the same name that only linked to the audit log,
+  and keeps that link at the bottom.
+- **To sort**, under the card: "Pond Life Coffee moved from Fishponds". A card
+  like that is not a new shop arriving, it is one that has left a listing, and
+  that is worth knowing before putting it back.
+- The audit log itself, for everything else.
+
+`moveLine()` in `lib/cities-admin.ts` writes the sentence, including the two
+one-sided cases: a business that was never filed has nowhere to have come from
+("moved to Bristol"), and one that is unsorted now has nowhere to have gone
+("left Bristol, and is waiting to be sorted").

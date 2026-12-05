@@ -35,13 +35,19 @@ export default async function Page({
 
     if (!area) notFound();
 
-    const [{ data: routes }, { data: businesses }, { data: cities }, { data: siblings }] =
-        await Promise.all([
-            supabase.rpc("area_routes", { for_area_id: area.id }),
-            supabase.rpc("businesses_in_area", { for_area_id: area.id }),
-            supabase.from("cities").select("id, name").order("name"),
-            supabase.rpc("areas_for_admin", { for_city_id: area.city_id }),
-        ]);
+    const [
+        { data: routes },
+        { data: businesses },
+        { data: cities },
+        { data: siblings },
+        { data: moves },
+    ] = await Promise.all([
+        supabase.rpc("area_routes", { for_area_id: area.id }),
+        supabase.rpc("businesses_in_area", { for_area_id: area.id }),
+        supabase.from("cities").select("id, name").order("name"),
+        supabase.rpc("areas_for_admin", { for_city_id: area.city_id }),
+        supabase.rpc("recent_moves", { for_area_id: area.id, how_many: 10 }),
+    ]);
 
     return (
         <AreaPage
@@ -50,6 +56,7 @@ export default async function Page({
             businesses={businesses ?? []}
             cities={cities ?? []}
             siblings={(siblings ?? []).filter((one: { id: string }) => one.id !== area.id)}
+            moves={moves ?? []}
         />
     );
 }

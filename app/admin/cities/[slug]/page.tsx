@@ -12,8 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
     isShown,
+    moveLine,
     type AdminArea,
     type AdminCity,
+    type RecentMove,
     type TownNameHere,
 } from "@/lib/cities-admin";
 import { possibleDuplicates } from "@/lib/places/similar";
@@ -94,6 +96,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
     const [others, setOthers] = useState<AdminCity[]>([]);
     const [areas, setAreas] = useState<AdminArea[]>([]);
     const [names, setNames] = useState<TownNameHere[]>([]);
+    const [moves, setMoves] = useState<RecentMove[]>([]);
     const [problem, setProblem] = useState("");
     const [done, setDone] = useState("");
 
@@ -116,6 +119,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
                 others: AdminCity[];
                 areas: AdminArea[];
                 names: TownNameHere[];
+                moves: RecentMove[];
             };
 
         async function read(): Promise<Loaded> {
@@ -130,9 +134,10 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
 
             if (!found) return { missing: true };
 
-            const [areaRows, nameRows] = await Promise.all([
+            const [areaRows, nameRows, moveRows] = await Promise.all([
                 supabase.rpc("areas_for_admin", { for_city_id: found.id }),
                 supabase.rpc("town_names_for_city", { for_city_id: found.id }),
+                supabase.rpc("recent_moves", { for_city_id: found.id, how_many: 10 }),
             ]);
 
             return {
@@ -140,6 +145,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
                 others: all.filter((row) => row.id !== found.id && row.country === found.country),
                 areas: (areaRows.data ?? []) as AdminArea[],
                 names: (nameRows.data ?? []) as TownNameHere[],
+                moves: (moveRows.data ?? []) as RecentMove[],
             };
         }
 
@@ -161,6 +167,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
             setOthers(answer.others);
             setAreas(answer.areas);
             setNames(answer.names);
+            setMoves(answer.moves);
         });
 
         return () => {
@@ -285,15 +292,7 @@ export default function CityPage({ params }: { params: Promise<{ slug: string }>
             <NamesThatGoHere city={city} names={names} others={others} onDone={run} />
             <Areas city={city} areas={areas} onDone={run} />
             <PhotosAndCentre city={city} onDone={run} />
-
-            <Panel
-                title="Recent changes"
-                describe="Every change to this town is written down. The audit log has all of it."
-            >
-                <Button render={<Link href="/admin/audit-logs" />} nativeButton={false} variant="outline">
-                    Everything in the audit log
-                </Button>
-            </Panel>
+            <RecentChanges moves={moves} where={city.name} />
         </div>
     );
 }
@@ -392,6 +391,57 @@ function NameAndAddress({ city, onDone }: { city: AdminCity; onDone: Run }) {
 // identity: Kingswood in South Gloucestershire and Kingswood in Surrey
 // are two names, sorted separately, and seeing them side by side is
 // how somebody tells which one they are looking at.
+// "Recent changes" (mockups 189 and 195): businesses that moved
+// themselves in or out, newest first.
+//
+// Both directions, because a town losing a shop is the half nobody
+// would otherwise notice -- the shop retypes its town and simply stops
+// being on the listing. Sorting a name is not here: that is an admin's
+// own doing and the audit log has it.
+export function RecentChanges({ moves, where }: { moves: RecentMove[]; where: string }) {
+    return (
+        <Panel
+            title="Recent changes"
+            describe={`Businesses that moved themselves in or out of ${where}. Every change is written down; the audit log has all of it.`}
+        >
+            {moves.length === 0 ? (
+                <p className="text-[14px] text-brand-ink/65">
+                    Nothing has moved in or out. A business that retypes its town shows up here.
+                </p>
+            ) : (
+                <ul className="m-0 mb-4 flex list-none flex-col gap-2 p-0">
+                    {moves.map((move) => (
+                        <li
+                            key={`${move.business_id}-${move.at}`}
+                            className="flex flex-wrap items-baseline gap-2 text-sm"
+                        >
+                            <span className={move.joined ? "font-medium" : "text-brand-ink/70"}>
+                                {moveLine(move)}
+                            </span>
+
+                            <span className="text-[12px] text-brand-ink/55">
+                                {when.format(new Date(move.at))}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {/* Sorting a name is not in the list above -- that is an
+                admin's own doing -- but it is in the log, so the way
+                to all of it stays here. */}
+            <Button
+                render={<Link href="/admin/audit-logs" />}
+                nativeButton={false}
+                variant="outline"
+                size="sm"
+            >
+                Everything in the audit log
+            </Button>
+        </Panel>
+    );
+}
+
 function NamesThatGoHere({
     city,
     names,
