@@ -165,9 +165,14 @@ intended rather than something chosen here:
 - **Renaming a town no longer rewrites what a business typed.** Their page says
   the town they wrote, whatever the town is called now. The sorted name is what
   files them, so nothing needs their words changed.
-- **Merging two areas no longer corrects the typed area either.** "Larkhal"
-  stays "Larkhal" on their page and becomes an alias of Larkhall, so the next
-  business that types it lands in the same area.
+- ~~**Merging two areas no longer corrects the typed area either.**~~ This was
+  wrong, and was a bug in step 5b rather than a change in the model.
+  `refile_locations()` only wrote a row when the town or the area had changed,
+  and `merge_area_into` moves the area itself, so the guard was false and
+  `region` was never written. `file_location()` canonicalises a typed area on
+  purpose -- the area field is a choice from a town's areas, not free text --
+  and step 5c puts `region` into that comparison. "Larkhal" reads "Larkhall"
+  again and stays an alias.
 
 The lesson for the steps after this one: dropping a column is the easy half.
 `grep -rn "<name>" lib app components supabase` before the migration is

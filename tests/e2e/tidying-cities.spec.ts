@@ -372,15 +372,12 @@ test.describe("tidying a city", () => {
 
         expect(both).toHaveLength(2);
 
-        // And each still reads what it typed. Merging the areas joins
-        // them up behind the scenes; it does not go and correct
-        // somebody's spelling of their own neighbourhood, any more than
-        // renaming a town rewrites the town they typed
-        // (docs/UK-WIDE-SORTING.md). "Larkhal" is kept as an alias, so
-        // the next business that types it lands in the same area.
-        expect(new Set(both!.map((row) => row.region))).toEqual(
-            new Set(["Larkhall", "Larkhal"]),
-        );
+        // And both read Larkhall. The area field is a choice from a
+        // town's areas rather than free text, so file_location
+        // canonicalises it; the town is the other way round and stays
+        // exactly as typed. "Larkhal" is kept as an alias, so the next
+        // business that types it lands here too.
+        expect(both!.every((row) => row.region === "Larkhall")).toBe(true);
     });
 
     test("hiding a city takes it off the site and leaves the businesses alone", async () => {
@@ -570,6 +567,71 @@ test.describe("the cities page", () => {
             await expect(page.getByText(/The old address will keep working/)).toBeVisible();
             await expect(page.getByRole("button", { name: "Save name" })).toBeEnabled();
         } finally {
+            await admin().from("cities").delete().eq("id", city.id);
+        }
+    });
+
+    test("an area has a page of its own, saying how businesses end up there", async ({ page }) => {
+        const { client } = await asAdmin();
+        const city = await townSorted(client, {
+            name: "E2E Town Areaview",
+            typed: "Areaview",
+            district: "X99000011",
+        });
+
+        // Two businesses, one of them typing the area in lower case:
+        // file_location canonicalises a typed area, so both end up on
+        // one row reading the area's own name.
+        const first = await business(admin(), {
+            postcode: "ZE1 0AA",
+            town: "Areaview",
+            area: "Mill Quarter",
+        });
+        const second = await business(admin(), {
+            postcode: "ZE1 0AB",
+            town: "Areaview",
+            area: "mill quarter",
+        });
+
+        try {
+            const { data: area } = await admin()
+                .from("areas")
+                .select("slug, name")
+                .eq("city_id", city.id)
+                .single();
+
+            await page.goto(`/admin/cities/${city.slug}/areas/${area!.slug}`);
+
+            await expect(
+                page.getByRole("heading", { name: "Mill Quarter", level: 1 }),
+            ).toBeVisible();
+            await expect(page.getByText(/An area of E2E Town Areaview/)).toBeVisible();
+
+            // The panel the page exists for.
+            await expect(
+                page.getByRole("heading", { name: "How businesses end up here" }),
+            ).toBeVisible();
+            await expect(
+                page.getByText("Area, with E2E Town Areaview as their town"),
+            ).toBeVisible();
+            // One row, both businesses: the lower-case spelling was
+            // canonicalised when it filed, which is why there is no
+            // second row and nothing to list as an "also".
+            const row = page.locator("tr").filter({ hasText: "Mill Quarter" }).first();
+
+            await expect(row).toContainText("2");
+
+            // And who is in it.
+            await expect(
+                page.getByRole("heading", { name: /Businesses in Mill Quarter/ }),
+            ).toBeVisible();
+            await expect(page.getByText("ZE1 0AA", { exact: false })).toBeVisible();
+
+            // Its own page is reached from its town's.
+            await page.goto(`/admin/cities/${city.slug}`);
+            await expect(page.getByRole("link", { name: "Mill Quarter" })).toBeVisible();
+        } finally {
+            await admin().from("businesses").delete().in("id", [first, second]);
             await admin().from("cities").delete().eq("id", city.id);
         }
     });
