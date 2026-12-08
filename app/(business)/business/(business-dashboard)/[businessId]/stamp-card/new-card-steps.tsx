@@ -35,6 +35,13 @@ import { Button } from "@/components/ui/button";
 // these are the ones worth a button, not the limit.
 const COMMON_COUNTS = [4, 5, 6, 8, 10];
 
+// What a card may ask for. The five pills above are the answers nearly
+// everybody picks, and they are what mockup 96 draws -- but the editor
+// has always offered the whole range, and so has the action that
+// validates it, so a business that wanted twelve stamps could not make
+// that card and had to build a ten and change it afterwards (M2).
+const EVERY_COUNT = Array.from({ length: 18 }, (_, index) => index + 3);
+
 const STEPS = ["The deal", "The look", "Check and start"] as const;
 
 const LABEL = "text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]";
@@ -276,6 +283,26 @@ export function NewCardSteps({
                                             {count}
                                         </button>
                                     ))}
+
+                                    {/* The rest of the range, so the
+                                        two screens agree. It shows the
+                                        chosen number whichever way it
+                                        was chosen, and picking one here
+                                        un-highlights the pills. */}
+                                    <select
+                                        aria-label="Another number of stamps"
+                                        value={stampsRequired}
+                                        onChange={(event) =>
+                                            setStampsRequired(Number(event.target.value))
+                                        }
+                                        className={`${FIELD} w-auto px-4`}
+                                    >
+                                        {EVERY_COUNT.map((count) => (
+                                            <option key={count} value={count}>
+                                                {count} stamps
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeSelectClassName } from "@/components/category-select";
 import Link from "next/link";
 import { AlertFieldError } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
@@ -91,7 +92,7 @@ function BirthdayDialog({
                             id="announcement-birth-day"
                             value={day}
                             onChange={(event) => setDay(event.target.value)}
-                            className="h-12 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                            className={nativeSelectClassName}
                         >
                             <option value="">Day</option>
                             {Array.from({ length: 31 }, (_, index) => index + 1).map((value) => (
@@ -106,7 +107,7 @@ function BirthdayDialog({
                             id="announcement-birth-month"
                             value={month}
                             onChange={(event) => setMonth(event.target.value)}
-                            className="h-12 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                            className={nativeSelectClassName}
                         >
                             <option value="">Month</option>
                             {months.map((name, index) => (
