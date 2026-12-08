@@ -791,7 +791,12 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 {numbers}
             </section>
 
-            {isWelcome && !awaitingSend && (
+            {/* The owner's banner. "Pick up from the steps below" points
+                at a checklist a member never sees -- Today draws no
+                setup steps for one (docs/ACCOUNT-MENU.md) -- and
+                "<place> is set up" is news to whoever set it up, not to
+                somebody who has just been added to the team (L7). */}
+            {isWelcome && !awaitingSend && canManage && (
                 <Alert kind="success">
                     <AlertTitle>Welcome to Promotello, {business.name} is set up</AlertTitle>
                     <AlertDescription>

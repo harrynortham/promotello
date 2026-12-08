@@ -54,6 +54,20 @@ export async function GET(
         return new Response("Not found", { status: 404 });
     }
 
+    // Downloading it counts as printing it. poster_printed_at is what
+    // ticks "Print a poster for your window", and the dashboard's own
+    // comment says it is set "when the poster is printed or saved as a
+    // PDF" -- but only the print page recorded it, through beforeprint.
+    // A business that downloaded the image to send to a print shop, or
+    // to post, had the step sit unticked for good (L1).
+    //
+    // Not awaited on the response: the image is what they asked for,
+    // and a funnel column is not worth making them wait for or failing
+    // the download over.
+    void supabase
+        .rpc("mark_poster_printed", { requested_code_id: codeId })
+        .then(undefined, () => undefined);
+
     const svg = await qrSvg(qrLink(siteUrl, code.code), BRAND_INK, 4);
 
     const body = wantsSvg

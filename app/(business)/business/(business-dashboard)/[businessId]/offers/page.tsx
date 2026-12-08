@@ -1,4 +1,4 @@
-import { requireManager } from "@/lib/manager-only";
+import { canManage } from "@/lib/manager-only";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -96,7 +96,12 @@ async function OffersContent({ params }: PageProps) {
     // A member of the team has Home and "Used and stamped" and nothing
     // else (docs/ACCOUNT-MENU.md). The rail draws none of this, but the
     // address worked, and RLS then refused every write in silence (M8).
-    await requireManager(supabase, businessId, user.id);
+    //
+    // Checked against the role already read rather than through
+    // requireManager(), which would read the same row again (L11).
+    if (!canManage(membership.role)) {
+        redirect(`/business/${businessId}`);
+    }
 
 
     const canManageOffers =
@@ -169,14 +174,12 @@ async function OffersContent({ params }: PageProps) {
 
     // Buying the plan is the owner's business, so somebody on the team
     // is not sold to (docs/ACCOUNT-MENU.md).
-    const { data: viewer } = await supabase.auth.getUser();
-    const { data: seat } = await supabase
-        .from("business_members")
-        .select("role")
-        .eq("business_id", businessId)
-        .eq("user_id", viewer.user?.id ?? "")
-        .maybeSingle();
-    const mayBuy = seat?.role === "owner" || seat?.role === "admin";
+    //
+    // The role came back with the membership read at the top of this
+    // function. Asking again meant a second auth.getUser() and a
+    // second business_members read -- two round trips for an answer
+    // already in hand, on the page the brief measured as slow (L11).
+    const mayBuy = canManage(membership.role);
     const liveOfferCount = typedOffers.filter(isLiveOffer).length;
     // On Free the one offer slot may already be taken, in which case the
     // way forward is Pro rather than another Create offer button.

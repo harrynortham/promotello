@@ -45,6 +45,9 @@ type NewOfferFormProps = {
     // here to put this offer on a poster would be telling them to do
     // something their plan refuses.
     spentPoster: { codeId: string; pointsAt: string | null } | null;
+    // Whether a poster has actually been printed, so the screen
+    // after publishing can say what is true (L2).
+    hasPrintedPoster: boolean;
     canSchedule: boolean;
 };
 
@@ -56,6 +59,7 @@ export default function NewOfferForm({
     suggestedTitle = null,
     followers,
     spentPoster,
+    hasPrintedPoster,
     canPutLive,
     canSchedule,
 }: NewOfferFormProps) {
@@ -92,7 +96,12 @@ export default function NewOfferForm({
     // has ended" and points at what is on.
     const posterStep = spentPoster
         ? `The Free plan includes one poster, and yours ${spentPoster.pointsAt ? `points at ${spentPoster.pointsAt}` : "is already up"}. Pro gives you one for every spot, so each offer can have its own.`
-        : "A poster that opens your page is up today, and this offer is on it.";
+        : hasPrintedPoster
+            ? "A poster that opens your page is up today, and this offer is on it."
+            // Said to a business with nothing in the window, which is
+            // most of them on the day they write their first offer
+            // (L2). An invitation rather than a claim.
+            : "A poster in your window opens your page, and this offer is on it. It takes a minute to make one.";
 
     // The plans at the limit, where a second poster is the thing they
     // cannot have. Otherwise the designer — aimed at the business page,

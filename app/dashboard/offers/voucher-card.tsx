@@ -111,8 +111,14 @@ export function VoucherCard({
                             {offer?.title ?? "Offer details unavailable"}
                         </CardTitle>
 
+                        {/* text-brand-accent-text, not text-primary:
+                            primary is lime, and globals.css says why
+                            that cannot be text here -- "Lime is a fill
+                            and a highlight, never text on a light
+                            background, so on paper this is ink". This
+                            card is paper (L10). */}
                         {offer?.discount && (
-                            <p className="mt-3 font-semibold text-primary">
+                            <p className="mt-3 font-semibold text-brand-accent-text">
                                 {offer.discount}
                             </p>
                         )}
