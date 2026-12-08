@@ -86,7 +86,15 @@ export function NewPoster({
 
     // Restore a draft. Wrapped because a private window, blocked site
     // data or a thumbnail capture can all make this throw.
+    //
+    // Not when the link said what the poster is for. "Make a poster for
+    // this card" arrives as ?for=stamp_card and means it: restoring the
+    // last session on top of that opened the editor on the old offer,
+    // and the sheet that came out was an offer poster whose code opened
+    // the offer page (H4).
     useEffect(() => {
+        if (asked) return;
+
         try {
             const saved = sessionStorage.getItem(DRAFT);
             if (!saved) return;
@@ -204,7 +212,22 @@ export function NewPoster({
                         </p>
                     </div>
 
-                    <form action={createQrCode} className="flex flex-col gap-6">
+                    <form
+                        action={createQrCode}
+                        className="flex flex-col gap-6"
+                        // The draft exists so a reload mid-wizard does
+                        // not lose the typing. Once it is saved it has
+                        // done its job -- and it was never cleared, so
+                        // the next /posters/new opened on step 2 with
+                        // the last poster's offer and words still in it.
+                        onSubmit={() => {
+                            try {
+                                sessionStorage.removeItem(DRAFT);
+                            } catch {
+                                // Nothing to clear is not a problem.
+                            }
+                        }}
+                    >
                         <input type="hidden" name="businessId" value={businessId} />
                         <input type="hidden" name="target" value={target === "offer" ? offerId : target} />
                         {/* Which card, when that is what it opens.

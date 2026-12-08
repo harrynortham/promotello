@@ -275,7 +275,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </AlertDescription>
 
                         <AlertAction>
-                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                            <Link href={`/business/${businessId}/posters/new?for=stamp_card`}>
                                 Make a poster for this card
                             </Link>
                         </AlertAction>
@@ -369,7 +369,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </AlertDescription>
 
                         <AlertAction>
-                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                            <Link href={`/business/${businessId}/posters/new?for=stamp_card`}>
                                 Make a poster for this card
                             </Link>
                         </AlertAction>
