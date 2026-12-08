@@ -32,12 +32,14 @@ test("an admin builds a preview, and the owner claims it", async ({ browser }) =
         await adminPage.locator("#categoryId option").nth(1).waitFor({ state: "attached" });
         await adminPage.locator("#categoryId").selectOption({ index: 1 });
         await adminPage.locator("#addressLine1").fill("1 Test Street");
-        // The postcode comes first and fills the town in, and the area is
-        // a text field with the city's areas as suggestions: a business
-        // types its own neighbourhood now (20270509090000).
+        // Nothing is filled in from the postcode any more: the town and
+        // the area are typed, here as everywhere else
+        // (docs/UK-WIDE-SORTING.md, step 4). The postcode only says
+        // which council to look the name up in later.
         await adminPage.locator("#postalCode").fill("BS7 8AA");
         await adminPage.locator("#postalCode").blur();
-        await expect(adminPage.locator("#city")).toHaveValue("Bristol");
+        await expect(adminPage.locator("#city")).toHaveValue("");
+        await adminPage.locator("#city").fill("Bristol");
         await adminPage.locator("#region").fill("Bishopston");
         await adminPage.locator("#contactName").fill("Sam");
         await adminPage.getByRole("button", { name: "Add to the pipeline" }).click();

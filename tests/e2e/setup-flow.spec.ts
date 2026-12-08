@@ -81,9 +81,12 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         await page.locator("#postalCode").fill("BS6 6DF");
 
         // The postcode fills the town in, and it is a lookup: pressing
-        // Carry on before it lands submits an empty town. The hours
-        // used to sit on this screen and gave it time by accident.
-        await expect(page.locator("#city")).not.toHaveValue("", { timeout: 20_000 });
+        // The form fills nothing in, so the town is typed. It used to
+        // wait for a lookup to land here; there is nothing to wait for
+        // (docs/UK-WIDE-SORTING.md, step 4).
+        await expect(page.locator("#city")).toHaveValue("");
+        await page.locator("#city").fill("Bristol");
+        await page.locator("#region").fill("Bishopston");
 
         await page.getByRole("button", { name: "Carry on" }).click();
 

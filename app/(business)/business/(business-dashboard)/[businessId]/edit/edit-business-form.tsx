@@ -846,6 +846,14 @@ function BusinessForm({
                                     // two keep what they have.
                                     <div className="flex flex-col gap-4 [&_a]:text-[#C8F53C] [&_input]:h-[52px] [&_input]:w-full [&_input]:rounded-[14px] [&_input]:border-0 [&_input]:bg-[#F4F0E6] [&_input]:px-4 [&_input]:text-[16px] [&_input]:text-[#151412] [&_label]:text-[14px] [&_label]:font-semibold [&_label]:text-[#F4F0E6] [&_p]:text-[13px] [&_p]:text-[#A8A39A] [&_select]:h-[52px] [&_select]:w-full [&_select]:rounded-[14px] [&_select]:border-0 [&_select]:bg-[#F4F0E6] [&_select]:px-4 [&_select]:text-[16px] [&_select]:text-[#151412]">
                                     <LocationFields
+                                        // This card is ink, like the
+                                        // rest of the dashboard. Said
+                                        // out loud, because the wrapper
+                                        // below restyles what it can
+                                        // reach and missed the
+                                        // "(optional)" marker, which
+                                        // was ink on ink at 1.10:1.
+                                        tone="dark"
                                         defaults={{ city: location.city, area: location.region }}
                                         fields={{
                                             city: register("city"),

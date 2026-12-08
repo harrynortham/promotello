@@ -75,10 +75,22 @@ export function startStripeListener() {
     }).trim();
 
     if (process.env.STRIPE_WEBHOOK_SECRET !== expected) {
-        throw new Error(
-            "[stripe] STRIPE_WEBHOOK_SECRET in .env.local is not the one this CLI signs with. " +
-                "Run: stripe listen --print-secret, and put that in .env.local.",
+        // A warning, not a throw. This used to stop the whole suite:
+        // one stale secret and 410 tests never ran, when the only ones
+        // that need a signed event are in billing.spec.ts. Everything
+        // else is told nothing and loses nothing.
+        //
+        // The command is printed out in full, because the alternative
+        // is reading it out of CLAUDE.md every few weeks.
+        console.warn(
+            "\n[stripe] STRIPE_WEBHOOK_SECRET in .env.local is not the one this CLI signs with,\n"
+                + "so billing.spec.ts will fail waiting for a plan. Everything else is unaffected.\n\n"
+                + "  Put this in .env.local as STRIPE_WEBHOOK_SECRET:\n\n"
+                + `    ${expected}\n\n`
+                + "  then restart the dev server so it reads it.\n",
         );
+
+        return;
     }
 
     stopStripeListener();

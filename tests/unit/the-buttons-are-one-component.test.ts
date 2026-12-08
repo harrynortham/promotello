@@ -336,3 +336,83 @@ test("every file on the allow-list still needs to be", () => {
 
     assert.deepEqual(idle, [], `these no longer hand-style anything and can come off the list:\n${idle.join("\n")}`);
 });
+
+// A raw <button> that never used the component at all.
+//
+// Everything above polices <Button> usages and links drawn to look like
+// one. It missed a third thing: a plain <button> with the house look
+// written into its className by hand, which never touches the
+// component and so never trips a rule about it.
+//
+// page-editor.tsx had four of them -- PILL, GO, NUDGE and QUIET_LINK --
+// and 31 buttons on the My page tab came out at 42px and 30px against
+// a floor of 44. The test passed throughout.
+//
+// So: a <button> may not write a height, a radius, a border, a
+// background or a font into its class. The real exceptions are already
+// listed in NOT_BUTTONS and STATEFUL above.
+// Two real exceptions, each a shape no variant has.
+const NOT_PILLS = new Set([
+    // The clear (x) inside the location search's own field. A 44px
+    // Button in there would be taller than the input it sits in.
+    "components/location-search.tsx",
+    // An offer starter: a card you press, with a headline and a line
+    // under it. Mockup 191 has no card face, and the business picker
+    // on /business/dashboard is the same shape as a link.
+    "components/offer-starters.tsx",
+]);
+
+test("a raw <button> does not draw itself like one of ours", () => {
+    // What a hand-rolled button of ours looks like: a pill, a fixed
+    // height, a background or the heading face. min-h-11 on its own is
+    // not here -- a plain underlined text button at 44px breaks
+    // nothing, and the rule is about the house look and the 44px
+    // floor.
+    const drawn = /h-\[\d+px\]|rounded-full|rounded-\[\d+px\]|rounded-xl|border-2 |bg-\[#|bg-brand-(?:ink|paper|accent)|font-heading/;
+    const offenders: string[] = [];
+
+    for (const path of pages) {
+        if (NOT_BUTTONS.includes(path) || STATEFUL.has(path) || NOT_PILLS.has(path)) continue;
+
+        const src = readFileSync(path, "utf8");
+        const lines = src.split("\n");
+
+        for (const [index, line] of lines.entries()) {
+            if (!/<button\b/.test(line)) continue;
+
+            // The tag's own attributes, which may run over a few lines.
+            const tag = lines.slice(index, index + 14).join(" ");
+
+            // A switch, a radio or a tab is not a button wearing the
+            // house look: DESIGN.md lists those as the real
+            // exceptions, and each draws the state it is in.
+            if (/role="(?:switch|radio|tab|checkbox)"/.test(tag)) continue;
+
+            // aria-current="page" is a tab saying which one you are
+            // looking at, whatever its role attribute says.
+            if (/aria-current=/.test(tag)) continue;
+
+            // aria-pressed is a chip showing whether it is on: the day
+            // toggles and the period pills. Same exception as a tab.
+            if (/aria-pressed=/.test(tag)) continue;
+            const className = tag.match(/className=\{?[`"']([^`"']*)/)?.[1] ?? "";
+
+            // A class held in a constant: follow it.
+            const named = tag.match(/className=\{(?:`\$\{)?([A-Z_][A-Z_0-9]*)/)?.[1];
+            const constant = named
+                ? (src.match(new RegExp(`const ${named} =\\s*\\n?\\s*"([^"]*)"`))?.[1] ?? "")
+                : "";
+
+            if (drawn.test(className) || drawn.test(constant)) {
+                offenders.push(`${path}:${index + 1}`);
+            }
+        }
+    }
+
+    assert.deepEqual(
+        offenders,
+        [],
+        "These are buttons drawn by hand. Use components/ui/button.tsx, "
+            + `whose smallest size is 44px:\n${offenders.join("\n")}`,
+    );
+});

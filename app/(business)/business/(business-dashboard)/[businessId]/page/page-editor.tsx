@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -25,7 +26,7 @@ import {
 } from "react-icons/fi";
 
 import { Switch } from "@/components/ui/switch";
-import { canMove, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
+import { canMove, droppedOn, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
 import { PlacePage, rightNow, type PlacePageProps } from "@/components/place-page";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -54,20 +55,14 @@ const ROW = "flex min-h-16 items-center gap-2 border-t border-[#3A3731] py-1 sm:
 const LINK_ROW =
     "flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#3A3731] py-1.5";
 
-// 36 by 30, no border, no background.
-const NUDGE =
-    "flex h-[30px] w-9 items-center justify-center text-[#A8A39A] transition-colors hover:text-[#F4F0E6] disabled:opacity-35 disabled:hover:text-[#A8A39A]";
+
 
 const QUIET_LINK =
     "inline-flex min-h-11 shrink-0 items-center text-[14px] font-semibold text-[#F4F0E6] underline underline-offset-4";
 
-// An outlined pill: 2px of #4A463F, 14px 600. Copy, Open it, Remove.
-const PILL =
-    "inline-flex h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border-2 border-[#4A463F] px-4 text-[14px] font-semibold text-[#F4F0E6] transition-colors hover:border-[#F4F0E6] disabled:opacity-50";
 
-// The lime one that does the thing: Add it, Save notice.
-const GO =
-    "inline-flex h-[42px] shrink-0 items-center justify-center self-start rounded-full bg-[#C8F53C] px-5 font-heading text-[15px] font-extrabold text-[#151412] disabled:opacity-50";
+
+
 
 // 52 high, radius 14, paper on ink.
 const FIELD =
@@ -126,11 +121,14 @@ function PageSwitch({
     );
 }
 
-// The six dots at the left of every row. Decoration: the arrows beside
-// it are what actually moves a row, and they are reachable.
+// The six dots at the left of every row: where you take hold of it.
+// The row itself carries the drag, so the dots stay decoration as far
+// as the screen reader is concerned -- the arrows beside them are the
+// reachable way to do the same thing, and they are what a keyboard
+// uses.
 function DragDots() {
     return (
-        <span aria-hidden="true" className="flex w-6 shrink-0 justify-center text-[#A8A39A]">
+        <span aria-hidden="true" className="flex w-6 shrink-0 cursor-grab justify-center text-[#A8A39A] active:cursor-grabbing">
             <FiMoreVertical className="size-4" />
             <FiMoreVertical className="-ml-2 size-4" />
         </span>
@@ -194,6 +192,9 @@ export function PageEditor({
 }) {
     const router = useRouter();
     const [sections, setSections] = useState(initialSections);
+    // The row in somebody's hand, and the row under it.
+    const [dragging, setDragging] = useState<string | null>(null);
+    const [over, setOver] = useState<string | null>(null);
     const [saving, startSaving] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
@@ -277,14 +278,21 @@ export function PageEditor({
                         {bioLabel}
                     </span>
 
-                    <button type="button" onClick={copy} className={PILL}>
+                    <Button type="button" variant="onInk" size="sm" onClick={copy}>
                         {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                         {copied ? "Copied" : "Copy"}
-                    </button>
+                    </Button>
 
-                    <a href={bioUrl} target="_blank" rel="noopener noreferrer" className={PILL}>
+                    <Button
+                        variant="onInk"
+                        size="sm"
+                        nativeButton={false}
+                        render={
+                            <a href={bioUrl} target="_blank" rel="noopener noreferrer" />
+                        }
+                    >
                         Open it
-                    </a>
+                    </Button>
                 </div>
 
                 <p className="text-[13px] text-[#A8A39A]">
@@ -334,33 +342,65 @@ export function PageEditor({
                         return (
                             <li
                                 key={section.kind}
-                                className={`${ROW} ${waiting ? "opacity-55" : ""}`}
+                                // Dragging a row is the other half of
+                                // what the copy above promises. The
+                                // arrows do the same thing and are
+                                // what a keyboard reaches, so nothing
+                                // here is the only way in.
+                                draggable={!(hasLiveOffer && section.kind === "offers")}
+                                onDragStart={(event) => {
+                                    setDragging(section.kind);
+                                    event.dataTransfer.effectAllowed = "move";
+                                }}
+                                onDragEnd={() => {
+                                    setDragging(null);
+                                    setOver(null);
+                                }}
+                                onDragOver={(event) => {
+                                    if (!dragging || dragging === section.kind) return;
+                                    event.preventDefault();
+                                    setOver(section.kind);
+                                }}
+                                onDragLeave={() => setOver((row) => (row === section.kind ? null : row))}
+                                onDrop={(event) => {
+                                    event.preventDefault();
+                                    if (dragging && dragging !== section.kind) {
+                                        commit(droppedOn(sections, dragging as typeof section.kind, section.kind, hasLiveOffer));
+                                    }
+                                    setDragging(null);
+                                    setOver(null);
+                                }}
+                                className={`${ROW} ${waiting ? "opacity-55" : ""} ${
+                                    dragging === section.kind ? "opacity-40" : ""
+                                } ${over === section.kind ? "outline-2 outline-offset-2 outline-[#C8F53C]" : ""}`}
                             >
                                 <DragDots />
 
                                 <span className="flex shrink-0 flex-col">
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="quietOnInk"
+                                        size="icon-sm"
                                         aria-label={`Move ${name} up`}
                                         disabled={!canMove(sections, section.kind, -1, hasLiveOffer) || saving}
                                         onClick={() =>
                                             commit(moved(sections, section.kind, -1, hasLiveOffer))
                                         }
-                                        className={NUDGE}
-                                    >
-                                        <FiChevronUp aria-hidden="true" className="size-4" />
-                                    </button>
-                                    <button
+                                        >
+                                            <FiChevronUp aria-hidden="true" className="size-4" />
+                                        </Button>
+                                    <Button
                                         type="button"
+                                        variant="quietOnInk"
+                                        size="icon-sm"
                                         aria-label={`Move ${name} down`}
                                         disabled={!canMove(sections, section.kind, 1, hasLiveOffer) || saving}
                                         onClick={() =>
                                             commit(moved(sections, section.kind, 1, hasLiveOffer))
                                         }
-                                        className={NUDGE}
-                                    >
-                                        <FiChevronDown aria-hidden="true" className="size-4" />
-                                    </button>
+                                        >
+                                            <FiChevronDown aria-hidden="true" className="size-4" />
+                                        </Button>
                                 </span>
 
                                 <span className="flex min-w-0 flex-1 flex-col">
@@ -414,14 +454,16 @@ export function PageEditor({
                 noticeUntil={noticeUntil}
             />
 
-            <a
-                href={bioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${PILL} w-full lg:hidden`}
+            {/* Width is the caller's; the look belongs to the variant. */}
+            <Button
+                variant="onInk"
+                size="sm"
+                nativeButton={false}
+                className="w-full lg:hidden"
+                render={<a href={bioUrl} target="_blank" rel="noopener noreferrer" />}
             >
                 See my page
-            </a>
+            </Button>
         </div>
 
         {/* Sticky on the column itself. It was on a div inside
@@ -517,24 +559,26 @@ function LinksEditor({
                     {links.map((link, index) => (
                         <li key={link.id} className={LINK_ROW}>
                             <span className="flex shrink-0 flex-col">
-                                <button
+                                <Button
                                     type="button"
+                                    variant="quietOnInk"
+                                    size="icon-sm"
                                     aria-label={`Move ${link.label} up`}
                                     disabled={index === 0 || busy}
                                     onClick={() => run(() => moveLink(businessId, link.id, -1))}
-                                    className={NUDGE}
-                                >
-                                    <FiChevronUp aria-hidden="true" className="size-4" />
-                                </button>
-                                <button
+                                    >
+                                        <FiChevronUp aria-hidden="true" className="size-4" />
+                                    </Button>
+                                <Button
                                     type="button"
+                                    variant="quietOnInk"
+                                    size="icon-sm"
                                     aria-label={`Move ${link.label} down`}
                                     disabled={index === links.length - 1 || busy}
                                     onClick={() => run(() => moveLink(businessId, link.id, 1))}
-                                    className={NUDGE}
-                                >
-                                    <FiChevronDown aria-hidden="true" className="size-4" />
-                                </button>
+                                    >
+                                        <FiChevronDown aria-hidden="true" className="size-4" />
+                                    </Button>
                             </span>
 
                             <span className="flex min-w-0 flex-1 flex-col">
@@ -550,15 +594,16 @@ function LinksEditor({
                                 </span>
                             )}
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="quietOnInk"
+                                size="sm"
                                 aria-label={`Remove ${link.label}`}
                                 disabled={busy}
                                 onClick={() => run(() => removeLink(businessId, link.id))}
-                                className={QUIET_LINK}
-                            >
+                                >
                                 Remove
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
@@ -597,9 +642,9 @@ function LinksEditor({
                     </div>
                 </div>
 
-                <button type="submit" disabled={busy} className={GO}>
+                <Button type="submit" variant="primary" size="sm" disabled={busy}>
                     Add it
-                </button>
+                </Button>
             </form>
         </Panel>
     );
@@ -685,9 +730,9 @@ function DetailsEditor({
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <button type="submit" disabled={busy} className={GO}>
+                    <Button type="submit" variant="primary" size="sm" disabled={busy}>
                         {busy ? "Saving…" : "Save notice"}
-                    </button>
+                    </Button>
                 </div>
 
                 {saved && !busy && (

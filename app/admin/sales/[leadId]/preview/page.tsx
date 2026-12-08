@@ -59,17 +59,31 @@ async function BuildPreview({ params }: PageProps) {
         Array.isArray(value) ? value[0] : (value ?? undefined);
 
     const category = one(lead.categories as { name: string } | { name: string }[] | null);
+    // The town it has been filed into, for the address line below. It
+    // may well be null on a lead saved a minute ago, which is fine:
+    // the line reads without it.
     const city = one(lead.cities as { name: string } | { name: string }[] | null);
-    const area = one(lead.areas as { name: string } | { name: string }[] | null);
 
     // The same list the action checks, named rather than counted. Shown
     // here so nobody fills the form in and is told at the end.
+    //
+    // A town and an area used to be on this list. They came from the
+    // lead's city_id and area_id, which the postcode used to fill in
+    // at the moment the lead was saved. Since docs/UK-WIDE-SORTING.md a
+    // lead is filed by its council, and only when every name sorted
+    // there points at one town -- which the nightly catch-up does, not
+    // the form. So a lead saved a minute ago has neither, and this page
+    // told the admin it "still needs a town, an area" for a lead whose
+    // town and area they had just typed.
+    //
+    // The action does not need them either: it takes the postcode's own
+    // place name for the town, because a lead has nobody to type one.
+    // So this asks for what the action asks for, which is what the
+    // comment above always claimed.
     const missing = [
         !category && "a category",
         !lead.address_line_1 && "a street address",
         !lead.postcode && "a postcode",
-        !city && "a town",
-        !area && "an area",
     ].filter(Boolean) as string[];
 
     const taking = [

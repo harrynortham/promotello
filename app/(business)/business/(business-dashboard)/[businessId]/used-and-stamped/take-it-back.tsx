@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 import { takeItBack } from "./actions";
 
@@ -23,13 +24,15 @@ export function TakeItBack({
 
     if (!asking) {
         return (
-            <button
+            <Button
                 type="button"
+                variant="quietOnInk"
+                size="sm"
+                className="mt-1 self-start"
                 onClick={() => setAsking(true)}
-                className="mt-1 self-start rounded-full border-2 border-[#4A463F] px-3 py-1 text-[13px] font-semibold text-[#A8A39A]"
             >
                 Take it back
-            </button>
+            </Button>
         );
     }
 
@@ -43,20 +46,13 @@ export function TakeItBack({
                 Take back {who}&apos;s {kind === "offer" ? "offer" : "stamp"}?
             </span>
 
-            <button
-                type="submit"
-                className="rounded-full bg-brand-paper px-3 py-1 text-[13px] font-semibold text-brand-ink"
-            >
+            <Button type="submit" variant="paper" size="sm">
                 Yes, take it back
-            </button>
+            </Button>
 
-            <button
-                type="button"
-                onClick={() => setAsking(false)}
-                className="rounded-full border-2 border-[#4A463F] px-3 py-1 text-[13px] font-semibold text-[#A8A39A]"
-            >
+            <Button type="button" variant="quietOnInk" size="sm" onClick={() => setAsking(false)}>
                 Keep it
-            </button>
+            </Button>
 
             <span className="sr-only">{what}</span>
         </form>

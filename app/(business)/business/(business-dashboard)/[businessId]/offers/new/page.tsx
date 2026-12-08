@@ -29,6 +29,18 @@ type PageProps = {
         // not the words themselves: the text is then one of ours by
         // construction rather than whatever was in the address bar.
         starter?: string;
+        // What they wrote instead of taking a starter. Their own
+        // sentence, so it cannot come from an index -- and the step
+        // was already sending it while this page threw it away, which
+        // meant writing your own offer on the last step of setup and
+        // then finding an empty form.
+        //
+        // The reason above does not apply to it: the concern there is
+        // whose words a starter's copy is, and these are theirs, shown
+        // back into a field they are about to edit. Capped at the
+        // field's own 160 so the address bar cannot make it longer
+        // than the form allows.
+        own?: string;
     }>;
 };
 
@@ -48,7 +60,7 @@ function starterFromSetup(category: string | null, index: string | undefined) {
 async function NewOfferPageContent({ params, searchParams }: PageProps) {
     await connection();
 
-    const [{ businessId }, { created, from, starter }] = await Promise.all([params, searchParams]);
+    const [{ businessId }, { created, from, starter, own }] = await Promise.all([params, searchParams]);
     const supabase = await createClient();
 
     const {
@@ -166,11 +178,13 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     // that offers it. Only the title: the type decides what the offer
     // promises, and guessing that from a sentence would put a promise on
     // their page that they never made (docs/LAUNCH-FUNNEL.md).
+    const theirOwn = own?.replace(/\s+/g, " ").trim().slice(0, 160) || null;
+
     const suggestedTitle =
         from === "email"
             ? (await readStarter(supabase, businessId)).offer
             : from === "setup"
-              ? starterFromSetup(business?.category ?? null, starter)
+              ? (theirOwn ?? starterFromSetup(business?.category ?? null, starter))
               : null;
 
     return (

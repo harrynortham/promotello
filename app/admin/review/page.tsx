@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -357,12 +358,9 @@ function PageDetails({ place }: { place: Place }) {
                 <form action={readPage}>
                     <input type="hidden" name="businessId" value={place.id} />
 
-                    <button
-                        type="submit"
-                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-ink px-4 text-[15px] font-semibold text-white"
-                    >
-                        Mark as read
-                    </button>
+                    <Button type="submit" variant="ink" size="sm">
+                            Mark as read
+                    </Button>
                 </form>
 
                 {/* Asking for a change and taking a page down both send
@@ -435,12 +433,9 @@ function EditDetails({
                 <form action={readEdits}>
                     <input type="hidden" name="businessId" value={businessId} />
 
-                    <button
-                        type="submit"
-                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-ink px-4 text-[15px] font-semibold text-white"
-                    >
-                        Mark as read
-                    </button>
+                    <Button type="submit" variant="ink" size="sm">
+                            Mark as read
+                    </Button>
                 </form>
 
                 <Link
