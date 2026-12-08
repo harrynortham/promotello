@@ -9,6 +9,7 @@ const liveOffer = {
     title: "2 for 1 cocktails",
     approval_status: "approved",
     expires_at: "2026-12-31",
+    paused_at: null,
     plan_paused_at: null,
 };
 
@@ -158,7 +159,7 @@ test("a follow poster is read as one even beside a stale offer row", () => {
     const target = qrTarget(
         {
             follows: true,
-            offers: { title: "Old", approval_status: "approved", expires_at: "2020-01-01", plan_paused_at: null },
+            offers: { title: "Old", approval_status: "approved", paused_at: null, expires_at: "2020-01-01", plan_paused_at: null },
         },
         "2026-11-23",
     );
@@ -173,4 +174,29 @@ test("a retired follow poster still reads as retired", () => {
 
     assert.equal(target.kind, "retired");
     assert.equal(target.live, false);
+});
+
+// H3. The owner's own Pause button writes paused_at; plan_paused_at is
+// the one a downgrade sets. Only the second was ever read, here and in
+// record_qr_scan, so an offer the business paused itself looked live on
+// the posters list and sent every scan to "We couldn't find that deal."
+test("an offer the business paused itself says so, in their own terms", () => {
+    const target = qrTarget({ offers: { ...liveOffer, paused_at: "2026-12-05" } }, today);
+
+    assert.equal(target.live, false);
+    assert.equal(target.name, "2 for 1 cocktails");
+    assert.match(target.problem ?? "", /You paused/);
+    // Not sent to Billing over a switch they flicked themselves.
+    assert.doesNotMatch(target.problem ?? "", /plan/i);
+});
+
+// Their switch is named before ours, because theirs is the one they can
+// undo from the page they are standing on.
+test("the owner's pause is named before the plan's", () => {
+    const target = qrTarget(
+        { offers: { ...liveOffer, paused_at: "2026-12-05", plan_paused_at: "2026-12-01" } },
+        today,
+    );
+
+    assert.match(target.problem ?? "", /You paused/);
 });

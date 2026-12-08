@@ -135,7 +135,7 @@ async function QrContent({ params, searchParams }: PageProps) {
         supabase
             .from("qr_codes")
             .select(
-                "id, code, label, created_at, archived_at, former_target, poster_layout, poster_size, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
+                "id, code, label, created_at, archived_at, former_target, poster_layout, poster_size, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, paused_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
             )
             .eq("business_id", businessId)
             // Retired codes come too: the poster is still in a window, so

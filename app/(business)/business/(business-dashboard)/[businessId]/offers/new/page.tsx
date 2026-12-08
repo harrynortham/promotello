@@ -127,7 +127,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
                 id,
                 archived_at,
                 former_target,
-                offers ( title, approval_status, expires_at, plan_paused_at ),
+                offers ( title, approval_status, expires_at, paused_at, plan_paused_at ),
                 stamp_card_programs ( name, is_active, closed_at )
             `)
             .eq("business_id", businessId)

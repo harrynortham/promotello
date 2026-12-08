@@ -295,3 +295,79 @@ test("the team may look and print; changing one is the owner's", async ({ browse
             .eq("user_id", customerUserId);
     }
 });
+
+// H3: a poster outlives the offer it was printed for.
+//
+// The code on a printed sheet never changes, so every state its offer
+// can end up in has to land somewhere a customer can use. Only the
+// business's own Pause was broken -- record_qr_scan read plan_paused_at
+// alone, so a paused offer still resolved to /offers/<slug>, a page
+// that will not render a paused offer. The scan ended on "OFFER
+// UNAVAILABLE. We couldn't find that deal." with somebody standing at
+// the till holding the poster.
+test("a poster still lands somewhere when its offer is paused, ended or gone", async ({
+    request,
+}) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const db = admin();
+
+    const { data: offer, error } = await db
+        .from("offers")
+        .insert({
+            business_id: businessId,
+            title: "H3 poster offer",
+            discount: "Free coffee",
+            description: "A poster outlives it.",
+            terms: "Once per customer.",
+            kind: "freebie",
+            kind_item: "coffee",
+            availability: "Any time",
+            approval_status: "approved",
+        })
+        .select("id, slug")
+        .single();
+
+    if (error) throw new Error(`offer: ${error.message}`);
+
+    const code = await poster(businessId, "H3 poster", { offer_id: offer!.id });
+
+    try {
+        // Live, for the comparison: it opens the offer itself.
+        expect((await scan(request, code.code)).to, "live").toContain(`/offers/${offer!.slug}`);
+
+        // The business's own Pause. The business page says "That offer
+        // isn't running just now" and lists what else is on.
+        await db.from("offers").update({ paused_at: new Date().toISOString() }).eq("id", offer!.id);
+        const paused = await scan(request, code.code);
+        expect(paused.to, "the owner's pause").toContain(`/businesses/${businessId}`);
+        expect(paused.to, "the owner's pause").toContain("ended=paused");
+
+        // The plan's pause, which already worked.
+        await db
+            .from("offers")
+            .update({ paused_at: null, plan_paused_at: new Date().toISOString() })
+            .eq("id", offer!.id);
+        expect((await scan(request, code.code)).to, "the plan's pause").toContain("ended=paused");
+
+        // Ended.
+        await db
+            .from("offers")
+            .update({ plan_paused_at: null, expires_at: "2020-01-01" })
+            .eq("id", offer!.id);
+        expect((await scan(request, code.code)).to, "ended").toContain("ended=offer");
+
+        // Deleted: the id goes with the offer, the printed sheet does
+        // not, and former_target keeps the title behind.
+        await db.from("offers").delete().eq("id", offer!.id);
+        const gone = await scan(request, code.code);
+        expect(gone.to, "deleted").toContain(`/businesses/${businessId}`);
+        expect(gone.to, "deleted").toContain("ended=");
+
+        // Never the dead end: /q/unavailable is only for a business
+        // nobody can see.
+        expect(gone.to, "deleted").not.toContain("/q/unavailable");
+    } finally {
+        await db.from("qr_codes").delete().eq("id", code.id);
+        await db.from("offers").delete().eq("id", offer!.id);
+    }
+});
