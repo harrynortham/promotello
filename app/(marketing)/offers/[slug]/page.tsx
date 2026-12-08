@@ -243,6 +243,25 @@ async function OfferContent({ params }: OfferPageProps) {
             .maybeSingle()
         : { data: null, error: null };
 
+    // Whether the person reading this runs the shop. redeem_offer()
+    // refuses a member's claim (M7), so the button is not offered to
+    // one -- a button that cannot work is worse than no button.
+    //
+    // Only asked when somebody is signed in, so a public page that
+    // nobody is reading costs nothing extra.
+    const yourOwnShop = user
+        ? Boolean(
+            (
+                await supabase
+                    .from("business_members")
+                    .select("business_id")
+                    .eq("business_id", business.id)
+                    .eq("user_id", user.id)
+                    .maybeSingle()
+            ).data,
+        )
+        : false;
+
     const { data: follow } = user
         ? await supabase
             .from("business_followers")
@@ -519,6 +538,23 @@ async function OfferContent({ params }: OfferPageProps) {
                         {isPreview ? (
                             <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-center text-sm text-brand-ink/75">
                                 Customers can claim this once it&apos;s live.
+                            </p>
+                        ) : yourOwnShop ? (
+                            // Your own shop's offer. redeem_offer()
+                            // refuses it (M7) -- claiming your own and
+                            // marking it used counted in "people
+                            // grabbed an offer" and in Billing's
+                            // "Promotello sent 1 person through your
+                            // door" -- so the button is not offered,
+                            // the way an example offer's is not.
+                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/75">
+                                This is your offer, so there&apos;s nothing to claim.{" "}
+                                <Link
+                                    href={`/business/${business.id}/offers`}
+                                    className="font-medium text-brand-accent-text underline underline-offset-4"
+                                >
+                                    Manage your offers
+                                </Link>
                             </p>
                         ) : business.is_sample ? (
                             <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/75">

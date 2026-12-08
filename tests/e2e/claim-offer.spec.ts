@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
-import { STATE_PATH, CUSTOMER_AUTH } from "../global-setup";
+import { STATE_PATH, BUSINESS_AUTH, CUSTOMER_AUTH, TEST_PASSWORD } from "../global-setup";
 import { enterSignInCode } from "../sign-in";
 
 const admin = () =>
@@ -150,5 +150,126 @@ test("a fresh voucher asks whether to follow, and only then", async ({ page }) =
     } finally {
         await client.from("business_followers").delete().eq("business_id", state.businessId).eq("user_id", state.customerUserId);
         await client.from("offers").delete().eq("id", offer!.id);
+    }
+});
+
+// M7. Signed in as the owner, claiming your own offer and marking it
+// used counted in "people grabbed an offer" and in Billing's
+// "Promotello sent 1 person through your door" -- the figure the "if we
+// sent you nobody, tell me" promise rests on. One person testing their
+// own page moved it.
+//
+// Refused now, the same way add_stamp_to_card() already refused your
+// own card.
+test.describe("your own shop's offer", () => {
+    test.use({ storageState: BUSINESS_AUTH });
+
+    test("is not yours to claim, and does not offer the button", async ({ page }) => {
+        const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+        const admin = createClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        );
+
+        const { data: offer, error } = await admin
+            .from("offers")
+            .insert({
+                business_id: businessId,
+                title: "M7 own offer",
+                discount: "Free coffee",
+                description: "Yours to run, not to claim.",
+                terms: "Once per customer.",
+                kind: "freebie",
+                kind_item: "coffee",
+                availability: "Any time",
+                approval_status: "approved",
+            })
+            .select("id, slug")
+            .single();
+
+        if (error) throw new Error(`offer: ${error.message}`);
+
+        try {
+            await page.goto(`/offers/${offer!.slug}`);
+
+            // Told why, with somewhere useful to go.
+            await expect(page.getByText(/This is your offer, so there's nothing to claim/)).toBeVisible({
+                timeout: 20_000,
+            });
+            await expect(page.getByRole("link", { name: "Manage your offers" })).toBeVisible();
+
+            // And no button that would fail.
+            await expect(page.getByRole("button", { name: /Claim/i })).toHaveCount(0);
+
+            // The rule itself, not just the screen: nothing was written.
+            const { count } = await admin
+                .from("offer_redemptions")
+                .select("id", { count: "exact", head: true })
+                .eq("offer_id", offer!.id);
+
+            expect(count ?? 0, "no claim exists").toBe(0);
+        } finally {
+            await admin.from("offers").delete().eq("id", offer!.id);
+        }
+    });
+});
+
+// And the rule itself, not the screen: redeem_offer() called as the
+// owner, which is what a determined person with the network tab would
+// do.
+test("the database refuses an owner's claim, not just the button", async () => {
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    const { data: offer, error } = await admin
+        .from("offers")
+        .insert({
+            business_id: state.businessId,
+            title: "M7 own offer, direct",
+            discount: "Free coffee",
+            description: "Yours to run, not to claim.",
+            terms: "Once per customer.",
+            kind: "freebie",
+            kind_item: "coffee",
+            availability: "Any time",
+            approval_status: "approved",
+        })
+        .select("id")
+        .single();
+
+    if (error) throw new Error(`offer: ${error.message}`);
+
+    try {
+        // Signed in as the owner, through the ordinary client.
+        const asOwner = createClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        );
+
+        const { error: signIn } = await asOwner.auth.signInWithPassword({
+            email: state.businessEmail,
+            password: TEST_PASSWORD,
+        });
+
+        expect(signIn, "the owner could sign in").toBeNull();
+
+        const { error: refused } = await asOwner.rpc("redeem_offer", {
+            requested_offer_id: offer!.id,
+        });
+
+        expect(refused, "the claim was refused").not.toBeNull();
+        expect(refused!.message).toMatch(/your own business/i);
+
+        const { count } = await admin
+            .from("offer_redemptions")
+            .select("id", { count: "exact", head: true })
+            .eq("offer_id", offer!.id);
+
+        expect(count ?? 0, "nothing was written").toBe(0);
+    } finally {
+        await admin.from("offers").delete().eq("id", offer!.id);
     }
 });
