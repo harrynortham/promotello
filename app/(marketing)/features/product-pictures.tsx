@@ -446,7 +446,7 @@ export function OfferPicture() {
                 letterSpacing: "2px",
               }}
             >
-              ODD 4F7K
+              FA01D95245
             </span>
             <span style={{ fontSize: "13px", color: "#2E2B26" }}>
               Staff scan it on their own phone
