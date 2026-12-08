@@ -11,6 +11,10 @@ import { pauseOffer, resumeOffer, runOfferAgain } from "./actions";
 // Each is a transition rather than a form, because the list re-reads
 // itself after: pausing moves an offer out of Live and into its own
 // state, and the tab counts above it change with it.
+//
+// outline, not onInk: these sit on the offer's cream card. onInk is
+// cream text on a transparent background, so "Pause" was cream on
+// cream -- there, clickable, and invisible (M1).
 
 export function PauseButton({ offerId, paused }: { offerId: string; paused: boolean }) {
     const router = useRouter();
@@ -19,7 +23,7 @@ export function PauseButton({ offerId, paused }: { offerId: string; paused: bool
     return (
         <Button size="sm"
             type="button"
-            variant="onInk"
+            variant="outline"
             disabled={busy}
             onClick={() =>
                 start(async () => {
@@ -40,7 +44,7 @@ export function RunAgainButton({ offerId }: { offerId: string }) {
     return (
         <Button
             type="button"
-            variant="onInk"
+            variant="outline"
             disabled={busy}
             size="sm"
             onClick={() =>

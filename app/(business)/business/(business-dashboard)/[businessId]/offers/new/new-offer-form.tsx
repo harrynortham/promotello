@@ -265,12 +265,17 @@ export default function NewOfferForm({
                             </Button>
                         </div>
 
+                        {/* outline, not onInk: this panel is a cream
+                            card, and onInk is cream text on a
+                            transparent background -- so both of these
+                            were invisible on the screen somebody lands
+                            on straight after publishing (M1). */}
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
                             <Button
                                 size="lg"
                                 render={<Link href={`/business/${businessId}/offers`} />}
                                 nativeButton={false}
-                                variant="onInk"
+                                variant="outline"
                             >
                                 See your offers
                             </Button>
@@ -278,7 +283,7 @@ export default function NewOfferForm({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="onInk"
+                                variant="outline"
                                 onClick={() => router.replace(pathname, { scroll: false })}
                             >
                                 Create another

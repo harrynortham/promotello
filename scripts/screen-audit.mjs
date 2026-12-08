@@ -116,7 +116,16 @@ async function measure(page) {
         }
 
         const faint = [];
-        for (const el of document.querySelectorAll("p, a, span, h1, h2, h3, label, li, td, th, div")) {
+        // button included: a button whose own text is the same colour
+        // as what it sits on is the worst version of this -- there,
+        // pressable, and invisible. "Pause" on the offers list was
+        // cream on cream, and so were both buttons on the screen
+        // somebody lands on after publishing (M1). Nothing measured
+        // them, because this list had every text element except the
+        // one people press.
+        for (const el of document.querySelectorAll(
+            "p, a, span, h1, h2, h3, label, li, td, th, div, button",
+        )) {
             if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
             if (!shown(el)) continue;
 
