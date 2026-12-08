@@ -273,3 +273,62 @@ test("the database refuses an owner's claim, not just the button", async () => {
         await admin.from("offers").delete().eq("id", offer!.id);
     }
 });
+
+// M9. Under a real shop's offer, "More food & drink near Bristol"
+// listed Scoop Theory, Tidewater Taproom and Forno Rosso -- places
+// that do not exist, with offers nobody can claim, badged Example, in
+// the one part of the page meant to send somebody somewhere.
+test("a real offer's page does not recommend invented ones", async ({ page }) => {
+    const { claimOfferSlug } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    // The seeded offer has no category, so the page draws no "more
+    // like this" at all and would pass this test without the fix. It
+    // borrows a sample business's category for the duration, which is
+    // exactly the collision the bug needs: a real offer sitting in a
+    // group the invented places are in.
+    const { data: sample } = await admin
+        .from("businesses")
+        .select("category_id")
+        .eq("is_sample", true)
+        .not("category_id", "is", null)
+        .limit(1)
+        .single();
+
+    const { data: before } = await admin
+        .from("offers")
+        .select("id, category_id")
+        .eq("slug", claimOfferSlug)
+        .single();
+
+    await admin
+        .from("offers")
+        .update({ category_id: sample!.category_id })
+        .eq("id", before!.id);
+
+    try {
+        await page.goto(`/offers/${claimOfferSlug}`);
+        await expect(page.getByText("A test offer for the claim flow.").first()).toBeVisible({
+            timeout: 20_000,
+        });
+
+        // There is something to recommend, or this proves nothing.
+        await expect(page.getByText(/^More /).first()).toBeVisible({ timeout: 20_000 });
+
+        // And none of it is invented.
+        for (const invented of ["Scoop Theory", "Tidewater Taproom", "Forno Rosso"]) {
+            await expect(page.getByText(invented), invented).toHaveCount(0);
+        }
+
+        // Nor badged as an example.
+        await expect(page.getByText("Example", { exact: true })).toHaveCount(0);
+    } finally {
+        await admin
+            .from("offers")
+            .update({ category_id: before!.category_id })
+            .eq("id", before!.id);
+    }
+});

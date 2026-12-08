@@ -318,7 +318,19 @@ async function OfferContent({ params }: OfferPageProps) {
             .filter(
                 (item) =>
                     item.business.id !== business.id &&
-                    topLevelFor(item.categoryId, groups)?.id === group.id,
+                    topLevelFor(item.categoryId, groups)?.id === group.id &&
+                    // A real offer's page does not recommend invented
+                    // ones. "More food & drink near Bristol" under a
+                    // real shop's offer listed Scoop Theory, Tidewater
+                    // Taproom and Forno Rosso -- places that do not
+                    // exist, with offers nobody can claim, badged
+                    // Example and sitting in the one place on the page
+                    // that is meant to send somebody somewhere (M9).
+                    //
+                    // The other way round is fine: an example offer's
+                    // page is already an example, so it may show its
+                    // own kind.
+                    (business.is_sample || !item.business.isSample),
             )
             .sort(
                 (a, b) =>
