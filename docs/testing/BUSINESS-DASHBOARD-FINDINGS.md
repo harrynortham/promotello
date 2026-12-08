@@ -244,3 +244,136 @@ Nothing was created: the flow was left at step 1.
 exactly two legitimate places, and the unit test allows both: `loyalty`
 as a reserved handle in `lib/reserved-handles.ts` so nobody can claim
 it, and one comment in `lib/plan-loss.ts` naming the old migration file.
+
+---
+
+# Run 3 — 8 December 2026, unattended
+
+Harry was out for an hour and asked for the whole script run, every
+field filled, findings logged and a plan. Onboarding was walked on a
+brand-new account (`walk-…@example.com`, business "Walk Test Cafe"), so
+nothing here leaned on the sample data.
+
+The full e2e suite ran first, for the first time with a Stripe listener
+up: **356 passed, 3 failed, 51 skipped, 13.1 minutes.**
+
+## Fixed, with the reason
+
+### 1. A lead could not have a preview built from it
+
+`/admin/sales/<id>/preview` said *"The lead still needs a town, an
+area"* for a lead whose town and area had just been typed. The page
+checked the lead's `city_id` and `area_id`; the postcode used to fill
+those in on save, and since the sorted-names work a lead is filed by
+its council and only when every name sorted there points at one town --
+which the nightly catch-up does, and the form does not.
+
+The action never needed them: it takes the postcode's own place name,
+because a lead has nobody to type a town. The page's own comment said
+it checked "the same list the action checks". It does now. **That drift
+was mine, from changing the action and not the page.**
+
+### 2. `filing-a-location` was deleting the seed's sorted "Bristol"
+
+Its `beforeEach` clears `town_names` for three councils so each test
+starts from nothing sorted -- right -- but it never put them back. So
+Bristol stayed unsorted, its nineteen businesses stayed unfiled,
+Bristol stopped being a town the site shows, and `seo.spec.ts` got a
+404 for the city listing's share image. It snapshots and restores now,
+businesses and all. Verified: Bristol is still shown after that spec
+runs.
+
+### 3. Two specs still expected the postcode to fill the town in
+
+`business-previews` (the admin lead form) and `setup-flow` (step 3).
+Missed when the form stopped guessing in step 4. Both type the town
+now.
+
+### 4. Writing your own first offer lost it
+
+The last step of setup passes a chosen starter as an index and a
+written offer as `?own=<the sentence>`. The page read
+`{ created, from, starter }` and never `own`. So a business wrote "Free
+test bun with any coffee", pressed "Put me on the street", and arrived
+at an empty form with their words in the address bar. Picking a starter
+worked, which is why the step looked fine.
+
+### 5. One stale secret stopped all 410 tests
+
+The listener guard threw. It warns now, prints the secret to paste, and
+says only `billing.spec.ts` is affected. A unit test also holds the
+forwarded event list to what `app/api/stripe/webhook/route.ts` switches
+on -- the list was written down twice and the route is the only one
+that decides.
+
+## Walked and passing
+
+**Registration and the business (9 of 9).** Errors under both fields
+when empty; the email one alone for `not-an-email`; the code screen;
+`000000` refused with "That code is wrong or has expired"; the real
+code signs in; "Carry on" empty gives "The business name needs at least
+2 characters." and "Choose a category."; the preview follows the name;
+"Something else" reveals its sub-choice.
+
+**The six setup steps, every field.**
+
+| what | result |
+| --- | --- |
+| a handle with spaces | "A link has no spaces. Use a hyphen instead." |
+| a taken handle | refused on pressing: "That handle is taken." No live check as you type. |
+| a postcode in the town box | "That looks like a postcode. Which town or city is it in?" |
+| their own name in the town box | "That's your business name. Which town or city are you in?" |
+| a real town | nothing said, which is right |
+| hours | all three patterns selectable: same every day, weekdays and weekends, each day on its own |
+| description, offer | both save; "Put me on the street" hands over to the offer form |
+| the offer | published: "Your offer is live. It's on your page now." |
+
+**The dashboard.** All 19 screens load on a Free business with sensible
+headings, nothing under 44px, no sideways scroll, no broken images, no
+"loyalty", no console errors.
+
+| ID | Result | What I saw |
+| --- | --- | --- |
+| 6.6 | Pass | Gated links go to `/billing` and `/pricing`. |
+| 9.1 | Pass | "The staff guide", "Who can do what", and a working "How it works". |
+| 9.3 | Pass | An invite to `staff+walk1@example.com` is listed as pending. |
+| 9.9 | Pass | Free, Pro, Growth; How you pay; Receipts; Questions about a payment? |
+| 9.10 | Pass | Monthly £24 and £39 become yearly £240 and £390 — ten months for twelve, so "2 months free" is literally true. |
+| 9.16 | Pass | Your sign-in, What we tell you about, Your handle, Take a break, Looking for something else? |
+| 9.17 | Pass | A taken handle: "That handle is taken." A free one saves. |
+| 9.19 | Pass | 0 and -1 both refused with "That has to be a whole number, one or more." and nothing stored; 5 saved, "Saved". |
+| 9.21 | Pass | "Keep it open" leaves it open. The confirm is **disabled until the business's name is typed exactly** — a wrong name keeps it off. Then it closes. |
+| 9.22 | Pass | "Open it again" reopens it. |
+| 9.11–9.13 | Pass, by the suite | Stripe Checkout will not render its form in a headless browser, so this could not be done by hand. `billing.spec.ts` covers it and its five tests passed with the listener up, including starting a founding trial and opening the portal. The app's half was confirmed here too: pressing "Start free trial" creates a `cs_test_…` session. |
+
+## Still to decide — not fixed, because each is a product call
+
+1. **Two "How it works" dialogs nobody can open.** `OffersHowItWorks`
+   and the stamp card's are exported and imported nowhere; `team/`'s is
+   wired and works. Either put them back on their pages or delete the
+   two components. *Recommendation: wire them up — the team one earns
+   its place, and 6.3 and the stamp-card row both expect them.*
+2. **"Share it" shares nothing.** It is a link to the public offer page.
+   *Recommendation: either copy the link and say so, or rename it
+   "See it" and leave the sharing to the browser.*
+3. **Multi-buy has no item field**, so the headline can only be "3 for
+   £15" and never "3 cocktails for £15". *Recommendation: add the item,
+   since every other kind has one.*
+4. **Set price reads "£15 beard trim"** — two labels rather than a
+   sentence. *Recommendation: "Beard trim for £15".*
+5. **The team invite leans on the browser.** The email field is
+   `type="email" required`, so an empty or malformed address is refused
+   by Chrome's own bubble rather than an `AlertFieldError` under the
+   field. It works, but it is the browser's words in the browser's
+   styling, and the README says data-entry forms use react-hook-form
+   with Zod. *Recommendation: move it onto the house pattern.*
+
+## Not run, and why
+
+- **5.2–5.4** the camera scanner and a real redemption code: needs a
+  customer on another profile claiming the offer first.
+- **Section 10** what a team member sees: needs the invite accepted
+  from the inbox in a second profile.
+- **7.2** "Find someone" and **7.3** the gated panels: the first needs
+  customers, the second a Free business on the Customers page, which
+  this account has but with nobody in it.
