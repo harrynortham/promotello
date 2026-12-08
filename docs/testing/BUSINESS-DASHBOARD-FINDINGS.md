@@ -133,3 +133,90 @@ script's paths were guesses.
 - The eight colour swatches all carry an accessible name (Lime, Coral,
   Sunshine, Mint, Bubblegum, Sky, Lilac, Tangerine).
 - No "loyalty" anywhere on the screens visited. No console errors.
+
+---
+
+# Run 2 — 8 December 2026
+
+Driven in a real Chrome over its debugging port, signed in as the
+sample owner on Harbour Grind. Every screen also measured for: buttons
+under 44px, text under 4.5:1 against its real composited background,
+"loyalty", broken images, sideways overflow.
+
+## Fixed during the run
+
+- **31 buttons under 44px on the My page tab**, none of them the Button
+  component: `page-editor.tsx` had its own `PILL` (42px), `GO` (42px)
+  and `NUDGE` (30 by 36) vocabulary. All on the component now, and the
+  buttons test was widened to read raw `<button>` elements, which it
+  never had. It then found "Mark as read" twice in the admin, three
+  pills in Take it back, and "Remove" on the page editor.
+- **`(optional)` beside Area on Business profile** was `text-brand-ink/60`
+  on the ink card: 1.10:1. The card now tells `LocationFields` it is
+  dark.
+- **"Sign out" in the account rail** was 23px tall.
+
+## Section 6 — Offers
+
+| ID | Result | What I saw |
+| --- | --- | --- |
+| 6.1 | Pass | Live (2), Coming up (0), Ended (0), Drafts (0). Each card: grabbed it / used it, Edit, Share it, Make a poster, Pause. |
+| 6.2 | Pass | Empty groups say so: "Nothing scheduled. An offer can wait for the day you want it." |
+| 6.3 | **Fail** | There is no "How offers work" anywhere on the page. |
+| 6.4 | Odd | "Share it" is a link to the public offer page. Nothing is shared and nothing is copied. |
+| 6.5 | Pass | "Make a poster" carries the offer: `/posters?for=<offer id>`. |
+| 6.8 | Pass | 0 and 101 are refused on submit with "Enter a percentage between 1 and 100." under the field. "abc" cannot be typed: the field is `type="number"`. 20 + pints gives "20% off pints". |
+| 6.9 | Pass | "£5 off cut and finish" — the leading article is dropped on purpose (`cleanItem`, so "Free a filter coffee" cannot happen). The script's expected wording is the stale half. |
+| 6.11 | Odd | "3 for £15". Multi-buy has no item field, so the item in the script's expectation cannot be entered. |
+| 6.12 | Odd | "£15 beard trim" — no connecting word. Reads like two labels rather than a sentence. |
+| 6.13 | Pass | "free pastry with any breakfast", and "free pastry" with the condition cleared. |
+| 6.14 | Pass | "3rd half price", the typed words. |
+
+### 6.3 — two "How it works" dialogs nobody can open
+
+`offers/how-it-works.tsx` exports `OffersHowItWorks` and **nothing
+imports it**. `stamp-card/how-it-works.tsx` is the same. `team/` is
+rendered by its page, so the pattern works where it is wired.
+
+Either they belong back on their pages or the two components should go.
+Harry's call.
+
+### Not a bug, worth writing down
+
+- **6.21** expects the small print to be optional. The field is labelled
+  "Terms and conditions **Required**" and the schema agrees, so the
+  script is the stale one.
+- `offer-fields.tsx:373` falls back to "Each customer can grab it once."
+  when the terms are empty, which validation makes unreachable. Dead
+  branch, not a bug.
+
+## Screens measured clean
+
+Business dashboard: Home, Offers, Used and stamped, Customers, Stamp
+card, On autopilot, How it's going, My page, Posters, Photos, Team,
+Billing, Settings, Address, Business profile.
+
+Customer dashboard: Dashboard, Offers, Stamp cards, Notifications.
+
+Account: Account, Profile, Notifications, Privacy, Security.
+
+## Two measurement traps, for whoever runs this next
+
+The audit was wrong twice before it was right, and both would have
+produced confident nonsense:
+
+1. **Hidden duplicates.** A dashboard draws its nav twice, once for the
+   rail and once for the phone. The hidden copy measured 1.14:1.
+   `checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })`
+   walks the ancestors; `display`/`visibility` on the element alone does
+   not.
+2. **Colours that are not sRGB, and backgrounds that are not opaque.**
+   Tailwind returns `oklab(… / 0.6)` for an alpha blend, so parsing
+   numbers out of the string gives oklab components read as RGB. And the
+   nearest background may itself be a 5% tint over something else. Paint
+   the whole stack onto a 1x1 canvas and read the pixel: the browser
+   does the conversion and the compositing. That turned 1.12:1 into
+   5.86:1 on the Team page.
+
+The lime full stop in "promotello." is exempt: a logotype is outside
+WCAG 1.4.3 and the brand colour is fixed.
