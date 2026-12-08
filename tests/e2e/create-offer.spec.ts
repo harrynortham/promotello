@@ -233,3 +233,51 @@ test("an offer for new customers only says so on its card", async ({ page }) => 
         await admin().from("offers").delete().eq("id", made!.id);
     }
 });
+
+// H2: "Save for later" used to send no request, show no message and
+// stay on the page, so Drafts stayed at zero. The publish path had an
+// invalid-callback that said what failed; the draft path called
+// handleSubmit with no second argument, so anything that failed
+// validation vanished.
+//
+// This is the case it was found in: a Free business that already has a
+// live offer, where saving a draft is the only thing the screen offers.
+test("a draft saves, and says so if it cannot", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // Enough to be a draft and nothing more: no small print, which is
+    // what H1 made optional, and no end date.
+    await page.getByRole("button", { name: "Percentage off", exact: true }).click();
+    await page.locator("#kindValue").fill("10");
+    await page.locator("#kindItem").fill("E2E draft coffee");
+
+    await page.getByRole("button", { name: /^Save for later$/ }).click();
+
+    // It says what happened, and says draft rather than live.
+    await expect(page.getByRole("heading", { name: "Saved for later" })).toBeVisible({
+        timeout: 20_000,
+    });
+    await expect(page.getByText(/in Drafts, where nobody can see it/)).toBeVisible();
+
+    // And it is a draft on the list, not a live offer.
+    await page.goto(`/business/${businessId}/offers`);
+    await expect(page.getByText(/Drafts \((?!0\))/)).toBeVisible({ timeout: 15_000 });
+});
+
+// And the other half: a failure is never silent.
+test("a headline too long says so under the field", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await page.getByRole("button", { name: "Something else", exact: true }).click();
+    await page.locator("#discount").fill("x".repeat(400));
+    await page.getByRole("button", { name: /^Save for later$/ }).click();
+    await page.waitForTimeout(1500);
+
+    await expect(page.getByText(/can be up to \d+ characters/)).toBeVisible({ timeout: 15_000 });
+});

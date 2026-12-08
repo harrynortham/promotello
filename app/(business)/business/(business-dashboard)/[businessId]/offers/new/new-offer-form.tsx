@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { FieldErrors } from "react-hook-form";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -73,7 +74,9 @@ export default function NewOfferForm({
     // enough that the copy underneath drifted back to the review
     // queue. If publishing ever goes behind review again, change the
     // words here as well as the branch.
-    const createdOffer = searchParams.get("created") === "live";
+    const created = searchParams.get("created");
+    const createdOffer = created === "live" || created === "draft";
+    const createdDraft = created === "draft";
 
     // The Free plan includes one poster. Once it is spent, "put it on a
     // poster" is advice they cannot take, so the step says what they have
@@ -195,7 +198,10 @@ export default function NewOfferForm({
         await announceNewOffer(inserted.id).catch(() => undefined);
 
         reset();
-        router.replace(`${pathname}?created=live`, { scroll: false });
+        // A draft is not live, so it does not say it is. Saving one
+        // used to land on "Your offer is live", which is the opposite
+        // of what just happened.
+        router.replace(`${pathname}?created=${saveAsDraft ? "draft" : "live"}`, { scroll: false });
     }
 
     if (createdOffer) {
@@ -208,18 +214,28 @@ export default function NewOfferForm({
                         </div>
 
                         <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            It&apos;s up
+                            {createdDraft ? "Saved" : "It's up"}
                         </p>
 
                         <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
-                            Your offer is live
+                            {createdDraft ? "Saved for later" : "Your offer is live"}
                         </h1>
 
                         <p className="mt-4 leading-7 text-brand-ink/65">
-                            It&apos;s on your page now, and anybody with your link can grab it
-                            {followers > 0
-                                ? ". Your followers have been emailed."
-                                : "."}
+                            {createdDraft ? (
+                                <>
+                                    It&apos;s in Drafts, where nobody can see it. Put it up when
+                                    you&apos;re ready.
+                                </>
+                            ) : (
+                                <>
+                                    It&apos;s on your page now, and anybody with your link can grab
+                                    it
+                                    {followers > 0
+                                        ? ". Your followers have been emailed."
+                                        : "."}
+                                </>
+                            )}
                         </p>
 
                         {/* The waiting is two lines of reassurance, not a
@@ -272,23 +288,28 @@ export default function NewOfferForm({
         );
     }
 
+    // Fields the editor draws complain under themselves. One it does not
+    // draw has nowhere to do that, so those are said out loud here --
+    // and something is always said, because a form that fails in
+    // silence is a form somebody presses twice and then leaves.
+    const sayWhatFailed = (fieldErrors: FieldErrors<OfferInput>) => {
+        const unseen = Object.entries(fieldErrors).find(
+            ([name, problem]) => !EDITOR_FIELDS.has(name) && problem?.message,
+        );
+
+        const message = unseen?.[1]?.message;
+
+        setErrorMessage(
+            typeof message === "string"
+                ? message
+                : "Something on this page needs fixing. The field will say what.",
+        );
+    };
+
     return (
         <div className="text-brand-paper">
             <div>
-                <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
-                        // Fields the editor draws complain under
-                        // themselves. One it does not draw has nowhere
-                        // to do that, and used to fail in silence -- so
-                        // only those are said out loud here, and only
-                        // when there is nothing else on screen to read.
-                        const unseen = Object.entries(fieldErrors).find(
-                            ([name, problem]) =>
-                                !EDITOR_FIELDS.has(name) && problem?.message,
-                        );
-
-                        const message = unseen?.[1]?.message;
-                        setErrorMessage(typeof message === "string" ? message : "");
-                    })} noValidate>
+                <form onSubmit={handleSubmit(onSubmit, sayWhatFailed)} noValidate>
                     <OfferEditorShell
                         title="Drop an offer"
                         intro="A reason to walk in today. It takes a minute."
@@ -297,7 +318,15 @@ export default function NewOfferForm({
                         canPublish={canPublish}
                         publishLabel="Put it live"
                         onSaveDraft={() =>
-                            void handleSubmit((values) => onSubmit(values, true))()
+                            // The same second argument as the publish
+                            // path above. Without it a draft that
+                            // failed validation went nowhere and said
+                            // nothing: no request, no message, and the
+                            // Drafts count stayed at zero.
+                            void handleSubmit(
+                                (values) => onSubmit(values, true),
+                                sayWhatFailed,
+                            )()
                         }
                         preview={{
                             kind: (draft.kind ?? "freebie") as OfferKind,
