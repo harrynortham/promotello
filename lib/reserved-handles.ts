@@ -21,27 +21,27 @@ const MARKETING_PAGES = [
   'waitlist', 'whypromotello',
 ];
 
-// Odd Sock Coffee: the shop in every screenshot on the marketing site,
-// on the demo dashboard and in the product pictures. No business holds
-// it, and a real one could have registered it -- during testing one
-// did, which is how this was found (M6).
+// The invented places the marketing site is built on: the shop in every
+// screenshot, on the demo dashboard and in the product pictures, and
+// the three sample businesses whose offers the site shows.
 //
-// Scoop Theory, Tidewater Taproom and Forno Rosso are deliberately NOT
-// here, though the brief asked for them. They are sample businesses
-// that already hold those handles, and the rule this list follows is
-// that a name is reserved before it is issued, never after: reserving
-// an issued handle breaks a live link, and "no handle in use would now
-// be blocked" in tests/unit/reserved-handles.test.ts fails on exactly
-// that. Nothing is lost by leaving them out, because a handle somebody
-// holds cannot be registered by anybody else -- being taken is the
-// protection.
+// Reserved so a real business cannot take a name the marketing points
+// at -- during testing oddsockcoffee was registered, which is how this
+// was found (M6).
 //
-// If those sample businesses are ever removed, their handles come free
-// and squattable. Add them here in the same commit that removes them,
-// not afterwards.
+// Three of these are held right now by the sample businesses
+// themselves, so reserving them would have refused those businesses
+// their own handles: the reserved check in set_business_handle() runs
+// before the "already yours" one. Rather than leave the hole open or
+// break three live pages, that order changed -- a business may always
+// keep a handle it already holds, reserved or not (20270528090000). So
+// the old rule, that a name is reserved before it is issued and never
+// after, now holds by construction instead of by omission.
 //
 // Normalised, because that is what the comparison uses.
-const DEMO_PLACES = ['oddsockcoffee'];
+const DEMO_PLACES = [
+  'oddsockcoffee', 'scooptheory', 'tidewatertaproom', 'fornorosso',
+];
 
 export const RESERVED_HANDLES: readonly string[] = [
   ...MARKETING_PAGES,

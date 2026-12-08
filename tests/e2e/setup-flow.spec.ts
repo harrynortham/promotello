@@ -490,3 +490,125 @@ test("the onboarding forms label their fields and say what is wrong", async ({ b
         if (businessId) await admin().from("businesses").delete().eq("id", businessId);
     }
 });
+
+// M6, revisited. The marketing site is built on four invented places,
+// so all four names are reserved -- and three of them are held by the
+// sample businesses whose offers that site shows. Blocking a name its
+// own holder uses is the thing the reserved list exists to avoid, so
+// set_business_handle() and handle_available() read who holds a handle
+// before they check the list (20270528090000).
+//
+// Tested here because checkHandle() takes a string and cannot know who
+// is asking.
+test("a business keeps a handle it holds, even once that name is reserved", async ({ browser }) => {
+    test.setTimeout(120_000);
+
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const stamp = Date.now();
+    let businessId: string | undefined;
+
+    try {
+        const { data: business, error } = await admin()
+            .from("businesses")
+            .insert({
+                name: `E2E Holds Reserved ${stamp}`,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+        expect(error, "could not seed the business").toBeNull();
+        businessId = business!.id;
+
+        await admin().from("business_members").insert({
+            business_id: businessId,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        // Give it one of the reserved names, the way the live sample
+        // businesses came to hold theirs: before the name was reserved.
+        const reserved = "scooptheory";
+
+        // The trigger has already given it one, and
+        // business_handles_one_current_idx allows a business only one
+        // current handle -- so the trigger's row goes before this one
+        // arrives. My first version inserted alongside it, the insert
+        // failed on that index, and the test then "proved" the
+        // exemption does not work on a business that held nothing.
+        await admin().from("business_handles").delete().eq("handle", reserved);
+        await admin().from("business_handles").delete().eq("business_id", businessId);
+
+        const { error: gave } = await admin()
+            .from("business_handles")
+            .insert({ handle: reserved, business_id: businessId, is_current: true });
+
+        expect(gave, "the business holds the reserved handle").toBeNull();
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        await page.goto(`/business/setup/${businessId}?step=handle`);
+        await expect(page.locator("#handle")).toBeVisible({ timeout: 20_000 });
+
+        // Their own reserved handle reads as theirs, not as refused.
+        await page.locator("#handle").fill(reserved);
+        await expect(page.getByText(/That link is reserved/)).toHaveCount(0, { timeout: 20_000 });
+        await expect(page.getByText("It's yours")).toBeVisible({ timeout: 20_000 });
+
+        // And saving it is allowed.
+        await page.getByRole("button", { name: "Carry on" }).click();
+
+        await expect
+            .poll(
+                async () =>
+                    (
+                        await admin()
+                            .from("business_handles")
+                            .select("handle")
+                            .eq("business_id", businessId!)
+                            .eq("handle", reserved)
+                            .maybeSingle()
+                    ).data?.handle ?? null,
+                { timeout: 30_000 },
+            )
+            .toBe(reserved);
+
+        // Somebody else still cannot have it.
+        const { data: other } = await admin()
+            .from("businesses")
+            .insert({
+                name: `E2E Wants Reserved ${stamp}`,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+
+        await admin().from("business_members").insert({
+            business_id: other!.id,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        try {
+            await page.goto(`/business/setup/${other!.id}?step=handle`);
+            await expect(page.locator("#handle")).toBeVisible({ timeout: 20_000 });
+
+            await page.locator("#handle").fill(reserved);
+            await expect(page.getByText(/That link is (reserved|taken)/)).toBeVisible({
+                timeout: 20_000,
+            });
+        } finally {
+            await admin().from("businesses").delete().eq("id", other!.id);
+        }
+
+        await page.close();
+    } finally {
+        if (businessId) {
+            await admin().from("business_handles").delete().eq("business_id", businessId);
+            await admin().from("businesses").delete().eq("id", businessId);
+        }
+    }
+});
