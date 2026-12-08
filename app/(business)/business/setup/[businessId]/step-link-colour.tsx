@@ -134,6 +134,7 @@ export function LinkAndColourStep({
 
             <Field
                 label="Your link"
+                htmlFor="handle"
                 hint="Hard to change once it's on a poster, so pick one you like."
                 error={problem ?? taken ?? dropped ?? undefined}
             >
@@ -148,17 +149,39 @@ export function LinkAndColourStep({
 
                         setValue(clean);
 
-                        // Said once it has happened, and left there.
-                        // Clearing it on the next keystroke meant the
-                        // space vanished and so did the reason.
-                        const note = / /.test(typed)
-                            ? "A link has no spaces. Use a hyphen instead."
-                            : clean !== typed.toLowerCase().replace(/^@/, "")
-                                ? "A link is letters, numbers and hyphens only."
-                                : null;
+                        // One message per rule, so it says what is
+                        // actually wrong. A 60-character name used to
+                        // report "A link has no spaces" -- the first
+                        // branch of a chain, not the thing that
+                        // happened -- and length had no message at all
+                        // (M12).
+                        //
+                        // Checked longest-first, because a long name
+                        // typed with spaces hits both and the length is
+                        // the one they have to act on.
+                        const note =
+                            clean.length > 30
+                                ? "A link is up to 30 characters. Shorten it a little."
+                                : / /.test(typed)
+                                    ? "A link has no spaces. Use a hyphen instead."
+                                    : clean !== typed.toLowerCase().replace(/^@/, "")
+                                        ? "A link is letters, numbers and hyphens only."
+                                        : clean.length > 0 && clean.length < 3
+                                            ? "A link is at least 3 characters."
+                                            : null;
 
-                        if (note) setDropped(note);
-                        else if (!clean) setDropped(null);
+                        // Cleared the moment it stops being true. It
+                        // used to clear only when the box was emptied,
+                        // so "A link has no spaces" sat under a link
+                        // with no spaces in it until they deleted the
+                        // lot.
+                        //
+                        // What it was written to avoid still holds: the
+                        // note for a character that was dropped is set
+                        // on the keystroke that dropped it, and the
+                        // next keystroke is what clears it -- which is
+                        // right, because by then the box has moved on.
+                        setDropped(note);
                     }}
                     className="px-0"
                     autoCapitalize="none"

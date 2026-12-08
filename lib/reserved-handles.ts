@@ -106,7 +106,31 @@ const reserved = new Set(RESERVED_HANDLES.map(squash));
 const review = new Set(REVIEW_HANDLES.map(squash));
 
 export function normaliseHandle(raw: string): string {
-  return raw.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9-]+/g, '');
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, '')
+    // Accents become their plain letters before anything is thrown
+    // away. Stripping first ate them: "QA Test Café & Co" suggested
+    // qatestcafco, with the e missing from the middle of a word,
+    // offered to the business as its own link (M12).
+    //
+    // NFD splits a letter from its mark, and the mark is what goes.
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    // The ones no mark can reach: a slashed o, a thorn, a ligature.
+    // Short, because every addition is a guess about a name we have
+    // not seen, and the fallback is already safe -- an unmapped letter
+    // is dropped, as it always was.
+    .replace(/ı/g, 'i')
+    .replace(/ø/g, 'o')
+    .replace(/æ/g, 'ae')
+    .replace(/œ/g, 'oe')
+    .replace(/ß/g, 'ss')
+    .replace(/đ|ð/g, 'd')
+    .replace(/ł/g, 'l')
+    .replace(/þ/g, 'th')
+    .replace(/[^a-z0-9-]+/g, '');
 }
 
 export type HandleCheck =

@@ -423,3 +423,70 @@ test("a handle changed during setup is released, not kept forever", async ({ bro
         if (businessId) await admin().from("businesses").delete().eq("id", businessId);
     }
 });
+
+// M12. Three things on the onboarding forms.
+test("the onboarding forms label their fields and say what is wrong", async ({ browser }) => {
+    test.setTimeout(120_000);
+
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const stamp = Date.now();
+    let businessId: string | undefined;
+
+    try {
+        const { data: business, error } = await admin()
+            .from("businesses")
+            .insert({
+                name: `E2E Form Rules ${stamp}`,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+        expect(error, "could not seed the business").toBeNull();
+        businessId = business!.id;
+
+        await admin().from("business_members").insert({
+            business_id: businessId,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        // The label is tied to its input, so getByLabel finds it --
+        // which is the same thing a screen reader needs. It was a
+        // <span>, so neither could.
+        await page.goto(`/business/setup/${businessId}?step=name`);
+        await expect(page.getByLabel("Business name")).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByLabel("Business name")).toHaveValue(`E2E Form Rules ${stamp}`);
+
+        await page.goto(`/business/setup/${businessId}?step=handle`);
+        await expect(page.getByLabel("Your link")).toBeVisible({ timeout: 20_000 });
+
+        const link = page.getByLabel("Your link");
+
+        // Each rule says its own thing. A long one used to report "A
+        // link has no spaces", the first branch of a chain rather than
+        // what happened.
+        await link.fill("a".repeat(40));
+        await expect(page.getByText(/up to 30 characters/)).toBeVisible();
+
+        await link.fill("ab");
+        await expect(page.getByText(/at least 3 characters/)).toBeVisible();
+
+        // And a message clears when it stops being true, rather than
+        // sitting there until the box is emptied.
+        await link.fill("odd sock");
+        await expect(page.getByText(/no spaces/)).toBeVisible();
+
+        await link.fill(`e2e-fine-${stamp}`);
+        await expect(page.getByText(/no spaces/)).toHaveCount(0);
+        await expect(page.getByText(/up to 30 characters/)).toHaveCount(0);
+        await expect(page.getByText(/at least 3 characters/)).toHaveCount(0);
+
+        await page.close();
+    } finally {
+        if (businessId) await admin().from("businesses").delete().eq("id", businessId);
+    }
+});

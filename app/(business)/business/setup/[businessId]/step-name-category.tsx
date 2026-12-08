@@ -119,7 +119,7 @@ export function NameAndCategoryStep({
                 </Alert>
             )}
 
-            <Field label="Business name" error={errors.businessName?.message}>
+            <Field label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
                 <TextInput
                     id="businessName"
                     maxLength={160}

@@ -20,23 +20,39 @@ export function StepHeading({ title, blurb }: { title: string; blurb?: string })
 
 export function Field({
     label,
+    htmlFor,
     hint,
     optional = false,
     error,
     children,
 }: {
     label: string;
+    // The input this labels. Without it the label was a <span>, so
+    // nothing tied the words to the box: a screen reader read an
+    // unlabelled text field, tapping the words did not focus it, and
+    // getByLabel could not find it either -- which is how the tests
+    // missed it (M12).
+    htmlFor?: string;
     hint?: string;
     optional?: boolean;
     error?: string;
     children: React.ReactNode;
 }) {
+    // A real label where there is something to point at, and the same
+    // words either way. Not every Field wraps a single control -- the
+    // day pills and the colour swatches are groups, and a label
+    // pointing at one of several is worse than none.
+    const Words = htmlFor ? "label" : "span";
+
     return (
         <div className="flex flex-col gap-2">
-            <span className="text-[14px] font-semibold">
+            <Words
+                className="text-[14px] font-semibold"
+                {...(htmlFor ? { htmlFor } : {})}
+            >
                 {label}
                 {optional && <span className="ml-1.5 font-normal text-[#A8A39A]">(optional)</span>}
-            </span>
+            </Words>
 
             {/* The same error colour as the message under it, and as
                 every other field on the site: a field that failed
