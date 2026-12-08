@@ -16,6 +16,7 @@ import {
     type OfferInput,
     type OfferValues,
 } from "@/components/offer-fields";
+import { weWroteIt } from "@/lib/offer-schema";
 import { OfferEditorShell } from "@/components/offer-editor-shell";
 import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
 import type { OfferKind } from "@/lib/offer-kinds";
@@ -52,7 +53,9 @@ type Offer = {
     kind_value: number | null;
     kind_quantity: number | null;
     kind_item: string | null;
+    kind_condition: string | null;
     description: string;
+    description_generated: boolean | null;
     availability: string;
     available_days: number[] | null;
     available_from: string | null;
@@ -122,7 +125,9 @@ export default function EditOfferForm({
             kind_value,
             kind_quantity,
             kind_item,
+            kind_condition,
             description,
+            description_generated,
             availability,
             available_days,
             available_from,
@@ -177,8 +182,21 @@ export default function EditOfferForm({
                     kindValue: kindOf.kind_value === null ? "" : String(kindOf.kind_value),
                     kindQuantity: kindOf.kind_quantity === null ? "" : String(kindOf.kind_quantity),
                     kindItem: kindOf.kind_item ?? "",
+                    // "When they buy". It was in neither the type nor
+                    // the select, so Edit opened with it empty and
+                    // saving without noticing changed the offer: a free
+                    // cookie with any latte became a free cookie (H7).
+                    kindCondition: kindOf.kind_condition ?? "",
                     discount: kindOf.kind === "other" ? loaded.discount : "",
-                    description: loaded.description,
+                    // Blank when we wrote it, so offerRow writes it
+                    // again from the parts as they are now. Carrying
+                    // the old sentence back in made it count as theirs
+                    // and froze it: the headline changed to "Free
+                    // cookie or brownie with any latte" and the poster,
+                    // the public page and the staff redeem screen all
+                    // still said "free cookie with any latte". Staff
+                    // and customer reading two different deals.
+                    description: weWroteIt(loaded) ? "" : loaded.description,
                     // No `when` at all. It answered the old "When can it
                     // be used?" radio, which the editor (mockup 57) does
                     // not have, and availabilityParts() throws the days

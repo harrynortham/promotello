@@ -330,6 +330,10 @@ export function offerRow(values: OfferValues) {
                 availability: parts,
                 expiresAt: values.expiresAt,
             }),
+        // Which of those two it was. Edit reads it to decide whether to
+        // write the sentence again from the parts as they now are, or
+        // leave words a business chose alone (H7, 20270521090000).
+        description_generated: !values.description?.trim(),
         // Built, never typed, so every card says it the same way.
         availability: availabilityLine(parts),
         available_days: parts.days,
@@ -370,4 +374,60 @@ export async function uploadOfferImage(supabase: SupabaseClient, businessId: str
     if (error) return { error: error.message };
 
     return { url: supabase.storage.from("offer-images").getPublicUrl(path).data.publicUrl };
+}
+
+// Whether the description on an offer is one we wrote (H7).
+//
+// The editor's Description box is optional: left empty, offerRow writes
+// the offer as a sentence instead, so the card is never bare. Edit then
+// loaded that sentence back into the box, which made it theirs -- and
+// from that moment it was frozen. Change the headline and the poster's
+// line, the public page's "About this offer" and the staff redeem
+// screen's "WHAT THEY GET" all kept the old deal, so the customer and
+// the person serving them were reading two different offers.
+//
+// description_generated records it from now on (20270521090000). Rows
+// written before that column have it false, so they are also checked
+// the only other way there is: an offer whose stored description is
+// exactly the sentence its own columns produce was not typed by
+// anybody. A business that typed that sentence word for word is
+// indistinguishable, and nothing is lost if we rewrite it to itself.
+export function weWroteIt(offer: {
+    description: string;
+    description_generated?: boolean | null;
+    kind: string;
+    kind_value: number | null;
+    kind_quantity: number | null;
+    kind_item: string | null;
+    kind_condition: string | null;
+    available_days: number[] | null;
+    available_from: string | null;
+    available_until: string | null;
+    audience: string;
+    expires_at: string | null;
+}) {
+    if (offer.description_generated) return true;
+    if (!offer.description.trim()) return true;
+
+    const parts = availabilityParts({
+        availableDays: offer.available_days ?? [],
+        availableFrom: (offer.available_from ?? "").slice(0, 5),
+        availableUntil: (offer.available_until ?? "").slice(0, 5),
+        audience: offer.audience === "new_customers" ? "new_customers" : "everyone",
+    });
+
+    const ours = offerInOneSentence({
+        headline: kindParts({
+            kind: offer.kind,
+            kindValue: offer.kind_value === null ? "" : String(offer.kind_value),
+            kindQuantity: offer.kind_quantity === null ? "" : String(offer.kind_quantity),
+            kindItem: offer.kind_item ?? "",
+            kindCondition: offer.kind_condition ?? "",
+            discount: offer.description,
+        }),
+        availability: parts,
+        expiresAt: offer.expires_at,
+    });
+
+    return offer.description.trim() === ours.trim();
 }

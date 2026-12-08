@@ -281,3 +281,102 @@ test("a headline too long says so under the field", async ({ page }) => {
 
     await expect(page.getByText(/can be up to \d+ characters/)).toBeVisible({ timeout: 15_000 });
 });
+
+// H7. "Something free, a cookie, when they buy any latte" reopened in
+// Edit with "When they buy" empty -- the column was in neither the
+// form's type nor its select -- so pressing Save changed the offer
+// without saying so. And the description, which we write when the box
+// is left empty, was carried back in as if they had typed it: edit the
+// headline and the poster's line, the public page and the staff redeem
+// screen all kept the old deal.
+test("an offer opened in Edit and saved unchanged is unchanged", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Something free", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // The offer from the brief, condition and all. No description, so
+    // we write it.
+    await page.getByRole("button", { name: "Something free", exact: true }).click();
+    await page.locator("#kindItem").fill("E2E round trip cookie");
+    await page.locator("#kindCondition").fill("any latte");
+    await page.locator("#expiresAt").fill("2030-12-31");
+    await putItLive(page).click();
+
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: made } = await admin
+        .from("offers")
+        .select("id, kind_item, kind_condition, discount, description, description_generated")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E round trip cookie")
+        .single();
+
+    expect(made!.kind_condition, "the condition is stored").toBe("any latte");
+    expect(made!.description_generated, "we wrote the description").toBe(true);
+    expect(made!.description).toContain("any latte");
+
+    try {
+        await page.goto(`/business/${businessId}/offers/${made!.id}/edit`);
+
+        // It opens with the condition in the box, which is the bug.
+        await expect(page.locator("#kindCondition")).toHaveValue("any latte", { timeout: 20_000 });
+
+        await page.getByRole("button", { name: "Save changes" }).click();
+
+        // A save sends them back to the list.
+        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers$`), {
+            timeout: 20_000,
+        });
+
+        const { data: after } = await admin
+            .from("offers")
+            .select("kind_condition, discount, description, description_generated, kind_item")
+            .eq("id", made!.id)
+            .single();
+
+        // Saving without touching anything changes nothing.
+        expect(after!.kind_condition, "the condition survived").toBe("any latte");
+        expect(after!.kind_item).toBe(made!.kind_item);
+        expect(after!.discount, "the headline survived").toBe(made!.discount);
+        expect(after!.description, "the description survived").toBe(made!.description);
+        expect(after!.description_generated, "still ours to rewrite").toBe(true);
+
+        // And the half that was stale: change the offer and the
+        // description we wrote follows it, so the poster's line, the
+        // public page and the staff redeem screen cannot disagree with
+        // the headline above them.
+        await page.goto(`/business/${businessId}/offers/${made!.id}/edit`);
+        await expect(page.locator("#kindItem")).toHaveValue("E2E round trip cookie", {
+            timeout: 20_000,
+        });
+
+        await page.locator("#kindItem").fill("E2E round trip brownie");
+        await page.getByRole("button", { name: "Save changes" }).click();
+        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers$`), {
+            timeout: 20_000,
+        });
+
+        const { data: moved } = await admin
+            .from("offers")
+            .select("discount, description, description_generated")
+            .eq("id", made!.id)
+            .single();
+
+        expect(moved!.discount, "the headline moved").toContain("brownie");
+        expect(moved!.description, "and the description with it").toContain("brownie");
+        expect(moved!.description, "nothing of the old deal is left").not.toContain("cookie");
+        expect(moved!.description, "the condition is still in it").toContain("any latte");
+        expect(moved!.description_generated).toBe(true);
+    } finally {
+        await admin.from("offers").delete().eq("id", made!.id);
+    }
+});
