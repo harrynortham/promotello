@@ -81,3 +81,20 @@ test("no screen shows a database message as it came", () => {
         `these put a database message on screen; pass it through whatWentWrong() instead:\n${raw.join("\n")}`,
     );
 });
+
+// M9. Invented places are not listed on a customer-facing page. The
+// rule lives in lib/listings.ts, which is what the homepage, /offers,
+// /businesses, /explore, the area pages, the category pages, the
+// customer dashboard and the "more like this" under an offer all read,
+// so one exclusion covers every one of them.
+test("the listings exclude invented places", async () => {
+    const source = fs.readFileSync("lib/listings.ts", "utf8");
+
+    // The offers listing filters in the query, because the join makes
+    // it possible.
+    assert.match(source, /\.eq\("businesses\.is_sample", false\)/);
+
+    // The businesses listing filters after, beside the closed and
+    // not-approved checks it already made.
+    assert.match(source, /&& !row\.is_sample/);
+});

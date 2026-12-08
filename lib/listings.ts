@@ -64,6 +64,19 @@ export async function getLiveOffers(cityId?: string): Promise<ListingOffer[]> {
                 )
             `,
         )
+        // Invented places never appear in a customer-facing list.
+        //
+        // The sample businesses exist to populate the site before
+        // launch, and until now every listing showed their offers with
+        // an "Example" badge -- the homepage, /offers, /explore,
+        // /categories, the customer dashboard and the "more like this"
+        // under a real offer. A customer cannot tell a badge from a
+        // business, and nothing on those cards can be claimed (M9).
+        //
+        // Their own pages still answer, badged, because the marketing
+        // screenshots link to them. They are simply not listed, which
+        // is the same rule a closed business already follows.
+        .eq("businesses.is_sample", false)
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -146,6 +159,14 @@ export async function getPublicBusinesses(cityId?: string): Promise<ListingBusin
             (row) =>
                 !row.closed_at
                 && row.approval_status === "approved"
+                // And not an invented one. The sample businesses are
+                // here to populate the site before launch, and they
+                // were listed everywhere a real business is, badged
+                // "Example" -- which a customer cannot tell from a
+                // business, on a card whose offers cannot be claimed
+                // (M9). Their own pages still answer, as an unclaimed
+                // page does; they are simply not listed.
+                && !row.is_sample
                 && inCity(row.business_locations, cityId),
         )
         .map((row) => {
