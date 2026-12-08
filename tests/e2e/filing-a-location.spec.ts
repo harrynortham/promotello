@@ -196,28 +196,6 @@ test.describe("filing a location", () => {
         seeded = data ?? [];
     });
 
-    test.afterAll(async () => {
-        const client = admin();
-
-        await client
-            .from("town_names")
-            .delete()
-            .in("district_code", [BRISTOL, SOUTH_GLOS, SURREY]);
-
-        if (seeded.length > 0) {
-            await client.from("town_names").insert(seeded);
-
-            // And the businesses that name follows.
-            for (const row of seeded as { country: string; name_key: string; district_code: string }[]) {
-                await client.rpc("refile_for_town_name", {
-                    in_country: row.country,
-                    in_name_key: row.name_key,
-                    in_district_code: row.district_code,
-                });
-            }
-        }
-    });
-
     test.beforeEach(async () => {
         await admin()
             .from("town_names")
@@ -232,6 +210,24 @@ test.describe("filing a location", () => {
         await client.from("postcode_lookups").delete().eq("postcode", "KT6 4AA");
 
         for (const id of made) await client.from("cities").delete().eq("id", id);
+
+        // And the seed's own rows back, with the businesses they file.
+        // This is the same hook as the delete above on purpose: two
+        // afterAll hooks run in the reverse order they were written, so
+        // a restore in its own hook was undone by the delete in this
+        // one -- which is how Bristol came out of the run unsorted
+        // twice.
+        if (seeded.length > 0) {
+            await client.from("town_names").insert(seeded);
+
+            for (const row of seeded as { country: string; name_key: string; district_code: string }[]) {
+                await client.rpc("refile_for_town_name", {
+                    in_country: row.country,
+                    in_name_key: row.name_key,
+                    in_district_code: row.district_code,
+                });
+            }
+        }
     });
 
     test("a name nobody has sorted leaves the business unsorted, with its own words", async () => {
