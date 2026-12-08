@@ -412,3 +412,42 @@ Give Harry:
 3. Every console error, with the screen it came from.
 4. What test data was left behind (businesses, offers, posters, team
    invites) so it can be cleared, or `npm run db:reset` run.
+
+---
+
+## Before you start: run the screen audit
+
+`npm run audit:screens` walks all 25 screens signed in as the sample
+owner and measures what a person cannot reliably eyeball:
+
+- a button under 44px
+- text under 4.5:1 against its real composited background
+- the word this project does not use
+- a broken image
+- a screen that scrolls sideways
+
+It exits non-zero if anything is wrong, so it belongs in front of a
+launch rather than in somebody's memory. `AUDIT_WATCH=1` shows the
+browser; `AUDIT_APP`, `AUDIT_INBOX` and `AUDIT_OWNER` point it
+elsewhere.
+
+Do that first. It takes a minute and clears the whole class of finding
+that run 2 spent most of its time on, which leaves this script for the
+things only a person can judge: whether the words are right, whether
+the thing it did was the thing you wanted, and whether you would know
+what to do next.
+
+Two things it is deliberately built around, because both produced
+confident nonsense first time:
+
+1. A dashboard draws its nav twice, for the rail and for the phone. The
+   hidden copy measures 1.14:1 unless `checkVisibility` is asked about
+   the ancestors.
+2. Tailwind reports `oklab(... / 0.6)` for an alpha blend, and the
+   nearest background may be a 5% tint over something else. Painting the
+   stack onto a 1x1 canvas and reading the pixel lets the browser do the
+   conversion and the compositing; parsing the string does not.
+
+It skips tabs, chips and switches on the 44px check, because
+`docs/restyle/DESIGN.md` allow-lists them -- an audit that reports a
+known exception every run teaches people to ignore it.
