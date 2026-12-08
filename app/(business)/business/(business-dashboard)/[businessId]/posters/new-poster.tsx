@@ -287,14 +287,19 @@ export function NewPoster({
                         <PosterPreview
                             base={preview}
                             offer={
-                                target === "offer"
-                                    ? offerWords[offerId] ?? null
-                                    : target === "stamp_card" && card
-                                        ? { discount: suggested.headline, description: null }
-                                        : null
+                                // Only a real offer. A stamp card used
+                                // to be passed as one so its headline
+                                // reached the sheet, which is why the
+                                // preview and the print disagreed --
+                                // the print page had no such fake and
+                                // fell through to "See what's on at
+                                // <place>". Both now hand the poster
+                                // the same headlineFallback (M5).
+                                target === "offer" ? offerWords[offerId] ?? null : null
                             }
                             card={target === "stamp_card" ? previewCard : null}
                             eyebrowFallback={suggested.eyebrow}
+                            headlineFallback={suggested.headline}
                             layout={chosenLayout}
                             colour={colour}
                             eyebrow={eyebrow}

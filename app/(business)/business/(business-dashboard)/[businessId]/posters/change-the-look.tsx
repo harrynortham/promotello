@@ -136,6 +136,7 @@ export function ChangeTheLook({
                     offer={previewOffer}
                     card={previewCard}
                     eyebrowFallback={suggested?.eyebrow ?? ""}
+                    headlineFallback={suggested?.headline ?? ""}
                     layout={layout}
                     colour={colour}
                     eyebrow={eyebrow}
