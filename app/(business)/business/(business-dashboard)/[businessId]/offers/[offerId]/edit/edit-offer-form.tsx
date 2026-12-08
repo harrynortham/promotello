@@ -279,14 +279,26 @@ export default function EditOfferForm({
         // words and leave the old ones in front of customers until
         // somebody here answered, which could be a day with a
         // shop's offer saying the wrong thing.
-        const { error } = await supabase
+        const { data: saved, error } = await supabase
             .from("offers")
             .update(row)
             .eq("id", offerId)
-            .eq("business_id", businessId);
+            .eq("business_id", businessId)
+            // .select() so a refusal is visible. RLS does not error on
+            // an update it will not allow -- it changes no rows and
+            // reports success, and this form then redirected to the
+            // list as though the save had happened. A member of the
+            // team could edit an offer, press Save changes, and be
+            // shown their unchanged offer back (M8).
+            .select("id");
 
         if (error) {
             setErrorMessage(whatWentWrong(error, "saving an offer"));
+            return;
+        }
+
+        if (!saved?.length) {
+            setErrorMessage("Your role can't change offers. Ask whoever owns the page.");
             return;
         }
 

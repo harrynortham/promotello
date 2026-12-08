@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { requireManager } from "@/lib/manager-only";
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -17,6 +19,18 @@ async function EditOfferContent({ params }: PageProps) {
     await connection();
 
     const { businessId, offerId } = await params;
+    const supabase = await createClient();
+
+    // A member could open this by address and press Save changes, which
+    // RLS refused and the form then reported as a success -- it
+    // redirected to the list as though it had worked (M8).
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) redirect("/login");
+
+    await requireManager(supabase, businessId, user.id);
     const tier = await businessTier(await createClient(), businessId).catch(() => "free");
 
     return (

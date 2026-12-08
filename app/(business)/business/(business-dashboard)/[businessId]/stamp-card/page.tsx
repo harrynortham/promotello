@@ -1,3 +1,4 @@
+import { requireManager } from "@/lib/manager-only";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -151,6 +152,11 @@ async function StampCardContent({ params, searchParams }: PageProps) {
     if (!membership) {
         notFound();
     }
+
+    // A member of the team has Home and "Used and stamped" and nothing
+    // else (docs/ACCOUNT-MENU.md). The rail draws none of this, but the
+    // address worked, and RLS then refused every write in silence (M8).
+    await requireManager(supabase, businessId, user.id);
 
     const canManage = ["owner", "admin"].includes(membership.role);
 

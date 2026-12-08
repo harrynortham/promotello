@@ -1,3 +1,4 @@
+import { requireManager } from "@/lib/manager-only";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -281,6 +282,11 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
     // Per message, not per page: they are not all on the same plan, so
     // one gate for the lot would either hide a Pro feature from a Pro
     // business or hand Growth's away.
+    // A member of the team has Home and "Used and stamped" and nothing
+    // else (docs/ACCOUNT-MENU.md). The rail draws none of this, but the
+    // address worked, and RLS then refused every write in silence (M8).
+    await requireManager(supabase, businessId, user.id);
+
     const inCharge = ["owner", "admin"].includes(membership.role);
     const allows = (kind: AutomationKind) =>
         inCharge &&
