@@ -451,3 +451,35 @@ confident nonsense first time:
 It skips tabs, chips and switches on the 44px check, because
 `docs/restyle/DESIGN.md` allow-lists them -- an audit that reports a
 known exception every run teaches people to ignore it.
+
+## If you drive the browser from a script, close it in a `finally`
+
+Run 3 ended with a suite that took 45 minutes and failed five tests,
+none of them real. The cause was eighteen orphaned `headless_shell`
+processes: the walk scripts were written as
+
+```js
+const browser = await chromium.launch();
+// … steps, any of which may throw …
+await browser.close();
+```
+
+and several threw a `TimeoutError` on a selector that had moved. Each
+one left its browser running. The suite runs a single worker, so
+seventeen extra browsers took the machine's load average to 29 and the
+suite slowed to a third of its pace; `page.goto` then timed out in
+`admin-overview` and four other specs, which looks exactly like a bug
+and is not one.
+
+So: `try { … } finally { await browser.close(); }`, and before trusting
+a suite's numbers, check
+
+```bash
+pgrep -f headless_shell | wc -l     # should be 0 before you start
+uptime                              # load should be single digits
+```
+
+A stopped run also skips its teardown, so its users and businesses stay
+behind and the next run inherits them. Clearing the orphans and the
+leftovers took the same suite from 5 failed in 45 minutes to **359
+passed, 0 failed, in 8.1 minutes** -- faster than the baseline.
