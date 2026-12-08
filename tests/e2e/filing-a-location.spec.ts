@@ -177,6 +177,47 @@ test.describe("filing a location", () => {
     // Each test sorts its own names in the same three councils, so it
     // starts from nothing sorted. Without this, a test that means "no
     // one has sorted this yet" inherits the one before it.
+    // The seed sorts "Bristol" so the sample businesses are filed and
+    // Bristol is a town the site shows. Clearing the slate below takes
+    // that with it, and a spec that leaves the database different from
+    // how it found it breaks the specs after it: with Bristol unsorted
+    // its businesses are unfiled, Bristol stops being a shown city,
+    // and seo.spec.ts gets a 404 for the city listing's share image.
+    //
+    // So the rows are kept and put back.
+    let seeded: Record<string, unknown>[] = [];
+
+    test.beforeAll(async () => {
+        const { data } = await admin()
+            .from("town_names")
+            .select("*")
+            .in("district_code", [BRISTOL, SOUTH_GLOS, SURREY]);
+
+        seeded = data ?? [];
+    });
+
+    test.afterAll(async () => {
+        const client = admin();
+
+        await client
+            .from("town_names")
+            .delete()
+            .in("district_code", [BRISTOL, SOUTH_GLOS, SURREY]);
+
+        if (seeded.length > 0) {
+            await client.from("town_names").insert(seeded);
+
+            // And the businesses that name follows.
+            for (const row of seeded as { country: string; name_key: string; district_code: string }[]) {
+                await client.rpc("refile_for_town_name", {
+                    in_country: row.country,
+                    in_name_key: row.name_key,
+                    in_district_code: row.district_code,
+                });
+            }
+        }
+    });
+
     test.beforeEach(async () => {
         await admin()
             .from("town_names")
