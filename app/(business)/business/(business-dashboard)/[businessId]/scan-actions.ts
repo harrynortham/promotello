@@ -35,6 +35,10 @@ export type FoundCard = {
     full: boolean;
     finished: boolean;
     ownCard: boolean;
+    // When the last stamp went on. The guard in add_stamp_to_card()
+    // refuses another within ten minutes of it, so the screen can say
+    // so before anybody presses a button that will fail (M3).
+    lastStampedAt: string | null;
 };
 
 export type LookUp =
@@ -72,6 +76,7 @@ type CardRow = {
     customer_name: string | null;
     card_finished: boolean;
     is_own_card: boolean;
+    last_stamped_at: string | null;
 };
 
 export async function lookUpScannedCode(
@@ -141,6 +146,7 @@ function toCard(row: CardRow): FoundCard {
         full: row.stamps >= row.stamps_required,
         finished: row.card_finished,
         ownCard: row.is_own_card,
+        lastStampedAt: row.last_stamped_at,
     };
 }
 
