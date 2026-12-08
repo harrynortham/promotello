@@ -1280,8 +1280,11 @@ test("a card with no poster pointing at it says so, and stops once one does", as
         // Straight to the designer with the card chosen. A poster made
         // before this one existed sends them to a form set to the
         // business page, which is the choice they just made.
+        // first(): the same link is offered in more than one place on
+        // this page now that both spell the target the wizard knows
+        // (H4). Any one of them being there is the point.
         await expect(
-            page.locator(`a[href="/business/${businessId}/posters/new?for=stampCard"]`),
+            page.locator(`a[href="/business/${businessId}/posters/new?for=stamp_card"]`).first(),
         ).toBeVisible();
 
         // A poster aimed at the business page is not a way into the card,

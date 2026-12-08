@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertFieldError } from "@/components/ui/alert";
 import { useState } from "react";
 import Link from "next/link";
 import { StampCard } from "@/components/stamp-card";
@@ -51,6 +52,7 @@ export function NewCardSteps({
     trialSpent,
     trialLength,
     swapping,
+    takenNames,
 }: {
     businessId: string;
     businessName: string;
@@ -71,6 +73,9 @@ export function NewCardSteps({
     // The card on offer now, which this one would stop. Mockup 95
     // asks about it before anything changes.
     swapping: { name: string; holding: number } | null;
+    // Every name this business has used, including stopped cards and
+    // drafts. A card keeps its name for good.
+    takenNames: string[];
 }) {
     const [step, setStep] = useState(0);
     // Mockup 95: the last gate, and only when there is a card to stop.
@@ -91,9 +96,16 @@ export function NewCardSteps({
 
     const back = `/business/${businessId}/stamp-card`;
 
+    // Said on step one, where the name is typed. The unique index is
+    // the rule and says no on insert -- but it used to say it after all
+    // three steps were filled in, and the redirect that carried the
+    // message threw the typing away with it (H5).
+    const taken = new Set(takenNames.map((one) => one.trim().toLowerCase()));
+    const nameTaken = taken.has(name.trim().toLowerCase());
+
     // Nothing is saved until the last step, so a half-built card
     // cannot be handed out by accident.
-    const dealDone = name.trim().length > 0 && reward.trim().length > 0;
+    const dealDone = name.trim().length > 0 && reward.trim().length > 0 && !nameTaken;
 
     const hidden = (
         <>
@@ -235,7 +247,16 @@ export function NewCardSteps({
                                     onChange={(event) => setName(event.target.value)}
                                     placeholder="Coffee card"
                                     className={FIELD}
+                                    aria-invalid={nameTaken || undefined}
+                                    aria-describedby={nameTaken ? "card-name-error" : undefined}
                                 />
+
+                                {nameTaken && (
+                                    <AlertFieldError id="card-name-error">
+                                        You have had a card with that name before. A card keeps its
+                                        name for good, so this one needs a different one.
+                                    </AlertFieldError>
+                                )}
                             </div>
 
                             <div className="flex flex-col gap-2">

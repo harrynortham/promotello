@@ -56,6 +56,16 @@ async function NewStampCardCard({ params }: PageProps) {
         hasStampCard: current !== null,
     });
 
+    // Every name this business has used. A card keeps its name for
+    // good, so the unique index refuses a repeat -- and it refused it
+    // on the last step, after all three were filled in, then threw the
+    // typing away on the redirect (H5). The wizard checks it on step
+    // one instead; this is only to be helpful, the index is the rule.
+    const { data: used } = await editor.supabase
+        .from("stamp_card_programs")
+        .select("name")
+        .eq("business_id", businessId);
+
     const { count: holders } = current
         ? await editor.supabase
             .from("stamp_cards")
@@ -97,6 +107,7 @@ async function NewStampCardCard({ params }: PageProps) {
                 swapping={
                     current ? { name: current.name, holding: holders ?? 0 } : null
                 }
+                takenNames={(used ?? []).map((one) => one.name)}
             />
         </div>
     );

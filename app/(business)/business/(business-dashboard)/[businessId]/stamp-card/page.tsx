@@ -257,7 +257,23 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     </Alert>
                 )}
 
-                {saved && !error && (
+                {/* Saved and kept. Not "on offer": nobody can see it,
+                    and the panel under this one says so. The way out is
+                    the thing it needs, which is being handed out. */}
+                {saved === "later" && !error && (
+                    <Alert kind="success" className="mt-8">
+                        <AlertTitle>Your stamp card is saved</AlertTitle>
+
+                        <AlertDescription>
+                            <p>
+                                Nobody can see it yet. Hand it out when you&apos;re ready and
+                                customers can start collecting from their next visit.
+                            </p>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {saved === "1" && !error && (
                     <Alert kind="success" className="mt-8">
                         <AlertTitle>Your stamp card is on offer</AlertTitle>
                         {/* The page is the quiet half of this: it reaches
