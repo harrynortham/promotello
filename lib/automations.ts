@@ -57,7 +57,7 @@ export const automationDetails: Record<AutomationKind, AutomationShape> = {
         description:
             "The first thing they get after joining: what the card is for and how far along they are.",
         defaultMessage:
-            "Welcome to {business}. Your first stamp's on the card. {stamps left} more and the next one's on the house.",
+            "Welcome to {business}. Show it when you pay for your first stamp. {stamps left} more and the next one's on the house.",
         defaultReward: null,
         plan: "pro",
         reward: false,

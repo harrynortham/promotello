@@ -44,3 +44,38 @@ test("a card never stamped is not waiting", () => {
     assert.equal(stampCooldown(null), null);
     assert.equal(stampCooldown("not a date"), null);
 });
+
+// M4. A new card said "Welcome to <place>. Your first stamp's on the
+// card." above an empty row of four. Joining gives no stamp -- nothing
+// in the join path or add_stamp_to_card() puts one on -- so the card
+// promised a customer something that had not happened.
+//
+// Kept here rather than given its own file: it is the same screen's
+// honesty, and the fix was the words, not a free stamp. Giving one
+// would quietly make a four-stamp card a three-stamp card, and only
+// for people who joined a certain way, which is the business's
+// decision and not ours.
+test("a card with no stamps on it does not claim one", async () => {
+    const { cardFaceLine } = await import("@/lib/stamp-card-state");
+
+    const welcome = cardFaceLine(0, 4, "Odd Sock Coffee");
+
+    assert.doesNotMatch(welcome, /stamp's on the card/);
+    assert.match(welcome, /Odd Sock Coffee/);
+    // How a stamp is actually got (VOICE.md).
+    assert.match(welcome, /when you pay/);
+});
+
+test("the welcome automation does not claim one either", async () => {
+    const { automationDetails } = await import("@/lib/automations");
+
+    assert.doesNotMatch(automationDetails.card_welcome.defaultMessage, /stamp's on the card/);
+    assert.match(automationDetails.card_welcome.defaultMessage, /when you pay/);
+});
+
+test("a card part way through still counts down", async () => {
+    const { cardFaceLine } = await import("@/lib/stamp-card-state");
+
+    assert.match(cardFaceLine(1, 4), /3 more/);
+    assert.match(cardFaceLine(4, 4), /Ready to claim/);
+});
