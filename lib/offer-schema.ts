@@ -167,7 +167,16 @@ export function offerSchema({ minRedemptions = 1, allowPastExpiry = false } = {}
                         ? `The limit can't be lower than the ${minRedemptions} already claimed.`
                         : "Use a number greater than zero.",
             }),
-        terms: requiredText("The terms", { min: 2, max: 5000 }),
+        // Optional, which is what the field says: "Any small print?
+        // The line under the offer. Leave it empty if there isn't
+        // one." It was required, so an offer written from scratch
+        // could not be saved at all -- the publish button failed on a
+        // rule the screen promised did not apply, including the offer
+        // somebody writes on the last step of setup.
+        //
+        // offerRow below already turns an empty value into "Each
+        // customer can grab it once.", a line that could never run.
+        terms: optionalText("The small print", 5000),
     }).superRefine(checkKind).superRefine(checkAvailability);
 }
 
