@@ -658,7 +658,11 @@ export function PlacePage({
             // business's order. Above the breakpoint it is
             // display:contents and the block inside becomes the pile's
             // own item, already in the right order.
-            className="flex flex-col lg:contents"
+            // @3xl, matching the piles above. On lg: this went
+            // display:contents inside the editor's 380px preview, and
+            // a block that is contents is not a flex item -- so its
+            // order was ignored and the piles' DOM order won.
+            className="flex flex-col @3xl:contents"
             style={{ order: shown.indexOf(section) }}
         >
         <Block
@@ -805,17 +809,34 @@ export function PlacePage({
                     gave a phone the whole left pile and then the right
                     one, which is nobody's order -- mockup 142
                     interleaves them. */}
-                <div className="mt-7 flex flex-col gap-[18px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-7">
-                    <div className="contents lg:flex lg:min-w-0 lg:flex-[1_1_340px] lg:flex-col lg:gap-[18px]">
-                        {shown
-                            .filter((section) => LEFT_ON_DESKTOP.has(section.kind))
-                            .map(blockFor)}
-                    </div>
+                {/* @container, not lg:. The piles are a question
+                    about how much room this has, not about the window:
+                    the editor on /page draws this same component into
+                    a 380px column of a 1440px window, and a viewport
+                    breakpoint answered "desktop" there -- two piles
+                    wrapped one under the other, so the whole left pile
+                    sat above the offers that the business had put
+                    first. Nobody's order, which is the thing the
+                    comment above says the phone layout exists to
+                    avoid.
 
-                    <div className="contents lg:flex lg:min-w-0 lg:flex-[1.2_1_400px] lg:flex-col lg:gap-3.5">
-                        {shown
-                            .filter((section) => !LEFT_ON_DESKTOP.has(section.kind))
-                            .map(blockFor)}
+                    The threshold is measured, not guessed: this
+                    wrapper is 472px wide below lg and 945px at 1024,
+                    so anything between the two keeps the real page
+                    exactly as it was. 48rem sits in the middle. */}
+                <div className="@container mt-7">
+                    <div className="flex flex-col gap-[18px] @3xl:flex-row @3xl:flex-wrap @3xl:items-start @3xl:gap-x-14 @3xl:gap-y-[18px]">
+                        <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-[1_1_340px] @3xl:flex-col @3xl:gap-[18px]">
+                            {shown
+                                .filter((section) => LEFT_ON_DESKTOP.has(section.kind))
+                                .map(blockFor)}
+                        </div>
+
+                        <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-[1.2_1_400px] @3xl:flex-col @3xl:gap-3.5">
+                            {shown
+                                .filter((section) => !LEFT_ON_DESKTOP.has(section.kind))
+                                .map(blockFor)}
+                        </div>
                     </div>
                 </div>
 

@@ -135,6 +135,39 @@ export function moved(
     return renumbered(order);
 }
 
+// Dropping one row onto another, which is what the grip on each row
+// has always implied -- the copy says "use the arrows or drag" and
+// canMove above says "whether a row can be dragged at all", but only
+// the arrows were ever wired up.
+//
+// Dragging down lands below the row you dropped on, dragging up lands
+// above it, which is what a list does everywhere else. The pinned
+// offer is the one rule: it does not move, and nothing is placed above
+// it.
+export function droppedOn(
+    sections: BioSection[],
+    kind: BioKind,
+    onto: BioKind,
+    hasLiveOffer = false,
+): BioSection[] {
+    const order = [...sections];
+    const from = order.findIndex((section) => section.kind === kind);
+    const target = order.findIndex((section) => section.kind === onto);
+
+    if (from === -1 || target === -1 || from === target) return renumbered(order);
+
+    // The offer is held at the top: it is not dragged, and nothing is
+    // dropped onto it, because either would put a row above it.
+    if (hasLiveOffer && (kind === "offers" || onto === "offers")) return renumbered(order);
+
+    const [row] = order.splice(from, 1);
+    const landing = order.findIndex((section) => section.kind === onto);
+
+    order.splice(from < target ? landing + 1 : landing, 0, row);
+
+    return renumbered(order);
+}
+
 export function renumbered(sections: BioSection[]): BioSection[] {
     return sections.map((section, index) => ({ ...section, position: index }));
 }

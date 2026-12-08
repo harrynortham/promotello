@@ -1,21 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-    BIO_ACCENTS,
-    BIO_DEFAULT_ACCENT,
-    BIO_KINDS,
-    DEFAULT_ORDER,
-    arrangement,
-    bioAccent,
-    canMove,
-    inkOn,
-    moved,
-    noticeShowing,
-    offersPinned,
-    tidyUrl,
-    waUrl,
-} from "@/lib/bio-sections";
+import { BIO_ACCENTS, BIO_DEFAULT_ACCENT, BIO_KINDS, DEFAULT_ORDER, arrangement, bioAccent, canMove, droppedOn, inkOn, moved, noticeShowing, offersPinned, tidyUrl, type BioSection, waUrl } from "@/lib/bio-sections";
 
 // A business that has never opened the screen has no rows at all, and
 // must keep exactly the page it had before any of this existed.
@@ -208,5 +194,49 @@ test("nothing can be dragged over a live offer", () => {
             .map((one) => one.kind)
             .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
         ["offers", "menu", "stamp_card"],
+    );
+});
+
+// Dropping a row, which the grip on each row has always implied.
+test("a row dropped on another lands where a list would put it", () => {
+    const sections: BioSection[] = [
+        { kind: "offers", position: 0, enabled: true },
+        { kind: "stamp_card", position: 1, enabled: true },
+        { kind: "menu", position: 2, enabled: true },
+        { kind: "website", position: 3, enabled: true },
+    ];
+
+    // Dragging down lands below the row you dropped on.
+    assert.deepEqual(
+        droppedOn(sections, "stamp_card", "website").map((s) => s.kind),
+        ["offers", "menu", "website", "stamp_card"],
+    );
+
+    // Dragging up lands above it.
+    assert.deepEqual(
+        droppedOn(sections, "website", "stamp_card").map((s) => s.kind),
+        ["offers", "website", "stamp_card", "menu"],
+    );
+
+    // The pinned offer does not move, and nothing goes above it.
+    assert.deepEqual(
+        droppedOn(sections, "offers", "menu", true).map((s) => s.kind),
+        ["offers", "stamp_card", "menu", "website"],
+    );
+    assert.deepEqual(
+        droppedOn(sections, "website", "offers", true).map((s) => s.kind),
+        ["offers", "stamp_card", "menu", "website"],
+    );
+
+    // With no live offer the offers row is just a row.
+    assert.deepEqual(
+        droppedOn(sections, "offers", "menu", false).map((s) => s.kind),
+        ["stamp_card", "menu", "offers", "website"],
+    );
+
+    // Positions are renumbered from zero, never left with gaps.
+    assert.deepEqual(
+        droppedOn(sections, "stamp_card", "website").map((s) => s.position),
+        [0, 1, 2, 3],
     );
 });

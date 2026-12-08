@@ -26,7 +26,7 @@ import {
 } from "react-icons/fi";
 
 import { Switch } from "@/components/ui/switch";
-import { canMove, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
+import { canMove, droppedOn, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
 import { PlacePage, rightNow, type PlacePageProps } from "@/components/place-page";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -121,11 +121,14 @@ function PageSwitch({
     );
 }
 
-// The six dots at the left of every row. Decoration: the arrows beside
-// it are what actually moves a row, and they are reachable.
+// The six dots at the left of every row: where you take hold of it.
+// The row itself carries the drag, so the dots stay decoration as far
+// as the screen reader is concerned -- the arrows beside them are the
+// reachable way to do the same thing, and they are what a keyboard
+// uses.
 function DragDots() {
     return (
-        <span aria-hidden="true" className="flex w-6 shrink-0 justify-center text-[#A8A39A]">
+        <span aria-hidden="true" className="flex w-6 shrink-0 cursor-grab justify-center text-[#A8A39A] active:cursor-grabbing">
             <FiMoreVertical className="size-4" />
             <FiMoreVertical className="-ml-2 size-4" />
         </span>
@@ -189,6 +192,9 @@ export function PageEditor({
 }) {
     const router = useRouter();
     const [sections, setSections] = useState(initialSections);
+    // The row in somebody's hand, and the row under it.
+    const [dragging, setDragging] = useState<string | null>(null);
+    const [over, setOver] = useState<string | null>(null);
     const [saving, startSaving] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
@@ -336,7 +342,37 @@ export function PageEditor({
                         return (
                             <li
                                 key={section.kind}
-                                className={`${ROW} ${waiting ? "opacity-55" : ""}`}
+                                // Dragging a row is the other half of
+                                // what the copy above promises. The
+                                // arrows do the same thing and are
+                                // what a keyboard reaches, so nothing
+                                // here is the only way in.
+                                draggable={!(hasLiveOffer && section.kind === "offers")}
+                                onDragStart={(event) => {
+                                    setDragging(section.kind);
+                                    event.dataTransfer.effectAllowed = "move";
+                                }}
+                                onDragEnd={() => {
+                                    setDragging(null);
+                                    setOver(null);
+                                }}
+                                onDragOver={(event) => {
+                                    if (!dragging || dragging === section.kind) return;
+                                    event.preventDefault();
+                                    setOver(section.kind);
+                                }}
+                                onDragLeave={() => setOver((row) => (row === section.kind ? null : row))}
+                                onDrop={(event) => {
+                                    event.preventDefault();
+                                    if (dragging && dragging !== section.kind) {
+                                        commit(droppedOn(sections, dragging as typeof section.kind, section.kind, hasLiveOffer));
+                                    }
+                                    setDragging(null);
+                                    setOver(null);
+                                }}
+                                className={`${ROW} ${waiting ? "opacity-55" : ""} ${
+                                    dragging === section.kind ? "opacity-40" : ""
+                                } ${over === section.kind ? "outline-2 outline-offset-2 outline-[#C8F53C]" : ""}`}
                             >
                                 <DragDots />
 
