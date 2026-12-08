@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { BIO_ACCENTS } from "@/lib/bio-sections";
 import { normaliseHandle } from "@/lib/reserved-handles";
 import { Field, StepHeading, TextInput } from "../setup-fields";
 import { StepActions } from "../setup-frame";
-import { chooseColour, chooseHandle } from "./handle-colour-actions";
+import { chooseColour, chooseHandle, handleAvailability } from "./handle-colour-actions";
 import { recordSetupStep } from "./actions";
 
 // Step 2 (mockups 173 and 181): the link and the colour on one
@@ -44,10 +44,49 @@ export function LinkAndColourStep({
     // quietly dropping it reads as a broken keyboard.
     const [dropped, setDropped] = useState<string | null>(null);
     const [saving, startSaving] = useTransition();
+    // Asked while they type, not after they press (M6). The only
+    // feedback this screen had was "It's yours" on the handle we made;
+    // anything typed got nothing until Carry on, and a taken one then
+    // came back as a database message.
+    //
+    // The answer carries what it was an answer about, so "are we still
+    // waiting" and "what did it say" are both read off it rather than
+    // kept as state of their own. Typing fast used to risk the answer
+    // to a handle three keystrokes ago landing on the one in front of
+    // them; an answer that names its own question cannot do that.
+    const [checked, setChecked] = useState<{ handle: string; note: string | null } | null>(null);
 
     const unchanged = value === handle;
+    const answered = checked?.handle === value;
+    const taken = answered ? checked!.note : null;
+    const checking = Boolean(value) && !unchanged && !answered;
+
+    useEffect(() => {
+        if (!value || value === handle) return;
+
+        let current = true;
+
+        const timer = setTimeout(async () => {
+            const result = await handleAvailability(businessId, value).catch(() => null);
+
+            if (!current) return;
+
+            setChecked({ handle: value, note: result && !result.free ? result.note : null });
+        }, 400);
+
+        return () => {
+            current = false;
+            clearTimeout(timer);
+        };
+    }, [businessId, value, handle]);
 
     function save() {
+        // Already answered, and the answer was no. The save would
+        // refuse it too; this keeps the message that is on screen
+        // rather than replacing it with the same thing from further
+        // away (M6).
+        if (taken) return;
+
         setProblem(null);
         setDropped(null);
 
@@ -96,7 +135,7 @@ export function LinkAndColourStep({
             <Field
                 label="Your link"
                 hint="Hard to change once it's on a poster, so pick one you like."
-                error={problem ?? dropped ?? undefined}
+                error={problem ?? taken ?? dropped ?? undefined}
             >
                 <span className="pl-3.5 text-[16px] text-[#8A857B]">promotello.com/@</span>
 
@@ -130,7 +169,12 @@ export function LinkAndColourStep({
                 {/* Only for the one we made: anything they type has
                     not been looked up yet, and saying it is theirs
                     before asking would be a guess. */}
-                {unchanged && !problem && (
+                {/* "It's yours" for the one we made, and for anything
+                    typed that the check came back free on. Not while a
+                    check is in flight: saying it is theirs before the
+                    answer arrives is the guess this screen used to
+                    avoid by saying nothing at all. */}
+                {!problem && !taken && !dropped && !checking && value !== "" && (
                     <span className="flex items-center gap-1.5 whitespace-nowrap pr-3.5 text-[13px] font-semibold text-[#C8F53C]">
                         <svg
                             aria-hidden="true"

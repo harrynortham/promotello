@@ -21,6 +21,28 @@ const MARKETING_PAGES = [
   'waitlist', 'whypromotello',
 ];
 
+// Odd Sock Coffee: the shop in every screenshot on the marketing site,
+// on the demo dashboard and in the product pictures. No business holds
+// it, and a real one could have registered it -- during testing one
+// did, which is how this was found (M6).
+//
+// Scoop Theory, Tidewater Taproom and Forno Rosso are deliberately NOT
+// here, though the brief asked for them. They are sample businesses
+// that already hold those handles, and the rule this list follows is
+// that a name is reserved before it is issued, never after: reserving
+// an issued handle breaks a live link, and "no handle in use would now
+// be blocked" in tests/unit/reserved-handles.test.ts fails on exactly
+// that. Nothing is lost by leaving them out, because a handle somebody
+// holds cannot be registered by anybody else -- being taken is the
+// protection.
+//
+// If those sample businesses are ever removed, their handles come free
+// and squattable. Add them here in the same commit that removes them,
+// not afterwards.
+//
+// Normalised, because that is what the comparison uses.
+const DEMO_PLACES = ['oddsockcoffee'];
+
 export const RESERVED_HANDLES: readonly string[] = [
   ...MARKETING_PAGES,
   'promotello', 'promo', 'team', 'staff', 'official', 'founder', 'owner', 'support', 'help',
@@ -57,6 +79,7 @@ export const RESERVED_HANDLES: readonly string[] = [
   'yourname', 'mycompany', 'username', 'handle', 'instagram', 'insta', 'facebook', 'meta',
   'tiktok', 'twitter', 'x', 'youtube', 'snapchat', 'whatsapp', 'linkedin', 'pinterest', 'threads',
   'google', 'apple', 'microsoft', 'amazon', 'stripe', 'paypal', 'wise', 'revolut', 'stannp',
+  ...DEMO_PLACES,
 ];
 
 // Well-known chains and institutions: not blocked outright, but held for manual approval

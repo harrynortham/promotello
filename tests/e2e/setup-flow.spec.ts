@@ -263,3 +263,163 @@ test("Back on step 2 goes to this business's step 1, and makes no second one", a
         if (businessId) await admin().from("businesses").delete().eq("id", businessId);
     }
 });
+
+// M6. The only feedback on step 2 was "It's yours", and only for the
+// handle we had already made. A business that typed a taken one got
+// nothing at all until it pressed Carry on, which then did not
+// advance -- and oddsockcoffee, the shop in every screenshot on the
+// marketing site, was free to register.
+test("a taken or reserved link says so while you type", async ({ browser }) => {
+    test.setTimeout(120_000);
+
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const name = `E2E Handle Check ${Date.now()}`;
+    let businessId: string | undefined;
+
+    try {
+        const { data: business, error } = await admin()
+            .from("businesses")
+            .insert({
+                name,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+        expect(error, "could not seed the business").toBeNull();
+        businessId = business!.id;
+
+        await admin().from("business_members").insert({
+            business_id: businessId,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        // Somebody else's handle to collide with.
+        const { data: holder } = await admin()
+            .from("business_handles")
+            .select("handle")
+            .neq("business_id", businessId)
+            .eq("is_current", true)
+            .limit(1)
+            .maybeSingle();
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        await page.goto(`/business/setup/${businessId}?step=handle`);
+        await expect(page.locator("#handle")).toBeVisible({ timeout: 20_000 });
+
+        // The marketing site's own shop, which anybody could have had.
+        await page.locator("#handle").fill("oddsockcoffee");
+        await expect(page.getByText(/That link is reserved/)).toBeVisible({ timeout: 20_000 });
+
+        // And it will not go through on a press, silently or otherwise.
+        await page.getByRole("button", { name: "Carry on" }).click();
+        await expect(page.getByText(/That link is reserved/)).toBeVisible();
+        await expect(page).toHaveURL(/step=handle/);
+
+        if (holder) {
+            await page.locator("#handle").fill(holder.handle as string);
+            await expect(page.getByText(/That link is taken/)).toBeVisible({ timeout: 20_000 });
+        }
+
+        // Something nobody holds clears the message and says it's theirs.
+        await page.locator("#handle").fill(`e2e-handle-${Date.now()}`);
+        await expect(page.getByText(/That link is (taken|reserved)/)).toHaveCount(0, {
+            timeout: 20_000,
+        });
+        await expect(page.getByText("It's yours")).toBeVisible({ timeout: 20_000 });
+
+        await page.close();
+    } finally {
+        if (businessId) await admin().from("businesses").delete().eq("id", businessId);
+    }
+});
+
+// M6, the release rule. A handle a business changes away from used to
+// be kept for good so the old link redirects -- right for a page
+// people have seen, wrong for setup, where nearly every handle change
+// happens and nobody has seen anything. The QA run left
+// @oddsockcoffee redirecting to a test business because of it.
+//
+// A pending business has no public page, so what it held for ten
+// minutes was never reachable and is released. Anything reviewed keeps
+// its history.
+test("a handle changed during setup is released, not kept forever", async ({ browser }) => {
+    test.setTimeout(120_000);
+
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const stamp = Date.now();
+    let businessId: string | undefined;
+
+    try {
+        const { data: business, error } = await admin()
+            .from("businesses")
+            .insert({
+                name: `E2E Handle Release ${stamp}`,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+        expect(error, "could not seed the business").toBeNull();
+        businessId = business!.id;
+
+        await admin().from("business_members").insert({
+            business_id: businessId,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        const first = `e2e-first-${stamp}`;
+        const second = `e2e-second-${stamp}`;
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        const setHandle = async (handle: string) => {
+            await page.goto(`/business/setup/${businessId}?step=handle`);
+            await expect(page.locator("#handle")).toBeVisible({ timeout: 20_000 });
+            await page.locator("#handle").fill(handle);
+            await expect(page.getByText("It's yours")).toBeVisible({ timeout: 20_000 });
+            await page.getByRole("button", { name: "Carry on" }).click();
+
+            await expect
+                .poll(
+                    async () =>
+                        (
+                            await admin()
+                                .from("business_handles")
+                                .select("handle")
+                                .eq("business_id", businessId!)
+                                .eq("handle", handle)
+                                .maybeSingle()
+                        ).data?.handle ?? null,
+                    { timeout: 30_000 },
+                )
+                .toBe(handle);
+        };
+
+        await setHandle(first);
+        await setHandle(second);
+
+        const { data: held } = await admin()
+            .from("business_handles")
+            .select("handle, is_current")
+            .eq("business_id", businessId);
+
+        const names = (held ?? []).map((row) => row.handle);
+
+        expect(names, "the new handle is held").toContain(second);
+        expect(names, "the one held only in setup is released").not.toContain(first);
+
+        // And nothing of it is left to redirect.
+        const stale = await page.request.get(`/@${first}`, { maxRedirects: 0 });
+        expect(stale.status(), "the released handle leads nowhere").not.toBe(307);
+
+        await page.close();
+    } finally {
+        if (businessId) await admin().from("businesses").delete().eq("id", businessId);
+    }
+});
