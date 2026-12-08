@@ -97,6 +97,22 @@ function checkAvailability(
     values: { when?: string; availableDays: number[]; availableFrom: string; availableUntil: string },
     ctx: z.RefinementCtx,
 ) {
+    // Before anything that depends on how the form asked, because it is
+    // true of any two times: an end earlier in the day than the start
+    // is the next morning -- happy hour from 6pm until 1am -- and the
+    // same time twice is the one case that cannot mean that.
+    //
+    // It sat below the `when` gates, which the editor does not set, so
+    // the editor let it through and the database refused the insert
+    // with its own constraint name in front of the business (H8).
+    if (values.availableFrom && values.availableUntil && values.availableFrom === values.availableUntil) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["availableUntil"],
+            message: "The start and end times are the same.",
+        });
+    }
+
     if (values.when === "any") return;
 
     // The editor (mockup 57) dropped the "When can it be used?" radio,
@@ -120,13 +136,6 @@ function checkAvailability(
         return;
     }
 
-    if (values.availableFrom && values.availableUntil && values.availableFrom >= values.availableUntil) {
-        ctx.addIssue({
-            code: "custom",
-            path: ["availableUntil"],
-            message: "Choose an end time after the start time.",
-        });
-    }
 }
 
 export function offerSchema({ minRedemptions = 1, allowPastExpiry = false } = {}) {

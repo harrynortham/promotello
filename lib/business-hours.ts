@@ -32,9 +32,20 @@ export const daySchema = z
         } else if (day.status === "open") {
             if (!day.opensAt || !day.closesAt) {
                 context.addIssue({ code: "custom", path: ["closesAt"], message: "Add an opening and a closing time." });
-            } else if (day.opensAt >= day.closesAt) {
-                // The database needs closing after opening, so hours can't run past midnight.
-                context.addIssue({ code: "custom", path: ["closesAt"], message: "The closing time must be after the opening time." });
+            } else if (day.opensAt === day.closesAt) {
+                // A closing time earlier in the day than the opening one
+                // is the next morning: a bar open 6pm to 1am, which is
+                // most of what this is sold to. openingLabel() below has
+                // always read it that way, and the constraint that
+                // refused it is gone (20270522090000).
+                //
+                // The same time twice is the one case that cannot mean
+                // that, because a window of no length is a typo.
+                context.addIssue({
+                    code: "custom",
+                    path: ["closesAt"],
+                    message: "The opening and closing times are the same.",
+                });
             }
         }
     });

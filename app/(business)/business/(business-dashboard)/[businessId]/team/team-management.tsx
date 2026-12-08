@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { FormEvent, useState } from "react";
 
 import {
@@ -187,7 +188,7 @@ export default function TeamManagement({
         );
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "a team change"));
             setActiveId("");
             return;
         }
@@ -217,7 +218,7 @@ export default function TeamManagement({
         });
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "a team change"));
             setActiveId("");
             return;
         }
@@ -246,7 +247,7 @@ export default function TeamManagement({
         });
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "a team change"));
             setActiveId("");
             return;
         }
@@ -288,7 +289,7 @@ export default function TeamManagement({
         );
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "a team change"));
             setActiveId("");
             return;
         }

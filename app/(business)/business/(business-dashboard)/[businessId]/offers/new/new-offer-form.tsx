@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import Link from "next/link";
 import type { FieldErrors } from "react-hook-form";
 import { useState } from "react";
@@ -186,7 +187,9 @@ export default function NewOfferForm({
         }).select("id").single();
 
         if (error || !inserted) {
-            setErrorMessage(error?.message ?? "We couldn't create the offer.");
+            setErrorMessage(
+                whatWentWrong(error, "creating an offer") || "We couldn't create the offer.",
+            );
             return;
         }
 

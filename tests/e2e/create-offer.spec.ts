@@ -380,3 +380,72 @@ test("an offer opened in Edit and saved unchanged is unchanged", async ({ page }
         await admin.from("offers").delete().eq("id", made!.id);
     }
 });
+
+// H8. An offer from 18:00 until 09:00 passed the form and failed on
+// insert, and what the business read was the raw
+// 'new row for relation "offers" violates check constraint
+// "offers_availability_check"'. Three constraints demanded the end be
+// later in the day than the start, which a pub's happy hour never is.
+test("an offer can run from the evening into the next morning", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    await fillPercentOff(page, "E2E overnight pint");
+    await page.locator("#availableFrom").fill("18:00");
+    await page.locator("#availableUntil").fill("01:00");
+
+    // The ticket reads the right way round before it is saved.
+    await expect(preview(page).getByText("Every day, 6pm–1am", { exact: true })).toBeVisible();
+
+    await putItLive(page).click();
+
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: saved } = await admin
+        .from("offers")
+        .select("id, available_from, available_until, availability")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E overnight pint")
+        .single();
+
+    try {
+        expect(saved!.available_from).toBe("18:00:00");
+        expect(saved!.available_until).toBe("01:00:00");
+        expect(saved!.availability).toBe("Every day, 6pm–1am");
+    } finally {
+        await admin.from("offers").delete().eq("id", saved!.id);
+    }
+});
+
+// And the other half of H8: the form still refuses the one window that
+// cannot mean "past midnight", and says so under its own field rather
+// than letting the database answer.
+test("an offer whose start and end are the same time says so on the form", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    await fillPercentOff(page, "E2E zero length");
+    await page.locator("#availableFrom").fill("18:00");
+    await page.locator("#availableUntil").fill("18:00");
+    await putItLive(page).click();
+
+    await expect(page.getByText(/start and end times are the same/)).toBeVisible({
+        timeout: 15_000,
+    });
+    // Nothing of the database's words.
+    await expect(page.getByText(/constraint|relation/)).toHaveCount(0);
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -244,8 +245,17 @@ export default function EditOfferForm({
         // What the offer promises: read by a person before customers see
         // it. Everything saves straight away now; these are read only
         // to see whether the change is one worth a notice.
-        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item } =
-            row;
+        const {
+            title,
+            discount,
+            description,
+            terms,
+            kind,
+            kind_value,
+            kind_quantity,
+            kind_item,
+            kind_condition,
+        } = row;
         const isLive = offer.approval_status === "approved";
         // Still worth telling us about, and no longer worth holding
         // back. The edit goes live with everything else
@@ -258,7 +268,11 @@ export default function EditOfferForm({
             kind !== offer.kind ||
             kind_value !== offer.kind_value ||
             kind_quantity !== offer.kind_quantity ||
-            kind_item !== offer.kind_item;
+            kind_item !== offer.kind_item ||
+            // The condition is part of what the offer promises, so
+            // changing it is a rewrite. It could not be reached from
+            // here until H7 loaded it.
+            kind_condition !== offer.kind_condition;
         const tellUs = isLive && rewritten;
 
         // Everything, every time. It used to withhold the rewritten
@@ -272,7 +286,7 @@ export default function EditOfferForm({
             .eq("business_id", businessId);
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "saving an offer"));
             return;
         }
 
@@ -297,7 +311,7 @@ export default function EditOfferForm({
             .eq("business_id", businessId);
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "saving an offer"));
             setIsDeleting(false);
             setIsDeleteDialogOpen(false);
             return;

@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -532,7 +533,7 @@ function BusinessForm({
             })
             .eq("id", businessId);
         if (businessError) {
-            setErrorMessage(businessError.message);
+            setErrorMessage(whatWentWrong(businessError, "saving the page"));
             return;
         }
 
@@ -574,7 +575,7 @@ function BusinessForm({
                 .eq("business_id", businessId);
 
             if (locationError) {
-                setErrorMessage(locationError.message);
+                setErrorMessage(whatWentWrong(locationError, "saving the page"));
                 return;
             }
         }
