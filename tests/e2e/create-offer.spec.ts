@@ -449,3 +449,69 @@ test("an offer whose start and end are the same time says so on the form", async
     // Nothing of the database's words.
     await expect(page.getByText(/constraint|relation/)).toHaveCount(0);
 });
+
+// M13. The filter said "Live (1)" about a paused offer -- one nobody
+// could claim -- directly above a card reading "Paused by you". And
+// the place picker said "1 live offer" about the same one.
+test("a paused offer is counted as paused, not live", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    const { data: offer, error } = await admin
+        .from("offers")
+        .insert({
+            business_id: businessId,
+            title: "M13 paused offer",
+            discount: "Free flat white",
+            description: "Paused, and counted as such.",
+            terms: "Once per customer.",
+            kind: "freebie",
+            kind_item: "flat white",
+            availability: "Any time",
+            approval_status: "approved",
+            paused_at: new Date().toISOString(),
+        })
+        .select("id")
+        .single();
+
+    if (error) throw new Error(`offer: ${error.message}`);
+
+    try {
+        await page.goto(`/business/${businessId}/offers`);
+
+        // Its own filter, with it in.
+        const paused = page.getByRole("button", { name: /^Paused \(/ });
+        await expect(paused).toBeVisible({ timeout: 20_000 });
+        await expect(paused).not.toHaveText(/\(0\)/);
+
+        // Narrowing to Paused shows it.
+        await paused.click();
+        // The paused pile lists offers by title.
+        await expect(page.getByText("M13 paused offer").first()).toBeVisible();
+        // And says nothing untrue about dates it hasn't got.
+        await expect(page.getByText(/Ended (undefined|Invalid)/)).toHaveCount(0);
+
+        // And it is not in Live, nor in Live's count.
+        const live = page.getByRole("button", { name: /^Live \(/ });
+        const countOf = async () =>
+            Number(((await live.textContent()) ?? "").match(/\((\d+)\)/)?.[1] ?? -1);
+
+        const withPaused = await countOf();
+
+        await live.click();
+        await expect(page.getByText("M13 paused offer")).toHaveCount(0);
+
+        // The number itself, which is what the bug was: unpause it and
+        // Live goes up by one, so the paused one was never in it.
+        await admin.from("offers").update({ paused_at: null }).eq("id", offer!.id);
+        await page.reload();
+
+        await expect(live).toBeVisible({ timeout: 20_000 });
+        expect(await countOf(), "unpausing adds one to Live").toBe(withPaused + 1);
+    } finally {
+        await admin.from("offers").delete().eq("id", offer!.id);
+    }
+});

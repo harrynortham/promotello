@@ -10,7 +10,7 @@ import { FREE_LIVE_OFFER_LIMIT } from "@/lib/billing";
 // In lib-shaped code rather than in the page because the rules are
 // the kind that get a test: node --test cannot load a .tsx.
 
-export type OfferGroup = "live" | "upcoming" | "ended" | "drafts";
+export type OfferGroup = "live" | "paused" | "upcoming" | "ended" | "drafts";
 
 export type GroupableOffer = {
     approval_status: string;
@@ -40,11 +40,24 @@ export function groupOf(offer: GroupableOffer, today: string): OfferGroup {
 
     if (offer.starts_at && offer.starts_at > today) return "upcoming";
 
+    // Paused is its own pile. Either pause -- the business's own switch
+    // or the one a downgrade sets -- means nobody can claim it, so
+    // counting it under Live said "Live (1)" about an offer no customer
+    // could see (M13). The card always said "Paused by you" underneath;
+    // the count above it disagreed.
+    if (offer.paused_at || offer.plan_paused_at) return "paused";
+
     return "live";
 }
 
 export function groupOffers<T extends GroupableOffer>(offers: T[], today: string) {
-    const groups: Record<OfferGroup, T[]> = { live: [], upcoming: [], ended: [], drafts: [] };
+    const groups: Record<OfferGroup, T[]> = {
+        live: [],
+        paused: [],
+        upcoming: [],
+        ended: [],
+        drafts: [],
+    };
 
     for (const offer of offers) {
         groups[groupOf(offer, today)].push(offer);

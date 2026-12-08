@@ -177,11 +177,22 @@ function Row({
                     {offer.title}
                 </h3>
 
+                {/* Starts, ended, or neither. The two cases were the
+                    only ones this served -- Coming up and Ended -- so
+                    a paused offer with no dates on it read "Ended
+                    undefined" the moment Paused became its own pile
+                    (M13). Its availability is what there is to say. */}
                 <p className="mt-1 text-sm text-[#A8A39A]">
-                    {offer.starts_at
-                        ? `Starts ${day(offer.starts_at)}`
-                        : `Ended ${day(offer.expires_at)}`}
-                    {offer.availability ? ` · ${offer.availability}` : ""}
+                    {[
+                        offer.starts_at
+                            ? `Starts ${day(offer.starts_at)}`
+                            : offer.expires_at
+                                ? `Ended ${day(offer.expires_at)}`
+                                : null,
+                        offer.availability || null,
+                    ]
+                        .filter(Boolean)
+                        .join(" · ")}
                 </p>
 
                 {showCounts && (
@@ -212,6 +223,7 @@ function Row({
 }
 
 const EMPTY: Record<string, string> = {
+    paused: "Nothing paused. A paused offer waits here until you put it back up.",
     upcoming: "Nothing scheduled. An offer can wait for the day you want it.",
     ended: "Nothing has ended yet.",
     drafts: "No drafts. An offer you save unfinished waits here.",
@@ -243,6 +255,11 @@ function Group({
 
 const TABS = [
     ["live", "Live"],
+    // Its own pile, because a paused offer is not live: nobody can
+    // claim it. Counting it under Live said "Live (1)" about an offer
+    // no customer could see, over a card that said "Paused by you"
+    // (M13).
+    ["paused", "Paused"],
     ["upcoming", "Coming up"],
     ["ended", "Ended"],
     ["drafts", "Drafts"],
@@ -316,6 +333,16 @@ export function OfferGroups({
                     </div>
                 )}
             </section>
+            )}
+
+            {showing("paused") && (
+                <Group id="paused" title="Paused" empty={groups.paused.length === 0}>
+                    <ul className="mt-2">
+                        {groups.paused.map((offer) => (
+                            <Row key={offer.id} base={base} offer={offer} action="edit" />
+                        ))}
+                    </ul>
+                </Group>
             )}
 
             {showing("upcoming") && (

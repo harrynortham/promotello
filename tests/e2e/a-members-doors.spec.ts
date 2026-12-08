@@ -47,10 +47,15 @@ test.describe("a member of the team", () => {
         const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
         const home = new RegExp(`/business/${businessId}$`);
 
+        // Not posters: docs/ACCOUNT-MENU.md makes it the exception --
+        // "a member prints one again, and does not point it somewhere
+        // else, change its look or take it down" -- so the list and
+        // the print screen are theirs, and the three that change a
+        // poster turn them away on their own routes. There is a test
+        // for that in poster-targets.spec.ts.
         for (const path of [
             "offers",
             "stamp-card",
-            "posters",
             "photos",
             "automations",
             "customers",
@@ -78,6 +83,13 @@ test.describe("a member of the team", () => {
 
         await expect(page).toHaveURL(new RegExp(`/business/${businessId}$`), { timeout: 20_000 });
         await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+    });
+
+    test("keeps the posters list and the print screen, which are theirs", async ({ page }) => {
+        const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+        await page.goto(`/business/${businessId}/posters`);
+        await expect(page).toHaveURL(/posters$/, { timeout: 20_000 });
     });
 
     test("still has the two screens that are theirs", async ({ page }) => {

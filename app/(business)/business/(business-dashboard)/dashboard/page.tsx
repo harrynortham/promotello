@@ -553,6 +553,13 @@ async function ChooserContent() {
                     .select("id", { count: "exact", head: true })
                     .eq("business_id", row.id)
                     .eq("approval_status", "approved")
+                    // Neither pause counts as live. The picker said "1
+                    // live offer" about one nobody could claim -- the
+                    // business's own switch or the one a downgrade sets
+                    // (M13).
+                    .is("paused_at", null)
+                    .is("plan_paused_at", null)
+                    .is("draft_at", null)
                     .or(stillRunning(today)),
                 supabase
                     .from("offer_redemptions")

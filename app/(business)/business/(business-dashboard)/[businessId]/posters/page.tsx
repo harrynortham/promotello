@@ -1,4 +1,3 @@
-import { requireManager } from "@/lib/manager-only";
 import { Suspense } from "react";
 import { stillRunning } from "@/lib/offers";
 import Link from "next/link";
@@ -129,10 +128,15 @@ async function QrContent({ params, searchParams }: PageProps) {
         notFound();
     }
 
-    // A member of the team has Home and "Used and stamped" and nothing
-    // else (docs/ACCOUNT-MENU.md). The rail draws none of this, but the
-    // address worked, and RLS then refused every write in silence (M8).
-    await requireManager(supabase, businessId, user.id);
+    // Not requireManager(): posters are the documented exception.
+    // docs/ACCOUNT-MENU.md -- "a member prints one again, and does not
+    // point it somewhere else, change its look or take it down" -- so
+    // the list and the print screen are theirs to use, and the three
+    // that change a poster turn them away on their own routes. The
+    // canManage flag below is what draws the difference.
+    //
+    // I guarded this page in M8 and broke that; the poster role test
+    // caught it.
 
     const canManage = ["owner", "admin"].includes(membership.role);
     const { since30, since7, today } = scanWindows();
