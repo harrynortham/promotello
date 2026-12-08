@@ -424,7 +424,8 @@ async function ChooserContent() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        // The chooser itself, which is where they were (L12).
+        redirect("/login?next=/business/dashboard");
     }
 
     const { data: memberships, error } = await supabase

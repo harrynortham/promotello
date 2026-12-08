@@ -28,7 +28,9 @@ async function EditOfferContent({ params }: PageProps) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    // The offer they were editing, so signing back in lands them on it
+    // rather than at the top of the dashboard (L12).
+    if (!user) redirect(`/login?next=/business/${businessId}/offers/${offerId}/edit`);
 
     await requireManager(supabase, businessId, user.id);
     const tier = await businessTier(await createClient(), businessId).catch(() => "free");

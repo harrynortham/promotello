@@ -15,7 +15,12 @@ export function requiredText(label: string, { min = 1, max = 200 }: { min?: numb
     return z
         .string()
         .trim()
-        .min(min, min > 1 ? `${label} needs at least ${min} characters.` : `Enter ${label.toLowerCase()}.`)
+        // No label in the "too short" message, and so no verb to agree
+        // with it. "The terms needs at least 2 characters." was the
+        // version that shipped, and any plural label would read the
+        // same way (L6). The message sits under its own field, which
+        // is where the label already is.
+        .min(min, min > 1 ? `Use at least ${min} characters.` : `Enter ${label.toLowerCase()}.`)
         .max(max, `${label} can be up to ${max} characters.`);
 }
 

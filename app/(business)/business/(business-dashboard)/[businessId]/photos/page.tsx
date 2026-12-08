@@ -28,7 +28,7 @@ async function PhotosContent({ params }: PageProps) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/photos`);
 
     await requireManager(supabase, businessId, user.id);
 

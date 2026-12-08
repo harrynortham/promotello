@@ -73,7 +73,7 @@ async function BusinessLayoutContent({
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}`);
     }
 
     const { data: memberships } = await supabase

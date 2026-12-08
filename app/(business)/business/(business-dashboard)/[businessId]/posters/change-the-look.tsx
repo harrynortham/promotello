@@ -120,6 +120,7 @@ export function ChangeTheLook({
                     size={size}
                     setSize={setSize}
                     placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
+                    placeColour={placeColour ?? null}
                     bioHref={`/business/${businessId}/page`}
                     wordsHint={null}
                     suggested={suggested}

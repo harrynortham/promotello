@@ -148,7 +148,7 @@ async function Customers({ params, searchParams }: PageProps) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/customers`);
 
     const { data: membership } = await supabase
         .from("business_members")

@@ -53,7 +53,7 @@ test.describe("business forms", () => {
 
         await page.getByRole("button", { name: /Carry on|different place/ }).click();
 
-        await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
+        await expect(page.getByText("Use at least 2 characters.")).toBeVisible();
         await expect(page.getByText("Choose a category.")).toBeVisible();
         await expect(page.getByRole("heading", { name: /What's your place called\?/ })).toBeVisible();
     });

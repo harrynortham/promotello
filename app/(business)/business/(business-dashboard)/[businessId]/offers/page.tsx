@@ -77,7 +77,7 @@ async function OffersContent({ params }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/offers`);
     }
 
     const { data: membershipData } = await supabase

@@ -98,7 +98,10 @@ const businessShape = {
     // their words stand in for a category until we have one
     // (20261231090000_a_business_we_have_no_category_for.sql).
     otherCategory: z.string().max(100, "Keep it under 100 characters."),
-    description: optionalText("The description", 5000),
+    // 300, like the other three screens that edit this field. The hint
+    // says one or two sentences, and the longest anybody has written is
+    // 168 characters (L8).
+    description: optionalText("The description", 300),
     // Their address on Promotello, and the one thing on this form that
     // somebody else might already have taken.
     handle: z

@@ -28,7 +28,7 @@ async function LogoContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/logo`);
     }
 
     const [{ data: membership }, { data: business }] = await Promise.all([

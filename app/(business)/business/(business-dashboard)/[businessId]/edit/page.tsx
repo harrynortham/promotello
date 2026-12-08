@@ -24,7 +24,7 @@ async function EditBusinessContent({ params }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/edit`);
     }
 
     const { data: membership } = await supabase

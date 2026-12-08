@@ -27,6 +27,7 @@ export function NewPoster({
     offers,
     layoutsFor,
     placeColourName,
+    placeColour,
     wordsFor,
     preview,
     businessName,
@@ -43,6 +44,10 @@ export function NewPoster({
     // Only the layouts that can draw the chosen target.
     layoutsFor: Record<string, LayoutChoice[]>;
     placeColourName: string | null;
+    // The place's own colour, where it is one of the named ones. The
+    // sheet starts on it, because the line under the picker says it
+    // does (L3).
+    placeColour: string | null;
     // The words a target starts with, so the headline is not empty.
     wordsFor: Record<string, { headline: string; detail: string } | undefined>;
     preview: PreviewBase;
@@ -79,7 +84,7 @@ export function NewPoster({
     const [headline, setHeadline] = useState("");
     const [detail, setDetail] = useState("");
     const [layout, setLayout] = useState("classic");
-    const [colour, setColour] = useState("lime");
+    const [colour, setColour] = useState(placeColour ?? "lime");
     const [size, setSize] = useState("a4");
     const [header, setHeader] = useState("#C8F53C");
     const [accent, setAccent] = useState("#151412");
@@ -271,6 +276,7 @@ export function NewPoster({
                             size={size}
                             setSize={setSize}
                             placeColourName={placeColourName}
+                            placeColour={placeColour}
                             bioHref={`/business/${businessId}/page`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
                             suggested={suggested}

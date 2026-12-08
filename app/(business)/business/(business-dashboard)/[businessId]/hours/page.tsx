@@ -29,7 +29,7 @@ async function HoursContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/hours`);
     }
 
     const [{ data: membership }, { data: business }, { data: hours }] = await Promise.all([

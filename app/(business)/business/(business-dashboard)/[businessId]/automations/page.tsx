@@ -236,7 +236,7 @@ async function AutomationsContent({ params, searchParams }: PageProps) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/automations`);
 
     const { data: business } = await supabase
         .from("businesses")

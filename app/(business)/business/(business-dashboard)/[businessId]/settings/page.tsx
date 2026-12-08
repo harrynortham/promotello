@@ -41,7 +41,7 @@ async function SettingsContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/settings`);
     }
 
     const { data: membership } = await supabase

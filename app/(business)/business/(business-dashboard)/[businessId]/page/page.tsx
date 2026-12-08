@@ -35,7 +35,7 @@ async function BioContent({ params }: PageProps) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/page`);
 
     const [
         { data: membership },
