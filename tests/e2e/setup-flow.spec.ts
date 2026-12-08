@@ -178,3 +178,88 @@ test("a business finishes its page in the flow, and it goes to us by itself", as
         if (businessId) await admin().from("businesses").delete().eq("id", businessId);
     }
 });
+
+// H6. Step 2's Back pointed at /business/setup/new -- a blank step 1
+// that creates. Anybody who pressed it, filled it in and carried on
+// ended up with a second business; the QA account still has a "QA
+// Duplicate Test" from exactly that.
+test("Back on step 2 goes to this business's step 1, and makes no second one", async ({
+    browser,
+}) => {
+    test.setTimeout(120_000);
+
+    const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const name = `E2E Back From Two ${Date.now()}`;
+    let businessId: string | undefined;
+
+    try {
+        const { data: business, error } = await admin()
+            .from("businesses")
+            .insert({
+                name,
+                category: "Testing",
+                approval_status: "pending",
+                created_by: state.businessUserId,
+            })
+            .select("id")
+            .single();
+        expect(error, "could not seed the business").toBeNull();
+        businessId = business!.id;
+
+        await admin().from("business_members").insert({
+            business_id: businessId,
+            user_id: state.businessUserId,
+            role: "owner",
+        });
+
+        const owned = async () =>
+            (
+                await admin()
+                    .from("businesses")
+                    .select("id", { count: "exact", head: true })
+                    .eq("created_by", state.businessUserId)
+            ).count ?? 0;
+
+        const before = await owned();
+
+        const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+        // Step 2 is where the flow opens: a business that exists has a
+        // name already, so the link and the colour are the first thing
+        // missing.
+        await page.goto(`/business/setup/${businessId}?step=handle`);
+        await expect(page.getByText("Step 2", { exact: false })).toBeVisible({ timeout: 20_000 });
+
+        await page.getByRole("link", { name: /^Back$/ }).click();
+
+        // Step 1 of this business, not a blank one, and filled in with
+        // what it says now.
+        await expect(page).toHaveURL(new RegExp(`/business/setup/${businessId}\\?step=name$`), {
+            timeout: 20_000,
+        });
+        await expect(page.locator("#businessName")).toHaveValue(name, { timeout: 20_000 });
+
+        // Editing updates this business rather than making another.
+        const renamed = `${name} Renamed`;
+        await page.locator("#businessName").fill(renamed);
+        await page.getByRole("button", { name: /^Next$/ }).click();
+
+        // Forward to step 2 again, which is where step 1 hands over.
+        await expect(page).toHaveURL(new RegExp(`/business/setup/${businessId}\\?step=handle$`), {
+            timeout: 20_000,
+        });
+
+        const { data: after } = await admin()
+            .from("businesses")
+            .select("name")
+            .eq("id", businessId)
+            .single();
+
+        expect(after!.name, "the same business was renamed").toBe(renamed);
+        expect(await owned(), "no second business was made").toBe(before);
+
+        await page.close();
+    } finally {
+        if (businessId) await admin().from("businesses").delete().eq("id", businessId);
+    }
+});

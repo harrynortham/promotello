@@ -27,6 +27,7 @@ import {
 } from "./steps";
 import { ColourStep, HandleStep } from "./handle-colour-steps";
 import { LinkAndColourStep } from "./step-link-colour";
+import { NameAndCategoryStep } from "./step-name-category";
 import { WhereYouAreStep } from "./step-where-you-are-screen";
 import { OpeningHoursStep } from "./step-opening-hours-screen";
 import { AboutAndLogoStep } from "./step-about-logo";
@@ -56,6 +57,7 @@ export function SetupFlow({
     starterOffer,
     handle,
     accent,
+    categoryId,
 }: {
     businessId: string;
     businessName: string;
@@ -79,6 +81,9 @@ export function SetupFlow({
     // picked. Both steps start from what is already true.
     handle: string;
     accent: string | null;
+    // The category chosen, where one of ours fits. Their own words are
+    // in page.category.
+    categoryId: string | null;
 }) {
     const router = useRouter();
 
@@ -388,6 +393,46 @@ export function SetupFlow({
     // now, in the new setup frame. The steps below it are still the
     // old ones in the old shell while they are rebuilt -- so this is
     // a seam, not the finished flow.
+    // Step 1, which is the two questions /business/setup/new asks. It is
+    // not one of the tracked steps -- a business that exists already has
+    // a name and a category, so there is nothing to finish -- so it is
+    // keyed off the raw ?step= rather than a SetupStepId. Reached by
+    // pressing Back on step 2, which used to point at /business/setup/new
+    // and make a second business out of anybody who filled it in (H6).
+    if (!finished && asked === "name") {
+        return (
+            <SetupFrame
+                step={1}
+                finishLater={`/business/${businessId}`}
+                aside={
+                    <PreviewFrame>
+                        <SetupPreview
+                            name={draft.name ?? businessName}
+                            kind={draft.category ?? null}
+                            description={draft.description}
+                            where={[draft.area, draft.city].filter(Boolean).join(", ") || null}
+                            street={draft.street ?? null}
+                            hours={draft.hours ?? null}
+                            initials={initialsOf(draft.name ?? businessName)}
+                            handle={handle}
+                            colour={previewColour ?? undefined}
+                        />
+                    </PreviewFrame>
+                }
+            >
+                <NameAndCategoryStep
+                    businessId={businessId}
+                    businessName={businessName}
+                    category={draft.category ?? null}
+                    categoryId={categoryId}
+                    onDraft={(name) => setDraft((current) => ({ ...current, name }))}
+                    onSaved={() => go("handle")}
+                    back={`/business/${businessId}`}
+                />
+            </SetupFrame>
+        );
+    }
+
     if (!finished && (active === "handle" || active === "colour")) {
         return (
             <SetupFrame
@@ -420,7 +465,7 @@ export function SetupFlow({
                         );
                         completed("colour");
                     }}
-                    back="/business/setup/new"
+                    back={`/business/setup/${businessId}?step=name`}
                 />
             </SetupFrame>
         );
