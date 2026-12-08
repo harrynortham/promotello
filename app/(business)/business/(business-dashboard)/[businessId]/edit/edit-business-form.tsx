@@ -379,6 +379,7 @@ function BusinessForm({
         setValue,
         watch,
         reset,
+        getValues,
         formState: { errors, isSubmitting: isSaving, isSubmitted, dirtyFields },
     } = useForm<Values, unknown, Output>({
         resolver: location ? zodResolver(withLocation()) : zodResolver(withoutLocation),
@@ -583,12 +584,20 @@ function BusinessForm({
         setSaved(true);
 
         // The bar counts what is dirty, and a successful save makes
-        // nothing dirty. Without this it keeps saying "1 change not
-        // saved" over a change that is in the database.
-        // Keeps what is on screen and forgets that it was changed.
-        // Passing the parsed values instead re-dirties any field zod
-        // transformed on the way through -- the category, for one.
-        reset(undefined, { keepValues: true });
+        // nothing dirty. Without this it keeps saying "6 changes not
+        // saved" over changes that are in the database, until a reload.
+        //
+        // reset(getValues()), not reset(undefined, { keepValues: true }).
+        // The second keeps the values on screen but leaves the old
+        // defaults in place, so every field still differs from its
+        // default and stays dirty -- which is the bug this line was
+        // written to fix and did not (M11).
+        //
+        // getValues() rather than the parsed output: zod transforms
+        // some fields on the way through -- the category, for one --
+        // and handing those back as defaults re-dirties them straight
+        // away.
+        reset(getValues());
 
         router.refresh();
     }

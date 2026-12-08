@@ -190,3 +190,42 @@ test("the quiet fields stay quiet, and so does a business nobody approved", asyn
         await client.from("business_edits").delete().eq("business_id", freeBusinessId);
     }
 });
+
+// M11. After Save changes succeeded, the bar kept saying "6 changes
+// not saved" over changes that were already in the database, until a
+// reload. It only ever says "Saved." when nothing is dirty, and
+// nothing was clearing dirty: reset(undefined, { keepValues: true })
+// keeps the values on screen but leaves the old defaults behind, so
+// every field still differs from its default.
+test("the save bar says Saved, not 6 changes not saved", async ({ browser }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    // This spec signs each test in itself rather than using a default.
+    const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+    await page.goto(`/business/${businessId}/edit`);
+    await expect(page.locator("#businessName")).toBeVisible({ timeout: 20_000 });
+
+    const was = await page.locator("#businessName").inputValue();
+
+    try {
+        // More than one field, because the count is the thing that
+        // stuck: "6 changes not saved" was the report.
+        await page.locator("#businessName").fill(`${was} Edited`);
+        await page.locator("#description").fill("A line about us, edited by the M11 test.");
+
+        await expect(page.getByText(/changes not saved/)).toBeVisible();
+
+        await page.getByRole("button", { name: "Save changes" }).click();
+
+        // The bar settles on Saved, with nothing outstanding, and
+        // without a reload.
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText(/changes? not saved/)).toHaveCount(0);
+    } finally {
+        await page.locator("#businessName").fill(was);
+        await page.getByRole("button", { name: "Save changes" }).click();
+        await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: 20_000 });
+        await page.close();
+    }
+});
