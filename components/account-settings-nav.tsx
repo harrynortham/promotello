@@ -237,7 +237,9 @@ function GoTo({
                 onClick={signOut}
                 disabled={isSigningOut}
                 className={cn(
-                    "mt-1 self-center text-[15px] font-semibold underline underline-offset-4 disabled:opacity-60",
+                    // min-h-11: it was 23px tall, and nothing is under
+                    // 44 (docs/restyle/DESIGN.md).
+                    "mt-1 inline-flex min-h-11 items-center self-center text-[15px] font-semibold underline underline-offset-4 disabled:opacity-60",
                     phone ? "text-[#151412]" : "text-[#F4F0E6]",
                 )}
             >
