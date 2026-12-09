@@ -22,6 +22,14 @@ export default function MarketingLayout({
             <PublicHeader />
         </Suspense>
         {children}
-        <PublicFooter />
+        {/* Which footer a page gets is decided from its address, and
+            reading the address is what stops a page being prerendered
+            unless it streams (the header above has the same boundary
+            for the same reason). The fallback is nothing rather than a
+            band of the wrong height: the two footers are not the same
+            size, and there is no content below this to be pushed. */}
+        <Suspense fallback={null}>
+            <PublicFooter />
+        </Suspense>
     </div>
 }
