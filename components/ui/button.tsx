@@ -119,6 +119,19 @@ const buttonVariants = cva(base, {
                 "hover:bg-brand-ink/8 active:bg-brand-ink/8",
                 "focus-visible:outline-brand-ink",
             ].join(" "),
+            // The second choice on a place's own page, filled rather
+            // than outlined (212, 213): a page that is somebody's
+            // shopfront carries its colour in the cards, and a row of
+            // outlined pills under the name read as a form. Cream
+            // darkened enough to sit on #F4F0E6 without a border.
+            //
+            // Not in 191, which was drawn before the place page was.
+            soft: [
+                "bg-[#E7E2D6] text-brand-ink border-[#E7E2D6]",
+                "hover:bg-[#DBD5C6] hover:border-[#DBD5C6]",
+                "active:bg-[#DBD5C6] active:border-[#DBD5C6]",
+                "focus-visible:outline-brand-ink",
+            ].join(" "),
             // A way out, on cream.
             quiet: [
                 "bg-transparent text-brand-ink border-transparent",

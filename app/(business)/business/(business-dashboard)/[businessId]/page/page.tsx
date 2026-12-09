@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { FormPageLoading } from "@/components/dashboard-skeletons";
 import { weekStarted } from "@/lib/this-week";
 import { offersPinned, arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
+import { staticMapUrl } from "@/lib/static-map";
 import { addressParts, directionsUrl } from "@/lib/address";
 import { businessHasPro } from "@/lib/billing";
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
@@ -65,9 +66,9 @@ async function BioContent({ params }: PageProps) {
                 `id, slug, name, approval_status, closed_at, is_sample, description,
                  logo_url, cover_image_url, category,
                  phone, whatsapp, website_url, menu_url, booking_url, google_review_url,
-                 bio_notice, bio_notice_until, bio_accent,
+                 bio_notice, bio_notice_until, bio_accent, bio_tagline,
                  instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
-                 business_locations ( address_line_1, address_line_2, city, region, postal_code, country_code, street_private, time_zone )`,
+                 business_locations ( address_line_1, address_line_2, city, region, postal_code, country_code, street_private, time_zone, latitude, longitude )`,
             )
             .eq("id", businessId)
             .single(),
@@ -106,9 +107,10 @@ async function BioContent({ params }: PageProps) {
             .eq("business_id", businessId),
         supabase
             .from("business_photos")
-            .select("id, storage_path, caption")
+            .select("id, storage_path, caption, sort_order, cover_position")
             .eq("business_id", businessId)
-            .is("plan_paused_at", null),
+            .is("plan_paused_at", null)
+            .order("sort_order"),
         // This week, Monday morning in London to now -- the week the
         // business is living in, not a rolling thirty days. Read from
         // the rows rather than through bio_tap_counts(since_days),
@@ -141,7 +143,12 @@ async function BioContent({ params }: PageProps) {
     const previewPage = {
         ...business,
         hours: hourRows,
-        photos: (photos ?? []) as { id: string; storage_path: string; caption: string | null }[],
+        photos: (photos ?? []) as {
+            id: string;
+            storage_path: string;
+            caption: string | null;
+            cover_position: number | null;
+        }[],
     };
     const nothing = "Nothing yet — it stays hidden until there is";
 
@@ -287,11 +294,13 @@ async function BioContent({ params }: PageProps) {
                     noticeUntil={business.bio_notice_until ?? ""}
                     accent={bioAccent(business.bio_accent)}
                     hasLiveOffer={offerCount > 0}
+                    cover={(photos ?? [])[0] ?? null}
                     previewPage={previewPage}
                     previewOffers={offers ?? []}
                     previewCard={card}
                     previewAddress={addressLines}
                     previewDirections={directionsUrl(addressLines)}
+                    previewMapUrl={staticMapUrl(location ?? { latitude: null, longitude: null })}
                     previewWhere={where}
                     previewPageUrl={absoluteUrl(`/@${handle.handle}`)}
                     previewHandle={handle.handle}
