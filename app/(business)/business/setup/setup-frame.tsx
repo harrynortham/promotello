@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { Wordmark } from "@/components/wordmark";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -60,9 +61,7 @@ export function SetupFrame({
             black under the fold on the patterns that have them. */}
         <main className="relative flex min-w-0 max-w-[560px] flex-[1_1_480px] flex-col gap-[26px] lg:h-full lg:overflow-y-auto lg:pr-3 lg:[color-scheme:dark]">
           <header className="flex items-center justify-between gap-4">
-            <span className="font-heading text-[24px] font-extrabold tracking-[-0.5px]">
-              promotello<span className="text-[#C8F53C]">.</span>
-            </span>
+            <Wordmark href={null} className="w-[131px]" />
 
             <span className="flex items-center gap-4">
               <span className="text-[14px] font-semibold text-[#A8A39A]">

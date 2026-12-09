@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { Wordmark as SiteWordmark } from "@/components/wordmark";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
@@ -75,9 +77,7 @@ function here(pathname: string, href: string) {
 function Wordmark({ className = "" }: { className?: string }) {
     return (
         <span className={cn("flex items-baseline gap-2", className)}>
-            <span className="font-heading text-[22px] font-extrabold tracking-[-0.5px] text-brand-paper">
-                promotello<span className="text-brand-accent">.</span>
-            </span>
+            <SiteWordmark className="w-[120px]" />
 
             <span className="text-[11px] font-semibold uppercase tracking-[1.4px] text-[#A8A39A]">
                 Admin

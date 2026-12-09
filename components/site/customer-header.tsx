@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { Wordmark } from "@/components/wordmark";
 import { usePathname } from "next/navigation";
 
 import { AvatarMenu } from "@/components/site/avatar-menu";
@@ -77,12 +79,10 @@ export function CustomerHeader() {
                 wide as half a header is a link people press by
                 accident. */}
             <div className="flex flex-1 items-center">
-                <Link
-                    href={CUSTOMER_HOME}
-                    className="font-heading text-[22px] font-extrabold tracking-[-0.5px] text-brand-paper lg:text-[26px]"
-                >
-                    promotello<span className="text-brand-accent">.</span>
-                </Link>
+                {/* The mark, not type set to look like it. 120 on a
+                    phone and 143 above it are what the 22px and 26px
+                    drawing measured, so the bar is unchanged. */}
+                <Wordmark href={CUSTOMER_HOME} className="w-[120px] lg:w-[143px]" priority />
             </div>
 
             {isLoading ? (

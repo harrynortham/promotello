@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+
+import { WORDMARK_ON_CREAM } from "@/lib/brand";
 import Link from "next/link";
 
 import { claimPreview } from "@/app/(business)/business/preview/[token]/actions";
@@ -28,7 +30,7 @@ export function PreviewHeader({ token }: { token?: string | null }) {
             <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4">
                 <Link href="/business" aria-label="Promotello home" className="shrink-0">
                     <Image
-                        src="/brand/promotello-horizontal-primary.svg"
+                        src={WORDMARK_ON_CREAM}
                         alt="Promotello"
                         width={180}
                         height={48}

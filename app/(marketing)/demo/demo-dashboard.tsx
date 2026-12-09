@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { Wordmark } from "@/components/wordmark";
 import { FiArrowRight, FiCamera } from "react-icons/fi";
 
 import { PagePicture } from "@/app/(marketing)/features/product-pictures";
@@ -979,9 +980,7 @@ export function DemoDashboard({ posterQr, stampQr }: { posterQr: string; stampQr
                     className="hidden w-[232px] shrink-0 flex-col gap-1.5 self-stretch rounded-3xl bg-[#24221F] p-3 lg:flex"
                 >
                     <div className="flex flex-col gap-0.5 px-2.5 pb-4 pt-1">
-                        <span className="font-heading text-[22px] font-extrabold tracking-[-0.5px]">
-                            promotello<span className="text-brand-accent">.</span>
-                        </span>
+                        <Wordmark href={null} className="w-[120px]" />
 
                         <span className="truncate text-sm text-[#A8A39A]">{business}</span>
                     </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { Wordmark as SiteWordmark } from "@/components/wordmark";
 import { usePathname, useRouter } from "next/navigation";
 import { FiChevronLeft, FiChevronRight, FiMail, FiShield, FiUser } from "react-icons/fi";
 
@@ -127,12 +129,7 @@ export default function AccountSettingsNav({ initials }: { initials: string }) {
                 {/* The rail carries the wordmark: mockup 136 draws no
                     app header above it, and no footer under it. */}
                 <div className="flex flex-col gap-0.5 px-2.5 pb-3.5 pt-1">
-                    <Link
-                        href="/"
-                        className="font-heading text-[22px] font-extrabold tracking-[-0.5px] text-[#F4F0E6]"
-                    >
-                        promotello<span className="text-[#C8F53C]">.</span>
-                    </Link>
+                    <SiteWordmark className="w-[120px]" />
 
                     <p className="m-0 text-[14px] text-[#A8A39A]">Your account</p>
                 </div>

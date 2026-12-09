@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { Wordmark as SiteWordmark } from "@/components/wordmark";
 import { usePathname } from "next/navigation";
 
 import { DashboardAccountMenu } from "@/components/dashboard-account-menu";
@@ -61,9 +63,7 @@ export function BusinessSidebarNav({
             className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-[232px] shrink-0 flex-col gap-1.5 rounded-3xl bg-[#24221F] px-3.5 py-5 lg:flex"
         >
             <div className="flex flex-col gap-0.5 px-2.5 pb-4 pt-1">
-                <Link href="/" className="font-heading text-[22px] font-extrabold tracking-[-0.5px]">
-                    promotello<span className="text-brand-accent">.</span>
-                </Link>
+                <SiteWordmark className="w-[120px]" />
 
                 {/* The way between businesses, now that the header
                     and its switcher are gone. Somebody with one shop
