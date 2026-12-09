@@ -30,6 +30,7 @@ import { availabilityLine } from "../lib/schedule.ts";
 import { sampleBusinesses } from "./sample-data/businesses.mjs";
 import { bathBusinesses, bathCity } from "./sample-data/bath.mjs";
 import { downloadUnsplashPhoto } from "./sample-data/unsplash.mjs";
+import { CARD_COLOUR_NAMES, CARD_PALETTE } from "../lib/card-design.ts";
 
 // Unsplash can change a photo's licence at any time, and one that has
 // gone is not a reason to abandon a seed — it used to take the whole
@@ -313,6 +314,7 @@ async function getSampleOwner() {
 // stampCard card and offers. `index` only spreads the offer expiry dates.
 async function createSampleBusiness({ sample, index, cityName, categoryIds, ownerId }) {
     let offers = 0;
+    const gallery = [];
 
     const categoryId = categoryIds[sample.category];
 
@@ -432,6 +434,9 @@ async function createSampleBusiness({ sample, index, cityName, categoryIds, owne
         );
 
         coverUrl ??= imageUrl;
+        // The same picture again, in the bucket the gallery reads, so
+        // a sample page has photos without a second trip to Unsplash.
+        gallery.push(photo);
 
         check(
             await supabase.from("offers").insert({
@@ -467,9 +472,114 @@ async function createSampleBusiness({ sample, index, cityName, categoryIds, owne
         );
     }
 
+    await fillTheirPage({ business, sample, index, gallery, ownerId });
+
     console.log(`✓ ${sample.name} (${sample.area.region}, ${cityName}, ${sample.offers.length} ${sample.offers.length === 1 ? "offer" : "offers"})`);
 
     return offers;
+}
+
+
+// Which of the link rows belong to which kind of place.
+const EATS = new Set([
+    "cafes-coffee",
+    "bakeries",
+    "restaurants",
+    "pubs-bars",
+    "ice-cream-desserts",
+]);
+
+const BOOKS_AHEAD = new Set([
+    "restaurants",
+    "hair-barbers",
+    "beauty-nails",
+    "yoga-wellbeing",
+    "activities-experiences",
+    "cinema-theatre",
+    "hotels-bnbs",
+    "pet-care",
+    "fitness-sport",
+]);
+
+// Everything else a place's page can carry (mockups 212 and 213), so
+// a seeded page is a full one rather than a name and two offers.
+// Without this the only way to see a finished page was to fill one in
+// by hand, and the states that only show up on a full page -- the
+// cover, the notice, the link rows, the photo strip -- went unseen.
+//
+// The gallery is made from the offer photographs already downloaded:
+// the same pictures, in the bucket the photo strip reads. The first of
+// them is the cover (20270415090000), and cover_position puts the
+// crop a third of the way down, which is where a shopfront usually is.
+async function fillTheirPage({ business, sample, index, gallery, ownerId }) {
+    const slug = slugify(sample.name);
+    const handle = slug.replace(/-/g, "");
+
+    check(
+        await supabase
+            .from("businesses")
+            .update({
+                bio_tagline: sample.tagline ?? null,
+                bio_accent: CARD_PALETTE[CARD_COLOUR_NAMES[index % CARD_COLOUR_NAMES.length]],
+                phone: sample.phone ?? "0117 496 0123",
+                whatsapp: sample.whatsapp ?? "447700900123",
+                // Only where the row makes sense: a bookshop with a
+                // "Menu" row is a page nobody would have made.
+                menu_url: sample.menuUrl ?? (EATS.has(sample.category) ? `https://example.com/${handle}/menu` : null),
+                booking_url:
+                    sample.bookingUrl ??
+                    (BOOKS_AHEAD.has(sample.category) ? `https://example.com/${handle}/book` : null),
+                google_review_url: `https://g.page/r/sample-${handle}/review`,
+                instagram_url: `https://instagram.com/${handle}`,
+                facebook_url: `https://facebook.com/${handle}`,
+                tiktok_url: `https://tiktok.com/@${handle}`,
+                // A notice is a thing that is true this week, so only
+                // the odd one has one -- a page where every business
+                // has a notice up teaches the wrong thing about them.
+                ...(index % 5 === 0
+                    ? {
+                          bio_notice: sample.notice ?? "Closed this Thursday for a private party. Back Friday at 7.",
+                          bio_notice_until: addDays(6),
+                      }
+                    : {}),
+            })
+            .eq("id", business.id),
+        `page details for ${sample.name}`,
+    );
+
+    for (const [photoIndex, photo] of gallery.entries()) {
+        const path = `${business.id}/photo-sample-${photoIndex}.jpg`;
+
+        await upload("business-logos", path, photo, "image/jpeg");
+
+        check(
+            await supabase.from("business_photos").insert({
+                business_id: business.id,
+                storage_path: path,
+                caption: photoIndex === 0 ? `Inside ${sample.name}` : null,
+                sort_order: photoIndex,
+                cover_position: photoIndex === 0 ? 30 : 50,
+                created_by: ownerId,
+            }),
+            `photo ${photoIndex + 1} for ${sample.name}`,
+        );
+    }
+
+    const links = sample.links ?? [
+        { label: "Gift vouchers", url: `https://example.com/${handle}/vouchers` },
+    ];
+
+    check(
+        await supabase.from("bio_links").insert(
+            links.map((link, position) => ({
+                business_id: business.id,
+                label: link.label,
+                url: link.url,
+                position,
+            })),
+        ),
+        `links for ${sample.name}`,
+    );
 }
 
 // `supabase db reset` ends by restarting the containers, and npm runs
