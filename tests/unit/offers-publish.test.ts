@@ -39,11 +39,29 @@ test("the form agrees with the policy", () => {
 // The edit used to withhold the rewritten words and leave the old
 // ones in front of customers until somebody here answered.
 test("an edit saves every field rather than holding some back", () => {
-    // One update with the whole row. The editor no longer carries a
-    // picture (mockup 57), so the row is all there is to save.
-    assert.match(EDIT_FORM, /\.update\(row\)/);
+    // Still one update with the whole row, and no review queue in
+    // between. The row now carries the picture when one has been
+    // chosen or removed -- the editor takes a photo again, after
+    // mockup 57's rebuild left the field orphaned -- so the update is
+    // the row, or the row plus image_url.
+    assert.match(EDIT_FORM, /\.update\(imageUrl === undefined \? row : \{ \.\.\.row, image_url: imageUrl \}\)/);
     assert.doesNotMatch(EDIT_FORM, /submit_offer_edit/);
     assert.doesNotMatch(EDIT_FORM, /offer_edits/);
+});
+
+test("a photo is uploaded before the row it belongs to is written", () => {
+    // Both forms upload first, so a failed upload cannot leave an
+    // offer pointing at nothing.
+    for (const [name, source] of [
+        ["the create form", NEW_OFFER_FORM],
+        ["the edit form", EDIT_FORM],
+    ] as const) {
+        const upload = source.indexOf("uploadOfferImage(");
+        const write = Math.max(source.indexOf(".insert({"), source.indexOf(".update("));
+
+        assert.ok(upload > -1, `${name} uploads a photo`);
+        assert.ok(upload < write, `${name} uploads before it writes`);
+    }
 });
 
 test("a rewrite still sends a notice", () => {

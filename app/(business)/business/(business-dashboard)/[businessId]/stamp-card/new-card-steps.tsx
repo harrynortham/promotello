@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertFieldError } from "@/components/ui/alert";
 import { useState } from "react";
 import Link from "next/link";
 import { StampCard } from "@/components/stamp-card";
@@ -34,6 +35,13 @@ import { Button } from "@/components/ui/button";
 // these are the ones worth a button, not the limit.
 const COMMON_COUNTS = [4, 5, 6, 8, 10];
 
+// What a card may ask for. The five pills above are the answers nearly
+// everybody picks, and they are what mockup 96 draws -- but the editor
+// has always offered the whole range, and so has the action that
+// validates it, so a business that wanted twelve stamps could not make
+// that card and had to build a ten and change it afterwards (M2).
+const EVERY_COUNT = Array.from({ length: 18 }, (_, index) => index + 3);
+
 const STEPS = ["The deal", "The look", "Check and start"] as const;
 
 const LABEL = "text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]";
@@ -51,6 +59,7 @@ export function NewCardSteps({
     trialSpent,
     trialLength,
     swapping,
+    takenNames,
 }: {
     businessId: string;
     businessName: string;
@@ -71,6 +80,9 @@ export function NewCardSteps({
     // The card on offer now, which this one would stop. Mockup 95
     // asks about it before anything changes.
     swapping: { name: string; holding: number } | null;
+    // Every name this business has used, including stopped cards and
+    // drafts. A card keeps its name for good.
+    takenNames: string[];
 }) {
     const [step, setStep] = useState(0);
     // Mockup 95: the last gate, and only when there is a card to stop.
@@ -91,9 +103,16 @@ export function NewCardSteps({
 
     const back = `/business/${businessId}/stamp-card`;
 
+    // Said on step one, where the name is typed. The unique index is
+    // the rule and says no on insert -- but it used to say it after all
+    // three steps were filled in, and the redirect that carried the
+    // message threw the typing away with it (H5).
+    const taken = new Set(takenNames.map((one) => one.trim().toLowerCase()));
+    const nameTaken = taken.has(name.trim().toLowerCase());
+
     // Nothing is saved until the last step, so a half-built card
     // cannot be handed out by accident.
-    const dealDone = name.trim().length > 0 && reward.trim().length > 0;
+    const dealDone = name.trim().length > 0 && reward.trim().length > 0 && !nameTaken;
 
     const hidden = (
         <>
@@ -235,7 +254,16 @@ export function NewCardSteps({
                                     onChange={(event) => setName(event.target.value)}
                                     placeholder="Coffee card"
                                     className={FIELD}
+                                    aria-invalid={nameTaken || undefined}
+                                    aria-describedby={nameTaken ? "card-name-error" : undefined}
                                 />
+
+                                {nameTaken && (
+                                    <AlertFieldError id="card-name-error">
+                                        You have had a card with that name before. A card keeps its
+                                        name for good, so this one needs a different one.
+                                    </AlertFieldError>
+                                )}
                             </div>
 
                             <div className="flex flex-col gap-2">
@@ -255,6 +283,26 @@ export function NewCardSteps({
                                             {count}
                                         </button>
                                     ))}
+
+                                    {/* The rest of the range, so the
+                                        two screens agree. It shows the
+                                        chosen number whichever way it
+                                        was chosen, and picking one here
+                                        un-highlights the pills. */}
+                                    <select
+                                        aria-label="Another number of stamps"
+                                        value={stampsRequired}
+                                        onChange={(event) =>
+                                            setStampsRequired(Number(event.target.value))
+                                        }
+                                        className={`${FIELD} w-auto px-4`}
+                                    >
+                                        {EVERY_COUNT.map((count) => (
+                                            <option key={count} value={count}>
+                                                {count} stamps
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             </div>
 

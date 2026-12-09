@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -97,7 +98,10 @@ const businessShape = {
     // their words stand in for a category until we have one
     // (20261231090000_a_business_we_have_no_category_for.sql).
     otherCategory: z.string().max(100, "Keep it under 100 characters."),
-    description: optionalText("The description", 5000),
+    // 300, like the other three screens that edit this field. The hint
+    // says one or two sentences, and the longest anybody has written is
+    // 168 characters (L8).
+    description: optionalText("The description", 300),
     // Their address on Promotello, and the one thing on this form that
     // somebody else might already have taken.
     handle: z
@@ -378,6 +382,7 @@ function BusinessForm({
         setValue,
         watch,
         reset,
+        getValues,
         formState: { errors, isSubmitting: isSaving, isSubmitted, dirtyFields },
     } = useForm<Values, unknown, Output>({
         resolver: location ? zodResolver(withLocation()) : zodResolver(withoutLocation),
@@ -532,7 +537,7 @@ function BusinessForm({
             })
             .eq("id", businessId);
         if (businessError) {
-            setErrorMessage(businessError.message);
+            setErrorMessage(whatWentWrong(businessError, "saving the page"));
             return;
         }
 
@@ -574,7 +579,7 @@ function BusinessForm({
                 .eq("business_id", businessId);
 
             if (locationError) {
-                setErrorMessage(locationError.message);
+                setErrorMessage(whatWentWrong(locationError, "saving the page"));
                 return;
             }
         }
@@ -582,12 +587,20 @@ function BusinessForm({
         setSaved(true);
 
         // The bar counts what is dirty, and a successful save makes
-        // nothing dirty. Without this it keeps saying "1 change not
-        // saved" over a change that is in the database.
-        // Keeps what is on screen and forgets that it was changed.
-        // Passing the parsed values instead re-dirties any field zod
-        // transformed on the way through -- the category, for one.
-        reset(undefined, { keepValues: true });
+        // nothing dirty. Without this it keeps saying "6 changes not
+        // saved" over changes that are in the database, until a reload.
+        //
+        // reset(getValues()), not reset(undefined, { keepValues: true }).
+        // The second keeps the values on screen but leaves the old
+        // defaults in place, so every field still differs from its
+        // default and stays dirty -- which is the bug this line was
+        // written to fix and did not (M11).
+        //
+        // getValues() rather than the parsed output: zod transforms
+        // some fields on the way through -- the category, for one --
+        // and handing those back as defaults re-dirties them straight
+        // away.
+        reset(getValues());
 
         router.refresh();
     }

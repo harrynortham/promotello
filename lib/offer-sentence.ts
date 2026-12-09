@@ -22,6 +22,13 @@ function lowerFirst(value: string) {
     // so "Weekdays" and "Mondays" still lower the way they read.
     if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/.test(value)) return value;
 
+    // Two capitals in a row is an acronym or a name written in caps,
+    // and lowering only the first of them is the worst of both:
+    // "QA free cookie" became "qA free cookie" in the preview a
+    // business reads before publishing (L5). Same for a single capital
+    // on its own, like "A" or "I".
+    if (/^[A-Z](?![a-z])/.test(value)) return value;
+
     return value.charAt(0).toLowerCase() + value.slice(1);
 }
 

@@ -55,7 +55,24 @@ async function PrintItAgainPage({ params, searchParams }: PageProps) {
                 place={data.place}
                 logoUrl={data.logoUrl}
                 offer={offer ? { discount: offer.discount, description: offer.description ?? null } : null}
-                card={null}
+                card={
+                    // The card this code opens, which the stamp
+                    // layouts draw. Hard-coded null, so the sheet that
+                    // printed had no card on it and fell back to the
+                    // business-page wording -- a different poster from
+                    // the one step 2 previewed (M5).
+                    target === "stamp_card" && data.stampCard
+                        ? {
+                              stampsRequired: data.stampCard.stamps_required,
+                              reward: data.stampCard.reward,
+                              terms: data.stampCard.terms,
+                              colour: data.stampCard.card_colour,
+                              header: data.stampCard.card_header,
+                              accent: data.stampCard.card_accent,
+                              stampIcon: data.stampCard.stamp_icon,
+                          }
+                        : null
+                }
                 qrMarkup={await qrSvg(qrLink(origin, poster.code as string))}
                 link={qrLink(origin, poster.code as string)}
                 promises={data.promises}
@@ -64,7 +81,8 @@ async function PrintItAgainPage({ params, searchParams }: PageProps) {
                 headline={poster.poster_headline ?? undefined}
                 detail={poster.poster_description ?? undefined}
                 eyebrowFallback={words.eyebrow}
-                layout={poster.poster_layout ?? "classic"}
+                headlineFallback={words.headline}
+                                layout={poster.poster_layout ?? "classic"}
                 {...posterAtWidth(320)}
             />
         </div>

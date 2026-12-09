@@ -28,6 +28,7 @@ export type QrOffer = {
     title: string;
     approval_status: string;
     expires_at: string;
+    paused_at: string | null;
     plan_paused_at: string | null;
 } | null;
 
@@ -83,6 +84,19 @@ export function qrTarget(code: QrCodeRow, today: string, hasPro = true): QrTarge
     const offer = code.offers ?? null;
 
     if (offer) {
+        // The owner's own Pause first, because it is the one they can
+        // undo: the offers list is where they switched it off, and
+        // saying "paused with your plan" about their own switch would
+        // send them to Billing for nothing.
+        //
+        // The same rule the poster redirect uses: record_qr_scan treats
+        // either pause as paused and lands a scan on the business's
+        // page (20270520090000). These two have to agree, or the list
+        // says a poster is fine while the scan says the offer is off.
+        if (offer.paused_at) {
+            return { kind: "offer", live: false, name: offer.title, problem: "You paused this offer." };
+        }
+
         if (offer.plan_paused_at) {
             return { kind: "offer", live: false, name: offer.title, problem: "Paused with your plan." };
         }

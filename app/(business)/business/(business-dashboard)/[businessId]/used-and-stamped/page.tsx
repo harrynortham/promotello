@@ -111,7 +111,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/used-and-stamped`);
 
     const { data: membership } = await supabase
         .from("business_members")

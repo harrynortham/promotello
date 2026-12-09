@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { requireManager } from "@/lib/manager-only";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -18,6 +20,17 @@ async function PhotosContent({ params }: PageProps) {
 
     const { businessId } = await params;
     const supabase = await createClient();
+
+    // A member of the team has Home and "Used and stamped" and nothing
+    // else (docs/ACCOUNT-MENU.md). This screen had no role check of any
+    // kind (M8).
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) redirect(`/login?next=/business/${businessId}/photos`);
+
+    await requireManager(supabase, businessId, user.id);
 
     const { data: business } = await supabase
         .from("businesses")

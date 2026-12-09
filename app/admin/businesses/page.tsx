@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -272,7 +273,7 @@ export default function AdminBusinessesPage() {
         }
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "an admin business decision"));
         } else {
             const rows = (data ?? []) as Business[];
             setBusinesses(rows);
@@ -417,7 +418,7 @@ export default function AdminBusinessesPage() {
         });
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "an admin business decision"));
             setActiveBusinessId("");
             return;
         }

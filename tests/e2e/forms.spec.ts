@@ -53,7 +53,7 @@ test.describe("business forms", () => {
 
         await page.getByRole("button", { name: /Carry on|different place/ }).click();
 
-        await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
+        await expect(page.getByText("Use at least 2 characters.")).toBeVisible();
         await expect(page.getByText("Choose a category.")).toBeVisible();
         await expect(page.getByRole("heading", { name: /What's your place called\?/ })).toBeVisible();
     });
@@ -123,11 +123,23 @@ test.describe("business forms", () => {
         }
         await page.getByRole("group", { name: "Sunday open or closed" }).getByRole("button", { name: "Closed" }).click();
 
-        // Closing before opening is caught, matching the database rule.
-        await page.getByLabel("Monday closes").fill("08:00");
+        // Closing before opening is the next morning, which is a
+        // pub's hours and saves (H8). The same time twice cannot mean
+        // that, so it is the one thing caught here -- matching the
+        // database rule.
+        await page.getByLabel("Monday closes").fill("09:00");
         await page.getByRole("button", { name: "Save hours" }).click();
-        await expect(page.getByText("The closing time must be after the opening time.")).toBeVisible();
+        await expect(page.getByText("The opening and closing times are the same.")).toBeVisible();
 
+        // And the pub's own hours: open at six, shut at one.
+        await page.getByLabel("Monday opens").fill("18:00");
+        await page.getByLabel("Monday closes").fill("01:00");
+        await page.getByRole("button", { name: "Save hours" }).click();
+        await expect(
+            page.getByText("The opening and closing times are the same."),
+        ).toHaveCount(0);
+
+        await page.getByLabel("Monday opens").fill("09:00");
         await page.getByLabel("Monday closes").fill("18:30");
         await page.getByRole("button", { name: "Save hours" }).click();
         await page.waitForURL(new RegExp(`/business/${businessId}$`), { timeout: 10_000 });

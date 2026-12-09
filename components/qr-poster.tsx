@@ -92,6 +92,13 @@ type PosterProps = {
     // poster that isn't about an offer — a stamp card says what it
     // takes to fill: "Collect 9 stamps".
     eyebrowFallback?: string | null;
+    // And the big line, from the same place. Both come from
+    // suggestedWords(), whose whole job is that the placeholder in the
+    // field and the words on the sheet cannot drift -- but only the
+    // eyebrow was ever passed, so a stamp card poster printed "See
+    // what's on at <place>" under a preview that said "Get a free
+    // coffee" (M5).
+    headlineFallback?: string | null;
     // The line under "Point your phone camera here". A claim and a
     // stamp card ask for different things.
     caption?: string | null;
@@ -416,6 +423,7 @@ export function QrPoster(props: PosterProps) {
         headline,
         detail,
         eyebrowFallback,
+    headlineFallback,
         caption,
         card,
         className = "",
@@ -453,6 +461,7 @@ export function QrPoster(props: PosterProps) {
                     : "Scan for offers");
     const title =
         headline?.trim() ||
+        headlineFallback?.trim() ||
         (reviews
             ? "Leave us a review"
             : follows
@@ -472,7 +481,13 @@ export function QrPoster(props: PosterProps) {
                 ? "Scan to follow. No app to download, and you can stop any time."
                 : offer
                     ? "Claim it free on Promotello, then show your code when you pay."
-                    : "Every offer is free to claim on Promotello. Show your code when you pay.");
+                    // A stamp card is an invitation to start collecting,
+                    // not a claim: "Claim it free, then show your code
+                    // when you pay" is about a voucher, and it was what
+                    // printed on every card poster (M5).
+                    : card
+                        ? "Scan to start collecting. No app to download — the card lives on your phone."
+                        : "Every offer is free to claim on Promotello. Show your code when you pay.");
 
     // A written headline is usually a sentence, so it needs smaller type.
     const titleSize = headline?.trim() ? "3.4em" : offer ? "5.4em" : "3.8em";

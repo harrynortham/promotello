@@ -1,3 +1,4 @@
+import { nativeSelectClassName } from "@/components/category-select";
 import { Button } from "@/components/ui/button";
 import { pointQrCode } from "./actions";
 
@@ -40,7 +41,7 @@ export function PointQrCode({
                     id={selectId}
                     name="target"
                     defaultValue="business"
-                    className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                    className={nativeSelectClassName}
                 >
                     <option value="business">Your business profile page</option>
                     {stampCard && <option value="stamp_card">Stamp card: {stampCard.name}</option>}

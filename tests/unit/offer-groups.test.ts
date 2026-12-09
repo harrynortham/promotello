@@ -49,6 +49,7 @@ test("rejected and suspended stay in the live list", () => {
 test("every offer lands in exactly one pile", () => {
     const offers = [
         base,
+        { ...base, paused_at: "2026-11-01T00:00:00Z" },
         { ...base, starts_at: "2026-12-05" },
         { ...base, expires_at: "2026-01-01" },
         { ...base, draft_at: "2026-11-01T00:00:00Z" },
@@ -60,7 +61,35 @@ test("every offer lands in exactly one pile", () => {
     assert.equal(total, offers.length);
     assert.deepEqual(
         Object.entries(groups).map(([name, list]) => [name, list.length]),
-        [["live", 1], ["upcoming", 1], ["ended", 1], ["drafts", 1]],
+        [["live", 1], ["paused", 1], ["upcoming", 1], ["ended", 1], ["drafts", 1]],
+    );
+});
+
+// M13. The filter said "Live (1)" about an offer nobody could claim,
+// directly above a card reading "Paused by you". groupOf() never
+// looked at either pause column.
+test("a paused offer is not live, whoever paused it", () => {
+    assert.equal(groupOf({ ...base, paused_at: "2026-11-01T00:00:00Z" }, TODAY), "paused");
+    assert.equal(groupOf({ ...base, plan_paused_at: "2026-11-01T00:00:00Z" }, TODAY), "paused");
+});
+
+test("a draft that is also paused is still a draft", () => {
+    // Unfinished beats everything, as it already did for an expiry.
+    assert.equal(
+        groupOf(
+            { ...base, draft_at: "2026-11-01T00:00:00Z", paused_at: "2026-11-02T00:00:00Z" },
+            TODAY,
+        ),
+        "drafts",
+    );
+});
+
+test("an ended offer that was paused reads as ended", () => {
+    // The date is the thing a business is looking for, and a paused
+    // offer whose end date has gone by is over either way.
+    assert.equal(
+        groupOf({ ...base, expires_at: "2026-01-01", paused_at: "2026-11-01T00:00:00Z" }, TODAY),
+        "ended",
     );
 });
 

@@ -68,7 +68,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/offers/new`);
     }
 
     const { data: membership, error } = await supabase
@@ -116,6 +116,18 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     // they cannot. What they can do is point the poster they have at this
     // offer instead, which costs nothing and needs no reprint, so the
     // screen offers that and mentions Pro second.
+    // Whether a poster has actually been printed. The screen after
+    // publishing said "A poster that opens your page is up today, and
+    // this offer is on it" to everybody -- spentPoster is null both for
+    // a business with no poster and for one on Pro, so the claim was
+    // made to businesses with nothing in the window at all (L2).
+    const { count: printedPosters } = await supabase
+        .from("qr_codes")
+        .select("id", { count: "exact", head: true })
+        .eq("business_id", businessId)
+        .is("archived_at", null)
+        .not("poster_printed_at", "is", null);
+
     const spentPoster = await (async () => {
         if (await businessHasPro(supabase, businessId)) {
             return null;
@@ -127,7 +139,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
                 id,
                 archived_at,
                 former_target,
-                offers ( title, approval_status, expires_at, plan_paused_at ),
+                offers ( title, approval_status, expires_at, paused_at, plan_paused_at ),
                 stamp_card_programs ( name, is_active, closed_at )
             `)
             .eq("business_id", businessId)
@@ -195,6 +207,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
             suggestedTitle={suggestedTitle}
             followers={followers ?? 0}
             spentPoster={spentPoster}
+            hasPrintedPoster={Boolean(printedPosters)}
             canSchedule={(await businessTier(supabase, businessId).catch(() => "free")) === "growth"}
             canPutLive={canPutLive}
         />

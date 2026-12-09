@@ -143,6 +143,10 @@ async function NewPosterPage({ params, searchParams }: PageProps) {
             offers={offers}
             layoutsFor={LAYOUTS}
             placeColourName={placeColour ? CARD_COLOURS[placeColour].label : null}
+            // The colour itself, not just its name. The editor started
+            // on lime and said "Using your place colour, Coral"
+            // underneath it (L3).
+            placeColour={placeColour}
             wordsFor={wordsFor}
             // An offer id or one of the named targets, and only when
             // it is a target this business can actually use.

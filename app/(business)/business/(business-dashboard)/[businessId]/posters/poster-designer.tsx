@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeSelectClassName } from "@/components/category-select";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -278,7 +279,7 @@ export function PosterDesigner({
                                 setLayout("classic");
                             }
                         }}
-                        className="h-12 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                        className={nativeSelectClassName}
                     >
                         <option value="business">Your business profile page</option>
                         <option value="follow">Follow us: a scan puts them on your list</option>

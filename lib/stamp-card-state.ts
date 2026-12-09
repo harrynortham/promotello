@@ -157,10 +157,15 @@ export function stampCardLine(collected: number, required: number) {
 export function cardFaceLine(collected: number, required: number, businessName?: string) {
     if (collected >= required) return "Ready to claim. Show this when you pay.";
 
+    // "goes on", not "'s on the card". Joining gives no stamp -- nothing
+    // in add_stamp_to_card() or the join path puts one on -- so a card
+    // reading "Your first stamp's on the card." above an empty row of
+    // four was telling the customer something that had not happened
+    // (M4). "Show it when you pay" is how a stamp is got (VOICE.md).
     if (collected === 0) {
         return businessName
-            ? `Welcome to ${businessName}. Your first stamp's on the card.`
-            : "Your first stamp goes on the card.";
+            ? `Welcome to ${businessName}. Show it when you pay for your first stamp.`
+            : "Show it when you pay for your first stamp.";
     }
 
     const left = required - collected;

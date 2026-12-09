@@ -1,6 +1,9 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
+import { imageProblem, uploadOfferImage } from "@/lib/offer-schema";
 import Link from "next/link";
+import type { FieldErrors } from "react-hook-form";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,6 +46,9 @@ type NewOfferFormProps = {
     // here to put this offer on a poster would be telling them to do
     // something their plan refuses.
     spentPoster: { codeId: string; pointsAt: string | null } | null;
+    // Whether a poster has actually been printed, so the screen
+    // after publishing can say what is true (L2).
+    hasPrintedPoster: boolean;
     canSchedule: boolean;
 };
 
@@ -54,6 +60,7 @@ export default function NewOfferForm({
     suggestedTitle = null,
     followers,
     spentPoster,
+    hasPrintedPoster,
     canPutLive,
     canSchedule,
 }: NewOfferFormProps) {
@@ -73,7 +80,9 @@ export default function NewOfferForm({
     // enough that the copy underneath drifted back to the review
     // queue. If publishing ever goes behind review again, change the
     // words here as well as the branch.
-    const createdOffer = searchParams.get("created") === "live";
+    const created = searchParams.get("created");
+    const createdOffer = created === "live" || created === "draft";
+    const createdDraft = created === "draft";
 
     // The Free plan includes one poster. Once it is spent, "put it on a
     // poster" is advice they cannot take, so the step says what they have
@@ -88,7 +97,12 @@ export default function NewOfferForm({
     // has ended" and points at what is on.
     const posterStep = spentPoster
         ? `The Free plan includes one poster, and yours ${spentPoster.pointsAt ? `points at ${spentPoster.pointsAt}` : "is already up"}. Pro gives you one for every spot, so each offer can have its own.`
-        : "A poster that opens your page is up today, and this offer is on it.";
+        : hasPrintedPoster
+            ? "A poster that opens your page is up today, and this offer is on it."
+            // Said to a business with nothing in the window, which is
+            // most of them on the day they write their first offer
+            // (L2). An invitation rather than a claim.
+            : "A poster in your window opens your page, and this offer is on it. It takes a minute to make one.";
 
     // The plans at the limit, where a second poster is the thing they
     // cannot have. Otherwise the designer — aimed at the business page,
@@ -99,6 +113,12 @@ export default function NewOfferForm({
         ? `/business/${businessId}/billing`
         : `/business/${businessId}/posters/new`;
     const [errorMessage, setErrorMessage] = useState("");
+    // The picture. A File rather than a form value, because it is
+    // uploaded on save rather than validated by the schema -- and
+    // OfferImageField has been written and connected to nothing since
+    // the editor was rebuilt from mockup 57.
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [photoProblem, setPhotoProblem] = useState("");
 
 
     const {
@@ -169,7 +189,30 @@ export default function NewOfferForm({
         }
 
         // The database sets the slug from the business name and title.
+        // Uploaded before the row, so a failed upload does not leave an
+        // offer pointing at nothing.
+        let imageUrl: string | null = null;
+
+        if (photo) {
+            const wrong = imageProblem(photo);
+
+            if (wrong) {
+                setPhotoProblem(wrong);
+                return;
+            }
+
+            const uploaded = await uploadOfferImage(supabase, businessId, photo);
+
+            if (uploaded.error || !uploaded.url) {
+                setPhotoProblem("That photo didn't upload. Try again, or publish without one.");
+                return;
+            }
+
+            imageUrl = uploaded.url;
+        }
+
         const { data: inserted, error } = await supabase.from("offers").insert({
+            image_url: imageUrl,
             ...offerRow(values),
             business_id: businessId,
             created_by: user.id,
@@ -183,7 +226,9 @@ export default function NewOfferForm({
         }).select("id").single();
 
         if (error || !inserted) {
-            setErrorMessage(error?.message ?? "We couldn't create the offer.");
+            setErrorMessage(
+                whatWentWrong(error, "creating an offer") || "We couldn't create the offer.",
+            );
             return;
         }
 
@@ -195,7 +240,10 @@ export default function NewOfferForm({
         await announceNewOffer(inserted.id).catch(() => undefined);
 
         reset();
-        router.replace(`${pathname}?created=live`, { scroll: false });
+        // A draft is not live, so it does not say it is. Saving one
+        // used to land on "Your offer is live", which is the opposite
+        // of what just happened.
+        router.replace(`${pathname}?created=${saveAsDraft ? "draft" : "live"}`, { scroll: false });
     }
 
     if (createdOffer) {
@@ -208,18 +256,28 @@ export default function NewOfferForm({
                         </div>
 
                         <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                            It&apos;s up
+                            {createdDraft ? "Saved" : "It's up"}
                         </p>
 
                         <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
-                            Your offer is live
+                            {createdDraft ? "Saved for later" : "Your offer is live"}
                         </h1>
 
                         <p className="mt-4 leading-7 text-brand-ink/65">
-                            It&apos;s on your page now, and anybody with your link can grab it
-                            {followers > 0
-                                ? ". Your followers have been emailed."
-                                : "."}
+                            {createdDraft ? (
+                                <>
+                                    It&apos;s in Drafts, where nobody can see it. Put it up when
+                                    you&apos;re ready.
+                                </>
+                            ) : (
+                                <>
+                                    It&apos;s on your page now, and anybody with your link can grab
+                                    it
+                                    {followers > 0
+                                        ? ". Your followers have been emailed."
+                                        : "."}
+                                </>
+                            )}
                         </p>
 
                         {/* The waiting is two lines of reassurance, not a
@@ -246,12 +304,17 @@ export default function NewOfferForm({
                             </Button>
                         </div>
 
+                        {/* outline, not onInk: this panel is a cream
+                            card, and onInk is cream text on a
+                            transparent background -- so both of these
+                            were invisible on the screen somebody lands
+                            on straight after publishing (M1). */}
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
                             <Button
                                 size="lg"
                                 render={<Link href={`/business/${businessId}/offers`} />}
                                 nativeButton={false}
-                                variant="onInk"
+                                variant="outline"
                             >
                                 See your offers
                             </Button>
@@ -259,7 +322,7 @@ export default function NewOfferForm({
                             <Button
                                 size="lg"
                                 type="button"
-                                variant="onInk"
+                                variant="outline"
                                 onClick={() => router.replace(pathname, { scroll: false })}
                             >
                                 Create another
@@ -272,23 +335,28 @@ export default function NewOfferForm({
         );
     }
 
+    // Fields the editor draws complain under themselves. One it does not
+    // draw has nowhere to do that, so those are said out loud here --
+    // and something is always said, because a form that fails in
+    // silence is a form somebody presses twice and then leaves.
+    const sayWhatFailed = (fieldErrors: FieldErrors<OfferInput>) => {
+        const unseen = Object.entries(fieldErrors).find(
+            ([name, problem]) => !EDITOR_FIELDS.has(name) && problem?.message,
+        );
+
+        const message = unseen?.[1]?.message;
+
+        setErrorMessage(
+            typeof message === "string"
+                ? message
+                : "Something on this page needs fixing. The field will say what.",
+        );
+    };
+
     return (
         <div className="text-brand-paper">
             <div>
-                <form onSubmit={handleSubmit(onSubmit, (fieldErrors) => {
-                        // Fields the editor draws complain under
-                        // themselves. One it does not draw has nowhere
-                        // to do that, and used to fail in silence -- so
-                        // only those are said out loud here, and only
-                        // when there is nothing else on screen to read.
-                        const unseen = Object.entries(fieldErrors).find(
-                            ([name, problem]) =>
-                                !EDITOR_FIELDS.has(name) && problem?.message,
-                        );
-
-                        const message = unseen?.[1]?.message;
-                        setErrorMessage(typeof message === "string" ? message : "");
-                    })} noValidate>
+                <form onSubmit={handleSubmit(onSubmit, sayWhatFailed)} noValidate>
                     <OfferEditorShell
                         title="Drop an offer"
                         intro="A reason to walk in today. It takes a minute."
@@ -297,7 +365,15 @@ export default function NewOfferForm({
                         canPublish={canPublish}
                         publishLabel="Put it live"
                         onSaveDraft={() =>
-                            void handleSubmit((values) => onSubmit(values, true))()
+                            // The same second argument as the publish
+                            // path above. Without it a draft that
+                            // failed validation went nowhere and said
+                            // nothing: no request, no message, and the
+                            // Drafts count stayed at zero.
+                            void handleSubmit(
+                                (values) => onSubmit(values, true),
+                                sayWhatFailed,
+                            )()
                         }
                         preview={{
                             kind: (draft.kind ?? "freebie") as OfferKind,
@@ -314,6 +390,11 @@ export default function NewOfferForm({
                     >
 
                         <OfferEditorFields
+                            imageProblem={photoProblem || undefined}
+                            onImageChange={(file) => {
+                                setPhoto(file);
+                                setPhotoProblem("");
+                            }}
                             register={register}
                             // The form carries fields this component
                             // never touches, so it takes them loosely.

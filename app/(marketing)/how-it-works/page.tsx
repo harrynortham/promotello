@@ -478,9 +478,12 @@ export default function HowItWorksPage() {
               body: "A freebie, money off or two for one. You choose the days, the hours, how many can be grabbed and when it ends.",
             },
             {
+              // No plan label. It said "Scan counts on Pro", and they
+              // are not: poster-list.tsx draws the count with no plan
+              // check, and lib/plan-features.ts gives Free "One QR
+              // poster, with its scans counted" (Phase 4).
               title: "QR posters",
               body: "Print-ready posters for the window, the counter and the tables. Every scan is counted, so you know which one earns its spot.",
-              plan: "Scan counts on Pro",
             },
             {
               title: "Stamp card",
@@ -493,9 +496,12 @@ export default function HowItWorksPage() {
               plan: "Pro",
             },
             {
+              // No plan label either. It said "Pro"; the Features
+              // table has always said Free, and nothing in the
+              // invitation path is gated on a plan -- which is why the
+              // QA business could add staff (Phase 4).
               title: "Team",
               body: "Add your staff so anyone on your team can scan a code. There's a one-page staff guide to print for the back room.",
-              plan: "Pro",
             },
             {
               // The mockup said "a thank-you after a
@@ -508,7 +514,7 @@ export default function HowItWorksPage() {
               // the four in lib/automations.ts.
               title: "Automations",
               body: "A reward sent for you at the right moment: when somebody follows you, on their birthday, or when they have not been in for a while.",
-              plan: "Growth",
+              plan: "Pro, more on Growth",
             },
             {
               title: "Bring a friend",

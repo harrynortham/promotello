@@ -64,7 +64,7 @@ test("a new owner goes from an empty dashboard to a set-up business", async ({ p
         await expect(page.getByText("Step 1 of 6")).toBeVisible();
 
         await page.getByRole("button", { name: /Carry on|different place/ }).click();
-        await expect(page.getByText("The business name needs at least 2 characters.")).toBeVisible();
+        await expect(page.getByText("Use at least 2 characters.")).toBeVisible();
 
         await page.locator("#businessName").fill("E2E Onboarding Bakery");
         // The phone fold carries a second copy, hidden at this width.

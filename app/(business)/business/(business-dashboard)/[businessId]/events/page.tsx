@@ -57,7 +57,7 @@ async function EventsContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/events`);
     }
 
     const { data: membership } = await supabase

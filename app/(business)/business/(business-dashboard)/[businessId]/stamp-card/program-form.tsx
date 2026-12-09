@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeSelectClassName } from "@/components/category-select";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -122,7 +123,7 @@ export function ProgramFields({
                         value={stampsRequired}
                         onChange={(event) => setStampsRequired(Number(event.target.value))}
                         disabled={lockTerms}
-                        className="h-12 w-full rounded-lg border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-70"
+                        className={nativeSelectClassName}
                     >
                         {Array.from({ length: 18 }, (_, index) => index + 3).map((count) => (
                             <option key={count} value={count}>

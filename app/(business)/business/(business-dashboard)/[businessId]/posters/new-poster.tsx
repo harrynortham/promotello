@@ -27,6 +27,7 @@ export function NewPoster({
     offers,
     layoutsFor,
     placeColourName,
+    placeColour,
     wordsFor,
     preview,
     businessName,
@@ -43,6 +44,10 @@ export function NewPoster({
     // Only the layouts that can draw the chosen target.
     layoutsFor: Record<string, LayoutChoice[]>;
     placeColourName: string | null;
+    // The place's own colour, where it is one of the named ones. The
+    // sheet starts on it, because the line under the picker says it
+    // does (L3).
+    placeColour: string | null;
     // The words a target starts with, so the headline is not empty.
     wordsFor: Record<string, { headline: string; detail: string } | undefined>;
     preview: PreviewBase;
@@ -79,14 +84,22 @@ export function NewPoster({
     const [headline, setHeadline] = useState("");
     const [detail, setDetail] = useState("");
     const [layout, setLayout] = useState("classic");
-    const [colour, setColour] = useState("lime");
+    const [colour, setColour] = useState(placeColour ?? "lime");
     const [size, setSize] = useState("a4");
     const [header, setHeader] = useState("#C8F53C");
     const [accent, setAccent] = useState("#151412");
 
     // Restore a draft. Wrapped because a private window, blocked site
     // data or a thumbnail capture can all make this throw.
+    //
+    // Not when the link said what the poster is for. "Make a poster for
+    // this card" arrives as ?for=stamp_card and means it: restoring the
+    // last session on top of that opened the editor on the old offer,
+    // and the sheet that came out was an offer poster whose code opened
+    // the offer page (H4).
     useEffect(() => {
+        if (asked) return;
+
         try {
             const saved = sessionStorage.getItem(DRAFT);
             if (!saved) return;
@@ -204,7 +217,22 @@ export function NewPoster({
                         </p>
                     </div>
 
-                    <form action={createQrCode} className="flex flex-col gap-6">
+                    <form
+                        action={createQrCode}
+                        className="flex flex-col gap-6"
+                        // The draft exists so a reload mid-wizard does
+                        // not lose the typing. Once it is saved it has
+                        // done its job -- and it was never cleared, so
+                        // the next /posters/new opened on step 2 with
+                        // the last poster's offer and words still in it.
+                        onSubmit={() => {
+                            try {
+                                sessionStorage.removeItem(DRAFT);
+                            } catch {
+                                // Nothing to clear is not a problem.
+                            }
+                        }}
+                    >
                         <input type="hidden" name="businessId" value={businessId} />
                         <input type="hidden" name="target" value={target === "offer" ? offerId : target} />
                         {/* Which card, when that is what it opens.
@@ -248,6 +276,7 @@ export function NewPoster({
                             size={size}
                             setSize={setSize}
                             placeColourName={placeColourName}
+                            placeColour={placeColour}
                             bioHref={`/business/${businessId}/page`}
                             wordsHint={words ? `Starts as ${words.headline}.` : null}
                             suggested={suggested}
@@ -264,14 +293,19 @@ export function NewPoster({
                         <PosterPreview
                             base={preview}
                             offer={
-                                target === "offer"
-                                    ? offerWords[offerId] ?? null
-                                    : target === "stamp_card" && card
-                                        ? { discount: suggested.headline, description: null }
-                                        : null
+                                // Only a real offer. A stamp card used
+                                // to be passed as one so its headline
+                                // reached the sheet, which is why the
+                                // preview and the print disagreed --
+                                // the print page had no such fake and
+                                // fell through to "See what's on at
+                                // <place>". Both now hand the poster
+                                // the same headlineFallback (M5).
+                                target === "offer" ? offerWords[offerId] ?? null : null
                             }
                             card={target === "stamp_card" ? previewCard : null}
                             eyebrowFallback={suggested.eyebrow}
+                            headlineFallback={suggested.headline}
                             layout={chosenLayout}
                             colour={colour}
                             eyebrow={eyebrow}

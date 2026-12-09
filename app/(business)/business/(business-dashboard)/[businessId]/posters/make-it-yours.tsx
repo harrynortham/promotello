@@ -81,6 +81,7 @@ export function MakeItYours({
     size,
     setSize,
     placeColourName,
+    placeColour,
     bioHref,
     wordsHint,
     suggested,
@@ -109,6 +110,9 @@ export function MakeItYours({
     // The colour the page already uses, named, so "your colour" means
     // something on screen.
     placeColourName: string | null;
+    // Which named colour the place's own is, so the line is only shown
+    // when that is the one chosen.
+    placeColour: string | null;
     bioHref: string;
     // Where the headline comes from when the business leaves it alone.
     wordsHint: string | null;
@@ -243,7 +247,11 @@ export function MakeItYours({
                         </div>
                     )}
 
-                    {placeColourName && colour !== CUSTOM_COLOUR && (
+                    {/* Only while it is the place's colour that is
+                        chosen. It used to show for any named colour, so
+                        picking Lime over a Coral place still read
+                        "Using your place colour, Coral" (L3). */}
+                    {placeColourName && placeColour && colour === placeColour && (
                         <span className="text-[14px] text-[#A8A39A]">
                             Using your place colour, {placeColourName}.{" "}
                             <Link href={bioHref} className="underline underline-offset-4">

@@ -33,6 +33,7 @@ export function PosterPreview({
     offer,
     card,
     eyebrowFallback,
+    headlineFallback,
     layout,
     colour,
     eyebrow,
@@ -43,6 +44,9 @@ export function PosterPreview({
     offer: { discount: string; description: string | null } | null;
     card: PreviewBase["card"];
     eyebrowFallback: string;
+    // The big line when the business writes none, from the same
+    // suggestedWords() the print page uses (M5).
+    headlineFallback: string;
     layout: string;
     colour: string;
     eyebrow: string;
@@ -60,6 +64,7 @@ export function PosterPreview({
                     offer={offer}
                     card={card}
                     eyebrowFallback={eyebrowFallback}
+                    headlineFallback={headlineFallback}
                     {...posterAtWidth(width)}
                     layout={layout}
                     colour={colour}

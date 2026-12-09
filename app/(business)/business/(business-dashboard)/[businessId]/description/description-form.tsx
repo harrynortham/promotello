@@ -23,7 +23,11 @@ const schema = z.object({
         .string()
         .trim()
         .min(1, "Write a sentence or two about your business.")
-        .max(5000, "The description can be up to 5000 characters."),
+        // 300, not 5000. The hint says "One or two sentences is
+        // plenty" and the field allowed a short story -- the longest
+        // description anybody has written is 168 characters, so this
+        // takes nothing away and stops the two disagreeing (L8).
+        .max(300, "The description can be up to 300 characters."),
 });
 
 type Values = z.input<typeof schema>;
@@ -95,7 +99,7 @@ export default function DescriptionForm({
                             <Textarea
                                 id="description"
                                 rows={7}
-                                maxLength={5000}
+                                maxLength={300}
                                 autoFocus
                                 placeholder="What you sell, what you're known for, and why someone should come in."
                                 {...register("description")}

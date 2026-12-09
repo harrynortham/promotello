@@ -270,7 +270,7 @@ ninth.
 
 | Message | Default |
 |---|---|
-| Welcome (stamp card) | Welcome to {business}. Your first stamp's on the card. {stamps left} more and the next one's on the house. |
+| Welcome (stamp card) | Welcome to {business}. Show it when you pay for your first stamp. {stamps left} more and the next one's on the house. |
 | Nearly there | One more stamp to go. Next up: {reward}. See you soon? |
 | Reward ready | Your card's full. {reward} is waiting when you pay. |
 | We miss you | It's been a while. Pop in this week and we'll add an extra stamp. |

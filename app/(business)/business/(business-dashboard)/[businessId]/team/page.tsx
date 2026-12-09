@@ -24,7 +24,7 @@ async function TeamContent({ params }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/team`);
     }
 
     const { data: membership } = await supabase

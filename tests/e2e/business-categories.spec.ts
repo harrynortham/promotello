@@ -13,6 +13,66 @@ import { signInWithCode } from "../sign-in";
 const needsMigration =
     "apply supabase/migrations/20261231090000_a_business_we_have_no_category_for.sql first";
 
+// The three routes these tests walk, compiled before the clock starts
+// on any of them.
+//
+// Both tests here allow 300 seconds because, as the one below puts it,
+// "the signup form, the admin list and the queue behind it are three
+// pages a cold dev server has to compile in turn" -- and on a cold or
+// recompiling server that cascade can still eat the budget. It did: this
+// spec took 5.2 minutes and timed out while the server was busy, and 19
+// seconds once it was warm, which is the whole of the difference.
+//
+// Compiling them in a beforeAll puts that cost outside the per-test
+// timeout, where it belongs. It is not the product being slow; it is
+// dev-mode compilation being counted against an assertion.
+test.beforeAll(async ({ browser }) => {
+    const page = await (await browser.newContext({ storageState: BUSINESS_AUTH })).newPage();
+
+    try {
+        for (const path of ["/business/setup/new", "/admin/businesses", "/admin"]) {
+            await page.goto(path, { waitUntil: "domcontentloaded" }).catch(() => undefined);
+        }
+    } finally {
+        await page.close();
+    }
+});
+
+// Choosing a pill, and checking it took.
+//
+// These pills are buttons with role="radio" and aria-checked, and a
+// click on one is sometimes swallowed: the screen shot at the moment of
+// failure shows "Something else" focused -- so mousedown landed -- and
+// every pill still aria-checked="false", with the select it reveals
+// never appearing. A click the browser does not dispatch leaves
+// Playwright waiting on a thing that will never happen, and the 300
+// second budget goes.
+//
+// So the click asserts its own effect and goes again if it has to.
+// Playwright retries a click that fails; it cannot retry one that was
+// quietly dropped.
+//
+// Worth saying plainly: this is a test fix for something a person could
+// also hit -- press the pill while the screen is still settling and
+// nothing happens. The product side of that is layout settling on this
+// step, which is not this brief.
+async function chooseKind(page: import("@playwright/test").Page, name: string) {
+    const pill = page.getByRole("radio", { name, exact: true });
+
+    for (let go = 0; go < 4; go++) {
+        await pill.click();
+
+        try {
+            await expect(pill).toHaveAttribute("aria-checked", "true", { timeout: 2_000 });
+            return;
+        } catch {
+            // Dropped. Try again.
+        }
+    }
+
+    throw new Error(`"${name}" would not stay chosen after four presses`);
+}
+
 const admin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -72,7 +132,7 @@ test("a business nothing on the list fits says what it is, and is shelved later"
         // Mockup 172 asks the kind of place as buttons. "Something
         // else" opens the whole list, and "Something else" inside
         // that list is still where their own words go.
-        await page.getByRole("radio", { name: "Something else" }).click();
+        await chooseKind(page, "Something else");
         await page.locator("#category").selectOption({ label: "Something else" });
         await expect(page.locator("#otherCategory")).toBeVisible();
 

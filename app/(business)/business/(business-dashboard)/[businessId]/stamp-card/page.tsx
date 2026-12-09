@@ -1,3 +1,4 @@
+import { requireManager } from "@/lib/manager-only";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -152,6 +153,11 @@ async function StampCardContent({ params, searchParams }: PageProps) {
         notFound();
     }
 
+    // A member of the team has Home and "Used and stamped" and nothing
+    // else (docs/ACCOUNT-MENU.md). The rail draws none of this, but the
+    // address worked, and RLS then refused every write in silence (M8).
+    await requireManager(supabase, businessId, user.id);
+
     const canManage = ["owner", "admin"].includes(membership.role);
 
     const [{ data: programs }, { data: business }, hasPro, { data: cardPosters }] = await Promise.all([
@@ -257,7 +263,23 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                     </Alert>
                 )}
 
-                {saved && !error && (
+                {/* Saved and kept. Not "on offer": nobody can see it,
+                    and the panel under this one says so. The way out is
+                    the thing it needs, which is being handed out. */}
+                {saved === "later" && !error && (
+                    <Alert kind="success" className="mt-8">
+                        <AlertTitle>Your stamp card is saved</AlertTitle>
+
+                        <AlertDescription>
+                            <p>
+                                Nobody can see it yet. Hand it out when you&apos;re ready and
+                                customers can start collecting from their next visit.
+                            </p>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {saved === "1" && !error && (
                     <Alert kind="success" className="mt-8">
                         <AlertTitle>Your stamp card is on offer</AlertTitle>
                         {/* The page is the quiet half of this: it reaches
@@ -275,7 +297,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </AlertDescription>
 
                         <AlertAction>
-                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                            <Link href={`/business/${businessId}/posters/new?for=stamp_card`}>
                                 Make a poster for this card
                             </Link>
                         </AlertAction>
@@ -369,7 +391,7 @@ async function StampCardContent({ params, searchParams }: PageProps) {
                         </AlertDescription>
 
                         <AlertAction>
-                            <Link href={`/business/${businessId}/posters/new?for=stampCard`}>
+                            <Link href={`/business/${businessId}/posters/new?for=stamp_card`}>
                                 Make a poster for this card
                             </Link>
                         </AlertAction>

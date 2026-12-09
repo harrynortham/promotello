@@ -1,5 +1,6 @@
 "use client";
 
+import { STAMP_COOLDOWN_MINUTES, stampCooldown } from "@/lib/stamp-cooldown";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -288,8 +289,12 @@ function Result({
                     {stage.title} {stage.detail}
                 </p>
 
+                {/* "Scan another", because that is what the button
+                    does -- onScanAnother. "Try again" read as "press
+                    this and the same card will work", which after a
+                    cooldown is the one thing it will not do (M3). */}
                 <Actions>
-                    <Secondary onClick={onScanAnother}>Try again</Secondary>
+                    <Secondary onClick={onScanAnother}>Scan another</Secondary>
                     <Secondary onClick={onTypeInstead}>Type the code instead</Secondary>
                 </Actions>
             </>
@@ -469,6 +474,17 @@ function CardResult({
 }) {
     const left = Math.max(card.stampsRequired - card.stamps, 0);
 
+    // The guard refuses another stamp within ten minutes of the last
+    // one. The screen used to offer "Add a stamp" anyway, so the only
+    // way to find out was to press it in front of a customer and read
+    // a dialog that then under-stated the wait by nine minutes (M3).
+    //
+    // Worked out when the panel is drawn, which is when it is read. A
+    // dialog left open past the window would need a timer, and the
+    // honest fix for that is scanning again -- which is the button
+    // underneath.
+    const waiting = card.full ? null : stampCooldown(card.lastStampedAt);
+
     return (
         <>
             <DialogHeader>
@@ -497,10 +513,22 @@ function CardResult({
                     : `${left} more and the next one's free.`}
             </p>
 
+            {waiting && (
+                <p className="text-[15px] text-[#D9D4C8]">
+                    Stamped at {waiting.stampedAt}. The next stamp can go on from{" "}
+                    {waiting.nextAt}.
+                </p>
+            )}
+
             <Actions>
-                <Primary disabled={pending} onClick={() => onStamp(card, card.full)}>
-                    {pending ? "Saving…" : card.full ? "Give the reward" : "Add a stamp"}
-                </Primary>
+                {/* Not offered while the window is running: a button
+                    that cannot work is worse than no button, because
+                    pressing it is how you find out. */}
+                {waiting ? null : (
+                    <Primary disabled={pending} onClick={() => onStamp(card, card.full)}>
+                        {pending ? "Saving…" : card.full ? "Give the reward" : "Add a stamp"}
+                    </Primary>
+                )}
 
                 <Secondary onClick={onScanAnother}>Scan another</Secondary>
             </Actions>
@@ -571,7 +599,9 @@ function whenWords(at: string | null) {
 
 // The RPC's reasons, in words a person can act on.
 function whyCardFailed(reason: string) {
-    if (reason === "cooldown") return "That card was stamped a moment ago. Give it a minute.";
+    if (reason === "cooldown") {
+        return `That card was stamped in the last ${STAMP_COOLDOWN_MINUTES} minutes. It can take another after that.`;
+    }
     if (reason === "full") return "That card is already full. Give the reward instead.";
     if (reason === "finished") return "That card is finished.";
     if (reason === "own-card") return "That is your own card, which cannot be stamped here.";

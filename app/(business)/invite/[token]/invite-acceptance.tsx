@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -27,7 +28,7 @@ export default function InviteAcceptance({ token, businessId, label }: InviteAcc
         });
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "accepting an invitation"));
             setIsAccepting(false);
             return;
         }

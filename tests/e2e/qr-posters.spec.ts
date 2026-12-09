@@ -1360,3 +1360,81 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
     }
 });
 
+
+// M5. Step 2 previewed "COLLECT 4 STAMPS / Get a free coffee" with the
+// card drawn on it; the sheet that printed said "See what's on at
+// <place>" with offer wording and no card at all. The print page
+// passed card={null} and never handed the poster the headline that
+// suggestedWords() had already worked out.
+test("a stamp card poster prints the card's own words", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    // Its own card, so the test always runs. Skipping when the account
+    // happened to have none is how this one passed without checking
+    // anything the first time.
+    const { data: existing } = await admin
+        .from("stamp_card_programs")
+        .select("id, stamps_required, reward")
+        .eq("business_id", businessId)
+        .eq("is_active", true)
+        .is("closed_at", null)
+        .maybeSingle();
+
+    const { data: made } = existing
+        ? { data: null }
+        : await admin
+            .from("stamp_card_programs")
+            .insert({
+                business_id: businessId,
+                name: `E2E poster card ${Date.now()}`,
+                stamps_required: 4,
+                reward: "A free coffee",
+                is_active: true,
+            })
+            .select("id, stamps_required, reward")
+            .single();
+
+    const card = existing ?? made;
+
+    if (!card) throw new Error("could not seed a card to point a poster at");
+
+    const { data: code, error } = await admin
+        .from("qr_codes")
+        .insert({
+            business_id: businessId,
+            label: `E2E card poster ${Date.now()}`,
+            stamp_card_program_id: card!.id,
+            poster_layout: "stamp_card",
+        })
+        .select("id")
+        .single();
+
+    if (error) throw new Error(`poster: ${error.message}`);
+
+    try {
+        await page.goto(`/business/${businessId}/posters/${code!.id}/print`);
+
+        const reward = card!.reward.charAt(0).toLowerCase() + card!.reward.slice(1);
+
+        // What step 2 previewed.
+        await expect(page.getByText(`Collect ${card!.stamps_required} stamps`).first()).toBeVisible({
+            timeout: 20_000,
+        });
+        await expect(page.getByText(`Get ${reward}`).first()).toBeVisible();
+
+        // And not the business page's wording, which is what it printed.
+        await expect(page.getByText(/See what's on at/)).toHaveCount(0);
+        await expect(page.getByText(/Claim it free on Promotello/)).toHaveCount(0);
+
+        // The footer asks them to start collecting, not to claim.
+        await expect(page.getByText(/Scan to start collecting/).first()).toBeVisible();
+    } finally {
+        await admin.from("qr_codes").delete().eq("id", code!.id);
+        // Only the card this test made, never one the account had.
+        if (made) await admin.from("stamp_card_programs").delete().eq("id", made.id);
+    }
+});

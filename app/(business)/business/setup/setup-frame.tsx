@@ -170,11 +170,16 @@ export function StepActions({
                 ours running, and a screen reader announces it as
                 what it is. */}
       {preview && (
-        <details className="rounded-[20px] bg-[#24221F] px-4 py-1 lg:hidden">
+        <details className="group rounded-[20px] bg-[#24221F] px-4 py-1 lg:hidden">
           <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-2.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
             See your page so far
+            {/* Said the way it is: it read "Show" while the preview
+                was open (L9). Two spans and a CSS variant rather than
+                state, so this still opens without anything of ours
+                running -- which is the point of a details. */}
             <span aria-hidden="true" className="text-[#C8F53C]">
-              Show
+              <span className="group-open:hidden">Show</span>
+              <span className="hidden group-open:inline">Hide</span>
             </span>
           </summary>
 

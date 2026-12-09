@@ -21,6 +21,28 @@ const MARKETING_PAGES = [
   'waitlist', 'whypromotello',
 ];
 
+// The invented places the marketing site is built on: the shop in every
+// screenshot, on the demo dashboard and in the product pictures, and
+// the three sample businesses whose offers the site shows.
+//
+// Reserved so a real business cannot take a name the marketing points
+// at -- during testing oddsockcoffee was registered, which is how this
+// was found (M6).
+//
+// Three of these are held right now by the sample businesses
+// themselves, so reserving them would have refused those businesses
+// their own handles: the reserved check in set_business_handle() runs
+// before the "already yours" one. Rather than leave the hole open or
+// break three live pages, that order changed -- a business may always
+// keep a handle it already holds, reserved or not (20270528090000). So
+// the old rule, that a name is reserved before it is issued and never
+// after, now holds by construction instead of by omission.
+//
+// Normalised, because that is what the comparison uses.
+const DEMO_PLACES = [
+  'oddsockcoffee', 'scooptheory', 'tidewatertaproom', 'fornorosso',
+];
+
 export const RESERVED_HANDLES: readonly string[] = [
   ...MARKETING_PAGES,
   'promotello', 'promo', 'team', 'staff', 'official', 'founder', 'owner', 'support', 'help',
@@ -57,6 +79,7 @@ export const RESERVED_HANDLES: readonly string[] = [
   'yourname', 'mycompany', 'username', 'handle', 'instagram', 'insta', 'facebook', 'meta',
   'tiktok', 'twitter', 'x', 'youtube', 'snapchat', 'whatsapp', 'linkedin', 'pinterest', 'threads',
   'google', 'apple', 'microsoft', 'amazon', 'stripe', 'paypal', 'wise', 'revolut', 'stannp',
+  ...DEMO_PLACES,
 ];
 
 // Well-known chains and institutions: not blocked outright, but held for manual approval
@@ -83,7 +106,31 @@ const reserved = new Set(RESERVED_HANDLES.map(squash));
 const review = new Set(REVIEW_HANDLES.map(squash));
 
 export function normaliseHandle(raw: string): string {
-  return raw.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9-]+/g, '');
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, '')
+    // Accents become their plain letters before anything is thrown
+    // away. Stripping first ate them: "QA Test Café & Co" suggested
+    // qatestcafco, with the e missing from the middle of a word,
+    // offered to the business as its own link (M12).
+    //
+    // NFD splits a letter from its mark, and the mark is what goes.
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    // The ones no mark can reach: a slashed o, a thorn, a ligature.
+    // Short, because every addition is a guess about a name we have
+    // not seen, and the fallback is already safe -- an unmapped letter
+    // is dropped, as it always was.
+    .replace(/ı/g, 'i')
+    .replace(/ø/g, 'o')
+    .replace(/æ/g, 'ae')
+    .replace(/œ/g, 'oe')
+    .replace(/ß/g, 'ss')
+    .replace(/đ|ð/g, 'd')
+    .replace(/ł/g, 'l')
+    .replace(/þ/g, 'th')
+    .replace(/[^a-z0-9-]+/g, '');
 }
 
 export type HandleCheck =

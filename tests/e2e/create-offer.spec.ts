@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
+import sharp from "sharp";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 
 test.use({ storageState: BUSINESS_AUTH });
@@ -231,5 +232,351 @@ test("an offer for new customers only says so on its card", async ({ page }) => 
         expect(made!.availability).toBe("Any time · New customers only");
     } finally {
         await admin().from("offers").delete().eq("id", made!.id);
+    }
+});
+
+// H2: "Save for later" used to send no request, show no message and
+// stay on the page, so Drafts stayed at zero. The publish path had an
+// invalid-callback that said what failed; the draft path called
+// handleSubmit with no second argument, so anything that failed
+// validation vanished.
+//
+// This is the case it was found in: a Free business that already has a
+// live offer, where saving a draft is the only thing the screen offers.
+test("a draft saves, and says so if it cannot", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // Enough to be a draft and nothing more: no small print, which is
+    // what H1 made optional, and no end date.
+    await page.getByRole("button", { name: "Percentage off", exact: true }).click();
+    await page.locator("#kindValue").fill("10");
+    await page.locator("#kindItem").fill("E2E draft coffee");
+
+    await page.getByRole("button", { name: /^Save for later$/ }).click();
+
+    // It says what happened, and says draft rather than live.
+    await expect(page.getByRole("heading", { name: "Saved for later" })).toBeVisible({
+        timeout: 20_000,
+    });
+    await expect(page.getByText(/in Drafts, where nobody can see it/)).toBeVisible();
+
+    // And it is a draft on the list, not a live offer.
+    await page.goto(`/business/${businessId}/offers`);
+    await expect(page.getByText(/Drafts \((?!0\))/)).toBeVisible({ timeout: 15_000 });
+});
+
+// And the other half: a failure is never silent.
+test("a headline too long says so under the field", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await page.getByRole("button", { name: "Something else", exact: true }).click();
+    await page.locator("#discount").fill("x".repeat(400));
+    await page.getByRole("button", { name: /^Save for later$/ }).click();
+    await page.waitForTimeout(1500);
+
+    await expect(page.getByText(/can be up to \d+ characters/)).toBeVisible({ timeout: 15_000 });
+});
+
+// H7. "Something free, a cookie, when they buy any latte" reopened in
+// Edit with "When they buy" empty -- the column was in neither the
+// form's type nor its select -- so pressing Save changed the offer
+// without saying so. And the description, which we write when the box
+// is left empty, was carried back in as if they had typed it: edit the
+// headline and the poster's line, the public page and the staff redeem
+// screen all kept the old deal.
+test("an offer opened in Edit and saved unchanged is unchanged", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Something free", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // The offer from the brief, condition and all. No description, so
+    // we write it.
+    await page.getByRole("button", { name: "Something free", exact: true }).click();
+    await page.locator("#kindItem").fill("E2E round trip cookie");
+    await page.locator("#kindCondition").fill("any latte");
+    await page.locator("#expiresAt").fill("2030-12-31");
+    await putItLive(page).click();
+
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: made } = await admin
+        .from("offers")
+        .select("id, kind_item, kind_condition, discount, description, description_generated")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E round trip cookie")
+        .single();
+
+    expect(made!.kind_condition, "the condition is stored").toBe("any latte");
+    expect(made!.description_generated, "we wrote the description").toBe(true);
+    expect(made!.description).toContain("any latte");
+
+    try {
+        await page.goto(`/business/${businessId}/offers/${made!.id}/edit`);
+
+        // It opens with the condition in the box, which is the bug.
+        await expect(page.locator("#kindCondition")).toHaveValue("any latte", { timeout: 20_000 });
+
+        await page.getByRole("button", { name: "Save changes" }).click();
+
+        // A save sends them back to the list.
+        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers$`), {
+            timeout: 20_000,
+        });
+
+        const { data: after } = await admin
+            .from("offers")
+            .select("kind_condition, discount, description, description_generated, kind_item")
+            .eq("id", made!.id)
+            .single();
+
+        // Saving without touching anything changes nothing.
+        expect(after!.kind_condition, "the condition survived").toBe("any latte");
+        expect(after!.kind_item).toBe(made!.kind_item);
+        expect(after!.discount, "the headline survived").toBe(made!.discount);
+        expect(after!.description, "the description survived").toBe(made!.description);
+        expect(after!.description_generated, "still ours to rewrite").toBe(true);
+
+        // And the half that was stale: change the offer and the
+        // description we wrote follows it, so the poster's line, the
+        // public page and the staff redeem screen cannot disagree with
+        // the headline above them.
+        await page.goto(`/business/${businessId}/offers/${made!.id}/edit`);
+        await expect(page.locator("#kindItem")).toHaveValue("E2E round trip cookie", {
+            timeout: 20_000,
+        });
+
+        await page.locator("#kindItem").fill("E2E round trip brownie");
+        await page.getByRole("button", { name: "Save changes" }).click();
+        await expect(page).toHaveURL(new RegExp(`/business/${businessId}/offers$`), {
+            timeout: 20_000,
+        });
+
+        const { data: moved } = await admin
+            .from("offers")
+            .select("discount, description, description_generated")
+            .eq("id", made!.id)
+            .single();
+
+        expect(moved!.discount, "the headline moved").toContain("brownie");
+        expect(moved!.description, "and the description with it").toContain("brownie");
+        expect(moved!.description, "nothing of the old deal is left").not.toContain("cookie");
+        expect(moved!.description, "the condition is still in it").toContain("any latte");
+        expect(moved!.description_generated).toBe(true);
+    } finally {
+        await admin.from("offers").delete().eq("id", made!.id);
+    }
+});
+
+// H8. An offer from 18:00 until 09:00 passed the form and failed on
+// insert, and what the business read was the raw
+// 'new row for relation "offers" violates check constraint
+// "offers_availability_check"'. Three constraints demanded the end be
+// later in the day than the start, which a pub's happy hour never is.
+test("an offer can run from the evening into the next morning", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    await fillPercentOff(page, "E2E overnight pint");
+    await page.locator("#availableFrom").fill("18:00");
+    await page.locator("#availableUntil").fill("01:00");
+
+    // The ticket reads the right way round before it is saved.
+    await expect(preview(page).getByText("Every day, 6pm–1am", { exact: true })).toBeVisible();
+
+    await putItLive(page).click();
+
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: saved } = await admin
+        .from("offers")
+        .select("id, available_from, available_until, availability")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E overnight pint")
+        .single();
+
+    try {
+        expect(saved!.available_from).toBe("18:00:00");
+        expect(saved!.available_until).toBe("01:00:00");
+        expect(saved!.availability).toBe("Every day, 6pm–1am");
+    } finally {
+        await admin.from("offers").delete().eq("id", saved!.id);
+    }
+});
+
+// And the other half of H8: the form still refuses the one window that
+// cannot mean "past midnight", and says so under its own field rather
+// than letting the database answer.
+test("an offer whose start and end are the same time says so on the form", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    await fillPercentOff(page, "E2E zero length");
+    await page.locator("#availableFrom").fill("18:00");
+    await page.locator("#availableUntil").fill("18:00");
+    await putItLive(page).click();
+
+    await expect(page.getByText(/start and end times are the same/)).toBeVisible({
+        timeout: 15_000,
+    });
+    // Nothing of the database's words.
+    await expect(page.getByText(/constraint|relation/)).toHaveCount(0);
+});
+
+// M13. The filter said "Live (1)" about a paused offer -- one nobody
+// could claim -- directly above a card reading "Paused by you". And
+// the place picker said "1 live offer" about the same one.
+test("a paused offer is counted as paused, not live", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    const { data: offer, error } = await admin
+        .from("offers")
+        .insert({
+            business_id: businessId,
+            title: "M13 paused offer",
+            discount: "Free flat white",
+            description: "Paused, and counted as such.",
+            terms: "Once per customer.",
+            kind: "freebie",
+            kind_item: "flat white",
+            availability: "Any time",
+            approval_status: "approved",
+            paused_at: new Date().toISOString(),
+        })
+        .select("id")
+        .single();
+
+    if (error) throw new Error(`offer: ${error.message}`);
+
+    try {
+        await page.goto(`/business/${businessId}/offers`);
+
+        // Its own filter, with it in.
+        const paused = page.getByRole("button", { name: /^Paused \(/ });
+        await expect(paused).toBeVisible({ timeout: 20_000 });
+        await expect(paused).not.toHaveText(/\(0\)/);
+
+        // Narrowing to Paused shows it.
+        await paused.click();
+        // The paused pile lists offers by title.
+        await expect(page.getByText("M13 paused offer").first()).toBeVisible();
+        // And says nothing untrue about dates it hasn't got.
+        await expect(page.getByText(/Ended (undefined|Invalid)/)).toHaveCount(0);
+
+        // And it is not in Live, nor in Live's count.
+        const live = page.getByRole("button", { name: /^Live \(/ });
+        const countOf = async () =>
+            Number(((await live.textContent()) ?? "").match(/\((\d+)\)/)?.[1] ?? -1);
+
+        const withPaused = await countOf();
+
+        await live.click();
+        await expect(page.getByText("M13 paused offer")).toHaveCount(0);
+
+        // The number itself, which is what the bug was: unpause it and
+        // Live goes up by one, so the paused one was never in it.
+        await admin.from("offers").update({ paused_at: null }).eq("id", offer!.id);
+        await page.reload();
+
+        await expect(live).toBeVisible({ timeout: 20_000 });
+        expect(await countOf(), "unpausing adds one to Live").toBe(withPaused + 1);
+    } finally {
+        await admin.from("offers").delete().eq("id", offer!.id);
+    }
+});
+
+// From the brief's "Not yet tested": offers and photos.
+//
+// The answer is that the product already assumed them -- every offer
+// card is drawn around a photo, all 35 offers in the database had one,
+// and OfferImageField had been written and connected to nothing since
+// the editor was rebuilt from mockup 57. So the only businesses that
+// could not put a photo on an offer were real ones.
+test("an offer can carry a photo, and does not have to", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    // A real landscape photo, made here rather than fetched. It has to
+    // be big enough to fill the picker's 16:10 frame -- a 2x2 PNG left
+    // "Use this image" disabled, which is the cropper doing its job.
+    const png = await sharp({
+        create: { width: 960, height: 600, channels: 3, background: { r: 200, g: 170, b: 120 } },
+    })
+        .png()
+        .toBuffer();
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // The field is there at all, which it was not.
+    await expect(page.getByText("A photo").first()).toBeVisible();
+    // And says it is optional, rather than carrying a required star.
+    await expect(page.getByText(/Optional, and worth it/)).toBeVisible();
+
+    await fillPercentOff(page, "E2E photo latte");
+    await page.locator("#image").setInputFiles({
+        name: "latte.png",
+        mimeType: "image/png",
+        buffer: png,
+    });
+
+    // The crop dialog confirms it, because people were walking on
+    // without confirming.
+    await page.getByRole("button", { name: "Use this image" }).click();
+
+    await putItLive(page).click();
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: made } = await admin
+        .from("offers")
+        .select("id, image_url")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E photo latte")
+        .single();
+
+    try {
+        expect(made!.image_url, "the photo reached the offer").toBeTruthy();
+        expect(made!.image_url).toContain("offer-images");
+    } finally {
+        await admin.from("offers").delete().eq("id", made!.id);
     }
 });

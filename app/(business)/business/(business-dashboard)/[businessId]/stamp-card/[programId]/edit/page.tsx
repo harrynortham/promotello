@@ -1,3 +1,4 @@
+import { businessHasPro } from "@/lib/billing";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FormPageLoading } from "@/components/dashboard-skeletons";
 import { loadStampCardEditor } from "../../stamp-card-data";
 import { ProgramSettingsForm, type Program } from "../../program-form";
-import { StartHandingOutAgain, StopHandingOut } from "../../handing-out";
+import { HandOutADraft, StartHandingOutAgain, StopHandingOut } from "../../handing-out";
 
 // One card, to change or pause. Changing the stamps changes everyone's
 // card, which is why this says so where the button is.
@@ -34,7 +35,7 @@ async function EditStampCardCard({ params }: PageProps) {
         .eq("id", businessId)
         .maybeSingle();
 
-    const [{ data }, { count: holders }, { data: onOffer }] = await Promise.all([
+    const [{ data }, { count: holders }, { data: onOffer }, hasPro] = await Promise.all([
         editor.supabase
             .from("stamp_card_programs")
             .select("id, name, closed_at, stamps_required, reward, terms, is_active, card_colour, card_header, card_accent, stamp_icon")
@@ -55,6 +56,10 @@ async function EditStampCardCard({ params }: PageProps) {
             .is("closed_at", null)
             .limit(1)
             .maybeSingle(),
+        // Free includes building a card; handing one out is Growth. The
+        // trigger refuses it either way, so this is only so the dialog
+        // can say why before they press.
+        businessHasPro(editor.supabase, businessId),
     ]);
 
     if (!data) {
@@ -65,6 +70,10 @@ async function EditStampCardCard({ params }: PageProps) {
     // Once somebody holds this card, what it promises stops moving. The
     // name and the look are not the promise.
     const issued = (holders ?? 0) > 0;
+    // Never handed out: switched off with nobody holding one and no
+    // closing date. A card that was on offer and then stopped has
+    // holders, a closed_at, or both, and is not a draft.
+    const draft = !program.is_active && !program.closed_at && !issued;
 
     return (
         <div className="text-brand-ink">
@@ -76,11 +85,13 @@ async function EditStampCardCard({ params }: PageProps) {
             <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-accent-text">
-                        {!program.is_active
-                            ? "Stopped card"
-                            : program.closed_at
-                                ? "Still being collected"
-                                : "The card on offer"}
+                        {draft
+                            ? "Draft card"
+                            : !program.is_active
+                                ? "Stopped card"
+                                : program.closed_at
+                                    ? "Still being collected"
+                                    : "The card on offer"}
                     </p>
 
                     <h1 className="mt-3 text-4xl font-semibold tracking-tight">{program.name}</h1>
@@ -102,6 +113,22 @@ async function EditStampCardCard({ params }: PageProps) {
                             programId={program.id}
                             programName={program.name}
                             holders={holders ?? 0}
+                        />
+                    )}
+
+                    {/* Saved for later and never handed out. is_active
+                        is false, which is also what the off switch
+                        writes, so this used to read "Stopped card" and
+                        offer nothing at all -- a card that could only
+                        be put on offer by making it again, which
+                        failed on its own name (H5). */}
+                    {draft && (
+                        <HandOutADraft
+                            businessId={businessId}
+                            programId={program.id}
+                            programName={program.name}
+                            openCardName={onOffer && onOffer.id !== program.id ? onOffer.name : null}
+                            canHandOut={hasPro}
                         />
                     )}
 

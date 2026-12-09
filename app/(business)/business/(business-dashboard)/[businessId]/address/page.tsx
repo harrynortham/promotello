@@ -28,7 +28,7 @@ async function AddressContent({ params }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/address`);
     }
 
     const [{ data: membership }, { data: business }, { data: location }] =

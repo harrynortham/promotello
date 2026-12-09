@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +17,7 @@ import {
     type OfferInput,
     type OfferValues,
 } from "@/components/offer-fields";
+import { imageProblem, uploadOfferImage, weWroteIt } from "@/lib/offer-schema";
 import { OfferEditorShell } from "@/components/offer-editor-shell";
 import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
 import type { OfferKind } from "@/lib/offer-kinds";
@@ -52,7 +54,9 @@ type Offer = {
     kind_value: number | null;
     kind_quantity: number | null;
     kind_item: string | null;
+    kind_condition: string | null;
     description: string;
+    description_generated: boolean | null;
     availability: string;
     available_days: number[] | null;
     available_from: string | null;
@@ -89,6 +93,12 @@ export default function EditOfferForm({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    // The picture, as on the create form: a File uploaded on save
+    // rather than a form value. null means "leave what is there";
+    // removing sets it to be cleared.
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [photoProblem, setPhotoProblem] = useState("");
+    const [clearPhoto, setClearPhoto] = useState(false);
 
     const {
         register,
@@ -122,7 +132,9 @@ export default function EditOfferForm({
             kind_value,
             kind_quantity,
             kind_item,
+            kind_condition,
             description,
+            description_generated,
             availability,
             available_days,
             available_from,
@@ -177,8 +189,21 @@ export default function EditOfferForm({
                     kindValue: kindOf.kind_value === null ? "" : String(kindOf.kind_value),
                     kindQuantity: kindOf.kind_quantity === null ? "" : String(kindOf.kind_quantity),
                     kindItem: kindOf.kind_item ?? "",
+                    // "When they buy". It was in neither the type nor
+                    // the select, so Edit opened with it empty and
+                    // saving without noticing changed the offer: a free
+                    // cookie with any latte became a free cookie (H7).
+                    kindCondition: kindOf.kind_condition ?? "",
                     discount: kindOf.kind === "other" ? loaded.discount : "",
-                    description: loaded.description,
+                    // Blank when we wrote it, so offerRow writes it
+                    // again from the parts as they are now. Carrying
+                    // the old sentence back in made it count as theirs
+                    // and froze it: the headline changed to "Free
+                    // cookie or brownie with any latte" and the poster,
+                    // the public page and the staff redeem screen all
+                    // still said "free cookie with any latte". Staff
+                    // and customer reading two different deals.
+                    description: weWroteIt(loaded) ? "" : loaded.description,
                     // No `when` at all. It answered the old "When can it
                     // be used?" radio, which the editor (mockup 57) does
                     // not have, and availabilityParts() throws the days
@@ -226,8 +251,17 @@ export default function EditOfferForm({
         // What the offer promises: read by a person before customers see
         // it. Everything saves straight away now; these are read only
         // to see whether the change is one worth a notice.
-        const { title, discount, description, terms, kind, kind_value, kind_quantity, kind_item } =
-            row;
+        const {
+            title,
+            discount,
+            description,
+            terms,
+            kind,
+            kind_value,
+            kind_quantity,
+            kind_item,
+            kind_condition,
+        } = row;
         const isLive = offer.approval_status === "approved";
         // Still worth telling us about, and no longer worth holding
         // back. The edit goes live with everything else
@@ -240,21 +274,60 @@ export default function EditOfferForm({
             kind !== offer.kind ||
             kind_value !== offer.kind_value ||
             kind_quantity !== offer.kind_quantity ||
-            kind_item !== offer.kind_item;
+            kind_item !== offer.kind_item ||
+            // The condition is part of what the offer promises, so
+            // changing it is a rewrite. It could not be reached from
+            // here until H7 loaded it.
+            kind_condition !== offer.kind_condition;
         const tellUs = isLive && rewritten;
 
         // Everything, every time. It used to withhold the rewritten
         // words and leave the old ones in front of customers until
         // somebody here answered, which could be a day with a
         // shop's offer saying the wrong thing.
-        const { error } = await supabase
+        // Uploaded first, so a failed upload does not change the offer.
+        let imageUrl: string | null | undefined;
+
+        if (photo) {
+            const wrong = imageProblem(photo);
+
+            if (wrong) {
+                setPhotoProblem(wrong);
+                return;
+            }
+
+            const uploaded = await uploadOfferImage(supabase, businessId, photo);
+
+            if (uploaded.error || !uploaded.url) {
+                setPhotoProblem("That photo didn't upload. Try again, or save without changing it.");
+                return;
+            }
+
+            imageUrl = uploaded.url;
+        } else if (clearPhoto) {
+            imageUrl = null;
+        }
+
+        const { data: saved, error } = await supabase
             .from("offers")
-            .update(row)
+            .update(imageUrl === undefined ? row : { ...row, image_url: imageUrl })
             .eq("id", offerId)
-            .eq("business_id", businessId);
+            .eq("business_id", businessId)
+            // .select() so a refusal is visible. RLS does not error on
+            // an update it will not allow -- it changes no rows and
+            // reports success, and this form then redirected to the
+            // list as though the save had happened. A member of the
+            // team could edit an offer, press Save changes, and be
+            // shown their unchanged offer back (M8).
+            .select("id");
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "saving an offer"));
+            return;
+        }
+
+        if (!saved?.length) {
+            setErrorMessage("Your role can't change offers. Ask whoever owns the page.");
             return;
         }
 
@@ -279,7 +352,7 @@ export default function EditOfferForm({
             .eq("business_id", businessId);
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "saving an offer"));
             setIsDeleting(false);
             setIsDeleteDialogOpen(false);
             return;
@@ -350,6 +423,17 @@ export default function EditOfferForm({
                         }}
                     >
                         <OfferEditorFields
+                            savedImageUrl={clearPhoto ? null : offer.image_url}
+                            imageProblem={photoProblem || undefined}
+                            onImageChange={(file) => {
+                                setPhoto(file);
+                                setPhotoProblem("");
+                                if (file) setClearPhoto(false);
+                            }}
+                            onImageRemove={() => {
+                                setPhoto(null);
+                                setClearPhoto(true);
+                            }}
                             register={register}
                             control={control as never}
                             errors={errors}

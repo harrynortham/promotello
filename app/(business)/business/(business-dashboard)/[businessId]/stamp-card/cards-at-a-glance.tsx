@@ -84,7 +84,13 @@ export function CardsAtAGlance({
     cards: CardAtAGlance[];
 }) {
     const onOffer = cards.find((card) => card.is_active && !card.closed_at) ?? null;
-    const stopped = cards.filter((card) => card !== onOffer);
+    const rest = cards.filter((card) => card !== onOffer);
+    // Saved for later and never handed out. It is switched off, which
+    // is also true of a card that was stopped -- so these sat under
+    // "Finished with", dated "Stopped", described as "Nobody left on
+    // it", none of which had happened to them (H5).
+    const drafts = rest.filter((card) => !card.is_active && !card.closed_at && card.holding === 0);
+    const stopped = rest.filter((card) => !drafts.includes(card));
     const finishing = stopped.filter((card) => card.holding > 0);
     const finished = stopped.filter((card) => card.holding === 0);
 
@@ -213,6 +219,32 @@ export function CardsAtAGlance({
                 </section>
             )}
 
+            {/* Built and kept, never handed out. Its own section,
+                because the only thing it needs is the thing none of
+                the others does: putting it on offer. */}
+            {drafts.length > 0 && (
+                <section className={CARD}>
+                    <h2 className={HEADING}>Saved for later</h2>
+
+                    <p className={QUIET}>
+                        Built, not handed out. Nobody can see {drafts.length === 1 ? "it" : "them"}{" "}
+                        yet.
+                    </p>
+
+                    <ul className="m-0 list-none p-0">
+                        {drafts.map((card) => (
+                            <Draft
+                                key={card.id}
+                                card={card}
+                                base={base}
+                                businessName={businessName}
+                                canManage={canManage}
+                            />
+                        ))}
+                    </ul>
+                </section>
+            )}
+
             {finished.length > 0 && (
                 <section className={CARD}>
                     <h2 className={HEADING}>Finished with</h2>
@@ -229,6 +261,59 @@ export function CardsAtAGlance({
                 </section>
             )}
         </div>
+    );
+}
+
+// A card built and kept. The only thing it needs is the thing none of
+// the other rows does, so it is its own row rather than an Older with
+// the words swapped: no stopped date, nothing still collecting, and a
+// way to put it on offer.
+function Draft({
+    card,
+    base,
+    businessName,
+    canManage,
+}: {
+    card: CardAtAGlance;
+    base: string;
+    businessName: string;
+    canManage: boolean;
+}) {
+    return (
+        <li className="flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-t border-[#3A3731] py-4">
+            <div className="flex-[0_0_150px] [zoom:0.5]">
+                <StampCard
+                    businessName={businessName}
+                    stampsRequired={card.stamps_required}
+                    reward={card.reward}
+                    stamps={0}
+                    colour={card.card_colour}
+                    header={card.card_header}
+                    accent={card.card_accent}
+                    qr={false}
+                    narrow
+                />
+            </div>
+
+            <span className="flex min-w-0 flex-[1_1_180px] flex-col">
+                {canManage ? (
+                    <Link
+                        href={`${base}/${card.id}/edit`}
+                        className="text-[16px] font-semibold underline-offset-4 hover:underline"
+                    >
+                        {card.name}
+                    </Link>
+                ) : (
+                    <span className="text-[16px] font-semibold">{card.name}</span>
+                )}
+
+                <span className="text-[13px] text-[#A8A39A]">
+                    {card.stamps_required} stamps for {rewardWording(card.reward)}
+                </span>
+            </span>
+
+            {canManage ? <Pill href={`${base}/${card.id}/edit#reopen`}>Hand it out</Pill> : null}
+        </li>
     );
 }
 

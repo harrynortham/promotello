@@ -98,7 +98,7 @@ async function Analytics({ params, searchParams }: PageProps) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) redirect(`/login?next=/business/${businessId}/how-its-going`);
 
     const { data: membership } = await supabase
         .from("business_members")
@@ -108,7 +108,9 @@ async function Analytics({ params, searchParams }: PageProps) {
         .maybeSingle();
 
     if (!membership || !["owner", "admin"].includes(membership.role)) {
-        redirect(`/business/${businessId}/offers`);
+        // Home, not Offers: Offers is manageOnly too, and sending
+        // them there was one locked door opening onto another (M8).
+        redirect(`/business/${businessId}`);
     }
 
     const { data: business } = await supabase

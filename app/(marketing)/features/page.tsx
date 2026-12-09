@@ -233,9 +233,12 @@ export default async function FeaturesPage() {
                         </div>
                     </Feature>
 
+                    {/* No plan prop. It said "Scan counts on Pro"
+                        while the plan table on this same page gave Free
+                        "One QR poster, with its scans counted" -- two
+                        claims a scroll apart (Phase 4). */}
                     <Feature
                         eyebrow="Get found"
-                        plan="Scan counts on Pro"
                         title="QR posters"
                         body="Posters made for you, ready to print. Stick one in the window and the street can scan its way to your page."
                         points={[
@@ -278,7 +281,11 @@ export default async function FeaturesPage() {
                             },
                             {
                                 title: "Automations",
-                                plan: "Pro",
+                                // Eight of them in lib/automations.ts,
+                                // four on each plan. "Pro" alone was
+                                // half the truth and How it works said
+                                // "Growth", which was the other half.
+                                plan: "Pro, more on Growth",
                                 body: "Eight messages that send themselves, in your own words: a welcome when somebody starts your stamp card, a nudge when it is full, your followers told about each new offer. Birthdays, win-backs and one-stamp-to-go are on Growth.",
                             },
                             {

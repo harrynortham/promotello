@@ -1,5 +1,6 @@
 "use client";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -324,7 +325,7 @@ export default function AdminOffersPage() {
         }
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "an admin offer decision"));
         } else {
             setOffers((data ?? []) as Offer[]);
             setTotalPages(Math.max(1, Math.ceil((count ?? 0) / pageSize)));
@@ -396,7 +397,7 @@ export default function AdminOffersPage() {
         });
 
         if (error) {
-            setErrorMessage(error.message);
+            setErrorMessage(whatWentWrong(error, "an admin offer decision"));
             setActiveOfferId("");
             return;
         }

@@ -605,8 +605,20 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
 
             <dl className="flex flex-wrap gap-3">
                 {[
-                    { value: totalClaims ?? 0, label: "people grabbed an offer" },
-                    { value: stampsGiven ?? 0, label: "stamps given" },
+                    // "1 people grabbed an offer" is what the first
+                    // one ever reads, which is the number a business
+                    // cares most about seeing (L6).
+                    {
+                        value: totalClaims ?? 0,
+                        label:
+                            totalClaims === 1
+                                ? "person grabbed an offer"
+                                : "people grabbed an offer",
+                    },
+                    {
+                        value: stampsGiven ?? 0,
+                        label: stampsGiven === 1 ? "stamp given" : "stamps given",
+                    },
                     { value: pageViews ?? 0, label: "looked at your page" },
                 ].map((tile) => (
                     <div key={tile.label} className="min-w-0 flex-[1_1_180px]">
@@ -779,7 +791,12 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 {numbers}
             </section>
 
-            {isWelcome && !awaitingSend && (
+            {/* The owner's banner. "Pick up from the steps below" points
+                at a checklist a member never sees -- Today draws no
+                setup steps for one (docs/ACCOUNT-MENU.md) -- and
+                "<place> is set up" is news to whoever set it up, not to
+                somebody who has just been added to the team (L7). */}
+            {isWelcome && !awaitingSend && canManage && (
                 <Alert kind="success">
                     <AlertTitle>Welcome to Promotello, {business.name} is set up</AlertTitle>
                     <AlertDescription>

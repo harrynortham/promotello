@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { closeStampCardProgram, reopenStampCardProgram } from "./actions";
+import { closeStampCardProgram, reopenStampCardProgram, setStampCardProgramActive } from "./actions";
 
 // Whether a card is being handed out is the one thing on this page that
 // changes what customers can do, and it used to happen on a single
@@ -162,6 +163,112 @@ export function StartHandingOutAgain({
 
                                 <Button variant="primary" type="submit" size="lg">
                                     Hand it out again
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    )}
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
+// A card saved for later, and the way out of it (H5).
+//
+// "Save it for later" on the last step of the wizard writes
+// is_active=false, which is also what the off switch writes -- so a
+// card that had never been handed out appeared under "Finished with /
+// Stopped / Nobody left on it" and had no action of any kind on its
+// edit page. The only way to put it on offer was to make the card
+// again, and doing that failed on its name.
+//
+// Carries id="reopen" because the cards list links here with #reopen.
+export function HandOutADraft({
+    businessId,
+    programId,
+    programName,
+    // Whichever card is taking joiners: only one may at a time.
+    openCardName,
+    // Free includes making a card, not handing one out. The trigger
+    // refuses it either way; this is so the screen says why first,
+    // rather than bouncing them back with ?error=pro.
+    canHandOut,
+}: {
+    businessId: string;
+    programId: string;
+    programName: string;
+    openCardName: string | null;
+    canHandOut: boolean;
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+    const blocked = openCardName ?? (canHandOut ? null : "");
+
+    return (
+        <>
+            <Button id="reopen" type="button" variant="onInk" onClick={() => setIsOpen(true)}>
+                Hand it out
+            </Button>
+
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {openCardName
+                                ? `${openCardName} is the card on offer`
+                                : canHandOut
+                                    ? `Hand out ${programName}?`
+                                    : "Handing a card out is on Growth"}
+                        </DialogTitle>
+
+                        <DialogDescription>
+                            {openCardName
+                                ? `Only one card at a time takes new joiners. Stop handing out ${openCardName} first, then this one can go on your page.`
+                                : canHandOut
+                                    ? "It goes on your page, and people can start collecting from their next visit. You can stop handing it out whenever you like."
+                                    : "You can build a card and keep it on Free. Putting it on your page, so people can start collecting, comes with Growth."}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {blocked !== null ? (
+                        <DialogFooter>
+                            {canHandOut ? null : (
+                                <Button
+                                    variant="primary"
+                                    size="lg"
+                                    render={<Link href={`/business/${businessId}/billing`} />}
+                                    nativeButton={false}
+                                >
+                                    See Growth
+                                </Button>
+                            )}
+
+                            <Button
+                                variant={canHandOut ? "primary" : "onInk"}
+                                type="button"
+                                size="lg"
+                                onClick={() => setIsOpen(false)}
+                            >
+                                I see
+                            </Button>
+                        </DialogFooter>
+                    ) : (
+                        <form action={setStampCardProgramActive}>
+                            <input type="hidden" name="businessId" value={businessId} />
+                            <input type="hidden" name="programId" value={programId} />
+                            <input type="hidden" name="active" value="true" />
+
+                            <DialogFooter>
+                                <Button
+                                    type="button"
+                                    variant="onInk"
+                                    size="lg"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    Keep it for later
+                                </Button>
+
+                                <Button variant="primary" type="submit" size="lg">
+                                    Hand it out
                                 </Button>
                             </DialogFooter>
                         </form>

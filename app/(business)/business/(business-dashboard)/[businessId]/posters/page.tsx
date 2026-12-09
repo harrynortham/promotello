@@ -128,6 +128,16 @@ async function QrContent({ params, searchParams }: PageProps) {
         notFound();
     }
 
+    // Not requireManager(): posters are the documented exception.
+    // docs/ACCOUNT-MENU.md -- "a member prints one again, and does not
+    // point it somewhere else, change its look or take it down" -- so
+    // the list and the print screen are theirs to use, and the three
+    // that change a poster turn them away on their own routes. The
+    // canManage flag below is what draws the difference.
+    //
+    // I guarded this page in M8 and broke that; the poster role test
+    // caught it.
+
     const canManage = ["owner", "admin"].includes(membership.role);
     const { since30, since7, today } = scanWindows();
 
@@ -135,7 +145,7 @@ async function QrContent({ params, searchParams }: PageProps) {
         supabase
             .from("qr_codes")
             .select(
-                "id, code, label, created_at, archived_at, former_target, poster_layout, poster_size, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
+                "id, code, label, created_at, archived_at, former_target, poster_layout, poster_size, follows, reviews, stamp_card_program_id, offers ( title, discount, approval_status, expires_at, paused_at, plan_paused_at ), stamp_card_programs ( name, is_active, closed_at )",
             )
             .eq("business_id", businessId)
             // Retired codes come too: the poster is still in a window, so

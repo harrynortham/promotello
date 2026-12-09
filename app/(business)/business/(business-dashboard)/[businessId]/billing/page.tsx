@@ -82,7 +82,7 @@ async function BillingContent({ params, searchParams }: PageProps) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect("/login");
+        redirect(`/login?next=/business/${businessId}/billing`);
     }
 
     const { data: membership } = await supabase

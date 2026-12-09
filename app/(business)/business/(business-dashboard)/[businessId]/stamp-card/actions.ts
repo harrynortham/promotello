@@ -82,6 +82,12 @@ export async function saveStampCardProgram(formData: FormData) {
 
     // RLS limits this to business admins; a trigger requires Pro to switch a
     // programme on, and another freezes the terms of a card people hold.
+    // Read once, because the page is told which of the two happened:
+    // "Save it for later" used to redirect to ?saved=1 like a card put
+    // on offer, so the page said "Your stamp card is on offer" above a
+    // dashed panel reading "NOTHING ON OFFER" (H5).
+    const handedOut = formData.get("startNow") !== "no";
+
     const { error } = programId
         ? await supabase.from("stamp_card_programs").update(fields).eq("id", programId).eq("business_id", businessId)
         : replacing
@@ -106,7 +112,7 @@ export async function saveStampCardProgram(formData: FormData) {
                 // Only mockup 98 asks this, and only it sends "no".
                 // Every other form that reaches here means start it,
                 // which is what the column default used to do.
-                is_active: formData.get("startNow") !== "no",
+                is_active: handedOut,
             });
 
     if (error) {
@@ -123,7 +129,7 @@ export async function saveStampCardProgram(formData: FormData) {
     }
 
     revalidatePath(page);
-    redirect(`${page}?saved=1`);
+    redirect(`${page}?saved=${handedOut ? "1" : "later"}`);
 }
 
 // Taking a card off the page without taking it away from the people

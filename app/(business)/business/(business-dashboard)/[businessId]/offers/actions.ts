@@ -1,5 +1,6 @@
 "use server";
 
+import { whatWentWrong } from "@/lib/save-errors";
 import { alertOfferEdit } from "@/lib/business-review-emails";
 import { revalidatePath } from "next/cache";
 
@@ -12,6 +13,17 @@ import { createClient } from "@/utils/supabase/server";
 // it waited. It stays up now and this is the notice
 // (20270401090000): the eyes stay on it, and the shop is never
 // closed by an edit.
+// What a member of the team is told when RLS refuses the write. Every
+// write on this side of the dashboard is gated on 'admin' in the
+// database, so a member pressing one of these buttons used to watch
+// nothing happen and read nothing -- and Save changes went further and
+// redirected to the list as though it had worked (M8).
+//
+// The routes are guarded now (lib/manager-only.ts), so this is the
+// second line rather than the first: a stale tab, a shared link, or a
+// role changed while somebody had the page open.
+const NOT_YOURS = "Your role can't change offers. Ask whoever owns the page.";
+
 export async function tellUsTheOfferChanged(offerId: string) {
     const supabase = await createClient();
 
@@ -56,12 +68,17 @@ export async function pauseOffer(offerId: string) {
     const { supabase, offer } = await offerForMember(offerId);
     if (!offer) return { error: "We couldn't find that offer." };
 
-    const { error } = await supabase
+    const { data: changed, error } = await supabase
         .from("offers")
         .update({ paused_at: new Date().toISOString() })
-        .eq("id", offerId);
+        .eq("id", offerId)
+        // .select() so a refusal is visible: RLS does not
+        // error on an update it will not allow, it changes no
+        // rows and reports success (M8).
+        .select("id");
 
-    if (error) return { error: error.message };
+    if (error) return { error: whatWentWrong(error, "an offer change") };
+    if (!changed?.length) return { error: NOT_YOURS };
 
     revalidatePath(`/business/${offer.business_id}/offers`);
     return {};
@@ -71,14 +88,19 @@ export async function resumeOffer(offerId: string) {
     const { supabase, offer } = await offerForMember(offerId);
     if (!offer) return { error: "We couldn't find that offer." };
 
-    const { error } = await supabase
+    const { data: changed, error } = await supabase
         .from("offers")
         .update({ paused_at: null })
-        .eq("id", offerId);
+        .eq("id", offerId)
+        // .select() so a refusal is visible: RLS does not
+        // error on an update it will not allow, it changes no
+        // rows and reports success (M8).
+        .select("id");
 
     // The Free plan's one live offer is counted by a trigger, so
     // resuming a second one is refused there rather than here.
-    if (error) return { error: error.message };
+    if (error) return { error: whatWentWrong(error, "an offer change") };
+    if (!changed?.length) return { error: NOT_YOURS };
 
     revalidatePath(`/business/${offer.business_id}/offers`);
     return {};
@@ -108,7 +130,9 @@ export async function runOfferAgain(offerId: string) {
         .select("id")
         .single();
 
-    if (error) return { error: error.message };
+    // An insert with .single() errors outright when RLS refuses it, so
+    // there is no silent case here to check for.
+    if (error) return { error: whatWentWrong(error, "running an offer again") };
 
     revalidatePath(`/business/${business_id}/offers`);
     return { offerId: created.id as string };
@@ -123,12 +147,17 @@ export async function saveOfferAsDraft(offerId: string) {
     const { supabase, offer } = await offerForMember(offerId);
     if (!offer) return { error: "We couldn't find that offer." };
 
-    const { error } = await supabase
+    const { data: changed, error } = await supabase
         .from("offers")
         .update({ draft_at: new Date().toISOString() })
-        .eq("id", offerId);
+        .eq("id", offerId)
+        // .select() so a refusal is visible: RLS does not
+        // error on an update it will not allow, it changes no
+        // rows and reports success (M8).
+        .select("id");
 
-    if (error) return { error: error.message };
+    if (error) return { error: whatWentWrong(error, "an offer change") };
+    if (!changed?.length) return { error: NOT_YOURS };
 
     revalidatePath(`/business/${offer.business_id}/offers`);
     return {};
@@ -139,15 +168,20 @@ export async function putOfferLive(offerId: string) {
     const { supabase, offer } = await offerForMember(offerId);
     if (!offer) return { error: "We couldn't find that offer." };
 
-    const { error } = await supabase
+    const { data: changed, error } = await supabase
         .from("offers")
         .update({ draft_at: null })
-        .eq("id", offerId);
+        .eq("id", offerId)
+        // .select() so a refusal is visible: RLS does not
+        // error on an update it will not allow, it changes no
+        // rows and reports success (M8).
+        .select("id");
 
     // The Free plan's one live offer is counted by a trigger, so a
     // second one is refused there with its own message rather than
     // being checked twice.
-    if (error) return { error: error.message };
+    if (error) return { error: whatWentWrong(error, "an offer change") };
+    if (!changed?.length) return { error: NOT_YOURS };
 
     revalidatePath(`/business/${offer.business_id}/offers`);
     return {};
