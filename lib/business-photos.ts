@@ -1,3 +1,5 @@
+import { storedImage } from "@/lib/images";
+
 // Photos of the place, on a business page.
 //
 // The numbers here must match public.photo_plan_limit() in
@@ -62,6 +64,21 @@ export const PHOTO_BUCKET = "business-logos";
 
 export function photoUrl(supabaseUrl: string, path: string) {
     return `${supabaseUrl}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
+}
+
+// The src for a photo, from the bare path the column holds, checked
+// against the Supabase origin on the way out.
+//
+// A photo is stored as a path and a logo as a whole url, which is a
+// difference nothing announces: the place's page passed the path
+// straight to storedImage(), which takes urls, so it answered null and
+// the photo strip drew an empty heading. Nobody saw it because no
+// seeded business had photos. One function now, so the two cannot be
+// confused again.
+export function photoSrc(path: string | null | undefined) {
+    if (!path) return null;
+
+    return storedImage(photoUrl(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", path));
 }
 
 // The one picture that stands for a business where a picture is
