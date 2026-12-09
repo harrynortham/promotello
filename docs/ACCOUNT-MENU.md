@@ -2,13 +2,18 @@
 
 The menu behind the avatar, in every situation it has to cope with.
 
-Drawn in `docs/restyle/mockups/123-avatar-menu-who-sees-what.html`,
-which replaces the menu in mockups 84, 86 and 120. **This file is the
-situations, not the design.** A redraw changes how the rows look; it
-does not change who should see which ones, and that is the part that
-keeps being got wrong.
+Drawn in `docs/restyle/mockups/211-avatar-menu-everywhere.html`, which
+replaces 123 (and 123 replaced the menu in 84, 86 and 120). **This file
+is the situations, not the design.** A redraw changes how the rows
+look; it does not change who should see which ones, and that is the
+part that keeps being got wrong.
 
-Built in `components/site/user-menu.tsx`.
+Built in `components/site/avatar-menu.tsx`, from the rows
+`lib/account-menu.ts` builds. One menu now: the marketing pages, an
+offer's page, a place's page and the customer area all open it, and
+what is in it is decided by who is signed in, never by the page. The
+business dashboard keeps its own
+(`components/dashboard-account-menu.tsx`).
 
 ## Why this is written down
 
@@ -32,42 +37,51 @@ All of it showed up the moment somebody signed in as somebody else.
 
 ## The five
 
-Everyone sees the same tail, in this order, at the bottom:
+Everyone sees the same two groups at the bottom, in this order. They
+are their own things, whether they run a place or not -- an owner is a
+customer somewhere else, and before 211 a signed-in customer on the
+marketing pages had no row to `/dashboard` at all:
 
 | Row | Where it goes | Shown |
 |---|---|---|
-| My stamp cards | `/dashboard/stamp-cards` | Always for a customer. For an owner or staff, only if they hold one |
-| My offers | `/dashboard/offers` | Same rule |
-| Notifications | `/notifications` | Always, with the unread count |
-| Account settings | `/account` | Always |
+| Home | `/dashboard` | Always |
+| Stamp cards | `/dashboard/stamp-cards` | Always |
+| Offers | `/dashboard/offers` | Always |
+| Places | `/dashboard/places` | Always |
+| What's new | `/notifications` | Always, with the unread count |
+| Your account | `/account` | Always |
+| Help | `/help/shoppers` | Always -- the customer's half, not `/help` |
 | Sign out | — | Always |
+
+Those five are labelled **"As a customer"**, and only when a place sits
+above them: on its own a customer's menu needs no label saying whose it
+is.
+
+There is **no "Claim your free page" row**, for anybody. The marketing
+pages already say it and the customer footer carries the one line; a
+menu is where somebody goes to find their own things.
 
 What sits above it:
 
-### Customer, no shop
+### Customer, no place
 
-Nothing above the tail. Just before Sign out, the one offer that is
-not for them yet: the label **"Run a business?"** over the action
-**"Claim your free page"** → `/business/register`.
+Nothing. Their own things, then their account. Nothing about business
+reaches somebody who has no place -- that rule has a test of its own in
+`tests/unit/the-customer-header-is-only-the-customer.test.ts`.
 
-The label is doing real work. "Claim your free page" alone is the main
-button a stranger sees, and to somebody who already has an account
-"your free page" reads as the page they have rather than one for a
-shop they may not run. See `docs/VOICE.md`.
-
-### Owner, one shop
+### Owner, one place
 
 The place's name as a label, then:
 
 | Row | Where it goes |
 |---|---|
-| Dashboard | `/business/<id>` |
-| View my page | `/@<handle>`, with the handle shown underneath |
+| Business dashboard | `/business/<id>` |
+| View my page | `/@<handle>`, with `promotello.com/@<handle>` underneath |
 
 ### Owner, still setting up
 
-The same, except **Dashboard** becomes **Finish setting up** →
-`/business/setup/<id>`.
+The same, except the one row is **Finish setting up** →
+`/business/setup/<id>`, and no page is offered: nobody can open it yet.
 
 "Still setting up" means the page has not reached our queue:
 `approval_status` is `pending` and `review_requested_at` is null. That
@@ -78,15 +92,21 @@ address and the hours. Do not invent a second definition of finished.
 ### Owner, several places
 
 A label reading **"Your places"**, then each place by name with its
-state beside it -- **Live** or **Still setting up** -- then:
+state beside it as a pill -- **Live** or **Still setting up** -- then:
 
 | Row | Where it goes |
 |---|---|
 | All my places | `/business/dashboard`, with "N more" when the list is capped |
-| And add another | `/business/setup/new` |
+
+A place that is still being built opens where the work is
+(`/business/setup/<id>`), not at a dashboard of empty screens.
 
 No "View my page": with several places there is no "my page" to open,
 and picking one would be picking wrong most of the time.
+
+211 drops the **"And add another"** row (`/business/setup/new`) that 123
+drew. Adding a second place is a thing people do once; the chooser the
+row above opens offers it.
 
 At most `MOST_SHOPS_SHOWN` are named. The mockup draws two; the sample
 account runs twenty-one, and naming them all pushes Notifications and
@@ -99,10 +119,11 @@ A member of a place who does not own it. The place's name, then:
 | Row | Where it goes |
 |---|---|
 | Scan a customer | `/business/<id>` (Home, where the scanner is) |
-| You're on the team | not a link -- a note saying why the rest is missing |
 
-Straight to the one thing they are there for, and none of the settings
-they cannot change. Owner is `business_members.role = 'owner'`;
+Under it, not a link: **"You're on the team here."** Straight to the one
+thing they are there for, and none of the settings they cannot change --
+and a line saying why, because one row under a place's name otherwise
+reads as something broken. Owner is `business_members.role = 'owner'`;
 anything else is staff, and `admin` counts as running the place
 wherever that distinction is drawn.
 
