@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 import { CustomerFooter } from "@/components/site/customer-footer";
+import { CustomerHeader } from "@/components/site/customer-header";
 import { CustomerNav } from "@/components/site/customer-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/server";
@@ -100,13 +101,20 @@ export default function NotificationsPage() {
                 gives: the nav reads the current path, which is only
                 known at request time, and a bare one fails the
                 production build. */}
-            <Suspense fallback={<div className="h-[76px]" />}>
+            {/* The bar, then the tabs at the foot. The stand-in has to
+                be the ink the bar will be and the height it will be at
+                this width, or the page opens with a cream gap that turns
+                dark as the session arrives (mockup 206, scenario 5). */}
+            <Suspense fallback={<div className="h-16 bg-brand-ink lg:h-[76px]" />}>
+                <CustomerHeader />
+            </Suspense>
+
+            <Suspense fallback={null}>
                 <CustomerNav />
             </Suspense>
 
             <div
                 className="flex-1 px-6 pt-8 sm:px-10 lg:pt-12"
-                style={{ paddingBottom: "calc(88px + env(safe-area-inset-bottom))" }}
             >
                 <div className="mx-auto max-w-3xl">
                     <h1 className="text-3xl font-semibold tracking-tight">Notifications</h1>
@@ -131,7 +139,7 @@ export default function NotificationsPage() {
                 </div>
             </div>
 
-            <CustomerFooter />
+            <CustomerFooter variant="area" />
         </div>
     );
 }

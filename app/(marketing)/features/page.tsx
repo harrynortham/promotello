@@ -16,7 +16,7 @@ import { foundingPlacesLeft } from "@/lib/founding-places";
 import { FOUNDING_MEMBER_LIMIT } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 
-// docs/restyle/mockups/22-features.html.
+// docs/restyle/mockups/_superseded/22-features.html.
 //
 // Eight tools, each with a drawing of the thing it makes. The mockup
 // was drawn without the repo, so every claim in it was checked against

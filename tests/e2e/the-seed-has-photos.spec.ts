@@ -19,15 +19,24 @@ test("every seeded offer has a photo", async () => {
         process.env.SUPABASE_SERVICE_ROLE_KEY!,
     );
 
-    // Only this run's. Earlier runs leave rows behind in the local
-    // database, and they were seeded before the photo existed.
-    const since = new Date(Date.now() - 10 * 60_000).toISOString();
+    // The offers the seed itself makes, by name (tests/global-setup.ts).
+    //
+    // "E2E%" was too wide: other specs insert their own offers straight
+    // through the admin client -- followers.spec.ts makes "E2E Follower
+    // Offer b" with no photo -- and those are fixtures for one test,
+    // not the seed somebody develops against. Asserting over them made
+    // this spec fail for another spec's data.
+    const SEEDED = [
+        "E2E Free Plan Offer",
+        "E2E Claim Test Offer",
+        "E2E Redeem Test Offer",
+    ];
 
     const { data: seeded } = await admin
         .from("offers")
         .select("title, image_url, created_at")
-        .like("title", "E2E%")
-        .gte("created_at", since);
+        .eq("business_id", businessId)
+        .in("title", SEEDED);
 
     console.log(
         "SEEDED:",
@@ -39,6 +48,4 @@ test("every seeded offer has a photo", async () => {
     for (const offer of seeded ?? []) {
         expect(offer.image_url, `${offer.title} has a photo`).toBeTruthy();
     }
-
-    void businessId;
 });

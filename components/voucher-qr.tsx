@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { BRAND_INK } from "@/lib/brand";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
@@ -26,7 +27,11 @@ export function VoucherQr({ code, className = "" }: { code: string; className?: 
         <div
             role="img"
             aria-label="Voucher QR code for staff to scan"
-            className={`rounded-xl bg-white p-2 [&>svg]:h-full [&>svg]:w-full ${className}`}
+            // cn(), not a template string: a caller passing its own
+            // radius or padding was landing beside these rather than
+            // replacing them, so the offer page's 18px tile came out
+            // at 14px.
+            className={cn("rounded-xl bg-white p-2 [&>svg]:h-full [&>svg]:w-full", className)}
             dangerouslySetInnerHTML={{ __html: svg }}
         />
     );

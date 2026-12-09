@@ -6,7 +6,11 @@
 // account went wrong. A pure function can be read in one sitting and
 // tested without a browser.
 //
-// Drawn in docs/restyle/mockups/123-avatar-menu-who-sees-what.html.
+// Drawn in docs/restyle/mockups/211-avatar-menu-everywhere.html, which
+// replaces 123. One menu now, behind the avatar on the marketing
+// pages, an offer's page, a place's page and the customer area: what
+// is in it is decided by the person, never by the page. The business
+// dashboard keeps its own.
 
 export type MenuShop = {
     id: string;
@@ -19,32 +23,57 @@ export type MenuShop = {
     role: string;
 };
 
+// Everything the menu is allowed to know. One field: a person is what
+// they run, and nothing about the page they are reading gets in here.
 export type MenuReader = {
     shops: MenuShop[];
-    // Their own, as a customer. An owner who has never collected a
-    // stamp is not shown a screen with nothing on it.
-    holdsCards: boolean;
-    holdsVouchers: boolean;
+    // A platform admin's way into /admin. Not a situation like the
+    // five below -- it is a capability, and the only door to /admin
+    // from a page that is not the admin area, which carries no header
+    // of its own. The row only links; /admin enforces access.
+    isAdmin?: boolean;
 };
 
-export type MenuRow =
-    | {
-          kind: "link";
-          label: string;
-          href: string;
-          // Under the label: a handle, or what a shop's state is.
-          note?: string;
-          icon?: "grid" | "page" | "card" | "tag" | "bell" | "cog" | "scan" | "plus" | "shop";
-          // Notifications shows its count.
-          unread?: boolean;
-      }
-    | { kind: "note"; label: string };
+// Named by the job rather than the glyph, so the set can change
+// without the names becoming lies. The component maps them to 211's
+// own drawings.
+export type MenuIcon =
+    | "home"
+    | "card"
+    | "tag"
+    | "places"
+    | "bell"
+    | "account"
+    | "help"
+    | "dashboard"
+    | "page"
+    | "scan"
+    | "admin";
 
-export type MenuGroup = { label?: string; rows: MenuRow[] };
+export type MenuRow = {
+    label: string;
+    href: string;
+    icon: MenuIcon;
+    // Under the label: the address a page is at, or how many places
+    // the list is holding back.
+    note?: string;
+    // Beside it, as a pill: where a place has got to.
+    state?: "live" | "settingUp";
+    // What's new carries the unread count.
+    unread?: boolean;
+};
 
-// Where the one button and the first row of the menu point, which is
-// the same answer: the shop if there is one, the chooser if there are
-// several, their own area if there is none.
+export type MenuGroup = {
+    label?: string;
+    rows: MenuRow[];
+    // A line under the rows that is not a link: why the rest of this
+    // group is missing. Only somebody on a team has one.
+    note?: string;
+};
+
+// Where the one button in the marketing header points, which is the
+// same answer the menu's first row gives: the place if there is one,
+// the chooser if there are several, their own area if there is none.
 export function dashboardFor(shops: MenuShop[]) {
     if (shops.length === 0) {
         return { label: "My stamp cards and offers", href: "/dashboard" };
@@ -61,7 +90,7 @@ export function dashboardFor(shops: MenuShop[]) {
     return { label: "Go to my dashboard", href: "/business/dashboard" };
 }
 
-// Their page, for "View my page". Only with exactly one shop: with
+// Their page, for "View my page". Only with exactly one place: with
 // several there is no "my page" to open, and guessing is worse than
 // leaving it out.
 export function myPageFor(shops: MenuShop[]) {
@@ -72,58 +101,45 @@ export function myPageFor(shops: MenuShop[]) {
 
 const owns = (shop: MenuShop) => shop.role === "owner";
 
-// How many shops the menu names before it stops and points at the
+// How many places the menu names before it stops and points at the
 // full list instead.
 export const MOST_SHOPS_SHOWN = 4;
 
-// The tail everybody gets. Their own cards and vouchers are always
-// offered to somebody with no shop -- that is what their account is
-// for -- and otherwise only when they hold one, so an owner is not
-// sent to two empty screens.
-function tail(reader: MenuReader): MenuGroup[] {
-    const noShop = reader.shops.length === 0;
-    const mine: MenuRow[] = [];
+// What the address is called when it is shown to somebody, which is
+// how it is printed on a poster and in the page editor: no scheme and
+// no www.
+export const handleNote = (handle: string) => `promotello.com/@${handle}`;
 
-    if (noShop || reader.holdsCards) {
-        mine.push({ kind: "link", label: "My stamp cards", href: "/dashboard/stamp-cards", icon: "card" });
-    }
+// Their own things. Everybody gets these, whether they run a place or
+// not -- an owner is a customer somewhere else, and before 211 a
+// signed-in customer on the marketing pages had no row to /dashboard
+// at all.
+const CUSTOMER_ROWS: MenuRow[] = [
+    { label: "Home", href: "/dashboard", icon: "home" },
+    { label: "Stamp cards", href: "/dashboard/stamp-cards", icon: "card" },
+    { label: "Offers", href: "/dashboard/offers", icon: "tag" },
+    { label: "Places", href: "/dashboard/places", icon: "places" },
+    { label: "What's new", href: "/notifications", icon: "bell", unread: true },
+];
 
-    if (noShop || reader.holdsVouchers) {
-        mine.push({ kind: "link", label: "My offers", href: "/dashboard/offers", icon: "tag" });
-    }
+// The tail everybody gets. Sign out is the component's: it is a button
+// rather than an address, and it sits in this group with no divider
+// above it (211).
+const ACCOUNT_ROWS: MenuRow[] = [
+    { label: "Your account", href: "/account", icon: "account" },
+    // The customer help pages, not /help, which opens the business
+    // side's articles first.
+    { label: "Help", href: "/help/shoppers", icon: "help" },
+];
 
-    return [
-        ...(mine.length ? [{ rows: mine }] : []),
-        {
-            rows: [
-                { kind: "link", label: "Notifications", href: "/notifications", icon: "bell", unread: true },
-                { kind: "link", label: "Account settings", href: "/account", icon: "cog" },
-            ],
-        },
-    ];
-}
+// The group above their own things, for somebody who runs a place or
+// is on a team. Null for a customer, which is what leaves the menu
+// with nothing about business in it.
+function placeGroup(shops: MenuShop[]): MenuGroup | null {
+    if (shops.length === 0) return null;
 
-export function accountMenu(reader: MenuReader): MenuGroup[] {
-    const { shops } = reader;
     const theirs = shops.filter(owns);
     const staffAt = shops.filter((shop) => !owns(shop));
-
-    // Somebody with no shop of their own. The offer to run one sits
-    // near the bottom, and names its condition: "Claim your free page"
-    // on its own is the main button a stranger sees, and to a person
-    // who already has an account "your free page" reads as the page
-    // they have (docs/VOICE.md).
-    if (shops.length === 0) {
-        return [
-            ...tail(reader),
-            {
-                label: "Run a business?",
-                rows: [
-                    { kind: "link", label: "Claim your free page", href: "/business/register", icon: "shop" },
-                ],
-            },
-        ];
-    }
 
     // On someone's team and running nothing of their own: straight to
     // the one screen they are there for, and none of the settings they
@@ -131,48 +147,50 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
     if (theirs.length === 0) {
         const [shop] = staffAt;
 
-        return [
-            {
-                label: shop.name,
-                rows: [
-                    {
-                        kind: "link",
-                        label: "Scan a customer",
-                        href: `/business/${shop.id}`,
-                        icon: "scan",
-                    },
-                    { kind: "note", label: "You're on the team" },
-                ],
-            },
-            ...tail(reader),
-        ];
+        return {
+            label: shop.name,
+            rows: [{ label: "Scan a customer", href: `/business/${shop.id}`, icon: "scan" }],
+            // Why there is one row here and not six. Without it the
+            // menu reads as though something is broken.
+            note: "You're on the team here.",
+        };
     }
 
     if (theirs.length === 1) {
         const [shop] = theirs;
-        const rows: MenuRow[] = [
-            shop.stillSettingUp
-                ? {
-                      kind: "link",
-                      label: "Finish setting up",
-                      href: `/business/setup/${shop.id}`,
-                      icon: "grid",
-                  }
-                : { kind: "link", label: "Dashboard", href: `/business/${shop.id}`, icon: "grid" },
-        ];
 
-        // A page nobody can open yet is not worth offering.
-        if (shop.handle && !shop.stillSettingUp) {
-            rows.push({
-                kind: "link",
-                label: "View my page",
-                href: `/@${shop.handle}`,
-                note: `@${shop.handle}`,
-                icon: "page",
-            });
+        if (shop.stillSettingUp) {
+            return {
+                label: shop.name,
+                rows: [
+                    {
+                        label: "Finish setting up",
+                        href: `/business/setup/${shop.id}`,
+                        icon: "dashboard",
+                    },
+                ],
+            };
         }
 
-        return [{ label: shop.name, rows }, ...tail(reader)];
+        // A page nobody can open yet is not worth offering.
+        const page: MenuRow[] = shop.handle
+            ? [
+                  {
+                      label: "View my page",
+                      href: `/@${shop.handle}`,
+                      note: handleNote(shop.handle),
+                      icon: "page",
+                  },
+              ]
+            : [];
+
+        return {
+            label: shop.name,
+            rows: [
+                { label: "Business dashboard", href: `/business/${shop.id}`, icon: "dashboard" },
+                ...page,
+            ],
+        };
     }
 
     // Several. Each by name with where it has got to, because "go to
@@ -180,33 +198,50 @@ export function accountMenu(reader: MenuReader): MenuGroup[] {
     //
     // Capped, which the mockup does not say because it draws two: the
     // sample account runs twenty-one, and every one of them in the
-    // menu pushes Notifications and Sign out off the bottom of the
-    // screen. The rest are a press away behind "All my shops", which
+    // menu pushes Your account and Sign out off the bottom of the
+    // screen. The rest are a press away behind "All my places", which
     // says how many it is holding.
     const shown = theirs.slice(0, MOST_SHOPS_SHOWN);
     const rest = theirs.length - shown.length;
 
+    return {
+        label: "Your places",
+        rows: [
+            ...shown.map((shop): MenuRow => ({
+                label: shop.name,
+                href: shop.stillSettingUp ? `/business/setup/${shop.id}` : `/business/${shop.id}`,
+                state: shop.stillSettingUp ? "settingUp" : "live",
+                icon: "places",
+            })),
+            {
+                label: "All my places",
+                href: "/business/dashboard",
+                icon: "dashboard",
+                ...(rest > 0 ? { note: `${rest} more` } : {}),
+            },
+        ],
+    };
+}
+
+// The whole menu, in order: their place if they have one, then their
+// own things, then their account.
+//
+// "As a customer" labels the second group only when a place sits above
+// it (211). On its own, a customer's menu needs no label saying whose
+// menu it is.
+export function accountMenu({ shops, isAdmin = false }: MenuReader): MenuGroup[] {
+    const place = placeGroup(shops);
+
     return [
+        ...(place ? [place] : []),
+        { ...(place ? { label: "As a customer" } : {}), rows: CUSTOMER_ROWS },
         {
-            label: "Your places",
             rows: [
-                ...shown.map((shop): MenuRow => ({
-                    kind: "link",
-                    label: shop.name,
-                    href: shop.stillSettingUp ? `/business/setup/${shop.id}` : `/business/${shop.id}`,
-                    note: shop.stillSettingUp ? "Still setting up" : "Live",
-                    icon: "shop",
-                })),
-                {
-                    kind: "link",
-                    label: "All my places",
-                    href: "/business/dashboard",
-                    icon: "grid",
-                    ...(rest > 0 ? { note: `${rest} more` } : {}),
-                },
-                { kind: "link", label: "And add another", href: "/business/setup/new", icon: "plus" },
+                ...ACCOUNT_ROWS,
+                ...(isAdmin
+                    ? [{ label: "Platform admin", href: "/admin", icon: "admin" as const }]
+                    : []),
             ],
         },
-        ...tail(reader),
     ];
 }

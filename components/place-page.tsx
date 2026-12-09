@@ -39,9 +39,9 @@ import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
 import { cardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
-import { siteName, truncate } from "@/lib/site";
+import { truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
-import { handlePath, offerPath } from "@/lib/slugs";
+import { offerPath } from "@/lib/slugs";
 import { socialsOf } from "@/lib/social-links";
 import {
     BIO_DEFAULT_ACCENT,
@@ -840,8 +840,15 @@ export function PlacePage({
                     </div>
                 </div>
 
-                {/* Ours, at the bottom, the size of a credit. Anything
-                    louder and this stops being their page. */}
+                {/* How to tell us about this page, at the bottom and
+                    the size of a credit. Anything louder and this stops
+                    being their page.
+
+                    The line beside it used to be "<name> on Promotello",
+                    a link to the page you were already on, for when this
+                    page is embedded somewhere else. The footer says
+                    whose site this is now (mockup 209), so it was the
+                    same thing twice. */}
                 <p className="mt-10 text-center text-xs text-brand-muted">
                     {/* Contact, not /report: Phase 8 builds the
                         reports list and the admin action behind it,
@@ -854,10 +861,6 @@ export function PlacePage({
                         className="hover:text-brand-ink/80"
                     >
                         Report this page
-                    </Link>
-                    {" · "}
-                    <Link href={onward(handlePath(handle))} className="hover:text-brand-accent-text">
-                        {business.name} on {siteName}
                     </Link>
                 </p>
             </div>

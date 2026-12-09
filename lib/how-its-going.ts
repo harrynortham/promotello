@@ -1,7 +1,7 @@
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The sums behind "How it's going"
-// (docs/restyle/mockups/69-dashboard-analytics.html).
+// (docs/restyle/mockups/69-dashboard-how-its-going.html).
 //
 // Kept out of the page because every one of them is a claim made to a
 // business about its own trade, and a claim is worth testing. The

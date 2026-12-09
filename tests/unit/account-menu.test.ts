@@ -10,11 +10,11 @@ import {
     type MenuShop,
 } from "@/lib/account-menu";
 
-// The five situations in docs/ACCOUNT-MENU.md. Written as tests
-// because every bug this menu has had was a case that was not the
-// author's own account: an owner shown the customer list, three
-// dashboards on one menu, a deduplication that removed the wrong row,
-// and somebody on a team who had never been thought about at all.
+// The five situations in docs/ACCOUNT-MENU.md, drawn in mockup 211.
+// Written as tests because every bug this menu has had was a case that
+// was not the author's own account: an owner shown the customer list,
+// three dashboards on one menu, a deduplication that removed the wrong
+// row, and somebody on a team who had never been thought about at all.
 // None of those survive a list of what each person should see.
 
 const shop = (over: Partial<MenuShop> = {}): MenuShop => ({
@@ -26,69 +26,83 @@ const shop = (over: Partial<MenuShop> = {}): MenuShop => ({
     ...over,
 });
 
-const reader = (over: Partial<MenuReader> = {}): MenuReader => ({
-    shops: [],
-    holdsCards: false,
-    holdsVouchers: false,
-    ...over,
-});
+const reader = (over: Partial<MenuReader> = {}): MenuReader => ({ shops: [], ...over });
 
-const labels = (menu: ReturnType<typeof accountMenu>) =>
-    menu.flatMap((group) => group.rows.map((row) => row.label));
+type Menu = ReturnType<typeof accountMenu>;
 
-const hrefOf = (menu: ReturnType<typeof accountMenu>, label: string) => {
-    const row = menu.flatMap((group) => group.rows).find((one) => one.label === label);
-    return row && row.kind === "link" ? row.href : null;
-};
+const labels = (menu: Menu) => menu.flatMap((group) => group.rows.map((row) => row.label));
+const groupLabels = (menu: Menu) => menu.map((group) => group.label ?? null);
+const rowOf = (menu: Menu, label: string) =>
+    menu.flatMap((group) => group.rows).find((one) => one.label === label) ?? null;
+const hrefOf = (menu: Menu, label: string) => rowOf(menu, label)?.href ?? null;
 
-test("a customer with no place is offered their own things, and one way into running one", () => {
+// Their own five, in order, which everybody gets wherever they are.
+const THEIR_THINGS = ["Home", "Stamp cards", "Offers", "Places", "What's new"];
+const THEIR_ACCOUNT = ["Your account", "Help"];
+
+test("a customer with no place sees their own things and nothing else", () => {
     const menu = accountMenu(reader());
 
-    assert.deepEqual(labels(menu), [
-        "My stamp cards",
-        "My offers",
-        "Notifications",
-        "Account settings",
-        "Claim your free page",
-    ]);
+    assert.deepEqual(labels(menu), [...THEIR_THINGS, ...THEIR_ACCOUNT]);
 
-    // The question is the disambiguation: "Claim your free page" alone
-    // is what a stranger is told, and to somebody signed in it reads
-    // as the page they already have.
-    assert.equal(menu.at(-1)?.label, "Run a business?");
-    assert.equal(hrefOf(menu, "Claim your free page"), "/business/register");
+    // The row a signed-in customer on the marketing pages was missing.
+    assert.equal(hrefOf(menu, "Home"), "/dashboard");
+    assert.equal(hrefOf(menu, "What's new"), "/notifications");
+    assert.equal(rowOf(menu, "What's new")?.unread, true);
 
-    // Nothing of the owner's menu leaks in.
-    assert.equal(labels(menu).includes("Dashboard"), false);
-    assert.equal(labels(menu).includes("View my page"), false);
+    // No label over their own things: there is nothing above them for
+    // it to tell them apart from (mockup 211).
+    assert.deepEqual(groupLabels(menu), [null, null]);
 });
 
-test("an owner with one place gets it, named, and their page", () => {
+test("nothing about business reaches somebody who has no place", () => {
+    const menu = accountMenu(reader());
+
+    for (const row of menu.flatMap((group) => group.rows)) {
+        assert.ok(
+            !row.href.startsWith("/business") && !row.href.startsWith("/admin"),
+            `"${row.label}" points at ${row.href}`,
+        );
+    }
+
+    const words = [...labels(menu), ...groupLabels(menu)].join(" ").toLowerCase();
+
+    for (const phrase of ["claim your free page", "dashboard", "my page", "business", "pricing"]) {
+        assert.ok(!words.includes(phrase), `a customer is offered "${phrase}"`);
+    }
+});
+
+test("an owner with one place gets it first, named, and their page", () => {
     const menu = accountMenu(reader({ shops: [shop()] }));
 
-    assert.equal(menu[0].label, "Odd Sock Coffee");
-    assert.deepEqual(menu[0].rows.map((row) => row.label), ["Dashboard", "View my page"]);
-    assert.equal(hrefOf(menu, "Dashboard"), "/business/shop-1");
+    assert.deepEqual(groupLabels(menu), ["Odd Sock Coffee", "As a customer", null]);
+    assert.deepEqual(labels(menu), [
+        "Business dashboard",
+        "View my page",
+        ...THEIR_THINGS,
+        ...THEIR_ACCOUNT,
+    ]);
+
+    assert.equal(hrefOf(menu, "Business dashboard"), "/business/shop-1");
     assert.equal(hrefOf(menu, "View my page"), "/@oddsockcoffee");
-
-    // The handle is shown under it, so they can see what they are
-    // about to open.
-    const page = menu[0].rows.find((row) => row.label === "View my page");
-    assert.equal(page?.kind === "link" ? page.note : null, "@oddsockcoffee");
-
-    // And nothing invites them to claim a page they have.
-    assert.equal(labels(menu).includes("Claim your free page"), false);
+    // The address as it is printed everywhere else: no scheme, no www.
+    assert.equal(rowOf(menu, "View my page")?.note, "promotello.com/@oddsockcoffee");
 });
 
 test("a place still being built offers the next thing to do, not a dashboard", () => {
     const menu = accountMenu(reader({ shops: [shop({ stillSettingUp: true })] }));
 
-    assert.deepEqual(menu[0].rows.map((row) => row.label), ["Finish setting up"]);
+    assert.deepEqual(labels(menu), ["Finish setting up", ...THEIR_THINGS, ...THEIR_ACCOUNT]);
     assert.equal(hrefOf(menu, "Finish setting up"), "/business/setup/shop-1");
+    // A page nobody can open yet is not worth offering.
+    assert.equal(rowOf(menu, "View my page"), null);
+});
 
-    // No "View my page" while it is not one worth opening.
-    assert.equal(labels(menu).includes("View my page"), false);
-    assert.equal(labels(menu).includes("Dashboard"), false);
+test("a place with no handle yet offers no page", () => {
+    const menu = accountMenu(reader({ shops: [shop({ handle: null })] }));
+
+    assert.equal(rowOf(menu, "View my page"), null);
+    assert.equal(hrefOf(menu, "Business dashboard"), "/business/shop-1");
 });
 
 test("several places are listed by name, with where each has got to", () => {
@@ -96,122 +110,165 @@ test("several places are listed by name, with where each has got to", () => {
         reader({
             shops: [
                 shop({ id: "a", name: "Odd Sock Coffee" }),
-                shop({ id: "b", name: "Odd Sock Bakehouse", stillSettingUp: true, handle: "bakehouse" }),
+                shop({ id: "b", name: "Odd Sock Bakery", stillSettingUp: true }),
             ],
         }),
     );
 
-    assert.equal(menu[0].label, "Your places");
-    assert.deepEqual(menu[0].rows.map((row) => row.label), [
+    assert.deepEqual(groupLabels(menu), ["Your places", "As a customer", null]);
+    assert.deepEqual(labels(menu), [
         "Odd Sock Coffee",
-        "Odd Sock Bakehouse",
+        "Odd Sock Bakery",
         "All my places",
-        "And add another",
+        ...THEIR_THINGS,
+        ...THEIR_ACCOUNT,
     ]);
 
-    const states = menu[0].rows.map((row) => (row.kind === "link" ? row.note : null));
-    assert.deepEqual(states.slice(0, 2), ["Live", "Still setting up"]);
-
-    // Each opens the right thing for its state.
+    assert.equal(rowOf(menu, "Odd Sock Coffee")?.state, "live");
     assert.equal(hrefOf(menu, "Odd Sock Coffee"), "/business/a");
-    assert.equal(hrefOf(menu, "Odd Sock Bakehouse"), "/business/setup/b");
-    assert.equal(hrefOf(menu, "And add another"), "/business/setup/new");
+    assert.equal(rowOf(menu, "Odd Sock Bakery")?.state, "settingUp");
+    // One that is not finished opens where the work is.
+    assert.equal(hrefOf(menu, "Odd Sock Bakery"), "/business/setup/b");
+    assert.equal(hrefOf(menu, "All my places"), "/business/dashboard");
 
-    // No "my page" with several: there is not one to open.
-    assert.equal(labels(menu).includes("View my page"), false);
+    // With several there is no "my page" to open, and picking one
+    // would be picking wrong most of the time.
+    assert.equal(rowOf(menu, "View my page"), null);
 });
 
 test("somebody on a team goes straight to scanning, and nowhere else", () => {
-    const menu = accountMenu(reader({ shops: [shop({ role: "member" })] }));
+    const menu = accountMenu(
+        reader({ shops: [shop({ name: "Sharp Barbers", role: "member" })] }),
+    );
 
-    assert.equal(menu[0].label, "Odd Sock Coffee");
-    assert.deepEqual(menu[0].rows.map((row) => row.label), [
-        "Scan a customer",
-        "You're on the team",
-    ]);
+    assert.deepEqual(groupLabels(menu), ["Sharp Barbers", "As a customer", null]);
+    assert.deepEqual(labels(menu), ["Scan a customer", ...THEIR_THINGS, ...THEIR_ACCOUNT]);
     assert.equal(hrefOf(menu, "Scan a customer"), "/business/shop-1");
 
-    // The note is not a link: there is nowhere for it to go.
-    assert.equal(menu[0].rows[1].kind, "note");
+    // Why there is one row and not six. It is a line, not a link.
+    assert.equal(menu[0].note, "You're on the team here.");
 
-    // None of the owner's rows, and no invitation to claim a page --
-    // they are already attached to one.
-    for (const absent of ["Dashboard", "View my page", "All my places", "Claim your free page"]) {
-        assert.equal(labels(menu).includes(absent), false, absent);
+    // None of the settings they cannot change.
+    assert.equal(rowOf(menu, "Business dashboard"), null);
+    assert.equal(rowOf(menu, "View my page"), null);
+    assert.equal(rowOf(menu, "All my places"), null);
+});
+
+test("nobody but a team member is told why their group is short", () => {
+    for (const shops of [[], [shop()], [shop({ stillSettingUp: true })], [shop({ id: "a" }), shop({ id: "b" })]]) {
+        for (const group of accountMenu(reader({ shops }))) {
+            assert.equal(group.note, undefined);
+        }
     }
 });
 
-// An owner is not a customer until they behave like one. Two empty
-// screens at the top of the menu is worse than two fewer rows.
-test("an owner sees their own cards only once they hold one", () => {
-    const bare = accountMenu(reader({ shops: [shop()] }));
-    assert.equal(labels(bare).includes("My stamp cards"), false);
-    assert.equal(labels(bare).includes("My offers"), false);
+test("a member of one place who owns another is an owner there", () => {
+    const menu = accountMenu(
+        reader({
+            shops: [
+                shop({ id: "theirs", name: "Sharp Barbers", role: "member" }),
+                shop({ id: "mine", name: "Odd Sock Coffee", role: "owner" }),
+            ],
+        }),
+    );
 
-    const collecting = accountMenu(reader({ shops: [shop()], holdsCards: true }));
-    assert.equal(labels(collecting).includes("My stamp cards"), true);
-    assert.equal(labels(collecting).includes("My offers"), false);
-
-    // A customer is always offered both: that is what their account is.
-    assert.equal(labels(accountMenu(reader())).includes("My stamp cards"), true);
+    // Their own place, not the one they help at.
+    assert.deepEqual(groupLabels(menu)[0], "Odd Sock Coffee");
+    assert.equal(hrefOf(menu, "Business dashboard"), "/business/mine");
+    assert.equal(rowOf(menu, "Scan a customer"), null);
 });
 
-test("everybody can reach their notifications and settings", () => {
-    const people = [
-        reader(),
-        reader({ shops: [shop()] }),
-        reader({ shops: [shop({ stillSettingUp: true })] }),
-        reader({ shops: [shop({ id: "a" }), shop({ id: "b" })] }),
-        reader({ shops: [shop({ role: "member" })] }),
-    ];
+test("everybody can reach their account, their help and what is new", () => {
+    for (const shops of [
+        [],
+        [shop()],
+        [shop({ stillSettingUp: true })],
+        [shop({ id: "a" }), shop({ id: "b" })],
+        [shop({ role: "member" })],
+    ]) {
+        const menu = accountMenu(reader({ shops }));
 
-    for (const one of people) {
-        const shown = labels(accountMenu(one));
-        assert.equal(shown.includes("Notifications"), true);
-        assert.equal(shown.includes("Account settings"), true);
+        assert.equal(hrefOf(menu, "Your account"), "/account");
+        // The customer's help, not /help, which opens the business
+        // side's articles first.
+        assert.equal(hrefOf(menu, "Help"), "/help/shoppers");
+        assert.equal(hrefOf(menu, "What's new"), "/notifications");
+
+        // The same five, in the same order, for all five people.
+        assert.deepEqual(labels(menu).slice(-7), [...THEIR_THINGS, ...THEIR_ACCOUNT]);
     }
 });
 
-// The header's one button answers the same question as the first row.
+test("a platform admin gets the one door into /admin, and nobody else does", () => {
+    // The admin area carries no header of its own, so this menu is the
+    // way back into it from the rest of the site. The row only links;
+    // /admin enforces access.
+    const admin = accountMenu(reader({ isAdmin: true }));
+
+    assert.equal(hrefOf(admin, "Platform admin"), "/admin");
+    // Last, under the account rows, not among their own things.
+    assert.deepEqual(admin.at(-1)?.rows.map((row) => row.label), [
+        "Your account",
+        "Help",
+        "Platform admin",
+    ]);
+
+    for (const shops of [[], [shop()], [shop({ role: "member" })]]) {
+        assert.equal(rowOf(accountMenu(reader({ shops })), "Platform admin"), null);
+    }
+});
+
+test("nobody is sold a free page from inside the menu", () => {
+    for (const shops of [[], [shop()], [shop({ role: "member" })]]) {
+        const menu = accountMenu(reader({ shops }));
+
+        assert.ok(
+            !labels(menu).some((label) => label.toLowerCase().includes("claim your free page")),
+            "the marketing pages say it, and the customer footer has the one line",
+        );
+        assert.equal(hrefOf(menu, "Claim your free page"), null);
+    }
+});
+
+test("a long list of places is capped, and says what it is holding back", () => {
+    const many = Array.from({ length: MOST_SHOPS_SHOWN + 3 }, (_, index) =>
+        shop({ id: `shop-${index}`, name: `Place ${index}` }),
+    );
+    const menu = accountMenu(reader({ shops: many }));
+    const named = menu[0].rows.filter((row) => row.label.startsWith("Place "));
+
+    assert.equal(named.length, MOST_SHOPS_SHOWN);
+    assert.equal(rowOf(menu, "All my places")?.note, "3 more");
+});
+
+test("a short list is not capped, and says nothing about more", () => {
+    const menu = accountMenu(reader({ shops: [shop({ id: "a" }), shop({ id: "b" })] }));
+
+    assert.equal(rowOf(menu, "All my places")?.note, undefined);
+});
+
 test("the button says what it opens", () => {
     assert.deepEqual(dashboardFor([]), {
         label: "My stamp cards and offers",
         href: "/dashboard",
     });
-    assert.equal(dashboardFor([shop()]).href, "/business/shop-1");
-    assert.equal(dashboardFor([shop({ stillSettingUp: true })]).label, "Finish setting up");
-    assert.equal(dashboardFor([shop({ id: "a" }), shop({ id: "b" })]).href, "/business/dashboard");
+    assert.deepEqual(dashboardFor([shop()]), {
+        label: "Go to my dashboard",
+        href: "/business/shop-1",
+    });
+    assert.deepEqual(dashboardFor([shop({ stillSettingUp: true })]), {
+        label: "Finish setting up",
+        href: "/business/setup/shop-1",
+    });
+    assert.deepEqual(dashboardFor([shop({ id: "a" }), shop({ id: "b" })]), {
+        label: "Go to my dashboard",
+        href: "/business/dashboard",
+    });
 });
 
 test("my page is only ever one page", () => {
     assert.equal(myPageFor([shop()]), "/@oddsockcoffee");
     assert.equal(myPageFor([shop({ handle: null })]), null);
-    assert.equal(myPageFor([shop({ id: "a" }), shop({ id: "b" })]), null);
     assert.equal(myPageFor([]), null);
-});
-
-// The mockup draws two shops. The sample account runs twenty-one, and
-// a menu that names them all pushes Sign out off the screen.
-test("a long list of places is capped, and says what it is holding back", () => {
-    const many = Array.from({ length: 21 }, (_, i) =>
-        shop({ id: `s${i}`, name: `Shop ${i}` }),
-    );
-    const menu = accountMenu(reader({ shops: many }));
-    const names = menu[0].rows.filter((row) => row.label.startsWith("Shop "));
-
-    assert.equal(names.length, MOST_SHOPS_SHOWN);
-
-    const all = menu[0].rows.find((row) => row.label === "All my places");
-    assert.equal(all?.kind === "link" ? all.note : null, `${21 - MOST_SHOPS_SHOWN} more`);
-
-    // And the tail is still reachable, which is the point of the cap.
-    assert.equal(labels(menu).includes("Account settings"), true);
-});
-
-test("a short list is not capped, and says nothing about more", () => {
-    const menu = accountMenu(
-        reader({ shops: [shop({ id: "a" }), shop({ id: "b", name: "Second" })] }),
-    );
-    const all = menu[0].rows.find((row) => row.label === "All my places");
-    assert.equal(all?.kind === "link" ? (all.note ?? null) : "x", null);
+    assert.equal(myPageFor([shop({ id: "a" }), shop({ id: "b" })]), null);
 });

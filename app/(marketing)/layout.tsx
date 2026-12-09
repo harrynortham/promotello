@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 
-import { MarketingFooter } from "@/components/site/footers"
-import { MarketingHeader } from "@/components/site/headers"
+import { PublicFooter } from "@/components/site/public-footer"
+import { PublicHeader } from "@/components/site/public-header"
 
 // The public site: the home page and every marketing page, which are
 // served at the top level rather than under /business. One header and
@@ -19,9 +19,9 @@ export default function MarketingLayout({
             it is better for that one to settle than for the other
             ten to flash. */}
         <Suspense fallback={<header className="sticky top-0 z-50 h-20 bg-brand-ink/95 backdrop-blur-md" />}>
-            <MarketingHeader />
+            <PublicHeader />
         </Suspense>
         {children}
-        <MarketingFooter />
+        <PublicFooter />
     </div>
 }

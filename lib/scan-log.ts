@@ -2,7 +2,7 @@ import { csvCell } from "@/lib/csv";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 // The words round the log on Used and stamped
-// (docs/restyle/mockups/67-dashboard-redemptions.html).
+// (docs/restyle/mockups/67-dashboard-used-and-stamped.html).
 
 export type When = "today" | "week" | "month" | "dates";
 export type What = "everything" | "offers" | "stamps" | "rewards";

@@ -5,7 +5,7 @@ import { readableInk } from "@/lib/stamp-card-design";
 import { initialsOf } from "@/lib/shop-initials";
 import { cn } from "@/lib/utils";
 
-// How a shop's logo shows (docs/restyle/mockups/06-shop-logo-rules.html).
+// How a shop's logo shows (docs/restyle/mockups/06-place-logo-rules.html).
 //
 // Three rules, and the middle one is the whole point: a square logo
 // fills the badge, a wide one is shrunk to fit on a plain tile and
@@ -39,7 +39,7 @@ export function ShopLogo({
     if (!logo) {
         // The shop's colour fills the tile and the initials take
         // whichever of ink or white reads on it
-        // (docs/restyle/mockups/06-shop-logo-rules.html, where the
+        // (docs/restyle/mockups/06-place-logo-rules.html, where the
         // badge is a filled circle).
         //
         // It was the other way round -- the colour as text on white --

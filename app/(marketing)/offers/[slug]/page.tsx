@@ -3,19 +3,28 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import {
+    Alert,
+    AlertAction,
+    AlertDescription,
+    AlertTitle,
+} from "@/components/ui/alert";
+import { BRAND_ACCENT } from "@/lib/brand";
+import { offerIsOnNow } from "@/lib/offer-on-now";
+import { availabilityLine, availabilityParts } from "@/lib/schedule";
+import { initialsOf } from "@/lib/shop-initials";
+import { timeZoneFor } from "@/lib/time-zone";
+import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import {
     FiCalendar,
-    FiChevronRight,
+    FiChevronDown,
     FiClock,
     FiMapPin,
-    FiNavigation,
-    FiUsers,
+    FiTag,
 } from "react-icons/fi";
 
-import { CoverExampleBadge } from "@/components/cover-badges";
-import { PreviewNotice } from "@/components/preview-notice";
 import { SectionHeading } from "@/components/listing-ui";
 import { OfferCard } from "@/components/offer-card";
 import { Button } from "@/components/ui/button";
@@ -45,14 +54,74 @@ type OfferPageProps = {
     }>;
 };
 
+// The page's own shape: the place row, the ticket, and the details
+// beside it on a wide screen. A fallback that does not match does not
+// fade in, it rearranges (docs/DASHBOARD-PAGES.md) -- and this one was
+// still the old two-box grid.
+//
+// This page is paper, so the blocks tint from the ink. The same class
+// strings as the page itself, so the two cannot drift.
 function LoadingState() {
+    const block = "bg-brand-ink/10";
+
     return (
-        <main className="min-h-screen bg-brand-paper px-6 pt-8 sm:px-10">
-            <div className="mx-auto max-w-6xl">
-                <Skeleton className="h-5 w-56 rounded-md" />
-                <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
-                    <Skeleton className="aspect-[16/9] rounded-3xl lg:aspect-[4/3]" />
-                    <Skeleton className="h-96 rounded-3xl" />
+        <main className="min-h-screen bg-brand-paper pb-20 text-brand-ink">
+            <div className="mx-auto max-w-[1040px] px-4 pt-4 sm:px-12 sm:pt-6">
+                <div className="flex flex-col gap-[22px] lg:flex-row lg:items-start lg:gap-14">
+                    <div className="flex flex-col gap-[22px] lg:w-[440px] lg:flex-none">
+                        {/* The place row, which is always there. */}
+                        <div className="flex min-h-12 items-center gap-3">
+                            <Skeleton className={`size-11 flex-none rounded-full ${block}`} />
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <Skeleton className={`h-5 w-40 rounded-lg ${block}`} />
+                                <Skeleton className={`h-4 w-52 rounded-lg ${block}`} />
+                            </div>
+                        </div>
+
+                        {/* The ticket: a photo's worth of space, the
+                            coloured header, and the action area. */}
+                        <div className="overflow-hidden rounded-3xl">
+                            <Skeleton className={`block aspect-video w-full rounded-none ${block}`} />
+                            <div className="flex flex-col gap-[14px] bg-brand-ink/5 px-[22px] pb-7 pt-[22px]">
+                                <Skeleton className={`h-[30px] w-24 rounded-[8px] ${block}`} />
+                                <Skeleton className={`h-12 w-64 max-w-full rounded-lg ${block}`} />
+                                <Skeleton className={`h-6 w-48 max-w-full rounded-lg ${block}`} />
+                            </div>
+                            <div className="flex flex-col gap-3 bg-[#FBF8F1] px-[22px] pb-[22px] pt-[26px]">
+                                <Skeleton className={`h-[60px] w-full rounded-full ${block}`} />
+                                <Skeleton className={`mx-auto h-5 w-60 max-w-full rounded-lg ${block}`} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-7 lg:pt-[70px]">
+                        {/* Two rows, because an offer with no limit has
+                            two: when, and when it ends. */}
+                        <div className="border-b border-[#CFC8B8]">
+                            {[1, 2].map((row) => (
+                                <div
+                                    key={row}
+                                    className="flex min-h-[52px] items-center gap-3 border-t border-[#CFC8B8]"
+                                >
+                                    <Skeleton className={`size-5 flex-none rounded ${block}`} />
+                                    <Skeleton className={`h-4 w-20 flex-none rounded-lg ${block}`} />
+                                    <Skeleton className={`ml-auto h-4 w-28 rounded-lg ${block}`} />
+                                </div>
+                            ))}
+                        </div>
+
+                        {[1, 2].map((section) => (
+                            <div key={section} className="flex flex-col gap-2">
+                                <Skeleton className={`h-8 w-44 rounded-lg ${block}`} />
+                                <Skeleton className={`h-5 w-full rounded-lg ${block}`} />
+                                <Skeleton className={`h-5 w-3/4 rounded-lg ${block}`} />
+                            </div>
+                        ))}
+
+                        <div className="border-y border-[#CFC8B8] py-4">
+                            <Skeleton className={`h-6 w-32 rounded-lg ${block}`} />
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
@@ -172,11 +241,15 @@ async function OfferContent({ params }: OfferPageProps) {
                 max_redemptions,
                 redemption_count,
                 approval_status,
+                available_days,
+                available_from,
+                available_until,
                 businesses!inner (
                     id,
                     slug,
                     name,
                     logo_url,
+                    bio_accent,
                     approval_status,
                     is_sample,
                     business_handles ( handle, is_current ),
@@ -187,7 +260,8 @@ async function OfferContent({ params }: OfferPageProps) {
                         city,
                         region,
                         postal_code,
-                        street_private
+                        street_private,
+                        time_zone
                     )
                 )
             `,
@@ -284,10 +358,6 @@ async function OfferContent({ params }: OfferPageProps) {
         offer.expires_at !== null &&
         offer.expires_at.slice(0, 10) < today;
 
-    const daysLeft = Math.round(
-        (new Date(offer.expires_at).getTime() - new Date(today).getTime()) /
-        86_400_000,
-    );
 
     const remainingClaims =
         offer.max_redemptions === null
@@ -331,25 +401,89 @@ async function OfferContent({ params }: OfferPageProps) {
             .slice(0, 4)
         : [];
 
-    const facts = [
+    // "Open today till 11pm" under the address (203). The page did not
+    // load hours before; openingLabel() is the settled wording for this
+    // and already reads a closing time past midnight as the next
+    // morning, so it says "Open until 11pm" rather than the mockup's
+    // "Open today till 11pm" -- one fact, one phrasing, everywhere.
+    const { data: hours } = await supabase
+        .from("business_hours")
+        .select("day_of_week, is_closed, opens_at, closes_at")
+        .eq("business_id", business.id);
+
+    const openingToday = hours && hours.length > 0
+        ? openingLabel(hours as HoursRow[], new Date(), timeZoneFor(location))
+        : null;
+
+    // The place's own colour on the ticket's header, lime when it has
+    // not picked one (mockups 203 to 205).
+    const accent = business.bio_accent ?? BRAND_ACCENT;
+
+    const initials = initialsOf(business.name);
+
+    // "Pub · Gloucester Road, Bristol" under the name.
+    const placeLine = [offer.category, [location?.city].filter(Boolean).join("")]
+        .filter(Boolean)
+        .join(" · ");
+
+    // The badge on the header. "On now" only when somebody standing in
+    // the shop could use it; otherwise when it runs, which is the line
+    // availabilityLine() already builds.
+    const onNow = offerIsOnNow(
         {
-            icon: FiClock,
-            label: isExpired
-                ? "Expired"
-                : daysLeft <= 0
-                    ? "Ends today"
-                    : daysLeft <= 14
-                        ? `Ends in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`
-                        : `Ends ${formatExpiry(offer.expires_at)}`,
-            highlight: !isExpired && daysLeft <= 14,
+            days: offer.available_days,
+            from: offer.available_from,
+            until: offer.available_until,
         },
-        { icon: FiCalendar, label: offer.availability, highlight: false },
-        ...(remainingClaims !== null && !isExpired && remainingClaims > 0
+        new Date(),
+        timeZoneFor(location),
+    );
+
+    // When it runs, built from the columns rather than read off the
+    // stored availability string -- that string is written when the
+    // offer is saved, so a window changed underneath it says the old
+    // thing. "On any time" was what the stale version produced.
+    const runsWhen = availabilityLine(
+        availabilityParts({
+            availableDays: offer.available_days ?? [],
+            availableFrom: (offer.available_from ?? "").slice(0, 5),
+            availableUntil: (offer.available_until ?? "").slice(0, 5),
+            audience: "everyone",
+        }),
+    );
+
+    // An offer with no window at all is on whenever the shop is, so
+    // there is nothing to fall back to and "On now" is simply true.
+    const badge = isExpired
+        ? "Ended"
+        : isFullyClaimed
+            ? "All gone"
+            : existingResult.data
+                ? "It's yours"
+                : isPreview
+                    ? "Preview"
+                    : onNow
+                        ? "On now"
+                        // Not lower-cased: the badge is uppercased by
+                        // its own CSS, so lowering it first only turned
+                        // "Fridays" into "fridays" on the way through.
+                        : `On ${runsWhen}`;
+
+    // Three rows, in the mockups' order: when, when it ends, and how
+    // many are left. No "Left" row for an offer with no limit.
+    const facts = [
+        { icon: FiClock, label: "When", value: runsWhen },
+        {
+            icon: FiCalendar,
+            label: isExpired ? "Ended" : "Ends",
+            value: formatExpiry(offer.expires_at),
+        },
+        ...(remainingClaims !== null && offer.max_redemptions !== null
             ? [
                 {
-                    icon: FiUsers,
-                    label: `${remainingClaims} ${remainingClaims === 1 ? "claim" : "claims"} left`,
-                    highlight: remainingClaims <= 20,
+                    icon: FiTag,
+                    label: "Left",
+                    value: `${remainingClaims} of ${offer.max_redemptions}`,
                 },
             ]
             : []),
@@ -427,208 +561,236 @@ async function OfferContent({ params }: OfferPageProps) {
             )}
 
             <PageViewTracker businessId={business.id} offerId={offer.id} />
-            <div className="mx-auto max-w-6xl px-6 pt-5 sm:px-10 sm:pt-8">
-                <nav
-                    aria-label="Breadcrumb"
-                    className="flex items-center gap-1.5 text-sm text-brand-ink/70"
-                >
-                    <Link href="/offers" className="hover:text-brand-accent-text">
-                        Offers
-                    </Link>
-                    {group && (
-                        <>
-                            <FiChevronRight aria-hidden="true" className="size-3.5" />
-                            <Link
-                                href={`/categories/${group.slug}`}
-                                className="hover:text-brand-accent-text"
-                            >
-                                {group.name}
-                            </Link>
-                        </>
-                    )}
-                    <FiChevronRight aria-hidden="true" className="size-3.5" />
-                    <span className="truncate text-brand-ink/80">{business.name}</span>
-                </nav>
-
+            {/* 1040px and the mockups' own padding: 16px on a phone,
+                48px from sm up (203 and 205). */}
+            <div className="mx-auto max-w-[1040px] px-4 pt-4 sm:px-12 sm:pt-6">
                 {isPreview && (
-                    <div className="mt-4">
-                        <PreviewNotice what="offer" />
-                    </div>
+                    <Alert kind="info" className="mb-[22px]">
+                        <AlertTitle>Not live yet</AlertTitle>
+
+                        <AlertDescription>
+                            This is how customers will see your offer.
+                        </AlertDescription>
+
+                        <AlertAction>
+                            <Link href={`/business/${business.id}/offers`}>Manage your offers</Link>
+                        </AlertAction>
+                    </Alert>
                 )}
 
-                <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
-                    <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-[#E8E2D3] sm:aspect-[16/10] lg:col-start-1 lg:row-start-1 lg:aspect-[4/3]">
-                        {storedImage(offer.image_url) ? (
-                            <Image
-                                src={storedImage(offer.image_url)!}
-                                alt={offer.title}
-                                fill
-                                priority
-                                sizes="(min-width: 1024px) 640px, 100vw"
-                                className="object-cover"
-                            />
-                        ) : (
-                            <div
-                                className={`flex h-full items-center justify-center bg-gradient-to-br from-brand-accent/20 via-[#E8E2D3] to-brand-paper px-8 text-center font-semibold text-brand-accent-text ${offer.discount.length > 24 ? "text-3xl" : offer.discount.length > 12 ? "text-4xl" : "text-5xl"}`}
-                            >
-                                {offer.discount}
-                            </div>
-                        )}
+                {business.is_sample && (
+                    <Alert kind="info" className="mb-[22px]">
+                        <AlertTitle>An example</AlertTitle>
 
-                        {/* Without a photo the discount is already the whole
-                            picture, so the corner pill would just say it twice. */}
-                        {offer.image_url && (
-                            <span className="absolute left-4 top-4 max-w-[70%] truncate rounded-full bg-brand-accent px-4 py-1.5 text-base font-semibold text-brand-on-accent shadow-sm">
-                                {offer.discount}
-                            </span>
-                        )}
+                        <AlertDescription>
+                            One of ours, to show how an offer looks. It can&apos;t be grabbed.
+                        </AlertDescription>
+                    </Alert>
+                )}
 
-                        {business.is_sample && <CoverExampleBadge what="offer" />}
-                    </div>
-
-                    <aside className="rounded-3xl border border-brand-ink/10 bg-white p-6 shadow-sm sm:p-7 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
+                {/* The place, then the offer as a ticket, then what
+                    there is to read about it (mockups 203 to 205).
+                    Desktop keeps the ticket in view while the details
+                    scroll, which is 205's two columns. */}
+                <div className="flex flex-col gap-[22px] lg:flex-row lg:items-start lg:gap-14">
+                    <div className="flex flex-col gap-[22px] lg:sticky lg:top-6 lg:w-[440px] lg:flex-none">
                         <Link
                             href={businessPath(business)}
-                            className="group flex items-center gap-3"
+                            className="flex min-h-12 items-center gap-3 text-brand-ink no-underline"
                         >
-                            {storedImage(business.logo_url) ? (
+                            {business.logo_url && storedImage(business.logo_url) ? (
                                 <Image
                                     src={storedImage(business.logo_url)!}
                                     alt=""
                                     width={44}
                                     height={44}
-                                    className="size-11 rounded-xl object-cover"
+                                    className="size-11 flex-none rounded-full object-cover"
                                 />
                             ) : (
-                                <span className="flex size-11 items-center justify-center rounded-xl bg-[#E8E2D3] font-semibold text-brand-accent-text">
-                                    {business.name.charAt(0).toUpperCase()}
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-11 flex-none items-center justify-center rounded-full bg-brand-ink font-heading text-base font-extrabold text-brand-paper"
+                                >
+                                    {initials}
                                 </span>
                             )}
 
-                            <span className="min-w-0">
-                                <span className="block truncate font-semibold group-hover:text-brand-accent-text">
+                            <span className="flex min-w-0 flex-col gap-px">
+                                <span className="font-heading text-[19px] font-extrabold tracking-[-0.3px]">
                                     {business.name}
                                 </span>
-                                {area && (
-                                    <span className="mt-0.5 flex items-center gap-1 text-sm text-brand-ink/70">
-                                        <FiMapPin aria-hidden="true" className="size-3.5" />
-                                        {area}
-                                    </span>
-                                )}
+                                <span className="text-[14.5px] text-brand-muted">{placeLine}</span>
                             </span>
                         </Link>
 
-                        <h1 className="mt-5 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
-                            {offer.title}
-                        </h1>
+                        {/* 24px, which is the mockup's own value -- rounded-3xl is
+                                22px in this project. */}
+                        <article aria-label="The offer" className="overflow-hidden rounded-[24px]">
+                            {storedImage(offer.image_url) && (
+                                <Image
+                                    src={storedImage(offer.image_url)!}
+                                    alt={offer.description || offer.title}
+                                    width={880}
+                                    height={495}
+                                    priority
+                                    sizes="(min-width: 1024px) 440px, 100vw"
+                                    className="block aspect-video w-full object-cover"
+                                />
+                            )}
 
-                        <ul className="mt-5 space-y-2.5">
-                            {facts.map((fact) => {
-                                const Icon = fact.icon;
+                            <div
+                                className="flex flex-col gap-[14px] px-[22px] pb-7 pt-[22px] text-brand-ink"
+                                style={{ background: accent }}
+                            >
+                                <span
+                                    className="self-start rounded-[8px] bg-brand-ink px-3 py-[7px] text-xs font-semibold uppercase tracking-[1.1px]"
+                                    style={{ color: accent }}
+                                >
+                                    {badge}
+                                </span>
 
-                                return (
-                                    <li
-                                        key={fact.label}
-                                        className={`flex items-center gap-2.5 text-sm ${fact.highlight ? "font-semibold text-brand-accent-text" : "text-brand-ink/75"}`}
-                                    >
-                                        <Icon aria-hidden="true" className="size-4 shrink-0" />
+                                <div className="flex flex-col gap-2">
+                                    <h1 className="m-0 font-heading text-[52px] font-extrabold leading-[0.92] tracking-[-2px]">
+                                        {offer.discount}
+                                    </h1>
+                                    <p className="m-0 text-lg font-semibold leading-[1.3]">
+                                        {offer.title}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* The tear line: a notch bitten out of each
+                                side in the page's own colour, and a
+                                dashed rule between them. */}
+                            <div className="relative h-0 bg-[#FBF8F1]">
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute -left-3.5 -top-3.5 size-7 rounded-full bg-brand-paper"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute -right-3.5 -top-3.5 size-7 rounded-full bg-brand-paper"
+                                />
+                                <div className="absolute -top-[1.5px] left-6 right-6 border-t-[3px] border-dashed border-brand-ink opacity-85" />
+                            </div>
+
+                            <div className="flex flex-col gap-3 bg-[#FBF8F1] px-[22px] pb-[22px] pt-[26px]">
+                                {isPreview ? (
+                                    <>
+                                        <span
+                                            aria-disabled="true"
+                                            className="flex min-h-[60px] items-center justify-center rounded-full bg-brand-ink font-heading text-lg font-extrabold text-brand-paper opacity-45"
+                                        >
+                                            Grab it
+                                        </span>
+                                        <p className="m-0 text-center text-[14.5px] leading-[1.45] text-brand-muted">
+                                            Customers can grab this once it&apos;s live.
+                                        </p>
+                                    </>
+                                ) : business.is_sample ? (
+                                    <>
+                                        <p className="m-0 text-center font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                                            An example, not a real offer.
+                                        </p>
+                                        <Button
+                                            variant="outline"
+                                            size="lg"
+                                            render={<Link href="/offers" />}
+                                            nativeButton={false}
+                                        >
+                                            See what&apos;s really on
+                                        </Button>
+                                    </>
+                                ) : yourOwnShop ? (
+                                    <>
+                                        <p className="m-0 text-center font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                                            This is your offer.
+                                        </p>
+                                        <Button
+                                            variant="outline"
+                                            size="lg"
+                                            render={<Link href={`/business/${business.id}/offers`} />}
+                                            nativeButton={false}
+                                        >
+                                            Manage your offers
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <RedeemButton
+                                        key={offer.id}
+                                        offerId={offer.id}
+                                        isSignedIn={Boolean(user)}
+                                        isFullyClaimed={isFullyClaimed}
+                                        isExpired={isExpired}
+                                        initialRedemption={existingResult.data}
+                                        returnPath={`/offers/${offer.slug}`}
+                                        businessId={business.id}
+                                        businessName={business.name}
+                                        isFollowing={Boolean(follow)}
+                                        businessHref={businessPath(business)}
+                                        expiresOn={
+                                            offer.expires_at ? formatExpiry(offer.expires_at) : null
+                                        }
+                                    />
+                                )}
+                            </div>
+                        </article>
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-7 lg:pt-[70px]">
+                        <ul className="m-0 list-none border-b border-[#CFC8B8] p-0">
+                            {facts.map((fact) => (
+                                <li
+                                    key={fact.label}
+                                    className="flex min-h-[52px] items-center gap-3 border-t border-[#CFC8B8]"
+                                >
+                                    <span className="flex text-brand-ink">
+                                        <fact.icon aria-hidden="true" className="size-5 flex-none" />
+                                    </span>
+                                    <span className="flex-1 text-[15px] text-brand-muted">
                                         {fact.label}
-                                    </li>
-                                );
-                            })}
+                                    </span>
+                                    <span className="text-right text-[15.5px] font-semibold">
+                                        {fact.value}
+                                    </span>
+                                </li>
+                            ))}
                         </ul>
 
-                        {isPreview ? (
-                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-center text-sm text-brand-ink/75">
-                                Customers can claim this once it&apos;s live.
-                            </p>
-                        ) : yourOwnShop ? (
-                            // Your own shop's offer. redeem_offer()
-                            // refuses it (M7) -- claiming your own and
-                            // marking it used counted in "people
-                            // grabbed an offer" and in Billing's
-                            // "Promotello sent 1 person through your
-                            // door" -- so the button is not offered,
-                            // the way an example offer's is not.
-                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/75">
-                                This is your offer, so there&apos;s nothing to claim.{" "}
-                                <Link
-                                    href={`/business/${business.id}/offers`}
-                                    className="font-medium text-brand-accent-text underline underline-offset-4"
-                                >
-                                    Manage your offers
-                                </Link>
-                            </p>
-                        ) : business.is_sample ? (
-                            <p className="mt-6 rounded-xl bg-brand-paper px-4 py-3 text-sm leading-6 text-brand-ink/75">
-                                Example offers can&apos;t be claimed.{" "}
-                                <Link href="/offers" className="font-medium text-brand-accent-text underline underline-offset-4">
-                                    Browse real offers
-                                </Link>
-                            </p>
-                        ) : (
-                            <RedeemButton
-                                key={offer.id}
-                                offerId={offer.id}
-                                isSignedIn={Boolean(user)}
-                                isFullyClaimed={isFullyClaimed}
-                                isExpired={isExpired}
-                                initialRedemption={existingResult.data}
-                                returnPath={`/offers/${offer.slug}`}
-                                businessId={business.id}
-                                businessName={business.name}
-                                isFollowing={Boolean(follow)}
-                            />
-                        )}
-
-                        {!isPreview && !business.is_sample && !existingResult.data && !isExpired && !isFullyClaimed && (
-                            <p className="mt-4 text-center text-xs leading-5 text-brand-ink/70">
-                                Free to claim. Show your code when you pay.
-                            </p>
-                        )}
-
-                        {!isPreview && !isExpired && !business.is_sample && (
-                            <ShareOfferButton
-                                url={shareLink(`/offers/${offer.slug}`)}
-                                text={offerShareCaption({ title: offer.title, discount: offer.discount, businessName: business.name })}
-                            />
-                        )}
-                    </aside>
-
-                    {/* What there is to read about the offer, in one card with
-                        rules between its parts rather than three that each
-                        need their own gap. */}
-                    <article className="divide-y divide-brand-ink/10 overflow-hidden rounded-3xl border border-brand-ink/10 bg-white lg:col-start-1 lg:row-start-2">
-                        <section className="p-6 sm:p-8">
-                            <h2 className="text-lg font-semibold">About this offer</h2>
-                            <p className="mt-3 whitespace-pre-line leading-7 text-brand-ink/70">
+                        <section className="flex flex-col gap-2">
+                            <h2 className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                                What you get
+                            </h2>
+                            <p className="m-0 whitespace-pre-line text-base leading-[1.5]">
                                 {offer.description}
                             </p>
                         </section>
 
-                        <section className="p-6 sm:p-8">
-                            <h2 className="text-lg font-semibold">Terms</h2>
-                            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-brand-ink/65">
-                                {offer.terms}
-                            </p>
-                        </section>
+                        <section className="flex flex-col gap-3">
+                            <h2 className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                                Where to use it
+                            </h2>
 
-                        <section className="p-6 sm:p-8">
-                            <h2 className="text-lg font-semibold">Where to use it</h2>
+                            <div className="flex items-start gap-2 text-base leading-[1.45]">
+                                <FiMapPin aria-hidden="true" className="size-5 flex-none" />
+                                <span>
+                                    {[business.name, ...address].join(", ")}
+                                    {openingToday && (
+                                        <>
+                                            <br />
+                                            <span className="text-[15px] text-brand-muted">
+                                                {openingToday}
+                                            </span>
+                                        </>
+                                    )}
+                                </span>
+                            </div>
 
-                            <p className="mt-3 font-medium">{business.name}</p>
-
-                            {address.length > 0 && (
-                                <address className="mt-1 not-italic text-sm leading-6 text-brand-ink/65">
-                                    {address.join(", ")}
-                                </address>
-                            )}
-
-                            <div className="mt-5 flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2.5">
                                 {directions && (
                                     <Button
                                         render={
-                                            <a
+                                            <Link
                                                 href={directions}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
@@ -636,9 +798,10 @@ async function OfferContent({ params }: OfferPageProps) {
                                         }
                                         nativeButton={false}
                                         variant="outline"
-                                        size="sm"
+                                        size="md"
+                                        className="flex-[1_1_150px]"
                                     >
-                                        <FiNavigation aria-hidden="true" />
+                                        <FiMapPin aria-hidden="true" />
                                         Directions
                                     </Button>
                                 )}
@@ -647,11 +810,27 @@ async function OfferContent({ params }: OfferPageProps) {
                                     render={<Link href={businessPath(business)} />}
                                     nativeButton={false}
                                     variant="outline"
-                                    size="sm"
+                                    size="md"
+                                    className="flex-[1_1_150px] whitespace-nowrap"
                                 >
-                                    Opening hours and more
+                                    See {business.name}
                                 </Button>
+                            </div>
 
+                            {!isPreview && !isExpired && !business.is_sample && (
+                                <div className="pt-1">
+                                    <ShareOfferButton
+                                        url={shareLink(`/offers/${offer.slug}`)}
+                                        text={offerShareCaption({
+                                            title: offer.title,
+                                            discount: offer.discount,
+                                            businessName: business.name,
+                                        })}
+                                    />
+                                </div>
+                            )}
+
+                            <div className="pt-1">
                                 <FollowButton
                                     businessId={business.id}
                                     initialFollowing={Boolean(follow)}
@@ -660,7 +839,20 @@ async function OfferContent({ params }: OfferPageProps) {
                                 />
                             </div>
                         </section>
-                    </article>
+
+                        <details
+                            open
+                            className="border-y border-[#CFC8B8] [&_summary::-webkit-details-marker]:hidden"
+                        >
+                            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between font-heading text-[17px] font-extrabold">
+                                Offer terms
+                                <FiChevronDown aria-hidden="true" className="size-5 flex-none" />
+                            </summary>
+                            <p className="mb-4 mt-0 whitespace-pre-line text-[15px] leading-[1.5] text-brand-muted">
+                                {offer.terms}
+                            </p>
+                        </details>
+                    </div>
                 </div>
 
                 {moreFromBusiness.length > 0 && (

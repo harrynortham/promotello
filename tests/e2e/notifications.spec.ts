@@ -61,12 +61,13 @@ const trigger = (page: Page) =>
     page.getByRole("button", { name: /Open account menu/ }).filter({ visible: true });
 const dot = (page: Page) => page.locator('[data-slot="unread-dot"]').filter({ visible: true });
 
-// The customer area has no account menu: mockups 75 and 81 give it a
-// bell of its own beside the links. It carries the same dot and the
-// same wording, so the count still reads the same to anybody
-// listening.
-const bell = (page: Page) =>
-    page.getByRole("link", { name: /^Notifications/ }).filter({ visible: true });
+// The customer area has the same avatar as everywhere else now
+// (mockup 206). The bell it used to draw beside the links is gone:
+// "What's new" is a row in the menu behind the avatar, and the dot on
+// the avatar says there is something. The wording is still the business
+// side's, so one contract covers both.
+const avatar = (page: Page) =>
+    page.getByRole("button", { name: /^Your account/ }).filter({ visible: true });
 const rows = (page: Page) => page.locator('[data-slot="notification"]');
 
 test.describe("the dot and the menu", () => {
@@ -78,19 +79,27 @@ test.describe("the dot and the menu", () => {
         await only(customerUserId, [{ title: "E2E read notification", read: true }]);
         await page.goto("/dashboard");
 
-        await expect(bell(page)).toBeVisible({ timeout: 15_000 });
+        await expect(avatar(page)).toBeVisible({ timeout: 15_000 });
         await expect(dot(page)).toHaveCount(0);
-        await expect(bell(page)).toHaveAttribute("aria-label", "Notifications");
+        await expect(avatar(page)).toHaveAttribute("aria-label", /^Your account, [^,]+$/);
 
         await only(customerUserId, [{ title: "E2E unread notification" }]);
         await page.reload();
 
         await expect(dot(page)).toBeVisible({ timeout: 15_000 });
-        await expect(bell(page)).toHaveAttribute("aria-label", /1 unread notification$/);
-        await expect(dot(page)).toHaveText("1");
+        await expect(avatar(page)).toHaveAttribute("aria-label", /1 unread notification$/);
+
+        // The dot only says there is something. How many is the row's
+        // job, inside the menu (mockup 206).
+        await avatar(page).click();
+
+        const whatsNew = page.getByRole("menuitem", { name: /What's new/ });
+
+        await expect(whatsNew).toBeVisible({ timeout: 10_000 });
+        await expect(whatsNew).toContainText("1");
 
         // And it is the way to the list.
-        await bell(page).click();
+        await whatsNew.click();
         await page.waitForURL("**/notifications", { timeout: 15_000 });
     });
 });
@@ -105,9 +114,10 @@ test("the same person sees the same dot on both sides of the site", async ({ bro
     for (const path of ["/dashboard", `/business/${businessId}`]) {
         await page.goto(path);
         await expect(dot(page), `the dot on ${path}`).toBeVisible({ timeout: 15_000 });
-        // /dashboard is the customer area, which counts on its bell;
-        // the business side still counts on its account menu.
-        const counter = path === "/dashboard" ? bell(page) : trigger(page);
+        // Both sides count on an avatar now, with the same words --
+        // the customer area's is the shared header's (mockup 206), the
+        // business side's is its own menu's.
+        const counter = path === "/dashboard" ? avatar(page) : trigger(page);
         await expect(counter, `the count on ${path}`).toHaveAttribute("aria-label", /1 unread notification$/);
     }
 });

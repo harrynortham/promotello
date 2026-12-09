@@ -185,8 +185,12 @@ const NOT_BUTTONS = [
     // aria-current="page" on the one being shown. Its action buttons
     // on the same page are Buttons.
     "app/dashboard/offers/offer-parts.tsx",
-    // The customer's nav, and the account menu behind the avatar.
-    "components/site/customer-nav.tsx",
+    // The account menu behind the avatar.
+    //
+    // components/site/customer-nav.tsx came off this list when it
+    // became the tabs alone (mockup 206): the bell it used to carry
+    // beside them was the part that drew itself.
+    //
     "components/dashboard-account-menu.tsx",
     // Swatches of the colour a business is picking. The colour is the
     // content, so the swatch cannot take a variant's.
@@ -360,6 +364,13 @@ const NOT_PILLS = new Set([
     // under it. Mockup 191 has no card face, and the business picker
     // on /business/dashboard is the same shape as a link.
     "components/offer-starters.tsx",
+    // Sign out, at the foot of the one avatar menu (mockup 211). It
+    // is a row the height and shape of the links above it -- 48px, a
+    // 12px radius, an icon then a label -- and a pill in that column
+    // would be the only one. The avatar itself is in the same file:
+    // 52px, a lime ring round a cream circle, with the unread dot on
+    // its edge, and no variant expresses "the menu is open".
+    "components/site/avatar-menu.tsx",
 ]);
 
 test("a raw <button> does not draw itself like one of ours", () => {

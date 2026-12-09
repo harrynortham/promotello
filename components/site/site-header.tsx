@@ -20,9 +20,10 @@ import {
 import { useCurrentUser } from "./use-current-user";
 import { useRunsABusiness } from "./use-runs-a-business";
 import { MarketingMenu } from "./marketing-menu";
-import { useMyShops, useWhatTheyHold } from "./use-my-shops";
+import { useMyShops } from "./use-my-shops";
 import { dashboardFor, myPageFor } from "@/lib/account-menu";
 import { navIcons, type NavIconName } from "./nav-icons";
+import { AvatarMenu } from "./avatar-menu";
 import { UserMenu, useSignOut, type AccountArea } from "./user-menu";
 
 // With an icon, a link shows it to the left of its label.
@@ -54,7 +55,7 @@ export type SiteHeaderProps = {
   collapseBelow?: "md" | "lg";
   signOutRedirect?: string;
   // "dark" is the marketing header on an ink page: the home page
-  // is drawn that way (docs/restyle/mockups/04-home-page.html), and a
+  // is drawn that way (docs/restyle/mockups/_superseded/04-home-page.html), and a
   // paper strip above it reads as a different site.
   variant?: "marketing" | "app" | "dark";
   // Which account links the avatar menu shows.
@@ -141,10 +142,6 @@ function HeaderContent({
   // and where it goes, and whether there is a page of their own to
   // offer (components/site/use-my-shops.ts).
   const { shops, isLoading: shopsLoading } = useMyShops();
-  const holds = useWhatTheyHold();
-  const situation = marketing
-    ? { shops, holdsCards: holds.cards, holdsVouchers: holds.vouchers }
-    : null;
   const owned = shops.filter((shop) => shop.role === "owner");
   const dashboard = marketing ? dashboardFor(owned) : null;
   const myPage = marketing ? myPageFor(owned) : null;
@@ -276,14 +273,23 @@ function HeaderContent({
                 </Button>
               )}
 
-              <UserMenu
-                user={user}
-                signOutRedirect={signOutRedirect}
-                area={accountArea}
-                dashboard={marketing ? dashboard : null}
-                myPage={myPage}
-                situation={situation}
-              />
+              {/* The marketing pages open the one menu now (mockup
+                  211): the same rows and the same look as an offer's
+                  page, a place's page and the customer area, decided
+                  by who is signed in rather than by the page. The
+                  customer and business app headers keep the menu they
+                  had. */}
+              {marketing ? (
+                <AvatarMenu user={user} signOutRedirect={signOutRedirect} />
+              ) : (
+                <UserMenu
+                  user={user}
+                  signOutRedirect={signOutRedirect}
+                  area={accountArea}
+                  dashboard={null}
+                  myPage={myPage}
+                />
+              )}
             </div>
           ) : (
             <div className={`hidden items-center gap-2 ${bp.show}`}>

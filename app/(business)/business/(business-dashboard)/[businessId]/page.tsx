@@ -645,7 +645,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
     return (
         <div className="space-y-8">
             {/* The overview opens with a sentence rather than a
-                dashboard (docs/restyle/mockups/01-dashboard-today.html).
+                dashboard (docs/restyle/mockups/_superseded/01-dashboard-today.html).
                 The number is the week's, and the words around it say
                 what it means without anybody having to work it out.
 

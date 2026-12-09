@@ -11,8 +11,8 @@ import {
     FiCamera,
     FiExternalLink,
     FiGrid,
+    FiHelpCircle,
     FiLogOut,
-    FiPlus,
     FiSettings,
     FiShield,
     FiTag,
@@ -83,15 +83,17 @@ export type AccountArea = keyof typeof accountLinks;
 // the row is for rather than by the glyph, so the set can change
 // without the names becoming lies (lib/account-menu.ts).
 const rowIcons = {
-    grid: FiGrid,
+    home: FiGrid,
+    dashboard: FiGrid,
     page: FiExternalLink,
     card: FiAward,
     tag: FiTag,
     bell: FiBell,
-    cog: FiSettings,
+    account: FiSettings,
+    help: FiHelpCircle,
     scan: FiCamera,
-    plus: FiPlus,
-    shop: FiBriefcase,
+    places: FiBriefcase,
+    admin: FiShield,
 } as const;
 
 // Platform admins also get a link to /admin. The check runs once per menu
@@ -338,20 +340,12 @@ export function UserMenu({
                               )}
 
                               <DropdownMenuGroup>
-                                  {group.rows.map((row) =>
-                                      row.kind === "note" ? (
-                                          <p
-                                              key={row.label}
-                                              className="px-3 py-2 text-xs text-brand-ink/55"
-                                          >
-                                              {row.label}
-                                          </p>
-                                      ) : (
+                                  {group.rows.map((row) => (
                                           <DropdownMenuItem
                                               key={row.href}
                                               render={<Link href={row.href} />}
                                           >
-                                              <MenuIcon icon={rowIcons[row.icon ?? "grid"]} />
+                                              <MenuIcon icon={rowIcons[row.icon]} />
 
                                               <span className="flex min-w-0 flex-col">
                                                   <span className="truncate">{row.label}</span>
@@ -371,7 +365,12 @@ export function UserMenu({
                                                   </span>
                                               )}
                                           </DropdownMenuItem>
-                                      ),
+                                  ))}
+
+                                  {group.note && (
+                                      <p className="px-3 py-2 text-xs text-brand-ink/55">
+                                          {group.note}
+                                      </p>
                                   )}
 
                                   {index === situational.length - 1 && isAdmin && (

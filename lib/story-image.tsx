@@ -226,7 +226,41 @@ function LinkPreview({ content }: { content: ShareImageContent }) {
     );
 }
 
-export async function shareImage(content: ShareImageContent, format: ShareImageFormat = "story") {
+// The photo, as bytes the renderer already holds rather than an address
+// for it to go and get.
+//
+// ImageResponse fetches an <img src> itself, from inside its own
+// sandbox, and that fetch cannot reach a Supabase stack on
+// http://127.0.0.1:55321 -- the address every stored photo has in
+// development. The whole route then died with the connection reset,
+// so a shared offer with a photo had no link preview at all locally.
+// A public https URL works, which is why this was invisible until the
+// seed gave its offers photos.
+//
+// Fetching here is not an extra round trip: it replaces the one the
+// renderer was making. And if the photo cannot be had at all, the
+// image is drawn without it -- a preview in the brand's colours is
+// worth more than a 500.
+async function inlined(url: string | null | undefined) {
+    if (!url || url.startsWith("data:")) return url ?? null;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) return null;
+
+        const type = response.headers.get("content-type") ?? "image/jpeg";
+        const bytes = Buffer.from(await response.arrayBuffer());
+
+        return `data:${type};base64,${bytes.toString("base64")}`;
+    } catch {
+        return null;
+    }
+}
+
+export async function shareImage(raw: ShareImageContent, format: ShareImageFormat = "story") {
+    const content = { ...raw, imageUrl: await inlined(raw.imageUrl) };
+
     const element =
         format === "post" ? (
             <Post content={content} />

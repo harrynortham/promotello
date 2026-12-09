@@ -54,12 +54,12 @@ test("the dot arrives on its own, and goes again when the list is read", async (
     try {
         await page.goto("/dashboard", { timeout: 120_000 });
 
-        // The bell says how many are unread; with none, it doesn't.
-        // The customer area draws a bell rather than an avatar menu
-        // now (mockups 75 and 81) -- it is a place to go, not a menu --
-        // but the words are the same ones the business side's avatar
-        // uses, so one contract covers both.
-        const avatar = page.getByRole("link", { name: /^Notifications/ });
+        // The avatar says how many are unread; with none, it doesn't.
+        // The customer area shares the one header now (mockup 206), so
+        // this is the same avatar as the business side's and the same
+        // words -- one contract covers both. The bell that used to sit
+        // beside the links is gone.
+        const avatar = page.getByRole("button", { name: /^Your account/ });
         await expect(avatar).toBeVisible({ timeout: 90_000 });
         await expect(avatar).not.toHaveAttribute("aria-label", /unread/);
 

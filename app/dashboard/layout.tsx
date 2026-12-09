@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/utils/supabase/server";
 import { CustomerFooter } from "@/components/site/customer-footer";
+import { CustomerHeader } from "@/components/site/customer-header";
 import { CustomerNav } from "@/components/site/customer-nav";
 
 // Signed-in area: keep it out of search results.
@@ -54,17 +55,24 @@ export default function DashboardLayout({
                 it keeps the rest of the shell prerenderable; without
                 this every page under /dashboard fails the production
                 build, which `npm run dev` never shows. */}
-            <Suspense fallback={<div className="h-[76px]" />}>
+            {/* The bar, then the tabs at the foot. The stand-in has to
+                be the ink the bar will be and the height it will be at
+                this width, or the page opens with a cream gap that turns
+                dark as the session arrives (mockup 206, scenario 5). */}
+            <Suspense fallback={<div className="h-16 bg-brand-ink lg:h-[76px]" />}>
+                <CustomerHeader />
+            </Suspense>
+
+            <Suspense fallback={null}>
                 <CustomerNav />
             </Suspense>
 
-            {/* The tabs are fixed over the foot of a phone, so the page
-                keeps their height clear below it: 52 of tab, 12 of
-                padding, 12 of margin, and whatever the home indicator
-                takes. */}
+            {/* The tabs are fixed over the foot of a phone. The room
+                below them is the footer's now -- 104px and the home
+                indicator (mockup 209) -- because the footer shows on a
+                phone here, and reserving it twice left a gap. */}
             <div
                 className="flex-1 px-6 pt-1 sm:px-10"
-                style={{ paddingBottom: "calc(88px + env(safe-area-inset-bottom))" }}
             >
                 <div className="mx-auto max-w-[1120px]">
                     <Suspense fallback={<DashboardLoading />}>
@@ -73,7 +81,7 @@ export default function DashboardLayout({
                 </div>
             </div>
 
-            <CustomerFooter />
+            <CustomerFooter variant="area" />
         </div>
     );
 }
