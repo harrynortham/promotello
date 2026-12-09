@@ -58,7 +58,7 @@ export function newOfferEmail(
 ${until ? `<p style="margin:12px 0 0;font-size:13px;color:${BRAND_FAINT}">Available until ${e(until)}.</p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 0 8px">
-<a href="${offerUrl}" style="display:inline-block;background:${BRAND_ACCENT};color:${BRAND_INK};text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">Claim this offer</a>
+<a href="${offerUrl}" style="display:inline-block;background:${BRAND_ACCENT};color:${BRAND_INK};text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">Grab it</a>
 </td></tr>`,
         footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">
 You're getting this because you follow ${e(business)} on Promotello.<br>

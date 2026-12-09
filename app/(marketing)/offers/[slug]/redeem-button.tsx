@@ -212,7 +212,7 @@ export default function RedeemButton({
             setMessage(
                 error instanceof Error
                     ? error.message
-                    : "We couldn’t claim this offer. Please try again.",
+                    : "We couldn’t grab that offer. Please try again.",
             );
         } finally {
             busyRef.current = false;
