@@ -1,3 +1,5 @@
+import { StampCard } from "@/components/cards/stamp-card";
+
 // The four product pictures on Features (mockup 168).
 //
 // Mockup 168's own markup, converted rather than retyped, for the
@@ -814,195 +816,17 @@ export function StampCardPicture() {
       aria-hidden="true"
       style={{ width: "100%", maxWidth: "360px", transform: "rotate(3deg)" }}
     >
-      <div
-        role="img"
-        aria-label="Stamp card: Your 10th coffee’s free, 6 of 10 stamps"
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          containerType: "inline-size",
-          opacity: 1,
-        }}
-      >
-        <div
-          style={{
-            borderRadius: "7.14cqw",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            color: "#151412",
-            fontFamily: "Inter, system-ui, sans-serif",
-            boxShadow: "0 10px 26px rgba(0,0,0,0.4)",
-          }}
-        >
-          <div
-            style={{
-              background: "#C8F53C",
-              padding: "3.93cqw 5.71cqw",
-              display: "flex",
-              alignItems: "center",
-              gap: "3.21cqw",
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                flex: "none",
-                width: "9.29cqw",
-                height: "9.29cqw",
-                borderRadius: "50%",
-                background: "#151412",
-                color: "#C8F53C",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontFamily: "'Bricolage Grotesque', sans-serif",
-                fontWeight: 800,
-                fontSize: "calc(9.29cqw * 0.4)",
-              }}
-            >
-              OS
-            </span>
-            <span
-              style={{
-                flex: 1,
-                minWidth: 0,
-                fontFamily: "'Bricolage Grotesque', sans-serif",
-                fontWeight: 800,
-                fontSize: "5.36cqw",
-                letterSpacing: "-0.02em",
-                lineHeight: 1.05,
-              }}
-            >
-              Odd Sock Coffee
-            </span>
-            <span
-              style={{
-                fontSize: "3.39cqw",
-                fontWeight: 600,
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-              }}
-            >
-              Stamp card
-            </span>
-          </div>
-          <div
-            style={{
-              background: "#FBF8F1",
-              padding: "5.00cqw 5.71cqw 5.71cqw",
-              display: "flex",
-              flexDirection: "column",
-              gap: "3.57cqw",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Bricolage Grotesque', sans-serif",
-                fontWeight: 800,
-                fontSize: "7.50cqw",
-                lineHeight: 1,
-                letterSpacing: "-0.025em",
-              }}
-            >
-              Your 10th coffee’s free
-            </span>
-            <span
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-                gap: "4%",
-              }}
-            >
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  background: "#C8F53C",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  border: "1.5px solid #CFC8B8",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  border: "1.5px solid #CFC8B8",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  border: "1.5px solid #CFC8B8",
-                }}
-              ></span>
-              <span
-                style={{
-                  aspectRatio: 1,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  border: "1.5px solid #CFC8B8",
-                }}
-              ></span>
-            </span>
-            <span
-              style={{ fontSize: "4.46cqw", fontWeight: 500, color: "#3B3833" }}
-            >
-              4 more and the next one’s on the house.
-            </span>
-          </div>
-        </div>
-      </div>
+      {/* The card a customer carries, drawn by the card (mockup 214).
+          The width and the tilt are this picture's. */}
+      <StampCard
+        colour="lime"
+        place={{ name: "Odd Sock Coffee", initials: "OS" }}
+        icon="coffee"
+        headline="Your 10th coffee's free"
+        line="4 more and the next one's on the house."
+        stamps={6}
+        required={10}
+      />
     </div>
   );
 }

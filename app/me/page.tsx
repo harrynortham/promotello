@@ -10,6 +10,7 @@ import { firstNameOf } from "@/lib/person-name";
 import { createClient } from "@/utils/supabase/server";
 
 import { MePictures } from "./pictures";
+import { CARD_PALETTE } from "@/lib/card-design";
 
 // The customer's own page: what Promotello is, for the person holding
 // the phone rather than the person running the place (mockups 196 to
@@ -30,24 +31,26 @@ export const metadata: Metadata = {
     alternates: { canonical: "/me" },
 };
 
+// The dots are the places' own eight, so they come from the palette
+// rather than being written out again (lib/card-design.ts).
 const WHAT_YOU_GET = [
     {
-        dot: "#C8F53C",
+        dot: CARD_PALETTE.lime,
         title: "Offers",
         text: "Grab an offer from a place you like and it's kept here until you use it.",
     },
     {
-        dot: "#7CE0D3",
+        dot: CARD_PALETTE.mint,
         title: "Stamp cards",
         text: "Collect stamps on your phone. No paper card to lose.",
     },
     {
-        dot: "#FFD23F",
+        dot: CARD_PALETTE.sunshine,
         title: "Your places",
         text: "Follow the places you go, and see what they've got on.",
     },
     {
-        dot: "#FF8FC7",
+        dot: CARD_PALETTE.bubblegum,
         title: "What's new",
         text: "We tell you when one of your places has a new offer, or a reward is ready.",
     },

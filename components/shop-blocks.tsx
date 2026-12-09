@@ -1,6 +1,5 @@
-import Link from "next/link";
 
-import { Pill } from "@/components/brand-shapes";
+
 import { formatHour, WEEK, type HoursRow } from "@/lib/business-hours";
 import { Button } from "@/components/ui/button";
 
@@ -15,98 +14,6 @@ function Heading({ children }: { children: React.ReactNode }) {
     return <h2 className="font-heading text-[22px] font-extrabold tracking-tight">{children}</h2>;
 }
 
-// The stamp card, as it looks to somebody who has not got one yet.
-//
-// Collected stamps are filled ink circles, each tilted a little, the
-// way a real stamp lands; the rest are dashed outlines. Four across,
-// which is what the mockup draws and what keeps eight on one line of
-// sight on a phone.
-export function StampCardBlock({
-    required,
-    collected = 0,
-    reward,
-    href,
-    accent,
-    onAccentInk,
-    closedToNewMembers = false,
-}: {
-    required: number;
-    collected?: number;
-    reward: string;
-    href: string;
-    accent: string;
-    onAccentInk: string;
-    // The business has dropped to Free, so the card keeps the people on
-    // it and takes nobody new. Said out loud: a card with no way in and
-    // no reason given is worse than one that explains itself, and the
-    // poster for it is still in the window.
-    closedToNewMembers?: boolean;
-}) {
-    const left = Math.max(required - collected, 0);
-    const lowerReward = reward.charAt(0).toLowerCase() + reward.slice(1);
-
-    // Words before numbers, and said as somebody would say it.
-    const line =
-        left === 0
-            ? `That's it — ${lowerReward} is yours.`
-            : `${left} more and ${left === 1 ? "the next one" : "it"}'s on the house: ${lowerReward}.`;
-
-    // Nothing to join, so nothing that looks like a way in.
-    const shut = closedToNewMembers && collected === 0;
-
-    // Fixed tilts rather than random ones, so the page does not change
-    // between renders and the server and the browser agree.
-    const tilts = [-8, 5, -3, 9, -6, 4, -9, 7, -4, 6];
-
-    return (
-        <Panel>
-            <div className="flex flex-col gap-1">
-                <Heading>Your stamp card</Heading>
-                <p className="text-[15px] leading-6 text-brand-ink/70">{line}</p>
-            </div>
-
-            <div
-                role="img"
-                aria-label={`${collected} of ${required} stamps collected`}
-                className="mt-4 grid grid-cols-4 gap-3"
-            >
-                {Array.from({ length: required }).map((_, index) =>
-                    index < collected ? (
-                        <span
-                            key={index}
-                            className="aspect-square rounded-full bg-brand-ink"
-                            style={{ transform: `rotate(${tilts[index % tilts.length]}deg)` }}
-                        />
-                    ) : (
-                        <span
-                            key={index}
-                            className="aspect-square rounded-full border-[2.5px] border-dashed border-brand-ink/40"
-                        />
-                    ),
-                )}
-            </div>
-
-            {shut ? (
-                <p className="mt-5 text-[15px] leading-6 text-brand-ink/70">
-                    Not taking new members. The people already collecting
-                    keep every stamp they have.
-                </p>
-            ) : (
-                <Link href={href} className="mt-5 block">
-                    <Pill
-                        className="w-full font-heading text-lg font-extrabold"
-                        style={{ backgroundColor: accent, color: onAccentInk }}
-                    >
-                        {collected > 0 ? "See your card" : "Start collecting"}
-                    </Pill>
-                </Link>
-            )}
-        </Panel>
-    );
-}
-
-// Where they are and when they are open. The one block on the page
-// that is a table of facts, so it is drawn as one.
 export function FindUsBlock({
     address,
     directions,

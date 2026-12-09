@@ -95,22 +95,22 @@ test("the wallet is one list: rewards first, then closest, then done with", asyn
 
     try {
         await customer.goto("/dashboard/stamp-cards");
-        await expect(customer.getByRole("img", { name: "4 of 4 stamps collected" })).toBeVisible({ timeout: 60_000 });
+        await expect(customer.getByRole("img", { name: "4 of 4 stamps" })).toBeVisible({ timeout: 60_000 });
 
         // Full cards first, the one they were last stamped on at the
         // top of them; then the card closest to a reward; and the one
         // they can no longer collect on at the end.
-        expect(await customer.locator("article:visible").getByRole("img", { name: /stamps collected/ }).evaluateAll((nodes) =>
+        expect(await customer.locator("article:visible").getByRole("img", { name: /stamps/ }).evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute("aria-label")),
         // Mockup 76 lists what is on the go: full ones first, then
         // nearest to full. A finished card is not on the go, and
         // lives behind "Look at the ones you've finished" instead --
         // this used to be one list with the done ones at the end.
         )).toEqual([
-            "4 of 4 stamps collected",
-            "8 of 8 stamps collected",
-            "7 of 8 stamps collected",
-            "2 of 10 stamps collected",
+            "4 of 4 stamps",
+            "8 of 8 stamps",
+            "7 of 8 stamps",
+            "2 of 10 stamps",
         ]);
 
         await expect(
@@ -154,10 +154,10 @@ test("a long wallet comes a screenful at a time", async ({ browser }) => {
         // Fullest first, so the card worth getting out is on top.
         const first = await customer
             .locator("article:visible")
-            .getByRole("img", { name: /stamps collected/ })
+            .getByRole("img", { name: /stamps/ })
             .first()
             .getAttribute("aria-label");
-        expect(first).toBe("9 of 12 stamps collected");
+        expect(first).toBe("9 of 12 stamps");
 
         await customer.getByRole("link", { name: /Show more cards/ }).click();
         await expect(customer.getByText("Showing 10 of 10 cards")).toBeVisible({ timeout: 30_000 });

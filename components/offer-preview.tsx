@@ -1,6 +1,7 @@
 "use client";
 
-import { Ticket } from "@/components/brand-shapes";
+import { OfferCard } from "@/components/cards/offer-card";
+import { initialsOf } from "@/lib/shop-initials";
 import { offerInOneSentence } from "@/lib/offer-sentence";
 import { offerHeadline, type OfferKind } from "@/lib/offer-kinds";
 import { availabilityLine, type OfferAudience } from "@/lib/schedule";
@@ -51,7 +52,17 @@ const endsOn = (value: string | null | undefined) => {
     return date.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 };
 
-export function OfferPreview({ values }: { values: PreviewValues }) {
+export function OfferPreview({
+    values,
+    businessName,
+    accent,
+}: {
+    values: PreviewValues;
+    // Whose offer it is, and the colour they picked: the card is
+    // drawn in them, the way the customer will see it.
+    businessName?: string | null;
+    accent?: string | null;
+}) {
     const headline = offerHeadline({
         kind: values.kind,
         value: values.kindValue,
@@ -98,49 +109,33 @@ export function OfferPreview({ values }: { values: PreviewValues }) {
                 How customers will see it
             </span>
 
-            {/* The shop card, exactly as the mockup draws it: an
-                awning over the name, and the offer on a ticket under
-                it. Not a link -- it is the card, not a route. */}
-            <div className="flex flex-col gap-3 rounded-[28px] bg-brand-paper p-4 text-brand-ink">
-                {/* The notches either side, as the mockup cuts them. */}
-                <Ticket notch={11} className="rounded-[18px] bg-brand-ink text-brand-paper">
-                    <div className="flex flex-col gap-3 px-6 py-5">
-                        <span className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="-rotate-3 rounded-[5px] border-2 border-brand-accent px-2 py-[3px] text-[11px] font-semibold uppercase tracking-[1px] text-brand-accent">
-                                {when}
-                            </span>
+            {/* The card itself, not a picture of one: the preview
+                is only worth having if it is the thing the customer
+                will open (mockup 214, and 212 draws it on a place's
+                page). The band says what it is, because the page it
+                sits on already says whose. */}
+            <OfferCard
+                use="place"
+                colour={accent}
+                place={{ name: businessName ?? "Your place", initials: initialsOf(businessName ?? "Your place") }}
+                status={ends ? `Ends ${ends}` : "On now"}
+                headline={headline || "Your offer"}
+                // The line a customer reads under the offer is when
+                // they can use it, which is what a place's page draws
+                // (212). It is the thing that stops somebody turning
+                // up on a Sunday, so the preview has to show it.
+                line={when}
+                behind="#151412"
+                action={
+                    <span className="flex min-h-[50px] items-center justify-center rounded-full bg-brand-ink px-5 font-heading text-[16px] font-extrabold text-brand-paper">
+                        Grab it
+                    </span>
+                }
+            />
 
-                            {ends && (
-                                <span className="text-[11px] uppercase tracking-[1px] text-[#A8A39A]">
-                                    Ends {ends}
-                                </span>
-                            )}
-                        </span>
-
-                        <span className="font-heading text-[28px] font-extrabold leading-none tracking-[-0.6px]">
-                            {headline || "Your offer"}
-                        </span>
-
-                        {values.description?.trim() && (
-                            <span className="text-sm leading-6 text-[#D9D4C8]">
-                                {values.description.trim()}
-                            </span>
-                        )}
-
-                        <span className="self-stretch rounded-full bg-brand-accent p-3 text-center font-heading text-[17px] font-extrabold text-brand-ink">
-                            Grab it
-                        </span>
-
-                        {/* The small print, under the offer and in
-                            smaller type, the way it reads on a card. */}
-                        {values.terms?.trim() && (
-                            <span className="text-xs leading-5 text-[#A8A39A]">
-                                {values.terms.trim()}
-                            </span>
-                        )}
-                    </div>
-                </Ticket>
-            </div>
+            {values.terms?.trim() && (
+                <span className="text-xs leading-5 text-[#A8A39A]">{values.terms.trim()}</span>
+            )}
 
             {sentence && (
                 <p className="text-[15px] leading-[1.5] text-[#D9D4C8]">

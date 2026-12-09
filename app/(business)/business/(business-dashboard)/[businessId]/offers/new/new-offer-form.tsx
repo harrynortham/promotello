@@ -30,6 +30,8 @@ import { announceNewOffer } from "./actions";
 type NewOfferFormProps = {
     businessId: string;
     businessLogoUrl: string | null;
+    businessName?: string | null;
+    accent?: string | null;
     // False on Free with an offer already live.
     canPutLive: boolean;
     defaultCategoryId: string | null;
@@ -63,6 +65,8 @@ export default function NewOfferForm({
     hasPrintedPoster,
     canPutLive,
     canSchedule,
+    businessName,
+    accent,
 }: NewOfferFormProps) {
     // Free runs one live offer. The trigger refuses a second, so the
     // button says so first rather than after they have written it;
@@ -358,6 +362,8 @@ export default function NewOfferForm({
             <div>
                 <form onSubmit={handleSubmit(onSubmit, sayWhatFailed)} noValidate>
                     <OfferEditorShell
+                        businessName={businessName}
+                        accent={accent}
                         title="Drop an offer"
                         intro="A reason to walk in today. It takes a minute."
                         backHref={`/business/${businessId}/offers`}

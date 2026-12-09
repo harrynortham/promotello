@@ -30,6 +30,10 @@ export type WalletRedemption = {
         slug: string;
         name: string;
         address: string;
+        // The place's own colour, which the voucher's band takes.
+        accent: string | null;
+        // Its page, where there is one.
+        handle: string | null;
     } | null;
 };
 

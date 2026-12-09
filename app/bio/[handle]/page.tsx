@@ -289,7 +289,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             .limit(3),
         supabase
             .from("stamp_card_programs")
-            .select("id, stamps_required, reward")
+            .select("id, stamps_required, reward, stamp_icon")
             .eq("business_id", business.id)
             .eq("is_active", true)
             .is("closed_at", null)

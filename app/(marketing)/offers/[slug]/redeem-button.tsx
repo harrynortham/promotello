@@ -232,10 +232,7 @@ export default function RedeemButton({
 
                 {!isUsed && !isExpired && (
                     <div className="self-center">
-                        <VoucherQr
-                            code={redemption.redemption_code}
-                            className="size-[216px] rounded-[18px] bg-white p-4"
-                        />
+                        <VoucherQr code={redemption.redemption_code} />
                     </div>
                 )}
 

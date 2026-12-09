@@ -29,15 +29,15 @@ import { claimPreview } from "@/app/(business)/business/preview/[token]/actions"
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { ScannedNote } from "@/components/scanned-note";
-import { PlaceOfferBox } from "@/components/place-offer-box";
-import { PlaceStampCardBox } from "@/components/place-stamp-card-box";
+import { OfferCard } from "@/components/cards/offer-card";
+import { StampCard } from "@/components/cards/stamp-card";
 import { PlacePageHeader } from "@/components/place-page-header";
 import { FollowButton } from "@/components/follow-button";
 import { FindUsBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
-import { cardLine } from "@/lib/stamp-card-state";
+import { cardLine, stampCardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
@@ -51,6 +51,7 @@ import {
 import { openingLabel, type HoursRow } from "@/lib/business-hours";
 import { DEFAULT_TIME_ZONE, timeZoneFor } from "@/lib/time-zone";
 import { Button } from "@/components/ui/button";
+import { initialsOf } from "@/lib/shop-initials";
 
 export type BioBusiness = {
     id: string;
@@ -96,13 +97,13 @@ export function rightNow() {
 }
 
 function offerLabel(expires: string | null, now: number) {
-    if (!expires) return "On right now";
+    if (!expires) return "On now";
 
     const ends = new Date(`${expires}T12:00:00Z`);
-    if (Number.isNaN(ends.getTime())) return "On right now";
+    if (Number.isNaN(ends.getTime())) return "On now";
 
     const days = Math.round((ends.getTime() - now) / 86_400_000);
-    if (days < 0) return "On right now";
+    if (days < 0) return "On now";
 
     // Within the week it is a day name, which is how somebody standing
     // in the street would say it. Beyond that it is a date.
@@ -111,7 +112,7 @@ function offerLabel(expires: string | null, now: number) {
             ? ends.toLocaleDateString("en-GB", { weekday: "long", timeZone: DEFAULT_TIME_ZONE })
             : ends.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
 
-    return `On right now · ends ${when}`;
+    return `Ends ${when}`;
 }
 
 type BioOffer = {
@@ -126,7 +127,7 @@ type BioOffer = {
     // ends Sunday", and Sunday has to be the real last day.
     expires_at: string | null;
 };
-type BioCard = { id: string; stamps_required: number; reward: string };
+type BioCard = { id: string; stamps_required: number; reward: string; stamp_icon?: string | null };
 type BioLink = { id: string; label: string; url: string };
 type BioPhoto = { id: string; storage_path: string; caption: string | null };
 
@@ -208,15 +209,25 @@ function Block({
             // than four things shouting.
             return (
                 <section className="flex flex-col gap-2.5">
-                    {offers.map((offer, index) => (
+                    {offers.map((offer) => (
                         <BioTap key={offer.id} businessId={business.id} kind="offers">
-                            <PlaceOfferBox
-                                accent={accent}
-                                label={offerLabel(offer.expires_at, now)}
-                                title={offer.discount}
-                                terms={offer.availability}
-                                href={onward(offerPath(offer))}
-                                slim={index > 0}
+                            <OfferCard
+                                use="place"
+                                colour={accent}
+                                place={{ name: business.name, initials: initialsOf(business.name) }}
+                                status={offerLabel(offer.expires_at, now)}
+                                headline={offer.discount}
+                                line={offer.availability}
+                                action={
+                                    <Button
+                                        render={<Link href={onward(offerPath(offer))} />}
+                                        nativeButton={false}
+                                        variant="ink"
+                                        block
+                                    >
+                                        Grab it
+                                    </Button>
+                                }
                             />
                         </BioTap>
                     ))}
@@ -235,24 +246,13 @@ function Block({
 
             return (
                 <BioTap businessId={business.id} kind="stamp_card">
-                    <PlaceStampCardBox
+                    <PlaceStampCard
                         accent={accent}
-                        headline={card.reward}
-                        blurb="Collect a stamp every visit. No app to download."
-                        stampsRequired={card.stamps_required}
-                        state={
-                            held
-                                ? held.stamps >= card.stamps_required
-                                    ? { kind: "ready", href: onward(`/card/${held.id}`) }
-                                    : {
-                                          kind: "holding",
-                                          stamps: held.stamps,
-                                          href: onward(`/card/${held.id}`),
-                                      }
-                                : cardClosedToNewMembers
-                                    ? { kind: "closed" }
-                                    : { kind: "new", href: onward(`/join/${card.id}`) }
-                        }
+                        business={business.name}
+                        card={card}
+                        held={held}
+                        closed={cardClosedToNewMembers}
+                        onward={onward}
                     />
                 </BioTap>
             );
@@ -868,3 +868,73 @@ export function PlacePage({
     );
 }
 
+// The stamp card on a place's page, in the one design (mockup 214,
+// and 212 and 213 draw it in place).
+//
+// Somebody holding a card is shown theirs and never offered a second;
+// somebody new is invited to start one. A card closed to new members
+// is still shown and still says what it is worth, with the reason in
+// place of the button: somebody who scanned its poster is owed an
+// explanation, not a gap where the card was.
+function PlaceStampCard({
+    accent,
+    business,
+    card,
+    held,
+    closed,
+    onward,
+}: {
+    accent: string;
+    business: string;
+    card: BioCard;
+    held: { id: string; stamps: number } | null;
+    closed: boolean;
+    onward: (href: string) => string;
+}) {
+    const stamps = held?.stamps ?? 0;
+    const ready = held ? stamps >= card.stamps_required : false;
+    const state = held ? (ready ? "full" : "going") : closed ? "closed" : "new";
+
+    const action = closed && !held
+        ? null
+        : held
+          ? { label: ready ? "Claim it" : "Open my card", href: onward(`/card/${held.id}`) }
+          : { label: "Start my card", href: onward(`/join/${card.id}`) };
+
+    // One line in the words somebody would use. "4 more and the next
+    // one's on the house" says what is left and what it is for; "6 of
+    // 10" alone makes a person do the sums.
+    const line = !held && closed
+        ? "Not taking new members. The people already collecting keep every stamp they have."
+        : held
+          ? stampCardLine(Math.min(stamps, card.stamps_required), card.stamps_required)
+          : "Collect a stamp every visit. No app to download.";
+
+    return (
+        <StampCard
+            use="place"
+            state={state}
+            colour={accent}
+            place={{ name: business, initials: initialsOf(business) }}
+            status={
+                ready
+                    ? "Reward ready"
+                    : closed && !held
+                      ? "Closed"
+                      : `${Math.min(stamps, card.stamps_required)} of ${card.stamps_required}`
+            }
+            headline={card.reward}
+            line={line}
+            stamps={stamps}
+            required={card.stamps_required}
+            icon={card.stamp_icon}
+            action={
+                action ? (
+                    <Button render={<Link href={action.href} />} nativeButton={false} variant="ink" block>
+                        {action.label}
+                    </Button>
+                ) : undefined
+            }
+        />
+    );
+}

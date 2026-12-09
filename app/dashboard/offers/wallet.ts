@@ -49,6 +49,8 @@ export async function getWallet(userId: string, id?: string): Promise<{ vouchers
                         slug,
                         name,
                         approval_status,
+                        bio_accent,
+                        business_handles ( handle, is_current ),
                         business_locations (
                             name,
                             address_line_1,
@@ -67,7 +69,7 @@ export async function getWallet(userId: string, id?: string): Promise<{ vouchers
 
     let gifts = supabase
         .from("reward_vouchers")
-        .select("id, code, kind, reward, terms, image_url, created_at, expires_at, used_at, businesses ( id, slug, name )")
+        .select("id, code, kind, reward, terms, image_url, created_at, expires_at, used_at, businesses ( id, slug, name, bio_accent, business_handles ( handle, is_current ) )")
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
@@ -131,7 +133,18 @@ export async function getWallet(userId: string, id?: string): Promise<{ vouchers
                 }
                 : null,
             business: business
-                ? { id: business.id, slug: business.slug, name: business.name, address: addressParts(location).join(", ") }
+                ? {
+                      id: business.id,
+                      slug: business.slug,
+                      name: business.name,
+                      address: addressParts(location).join(", "),
+                      // The place's own colour and address, so the
+                      // voucher is drawn in them (mockups 200 to 202).
+                      accent: business.bio_accent ?? null,
+                      handle:
+                          (business.business_handles ?? []).find((one) => one.is_current)?.handle ??
+                          null,
+                  }
                 : null,
         };
     });
@@ -159,7 +172,18 @@ export async function getWallet(userId: string, id?: string): Promise<{ vouchers
                 approved: true,
                 imageUrl: gift.image_url,
             },
-            business: business ? { id: business.id, slug: business.slug, name: business.name, address: "" } : null,
+            business: business
+                ? {
+                      id: business.id,
+                      slug: business.slug,
+                      name: business.name,
+                      address: "",
+                      accent: business.bio_accent ?? null,
+                      handle:
+                          (business.business_handles ?? []).find((one) => one.is_current)?.handle ??
+                          null,
+                  }
+                : null,
         };
     });
 

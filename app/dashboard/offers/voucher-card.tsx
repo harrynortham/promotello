@@ -1,53 +1,61 @@
 "use client";
 
-import { businessPath } from "@/lib/slugs";
 import Link from "next/link";
 import { useState } from "react";
-import {
-    FiClock,
-    FiCopy,
-    FiMapPin,
-} from "react-icons/fi";
+import { FiClock, FiCopy, FiMapPin } from "react-icons/fi";
 
-import { Badge } from "@/components/ui/badge";
+import { Tear } from "@/components/cards/parts";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { VoucherQr } from "@/components/voucher-qr";
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+    CARD_BODY,
+    CARD_INK,
+    CARD_NOTE,
+    CARD_QUIET,
+    CARD_TEAR_PAGE,
+    cardColourOf,
+} from "@/lib/card-design";
 import { formatSchedule } from "@/lib/schedule";
+import { initialsOf } from "@/lib/shop-initials";
+import { businessPath } from "@/lib/slugs";
+import { readableInk } from "@/lib/stamp-card-design";
 
 import type { VoucherStatus, WalletRedemption } from "./voucher-status";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+
+// One offer as the customer holds it (mockups 200 to 202): the band in
+// the place's colour, the offer under it, then the tear and the QR.
+//
+// The same design as every other card (214), at this page's own scale:
+// a voucher is a hero on a page of its own rather than a card in a
+// column, so the sizes are px and the colours, the off-white and the
+// tear come from lib/card-design.ts.
+//
+// Everything below the card is the detail somebody wants once they
+// have shown it: when it runs, what it covers, where the place is.
 
 const statusLabels: Record<VoucherStatus, string> = {
     ready: "Ready to use",
     used: "Used",
-    expired: "Expired",
+    expired: "Ended",
     unavailable: "Check availability",
 };
 
-const statusClasses: Record<VoucherStatus, string> = {
-    ready: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    used: "border-border bg-muted text-muted-foreground",
-    expired: "border-amber-200 bg-amber-50 text-amber-900",
-    unavailable: "border-border bg-muted text-muted-foreground",
+// What the card says under the QR, in the words of whoever is reading
+// it rather than ours.
+const statusLines: Record<VoucherStatus, string> = {
+    ready: "Staff scan it, or type the code.",
+    used: "The place has marked this one used.",
+    expired: "The offer has ended, so this can't be used.",
+    unavailable: "We can't check this one right now. Ask the place, or get in touch.",
 };
 
 function formatDate(value: string | null) {
-    if (!value) {
-        return "Date unavailable";
-    }
+    if (!value) return "Date unavailable";
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return "Date unavailable";
-    }
+    if (Number.isNaN(date.getTime())) return "Date unavailable";
 
     return new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
@@ -57,8 +65,6 @@ function formatDate(value: string | null) {
     }).format(date);
 }
 
-// One voucher on its own page: the QR code and code to show at the till,
-// with the offer's details.
 export function VoucherCard({
     redemption,
     status,
@@ -72,10 +78,16 @@ export function VoucherCard({
     const business = redemption.business;
     const isReady = status === "ready";
 
+    const accent = cardColourOf(business?.accent);
+    const words = readableInk(accent);
+    const placeHref = business
+        ? business.handle
+            ? `/@${business.handle}`
+            : businessPath({ slug: business.slug })
+        : null;
+
     const directionsUrl = business?.address
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-            business.address,
-        )}`
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`
         : null;
 
     async function copyCode() {
@@ -83,151 +95,124 @@ export function VoucherCard({
             await navigator.clipboard.writeText(redemption.code);
             setCopyMessage("Code copied.");
         } catch {
-            setCopyMessage(
-                "Couldn’t copy the code. You can still show it on screen.",
-            );
+            setCopyMessage("Couldn’t copy the code. You can still show it on screen.");
         }
     }
 
     return (
-        <Card className="overflow-hidden rounded-xl shadow-none">
-            <CardHeader>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        {business ? (
-                            <Link
-                                href={businessPath(business)}
-                                className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
+        <div className="flex flex-col gap-6">
+            <article
+                aria-label={`Your offer from ${business?.name ?? "a place"}`}
+                className="overflow-hidden rounded-[24px]"
+            >
+                <div
+                    className="flex items-center justify-between gap-3 px-5 py-3.5"
+                    style={{ background: accent, color: words }}
+                >
+                    {business ? (
+                        <Link
+                            href={placeHref!}
+                            className="flex min-w-0 items-center gap-2.5 no-underline"
+                            style={{ color: words }}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="flex size-9 flex-none items-center justify-center rounded-full font-heading text-[14px] font-extrabold"
+                                style={{ background: words, color: accent }}
                             >
+                                {initialsOf(business.name)}
+                            </span>
+                            <span className="truncate font-heading text-[18px] font-extrabold tracking-[-0.3px]">
                                 {business.name}
-                            </Link>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Business details unavailable
-                            </p>
-                        )}
+                            </span>
+                        </Link>
+                    ) : (
+                        <span className="text-[12px] font-semibold uppercase tracking-[1.1px]">Offer</span>
+                    )}
 
-                        <CardTitle className="mt-2 text-2xl leading-tight">
-                            {offer?.title ?? "Offer details unavailable"}
-                        </CardTitle>
-
-                        {/* text-brand-accent-text, not text-primary:
-                            primary is lime, and globals.css says why
-                            that cannot be text here -- "Lime is a fill
-                            and a highlight, never text on a light
-                            background, so on paper this is ink". This
-                            card is paper (L10). */}
-                        {offer?.discount && (
-                            <p className="mt-3 font-semibold text-brand-accent-text">
-                                {offer.discount}
-                            </p>
-                        )}
-                    </div>
-
-                    <Badge
-                        variant="outline"
-                        className={`w-fit shrink-0 ${statusClasses[status]}`}
+                    <span
+                        className="flex-none rounded-[8px] px-3 py-[7px] text-[12px] font-semibold uppercase tracking-[1.1px]"
+                        style={{ background: words, color: accent }}
                     >
                         {statusLabels[status]}
-                    </Badge>
+                    </span>
                 </div>
-            </CardHeader>
 
-            <CardContent>
                 <div
-                    className={`rounded-xl border border-dashed p-5 text-center sm:p-7 ${isReady
-                            ? "border-brand-ink/20 bg-brand-ink text-white"
-                            : "border-border bg-muted/40"
-                        }`}
+                    className="flex flex-col gap-1.5 px-[22px] pb-[26px] pt-5"
+                    style={{ background: CARD_BODY, color: CARD_INK }}
                 >
-                    <p
-                        className={`text-xs font-medium uppercase tracking-widest ${isReady
-                                ? "text-white/65"
-                                : "text-muted-foreground"
-                            }`}
+                    <h1 className="m-0 font-heading text-[40px] font-extrabold leading-[0.96] tracking-[-1.4px]">
+                        {offer?.discount ?? offer?.title ?? "Your offer"}
+                    </h1>
+
+                    {offer?.title && (
+                        <p
+                            className="m-0 text-[17px] font-medium leading-[1.3]"
+                            style={{ color: CARD_NOTE }}
+                        >
+                            {offer.title}
+                        </p>
+                    )}
+                </div>
+
+                <Tear size={CARD_TEAR_PAGE} />
+
+                <div
+                    className="flex flex-col items-center gap-4 px-[22px] py-7"
+                    style={{ background: CARD_BODY }}
+                >
+                    <span
+                        className="text-[12px] font-semibold uppercase tracking-[1.2px]"
+                        style={{ color: CARD_QUIET }}
                     >
-                        Your redemption code
+                        Show it when you pay
+                    </span>
+
+                    {isReady && <VoucherQr code={redemption.code} />}
+
+                    <span
+                        data-slot="card-code"
+                        className="font-mono text-[28px] font-bold tracking-[0.12em]"
+                    >
+                        {redemption.code}
+                    </span>
+
+                    <p className="m-0 text-center text-[14.5px] leading-[1.45]" style={{ color: CARD_QUIET }}>
+                        {statusLines[status]}
                     </p>
 
                     {isReady && (
-                        <VoucherQr code={redemption.code} className="mx-auto mt-4 size-60" />
+                        <div className="flex flex-wrap items-center justify-center gap-3">
+                            <Button type="button" variant="outline" size="sm" onClick={copyCode}>
+                                <FiCopy aria-hidden="true" />
+                                Copy code
+                            </Button>
+
+                            <p role="status" className="text-xs text-brand-muted">
+                                {copyMessage}
+                            </p>
+                        </div>
                     )}
-
-                    <p className="mt-3 break-all font-mono text-3xl font-semibold tracking-widest sm:text-4xl">
-                        {redemption.code}
-                    </p>
-
-                    <p
-                        className={`mt-4 text-sm leading-6 ${isReady
-                                ? "text-white/70"
-                                : "text-muted-foreground"
-                            }`}
-                    >
-                        {status === "ready" &&
-                            "Show this to staff when you pay. They can scan it or type the code."}
-
-                        {status === "used" &&
-                            "The business has marked this voucher as used."}
-
-                        {status === "expired" &&
-                            "The offer’s published expiry date has passed."}
-
-                        {status === "unavailable" &&
-                            "We can’t confirm current availability. Contact the business or support before visiting."}
-                    </p>
                 </div>
+            </article>
 
-                {isReady && (
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={copyCode}
-                        >
-                            <FiCopy aria-hidden="true" />
-                            Copy code
-                        </Button>
-
-                        <p
-                            role="status"
-                            className="text-xs text-muted-foreground"
-                        >
-                            {copyMessage}
-                        </p>
-                    </div>
-                )}
-
-                <div className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+            <div className="flex flex-col gap-5 text-[15px] leading-[1.5] text-brand-ink">
+                <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <p className="text-muted-foreground">
-                            Claimed
-                        </p>
-
-                        <p className="mt-1 font-medium">
-                            {formatDate(redemption.claimedAt)}
-                        </p>
+                        <p className="m-0 text-brand-muted">Grabbed</p>
+                        <p className="m-0 mt-1 font-semibold">{formatDate(redemption.claimedAt)}</p>
                     </div>
 
                     {redemption.usedAt ? (
                         <div>
-                            <p className="text-muted-foreground">
-                                Used
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                                {formatDate(redemption.usedAt)}
-                            </p>
+                            <p className="m-0 text-brand-muted">Used</p>
+                            <p className="m-0 mt-1 font-semibold">{formatDate(redemption.usedAt)}</p>
                         </div>
                     ) : offer?.expiresAt ? (
                         <div>
-                            <p className="text-muted-foreground">
-                                Offer expires
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                                {formatDate(offer.expiresAt)}
-                            </p>
+                            <p className="m-0 text-brand-muted">Ends</p>
+                            <p className="m-0 mt-1 font-semibold">{formatDate(offer.expiresAt)}</p>
                         </div>
                     ) : null}
                 </div>
@@ -236,24 +221,20 @@ export function VoucherCard({
                     title is a name for it; this is the thing itself, and
                     it settles what to ask for at the counter. */}
                 {offer?.description && (
-                    <div className="mt-5 rounded-xl bg-brand-paper p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
+                    <div className="rounded-[18px] bg-brand-paper p-4">
+                        <p className="m-0 text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink/55">
                             What you get
                         </p>
-                        <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-brand-ink/80">
+                        <p className="m-0 mt-1.5 whitespace-pre-line leading-6 text-brand-ink/80">
                             {offer.description}
                         </p>
                     </div>
                 )}
 
                 {offer?.availability && (
-                    <div className="mt-5 flex items-start gap-2 text-sm leading-7 text-muted-foreground">
-                        <FiClock
-                            aria-hidden="true"
-                            className="mt-1.5 size-4 shrink-0"
-                        />
-
-                        <p>{offer.availability}</p>
+                    <div className="flex items-start gap-2 text-brand-muted">
+                        <FiClock aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                        <p className="m-0">{offer.availability}</p>
                     </div>
                 )}
 
@@ -261,62 +242,47 @@ export function VoucherCard({
                     and being turned away at the counter is a worse way
                     to find that out than being told here. */}
                 {offer?.window && (
-                    <Alert kind="warning" className="mt-3"><AlertDescription>
-<p>
-                            Only valid {formatSchedule(offer.window)}. Staff can&apos;t
-                            mark it used at any other time.
-                        </p>
-                    </AlertDescription></Alert>
+                    <Alert kind="warning">
+                        <AlertDescription>
+                            <p>
+                                Only valid {formatSchedule(offer.window)}. Staff can&apos;t mark it
+                                used at any other time.
+                            </p>
+                        </AlertDescription>
+                    </Alert>
                 )}
 
                 {business?.address && (
-                    <div className="mt-3 flex items-start gap-2 text-sm leading-7 text-muted-foreground">
-                        <FiMapPin
-                            aria-hidden="true"
-                            className="mt-1.5 size-4 shrink-0"
-                        />
-
-                        <p>{business.address}</p>
+                    <div className="flex items-start gap-2 text-brand-muted">
+                        <FiMapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                        <p className="m-0">{business.address}</p>
                     </div>
                 )}
 
                 {offer?.terms && (
-                    <details className="mt-5 rounded-xl border">
-                        <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-                            Offer terms
-                        </summary>
-
-                        <p className="whitespace-pre-line px-4 pb-4 text-sm leading-7 text-muted-foreground">
+                    <details className="rounded-[18px] border border-brand-ink/15">
+                        <summary className="cursor-pointer px-4 py-3 font-semibold">Offer terms</summary>
+                        <p className="m-0 whitespace-pre-line px-4 pb-4 leading-7 text-brand-muted">
                             {offer.terms}
                         </p>
                     </details>
                 )}
 
-                <Separator className="my-6" />
-
                 <div className="flex flex-wrap gap-3">
                     {offer?.slug && offer.approved && (
                         <Button
-                            render={
-                                <Link href={`/offers/${offer.slug}`} />
-                            }
+                            render={<Link href={`/offers/${offer.slug}`} />}
                             nativeButton={false}
                             variant="outline"
                             size="sm"
                         >
-                            View offer page
+                            See the offer
                         </Button>
                     )}
 
                     {directionsUrl && (
                         <Button
-                            render={
-                                <a
-                                    href={directionsUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                />
-                            }
+                            render={<a href={directionsUrl} target="_blank" rel="noopener noreferrer" />}
                             nativeButton={false}
                             variant="outline"
                             size="sm"
@@ -337,7 +303,7 @@ export function VoucherCard({
                         </Button>
                     )}
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }

@@ -18,7 +18,7 @@ import { StampCard } from "@/components/stamp-card";
 import { StampQr } from "@/components/stamp-qr";
 import { DEFAULT_CARD_COLOUR, SAMPLE_CARD_CODE } from "@/lib/stamp-card-design";
 import { DailyBars } from "@/components/daily-bars";
-import { StampCardStamps } from "@/components/stamp-card-stamps";
+import { Stamps } from "@/components/cards/stamps";
 import { QrPoster } from "@/components/qr-poster";
 import { VoucherQr } from "@/components/voucher-qr";
 
@@ -137,7 +137,7 @@ export function VoucherScreen() {
                 <span className="inline-flex rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold text-brand-on-accent">Free pastry</span>
                 <p className="mt-2 text-sm font-semibold leading-snug">With any coffee before 10am</p>
                 <p className="text-xs text-brand-ink/70">{business}</p>
-                <VoucherQr code="HG7K2Q4M8P" className="mx-auto mt-3 w-32" />
+                <span className="mx-auto mt-3 block w-fit"><VoucherQr code="HG7K2Q4M8P" size="128px" /></span>
                 <p className="mt-2 font-mono text-sm font-semibold tracking-widest">HG7K2Q4M8P</p>
                 <p className="mt-1 text-[11px] text-brand-ink/70">Staff scan this to redeem</p>
             </div>
@@ -160,7 +160,7 @@ export function StaffScanScreen() {
                 <p className="text-xs text-brand-ink/70">Stamp card</p>
                 <p className="mt-0.5 font-semibold">Ellie · 7 of 10 stamps</p>
                 <div className="mt-3">
-                    <StampCardStamps stamps={7} required={10} size="sm" />
+                    <Stamps collected={7} required={10} colour="lime" icon="coffee" />
                 </div>
                 <div className="mt-4 rounded-xl bg-brand-accent py-2.5 text-center text-sm font-semibold text-brand-on-accent">Add stamp</div>
             </div>

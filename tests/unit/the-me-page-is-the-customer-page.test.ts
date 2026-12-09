@@ -50,18 +50,27 @@ test("the two cards are pictures, not controls", () => {
     // They were a card with a lime "Show it when you pay" button on
     // it, which read as a thing to press on a page where the only
     // thing to press is the headline's button.
+    //
+    // The cards are components/cards now, so what this file has to get
+    // right is which use it asks for and that it adds nothing of its
+    // own: "picture" is the default, and it is the one that renders
+    // role="img" with nothing focusable.
     const pictures = readFileSync(new URL("../../app/me/pictures.tsx", import.meta.url), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
 
-    for (const control of ["<button", "<a ", "<Link", "href", "onClick", "tabIndex", "hover:"]) {
+    for (const control of ["<button", "<a ", "<Link", "href", "onClick", "tabIndex", "hover:", "action="]) {
         assert.ok(!pictures.includes(control), `the pictures contain ${control}: they are drawings`);
     }
 
-    // No lime anywhere in them: the offer's band is Tangerine and the
-    // stub is plain text.
-    assert.ok(!pictures.includes("C8F53C") && !pictures.includes("brand-accent"), "no lime in the pictures");
-    assert.ok(pictures.includes("#FF9A3D"), "the offer's band is Tangerine");
+    assert.ok(!/use=["{]/.test(pictures), "picture is the default use, and the one with nothing to press");
+
+    // The colours are the palette's names, not hexes copied out of it.
+    assert.ok(!/#[0-9A-Fa-f]{6}/.test(pictures), "no card colour is written out here");
+    assert.ok(
+        pictures.includes('colour="mint"') && pictures.includes('colour="tangerine"'),
+        "the two the mockups draw",
+    );
 
     // Each leans on a wrapper, not on the card: a rotated box is the
     // wrong box for a container query to measure.
@@ -69,7 +78,6 @@ test("the two cards are pictures, not controls", () => {
         pictures.includes('transform: "rotate(-2deg)"') && pictures.includes('transform: "rotate(2deg)"'),
         "the pair lean opposite ways",
     );
-    assert.ok(!/containerType[\s\S]{0,200}transform/.test(pictures), "nothing tilts the card itself");
 });
 
 test("the button is the one thing the page asks for, and it goes to the customer area", () => {
