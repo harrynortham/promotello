@@ -554,7 +554,7 @@ export function QrPoster(props: PosterProps) {
                         <div className="flex flex-col items-center">
                             <Code markup={qrMarkup} size="13em" />
                             <p className="mt-[0.7em] font-semibold" style={{ fontSize: "1.3em" }}>
-                                {offer ? "Claim this offer" : "See what's on"}
+                                {offer ? "Grab it" : "See what's on"}
                             </p>
                             <p
                                 className="mt-[0.15em] opacity-70"

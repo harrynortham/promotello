@@ -345,7 +345,7 @@ export function NewOfferEmail() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text">New from {business}</p>
             <p className="mt-2 text-lg font-semibold leading-snug">Two flat whites for £5 on Mondays</p>
             <span className="mt-2 inline-flex rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-semibold text-[#C2341F]">2 for £5</span>
-            <div className="mt-4 inline-flex rounded-lg bg-brand-accent px-4 py-2 text-sm font-semibold text-brand-on-accent">Claim this offer</div>
+            <div className="mt-4 inline-flex rounded-lg bg-brand-accent px-4 py-2 text-sm font-semibold text-brand-on-accent">Grab it</div>
             <p className="mt-4 text-[10px] text-brand-ink/65">You follow {business} · Unsubscribe</p>
         </EmailShell>
     );
@@ -514,7 +514,7 @@ export function OfferClaimScreen() {
                 <span>Weekdays, until 10am</span>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-accent/10 px-2 py-0.5 font-semibold text-[#C2341F]">16 of 100 left</span>
             </div>
-            <div className="mt-4 rounded-xl bg-brand-accent py-2.5 text-center text-sm font-semibold text-brand-on-accent">Claim this offer</div>
+            <div className="mt-4 rounded-xl bg-brand-accent py-2.5 text-center text-sm font-semibold text-brand-on-accent">Grab it</div>
             <p className="mt-2 text-center text-[10px] text-brand-ink/65">Free to claim · Use it in store</p>
         </PhoneFrame>
     );
