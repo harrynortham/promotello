@@ -1352,7 +1352,7 @@ test("a stamp card code is offered layouts that draw the card", async ({ browser
 
         // A card on a wall invites a scan; the one in somebody's phone
         // is the one shown to staff, and carries their code.
-        await expect(preview).not.toContainText("Show this to staff");
+        await expect(preview).not.toContainText("Show it when you pay");
         await expect(preview).not.toContainText("4F8A2C91D0");
 
     } finally {

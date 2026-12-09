@@ -8,6 +8,8 @@
 // Adding a kind here is not enough on its own -- the check constraint
 // on bio_sections.kind has to learn it too, or the row cannot be saved.
 
+import { CARD_COLOUR_NAMES, CARD_PALETTE } from "@/lib/card-design";
+
 export const BIO_KINDS = [
     "notice",
     "offers",
@@ -236,7 +238,7 @@ export function waUrl(number: string): string | null {
 // Lime, and still called BIO_DEFAULT_ACCENT nowhere: the name went with the
 // colour. Null in the database means this, so a business that never
 // chose gets the house accent.
-export const BIO_DEFAULT_ACCENT = "#C8F53C";
+export const BIO_DEFAULT_ACCENT = CARD_PALETTE.lime;
 
 export function bioAccent(value: string | null | undefined): string {
     const hex = value?.trim();
@@ -279,13 +281,10 @@ export function inkOn(hex: string): string {
 // every one of them, which is why they are all this light: the six
 // before these were dark enough to need white, and white on lime is
 // the thing the new look cannot do.
-export const BIO_ACCENTS: { label: string; hex: string }[] = [
-    { label: "Lime", hex: BIO_DEFAULT_ACCENT },
-    { label: "Coral", hex: "#FF6B4A" },
-    { label: "Sunshine", hex: "#FFD23F" },
-    { label: "Mint", hex: "#7CE0D3" },
-    { label: "Bubblegum", hex: "#FF8FC7" },
-    { label: "Sky", hex: "#6CB8FF" },
-    { label: "Lilac", hex: "#B79CFF" },
-    { label: "Tangerine", hex: "#FF9A3D" },
-];
+// The same eight the card offers, in the same order: a place picks
+// one colour and it is the colour on its page, on its offers and on
+// its stamp card (lib/card-design.ts).
+export const BIO_ACCENTS: { label: string; hex: string }[] = CARD_COLOUR_NAMES.map((name) => ({
+    label: name.charAt(0).toUpperCase() + name.slice(1),
+    hex: CARD_PALETTE[name],
+}));

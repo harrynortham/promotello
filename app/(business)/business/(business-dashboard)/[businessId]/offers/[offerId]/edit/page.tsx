@@ -35,11 +35,21 @@ async function EditOfferContent({ params }: PageProps) {
     await requireManager(supabase, businessId, user.id);
     const tier = await businessTier(await createClient(), businessId).catch(() => "free");
 
+    // The preview draws the card in the place's own name and colour,
+    // which is the only way it is a preview of anything.
+    const { data: business } = await supabase
+        .from("businesses")
+        .select("name, bio_accent")
+        .eq("id", businessId)
+        .maybeSingle();
+
     return (
         <EditOfferForm
             businessId={businessId}
             offerId={offerId}
             canSchedule={tier === "growth"}
+            businessName={business?.name ?? null}
+            accent={business?.bio_accent ?? null}
         />
     );
 }

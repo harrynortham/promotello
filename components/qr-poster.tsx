@@ -330,8 +330,19 @@ function CardOnPoster({
                     terms={card.terms}
                     // No code: nobody holds this one yet, and a made-up
                     // one on a wall is a code somebody will try to type.
-                    scanTitle="Scan to get your own"
-                    scanHint="It's free, and your stamps live in your phone."
+                    //
+                    // The card says "Show it when you pay" over its QR
+                    // (mockup 214), which is what the one in a pocket
+                    // is for. A card on a wall is the other way round,
+                    // so the poster says what this one is for under it.
+                    note={
+                        <span className="flex flex-col gap-0.5 text-[14px] leading-[1.35]">
+                            <span className="font-semibold">Scan to get your own</span>
+                            <span className="text-[#4F4A42]">
+                                It&apos;s free, and your stamps live in your phone.
+                            </span>
+                        </span>
+                    }
                     // The only code on the sheet, and a window is
                     // further away than a pocket: about 50mm at A4.
                     qrSize="size-48"

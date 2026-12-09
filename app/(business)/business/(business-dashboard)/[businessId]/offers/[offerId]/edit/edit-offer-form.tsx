@@ -40,6 +40,9 @@ type EditOfferFormProps = {
     businessId: string;
     offerId: string;
     canSchedule: boolean;
+    // Whose offer it is, for the preview's card.
+    businessName?: string | null;
+    accent?: string | null;
 };
 
 // What a person has to read before it reaches customers: the words, and
@@ -78,6 +81,8 @@ const schema = offerSchema({ allowPastExpiry: true });
 
 export default function EditOfferForm({
     businessId,
+    businessName,
+    accent,
     offerId,
     canSchedule,
 }: EditOfferFormProps) {
@@ -403,6 +408,8 @@ export default function EditOfferForm({
                         setErrorMessage(typeof message === "string" ? message : "");
                     })} noValidate>
                     <OfferEditorShell
+                        businessName={businessName}
+                        accent={accent}
                         title="Edit offer"
                         intro="Change it and the new words are live straight away."
                         backHref={`/business/${businessId}/offers`}

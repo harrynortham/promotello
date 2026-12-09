@@ -107,7 +107,7 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
     // are for the live preview card.
     const { data: business } = await supabase
         .from("businesses")
-        .select("name, logo_url, category_id, category")
+        .select("name, logo_url, category_id, category, bio_accent")
         .eq("id", businessId)
         .maybeSingle();
 
@@ -203,6 +203,8 @@ async function NewOfferPageContent({ params, searchParams }: PageProps) {
         <NewOfferForm
             businessId={businessId}
             businessLogoUrl={business?.logo_url ?? null}
+            businessName={business?.name ?? null}
+            accent={business?.bio_accent ?? null}
             defaultCategoryId={business?.category_id ?? null}
             suggestedTitle={suggestedTitle}
             followers={followers ?? 0}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
-import { StampCardStamps } from "@/components/stamp-card-stamps";
+import { Stamps } from "@/components/cards/stamps";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { StampCardJoin } from "@/components/stamp-card-join";
@@ -87,16 +87,14 @@ export function StampCardCallout({
                     </p>
                     {program.terms && <p className="mt-2 max-w-md text-xs text-white/55">{program.terms}</p>}
 
-                    <div className="mt-5 [&_span]:border-white/25">
-                        <StampCardStamps
-                            stamps={card?.stamps ?? 0}
+                    <div className="mt-5">
+                        <Stamps
+                            collected={card?.stamps ?? 0}
                             required={program.stamps_required}
-                            // Big enough to read as the card it is, from
-                            // the width this panel has.
-                            size="md"
-                            colour={program.card_colour}
-                            header={program.card_header}
-                            accent={program.card_accent}
+                            // The place's own colour, as the card
+                            // draws it: a custom one is the hex the
+                            // business picked.
+                            colour={program.card_header ?? program.card_colour}
                             icon={program.stamp_icon}
                         />
                     </div>

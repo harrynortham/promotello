@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+
+import { Tear } from "@/components/cards/parts";
+import { CARD_BODY, CARD_INK, CARD_NOTE, CARD_TEAR_PAGE } from "@/lib/card-design";
 import {
     Alert,
     AlertAction,
@@ -87,7 +90,7 @@ function LoadingState() {
                                 <Skeleton className={`h-12 w-64 max-w-full rounded-lg ${block}`} />
                                 <Skeleton className={`h-6 w-48 max-w-full rounded-lg ${block}`} />
                             </div>
-                            <div className="flex flex-col gap-3 bg-[#FBF8F1] px-[22px] pb-[22px] pt-[26px]">
+                            <div className="flex flex-col gap-3 px-[22px] pb-[22px] pt-[26px]" style={{ background: CARD_BODY }}>
                                 <Skeleton className={`h-[60px] w-full rounded-full ${block}`} />
                                 <Skeleton className={`mx-auto h-5 w-60 max-w-full rounded-lg ${block}`} />
                             </div>
@@ -638,43 +641,51 @@ async function OfferContent({ params }: OfferPageProps) {
                                 />
                             )}
 
+                            {/* The band says what it is and how it
+                                stands; the headline is never on the
+                                colour (mockup 214, drawn here by 203
+                                and 205). This is that shape at the
+                                page's own scale rather than the card's
+                                container-query one, so the values are
+                                px -- but the colours, the tear and the
+                                off-white are lib/card-design.ts's. */}
                             <div
-                                className="flex flex-col gap-[14px] px-[22px] pb-7 pt-[22px] text-brand-ink"
-                                style={{ background: accent }}
+                                className="flex items-center justify-between gap-3 px-5 py-3.5 text-[12px] font-semibold uppercase tracking-[1.1px]"
+                                style={{ background: accent, color: CARD_INK }}
                             >
+                                <span>Offer</span>
+
                                 <span
-                                    className="self-start rounded-[8px] bg-brand-ink px-3 py-[7px] text-xs font-semibold uppercase tracking-[1.1px]"
-                                    style={{ color: accent }}
+                                    className="flex-none rounded-[8px] px-3 py-[7px]"
+                                    style={{ background: CARD_INK, color: accent }}
                                 >
                                     {badge}
                                 </span>
-
-                                <div className="flex flex-col gap-2">
-                                    <h1 className="m-0 font-heading text-[52px] font-extrabold leading-[0.92] tracking-[-2px]">
-                                        {offer.discount}
-                                    </h1>
-                                    <p className="m-0 text-lg font-semibold leading-[1.3]">
-                                        {offer.title}
-                                    </p>
-                                </div>
                             </div>
 
-                            {/* The tear line: a notch bitten out of each
-                                side in the page's own colour, and a
-                                dashed rule between them. */}
-                            <div className="relative h-0 bg-[#FBF8F1]">
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -left-3.5 -top-3.5 size-7 rounded-full bg-brand-paper"
-                                />
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -right-3.5 -top-3.5 size-7 rounded-full bg-brand-paper"
-                                />
-                                <div className="absolute -top-[1.5px] left-6 right-6 border-t-[3px] border-dashed border-brand-ink opacity-85" />
+                            <div
+                                className="flex flex-col gap-2 px-[22px] pb-7 pt-5"
+                                style={{ background: CARD_BODY, color: CARD_INK }}
+                            >
+                                <h1 className="m-0 font-heading text-[44px] font-extrabold leading-[0.95] tracking-[-1.6px]">
+                                    {offer.discount}
+                                </h1>
+                                <p
+                                    className="m-0 text-[18px] font-medium leading-[1.3]"
+                                    style={{ color: CARD_NOTE }}
+                                >
+                                    {offer.title}
+                                </p>
                             </div>
 
-                            <div className="flex flex-col gap-3 bg-[#FBF8F1] px-[22px] pb-[22px] pt-[26px]">
+                            {/* Where it tears, drawn by the cards so
+                                there is one of them: the same bite out
+                                of each side and the same dashed rule,
+                                at the page's scale rather than a
+                                card's (203 and 205). */}
+                            <Tear size={CARD_TEAR_PAGE} />
+
+                            <div className="flex flex-col gap-3 px-[22px] pb-[22px] pt-[26px]" style={{ background: CARD_BODY }}>
                                 {isPreview ? (
                                     <>
                                         <span

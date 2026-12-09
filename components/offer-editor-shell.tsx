@@ -34,6 +34,8 @@ export function OfferEditorShell({
     intro,
     backHref,
     preview,
+    businessName,
+    accent,
     onSaveDraft,
     saveLabel,
     publishLabel,
@@ -46,6 +48,9 @@ export function OfferEditorShell({
     // Back to the offers list, as the mockup's header has it.
     backHref?: string;
     preview: PreviewValues;
+    // Whose offer it is, for the preview's card.
+    businessName?: string | null;
+    accent?: string | null;
     // Absent when there is nothing to draft, such as an offer that is
     // already live.
     onSaveDraft?: () => void;
@@ -117,7 +122,7 @@ export function OfferEditorShell({
                 </div>
 
                 <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-4 lg:sticky lg:top-5">
-                    <OfferPreview values={preview} />
+                    <OfferPreview values={preview} businessName={businessName} accent={accent} />
 
                     {!canPublish && (
                         <div className="rounded-[22px] bg-[#E8E2D3] p-5 text-brand-ink">

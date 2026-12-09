@@ -244,8 +244,8 @@ test("handing a closed card out again revives the cards that finished on it", as
         const customer = await (await page.context().browser()!.newContext({ storageState: CUSTOMER_AUTH })).newPage();
         await customer.goto(`/stamp-card/${program!.id}`);
         await expect(customer.getByText(/Show it when you pay for your first stamp/)).toBeVisible({ timeout: 20_000 });
-        await expect(customer.getByText("Finished: you claimed the reward on this one")).toHaveCount(0);
-        await expect(customer.getByText("Show this to staff")).toBeVisible();
+        await expect(customer.getByText("You claimed the reward on this one.")).toHaveCount(0);
+        await expect(customer.getByText("Show it when you pay").first()).toBeVisible();
     } finally {
         await client.from("stamp_card_programs").delete().eq("id", program!.id);
     }

@@ -1,4 +1,4 @@
-import { BRAND_ACCENT, BRAND_FAINT, BRAND_MUTED } from "@/lib/brand";
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_INK, BRAND_MUTED } from "@/lib/brand";
 import { EMAIL_WIDTH, emailShell, brandedEmail, escapeHtml, sendEmails, type Email } from "@/lib/email";
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -62,7 +62,7 @@ export function dailySummaryEmail(summary: DailySummary, to: string, dayName: st
 <tr><td style="padding:0 0 8px;font-size:12px;color:${BRAND_FAINT}">Offer</td><td style="padding:0 0 8px 12px;font-size:12px;color:${BRAND_FAINT};text-align:right">Claimed</td><td style="padding:0 0 8px 12px;font-size:12px;color:${BRAND_FAINT};text-align:right">Used</td></tr>
 ${rows}
 </table>
-<a href="${redemptionsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See redemptions</a>
+<a href="${redemptionsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:${BRAND_INK};text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See redemptions</a>
 </td></tr>`,
         footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">You're getting this because the daily summary is on for ${e(summary.business_name)}.<br><a href="${settingsUrl}" style="color:${BRAND_FAINT}">Notification settings</a></p>`,
     });

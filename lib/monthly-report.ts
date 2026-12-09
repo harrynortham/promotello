@@ -1,4 +1,4 @@
-import { BRAND_ACCENT, BRAND_FAINT, BRAND_MUTED } from "@/lib/brand";
+import { BRAND_ACCENT, BRAND_FAINT, BRAND_INK, BRAND_MUTED } from "@/lib/brand";
 import { EMAIL_WIDTH, emailShell, escapeHtml, sendEmails, type Email } from "@/lib/email";
 import { companyDisclosure } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -149,7 +149,7 @@ ${strength === "nothing" || !full ? "" : `<table role="presentation" width="100%
 ${nudge && strength !== "nothing" ? `<p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:${BRAND_MUTED}">${e(nudge)}</p>` : ""}
 ${full ? "" : `<p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:${BRAND_FAINT}">Every number behind this — scans, claims, views and where they came from — is on your analytics page, and Growth puts the whole month in this email with last month beside it.</p>`}
 ${firstTimers ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:#F4F0E6;border-radius:12px"><tr><td style="padding:18px 20px"><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_ACCENT}">First-timers, and who came back</p><p style="margin:8px 0 0;font-size:15px;line-height:1.6">${e(firstTimers)}</p></td></tr></table>` : ""}
-<a href="${analyticsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See full analytics</a>
+<a href="${analyticsUrl}" style="display:inline-block;margin-top:24px;background:${BRAND_ACCENT};color:${BRAND_INK};text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">See full analytics</a>
 </td></tr>`,
         footer: `<p style="max-width:${EMAIL_WIDTH}px;margin:20px auto 0;font-size:12px;line-height:1.6;color:${BRAND_FAINT}">Your monthly report from Promotello, sent to business owners once a month.</p>`,
     });
