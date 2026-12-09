@@ -9,11 +9,20 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
-// Sharing an offer is one way out of the offers list now: "Share it"
-// opens the offer's own public page, which carries the sharing. The
-// business-side sheet that used to sit on the list -- with the link,
-// WhatsApp and a view count -- went with the restyle; Today has a
-// "Share your page" panel, which is the whole page rather than one
+// Sharing an offer is still one way out of the offers list, in two
+// steps: View opens the offer's own public page, and the sharing is
+// there.
+//
+// That button said "Share it" and shared nothing itself -- no sheet, no
+// links, no copy -- which read as a broken button rather than a
+// signpost. It says View now, which is what it does. The journey is
+// unchanged and is what this test walks; what is lost is the only
+// mention of sharing on the offers list, so if that matters the answer
+// is a real share control there, not a label pointing at one.
+//
+// The business-side sheet that used to sit on the list -- with the
+// link, WhatsApp and a view count -- went with the restyle; Today has
+// a "Share your page" panel, which is the whole page rather than one
 // offer, and the per-offer figures are on its analytics.
 test("businesses can share an offer from their offers list", async ({ browser, request }) => {
     const { businessId, claimOfferSlug } = state();
@@ -24,7 +33,7 @@ test("businesses can share an offer from their offers list", async ({ browser, r
         .getByRole("article")
         .filter({ hasText: "E2E Claim Test Offer" })
         .first()
-        .getByRole("link", { name: "Share it" })
+        .getByRole("link", { name: "View", exact: true })
         .click();
 
     // The offer as a customer reads it, where the sharing lives.
