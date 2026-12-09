@@ -29,6 +29,11 @@ export function OfferImageField({
     return (
         <ImagePicker
             id="image"
+            // The offer editor is ink; the picker's quiet text was
+            // written for the cream screens and is 1.1:1 here.
+            surface="ink"
+            // The offer editor is ink; the picker's quiet text was
+            // written for the cream screens and is 1.1:1 here.
             label="A photo"
             hint="Optional, and worth it: a card with a photo gets looked at. Landscape JPG, PNG or WebP, and you can zoom and reposition it next."
             aspect={16 / 10}

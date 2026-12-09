@@ -25,6 +25,7 @@ import { IMAGE_ACCEPT, imageFileError } from "@/lib/business-images";
 export function ImagePicker({
     id,
     label,
+    surface = "paper",
     hint,
     aspect = 1,
     allowSpace = false,
@@ -42,6 +43,13 @@ export function ImagePicker({
     id: string;
     // A node, so a required field can carry its asterisk.
     label: React.ReactNode;
+    // Which surface it sits on, the way a Button's variant is chosen
+    // (DESIGN.md). The picker was written for the cream screens -- the
+    // logo, the cover, the photos -- and its quiet text is
+    // text-brand-ink/65. On ink that is 1.1:1, which is what the
+    // accessibility test caught the moment the offer editor started
+    // using it.
+    surface?: "paper" | "ink";
     hint: string;
     aspect?: number;
     // Zooming out below 1 leaves space around the image, for a wide logo.
@@ -70,6 +78,12 @@ export function ImagePicker({
     onRemove?: () => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
+
+    // Quiet text and the empty tile's icon, per surface. Two greys
+    // rather than one, because a grey that reads on ink is 2.2:1 on
+    // paper (globals.css says so, and DESIGN.md keeps both).
+    const quiet = surface === "ink" ? "text-[#A8A39A]" : "text-brand-ink/65";
+    const faint = surface === "ink" ? "text-[#6B665E]" : "text-brand-ink/30";
     const [chosen, setChosen] = useState<File | null>(null);
     const [chosenUrl, setChosenUrl] = useState<string | null>(null);
     const [cropArea, setCropArea] = useState<Area | null>(null);
@@ -191,7 +205,7 @@ export function ImagePicker({
                     type="button"
                     onClick={cancelCrop}
                     disabled={disabled}
-                    className="mx-auto block cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
+                    className={`mx-auto block cursor-pointer text-sm ${quiet} underline-offset-4 hover:underline`}
                 >
                     Cancel
                 </button>
@@ -260,7 +274,7 @@ export function ImagePicker({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={preview} alt="" className="size-full object-cover" />
                     ) : (
-                        <FiImage aria-hidden="true" className="size-8 text-brand-ink/30" />
+                        <FiImage aria-hidden="true" className={`size-8 ${faint}`} />
                     )}
                 </div>
 
@@ -283,14 +297,14 @@ export function ImagePicker({
                                 type="button"
                                 onClick={remove}
                                 disabled={disabled}
-                                className="cursor-pointer text-sm text-brand-ink/65 underline-offset-4 hover:underline"
+                                className={`cursor-pointer text-sm ${quiet} underline-offset-4 hover:underline`}
                             >
                                 Remove
                             </button>
                         )}
                     </div>
 
-                    <p id={`${id}-hint`} className="text-xs text-brand-ink/65">
+                    <p id={`${id}-hint`} className={`text-xs ${quiet}`}>
                         {hint}
                     </p>
                 </div>

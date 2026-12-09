@@ -166,6 +166,11 @@ async function measure(page) {
 const SCREENS = [
     ["business", ""],
     ["business", "/offers"],
+    // The editor itself, not just the list. The offer photo field went
+    // in with its hint at 1.1:1 -- the picker was written for the cream
+    // screens -- and this walk did not visit the screen it was on, so
+    // the accessibility spec caught it instead. A form is a screen.
+    ["business", "/offers/new"],
     ["business", "/used-and-stamped"],
     ["business", "/customers"],
     ["business", "/stamp-card"],
