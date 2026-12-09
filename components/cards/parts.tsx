@@ -24,6 +24,7 @@ import {
     CARD_STATUS,
     CARD_TEAR,
     CARD_TEAR_PAGE,
+    CARD_MAX_WIDTH,
 } from "@/lib/card-design";
 
 // The pieces both cards are made of (mockup 214). They are here rather
@@ -67,7 +68,19 @@ export function CardShell({
     return (
         <Tag
             {...(picture ? { role: "img" as const, "aria-label": label } : { "aria-label": label })}
-            style={{ width: "100%", boxSizing: "border-box", containerType: "inline-size", ...style }}
+            // CARD_MAX_WIDTH is the cap the sheet draws and DESIGN.md
+            // states: a card is never wider than it. Everything inside
+            // is in cqw, so a card given a 548px column did not just
+            // look big -- its corners, its band and its headline all
+            // grew with it. The cap is here rather than on each page
+            // so there is one of it.
+            style={{
+                width: "100%",
+                maxWidth: CARD_MAX_WIDTH,
+                boxSizing: "border-box",
+                containerType: "inline-size",
+                ...style,
+            }}
         >
             <div
                 style={{

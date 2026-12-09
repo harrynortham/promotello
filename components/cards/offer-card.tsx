@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
+    held,
     CARD_BODY_PADDING,
     CARD_CODE,
     CARD_FACTS,
@@ -94,7 +95,7 @@ export function OfferCard({
         >
             <Band colour={band} place={named ? place : undefined} kind="Offer" status={status} />
 
-            <Body padding={CARD_BODY_PADDING.toTear} gap="2.14cqw">
+            <Body padding={CARD_BODY_PADDING.toTear} gap={held(2.14)}>
                 <Headline heading={use !== "picture"}>{headline}</Headline>
                 {line && <Line>{line}</Line>}
             </Body>
@@ -109,12 +110,12 @@ export function OfferCard({
 
                     <Tear behind={behind} />
 
-                    <Body padding={CARD_BODY_PADDING.facts} gap="4.29cqw">
+                    <Body padding={CARD_BODY_PADDING.facts} gap={held(4.29)}>
                         {facts && facts.length > 0 && (
                             <div
                                 style={{
                                     display: "flex",
-                                    gap: "5.71cqw",
+                                    gap: held(5.71),
                                     fontSize: CARD_FACTS.valueFontSize,
                                 }}
                             >
@@ -151,7 +152,7 @@ export function OfferCard({
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
-                                gap: "3.57cqw",
+                                gap: held(3.57),
                             }}
                         >
                             <span style={{ fontSize: CARD_CODE.fontSize, fontWeight: 600 }}>

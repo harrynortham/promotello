@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { CARD_PALETTE } from "@/lib/card-design";
+import { CARD_MAX_WIDTH, CARD_PALETTE } from "@/lib/card-design";
 
 // An offer and a stamp card are one design
 // (docs/restyle/mockups/214-offer-and-stamp-card-the-one-design.html),
@@ -102,4 +102,20 @@ test("nothing outside the cards draws its own row of stamps", () => {
         .map(({ path }) => path);
 
     assert.deepEqual(offenders, [], `a row of stamps is the card's: ${offenders.join(", ")}`);
+});
+
+// The cap belongs to the card, not to the pages that draw one.
+//
+// It went missing once, and nothing failed: the gallery laid out like
+// 214 drew its cards at 548px, and because every size inside a card is
+// in cqw, the corners, the band and the headline grew with the column.
+// The number is the sheet's, so this is where it is kept honest.
+test("a card is never wider than the sheet draws it", () => {
+    assert.equal(CARD_MAX_WIDTH, 500);
+
+    const shell = readFileSync("components/cards/parts.tsx", "utf8");
+
+    // Applied by the shell every card is built on, rather than left to
+    // whichever page remembers.
+    assert.match(shell, /maxWidth: CARD_MAX_WIDTH/);
 });

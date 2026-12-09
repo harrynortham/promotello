@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
+    held,
     CARD_BODY_PADDING,
     cardColourOf,
 } from "@/lib/card-design";
@@ -102,7 +103,7 @@ export function StampCard({
         >
             <Band colour={band} place={named ? place : undefined} kind="Stamp card" status={status} />
 
-            <Body padding={full ? CARD_BODY_PADDING.toLinks : CARD_BODY_PADDING.toFoot} gap="3.57cqw">
+            <Body padding={full ? CARD_BODY_PADDING.toLinks : CARD_BODY_PADDING.toFoot} gap={held(3.57)}>
                 <Headline heading={use !== "picture"}>{headline}</Headline>
 
                 {/* The row, and the one thing on the card that counts.
@@ -121,7 +122,7 @@ export function StampCard({
                 {note}
 
                 {full && qr && code && (
-                    <div style={{ padding: "2.14cqw 0" }}>
+                    <div style={{ padding: `${held(2.14)} 0` }}>
                         <QrBlock qr={qr} code={code} />
                     </div>
                 )}
