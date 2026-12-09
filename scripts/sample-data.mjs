@@ -35,6 +35,30 @@ import { downloadUnsplashPhoto } from "./sample-data/unsplash.mjs";
 // gone is not a reason to abandon a seed — it used to take the whole
 // run down, which matters now that npm run db:reset depends on this.
 // The business simply arrives without that picture.
+// A photo when there is no photograph: a flat warm colour, made here.
+// Not a pretty picture, and not meant to be -- it is the difference
+// between a card that is drawn as designed and a card with a hole in
+// it. Seeded data that looks wrong teaches the wrong thing about the
+// product.
+async function madeUpPhoto(seed) {
+    const sharp = (await import("sharp")).default;
+
+    // The same offer gets the same colour run to run, so a re-seed does
+    // not shuffle the look of the site.
+    const hash = [...String(seed ?? "")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+
+    return sharp({
+        create: {
+            width: 1200,
+            height: 750,
+            channels: 3,
+            background: { r: 190 + (hash % 40), g: 150 + (hash % 50), b: 110 + (hash % 60) },
+        },
+    })
+        .jpeg({ quality: 72 })
+        .toBuffer();
+}
+
 async function photoOrNothing(photoId, options) {
     try {
         return await downloadUnsplashPhoto(photoId, options);
@@ -391,10 +415,21 @@ async function createSampleBusiness({ sample, index, cityName, categoryIds, owne
 
     for (const [offerIndex, offer] of sample.offers.entries()) {
         const slug = `${slugify(offer.title)}-${randomBytes(3).toString("hex")}`;
-        const photo = await photoOrNothing(offer.photo);
-        const imageUrl = photo
-            ? await upload("offer-images", `${business.id}/sample-${slug}.jpg`, photo, "image/jpeg")
-            : null;
+        // Every offer gets a photo, even when Unsplash will not give
+        // us one. The download fails on a rate limit or an evening with
+        // no network, and it used to fail quietly to null -- so a
+        // re-seed could leave a run of offers as plain tiles beside
+        // the ones that got theirs, which is not what a business will
+        // be looking at.
+        const photo =
+            (await photoOrNothing(offer.photo)) ?? (await madeUpPhoto(offer.discount));
+
+        const imageUrl = await upload(
+            "offer-images",
+            `${business.id}/sample-${slug}.jpg`,
+            photo,
+            "image/jpeg",
+        );
 
         coverUrl ??= imageUrl;
 
