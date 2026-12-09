@@ -14,6 +14,8 @@ export type PagePreview = {
     hours?: string | null;
     street?: string | null;
     description?: string | null;
+    // Their one line, above the description.
+    tagline?: string | null;
     logoUrl?: string | null;
     coverImageUrl?: string | null;
     // The offer on the card at the bottom: a real one, or the one we
@@ -72,6 +74,7 @@ export function BusinessPagePreview({
                     logoUrl={page.logoUrl ?? null}
                     accent="#C8F53C"
                     statusLine={[page.category, where].filter(Boolean).join(" · ") || null}
+                    tagline={page.tagline || null}
                     description={page.description || null}
                     size="preview"
                 />
