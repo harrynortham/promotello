@@ -17,7 +17,7 @@ import {
     type OfferInput,
     type OfferValues,
 } from "@/components/offer-fields";
-import { weWroteIt } from "@/lib/offer-schema";
+import { imageProblem, uploadOfferImage, weWroteIt } from "@/lib/offer-schema";
 import { OfferEditorShell } from "@/components/offer-editor-shell";
 import { EDITOR_FIELDS, OfferEditorFields } from "@/components/offer-editor-fields";
 import type { OfferKind } from "@/lib/offer-kinds";
@@ -93,6 +93,12 @@ export default function EditOfferForm({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    // The picture, as on the create form: a File uploaded on save
+    // rather than a form value. null means "leave what is there";
+    // removing sets it to be cleared.
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [photoProblem, setPhotoProblem] = useState("");
+    const [clearPhoto, setClearPhoto] = useState(false);
 
     const {
         register,
@@ -279,9 +285,32 @@ export default function EditOfferForm({
         // words and leave the old ones in front of customers until
         // somebody here answered, which could be a day with a
         // shop's offer saying the wrong thing.
+        // Uploaded first, so a failed upload does not change the offer.
+        let imageUrl: string | null | undefined;
+
+        if (photo) {
+            const wrong = imageProblem(photo);
+
+            if (wrong) {
+                setPhotoProblem(wrong);
+                return;
+            }
+
+            const uploaded = await uploadOfferImage(supabase, businessId, photo);
+
+            if (uploaded.error || !uploaded.url) {
+                setPhotoProblem("That photo didn't upload. Try again, or save without changing it.");
+                return;
+            }
+
+            imageUrl = uploaded.url;
+        } else if (clearPhoto) {
+            imageUrl = null;
+        }
+
         const { data: saved, error } = await supabase
             .from("offers")
-            .update(row)
+            .update(imageUrl === undefined ? row : { ...row, image_url: imageUrl })
             .eq("id", offerId)
             .eq("business_id", businessId)
             // .select() so a refusal is visible. RLS does not error on
@@ -394,6 +423,17 @@ export default function EditOfferForm({
                         }}
                     >
                         <OfferEditorFields
+                            savedImageUrl={clearPhoto ? null : offer.image_url}
+                            imageProblem={photoProblem || undefined}
+                            onImageChange={(file) => {
+                                setPhoto(file);
+                                setPhotoProblem("");
+                                if (file) setClearPhoto(false);
+                            }}
+                            onImageRemove={() => {
+                                setPhoto(null);
+                                setClearPhoto(true);
+                            }}
                             register={register}
                             control={control as never}
                             errors={errors}

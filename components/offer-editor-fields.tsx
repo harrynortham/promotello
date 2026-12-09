@@ -1,5 +1,6 @@
 "use client";
 
+import { OfferImageField } from "@/components/offer-image-field";
 import Link from "next/link";
 import { AlertFieldError } from "@/components/ui/alert";
 import { Controller, type Control, type UseFormRegister } from "react-hook-form";
@@ -90,7 +91,10 @@ function Field({
     error,
     children,
 }: {
-    htmlFor: string;
+    // Optional: a Field wrapping a picker or a group has no single
+    // control to point a label at, and a label pointing at one of
+    // several is worse than none (M12).
+    htmlFor?: string;
     label: string;
     hint?: string;
     error?: string;
@@ -98,12 +102,24 @@ function Field({
 }) {
     return (
         <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
-            <label htmlFor={htmlFor} className={LABEL}>
-                {label}
-            </label>
+            {/* A real label where there is one control to point at, and
+                a plain span where the Field wraps a picker or a group
+                -- a label pointing at one of several is worse than
+                none (M12). */}
+            {htmlFor ? (
+                <label htmlFor={htmlFor} className={LABEL}>
+                    {label}
+                </label>
+            ) : (
+                <span className={LABEL}>{label}</span>
+            )}
             {children}
             {hint && <span className={HINT}>{hint}</span>}
-            {error && <AlertFieldError id={`${htmlFor}-error`}>{error}</AlertFieldError>}
+            {error && (
+                <AlertFieldError id={`${htmlFor ?? label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-error`}>
+                    {error}
+                </AlertFieldError>
+            )}
         </div>
     );
 }
@@ -121,6 +137,10 @@ export function OfferEditorFields({
     kind,
     businessId,
     canSchedule,
+    savedImageUrl,
+    imageProblem: imageError,
+    onImageChange,
+    onImageRemove,
 }: {
     // Loosely typed on purpose: the create and edit forms carry
     // different extra fields, and this component only touches the
@@ -133,6 +153,18 @@ export function OfferEditorFields({
     // Whether the business is on Growth, which is what the till
     // enforcement is sold as.
     canSchedule: boolean;
+    // The picture. OfferImageField has existed, fully written, since
+    // before the editor was rebuilt from mockup 57 -- which dropped it,
+    // so no business has been able to put a photo on an offer since,
+    // while every card is drawn around one and all 35 offers in the
+    // database have one.
+    //
+    // A File rather than a form value, so the forms own it: they are
+    // the ones that upload it and write image_url.
+    savedImageUrl?: string | null;
+    imageProblem?: string;
+    onImageChange: (file: File | null, previewUrl: string | null) => void;
+    onImageRemove?: () => void;
 }) {
     const reg = register as unknown as UseFormRegister<Record<string, unknown>>;
     const ctl = control as unknown as Control<Record<string, unknown>>;
@@ -255,6 +287,15 @@ export function OfferEditorFields({
                         </Field>
                     )}
                 </div>
+
+                {/* No Field wrapper: ImagePicker brings its own label,
+                    hint and error slot. */}
+                <OfferImageField
+                    savedImageUrl={savedImageUrl}
+                    error={imageError}
+                    onChange={onImageChange}
+                    onRemove={onImageRemove}
+                />
 
                 <div className="flex">
                 <Field

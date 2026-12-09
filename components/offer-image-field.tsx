@@ -3,8 +3,15 @@
 import { ImagePicker } from "@/components/image-picker";
 
 // Every offer carries a picture of its own. A listing is a wall of
-// photographs, and a card without one is a flat tile beside them — so
-// the field is required rather than hopeful.
+// photographs, and a card without one is a flat tile beside them.
+//
+// Written before the editor was rebuilt from mockup 57, which dropped
+// it -- so for months no business could put a photo on an offer, while
+// every card was drawn around one and all 35 offers in the database had
+// one. Reconnected, and no longer marked required: a photo nobody has
+// to hand should not stop an offer going up, least of all the first
+// one, which gets written on the last step of setup. The card has a
+// gradient for the empty case and always did.
 export function OfferImageField({
     savedImageUrl = null,
     disabled = false,
@@ -22,12 +29,8 @@ export function OfferImageField({
     return (
         <ImagePicker
             id="image"
-            label={
-                <>
-                    Offer image <span className="text-brand-accent-text">*</span>
-                </>
-            }
-            hint="A landscape JPG, PNG or WebP photo. You can zoom and reposition it next."
+            label="A photo"
+            hint="Optional, and worth it: a card with a photo gets looked at. Landscape JPG, PNG or WebP, and you can zoom and reposition it next."
             aspect={16 / 10}
             maxSize={1600}
             convertToJpeg

@@ -1,6 +1,7 @@
 "use client";
 
 import { whatWentWrong } from "@/lib/save-errors";
+import { imageProblem, uploadOfferImage } from "@/lib/offer-schema";
 import Link from "next/link";
 import type { FieldErrors } from "react-hook-form";
 import { useState } from "react";
@@ -112,6 +113,12 @@ export default function NewOfferForm({
         ? `/business/${businessId}/billing`
         : `/business/${businessId}/posters/new`;
     const [errorMessage, setErrorMessage] = useState("");
+    // The picture. A File rather than a form value, because it is
+    // uploaded on save rather than validated by the schema -- and
+    // OfferImageField has been written and connected to nothing since
+    // the editor was rebuilt from mockup 57.
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [photoProblem, setPhotoProblem] = useState("");
 
 
     const {
@@ -182,7 +189,30 @@ export default function NewOfferForm({
         }
 
         // The database sets the slug from the business name and title.
+        // Uploaded before the row, so a failed upload does not leave an
+        // offer pointing at nothing.
+        let imageUrl: string | null = null;
+
+        if (photo) {
+            const wrong = imageProblem(photo);
+
+            if (wrong) {
+                setPhotoProblem(wrong);
+                return;
+            }
+
+            const uploaded = await uploadOfferImage(supabase, businessId, photo);
+
+            if (uploaded.error || !uploaded.url) {
+                setPhotoProblem("That photo didn't upload. Try again, or publish without one.");
+                return;
+            }
+
+            imageUrl = uploaded.url;
+        }
+
         const { data: inserted, error } = await supabase.from("offers").insert({
+            image_url: imageUrl,
             ...offerRow(values),
             business_id: businessId,
             created_by: user.id,
@@ -360,6 +390,11 @@ export default function NewOfferForm({
                     >
 
                         <OfferEditorFields
+                            imageProblem={photoProblem || undefined}
+                            onImageChange={(file) => {
+                                setPhoto(file);
+                                setPhotoProblem("");
+                            }}
                             register={register}
                             // The form carries fields this component
                             // never touches, so it takes them loosely.

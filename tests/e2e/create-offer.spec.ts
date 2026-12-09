@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
+import sharp from "sharp";
 import { STATE_PATH, BUSINESS_AUTH } from "../global-setup";
 
 test.use({ storageState: BUSINESS_AUTH });
@@ -513,5 +514,69 @@ test("a paused offer is counted as paused, not live", async ({ page }) => {
         expect(await countOf(), "unpausing adds one to Live").toBe(withPaused + 1);
     } finally {
         await admin.from("offers").delete().eq("id", offer!.id);
+    }
+});
+
+// From the brief's "Not yet tested": offers and photos.
+//
+// The answer is that the product already assumed them -- every offer
+// card is drawn around a photo, all 35 offers in the database had one,
+// and OfferImageField had been written and connected to nothing since
+// the editor was rebuilt from mockup 57. So the only businesses that
+// could not put a photo on an offer were real ones.
+test("an offer can carry a photo, and does not have to", async ({ page }) => {
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    const admin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
+
+    // A real landscape photo, made here rather than fetched. It has to
+    // be big enough to fill the picker's 16:10 frame -- a 2x2 PNG left
+    // "Use this image" disabled, which is the cropper doing its job.
+    const png = await sharp({
+        create: { width: 960, height: 600, channels: 3, background: { r: 200, g: 170, b: 120 } },
+    })
+        .png()
+        .toBuffer();
+
+    await page.goto(`/business/${businessId}/offers/new`);
+    await expect(page.getByRole("button", { name: "Percentage off", exact: true })).toBeVisible({
+        timeout: 15_000,
+    });
+
+    // The field is there at all, which it was not.
+    await expect(page.getByText("A photo").first()).toBeVisible();
+    // And says it is optional, rather than carrying a required star.
+    await expect(page.getByText(/Optional, and worth it/)).toBeVisible();
+
+    await fillPercentOff(page, "E2E photo latte");
+    await page.locator("#image").setInputFiles({
+        name: "latte.png",
+        mimeType: "image/png",
+        buffer: png,
+    });
+
+    // The crop dialog confirms it, because people were walking on
+    // without confirming.
+    await page.getByRole("button", { name: "Use this image" }).click();
+
+    await putItLive(page).click();
+    await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
+        timeout: 20_000,
+    });
+
+    const { data: made } = await admin
+        .from("offers")
+        .select("id, image_url")
+        .eq("business_id", businessId)
+        .eq("kind_item", "E2E photo latte")
+        .single();
+
+    try {
+        expect(made!.image_url, "the photo reached the offer").toBeTruthy();
+        expect(made!.image_url).toContain("offer-images");
+    } finally {
+        await admin.from("offers").delete().eq("id", made!.id);
     }
 });
