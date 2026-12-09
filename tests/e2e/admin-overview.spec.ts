@@ -41,7 +41,7 @@ test("platform admins see the overview and admin navigation", async ({ browser }
         // header's, and the admin carries no site header any more, so
         // this is checked on a page that does.
         await page.goto("/");
-        await page.getByRole("button", { name: /Open account menu/ }).click();
+        await page.getByRole("button", { name: /^Your account/ }).click();
         await expect(page.getByRole("menuitem", { name: "Platform admin" })).toBeVisible();
     } finally {
         await admin().from("platform_admins").delete().eq("user_id", businessUserId);

@@ -259,120 +259,163 @@ export function OffersLoading() {
 
 // The fields, as a card of rows. Used by both forms, which ask for the
 // same things in the same order.
+// The offer editor, as it is now.
+//
+// All three of these were the old page: one white card with a photo
+// row, category beside type, and a "when can it be used" radio grid --
+// on a page that has been three dark sections since the rebuild from
+// mockup 57. A fallback that does not match does not fade in, it
+// rearranges (docs/DASHBOARD-PAGES.md).
+//
+// The containers are the page's own class strings rather than numbers
+// copied across, so the two cannot drift: Section is
+// `flex flex-col gap-[18px] rounded-3xl bg-[#24221F] p-[26px]` in
+// components/offer-editor-fields.tsx, and the columns are the shell's.
+//
+// Skeleton's own bg-muted is a light-theme token and reads as a pale
+// slab on ink, which is what made these white. Every block here tints
+// from the paper instead.
+
+const BLOCK = "bg-brand-paper/10";
+const HEAVY = "bg-brand-paper/15";
+
+// One of the editor's dark panels, with its heading.
+function OfferSectionSkeleton({
+    titleWidth,
+    children,
+}: {
+    titleWidth: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <section className="flex flex-col gap-[18px] rounded-3xl bg-[#24221F] p-[26px]">
+            {/* The h2 is text-[22px], so the block that stands in for
+                it is the height of that line rather than a guess. */}
+            <Skeleton className={`h-7 ${titleWidth} rounded-lg ${HEAVY}`} />
+            {children}
+        </section>
+    );
+}
+
+// A label and its control, which is what nearly every row in the
+// editor is.
+function FieldSkeleton({ label = "w-24", control = "h-12" }: { label?: string; control?: string }) {
+    return (
+        <div className="flex flex-col gap-2">
+            <Skeleton className={`h-4 ${label} rounded-lg ${BLOCK}`} />
+            <Skeleton className={`${control} w-full rounded-[14px] ${BLOCK}`} />
+        </div>
+    );
+}
+
+// The three sections the editor draws: The offer, When it works,
+// Limits. Three, because the counts have to match.
 function OfferFormSkeleton() {
     return (
-        <div className="rounded-xl border border-brand-ink/10 bg-white">
-            <div className="p-6">
-                <Skeleton className="h-6 w-32 rounded-lg" />
-            </div>
-
-            <div className="space-y-7 p-6 pt-0">
-                {/* The photo, then its note. */}
-                <div className="flex flex-wrap items-center gap-4">
-                    <Skeleton className="h-20 w-28 rounded-lg" />
-                    <Skeleton className="h-10 w-44 rounded-lg" />
-                </div>
-
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-24 rounded-lg" />
-                    <Skeleton className="h-12 w-full rounded-lg" />
-                </div>
-
-                {/* Category beside the type of offer. */}
-                <div className="grid gap-6 sm:grid-cols-2">
-                    {[1, 2].map((field) => (
-                        <div key={field} className="space-y-2">
-                            <Skeleton className="h-4 w-28 rounded-lg" />
-                            <Skeleton className="h-12 w-full rounded-lg" />
-                        </div>
+        <>
+            <OfferSectionSkeleton titleWidth="w-28">
+                {/* The seven type pills, then the fields that follow
+                    whichever is chosen. */}
+                <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 5, 6, 7].map((pill) => (
+                        <Skeleton key={pill} className={`h-11 w-28 rounded-full ${BLOCK}`} />
                     ))}
                 </div>
 
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-24 rounded-lg" />
-                    <Skeleton className="h-28 w-full rounded-lg" />
+                <FieldSkeleton label="w-20" />
+                <FieldSkeleton label="w-32" />
+
+                {/* The photo picker: its label, the empty tile and the
+                    line under it. */}
+                <div className="flex flex-col gap-2">
+                    <Skeleton className={`h-4 w-20 rounded-lg ${BLOCK}`} />
+                    <Skeleton className={`aspect-[16/10] w-full rounded-2xl ${BLOCK}`} />
+                    <Skeleton className={`h-3 w-64 max-w-full rounded-lg ${BLOCK}`} />
                 </div>
 
-                {/* When can it be used, and who for. */}
-                <div className="space-y-3">
-                    <Skeleton className="h-4 w-40 rounded-lg" />
-                    <div className="grid gap-2 sm:grid-cols-3">
-                        {[1, 2, 3].map((choice) => (
-                            <Skeleton key={choice} className="h-11 w-full rounded-xl" />
-                        ))}
+                <FieldSkeleton label="w-24" control="h-[92px]" />
+            </OfferSectionSkeleton>
+
+            <OfferSectionSkeleton titleWidth="w-36">
+                {/* Seven day pills, then the two times beside each
+                    other, then who it is for. */}
+                <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                        <Skeleton key={day} className={`h-11 w-16 rounded-full ${BLOCK}`} />
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap gap-4">
+                    <div className="min-w-0 flex-[1_1_140px]">
+                        <FieldSkeleton label="w-16" />
+                    </div>
+                    <div className="min-w-0 flex-[1_1_140px]">
+                        <FieldSkeleton label="w-16" />
                     </div>
                 </div>
 
-                <div className="space-y-3">
-                    <Skeleton className="h-4 w-28 rounded-lg" />
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        {[1, 2].map((choice) => (
-                            <Skeleton key={choice} className="h-11 w-full rounded-xl" />
-                        ))}
-                    </div>
-                </div>
+                <FieldSkeleton label="w-28" />
+            </OfferSectionSkeleton>
 
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-24 rounded-lg" />
-                    <Skeleton className="h-12 w-full rounded-lg" />
-                </div>
-
-                <Skeleton className="h-12 w-full rounded-lg" />
-            </div>
-        </div>
+            <OfferSectionSkeleton titleWidth="w-20">
+                <FieldSkeleton label="w-32" />
+                <FieldSkeleton label="w-28" />
+            </OfferSectionSkeleton>
+        </>
     );
 }
 
-// Creating one: the form, and the card it will become.
-export function NewOfferLoading() {
+// The shell both offer pages share: the heading, the form column and
+// the preview beside it.
+function OfferEditorSkeleton({ intro }: { intro: string }) {
     return (
-        <div className="text-brand-ink">
-            <div>
-                <PageHeading back />
-
-                <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                    <div className="order-2 lg:order-1">
-                        <OfferFormSkeleton />
-                    </div>
-
-                    <aside className="order-1 lg:order-2">
-                        <div className="rounded-xl border border-brand-ink/10 bg-brand-paper p-4">
-                            <Skeleton className="h-4 w-16 rounded-lg" />
-                            <Skeleton className="mt-3 aspect-[3/4] w-full rounded-2xl" />
-                            <Skeleton className="mt-3 h-4 w-48 max-w-full rounded-lg" />
-                        </div>
-                    </aside>
+        <div className="text-brand-paper">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                    {/* The back link, which is always there, so the
+                        heading does not move when the page lands. */}
+                    <Skeleton className={`h-11 w-24 rounded-lg ${BLOCK}`} />
+                    <Skeleton className={`h-12 w-72 max-w-full rounded-lg ${HEAVY}`} />
+                    <Skeleton className={`mt-2 h-6 ${intro} max-w-full rounded-lg ${BLOCK}`} />
                 </div>
-            </div>
-        </div>
-    );
-}
+            </header>
 
-// Editing one: how it has done so far, then the same form.
-export function EditOfferLoading() {
-    return (
-        <div className="text-brand-ink">
-            <div>
-                <Skeleton className="h-9 w-24 rounded-lg" />
-
-                <div className="mt-8">
-                    <Skeleton className="h-5 w-40 rounded-lg" />
-                    <Skeleton className="mt-3 h-10 w-56 rounded-lg" />
-                    <Skeleton className="mt-4 h-6 w-48 rounded-lg" />
-                </div>
-
-                <div className="mt-8 rounded-xl border border-brand-ink/10 bg-white p-6">
-                    <Skeleton className="h-6 w-44 rounded-lg" />
-                    <Skeleton className="mt-4 h-8 w-32 rounded-lg" />
-                    <Skeleton className="mt-2 h-4 w-56 rounded-lg" />
-                </div>
-
-                <div className="mt-6">
+            <div className="mt-7 flex flex-wrap items-start gap-7">
+                <div className="flex min-w-0 flex-[3_1_420px] flex-col gap-4">
                     <OfferFormSkeleton />
+
+                    {/* The two buttons, where they sit. */}
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                        <Skeleton className={`h-11 w-32 rounded-full ${BLOCK}`} />
+                        <Skeleton className={`h-11 w-28 rounded-full ${HEAVY}`} />
+                    </div>
+                </div>
+
+                {/* The ticket the customer will see, which is cream on
+                    this dark page -- so its blocks tint from the ink
+                    instead, or they would vanish into it. */}
+                <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-4 lg:sticky lg:top-5">
+                    <Skeleton className={`h-4 w-40 rounded-lg ${BLOCK}`} />
+
+                    <div className="flex flex-col gap-3 rounded-[28px] bg-brand-paper p-4">
+                        <Skeleton className="h-44 w-full rounded-[18px] bg-brand-ink/10" />
+                        <Skeleton className="h-4 w-32 rounded-lg bg-brand-ink/10" />
+                        <Skeleton className="h-4 w-48 max-w-full rounded-lg bg-brand-ink/10" />
+                    </div>
                 </div>
             </div>
         </div>
     );
+}
+
+// Creating one.
+export function NewOfferLoading() {
+    return <OfferEditorSkeleton intro="w-80" />;
+}
+
+// Editing one. The same shell; its intro line is shorter.
+export function EditOfferLoading() {
+    return <OfferEditorSkeleton intro="w-64" />;
 }
 
 // The business's own details: a card of tabbed fields, and the card the

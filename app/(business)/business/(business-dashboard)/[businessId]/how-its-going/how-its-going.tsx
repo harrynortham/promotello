@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { busiestDays, DAYS, type Range } from "@/lib/how-its-going";
 
-// The charts from docs/restyle/mockups/69-dashboard-analytics.html.
+// The charts from docs/restyle/mockups/69-dashboard-how-its-going.html.
 //
 // A client component for one reason: "See these numbers as a table"
 // is a real toggle, and the tables are the same figures the bars are

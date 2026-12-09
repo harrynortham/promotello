@@ -513,8 +513,6 @@ async function ChooserContent() {
                     stillSettingUp:
                         one.row.approval_status === "pending" && !one.row.review_requested_at,
                 })),
-                holdsCards: (cardsHeld ?? 0) > 0,
-                holdsVouchers: (vouchersHeld ?? 0) > 0,
             }}
         />
     );

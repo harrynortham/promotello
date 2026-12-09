@@ -41,6 +41,48 @@ export const BUSINESS_EMAIL = `e2e_biz_${RUN_ID}@test.internal`;
 export const CUSTOMER_EMAIL = `e2e_cust_${RUN_ID}@test.internal`;
 export const TEST_PASSWORD = "E2eTestPass1!";
 
+// A photo for a seeded offer.
+//
+// Every offer card is drawn around one, and an offer without one is a
+// plain tile -- so a seeded offer with no photo is not what a business
+// will be looking at. These are made here rather than downloaded, so
+// seeding needs no network and every run gets the same picture.
+//
+// Uploaded once and reused: the bucket is public, the URL is all the
+// offers need, and one upload per run is enough.
+let seededOfferPhoto: string | null = null;
+
+async function offerPhoto(admin: SupabaseClient) {
+    if (seededOfferPhoto) return seededOfferPhoto;
+
+    const sharp = (await import("sharp")).default;
+
+    const picture = await sharp({
+        create: {
+            width: 960,
+            height: 600,
+            channels: 3,
+            // A warm flat colour, which is enough to tell a card with a
+            // photo from a card without one.
+            background: { r: 199, g: 164, b: 118 },
+        },
+    })
+        .jpeg({ quality: 70 })
+        .toBuffer();
+
+    const path = `e2e/${RUN_ID}/offer.jpg`;
+
+    const { error } = await admin.storage
+        .from("offer-images")
+        .upload(path, picture, { upsert: true, contentType: "image/jpeg" });
+
+    if (error) throw new Error(`Could not upload the seeded offer photo: ${error.message}`);
+
+    seededOfferPhoto = admin.storage.from("offer-images").getPublicUrl(path).data.publicUrl;
+
+    return seededOfferPhoto;
+}
+
 async function globalSetup() {
     // Before anything else, so a missing CLI or a stale signing
     // secret is a sentence here rather than a timeout in
@@ -110,6 +152,9 @@ async function globalSetup() {
     });
     if (subscriptionErr) throw new Error(`Could not create Pro subscription: ${subscriptionErr.message}`);
 
+    // The picture every seeded offer carries.
+    const photo = await offerPhoto(admin);
+
     // A Free business that already has its 1 live offer, for the plan limit tests.
     const freeBusinessId = await createOwnedBusiness(admin, "E2E Free Business", businessUserId);
     const { error: freeOfferErr } = await admin.from("offers").insert({
@@ -126,6 +171,9 @@ async function globalSetup() {
         terms: "For automated tests only.",
         approval_status: "approved",
         redemption_count: 0,
+        // Every seeded offer has a photo, because every offer card is
+        // drawn around one.
+        image_url: photo,
     });
     if (freeOfferErr) throw new Error(`Could not create free plan offer: ${freeOfferErr.message}`);
 
@@ -151,6 +199,9 @@ async function globalSetup() {
             terms: "For automated tests only.",
             approval_status: "approved",
             redemption_count: 0,
+            // Every seeded offer has a photo, because every offer card is
+            // drawn around one.
+            image_url: photo,
             plan_paused_at,
         })),
     );
@@ -174,6 +225,9 @@ async function globalSetup() {
             terms: "For automated tests only.",
             approval_status: "approved",
             redemption_count: 0,
+            // Every seeded offer has a photo, because every offer card is
+            // drawn around one.
+            image_url: photo,
         })
         .select("id, slug")
         .single();
@@ -197,6 +251,9 @@ async function globalSetup() {
             terms: "For automated tests only.",
             approval_status: "approved",
             redemption_count: 0,
+            // Every seeded offer has a photo, because every offer card is
+            // drawn around one.
+            image_url: photo,
         })
         .select("id, slug")
         .single();

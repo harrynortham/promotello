@@ -109,11 +109,18 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                 {/* Both of these send somebody to the offer, and a
                     plan-paused offer is not public: RLS keeps it out
                     of anon reads, so the page says it cannot be
-                    found. Sharing that is a dead link, and a poster
+                    found. Opening that is a dead link, and a poster
                     is a dead link somebody printed and stuck in the
                     window. Edit stays: it sends nobody anywhere, and
                     it is the one useful thing left while the offer
                     is down. */}
+
+                {/* "View", because that is what it does: it opens the
+                    offer's public page in the dashboard. It said
+                    "Share it" and shared nothing -- no sheet, no
+                    links, no copy. Real sharing exists, on that page,
+                    through components/share-offer-button.tsx; this was
+                    a link wearing the wrong label. */}
                 <Button
                     render={offer.plan_paused_at ? undefined : <Link href={`/offers/${offer.slug}`} />}
                     nativeButton={!offer.plan_paused_at ? false : true}
@@ -121,7 +128,7 @@ function LiveTicket({ base, offer }: { base: string; offer: Offer }) {
                     variant="outline"
                     size="sm"
                 >
-                    Share it
+                    View
                 </Button>
 
                 <Button

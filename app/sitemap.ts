@@ -42,6 +42,10 @@ const staticPaths = [
     // redirect now, and a sitemap that lists redirects is a sitemap
     // asking to be ignored -- which is also why about, help and
     // contact appear once here rather than twice.
+    // The customer's own page, which the logo in the customer header
+    // goes to. Signed in it says the same things with a different
+    // button, and a crawler is never signed in.
+    "/me",
     "/how-it-works",
     "/features",
     "/pricing",

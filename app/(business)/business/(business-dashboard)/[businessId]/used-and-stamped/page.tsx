@@ -22,7 +22,7 @@ import {
 import { createClient } from "@/utils/supabase/server";
 import { TakeItBack } from "./take-it-back";
 
-// Used and stamped (docs/restyle/mockups/67-dashboard-redemptions.html).
+// Used and stamped (docs/restyle/mockups/67-dashboard-used-and-stamped.html).
 //
 // A record of what has already happened. Scanning is on Today: a
 // person with a customer in front of them should not be on a page

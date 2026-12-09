@@ -20,7 +20,7 @@ import { createClient } from "@/utils/supabase/server";
 import { Charts, type Step } from "./how-its-going";
 import { RepeatVisitsPanel } from "./repeat-visits-panel";
 
-// How it's going (docs/restyle/mockups/69-dashboard-analytics.html).
+// How it's going (docs/restyle/mockups/69-dashboard-how-its-going.html).
 //
 // The rule the whole page is built on: never show a number the data
 // cannot back. Where a figure would be a guess the section says so in

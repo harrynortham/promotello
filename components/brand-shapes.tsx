@@ -62,9 +62,15 @@ export function TearLine({ className }: { className?: string }) {
     );
 }
 
-// A small tilted label for status, and the only thing on a page that
-// tilts. Three to five degrees: past that it reads as broken rather
-// than as stuck on.
+// A small tilted label for status. Three to five degrees: past that it
+// reads as broken rather than as stuck on.
+//
+// It was the only thing on a page allowed to lean, under a rule that
+// stood for part of 9 December 2026. Tilts are allowed and used
+// lightly now -- a picture of the product can lean a couple of
+// degrees, a pair leans opposite ways -- and text blocks, buttons,
+// forms and whole sections still sit straight (docs/restyle/DESIGN.md,
+// Tilts).
 export function Sticker({
     children,
     tilt = -4,

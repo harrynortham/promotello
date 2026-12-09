@@ -93,8 +93,8 @@ test("the first claim tells the business, and the second says nothing", async ({
         const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
         await page.goto(`/offers/${offer.slug}`, { timeout: 120_000 });
 
-        await page.getByRole("button", { name: "Get this deal" }).click({ timeout: 90_000 });
-        await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 90_000 });
+        await page.getByRole("button", { name: "Grab it", exact: true }).click({ timeout: 90_000 });
+        await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 90_000 });
 
         // The announcement is sent after the voucher email, in the same
         // server action, so it lands a beat after the card appears.
@@ -155,8 +155,8 @@ test("a business whose first customer is already recorded is never told", async 
         const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
         await page.goto(`/offers/${offer.slug}`, { timeout: 120_000 });
 
-        await page.getByRole("button", { name: "Get this deal" }).click({ timeout: 90_000 });
-        await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 90_000 });
+        await page.getByRole("button", { name: "Grab it", exact: true }).click({ timeout: 90_000 });
+        await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 90_000 });
 
         // Long enough that a send would have landed by now: the claim
         // itself was the slow part and it has already finished.

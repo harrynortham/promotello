@@ -6,14 +6,11 @@ import { useRouter } from "next/navigation";
 
 import {
     Alert,
-    AlertAction,
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { VoucherQr } from "@/components/voucher-qr";
-import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/utils/supabase/client";
 import { sendVoucherConfirmation } from "./actions";
 import { FollowButton } from "@/components/follow-button";
@@ -23,6 +20,33 @@ type Redemption = {
     redemption_code: string;
     used_at: string | null;
 };
+
+// "Copy code" (204). A button rather than a link, because it does
+// something to the page rather than going anywhere -- and it says so
+// afterwards, since a copy that gives no sign is a copy somebody
+// presses twice.
+function CopyCode({ code }: { code: string }) {
+    const [copied, setCopied] = useState(false);
+
+    return (
+        <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+                void navigator.clipboard
+                    ?.writeText(code)
+                    .then(() => {
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 2_000);
+                    })
+                    .catch(() => undefined);
+            }}
+        >
+            {copied ? "Copied" : "Copy code"}
+        </Button>
+    );
+}
 
 type RedeemButtonProps = {
     offerId: string;
@@ -36,6 +60,11 @@ type RedeemButtonProps = {
     businessId: string;
     businessName: string;
     isFollowing: boolean;
+    // The place's own page, for the two states that send somebody
+    // there instead: ended, and all gone (204).
+    businessHref: string;
+    // The day it ended, which the ended state names.
+    expiresOn?: string | null;
     // Where to come back to after signing in or creating an account.
     returnPath: string;
 };
@@ -75,6 +104,8 @@ export default function RedeemButton({
     businessId,
     businessName,
     isFollowing,
+    businessHref,
+    expiresOn,
     returnPath,
 }: RedeemButtonProps) {
     const router = useRouter();
@@ -189,176 +220,170 @@ export default function RedeemButton({
         }
     }
 
-    // Existing vouchers take priority over the total claim limit.
+    // Grabbed: the ticket's stub, under the tear line (204).
     if (redemption) {
         const isUsed = Boolean(redemption.used_at);
 
-        const statusLabel = isUsed
-            ? "Already used"
-            : isExpired
-                ? "Offer expired"
-                : "Your claimed voucher";
-
         return (
-            <Card className="mt-6 border-brand-ink bg-brand-ink text-white">
-                <CardContent className="p-6 text-center">
-                    <Badge
-                        variant="outline"
-                        className="border-white/20 bg-white/10 text-white/80"
-                    >
-                        {statusLabel}
-                    </Badge>
+            <>
+                <span className="self-center text-xs font-semibold uppercase tracking-[1.2px] text-brand-muted">
+                    {isUsed ? "Used" : isExpired ? "This offer has ended" : "Show it when you pay"}
+                </span>
 
-                    <p className="mt-5 text-sm text-white/70">
-                        Your redemption code
-                    </p>
+                {!isUsed && !isExpired && (
+                    <div className="self-center">
+                        <VoucherQr
+                            code={redemption.redemption_code}
+                            className="size-[216px] rounded-[18px] bg-white p-4"
+                        />
+                    </div>
+                )}
 
-                    {!isUsed && !isExpired && (
-                        <VoucherQr code={redemption.redemption_code} className="mx-auto mt-4 size-40" />
-                    )}
-
-                    <p className="mt-3 break-all font-mono text-3xl font-bold tracking-[0.2em]">
+                <div className="self-center">
+                    <span className="font-mono text-[30px] font-bold tracking-[4px] text-brand-ink">
                         {redemption.redemption_code}
-                    </p>
+                    </span>
+                </div>
 
-                    <p className="mt-3 text-sm leading-6 text-white/70">
-                        {isUsed
-                            ? "The business has marked this voucher as used."
-                            : isExpired
-                                ? "The published expiry date has passed. Contact the business if you have a question about this voucher."
-                                : "Show this to staff when you pay. They can scan it or type the code."}
-                    </p>
+                <p className="m-0 text-center text-[14.5px] leading-[1.45] text-brand-muted">
+                    {isUsed
+                        ? "This one has been used."
+                        : isExpired
+                            ? "It ran out before it was used."
+                            : "Staff scan it, or type the code."}
+                </p>
+
+                <div className="mt-1 flex flex-wrap justify-center gap-2.5">
+                    <CopyCode code={redemption.redemption_code} />
 
                     <Button
-                        render={
-                            <Link href={`/dashboard/offers/${redemption.id}`} />
-                        }
+                        render={<Link href={`/dashboard/offers/${redemption.id}`} />}
                         nativeButton={false}
-                        variant="quietOnInk"
-                        className="mt-6"
+                        variant="ink"
+                        size="sm"
                     >
-                        View my voucher
+                        See it in your offers
                     </Button>
+                </div>
 
-                    {/* Asked once, here, and never again: somebody who
-                        already follows is not asked, and a voucher
-                        that has been used or has expired is a receipt
-                        rather than a moment. */}
-                    {!isUsed && !isExpired && !isFollowing && (
-                        <div className="mt-6 border-t border-white/15 pt-5">
-                            <p className="text-sm text-white/70">
-                                Want to know when {businessName} posts another?
-                            </p>
+                {/* Asked once, here, and never again: somebody who
+                    already follows is not asked, and one that has been
+                    used or has ended is a receipt rather than a moment. */}
+                {!isUsed && !isExpired && !isFollowing && (
+                    <div className="mt-1 border-t border-[#CFC8B8] pt-4 text-center">
+                        <p className="m-0 text-[14.5px] leading-[1.45] text-brand-muted">
+                            Want to know when {businessName} posts another?
+                        </p>
 
-                            <div className="mt-3 flex justify-center [&_button]:border-white/25 [&_button]:bg-white/10 [&_button]:text-white [&_button:hover]:bg-white/20">
-                                <FollowButton
-                                    businessId={businessId}
-                                    initialFollowing={false}
-                                    isSignedIn
-                                    size="sm"
-                                />
-                            </div>
+                        <div className="mt-3 flex justify-center">
+                            <FollowButton
+                                businessId={businessId}
+                                initialFollowing={isFollowing}
+                                isSignedIn
+                                size="sm"
+                            />
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {emailWarning && (
-                        <Alert kind="warning" className="mt-5 text-left">
-                            <AlertTitle>
-                                Confirmation email unavailable
-                            </AlertTitle>
-
-                            <AlertDescription className="text-amber-200">
-                                {emailWarning}
-                            </AlertDescription>
-                        </Alert>
-                    )}
-                </CardContent>
-            </Card>
+                {emailWarning && (
+                    <Alert kind="warning" className="mt-1 text-left">
+                        <AlertTitle>It&apos;s yours, but the email didn&apos;t send</AlertTitle>
+                        <AlertDescription>{emailWarning}</AlertDescription>
+                    </Alert>
+                )}
+            </>
         );
     }
 
+    // Ended (204).
     if (isExpired) {
         return (
-            <Alert kind="warning" className="mt-6">
-                <AlertTitle>This offer has expired</AlertTitle>
+            <>
+                <p className="m-0 text-center font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                    {expiresOn ? `This offer ended on ${expiresOn}.` : "This offer has ended."}
+                </p>
 
-                <AlertDescription>
-                    New claims are no longer available.
-                </AlertDescription>
-
-                <AlertAction>
-                    <Link href="/offers">Browse other offers</Link>
-                </AlertAction>
-            </Alert>
+                <Button
+                    render={<Link href={businessHref} />}
+                    nativeButton={false}
+                    variant="outline"
+                    size="lg"
+                    className="whitespace-nowrap"
+                >
+                    See what else is on at {businessName}
+                </Button>
+            </>
         );
     }
 
+    // All gone (204).
     if (isFullyClaimed) {
         return (
-            <Alert kind="error" className="mt-6">
-                <AlertTitle>
-                    This offer has been fully claimed
-                </AlertTitle>
+            <>
+                <p className="m-0 text-center font-heading text-[22px] font-extrabold tracking-[-0.5px]">
+                    Every one of these has been grabbed.
+                </p>
 
-                <AlertDescription>
-                    No new claims are available. If you claimed it with
-                    another account, sign in to that account to find your
-                    voucher.
-                </AlertDescription>
-
-                <AlertAction>
-                    <Link href="/offers">Browse other offers</Link>
-                </AlertAction>
-            </Alert>
+                <Button
+                    render={<Link href={businessHref} />}
+                    nativeButton={false}
+                    variant="outline"
+                    size="lg"
+                    className="whitespace-nowrap"
+                >
+                    See what else is on at {businessName}
+                </Button>
+            </>
         );
     }
 
+    // Signed out: the same button, and a line saying what happens next
+    // (204). The sign-in carries ?claim=1, so the offer is grabbed the
+    // moment they are back.
     if (!isSignedIn) {
         return (
-            <div className="mt-6 space-y-3">
-                <Button variant="primary"
+            <>
+                <Button
+                    variant="ink"
                     render={<Link href={`/login?next=${encodeURIComponent(`${returnPath}?claim=1`)}`} />}
                     nativeButton={false}
                     size="lg"
-                    className="w-full"
                 >
-                    Log in to claim this deal
+                    Grab it
                 </Button>
 
-                <p className="text-center text-sm text-muted-foreground">
-                    New to Promotello?{" "}
-                    <Link
-                        href={`/signup?next=${encodeURIComponent(`${returnPath}?claim=1`)}`}
-                        className="font-medium underline underline-offset-4"
-                    >
-                        Create a free account
-                    </Link>
+                <p className="m-0 text-center text-[14.5px] leading-[1.45] text-brand-muted">
+                    We&apos;ll ask for your email first. No password to remember.
                 </p>
-            </div>
+            </>
         );
     }
 
+    // Signed in, and it can be grabbed (203, 205).
     return (
-        <div className="mt-6">
-            <Button variant="primary"
+        <>
+            <Button
+                variant="ink"
                 type="button"
-                size="lg"
                 onClick={redeemOffer}
+                busy={isRedeeming}
                 disabled={isRedeeming}
-                className="w-full"
+                size="lg"
             >
-                {isRedeeming ? "Claiming…" : "Get this deal"}
+                {isRedeeming ? "Grabbing…" : "Grab it"}
             </Button>
 
-            {message && (
-                <Alert kind="error" className="mt-4">
-                    <AlertTitle>
-                        Unable to claim offer
-                    </AlertTitle>
+            <p className="m-0 text-center text-[14.5px] leading-[1.45] text-brand-muted">
+                Free to grab. Show it when you pay.
+            </p>
 
+            {message && (
+                <Alert kind="error" className="mt-1 text-left">
+                    <AlertTitle>That didn&apos;t go through</AlertTitle>
                     <AlertDescription>{message}</AlertDescription>
                 </Alert>
             )}
-        </div>
+        </>
     );
 }

@@ -119,7 +119,7 @@ test("signed in, the menu ends with who you are and a way to your place", async 
     ).newPage();
 
     await owner.goto("/pricing");
-    // Not /menu/i: signed in, that also matches "Open account menu for …".
+    // Not /menu/i: signed in, that also matches the avatar's label.
     await owner.getByRole("button", { name: "Menu", exact: true }).click();
 
     // The card at the bottom: who they are, and a way out
@@ -214,7 +214,9 @@ test("the navigation and the account button never run into each other", async ({
 
             return {
                 nav: onScreen(document.querySelector('nav[aria-label="Primary navigation"]')),
-                account: onScreen(document.querySelector('[aria-label^="Open account menu"]')),
+                account: onScreen(
+                    document.querySelector('[aria-label^="Your account"], [aria-label^="Open account menu"]'),
+                ),
             };
         });
 

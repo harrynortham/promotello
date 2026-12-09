@@ -16,35 +16,37 @@ test("signed-in customer can claim an approved offer", async ({ page }) => {
 
     await page.goto(`/offers/${claimOfferSlug}`);
 
-    // The redeem button is visible for authenticated users who haven't claimed yet.
-    const claimButton = page.getByRole("button", { name: "Get this deal" });
+    // The grab button is visible for authenticated users who haven't grabbed yet.
+    const claimButton = page.getByRole("button", { name: "Grab it", exact: true });
     await expect(claimButton).toBeVisible({ timeout: 10_000 });
 
     await claimButton.click();
 
     // After a successful claim the redemption code card replaces the button.
-    await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 10_000 });
 
     // The code should be a non-empty monospace string.
     const codeEl = page.locator(".font-mono").first();
     const code = (await codeEl.textContent())?.trim() ?? "";
     expect(code.length).toBeGreaterThan(0);
 
-    // "View my voucher" opens that voucher, not the list of them.
-    await page.getByRole("link", { name: "View my voucher" }).click();
+    // "See it in your offers" opens that one, not the list of them.
+    await page.getByRole("link", { name: "See it in your offers" }).click();
     await page.waitForURL(/\/dashboard\/offers\/[0-9a-f-]{36}$/, { timeout: 20_000 });
     await expect(page.getByText(code).first()).toBeVisible({ timeout: 15_000 });
 
     // And what the offer actually covers, which the title only names.
-    // .first(): the offer page it came from is still mounted, hidden.
-    await expect(page.getByText("What you get")).toBeVisible();
+    // .first() on both: the offer page it came from is still mounted,
+    // hidden, and since the restyle that page has a "What you get"
+    // heading of its own (mockups 203 to 205).
+    await expect(page.getByText("What you get").first()).toBeVisible();
     await expect(page.getByText("A test offer for the claim flow.").first()).toBeVisible();
 });
 
 test.describe("signed out", () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    // "Log in to claim this deal" is one thing asked for, not two. It used
+    // "Grab it" is one thing asked for, not two. It used
     // to return them to the page with the button to press again.
     test("logging in from an offer claims it, and lands on the voucher", async ({ page }) => {
         const state = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
@@ -63,15 +65,15 @@ test.describe("signed out", () => {
             .eq("user_id", state.customerUserId);
 
         await page.goto(`/offers/${state.claimOfferSlug}`);
-        await page.getByText("Log in to claim this deal").click();
+        await page.getByRole("link", { name: "Grab it", exact: true }).click();
 
         await enterSignInCode(page, state.customerEmail);
 
         await page.waitForURL(`**/offers/${state.claimOfferSlug}`, { timeout: 20_000 });
 
         // No second press, and nothing left to press.
-        await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByRole("button", { name: "Get this deal" })).toHaveCount(0);
+        await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole("button", { name: "Grab it", exact: true })).toHaveCount(0);
 
         const { data: claimed } = await admin()
             .from("offer_redemptions")
@@ -119,8 +121,8 @@ test("a fresh voucher asks whether to follow, and only then", async ({ page }) =
         // Nothing is asked before the claim: the page has one job.
         await expect(page.getByText(/Want to know when/)).toHaveCount(0);
 
-        await page.getByRole("button", { name: "Get this deal" }).click({ timeout: 60_000 });
-        await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 60_000 });
+        await page.getByRole("button", { name: "Grab it", exact: true }).click({ timeout: 60_000 });
+        await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 60_000 });
 
         // And now, in the voucher, once.
         const ask = page.getByText(/Want to know when .* posts another\?/);
@@ -145,7 +147,7 @@ test("a fresh voucher asks whether to follow, and only then", async ({ page }) =
         // Asked once: a reload finds them following, so it is not asked
         // again on top of the voucher they already have.
         await page.reload();
-        await expect(page.getByText("Your claimed voucher")).toBeVisible({ timeout: 60_000 });
+        await expect(page.getByText("Show it when you pay")).toBeVisible({ timeout: 60_000 });
         await expect(page.getByText(/Want to know when/)).toHaveCount(0);
     } finally {
         await client.from("business_followers").delete().eq("business_id", state.businessId).eq("user_id", state.customerUserId);
@@ -193,13 +195,15 @@ test.describe("your own shop's offer", () => {
             await page.goto(`/offers/${offer!.slug}`);
 
             // Told why, with somewhere useful to go.
-            await expect(page.getByText(/This is your offer, so there's nothing to claim/)).toBeVisible({
+            // The restyle's words: "claim" is gone from this page
+            // (docs/VOICE.md, mockups 203 to 205).
+            await expect(page.getByText(/This is your offer\./)).toBeVisible({
                 timeout: 20_000,
             });
             await expect(page.getByRole("link", { name: "Manage your offers" })).toBeVisible();
 
             // And no button that would fail.
-            await expect(page.getByRole("button", { name: /Claim/i })).toHaveCount(0);
+            await expect(page.getByRole("button", { name: /Grab/i })).toHaveCount(0);
 
             // The rule itself, not just the screen: nothing was written.
             const { count } = await admin
