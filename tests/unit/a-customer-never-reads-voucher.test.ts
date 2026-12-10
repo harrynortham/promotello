@@ -80,6 +80,37 @@ test("no customer-facing page says voucher", () => {
     }
 });
 
+// The customer's half of lib/notifications.ts. The business's half
+// is in the same file and keeps the word: an owner reads "Customers
+// can claim it now" about their own offer, and claims left is the
+// number on the offer.
+const CUSTOMER_NOTIFICATIONS = [
+    "voucherExpiring",
+    "voucherUsed",
+    "voucherIssued",
+    "rewardReady",
+    "newStampCardCard",
+    "rewardGiven",
+    "newOfferFromFollowed",
+    "followedBusinessClosed",
+];
+
+test("nor the notifications a customer gets", () => {
+    const all = readFileSync("lib/notifications.ts", "utf8");
+
+    for (const name of CUSTOMER_NOTIFICATIONS) {
+        const at = all.indexOf(`export function ${name}`);
+
+        assert.notEqual(at, -1, `${name} is not in lib/notifications.ts any more`);
+
+        // Up to the next exported builder.
+        const next = all.indexOf("\nexport function ", at + 1);
+        const one = all.slice(at, next === -1 ? undefined : next);
+
+        assert.deepEqual(sentencesSaying(one, /voucher/i), [], `${name} says voucher to a customer`);
+    }
+});
+
 test("nor the emails a customer gets", () => {
     const emails = readFileSync("lib/account-emails.ts", "utf8");
 

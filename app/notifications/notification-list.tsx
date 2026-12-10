@@ -7,20 +7,10 @@ import { FiBell, FiTrash2 } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
 import { NOTIFICATIONS_CHANGED } from "@/components/site/use-unread-notifications";
-import { timeAgo } from "@/lib/uk-time";
+import { NotificationRowItem, type NotificationRow } from "@/components/site/notification-row";
 import { deleteNotification, markAllNotificationsRead, markNotificationRead } from "./actions";
 
-export type NotificationRow = {
-    id: string;
-    title: string;
-    body: string | null;
-    href: string | null;
-    readAt: string | null;
-    createdAt: string;
-    // Shown only when this person runs more than one business, so a row
-    // says which of them it is about.
-    businessName: string | null;
-};
+export type { NotificationRow } from "@/components/site/notification-row";
 
 // The list, and the three things a person does to it. Each change shows
 // at once and is then confirmed by the server: marking something read is
@@ -84,7 +74,7 @@ export function NotificationList({
 
                 <p className="mx-auto mt-4 max-w-md leading-7 text-brand-ink/65">
                     Nothing yet. We&apos;ll tell you here when something happens with your
-                    offers, vouchers and the places you follow.
+                    offers, stamp cards and the places you follow.
                 </p>
             </div>
         );
@@ -111,66 +101,18 @@ export function NotificationList({
                 </div>
             )}
 
-            <ul className="space-y-3">
-                {visible.map((row) => {
-                    const unreadRow = !row.readAt;
-
-                    const inside = (
-                        <>
-                            {/* Not colour alone: the dot is decoration and
-                                the word is what is read out. */}
-                            <span className="mt-1.5 flex size-2.5 shrink-0 items-center justify-center">
-                                {unreadRow && (
-                                    <>
-                                        <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-accent" />
-                                        <span className="sr-only">Unread</span>
-                                    </>
-                                )}
-                            </span>
-
-                            <span className="min-w-0 flex-1">
-                                <span
-                                    className={`block ${unreadRow ? "font-semibold text-brand-ink" : "text-brand-ink/80"}`}
-                                >
-                                    {row.title}
-                                </span>
-
-                                {row.body && (
-                                    <span className="mt-1 block text-sm leading-6 text-brand-ink/65">
-                                        {row.body}
-                                    </span>
-                                )}
-
-                                <span className="mt-1.5 block text-xs text-brand-ink/65">
-                                    {timeAgo(row.createdAt)}
-                                    {showBusinessNames && row.businessName && ` · ${row.businessName}`}
-                                </span>
-                            </span>
-                        </>
-                    );
-
-                    return (
-                        <li
-                            key={row.id}
-                            data-slot="notification"
-                            className="flex items-start gap-3 rounded-xl border border-brand-ink/10 bg-white p-4"
-                        >
-                            {row.href ? (
-                                <Link
-                                    href={row.href}
-                                    onClick={() => unreadRow && read(row.id)}
-                                    className="flex min-w-0 flex-1 items-start gap-3 rounded-lg transition hover:opacity-80"
-                                >
-                                    {inside}
-                                </Link>
-                            ) : (
-                                <span className="flex min-w-0 flex-1 items-start gap-3">{inside}</span>
-                            )}
-
-                            <span className="flex shrink-0 items-center gap-1">
-                                {/* Somewhere to go marks it read on the way;
-                                    a row with nowhere needs its own button. */}
-                                {!row.href && unreadRow && (
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                {visible.map((row) => (
+                    <NotificationRowItem
+                        key={row.id}
+                        row={row}
+                        onOpen={(opened) => !opened.readAt && read(opened.id)}
+                        trailing={
+                            <>
+                                {/* Somewhere to go marks it read on the
+                                    way; a row with nowhere needs its own
+                                    button. */}
+                                {!row.href && !row.readAt && (
                                     <Button type="button" variant="quiet" size="sm" onClick={() => read(row.id)}>
                                         Mark as read
                                     </Button>
@@ -191,10 +133,10 @@ export function NotificationList({
                                 >
                                     <FiTrash2 aria-hidden="true" className="size-4" />
                                 </Button>
-                            </span>
-                        </li>
-                    );
-                })}
+                            </>
+                        }
+                    />
+                ))}
             </ul>
 
             {rows.length > shown && (

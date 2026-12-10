@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+
+import { bioAccent } from "@/lib/bio-sections";
 import { redirect } from "next/navigation";
 
 import { CustomerFooter } from "@/components/site/customer-footer";
@@ -54,7 +56,7 @@ async function Notifications() {
     const [{ data: rows }, { count: businessCount }] = await Promise.all([
         supabase
             .from("notifications")
-            .select("id, title, body, href, read_at, created_at, businesses ( name )")
+            .select("id, type, title, body, href, read_at, created_at, businesses ( name, logo_url, bio_accent )")
             .order("created_at", { ascending: false })
             // One more than we will show, so "Show more" knows.
             .limit(PAGE_SIZE * 4),
@@ -66,12 +68,16 @@ async function Notifications() {
 
         return {
             id: row.id,
+            // What kind it is, which picks the mark on its row (229).
+            type: row.type,
             title: row.title,
             body: row.body,
             href: row.href,
             readAt: row.read_at,
             createdAt: row.created_at,
             businessName: business?.name ?? null,
+            businessLogoUrl: business?.logo_url ?? null,
+            businessAccent: bioAccent(business?.bio_accent),
         };
     });
 

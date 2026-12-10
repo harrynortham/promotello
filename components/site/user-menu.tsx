@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { AlertFieldError } from "@/components/ui/alert";
+import { WhatsNewPanel } from "@/components/site/whats-new-panel";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
     FiAward,
     FiBell,
@@ -59,7 +60,7 @@ const accountLinks = {
         ],
         [{ label: "Business dashboard", href: "/business/dashboard", icon: FiBriefcase, needsBusiness: true }],
         [
-            { label: "Notifications", href: "/notifications", icon: FiBell, unread: true },
+            { label: "What's new", href: "/notifications", icon: FiBell, unread: true },
             { label: "Account settings", href: "/account", icon: FiSettings },
         ],
     ],
@@ -71,7 +72,7 @@ const accountLinks = {
         [{ label: "Business dashboard", href: "/business/dashboard", icon: FiBriefcase }],
         [{ label: "My stamp cards and offers", href: "/dashboard", icon: FiAward }],
         [
-            { label: "Notifications", href: "/notifications", icon: FiBell, unread: true },
+            { label: "What's new", href: "/notifications", icon: FiBell, unread: true },
             { label: "Account settings", href: "/account", icon: FiSettings },
         ],
     ],
@@ -199,6 +200,9 @@ export function UserMenu({
     const isAdmin = useIsPlatformAdmin();
     const runsABusiness = useRunsABusiness();
     const unread = useUnreadNotifications(user.id);
+    // What's new, over whatever page this menu was opened from (229).
+    const [whatsNew, setWhatsNew] = useState(false);
+    const avatar = useRef<HTMLButtonElement | null>(null);
 
     // A group that empties out goes with its divider, rather than
     // leaving a line with nothing under it.
@@ -246,6 +250,7 @@ export function UserMenu({
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
+                ref={avatar}
                 render={
                     <Button
                         type="button"
@@ -344,6 +349,20 @@ export function UserMenu({
                                           <DropdownMenuItem
                                               key={row.href}
                                               render={<Link href={row.href} />}
+                                              // The situational menu's
+                                              // rows (the five in
+                                              // docs/ACCOUNT-MENU.md).
+                                              // What's new opens over
+                                              // the page here too; the
+                                              // group below is the
+                                              // other way these rows
+                                              // are drawn.
+                                              onClick={(event) => {
+                                                  if (row.href !== "/notifications") return;
+
+                                                  event.preventDefault();
+                                                  setWhatsNew(true);
+                                              }}
                                           >
                                               <MenuIcon icon={rowIcons[row.icon]} />
 
@@ -388,7 +407,21 @@ export function UserMenu({
 
                         <DropdownMenuGroup>
                             {group.map((link) => (
-                                <DropdownMenuItem key={link.href} render={<Link href={link.href} />}>
+                                <DropdownMenuItem
+                                    key={link.href}
+                                    render={<Link href={link.href} />}
+                                    // What's new opens over the page
+                                    // rather than sending anybody
+                                    // somewhere else (229). The href
+                                    // stays for a browser with no
+                                    // JavaScript.
+                                    onClick={(event) => {
+                                        if (link.href !== "/notifications") return;
+
+                                        event.preventDefault();
+                                        setWhatsNew(true);
+                                    }}
+                                >
                                     <MenuIcon icon={link.icon} />
                                     {link.label}
 
@@ -429,6 +462,8 @@ export function UserMenu({
                     </AlertFieldError>
                 )}
             </DropdownMenuContent>
+
+            {whatsNew && <WhatsNewPanel onClose={() => setWhatsNew(false)} returnFocus={() => avatar.current} />}
         </DropdownMenu>
     );
 }

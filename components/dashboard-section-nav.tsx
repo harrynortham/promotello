@@ -64,13 +64,14 @@ export function DashboardSectionNav({
     // nothing back for a row it never has.
     if (!here) return null;
 
-    // A tab with one screen draws no row, but on a desktop it still
-    // holds the row's height, so Home's title sits where every other
-    // tab's does instead of a row higher. 46px is the row measured,
-    // not the pill's min-height plus the padding it looks like it
-    // should be; the column's gap-6 then falls where it always does.
-    if (here.tab.items.length < 2)
-        return <div aria-hidden="true" className="hidden h-[46px] lg:block" />;
+    // A tab with one screen draws no row and holds no height. It used
+    // to hold 46px on a desktop so Home's title lined up with every
+    // other tab's, which was the same 46px the bell beside it needed.
+    // With the bell gone that space was the page starting lower than
+    // the rail next to it, so Home begins at the top and its title
+    // sits a row above a tab that has pills -- level with the rail,
+    // which is the thing on screen to line up with.
+    if (here.tab.items.length < 2) return null;
 
     return (
         <nav

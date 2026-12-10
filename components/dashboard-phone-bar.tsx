@@ -6,7 +6,10 @@ import { Wordmark as SiteWordmark } from "@/components/wordmark";
 import { FiBell } from "react-icons/fi";
 
 import { DashboardAccountMenu } from "@/components/dashboard-account-menu";
+import { useState } from "react";
+
 import { useUnreadNotifications } from "@/components/site/use-unread-notifications";
+import { WhatsNewPanel } from "@/components/site/whats-new-panel";
 
 // The slim top bar on a phone
 // (docs/restyle/mockups/85-dashboard-phone-navigation.html): the shop
@@ -21,6 +24,7 @@ export function DashboardPhoneBar({
     shopCount: number;
     role: string;
 }) {
+    const [whatsNew, setWhatsNew] = useState(false);
     const unread = useUnreadNotifications();
 
     return (
@@ -34,10 +38,17 @@ export function DashboardPhoneBar({
             <div className="flex shrink-0 items-center gap-2">
                 <Link
                     href="/notifications"
+                    // Opens over the dashboard like every other way
+                    // in (mockup 229); the href is what a browser
+                    // without JavaScript follows.
+                    onClick={(event) => {
+                        event.preventDefault();
+                        setWhatsNew(true);
+                    }}
                     className="relative flex size-11 items-center justify-center rounded-full bg-[#24221F]"
                 >
                     <span className="sr-only">
-                        Notifications{unread > 0 ? `, ${unread} unread` : ""}
+                        What&rsquo;s new{unread > 0 ? `, ${unread} unread` : ""}
                     </span>
 
                     <FiBell aria-hidden="true" className="size-5" />
@@ -58,6 +69,8 @@ export function DashboardPhoneBar({
                     role={role}
                 />
             </div>
+
+            {whatsNew && <WhatsNewPanel onClose={() => setWhatsNew(false)} />}
         </header>
     );
 }
