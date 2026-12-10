@@ -32,13 +32,13 @@ test("a month with visits reads as it always did", () => {
     assert.match(email.subject, /Your October on Promotello/);
     assert.match(email.text, /61 customer visits came through Promotello in October/);
     // The table is the thing they pay for.
-    assert.match(email.text, /Vouchers claimed: 23/);
+    assert.match(email.text, /Offers grabbed: 23/);
 });
 
 test("claims without a visit say so, rather than reading as a good month", () => {
     const email = monthlyReportEmail(report({ claims: some(4), views: some(300) }, 9), "sam@example.com", "October");
 
-    assert.match(email.text, /4 vouchers were claimed in October, and nobody has come in with one yet/);
+    assert.match(email.text, /4 offers were grabbed in October, and nobody has come in with one yet/);
     // And it says what to do about it.
     assert.match(email.text, /end date on it/);
 });
@@ -60,7 +60,7 @@ test("a month of nothing gets a sentence, not a grid of noughts", () => {
 
     assert.match(email.text, /Nothing came through Promotello in October/);
     // No table at all, in either half of the email.
-    assert.doesNotMatch(email.text, /Vouchers claimed: 0/);
+    assert.doesNotMatch(email.text, /Offers grabbed: 0/);
     assert.doesNotMatch(email.html, /Views of your page and offers/);
     // And one thing to do instead.
     assert.match(email.text, /A live offer with an end date/);
@@ -118,7 +118,7 @@ test("a payload with no flag is the full report", () => {
         "October",
     );
 
-    assert.match(email.text, /Customer visits \(vouchers used and stamps\): 2/);
+    assert.match(email.text, /Customer visits \(offers used and stamps\): 2/);
 });
 
 // A month of nothing is a sentence and a nudge on either plan: a grid

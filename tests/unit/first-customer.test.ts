@@ -42,7 +42,9 @@ test("the key is the business, not the thing they did", () => {
 test("the email names the offer and says what happens when they come in", () => {
     const email = firstCustomerEmail(business, voucher, false, "owner@example.com");
 
-    assert.equal(email.subject, "Someone just claimed an offer at Dublin Pub");
+    // "grabbed", not "claimed": the customer's verb, and the word
+    // this email is about (docs/VOICE.md).
+    assert.equal(email.subject, "Someone just grabbed an offer at Dublin Pub");
     assert.match(email.text, /claimed “Free pastry”/);
     assert.match(email.text, /show a code on their phone/);
     assert.ok(email.html.includes("/business/b-1/used-and-stamped"));

@@ -137,7 +137,7 @@ test("admins can browse every business and open one", async ({ browser }) => {
         await expect(history.nth(1)).toContainText("Welcome");
 
         // A count of none is a fact, not a blank.
-        await expect(page.getByText("Vouchers claimed").locator("..")).not.toContainText("—");
+        await expect(page.getByText("Offers grabbed").locator("..")).not.toContainText("—");
     } finally {
         await admin().from("business_lifecycle_sends").delete().eq("business_id", businessId);
         await admin().from("platform_admins").delete().eq("user_id", businessUserId);

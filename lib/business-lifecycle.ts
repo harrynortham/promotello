@@ -281,7 +281,7 @@ function interestList(d: LifecycleDue["details"]) {
     return [
         d.stamp_card_members > 0 && plural(d.stamp_card_members, "person is", "people are") + " carrying your stamp card",
         d.followers > 0 && plural(d.followers, "person follows", "people follow") + " you for new offers",
-        d.claims > 0 && plural(d.claims, "voucher has", "vouchers have") + " been claimed",
+        d.claims > 0 && plural(d.claims, "offer has", "offers have") + " been grabbed",
     ].filter(Boolean) as string[];
 }
 
@@ -291,7 +291,7 @@ function resultsList(d: LifecycleDue["details"]) {
         d.visits > 0 && plural(d.visits, "customer visit", "customer visits"),
         d.stamp_card_members > 0 && plural(d.stamp_card_members, "stamp card member", "stamp card members"),
         d.followers > 0 && plural(d.followers, "follower", "followers"),
-        d.claims > 0 && plural(d.claims, "voucher claimed", "vouchers claimed"),
+        d.claims > 0 && plural(d.claims, "offer grabbed", "offers grabbed"),
         d.qr_scans > 0 && plural(d.qr_scans, "poster scan", "poster scans"),
         d.views > 0 && plural(d.views, "page view", "page views"),
     ].filter(Boolean) as string[];
@@ -593,7 +593,7 @@ export function lifecycleEmail(
                 resultsStrength(d) === "visits"
                     ? `Since ${formatDate(d.since)}, ${name} has had ${results.join(", ")} through Promotello.`
                     : resultsStrength(d) === "interest"
-                        ? `${interestList(d).join(", and ")} since ${formatDate(d.since)}. Nobody has been in and used one yet — the next stamp or voucher is the one that starts it.`
+                        ? `${interestList(d).join(", and ")} since ${formatDate(d.since)}. Nobody has been in and used one yet — the next stamp or offer is the one that starts it.`
                         : `${name} hasn't had customers through Promotello yet. ${missing.length > 0 ? `${missing[0].label} to get started: ${missing[0].why}` : "Mention your stamp card when you serve somebody — that is where the first sign-ups come from."}`,
                 hasCard
                     ? "Your plan carries on automatically when the trial ends, so you don't need to do anything. You can change or cancel your plan in Billing before then."
@@ -709,7 +709,7 @@ export function lifecycleEmail(
                 paragraphs: [
                     `${interest.join(", and ")} — all since ${formatDate(d.since)}. Nobody has been in and used one yet, which is the next thing to change.`,
                     d.claims > 0
-                        ? "A claimed voucher is somebody who meant to come. Mentioning the offer when you serve people, and keeping your poster where they wait, is usually what turns the last few into a visit."
+                        ? "An offer grabbed is somebody who meant to come. Mentioning the offer when you serve people, and keeping your poster where they wait, is usually what turns the last few into a visit."
                         : "The quickest nudge is a reason to come in this week: an offer with an end date on it, mentioned when you serve somebody and on the poster by your counter.",
                 ],
                 action: d.has_offer

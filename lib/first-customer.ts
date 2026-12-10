@@ -50,7 +50,7 @@ export function firstCustomerEmail(
         title: `${business.name} has its first customer on Promotello`,
         paragraphs: [`${greeting(name)}${what}`, next],
         action: {
-            label: customer.kind === "voucher" ? "See your vouchers" : "See your stamp card",
+            label: customer.kind === "voucher" ? "See your offers" : "See your stamp card",
             url: absoluteUrl(customer.kind === "voucher" ? `${base}/used-and-stamped` : `${base}/stamp-card`),
         },
         footer: `You're getting this because you run ${business.name} on Promotello. We only send it once.`,
@@ -58,7 +58,7 @@ export function firstCustomerEmail(
 
     return {
         to,
-        subject: `Someone just ${customer.kind === "voucher" ? "claimed an offer at" : "joined the card at"} ${business.name}`,
+        subject: `Someone just ${customer.kind === "voucher" ? "grabbed an offer at" : "joined the card at"} ${business.name}`,
         html,
         text,
     };

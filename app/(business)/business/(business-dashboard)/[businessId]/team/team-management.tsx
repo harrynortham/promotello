@@ -334,7 +334,7 @@ export default function TeamManagement({
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-[#D9D4C8]">
-                            Anyone serving customers can scan a voucher without borrowing
+                            Anyone serving customers can scan an offer without borrowing
                             your login. Invite them here, choose what each person can
                             reach, and take it back the day they leave.
                         </p>

@@ -25,7 +25,7 @@ function ReviewArt() {
 function ClaimArt() {
     return (
         <StepFrame>
-            {/* A voucher with a notch on each side, like a ticket. */}
+            {/* An offer with a notch on each side, like a ticket. */}
             <path
                 d="M14 20h44v12a5 5 0 0 0 0 10v12H14V42a5 5 0 0 0 0-10z"
                 fill="#FFFFFF"
@@ -72,12 +72,12 @@ const steps = [
     {
         art: <ClaimArt />,
         title: "Customers claim it",
-        body: "Claiming saves a voucher to their phone with its own code and QR. Followers get an email when you post something new.",
+        body: "Grabbing it saves the offer to their phone with its own code and QR. Followers get an email when you post something new.",
     },
     {
         art: <RedeemArt />,
         title: "You redeem it",
-        body: "Scan their voucher on your phone, or type the code on the Redemptions page, and it is marked used so it can't be claimed twice.",
+        body: "Scan their offer on your phone, or type the code on the Redemptions page, and it is marked used so it can't be grabbed twice.",
     },
 ];
 

@@ -138,8 +138,8 @@ export function VoucherUsed({
             <div className="border-t border-white/10 bg-white/[0.04] px-7 py-5 text-center">
                 <p className="text-sm text-white/75">
                     {usedToday === 1
-                        ? "The first voucher used here today."
-                        : `That's ${usedToday} vouchers used here today.`}
+                        ? "The first offer used here today."
+                        : `That's ${usedToday} offers used here today.`}
                 </p>
 
                 {showStampCardNudge && (
@@ -162,7 +162,7 @@ export function VoucherUsed({
                     size="lg"
                     className="w-full"
                 >
-                    Next voucher
+                    Next offer
                     <FiArrowRight aria-hidden="true" />
                 </Button>
 

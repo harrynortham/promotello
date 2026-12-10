@@ -28,7 +28,7 @@ test("the email carries the voucher, not directions to it", () => {
     const { html } = voucher();
 
     // The same card the offer page shows once it's claimed.
-    assert.match(html, /Your claimed voucher/);
+    assert.match(html, /The offer you grabbed/);
     assert.match(html, new RegExp(`background:${BRAND_INK}`, "i"));
     assert.match(html, /5280613F90/);
     assert.match(html, /Show this to staff when you pay/);
@@ -36,7 +36,7 @@ test("the email carries the voucher, not directions to it", () => {
     // The QR as a picture: no email client runs JavaScript, and the big
     // ones don't show SVG either.
     assert.match(html, /<img src="https:\/\/[^"]+\/redeem\/5280613F90\/qr"/);
-    assert.match(html, /alt="QR code for your voucher"/);
+    assert.match(html, /alt="QR code for your offer"/);
 
     // It used to send people somewhere else to find their own voucher.
     assert.doesNotMatch(html, /Show the QR code in (My vouchers|Offers)/);
@@ -127,12 +127,13 @@ test("a reward voucher arrives in the same card", () => {
     // Sent on the business's behalf, so it reads as theirs.
     assert.equal(senderName, "Dublin Pub");
 
-    assert.match(html, /Your claimed voucher/);
+    assert.match(html, /The offer you grabbed/);
     assert.match(html, /<img src="https:\/\/[^"]+\/redeem\/G1A2B3C4D5\/qr"/);
     assert.match(html, /G1A2B3C4D5/);
     assert.match(html, /Use it by 24 November/);
 
-    assert.match(html, /Open this voucher/);
+    // A reward from an automation is a reward, not an offer.
+    assert.match(html, /Open this reward/);
     assert.match(html, /\/dashboard\/offers\/00000000-0000-4000-8000-000000000000/);
 
     // It used to spell the code out mid-sentence and send them elsewhere

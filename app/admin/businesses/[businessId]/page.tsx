@@ -291,7 +291,7 @@ async function Overview({ params }: PageProps) {
                         <Facts
                             rows={[
                                 ["Offers", `${live} live of ${offers.count ?? 0}`],
-                                ["Vouchers claimed", redemptions.count ?? 0],
+                                ["Offers grabbed", redemptions.count ?? 0],
                                 ["Followers", followers.count ?? 0],
                                 ["Page views", views.count ?? 0],
                             ]}

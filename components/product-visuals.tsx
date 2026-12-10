@@ -131,7 +131,7 @@ export function StampCardCardScreen({
 
 export function VoucherScreen() {
     return (
-        <PhoneFrame label="A customer's voucher on their phone">
+        <PhoneFrame label="A customer's offer on their phone">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text">My offers</p>
             <div className="mt-3 rounded-2xl bg-white p-4 text-center shadow-sm">
                 <span className="inline-flex rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold text-brand-on-accent">Free pastry</span>
@@ -354,7 +354,7 @@ export function NewOfferEmail() {
 export function BirthdayEmail() {
     return (
         <EmailShell
-            label="An automatic birthday email with a reward voucher"
+            label="An automatic birthday email with a reward"
             from={`${business} via Promotello`}
             subject={`Happy birthday from ${business}`}
         >
@@ -372,7 +372,7 @@ export function BirthdayEmail() {
 export function MonthlyReportEmail() {
     const rows = [
         ["Customer visits", "312", "▲ 27%"],
-        ["Vouchers claimed", "149", "▲ 23%"],
+        ["Offers grabbed", "149", "▲ 23%"],
         ["New followers", "32", "▲ 45%"],
         ["Google review clicks", "21", "▲ 133%"],
     ];
@@ -431,7 +431,7 @@ export function ReviewPromptScreen() {
                     ))}
                 </div>
                 <p className="mt-2 font-semibold leading-snug">How was your visit to {business}?</p>
-                <p className="mt-1 text-xs text-brand-ink/70">You used a voucher there yesterday.</p>
+                <p className="mt-1 text-xs text-brand-ink/70">You used an offer there yesterday.</p>
                 <div className="mt-3 rounded-xl bg-brand-ink py-2 text-center text-sm font-semibold text-white">Leave a Google review</div>
             </div>
             <div className="mt-3 rounded-2xl bg-white p-4 shadow-sm">

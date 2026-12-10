@@ -216,7 +216,7 @@ async function OverviewContent() {
 
             <Section
                 title="Engagement"
-                description="A business is active when it stamps a card or a voucher is used there."
+                description="A business is active when it stamps a card or an offer is used there."
             >
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <RateTarget
@@ -258,10 +258,10 @@ async function OverviewContent() {
                     <Stat label="Page views" value={(activity.page_views ?? empty).current}>
                         <ChangeLabel metric={activity.page_views ?? empty} />
                     </Stat>
-                    <Stat label="Vouchers claimed" value={(activity.claims ?? empty).current}>
+                    <Stat label="Offers grabbed" value={(activity.claims ?? empty).current}>
                         <ChangeLabel metric={activity.claims ?? empty} />
                     </Stat>
-                    <Stat label="Vouchers used" value={(activity.used ?? empty).current}>
+                    <Stat label="Offers used" value={(activity.used ?? empty).current}>
                         <ChangeLabel metric={activity.used ?? empty} />
                     </Stat>
                     <Stat label="Stamps" value={(activity.stamps ?? empty).current}>
@@ -282,7 +282,7 @@ async function OverviewContent() {
                     <CardHeader>
                         <CardTitle className="text-base">Customer visits per day</CardTitle>
                         <p className="text-xs text-brand-ink/70">
-                            Vouchers used plus stamps. Hover a day for claims and sign-ups.
+                            Offers used plus stamps. Hover a day for claims and sign-ups.
                         </p>
                     </CardHeader>
                     <CardContent>

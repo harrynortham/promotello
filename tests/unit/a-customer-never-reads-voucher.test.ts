@@ -14,9 +14,10 @@ import { join } from "node:path";
 // row by a name nothing used. Worse, an error on the offer page sent
 // them to "My vouchers" to check -- a row that does not exist.
 
-// Where a customer reads. The business dashboard, the admin pages and
-// the staff guide are not here: staff redeem a voucher, which is the
-// row, and that is their word for it.
+// Where a customer reads -- and, since 10 December, where a business,
+// an admin or somebody serving behind a counter reads too: the word
+// is "offer" for all of them, and "voucher" is only what the database
+// calls the row.
 // The components are named one by one rather than the whole folder:
 // components/ also holds the business's marketing pages and the
 // illustrations on them, where "Scan-to-redeem vouchers" is being
@@ -33,6 +34,18 @@ const CUSTOMER_FACING = [
     "components/place-row.tsx",
     "components/stamp-card.tsx",
     "components/live-stamp-card.tsx",
+    // The business's own screens, the admin's, and the one sheet of
+    // A4 somebody keeps by the counter.
+    "app/(business)",
+    "app/admin",
+    "app/staff-guide",
+    "app/redeem",
+    "app/(marketing)/faq",
+    "app/(marketing)/help",
+    "components/business-marketing.tsx",
+    "components/business-period-summary.tsx",
+    "components/product-visuals.tsx",
+    "components/scan-voucher-illustration.tsx",
 ];
 
 // Files whose whole job is that row. The word is in their names, in

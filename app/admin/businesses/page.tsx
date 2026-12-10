@@ -756,7 +756,7 @@ export default function AdminBusinessesPage() {
                         <DialogTitle>Delete {deleteTarget?.name} for good?</DialogTitle>
                         <DialogDescription>
                             This cannot be undone. Their page, offers, posters, photos, team and
-                            every voucher and stamp card their customers are holding go with it.
+                            every offer and stamp card their customers are holding go with it.
                             Any subscription is cancelled at Stripe first.
                         </DialogDescription>
                     </DialogHeader>

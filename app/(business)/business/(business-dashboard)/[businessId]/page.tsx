@@ -816,7 +816,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                         <p>
                             Its page is down, its offers aren&apos;t showing and
                             nobody new can join its stamp card. Nothing has been deleted,
-                            and the stamps and vouchers your customers are holding are
+                            and the stamps and offers your customers are holding are
                             still theirs. Anything else you run is unaffected.
                         </p>
 
@@ -993,7 +993,7 @@ async function BusinessOverviewContent({ params, searchParams }: PageProps) {
                 an offer, and nothing else.
 
                 None of that is lost. Per-offer figures are on the offer
-                itself and under How it's going; the latest vouchers are
+                itself and under How it's going; the latest offers are
                 At the counter; and every quick action was a second door
                 to a place the rail already leads.
 

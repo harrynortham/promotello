@@ -1,6 +1,6 @@
 import { BRAND_ACCENT, BRAND_INK, BRAND_PAPER } from "@/lib/brand";
 
-// A phone scanning the QR code on a customer's voucher, for the
+// A phone scanning the QR code on a customer's offer, for the
 // redemptions page. Decorative: the QR pattern isn't a real code.
 export function ScanVoucherIllustration({ className = "" }: { className?: string }) {
     const ink = BRAND_INK;
@@ -10,10 +10,10 @@ export function ScanVoucherIllustration({ className = "" }: { className?: string
         <svg
             viewBox="0 0 164 148"
             role="img"
-            aria-label="A phone camera scanning the QR code on a customer's voucher"
+            aria-label="A phone camera scanning the QR code on a customer's offer"
             className={className}
         >
-            {/* The customer's voucher, held behind the phone. */}
+            {/* The customer's offer, held behind the phone. */}
             <g transform="rotate(-8 44 74)">
                 <rect x="10" y="30" width="72" height="92" rx="10" fill={BRAND_PAPER} stroke={ink} strokeOpacity="0.15" />
                 <rect x="22" y="42" width="34" height="5" rx="2.5" fill={ink} fillOpacity="0.25" />
@@ -74,7 +74,7 @@ export function ScanVoucherIllustration({ className = "" }: { className?: string
                 <rect x="94" y="68" width="42" height="14" rx="4" fill={coral} fillOpacity="0.12" />
             </g>
 
-            {/* A tick: the voucher is recognised. */}
+            {/* A tick: the offer is recognised. */}
             <g transform="translate(133 110)">
                 <circle cx="14" cy="14" r="14" fill={coral} />
                 <path d="M8 14.5l4 4L20 10" stroke="#FFFFFF" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" fill="none" />
