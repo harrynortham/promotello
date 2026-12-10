@@ -49,6 +49,47 @@ const STATUS = {
     expired: "Ended",
 } as const;
 
+// One offer, as its own row. The home draws these in a grid beside
+// stamp cards (227), so the row is separable from the list.
+export function OfferItem({ item }: { item: StatusedVoucher }) {
+    const { voucher, status } = item;
+    const place = voucher.business;
+    const spent = status === "used" || status === "expired";
+
+    return (
+        <li>
+            <OfferCard
+                use="list"
+                state={status === "used" ? "used" : status === "expired" ? "ended" : "grabbed"}
+                colour={place?.accent}
+                place={{
+                    name: place?.name ?? "Promotello",
+                    initials: initialsOf(place?.name ?? "Promotello"),
+                    href: place?.handle ? `/@${place.handle}` : undefined,
+                }}
+                headline={voucher.offer?.title ?? "Your offer"}
+                line={lineFor(item)}
+                status={STATUS[status]}
+                // The one thing a ready offer asks for. Spent ones
+                // keep the card's own line and no button, which is
+                // what 214 draws.
+                action={
+                    spent ? undefined : (
+                        <Button
+                            variant="ink"
+                            render={<Link href={`/dashboard/offers/${voucher.id}`} />}
+                            nativeButton={false}
+                            block
+                        >
+                            Show it when you pay
+                        </Button>
+                    )
+                }
+            />
+        </li>
+    );
+}
+
 export function OfferList({ items, label }: { items: StatusedVoucher[]; label?: string }) {
     return (
         <ul
@@ -57,44 +98,9 @@ export function OfferList({ items, label }: { items: StatusedVoucher[]; label?: 
             // to the top of its row (220).
             className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-3 lg:items-start lg:gap-6"
         >
-            {items.map((item) => {
-                const { voucher, status } = item;
-                const place = voucher.business;
-                const spent = status === "used" || status === "expired";
-
-                return (
-                    <li key={voucher.id}>
-                        <OfferCard
-                            use="list"
-                            state={status === "used" ? "used" : status === "expired" ? "ended" : "grabbed"}
-                            colour={place?.accent}
-                            place={{
-                                name: place?.name ?? "Promotello",
-                                initials: initialsOf(place?.name ?? "Promotello"),
-                                href: place?.handle ? `/@${place.handle}` : undefined,
-                            }}
-                            headline={voucher.offer?.title ?? "Your offer"}
-                            line={lineFor(item)}
-                            status={STATUS[status]}
-                            // The one thing a ready offer asks for.
-                            // Spent ones keep the card's own line and
-                            // no button, which is what 214 draws.
-                            action={
-                                spent ? undefined : (
-                                    <Button
-                                        variant="ink"
-                                        render={<Link href={`/dashboard/offers/${voucher.id}`} />}
-                                        nativeButton={false}
-                                        block
-                                    >
-                                        Show it when you pay
-                                    </Button>
-                                )
-                            }
-                        />
-                    </li>
-                );
-            })}
+            {items.map((item) => (
+                <OfferItem key={item.voucher.id} item={item} />
+            ))}
         </ul>
     );
 }

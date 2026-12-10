@@ -2,39 +2,52 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
+import { PlaceNews, PlaceRowBox, type PlaceRow } from "@/components/place-row";
+import { StampCardCardsLive } from "@/components/stamp-cards-live";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getLiveOffers } from "@/lib/listings";
-import { getVisitorContext } from "@/lib/visitor";
+import { bioAccent } from "@/lib/bio-sections";
+import { holdsNothing, homeGreeting, homeSummary } from "@/lib/customer-home";
+import { placeNews, type PlaceOffer } from "@/lib/place-news";
+import { stillRunning } from "@/lib/offers";
 import { createClient } from "@/utils/supabase/server";
 
-import { byNextReward, getStampCards } from "./stamp-cards/cards";
-import { StampCard } from "@/components/stamp-card";
-import {
-    FollowRow,
-    Greeting,
-    NothingYet,
-    ReviewPrompt,
-    RewardReady,
-    SectionHead,
-} from "./home-parts";
-import { holdsNothing, homeGreeting, homeSummary } from "@/lib/customer-home";
+import { Greeting, ReviewPrompt, SectionHead } from "./home-parts";
 import { NothingYetHome } from "./nothing-yet-home";
-import { OfferList } from "./offers/offer-list";
+import { OfferItem } from "./offers/offer-list";
 import { groupVouchers } from "./offers/voucher-status";
 import { getWallet } from "./offers/wallet";
+import { CardTile } from "./stamp-cards/card-parts";
+import { byLatestStamp, getStampCards, type CustomerStampCardCard } from "./stamp-cards/cards";
+
+// The customer's home (227 phone, 228 desktop).
+//
+// Three sections, each a heading, a link to its full page and at most
+// three things. A section with nothing in it is not drawn at all --
+// no heading, no link, no dashed box saying what is missing, which is
+// what 75 and 81 did three times over.
+
+// Three on this page; the rest are behind the section's link.
+const ON_THIS_PAGE = 3;
 
 function LoadingState() {
     return (
-        <div>
-            <div className="mx-auto max-w-[1120px]">
-                <Skeleton className="h-10 w-64 rounded-lg" />
-                <div className="mt-8 grid gap-5 sm:grid-cols-3">
-                    {[1, 2, 3].map((item) => (
-                        <Skeleton key={item} className="h-28 rounded-xl" />
-                    ))}
+        <div role="status" aria-label="Loading your home" className="flex flex-col gap-[18px]">
+            <Skeleton className="h-16 w-72 rounded-xl" />
+
+            {/* The shape under it: a heading and a row of cards, twice
+                (DASHBOARD-PAGES.md -- the skeleton is part of the
+                page). */}
+            {[1, 2].map((section) => (
+                <div key={section} className="flex flex-col gap-3 lg:gap-6">
+                    <Skeleton className="h-8 w-48 rounded-lg" />
+
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
+                        {[1, 2, 3].map((card) => (
+                            <Skeleton key={card} className="h-[300px] rounded-[26px]" />
+                        ))}
+                    </div>
                 </div>
-                <Skeleton className="mt-10 h-64 rounded-xl" />
-            </div>
+            ))}
         </div>
     );
 }
@@ -57,12 +70,122 @@ function visitedLabel(happenedAt: string) {
     return `${days} days ago`;
 }
 
-type FollowedPlace = {
+type FollowRow = {
     business_id: string;
-    businesses: { slug: string | null; name: string } | null;
+    businesses: {
+        id: string;
+        name: string;
+        logo_url: string | null;
+        bio_accent: string | null;
+        business_handles: { handle: string; is_current: boolean }[] | null;
+        business_locations: { region: string | null; city: string | null }[] | null;
+    } | null;
 };
 
-async function CustomerDashboardContent() {
+type OfferRow = {
+    id: string;
+    business_id: string;
+    discount: string | null;
+    title: string | null;
+    created_at: string;
+    expires_at: string | null;
+};
+
+// One row a place, in the order the Places page has them, each with
+// one line of what is latest there.
+async function placesYouFollow(userId: string, today: string) {
+    const supabase = await createClient();
+
+    const [{ data: rows }, { data: held }] = await Promise.all([
+        supabase
+            .from("business_followers")
+            .select(
+                `business_id,
+                 businesses (
+                    id, name, logo_url, bio_accent,
+                    business_handles ( handle, is_current ),
+                    business_locations ( region, city )
+                 )`,
+            )
+            .eq("user_id", userId),
+        supabase.from("offer_redemptions").select("offer_id, offers ( business_id )").eq("user_id", userId),
+    ]);
+
+    const followed = ((rows ?? []) as unknown as FollowRow[]).filter((row) => row.businesses);
+
+    if (followed.length === 0) return [];
+
+    const ids = followed.map((row) => row.businesses!.id);
+
+    // Every approved offer these places have, live or finished: which
+    // of the two it is decides what the line says.
+    const { data: offerRows } = await supabase
+        .from("offers")
+        .select("id, business_id, discount, title, created_at, expires_at")
+        .eq("approval_status", "approved")
+        .is("plan_paused_at", null)
+        .in("business_id", ids)
+        .order("created_at", { ascending: false });
+
+    const { data: live } = await supabase
+        .from("offers")
+        .select("id")
+        .eq("approval_status", "approved")
+        .is("plan_paused_at", null)
+        .or(stillRunning(today))
+        .in("business_id", ids);
+
+    const running = new Set(((live ?? []) as { id: string }[]).map((row) => row.id));
+
+    const grabbedFrom = new Set(
+        ((held ?? []) as unknown as { offers: { business_id: string } | null }[])
+            .map((row) => row.offers?.business_id)
+            .filter(Boolean) as string[],
+    );
+
+    const said = (row: OfferRow): PlaceOffer => ({
+        headline: row.discount ?? row.title ?? "An offer",
+        endsAt: row.expires_at,
+        startedAt: row.created_at,
+        expiresAt: row.expires_at,
+    });
+
+    const offers = (offerRows ?? []) as OfferRow[];
+
+    return followed
+        .map((row) => {
+            const place = row.businesses!;
+            const where = place.business_locations?.[0];
+            const theirs = offers.filter((offer) => offer.business_id === place.id);
+
+            // Newest first already, so the first match of each is the
+            // one to speak about.
+            const liveOne = theirs.find((offer) => running.has(offer.id)) ?? null;
+            const endedOne = theirs.find((offer) => !running.has(offer.id)) ?? null;
+
+            const news = placeNews(
+                { live: liveOne ? said(liveOne) : null, ended: endedOne ? said(endedOne) : null },
+                new Date(),
+            );
+
+            const place_: PlaceRow = {
+                businessId: row.business_id,
+                name: place.name,
+                handle: place.business_handles?.find((one) => one.is_current)?.handle ?? null,
+                area: where?.region ?? where?.city ?? null,
+                logoUrl: place.logo_url,
+                accent: bioAccent(place.bio_accent),
+                // The same rule the Places page uses: a live offer
+                // they have not taken.
+                newOffer: Boolean(liveOne) && !grabbedFrom.has(place.id),
+            };
+
+            return { place: place_, news };
+        })
+        .sort((a, b) => a.place.name.localeCompare(b.place.name));
+}
+
+async function CustomerHome() {
     await connection();
 
     const supabase = await createClient();
@@ -75,15 +198,13 @@ async function CustomerDashboardContent() {
         redirect("/login");
     }
 
-    // Suggestions come from the city they're browsing, like the home page.
-    const visitor = await getVisitorContext();
+    const today = new Date().toISOString().slice(0, 10);
 
-    const [{ vouchers }, stampCards, liveOffers] = await Promise.all([
+    const [{ vouchers }, stampCards, places] = await Promise.all([
         getWallet(user.id),
         getStampCards(user.id),
-        getLiveOffers(visitor.city?.id),
+        placesYouFollow(user.id, today),
     ]);
-
 
     const { ready } = groupVouchers(vouchers);
 
@@ -91,203 +212,144 @@ async function CustomerDashboardContent() {
         (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.split(" ")[0]) ||
         null;
 
-    // What they can use, not what they have had: a count of spent
-    // vouchers and finished cards is history, and this is the top of
-    // the page somebody opens at a counter.
-
-    const rewardReady = stampCards.filter((card) => card.rewardReady && !card.finished);
-    const [first, ...alsoReady] = rewardReady;
-    const cards = stampCards.filter((card) => !card.finished).sort(byNextReward).slice(0, 2);
-    const grabbed = ready.slice(0, 2);
-
-    const { data: reviewPrompts } = await supabase.rpc("review_prompts_for_current_user");
-    const prompts = (reviewPrompts ?? []) as ReviewPromptRow[];
-
-    const { data: followRows } = await supabase
-        .from("business_followers")
-        .select("business_id, businesses ( slug, name )")
-        .eq("user_id", user.id)
-        .limit(6);
-
-    const followed = ((followRows ?? []) as unknown as FollowedPlace[]).filter(
-        (row) => row.businesses,
-    );
-
-    const follows = followed.map((row) => {
-        const place = row.businesses!;
-        const offer = liveOffers.find((one) => one.business?.slug === place.slug);
-
-        return {
-            id: row.business_id,
-            title: offer ? `${place.name} dropped an offer` : place.name,
-            detail: offer ? offer.title : "Nothing new this week",
-            href: offer && place.slug ? `/@${place.slug}` : null,
-        };
-    });
-
     const greeting = homeGreeting(new Date(), firstName);
-    const summary = homeSummary(rewardReady.length, ready.length);
 
     // Somebody who holds nothing at all gets the page that says how
-    // it fills up (216, 217) instead of three empty boxes. Every
-    // voucher counts, whatever state it is in: an offer that expired
-    // last month still means they have been round the loop once.
+    // it fills up (216, 217) instead of a greeting over empty space.
+    // Every voucher counts, whatever state it is in: an offer that
+    // expired last month still means they have been round the loop.
     if (
         holdsNothing({
             stampCards: stampCards.length,
             offers: vouchers.length,
-            follows: followed.length,
+            follows: places.length,
         })
     ) {
         return <NothingYetHome greeting={greeting} />;
     }
 
-    // Mockups 75 and 81 order these differently, and both orders are
-    // deliberate. A phone leads with the reward and the cards, which
-    // are what somebody opens this at a counter for; a desktop puts
-    // the reward and the offers down the left and the cards beside
-    // them, because there is room for both at once.
-    const rewardPanel = first ? (
-        <RewardReady
-            reward={first.reward}
-            placeName={first.business?.name ?? "Your card"}
-            href={`/dashboard/stamp-cards#${first.programId}`}
-            alsoReady={alsoReady.length}
-        />
-    ) : null;
+    const live = stampCards.filter((card) => !card.finished);
 
-    const offers = (
-        <>
-            <SectionHead
-                title="Offers you&rsquo;ve grabbed"
-                seeAll={grabbed.length > 0 ? "See all" : undefined}
-                seeAllHref="/dashboard/offers"
-            />
+    // Cards first, then offers, in the order each full page has them.
+    const rewardReady = live.filter((card) => card.rewardReady).sort(byLatestStamp);
+    const onTheGo = live.filter((card) => !card.rewardReady).sort(byLatestStamp);
 
-            {grabbed.length > 0 ? (
-                /* The same card the offers pages draw. This drew its
-                   own -- an ink box with a lime pill -- which was the
-                   last place on the customer's side still doing
-                   that. */
-                <OfferList items={grabbed} label="Offers you've grabbed" />
-            ) : (
-                <NothingYet
-                    line="Nothing grabbed yet. Find an offer and it waits here until you use it."
-                    action="Find offers"
-                    href="/offers"
-                />
-            )}
-        </>
-    );
+    const { data: reviewPrompts } = await supabase.rpc("review_prompts_for_current_user");
+    const prompts = (reviewPrompts ?? []) as ReviewPromptRow[];
 
-    const yourCards = (
-        <>
-            <SectionHead
-                title="Your stamp cards"
-                seeAll={cards.length > 0 ? `See all ${stampCards.filter((card) => !card.finished).length}` : undefined}
-                seeAllHref="/dashboard/stamp-cards"
-            />
-
-            {cards.length > 0 ? (
-                <div className="flex flex-col gap-3.5">
-                    {/* The card itself, which is what 81 draws -- the
-                        same component the customer opens, not a row
-                        standing in for it. */}
-                    {cards.map((card) => (
-                        <StampCard
-                            key={card.id}
-                            businessName={card.business?.name ?? "Your card"}
-                            logoUrl={card.business?.logo_url ?? null}
-                            stampsRequired={card.stampsRequired}
-                            reward={card.reward}
-                            stamps={card.stamps}
-                            colour={card.cardColour}
-                            header={card.cardHeader}
-                            accent={card.cardAccent}
-                            stampIcon={card.stampIcon}
-                            qr={false}
-                            href={`/dashboard/stamp-cards#${card.programId}`}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <NothingYet
-                    line="No stamp cards yet. Join one at a place you go to and it collects itself."
-                    action="Find places"
-                    href="/explore"
-                />
-            )}
-        </>
-    );
+    const readyToUse = [
+        ...rewardReady.map((card) => ({ kind: "card" as const, card })),
+        ...ready.map((item) => ({ kind: "offer" as const, item })),
+    ].slice(0, ON_THIS_PAGE);
 
     return (
         <>
-            <Greeting greeting={greeting} summary={summary} />
+            {/* The cards here are drawn by the server, so a stamp
+                landing at a counter moves nothing until it is asked
+                again -- the same reason the stamp cards list says
+                everyChange. */}
+            <StampCardCardsLive userId={user.id} everyChange />
 
-            <div className="flex flex-col gap-[18px] lg:flex-row lg:items-start lg:gap-6">
-                <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-                    {rewardPanel}
+            <Greeting greeting={greeting} summary={homeSummary(rewardReady.length, ready.length)} />
 
-                    {/* A phone shows the cards next, a desktop keeps
-                        them in the column beside this one. */}
-                    <div className="contents lg:hidden">{yourCards}</div>
+            {readyToUse.length > 0 && (
+                <section className="flex flex-col gap-3 lg:gap-6">
+                    <SectionHead title="Ready to use" seeAll="All your offers" href="/dashboard/offers" />
 
-                    {offers}
-                </div>
+                    <Grid label="Ready to use">
+                        {readyToUse.map((thing) =>
+                            thing.kind === "card" ? (
+                                <CardTile key={thing.card.id} card={thing.card} />
+                            ) : (
+                                <OfferItem key={thing.item.voucher.id} item={thing.item} />
+                            ),
+                        )}
+                    </Grid>
+                </section>
+            )}
 
-                <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-                    <div className="hidden lg:contents">{yourCards}</div>
+            {onTheGo.length > 0 && (
+                <section className="flex flex-col gap-3 lg:gap-6">
+                    <SectionHead
+                        title="Stamp cards on the go"
+                        seeAll="All your stamp cards"
+                        href="/dashboard/stamp-cards"
+                    />
 
-                    <SectionHead title="New from places you follow" />
+                    <Grid label="Stamp cards on the go">
+                        {onTheGo.slice(0, ON_THIS_PAGE).map((card: CustomerStampCardCard) => (
+                            <CardTile key={card.id} card={card} />
+                        ))}
+                    </Grid>
+                </section>
+            )}
 
-                    {follows.length > 0 ? (
-                        <ul className="m-0 flex list-none flex-col p-0">
-                            {follows.map((row) => (
-                                <FollowRow
-                                    key={row.id}
-                                    title={row.title}
-                                    detail={row.detail}
-                                    href={row.href}
-                                />
-                            ))}
-                        </ul>
-                    ) : (
-                        <NothingYet
-                            line="You don&rsquo;t follow anywhere yet. Follow a place and its new offers land here."
-                            action="Find places"
-                            href="/explore"
-                        />
-                    )}
-                    {prompts.length > 0 && (
-                        <>
-                            <SectionHead title="How was your visit?" />
+            {places.length > 0 && (
+                <section className="flex flex-col gap-3 lg:gap-6">
+                    <SectionHead
+                        title="From places you follow"
+                        seeAll="All your places"
+                        href="/dashboard/places"
+                    />
 
-                            <ul
-                                aria-label="Review your recent visits"
-                                className="m-0 flex list-none flex-col gap-3 p-0"
-                            >
-                                {prompts.map((prompt) => (
-                                    <ReviewPrompt
-                                        key={prompt.business_id}
-                                        businessName={prompt.business_name}
-                                        source={prompt.source}
-                                        visited={visitedLabel(prompt.happened_at)}
-                                        href={`/review/${prompt.business_id}?source=${prompt.source}`}
-                                    />
-                                ))}
-                            </ul>
-                        </>
-                    )}
-                </div>
-            </div>
+                    <Grid label="From places you follow">
+                        {places.slice(0, ON_THIS_PAGE).map(({ place, news }) => (
+                            <PlaceRowBox
+                                key={place.businessId}
+                                place={place}
+                                // No line at all for a place that has
+                                // never had an offer: there is nothing
+                                // true to put there (lib/place-news.ts).
+                                foot={news ? <PlaceNews>{news}</PlaceNews> : undefined}
+                            />
+                        ))}
+                    </Grid>
+                </section>
+            )}
+
+            {prompts.length > 0 && (
+                <section className="flex flex-col gap-3 lg:gap-6">
+                    <h2 className="m-0 mt-1.5 font-heading text-[22px] font-extrabold tracking-[-0.5px] lg:mt-2.5 lg:text-[28px]">
+                        How was your visit?
+                    </h2>
+
+                    <ul
+                        aria-label="Review your recent visits"
+                        className="m-0 flex list-none flex-col gap-3 p-0"
+                    >
+                        {prompts.map((prompt) => (
+                            <ReviewPrompt
+                                key={prompt.business_id}
+                                businessName={prompt.business_name}
+                                source={prompt.source}
+                                visited={visitedLabel(prompt.happened_at)}
+                                href={`/review/${prompt.business_id}?source=${prompt.source}`}
+                            />
+                        ))}
+                    </ul>
+                </section>
+            )}
         </>
     );
 }
 
+// One a row on a phone, three on a desktop, each aligned to the top
+// of its row -- the same grid as 220 to 222.
+function Grid({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <ul
+            aria-label={label}
+            className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-3 lg:items-start lg:gap-6"
+        >
+            {children}
+        </ul>
+    );
+}
 
 export default function CustomerDashboardPage() {
     return (
-        <div className="flex flex-col gap-[18px] py-6">
+        // The customer's lists share one column on a desktop (228).
+        <div className="flex max-w-[1120px] flex-col gap-[18px] py-6">
             {/* No suggestion bar here. The birthday nudge was the
                 first thing a brand-new customer met, above a greeting
                 that had not said hello yet, and the first thing
@@ -296,7 +358,7 @@ export default function CustomerDashboardPage() {
                 announcements.tsx and lib/announcements.ts are still
                 here, waiting for it. */}
             <Suspense fallback={<LoadingState />}>
-                <CustomerDashboardContent />
+                <CustomerHome />
             </Suspense>
         </div>
     );

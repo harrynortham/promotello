@@ -34,24 +34,23 @@ function spell(n: number) {
 }
 
 // The line under the greeting. It counts the two things a person came
-// to do something about, and says so in words, which is what the
-// mockup does: "One reward ready and two offers to use."
+// to do something about, and says so in words. 227 puts "ready to
+// use" once, at the end, over both: "One reward and two offers ready
+// to use." It read "One reward ready and two offers to use." until
+// 227 was drawn.
 export function homeSummary(rewardsReady: number, offersToUse: number) {
-    const rewards =
-        rewardsReady === 1 ? "one reward ready" : `${spell(rewardsReady)} rewards ready`;
-    const offers = offersToUse === 1 ? "one offer to use" : `${spell(offersToUse)} offers to use`;
-
     if (rewardsReady === 0 && offersToUse === 0) {
         return "Nothing waiting just now.";
     }
 
-    const parts = [rewardsReady > 0 ? rewards : null, offersToUse > 0 ? offers : null].filter(
-        Boolean,
-    );
+    const rewards = rewardsReady === 1 ? "one reward" : `${spell(rewardsReady)} rewards`;
+    const offers = offersToUse === 1 ? "one offer" : `${spell(offersToUse)} offers`;
 
-    const line = parts.join(" and ");
+    const line = [rewardsReady > 0 ? rewards : null, offersToUse > 0 ? offers : null]
+        .filter(Boolean)
+        .join(" and ");
 
-    return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+    return `${line.charAt(0).toUpperCase()}${line.slice(1)} ready to use.`;
 }
 
 // The line under "Stamp cards" (mockup 76): how many are on the go,
