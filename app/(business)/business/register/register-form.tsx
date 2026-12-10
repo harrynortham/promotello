@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+
+import { WORDMARK_ON_CREAM } from "@/lib/brand";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -57,7 +59,7 @@ export function BusinessRegisterForm({ preview = null }: { preview?: ClaimPrevie
                             className="inline-flex"
                         >
                             <Image
-                                src="/brand/promotello-horizontal-primary.svg"
+                                src={WORDMARK_ON_CREAM}
                                 alt="Promotello"
                                 width={180}
                                 height={48}

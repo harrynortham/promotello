@@ -36,23 +36,21 @@ export const BRAND_PANEL = "#24221F";
 export const BRAND_TILE_LINE = "#D8D2C4";
 export const BRAND_SMALL_PRINT = "#5C574E";
 
-// The wordmark, as a file rather than as type. Every header, footer
-// and signed-out page draws one of these two: paper letters with the
-// lime dot on ink, and all ink on cream.
+// The wordmark, as a file rather than as type: the horizontal mark,
+// white on ink and primary on cream. These are the two files the
+// register and sign-up pages have always drawn, and now every header,
+// footer and signed-out page draws them too.
 //
-// The dot is lime only on ink. Lime on cream is 1.26:1 -- the same
-// reading that keeps the accent a fill rather than text on a light
-// background -- and it came out as a faint ring beside solid black
-// letters. The mockups draw it this way too: 103 wordmarks on ink
-// with a lime dot, and the two on a light surface entirely in ink.
+// The dot stays lime on cream. It is the quietest thing on the page
+// at that size -- lime on cream is 1.26:1 -- and an ink dot was tried
+// here and taken back out: the mark is the mark, and one page wearing
+// a different one is the inconsistency, not the contrast.
 //
 // Named here so there is one answer to "which file is the logo". The
 // headers drew it as type with a span for the dot, which is the only
 // place on the site where the logo was not the logo -- it tracked the
 // font rather than the mark, so a change to either left the two
 // saying different things.
-export const WORDMARK_ON_INK = "/brand/restyle/svg/promotello-wordmark-dark.svg";
-export const WORDMARK_ON_CREAM = "/brand/restyle/svg/promotello-wordmark-ink.svg";
+export const WORDMARK_ON_INK = "/brand/promotello-horizontal-white.svg";
+export const WORDMARK_ON_CREAM = "/brand/promotello-horizontal-primary.svg";
 
-// The drawing is 1112.6 by 217.8, so a width gives the height.
-export const WORDMARK_RATIO = 1112.6 / 217.8;
