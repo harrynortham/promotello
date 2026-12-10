@@ -157,7 +157,7 @@ async function FollowView({ params }: PageProps) {
                     variant="outline"
                     className="w-full"
                 >
-                    My vouchers and cards
+                    My offers and cards
                 </Button>
             </div>
 

@@ -39,10 +39,13 @@ test("the email carries the voucher, not directions to it", () => {
     assert.match(html, /alt="QR code for your voucher"/);
 
     // It used to send people somewhere else to find their own voucher.
-    assert.doesNotMatch(html, /Show the QR code in My vouchers/);
+    assert.doesNotMatch(html, /Show the QR code in (My vouchers|Offers)/);
 
-    // And the button opens this voucher rather than the pile of them.
-    assert.match(html, /Open this voucher/);
+    // And the button opens this offer rather than the pile of them.
+    // "voucher" is what the database calls the row; a customer reads
+    // "offer" (docs/VOICE.md).
+    assert.match(html, /Open this offer/);
+    assert.doesNotMatch(html, />Open this voucher</);
     assert.match(html, /\/dashboard\/offers\/964afc4c-4470-4abe-83be-669f023fe75e/);
     assert.doesNotMatch(html, /\/dashboard\/offers"/);
 });

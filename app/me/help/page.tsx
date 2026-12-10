@@ -58,18 +58,18 @@ const guides: HelpGuide[] = [
     },
     {
         id: "claim-an-offer",
-        category: "Claims & vouchers",
-        title: "Claim an offer",
-        description: "Get a redemption code for an available offer.",
+        category: "Grabbing offers",
+        title: "Grab an offer",
+        description: "Get the code for an offer that is on.",
         steps: [
             "Open the offer and read what you get.",
             "Check when you can use it, when it ends, and any conditions.",
             "Sign in, or create an account if you haven't got one.",
-            "Choose Get this deal. Your voucher appears straight away.",
+            "Choose Grab it. The offer is yours straight away.",
             "Have it ready on your phone when you visit.",
         ],
         note:
-            "Claiming isn't booking. If the offer says to book a table or an appointment, do that too.",
+            "Grabbing it isn't booking. If the offer says to book a table or an appointment, do that too.",
         link: {
             label: "Browse offers",
             href: "/offers",
@@ -77,48 +77,48 @@ const guides: HelpGuide[] = [
     },
     {
         id: "find-your-code",
-        category: "Claims & vouchers",
-        title: "Find a code you’ve already claimed",
-        description: "Access your claimed offers from your dashboard.",
+        category: "Grabbing offers",
+        title: "Find a code you’ve already got",
+        description: "Find the offers you have grabbed.",
         steps: [
-            "Sign in with the account you used to claim it.",
-            "Open My vouchers in your dashboard.",
+            "Sign in with the account you used to grab it.",
+            "Open Offers in your dashboard.",
             "Find the offer and open it to show its QR code and short code.",
         ],
         note:
-            "No confirmation email? Check My vouchers before claiming again — the voucher is there even when the email isn't.",
+            "No confirmation email? Check Offers before grabbing it again — it is there even when the email isn't.",
         link: {
-            label: "Open my vouchers",
+            label: "Open my offers",
             href: "/dashboard/offers",
         },
     },
     {
         id: "use-your-code",
-        category: "Claims & vouchers",
+        category: "Grabbing offers",
         title: "Use your offer at the business",
         description: "Know what to do when you arrive.",
         steps: [
             "Check the offer hasn't ended and applies to the visit you're making.",
             "Follow anything it says about booking or times.",
-            "Show the voucher on your phone to a member of staff.",
+            "Show the offer on your phone to a member of staff.",
             "They scan it and mark it used as they give you the deal.",
         ],
         note:
-            "Claimed means the voucher is yours. Used means the business has given you the deal.",
+            "Grabbed means the offer is yours. Used means the business has given you the deal.",
     },
     {
         id: "code-problem",
-        category: "Claims & vouchers",
-        title: "Get help with a redemption",
+        category: "Grabbing offers",
+        title: "Get help with an offer that won’t work",
         description: "What to check if your code won't work.",
         steps: [
             "Check the offer hasn't ended, and that you're inside any days or times it sets.",
-            "Check whether the voucher is already marked as used.",
+            "Check whether the offer is already marked as used.",
             "Ask the business to look the code up on their side.",
             "Still stuck? Contact us with the business name, the offer and what happened.",
         ],
         note:
-            "If a voucher was marked used by mistake, ask the business or contact us. Making a second account to claim again isn't the way round it.",
+            "If an offer was marked used by mistake, ask the business or contact us. Making a second account to grab it again isn't the way round it.",
         link: {
             label: "Contact support",
             href: "/contact",
@@ -247,7 +247,7 @@ const guides: HelpGuide[] = [
         id: "notifications",
         category: "Privacy & preferences",
         title: "See what has happened",
-        description: "Your offers, vouchers and the places you follow.",
+        description: "Your offers, stamp cards and the places you follow.",
         steps: [
             "Open the account menu in the header. A dot on your photo means something is unread.",
             "Choose Notifications.",
