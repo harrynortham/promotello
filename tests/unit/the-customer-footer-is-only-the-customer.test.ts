@@ -91,11 +91,23 @@ test("the customer area's version has no business line at all", () => {
 
 test("the links go where the routes actually are", () => {
     // 209 draws Terms at /terms and Privacy at /privacy, which have
-    // never existed in this app -- they are under /legal. And /help is
-    // the business half of the help pages.
+    // never existed in this app -- they are under /legal. Help and
+    // How it works are the customer's own, under /me: /help and
+    // /how-it-works are the business half.
     assert.ok(code.includes('href: "/legal/terms"'));
     assert.ok(code.includes('href: "/legal/privacy"'));
-    assert.ok(code.includes('href: "/help/shoppers"'));
+    assert.ok(code.includes('href: "/me/help"'));
     assert.ok(!code.includes('href: "/terms"'), "/terms is a 404");
     assert.ok(!code.includes('href: "/privacy"'), "/privacy is a 404");
+});
+
+// Every link in it lands inside the customer's own half of the site.
+// Help and Contact used to go to the marketing pages, which put the
+// business header and footer around somebody writing in about a stamp
+// card.
+test("help and contact are the customer's own, not the business ones", () => {
+    assert.ok(code.includes('href: "/me/help"'));
+    assert.ok(code.includes('href: "/me/contact"'));
+    assert.ok(!code.includes('href: "/contact"'), "/contact is the business one");
+    assert.ok(!code.includes('href: "/help"'), "/help is the business one");
 });

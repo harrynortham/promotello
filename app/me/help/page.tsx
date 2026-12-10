@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import HelpCentre, {
     type HelpGuide,
 } from "@/components/help-centre";
+import { CustomerFooter } from "@/components/site/customer-footer";
+import { CustomerHeader } from "@/components/site/customer-header";
 
+// Customer help, under /me with the customer's own header and footer.
+//
+// It was at /help/shoppers, inside the marketing group, which gave
+// somebody reading about their own stamp card a header full of
+// Pricing and Features. The guides are unchanged; only what is
+// around them is. /help/shoppers redirects here
+// (lib/marketing-moves.ts), because it has been a public address.
 export const metadata: Metadata = {
-    title: "Help Centre",
+    title: "Help with your offers and stamp cards",
     description:
-        "Help with finding offers, claiming offers, using redemption codes and managing your Promotello account.",
+        "Help with finding offers, grabbing offers, using codes and managing your Promotello account.",
+    alternates: { canonical: "/me/help" },
 };
 
 const guides: HelpGuide[] = [
@@ -288,15 +299,25 @@ const guides: HelpGuide[] = [
 
 export default function CustomerHelpPage() {
     return (
-        <HelpCentre
-            audience="Customer help centre"
-            title="Stuck? Start here."
-            description="Short guides for offers, codes and your stamp cards."
-            searchPlaceholder="Search claims, sign-in codes, profile photos…"
-            guides={guides}
-            contactHref="/contact"
-            alternateHref="/help"
-            alternateLabel="Looking for business support?"
-        />
+        <div className="flex min-h-dvh flex-col bg-brand-ink">
+            <Suspense fallback={<div className="h-16 bg-brand-ink lg:h-[76px]" />}>
+                <CustomerHeader />
+            </Suspense>
+
+            <div className="flex-1">
+                <HelpCentre
+                    audience="Customer help centre"
+                    title="Stuck? Start here."
+                    description="Short guides for offers, codes and your stamp cards."
+                    searchPlaceholder="Search claims, sign-in codes, profile photos…"
+                    guides={guides}
+                    contactHref="/me/contact"
+                />
+            </div>
+
+            <Suspense fallback={null}>
+                <CustomerFooter variant="public" />
+            </Suspense>
+        </div>
     );
 }

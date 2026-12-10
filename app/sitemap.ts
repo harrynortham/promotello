@@ -46,6 +46,7 @@ const staticPaths = [
     // goes to. Signed in it says the same things with a different
     // button, and a crawler is never signed in.
     "/me",
+    "/me/how-it-works",
     "/how-it-works",
     "/features",
     "/pricing",
@@ -55,7 +56,8 @@ const staticPaths = [
     "/about",
     "/contact",
     "/help",
-    "/help/shoppers",
+    "/me/help",
+    "/me/contact",
     "/legal/terms",
     "/legal/privacy",
     "/legal/cookies",

@@ -615,8 +615,6 @@ export default function BusinessHelpPage() {
             searchPlaceholder="Search the help centre"
             guides={guides}
             contactHref="/contact"
-            alternateHref="/help/shoppers"
-            alternateLabel="Looking for customer support?"
             gettingStartedHref="/getting-started"
         />
     );

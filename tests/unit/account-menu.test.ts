@@ -190,8 +190,9 @@ test("everybody can reach their account, their help and what is new", () => {
 
         assert.equal(hrefOf(menu, "Your account"), "/account");
         // The customer's help, not /help, which opens the business
-        // side's articles first.
-        assert.equal(hrefOf(menu, "Help"), "/help/shoppers");
+        // side's articles first. It moved under /me so the header and
+        // footer around it stay the customer's.
+        assert.equal(hrefOf(menu, "Help"), "/me/help");
         assert.equal(hrefOf(menu, "What's new"), "/notifications");
 
         // The same five, in the same order, for all five people.

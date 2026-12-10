@@ -34,9 +34,13 @@ const YEAR = new Date().getFullYear();
 // live under /legal, where the real pages are -- 209 draws them at
 // /terms and /privacy, which have never existed.
 const LINKS = [
-    { href: "/how-it-works", label: "How it works" },
-    { href: "/help/shoppers", label: "Help" },
-    { href: "/contact", label: "Contact" },
+    // The customer's own How it works (218, 219), not the business
+    // page of the same name: somebody reading an offer who presses
+    // this wants the thing they are in the middle of explained, not a
+    // pitch for running a place.
+    { href: "/me/how-it-works", label: "How it works" },
+    { href: "/me/help", label: "Help" },
+    { href: "/me/contact", label: "Contact" },
     { href: "/legal/terms", label: "Terms" },
     { href: "/legal/privacy", label: "Privacy" },
 ];

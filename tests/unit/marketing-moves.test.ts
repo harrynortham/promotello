@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 
-import { MARKETING_MOVES } from "@/lib/marketing-moves";
+import { MARKETING_MOVES, MOVED_PAGES } from "@/lib/marketing-moves";
 
 // The old addresses are in outreach emails, a posted letter, printed
 // posters and whatever anybody has bookmarked. A redirect that points
@@ -62,5 +62,24 @@ test("nothing that stayed under /business is redirected away", () => {
         ]) {
             assert.notEqual(from, stays, `${stays} must keep working`);
         }
+    }
+});
+
+// The same promise for the pages that moved for their own reasons:
+// the destination is a real page, and the old address is not one.
+test("every other move lands on a page that exists too", () => {
+    for (const [from, to] of MOVED_PAGES) {
+        const page = existsSync(`app${to}/page.tsx`)
+            ? `app${to}/page.tsx`
+            : `app/(marketing)${to}/page.tsx`;
+
+        assert.ok(existsSync(page), `${to} has no page`);
+
+        // And the page it came from is gone, or the redirect never
+        // fires and both addresses answer.
+        assert.ok(
+            !existsSync(`app${from}/page.tsx`) && !existsSync(`app/(marketing)${from}/page.tsx`),
+            `${from} still has a page of its own`,
+        );
     }
 });

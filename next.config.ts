@@ -1,4 +1,4 @@
-import { MARKETING_MOVES } from "./lib/marketing-moves";
+import { MARKETING_MOVES, MOVED_PAGES } from "./lib/marketing-moves";
 
 import type { NextConfig } from "next";
 
@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
       //
       // Next checks redirects before the filesystem, so nothing here
       // depends on the old folders being gone.
-      ...MARKETING_MOVES.map(([from, to]) => ({
+      ...[...MARKETING_MOVES, ...MOVED_PAGES].map(([from, to]) => ({
         source: from,
         destination: to,
         permanent: true,

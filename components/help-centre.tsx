@@ -41,8 +41,12 @@ type HelpCentreProps = {
     searchPlaceholder: string;
     guides: HelpGuide[];
     contactHref: string;
-    alternateHref: string;
-    alternateLabel: string;
+    // The other help centre, when there is a reason to offer it.
+    // Neither one points at the other now: a customer reading about
+    // their stamp card is not shopping for a way to run a place, and
+    // the link was the only thing taking them out of /me.
+    alternateHref?: string;
+    alternateLabel?: string;
     gettingStartedHref?: string;
 };
 
@@ -452,11 +456,16 @@ export default function HelpCentre({
                         </a>
                     </p>
 
-                    <p className="mt-2 text-sm">
-                        <Link href={alternateHref} className="font-medium underline underline-offset-4">
-                            {alternateLabel}
-                        </Link>
-                    </p>
+                    {alternateHref && alternateLabel && (
+                        <p className="mt-2 text-sm">
+                            <Link
+                                href={alternateHref}
+                                className="font-medium underline underline-offset-4"
+                            >
+                                {alternateLabel}
+                            </Link>
+                        </p>
+                    )}
                 </Alert>
                 </div>
             </div>
