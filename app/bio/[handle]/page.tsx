@@ -284,13 +284,18 @@ async function BioContent({ params, searchParams }: PageProps) {
     ] = await Promise.all([
         supabase
             .from("offers")
-            .select("id, slug, title, discount, availability, expires_at")
+            // max_redemptions and the count say whether there is any
+            // left to take (232's "All gone"). Soonest to end first,
+            // which is the order 232 asks for, with the ones that
+            // never end behind them.
+            .select("id, slug, title, discount, availability, expires_at, max_redemptions, redemption_count")
             .eq("business_id", business.id)
             .eq("approval_status", "approved")
             .or(stillRunning(today))
             .is("plan_paused_at", null)
+            .order("expires_at", { ascending: true, nullsFirst: false })
             .order("created_at", { ascending: false })
-            .limit(3),
+            .limit(12),
         supabase
             .from("stamp_card_programs")
             .select("id, stamps_required, reward, stamp_icon")
@@ -390,6 +395,23 @@ async function BioContent({ params, searchParams }: PageProps) {
             .is("finished_at", null)
             .maybeSingle()
         : { data: null };
+    // What this visitor is already holding from this place, so a row
+    // can say "Open it" or "Done" instead of offering it again (232).
+    const { data: grabbed } = viewer && (offers ?? []).length > 0
+        ? await supabase
+            .from("offer_redemptions")
+            .select("offer_id, used_at")
+            .eq("user_id", viewer.id)
+            .in("offer_id", (offers ?? []).map((offer) => offer.id))
+        : { data: null };
+
+    const holding = new Map(
+        ((grabbed ?? []) as { offer_id: string; used_at: string | null }[]).map((row) => [
+            row.offer_id,
+            row.used_at,
+        ]),
+    );
+
     // Shaped once here so Block can stay a plain switch over kinds.
     const page = { ...business, hours: hours ?? [], photos: photos ?? [] };
 
@@ -465,7 +487,16 @@ async function BioContent({ params, searchParams }: PageProps) {
             sections={sections}
             accent={accent}
             now={now}
-            offers={offers ?? []}
+            offers={(offers ?? []).map((offer) => ({
+                ...offer,
+                // "All gone" when a capped offer has run out, and
+                // what this visitor is already holding (232).
+                allGone:
+                    offer.max_redemptions !== null &&
+                    (offer.redemption_count ?? 0) >= offer.max_redemptions,
+                grabbed: holding.has(offer.id),
+                usedAt: holding.get(offer.id) ?? null,
+            }))}
             card={card}
             cardClosedToNewMembers={cardClosedToNewMembers}
             held={held}

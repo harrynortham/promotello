@@ -245,3 +245,79 @@ export const CARD_BODY_PADDING = {
     // The last block of a full offer: the facts, then the links.
     facts: `${held(3.57)} ${held(5.71)} ${held(5.00)}`,
 } as const;
+
+// ---------------------------------------------------------------------------
+// The small row: a third size, for a place's own page
+// ---------------------------------------------------------------------------
+//
+// 230, 231 and 232. The light card from 214 is too big on /@handle:
+// at 492px wide it is about 283px tall, so three offers and a stamp
+// card ran to 1,377px beside a left column a third of that.
+//
+// The same card, said shorter -- words on the left, a stub on the
+// right holding the one button. Not a new card: the same data, the
+// same states, the same place's colour.
+//
+// These are px, not cqw. A row is as wide as its column and is never
+// scaled, so a number measured off 232 is the number on the screen.
+export const CARD_SMALL = {
+    radius: "16px",
+    bodyPadding: "13px 8px 14px 16px",
+    bodyGap: "3px",
+    label: {
+        fontSize: "11px",
+        letterSpacing: "0.9px",
+        // The font's own leading, not the page's 1.5: 232 leaves this
+        // at normal, and inheriting 1.5 made the label 16.5px where it
+        // draws 14 -- which is the whole row 2.5px too tall.
+        lineHeight: "normal",
+    },
+    headline: {
+        fontSize: "19px",
+        lineHeight: 1.08,
+        letterSpacing: "-0.4px",
+    },
+    line: {
+        fontSize: "14px",
+        lineHeight: 1.35,
+    },
+    // The stub: the place's colour while there is something to press,
+    // and the spent cream when there is not.
+    stub: {
+        padding: "12px 14px",
+        gap: "10px",
+    },
+    button: {
+        minHeight: "44px",
+        padding: "0 18px",
+        fontSize: "15px",
+    },
+    // What a stub says when there is nothing to press ("None left").
+    said: {
+        fontSize: "13px",
+        padding: "0 6px",
+    },
+    // The tear, stood up: a strip of body with the dashed line down
+    // its right edge and a bite half outside each end.
+    tear: {
+        width: "10px",
+        inset: "18px",
+        bite: "24px",
+        border: `2px dashed ${CARD_INK}`,
+        opacity: 0.85,
+    },
+    // Five to a row, the last one ringed and saying Free. These sit
+    // on the place's colour rather than on the body, so a filled one
+    // is ink: the stub is already the place's colour, and a stamp in
+    // that colour on that colour is no stamp at all.
+    stamp: {
+        size: "24px",
+        gap: "4px",
+        freeFontSize: "8px",
+        filled: CARD_INK,
+        ring: "rgba(21, 20, 18, 0.35)",
+        freeRing: CARD_INK,
+    },
+    // Used, or all gone: the whole row fades.
+    spentOpacity: 0.6,
+} as const;

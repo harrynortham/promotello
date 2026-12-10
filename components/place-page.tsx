@@ -29,7 +29,7 @@ import { claimPreview } from "@/app/(business)/business/preview/[token]/actions"
 import { ExampleBadge } from "@/components/example-badge";
 import { PageViewTracker } from "@/components/page-view-tracker";
 import { ScannedNote } from "@/components/scanned-note";
-import { OfferCard } from "@/components/cards/offer-card";
+import { PlaceOffers } from "@/components/place-offers";
 import { StampCard } from "@/components/cards/stamp-card";
 import { PlaceCoverPhoto } from "@/components/place-cover";
 import { photoSrc } from "@/lib/business-photos";
@@ -39,7 +39,7 @@ import { FindUsBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
-import { cardFaceLine, cardLine } from "@/lib/stamp-card-state";
+import { cardLine, cardPageLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
@@ -116,6 +116,15 @@ export function rightNow() {
     return Date.now();
 }
 
+// "Used on 14 November." (232).
+function usedOn(when: string) {
+    return new Date(when).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        timeZone: DEFAULT_TIME_ZONE,
+    });
+}
+
 function offerLabel(expires: string | null, now: number) {
     if (!expires) return "On now";
 
@@ -146,6 +155,12 @@ type BioOffer = {
     // For the label on the box: mockup 142 writes "On right now ·
     // ends Sunday", and Sunday has to be the real last day.
     expires_at: string | null;
+    // 232's four states. A capped offer that has run out is shown
+    // and says so rather than disappearing: somebody who scanned a
+    // poster for it is owed the reason.
+    allGone?: boolean;
+    grabbed?: boolean;
+    usedAt?: string | null;
 };
 type BioCard = { id: string; stamps_required: number; reward: string; stamp_icon?: string | null };
 type BioLink = { id: string; label: string; url: string };
@@ -243,33 +258,76 @@ function Block({
                 );
             }
 
-            // Mockup 142: the first live offer is the big colour box,
-            // the rest are the slim one. One thing to look at rather
-            // than four things shouting.
+            // 230 and 232: a row each, under a label in the same
+            // style as Hours and Find us. Three show and the rest
+            // open in place.
             return (
                 <section className="flex flex-col gap-2.5">
-                    {offers.map((offer) => (
-                        <BioTap key={offer.id} businessId={business.id} kind="offers">
-                            <OfferCard
-                                use="place"
-                                colour={accent}
-                                place={{ name: business.name, initials: initialsOf(business.name) }}
-                                status={offerLabel(offer.expires_at, now)}
-                                headline={offer.discount}
-                                line={offer.availability}
-                                action={
-                                    <Button
-                                        render={<Link href={onward(offerPath(offer))} />}
-                                        nativeButton={false}
-                                        variant="ink"
-                                        block
-                                    >
-                                        Grab it
-                                    </Button>
-                                }
-                            />
-                        </BioTap>
-                    ))}
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        {/* What is actually on: an offer with none
+                            left is still shown and still says so, but
+                            counting it here would promise something
+                            the page then takes away. */}
+                        Offers · {offers.filter((offer) => !offer.allGone).length} on now
+                    </span>
+
+                    <BioTap businessId={business.id} kind="offers">
+                        <PlaceOffers
+                            colour={accent}
+                            placeName={business.name}
+                            initials={initialsOf(business.name)}
+                            offers={offers.map((offer) => {
+                                const used = Boolean(offer.usedAt);
+                                const gone = Boolean(offer.allGone) && !offer.grabbed;
+
+                                // What it says it is, and the one
+                                // thing to press (232). An offer that
+                                // has run out says so and offers
+                                // nothing; a used one is a record.
+                                const state = used
+                                    ? ("used" as const)
+                                    : gone
+                                      ? ("ended" as const)
+                                      : offer.grabbed
+                                        ? ("grabbed" as const)
+                                        : ("on" as const);
+
+                                const status = used
+                                    ? "Used"
+                                    : gone
+                                      ? "All gone"
+                                      : offer.grabbed
+                                        ? "Ready to use"
+                                        : offerLabel(offer.expires_at, now);
+
+                                const line = used
+                                    ? `Used on ${usedOn(offer.usedAt!)}.`
+                                    : gone
+                                      ? "There are none left."
+                                      : offer.grabbed
+                                        ? `Show it when you pay. ${offerLabel(offer.expires_at, now)}.`
+                                        : offer.availability;
+
+                                return {
+                                    id: offer.id,
+                                    status,
+                                    headline: offer.discount,
+                                    line,
+                                    state,
+                                    // Nothing to press on a spent
+                                    // one; the card says what became
+                                    // of it (232).
+                                    action:
+                                        used || gone
+                                            ? null
+                                            : {
+                                                  label: offer.grabbed ? "Open it" : "Grab it",
+                                                  href: onward(offerPath(offer)),
+                                              },
+                                };
+                            })}
+                        />
+                    </BioTap>
                 </section>
             );
 
@@ -284,16 +342,22 @@ function Block({
             if (!card) return null;
 
             return (
-                <BioTap businessId={business.id} kind="stamp_card">
-                    <PlaceStampCard
-                        accent={accent}
-                        business={business.name}
-                        card={card}
-                        held={held}
-                        closed={cardClosedToNewMembers}
-                        onward={onward}
-                    />
-                </BioTap>
+                <section className="flex flex-col gap-2.5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1.4px] text-[#4F4A42]">
+                        Stamp card
+                    </span>
+
+                    <BioTap businessId={business.id} kind="stamp_card">
+                            <PlaceStampCard
+                            accent={accent}
+                            business={business.name}
+                            card={card}
+                            held={held}
+                            closed={cardClosedToNewMembers}
+                            onward={onward}
+                        />
+                    </BioTap>
+                </section>
             );
 
         case "links":
@@ -1170,37 +1234,44 @@ function PlaceStampCard({
     const ready = held ? stamps >= card.stamps_required : false;
     const state = held ? (ready ? "full" : "going") : closed ? "closed" : "new";
 
+    // 232 draws two words only: Start my card, or Open my card --
+    // a full card is still opened, and what to do with it is said on
+    // the card's own page.
     const action = closed && !held
         ? null
         : held
-          ? { label: ready ? "Claim it" : "Open my card", href: onward(`/card/${held.id}`) }
+          ? { label: "Open my card", href: onward(`/card/${held.id}`) }
           : { label: "Start my card", href: onward(`/join/${card.id}`) };
 
     // One line in the words somebody would use. "4 more and the next
     // one's on the house" says what is left and what it is for; "6 of
     // 10" alone makes a person do the sums.
+    // 232's three lines. cardPageLine() is already the wording for
+    // two of them -- it was written for a card's own page, where the
+    // reward is said above it, which is true of this row as well.
     const line = !held && closed
         ? "Not taking new members. The people already collecting keep every stamp they have."
-        : held
-          // Not stampCardLine(): that one carries the count, for a
-          // page where it is not otherwise shown. The band's label
-          // says "6 of 10" right above this (214), so the line is
-          // what is left and what it is for.
-          ? cardFaceLine(Math.min(stamps, card.stamps_required), card.stamps_required)
-          : "Collect a stamp every visit. No app to download.";
+        : ready
+          ? "Show it when you pay."
+          : held
+            ? cardPageLine(Math.min(stamps, card.stamps_required), card.stamps_required)
+            : "A stamp every visit. No app to download.";
 
     return (
         <StampCard
+            size="small"
             use="place"
             state={state}
             colour={accent}
             place={{ name: business, initials: initialsOf(business) }}
+            // 232 counts in full on this row -- "0 of 10 stamps" --
+            // because there is no band above it saying so.
             status={
                 ready
                     ? "Reward ready"
                     : closed && !held
                       ? "Closed"
-                      : `${Math.min(stamps, card.stamps_required)} of ${card.stamps_required}`
+                      : `${Math.min(stamps, card.stamps_required)} of ${card.stamps_required} stamps`
             }
             headline={card.reward}
             line={line}
