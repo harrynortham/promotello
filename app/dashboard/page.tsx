@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
-import { CustomerAnnouncements } from "@/components/customer-announcements";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLiveOffers } from "@/lib/listings";
 import { getVisitorContext } from "@/lib/visitor";
@@ -19,7 +18,8 @@ import {
     RewardReady,
     SectionHead,
 } from "./home-parts";
-import { homeGreeting, homeSummary } from "@/lib/customer-home";
+import { holdsNothing, homeGreeting, homeSummary } from "@/lib/customer-home";
+import { NothingYetHome } from "./nothing-yet-home";
 import { groupVouchers } from "./offers/voucher-status";
 import { getWallet } from "./offers/wallet";
 
@@ -127,6 +127,20 @@ async function CustomerDashboardContent() {
 
     const greeting = homeGreeting(new Date(), firstName);
     const summary = homeSummary(rewardReady.length, ready.length);
+
+    // Somebody who holds nothing at all gets the page that says how
+    // it fills up (216, 217) instead of three empty boxes. Every
+    // voucher counts, whatever state it is in: an offer that expired
+    // last month still means they have been round the loop once.
+    if (
+        holdsNothing({
+            stampCards: stampCards.length,
+            offers: vouchers.length,
+            follows: followed.length,
+        })
+    ) {
+        return <NothingYetHome greeting={greeting} />;
+    }
 
     // Mockups 75 and 81 order these differently, and both orders are
     // deliberate. A phone leads with the reward and the cards, which
@@ -280,18 +294,13 @@ async function CustomerDashboardContent() {
 export default function CustomerDashboardPage() {
     return (
         <div className="flex flex-col gap-[18px] py-6">
-            {/* At most one suggestion, and only when there is one worth
-                making. It lives here rather than in the shell: the
-                vouchers page and a stamp card are places somebody is
-                in the middle of something, and a nudge about their
-                birthday is the wrong thing to meet there.
-
-                Its own boundary, so the dashboard doesn't wait on it,
-                and the width of the page under it. */}
-            <Suspense fallback={null}>
-                <CustomerAnnouncements />
-            </Suspense>
-
+            {/* No suggestion bar here. The birthday nudge was the
+                first thing a brand-new customer met, above a greeting
+                that had not said hello yet, and the first thing
+                anybody else met every time they opened the app. It is
+                going somewhere better; components/customer-
+                announcements.tsx and lib/announcements.ts are still
+                here, waiting for it. */}
             <Suspense fallback={<LoadingState />}>
                 <CustomerDashboardContent />
             </Suspense>
