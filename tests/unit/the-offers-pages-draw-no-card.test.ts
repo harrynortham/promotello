@@ -62,7 +62,10 @@ test("the customer home draws the same card as the offers page", () => {
     const home = readFileSync("app/dashboard/page.tsx", "utf8");
     const parts = readFileSync("app/dashboard/home-parts.tsx", "utf8");
 
-    assert.match(home, /OfferList/);
+    // One row at a time rather than the whole list: 227 puts a
+    // reward-ready card and a ready offer in the same grid under
+    // "Ready to use", so the home mixes the two kinds itself.
+    assert.match(home, /OfferItem/);
     assert.doesNotMatch(parts, /GrabbedOffer/, "the hand-drawn one is gone");
 });
 

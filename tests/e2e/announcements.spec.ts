@@ -157,6 +157,10 @@ test("the suggestion is on the dashboard and nowhere else", async ({ browser }) 
 // The shell the suggestion sits in is wider than any of the pages
 // inside it, so a bar filling the shell hung over both edges of the
 // page it was talking about.
+// Rewritten for 227 and 228 on 10 December 2026, while still
+// skipped: when the bar is placed again it will be placed on that
+// page, and a test describing the two-column home 75 and 81 drew
+// would have to be worked out from scratch first.
 test("the suggestion is the width of the page under it, and the page is evenly spaced", async ({ browser }) => {
     const { customerUserId } = state();
     await startFresh(customerUserId);
@@ -169,8 +173,9 @@ test("the suggestion is the width of the page under it, and the page is evenly s
     await expect(bar).toContainText("Get a birthday treat");
 
     // The greeting, because it is the full width of the content. The
-    // sections under it sit in two columns on a desktop (mockup 81),
-    // so none of them is the page's own edge any more.
+    // sections under it are grids three cards across inside the same
+    // 1120px column (227, 228), so none of them draws the page's own
+    // edge.
     const vouchers = page.getByRole("heading", { level: 1 });
     const [barBox, sectionBox] = await Promise.all([
         bar.boundingBox(),
@@ -187,9 +192,11 @@ test("the suggestion is the width of the page under it, and the page is evenly s
     // between blocks that are all doing the same job.
     const gaps = await page.evaluate(() => {
         // Everything the home page stacks, the suggestion bar among
-        // them: one flex column with one gap (mockups 75 and 81),
-        // where the old page had a stats grid and a run of <section>s
-        // each with their own spacing.
+        // them: one flex column with one gap (227, 228). The sections
+        // inside it -- Ready to use, Stamp cards on the go, From
+        // places you follow -- each hold their own grid, and a
+        // section with nothing in it is not drawn at all, so the
+        // number of blocks is what this customer holds.
         const column = document.querySelector("main h1")?.closest("div.flex.flex-col");
         const blocks = column?.parentElement
             ? [...(column.parentElement as Element).children]

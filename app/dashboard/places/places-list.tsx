@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ShopLogo } from "@/components/shop-logo";
+import { PlaceRowBox, type PlaceRow } from "@/components/place-row";
 import { createClient } from "@/utils/supabase/client";
 
 // The places somebody follows (mockup 78), one row each: who they
@@ -16,16 +15,9 @@ import { createClient } from "@/utils/supabase/client";
 // off in the other. It saves on tap; there is no Save button to
 // forget to press.
 
-export type FollowedPlace = {
-    businessId: string;
-    name: string;
-    handle: string | null;
-    area: string | null;
-    logoUrl: string | null;
-    accent: string;
-    newOffer: boolean;
-    emailsEnabled: boolean;
-};
+// The row itself is components/place-row.tsx, shared with the home
+// (227); this page adds the switch under it.
+export type FollowedPlace = PlaceRow & { emailsEnabled: boolean };
 
 export function PlacesList({ places }: { places: FollowedPlace[] }) {
     const [emails, setEmails] = useState(() =>
@@ -78,43 +70,7 @@ export function PlacesList({ places }: { places: FollowedPlace[] }) {
                     const on = emails[place.businessId];
 
                     return (
-                        <li
-                            key={place.businessId}
-                            className="flex flex-col gap-2.5 rounded-[20px] border-2 border-[#151412] p-3.5"
-                        >
-                            <Link
-                                href={place.handle ? `/@${place.handle}` : "/explore"}
-                                className="flex items-center gap-3 text-[#151412] no-underline"
-                            >
-                                {/* Their own colour, their own initial:
-                                    a row of grey circles tells you
-                                    nothing about which place is which. */}
-                                <ShopLogo
-                                    name={place.name}
-                                    logoUrl={place.logoUrl}
-                                    accent={place.accent}
-                                    className="!size-11 !rounded-[50%] !border-2 !border-[#151412] !shadow-none"
-                                />
-
-                                <span className="flex min-w-0 flex-1 flex-col">
-                                    <span className="font-heading text-[19px] font-extrabold leading-[1.05]">
-                                        {place.name}
-                                    </span>
-
-                                    <span className="text-[13px] leading-[normal] text-[#4F4A42]">
-                                        {[place.handle ? `@${place.handle}` : null, place.area]
-                                            .filter(Boolean)
-                                            .join(" · ")}
-                                    </span>
-                                </span>
-
-                                {place.newOffer && (
-                                    <span className="flex-none rounded-full bg-[#151412] px-2 py-[3px] text-[11px] font-semibold uppercase leading-[normal] tracking-[1px] text-[#C8F53C]">
-                                        New offer
-                                    </span>
-                                )}
-                            </Link>
-
+                        <PlaceRowBox key={place.businessId} place={place} foot={
                             <div className="flex items-center gap-2.5 border-t border-[#CFC8B8] pt-1.5">
                                 <span className="flex-1 text-[14px] font-semibold leading-[normal]">
                                     Tell me about new offers
@@ -146,7 +102,7 @@ export function PlacesList({ places }: { places: FollowedPlace[] }) {
                                     </span>
                                 </button>
                             </div>
-                        </li>
+                        } />
                     );
                 })}
             </ul>

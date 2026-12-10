@@ -19,7 +19,10 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
-const THE_THREE = ["Your stamp cards", "Offers you've grabbed", "New from places you follow"];
+// The three 227 draws. They were "Your stamp cards", "Offers you've
+// grabbed" and "New from places you follow" on the home 75 and 81
+// drew.
+const THE_THREE = ["Ready to use", "Stamp cards on the go", "From places you follow"];
 
 // Nobody else's rows: this customer is made here and holds nothing
 // to begin with. The deletes are what makes a re-run clean.
@@ -80,7 +83,7 @@ test("one place followed is the normal home", async ({ browser }) => {
     try {
         await page.reload();
 
-        await expect(page.getByText("New from places you follow")).toBeVisible();
+        await expect(page.getByText("From places you follow")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Get your first one" })).toHaveCount(0);
     } finally {
         await admin().from("business_followers").delete().eq("user_id", customerUserId);

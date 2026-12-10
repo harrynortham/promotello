@@ -1,156 +1,61 @@
 import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 
-// The pieces of the customer area's home page, drawn in mockups 75
-// (phone) and 81 (desktop). Every value here is measured off them.
+// The pieces of the customer area's home page, drawn in mockups 227
+// (phone) and 228 (desktop). Every value here is measured off them.
+//
+// What used to be here and is not any more: RewardReady (the lime
+// panel 75 drew, which 227 replaces with the card itself under
+// "Ready to use"), FollowRow (a row of text, now the bordered place
+// row the Places page draws) and NothingYet (a dashed box per empty
+// section -- 227 draws no section at all when there is nothing in
+// it).
 
 export function Greeting({ greeting, summary }: { greeting: string; summary: string }) {
     return (
-        <div className="flex flex-col gap-1.5">
-            <h1 className="m-0 font-heading text-[40px] font-extrabold leading-[0.94] tracking-[-1.4px] sm:text-[64px] sm:tracking-[-2px]">
+        <div className="flex flex-col gap-1">
+            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.2px] lg:text-[64px] lg:leading-[0.94] lg:tracking-[-2.2px]">
                 {greeting}
             </h1>
 
-            <p className="m-0 text-[18px] text-[#4F4A42]">{summary}</p>
+            <p className="m-0 text-[16px] text-[#4F4A42] lg:text-[18px]">{summary}</p>
         </div>
     );
 }
 
-// "It's on the house". A whole card filled, waiting to be handed
-// over -- the loudest thing on the page, and the only lime panel.
-export function RewardReady({
-    reward,
-    placeName,
-    href,
-    alsoReady,
-}: {
-    reward: string;
-    placeName: string;
-    href: string;
-    alsoReady: number;
-}) {
-    return (
-        <div className="flex flex-col gap-1.5">
-            <Link
-                href={href}
-                className="flex flex-col gap-2.5 rounded-[22px] bg-[#C8F53C] px-[26px] py-5 text-[#151412]"
-            >
-                <span className="-rotate-3 self-start rounded-md bg-[#151412] px-[9px] py-1 font-heading text-[12px] font-extrabold uppercase tracking-[1px] text-[#C8F53C]">
-                    It&apos;s on the house
-                </span>
-
-                <span className="font-heading text-[30px] font-extrabold leading-[0.96] tracking-[-0.8px]">
-                    {reward}
-                </span>
-
-                <span className="text-[15px] font-semibold">{placeName} · card full</span>
-
-                <span className="self-stretch rounded-full bg-[#151412] p-3 text-center font-heading text-[16px] font-extrabold text-[#F4F0E6]">
-                    Show it when you pay
-                </span>
-            </Link>
-
-            {/* Several at once: the mockup draws one, and three lime
-                panels stacked would be three shouts. The rest are a
-                tap away on the cards page. */}
-            {alsoReady > 0 && (
-                <Link
-                    href="/dashboard/stamp-cards/ready"
-                    className="inline-flex min-h-11 items-center text-[14px] font-semibold underline underline-offset-4"
-                >
-                    And {alsoReady} more ready
-                </Link>
-            )}
-        </div>
-    );
-}
-
+// A section's heading and the way to the rest of it. On a phone the
+// link says "See all", because there is no room for more; the full
+// wording is what a screen reader hears either way.
 export function SectionHead({
     title,
     seeAll,
-    seeAllHref,
+    href,
 }: {
     title: string;
-    seeAll?: string;
-    seeAllHref?: string;
+    seeAll: string;
+    href: string;
 }) {
     return (
-        <div className="mt-1.5 flex items-baseline justify-between gap-2.5">
-            <h2 className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.4px]">
+        <div className="mt-1.5 flex items-baseline justify-between gap-2.5 lg:mt-2.5">
+            <h2 className="m-0 font-heading text-[22px] font-extrabold tracking-[-0.5px] lg:text-[28px]">
                 {title}
             </h2>
 
-            {seeAll && seeAllHref && (
-                <Link
-                    href={seeAllHref}
-                    className="inline-flex min-h-11 items-center text-[14px] font-semibold"
-                >
-                    {seeAll}
-                </Link>
-            )}
+            <Link
+                href={href}
+                aria-label={seeAll}
+                className="inline-flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-[#151412] underline underline-offset-[3px]"
+            >
+                <span className="lg:hidden">See all</span>
+                <span className="hidden lg:inline">{seeAll}</span>
+            </Link>
         </div>
     );
 }
 
-// A voucher they have already grabbed: ink, with the lime button
-// that is the whole point of it.
-export function FollowRow({
-    title,
-    detail,
-    href,
-}: {
-    title: string;
-    detail: string;
-    href: string | null;
-}) {
-    return (
-        <li className="flex min-h-[60px] items-center gap-3 border-t border-[#CFC8B8] py-1.5">
-            <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[16px] font-semibold [overflow-wrap:anywhere]">{title}</span>
-                <span className="text-[13px] text-[#4F4A42]">{detail}</span>
-            </span>
-
-            {href && (
-                <Button variant="outline" size="sm" className="shrink-0" render={<Link href={href} />} nativeButton={false}>
-                    Look
-                </Button>
-            )}
-        </li>
-    );
-}
-
-// Nothing in a section yet. Quieter than the cards it replaces: a
-// line and a way on, not a panel competing with the real ones.
-export function NothingYet({
-    line,
-    action,
-    href,
-}: {
-    line: string;
-    action?: string;
-    href?: string;
-}) {
-    return (
-        <div className="flex flex-col items-start gap-3 rounded-[20px] border-2 border-dashed border-[#CFC8B8] px-6 py-5">
-            <p className="m-0 text-[15px] leading-[1.5] text-[#4F4A42]">{line}</p>
-
-            {action && href && (
-                <Button variant="outline" size="sm" render={<Link href={href} />} nativeButton={false}>
-                    {action}
-                </Button>
-            )}
-        </div>
-    );
-}
-
-// "How was your visit?" -- asked once, a few days after a stamp or a
-// voucher, and only by businesses that want Google reviews.
-//
-// The mockups do not draw this and I removed it with the old layout.
-// It is a working feature with a test behind it, so taking it out was
-// a mistake rather than a tidy-up. Drawn in the home page's own style
-// now: a cream card rather than the ink tickets, because it is asking
-// a favour rather than offering one.
+// 227 does not draw this one. Nothing else in the product asks for
+// a review, so it stays, under the three sections it draws.
 export function ReviewPrompt({
     businessName,
     source,
