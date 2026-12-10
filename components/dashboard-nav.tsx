@@ -7,7 +7,7 @@ import { FiAward, FiGrid, FiTag } from "react-icons/fi";
 
 const links = [
     { label: "Dashboard", href: "/dashboard", icon: FiGrid },
-    { label: "My vouchers", href: "/dashboard/offers", icon: FiTag },
+    { label: "Offers", href: "/dashboard/offers", icon: FiTag },
     { label: "Stamp cards", href: "/dashboard/stamp-cards", icon: FiAward },
 ];
 

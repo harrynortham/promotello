@@ -50,7 +50,7 @@ marketing pages had no row to `/dashboard` at all:
 | Places | `/dashboard/places` | Always |
 | What's new | `/notifications` | Always, with the unread count |
 | Your account | `/account` | Always |
-| Help | `/help/shoppers` | Always -- the customer's half, not `/help` |
+| Help | `/me/help` | Always -- the customer's half, not `/help`, which is the business one. It was `/help/shoppers` until 10 Dec 2026, when it moved under `/me` so the whole section keeps one header and footer. |
 | Sign out | — | Always |
 
 Those five are labelled **"As a customer"**, and only when a place sits

@@ -70,9 +70,9 @@ export function voucherConfirmationEmail({
     expiresAt,
 }: {
     to: string;
-    // The voucher this email is about, so the button opens it rather than
-    // the pile of every voucher they hold. The page it opens has My
-    // vouchers as its back link, so that pile is still one tap away.
+    // The offer this email is about, so the button opens it rather than
+    // the pile of every one they hold. The page it opens has Offers as
+    // its back link, so that pile is still one tap away.
     redemptionId: string;
     code: string;
     offerTitle: string;
@@ -113,10 +113,10 @@ export function voucherConfirmationEmail({
             ...(terms?.trim() ? [{ label: "Terms", text: terms.trim() }] : []),
         ],
         action: {
-            label: "Open this voucher",
+            label: "Open this offer",
             url: absoluteUrl(`/dashboard/offers/${redemptionId}`),
         },
-        footer: "You're getting this because you claimed a voucher on Promotello.",
+        footer: "You're getting this because you grabbed an offer on Promotello.",
     });
 
     return { to, subject: `Your voucher: ${discount} at ${businessName}`, html, text };
@@ -129,9 +129,9 @@ export function accountWelcomeEmail({ to, firstName }: { to: string; firstName: 
     const { html, text } = brandedEmail({
         title: firstName ? `Welcome, ${firstName}` : "Welcome to Promotello",
         paragraphs: [
-            "Your account is ready. Promotello is free for you: find offers from local places near you, claim them in a tap and show your voucher when you pay.",
+            "Your account is ready. Promotello is free for you: find offers from local places near you, grab them in a tap and show them when you pay.",
             "Follow the places you like to hear about their new offers first, and collect stamps on their stamp cards every time you visit.",
-            "Everything you claim and collect is kept in your account, under My vouchers and Stamp cards.",
+            "Everything you grab and collect is kept in your account, under Offers and Stamp cards.",
         ],
         action: { label: "Find offers near you", url: absoluteUrl("/offers") },
         footer: "You're getting this because you created a Promotello account.",

@@ -71,8 +71,14 @@ export default function DashboardLayout({
                 below them is the footer's now -- 104px and the home
                 indicator (mockup 209) -- because the footer shows on a
                 phone here, and reserving it twice left a gap. */}
+            {/* 16px each side on a phone: 76, 77, 78, 157 to 161,
+                227 and 228 all draw that, and px-6 made every card on
+                every one of those pages 342 where the mockup has 358.
+                On a desktop the 1120 column is centred, so the
+                gutter there is whatever is left over -- 80 at 1280,
+                which is what 228 draws. */}
             <div
-                className="flex-1 px-6 pt-1 sm:px-10"
+                className="flex-1 px-4 pt-1 sm:px-10"
             >
                 <div className="mx-auto max-w-[1120px]">
                     <Suspense fallback={<DashboardLoading />}>

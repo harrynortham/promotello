@@ -190,7 +190,7 @@ export default function RedeemButton({
 
             if (!newRedemption) {
                 throw new Error(
-                    "We couldn’t display the result. Check My vouchers before trying again.",
+                    "We couldn’t display the result. Check your offers before trying again.",
                 );
             }
 
@@ -203,7 +203,7 @@ export default function RedeemButton({
                 if (!ok) throw new Error("Email not sent");
             } catch {
                 setEmailWarning(
-                    "Your voucher is saved, but we couldn’t send the confirmation email. You can still access it in My vouchers.",
+                    "The offer is saved, but we couldn’t send the confirmation email. You can still find it in your offers.",
                 );
             }
 

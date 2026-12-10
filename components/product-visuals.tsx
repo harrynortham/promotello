@@ -132,7 +132,7 @@ export function StampCardCardScreen({
 export function VoucherScreen() {
     return (
         <PhoneFrame label="A customer's voucher on their phone">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text">My vouchers</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent-text">My offers</p>
             <div className="mt-3 rounded-2xl bg-white p-4 text-center shadow-sm">
                 <span className="inline-flex rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold text-brand-on-accent">Free pastry</span>
                 <p className="mt-2 text-sm font-semibold leading-snug">With any coffee before 10am</p>
