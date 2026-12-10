@@ -39,7 +39,11 @@ export function FollowButton({
             <Button
                 render={<Link href={`/login?next=${encodeURIComponent(returnTo ?? `/businesses/${businessId}`)}`} />}
                 nativeButton={false}
-                variant="outline"
+                // The tone the page asked for. Signed out this used to
+                // be an outline whatever it was told, so a page that
+                // wanted an ink Follow got a different button
+                // depending on who was looking at it.
+                variant={tone}
                 size={size}
                 title="Get an email when they post a new offer"
             >
@@ -81,7 +85,9 @@ export function FollowButton({
             type="button"
             onClick={toggle}
             disabled={pending}
-            variant="outline"
+            // Following is the settled state and keeps its tinted
+            // outline; the ask is the one the page gets to style.
+            variant={following ? "outline" : tone}
             size={size}
             aria-pressed={following}
             title={following ? "You'll get an email when they post a new offer. Click to unfollow." : "Get an email when they post a new offer"}

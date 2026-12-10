@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { Wordmark as SiteWordmark } from "@/components/wordmark";
 import { FiBell } from "react-icons/fi";
 
 import { DashboardAccountMenu } from "@/components/dashboard-account-menu";
@@ -24,9 +26,7 @@ export function DashboardPhoneBar({
     return (
         <header className="flex items-center justify-between gap-3 pb-6 lg:hidden">
             <div className="flex min-w-0 flex-col">
-                <Link href="/" className="font-heading text-lg font-extrabold leading-none tracking-[-0.5px]">
-                    promotello<span className="text-brand-accent">.</span>
-                </Link>
+                <SiteWordmark className="w-[98px]" />
 
                 <span className="truncate text-sm text-[#A8A39A]">{businessName}</span>
             </div>

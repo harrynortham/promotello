@@ -31,13 +31,15 @@ import { PageViewTracker } from "@/components/page-view-tracker";
 import { ScannedNote } from "@/components/scanned-note";
 import { OfferCard } from "@/components/cards/offer-card";
 import { StampCard } from "@/components/cards/stamp-card";
+import { PlaceCoverPhoto } from "@/components/place-cover";
+import { photoSrc } from "@/lib/business-photos";
 import { PlacePageHeader } from "@/components/place-page-header";
 import { FollowButton } from "@/components/follow-button";
 import { FindUsBlock } from "@/components/shop-blocks";
 import { BioPhotos } from "@/components/bio-photos";
 import { BioTap } from "@/components/bio-tap";
 import { SocialLinks } from "@/components/social-links";
-import { cardLine, stampCardLine } from "@/lib/stamp-card-state";
+import { cardFaceLine, cardLine } from "@/lib/stamp-card-state";
 import { DEFAULT_STAMPS, readStarterRow } from "@/lib/starter";
 import { truncate } from "@/lib/site";
 import { previewLink } from "@/lib/previews";
@@ -61,6 +63,8 @@ export type BioBusiness = {
     closed_at: string | null;
     is_sample: boolean | null;
     description: string | null;
+    // "Good coffee, mismatched mugs." -- the line across the top.
+    bio_tagline: string | null;
     logo_url: string | null;
     cover_image_url: string | null;
     category: string;
@@ -91,6 +95,22 @@ export type BioBusiness = {
 };
 
 const LEFT_ON_DESKTOP = new Set<BioKind>(["notice", "hours", "find_us", "socials"]);
+
+// 213 draws these as one list: a rule above each, the label on the
+// left, whatever there is to say and a chevron on the right. They are
+// separate blocks here because a business can reorder or switch off
+// any one of them, so the list is however many of them are on, in a
+// row -- and the run needs 12px inside its first and last rule, which
+// is what the <ul> inside the section does in the mockup.
+const LINK_ROWS = new Set<BioKind>([
+    "booking",
+    "menu",
+    "call",
+    "whatsapp",
+    "website",
+    "review",
+    "links",
+]);
 
 export function rightNow() {
     return Date.now();
@@ -129,7 +149,13 @@ type BioOffer = {
 };
 type BioCard = { id: string; stamps_required: number; reward: string; stamp_icon?: string | null };
 type BioLink = { id: string; label: string; url: string };
-type BioPhoto = { id: string; storage_path: string; caption: string | null };
+type BioPhoto = {
+    id: string;
+    storage_path: string;
+    caption: string | null;
+    // Which band of it shows when it is the cover (212, 213).
+    cover_position?: number | null;
+};
 
 // The business plus the two lists that live in their own tables. Block
 // takes this rather than reaching for them itself, so it can stay a
@@ -154,6 +180,8 @@ function Block({
     noticeUntil,
     now,
     accent,
+    justJoined,
+    mapUrl,
     onward,
 }: {
     kind: BioKind;
@@ -171,6 +199,10 @@ function Block({
     // Read once where the data is loaded, not during render.
     now: number;
     accent: string;
+    // Nothing has ever been put on this page.
+    justJoined: boolean;
+    // The picture of where they are, built on the server.
+    mapUrl: string | null;
     onward: (path: string) => string;
 }) {
     switch (kind) {
@@ -190,6 +222,13 @@ function Block({
         case "offers":
             // Mockup 142's second phone: one plain line rather than an
             // empty box, and the stamp card moves up behind it.
+            // A place that has just joined has nothing on and has
+            // never had anything on; 215 shows it no Offers line at
+            // all, because "nothing on right now" reads as something
+            // having ended. The line is for a page that is otherwise
+            // furnished.
+            if (offers.length === 0 && justJoined) return null;
+
             if (offers.length === 0) {
                 return (
                     <section className="flex flex-col gap-2.5 border-t border-[#D3CDBF] py-5">
@@ -269,6 +308,7 @@ function Block({
                             external
                             accent={accent}
                             businessId={business.id}
+                            bioRow
                             tap="links"
                             linkId={link.id}
                         />
@@ -285,6 +325,7 @@ function Block({
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="booking"
                 />
             ) : null;
@@ -298,6 +339,7 @@ function Block({
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="menu"
                 />
             ) : null;
@@ -310,6 +352,8 @@ function Block({
                     <FindUsBlock
                         address={addressLine || null}
                         directions={directions}
+                        mapUrl={mapUrl}
+                        businessName={business.name}
                         hours={business.hours}
                         openLabel={
                             business.hours.length > 0
@@ -336,6 +380,7 @@ function Block({
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="call"
                 />
             ) : null;
@@ -351,6 +396,7 @@ function Block({
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="whatsapp"
                 />
             ) : null;
@@ -365,6 +411,7 @@ function Block({
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="website"
                 />
             ) : null;
@@ -375,10 +422,16 @@ function Block({
                     href={business.google_review_url}
                     icon={FiStar}
                     label="Leave us a review"
-                    note="It takes a minute and it helps a lot"
+                    // Where it goes, not why to do it (212, 213). The
+                    // sell line was a sentence in a slot the other
+                    // rows use for a value -- a phone number, a
+                    // network -- and on a phone it pushed the label
+                    // into "Leave us…".
+                    note="Google"
                     external
                     accent={accent}
                     businessId={business.id}
+                            bioRow
                     tap="review"
                 />
             ) : null;
@@ -520,6 +573,7 @@ function Action({
     note,
     external = false,
     lead = false,
+    bioRow = false,
     accent = BIO_DEFAULT_ACCENT,
     businessId,
     tap,
@@ -537,25 +591,47 @@ function Action({
     tap?: string;
     linkId?: string;
     accent?: string;
+    // One of the rows in the list on a place's page (213), rather
+    // than a row on the claim panel, which keeps its icons and its
+    // own spacing.
+    bioRow?: boolean;
 }) {
-    // Mockup 142: a row, not a card. The list sits on the cream with
-    // the thin line above it, and the only colour on this page is the
-    // offer and the stamp card.
+    // Mockup 213: a row, not a card. The list sits on the cream with a
+    // thin line above every row, and the only colour on this page is
+    // the offer and the stamp card.
+    //
+    // On a place's page there is no icon in front of the label. Seven
+    // rows each with a different little glyph is seven things to read
+    // before the words; the chevron on the right says the whole list
+    // goes somewhere, once.
     const className =
         "flex min-h-[52px] items-center justify-between gap-2.5 text-[17px] font-semibold text-[#151412] no-underline";
 
     const inside = (
         <>
             <span className="flex min-w-0 items-center gap-2.5">
-                <Icon aria-hidden="true" className="size-[18px] shrink-0 text-[#4F4A42]" />
+                {!bioRow && <Icon aria-hidden="true" className="size-[18px] shrink-0 text-[#4F4A42]" />}
                 <span className="truncate">{label}</span>
             </span>
 
-            {note && (
-                <span className="flex flex-none items-center gap-1.5 text-[14px] font-medium text-[#4F4A42]">
-                    {note}
-                </span>
-            )}
+            <span className="flex flex-none items-center gap-1.5 text-[14px] font-medium text-[#4F4A42]">
+                {note}
+                {bioRow && (
+                    <svg
+                        aria-hidden="true"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <path d="M9 5l7 7-7 7" />
+                    </svg>
+                )}
+            </span>
         </>
     );
 
@@ -596,6 +672,9 @@ export type PlacePageProps = {
     notice: string | null;
     noticeUntil: string | null;
     justJoined: boolean;
+    // The picture of where they are (213), built on the server:
+    // the key must not reach this file's bundle.
+    mapUrl: string | null;
     viewer: { id: string } | null;
     follow: unknown;
     handle: string;
@@ -633,6 +712,7 @@ export function PlacePage({
     notice,
     noticeUntil,
     justJoined,
+    mapUrl,
     viewer,
     follow,
     handle,
@@ -647,6 +727,143 @@ export function PlacePage({
     onward,
 }: PlacePageProps) {
     const shown = sections.filter((section) => section.enabled);
+    // The cover is the first photo (20270415090000). A paused one is
+    // not shown anywhere, so it is not the cover either.
+    // Only a photo that will actually draw: the logo moves onto the
+    // cover and the name row drops its own, so a cover that turns out
+    // to be unreadable would take the logo with it.
+    const cover = (page.photos ?? []).find((photo) => photoSrc(photo.storage_path)) ?? null;
+
+    // With nothing on and a card in their pocket, the card is what
+    // this page is for: it moves above the line that says there is no
+    // offer (mockup 215). The business's own order stands in every
+    // other case.
+    const order = (() => {
+        const list = [...shown];
+
+        if (offers.length > 0 || !held) return list;
+
+        const card = list.findIndex((section) => section.kind === "stamp_card");
+        const offersAt = list.findIndex((section) => section.kind === "offers");
+
+        if (card < 0 || offersAt < 0 || card < offersAt) return list;
+
+        const [moved] = list.splice(card, 1);
+        list.splice(offersAt, 0, moved);
+
+        return list;
+    })();
+    // Whether a block draws anything at all. The empty ones are
+    // hidden (empty:hidden) and take no room, but they still sit
+    // between their neighbours in the list, and the spacing below is
+    // a question about neighbours: a place with no stamp card had an
+    // empty stamp card block between its offers and its link rows,
+    // which made the offers look like a section and closed the gap
+    // under them.
+    const showsSomething = (kind: BioKind) => {
+        switch (kind) {
+            case "notice":
+                return Boolean(notice);
+            case "offers":
+                return offers.length > 0 || !justJoined;
+            case "stamp_card":
+                return Boolean(card);
+            case "links":
+                return links.length > 0;
+            case "booking":
+                return Boolean(page.booking_url);
+            case "menu":
+                return Boolean(page.menu_url);
+            case "call":
+                return Boolean(page.phone);
+            case "whatsapp":
+                return Boolean(page.whatsapp);
+            case "website":
+                return Boolean(page.website_url);
+            case "review":
+                return Boolean(page.google_review_url);
+            case "hours":
+                return page.hours.length > 0 || lines.length > 0;
+            // The Find us block carries the address, so this one
+            // draws nothing of its own.
+            case "find_us":
+                return false;
+            case "photos":
+                return (page.photos ?? []).length > 0;
+            case "socials":
+                return socialsOf(page).length > 0;
+            default:
+                return true;
+        }
+    };
+
+    // A card, or one of the bordered sections. It matters because the
+    // mockups put nothing between two sections: the 1px rule and the
+    // 20px of padding either side of it do the separating, and the
+    // column's gap on top of that read as extra padding under every
+    // notice, every set of hours and every address.
+    const drawnAsCard = (kind: BioKind) =>
+        (kind === "offers" && offers.length > 0) || (kind === "stamp_card" && Boolean(card));
+
+    // The gap above a block, in the column it is in: none between two
+    // sections, the column's own gap otherwise. A phone has one
+    // column of everything; a desktop has two, so each is read on its
+    // own. The first block in a pile has the header above it on the
+    // left and nothing at all on the right.
+    const spaceAbove = (section: (typeof shown)[number]) => {
+        const inColumn = (
+            list: typeof shown,
+            gap: string,
+            runStart: string,
+            runEnd: string,
+        ) => {
+            const at = list.indexOf(section);
+            const before = at > 0 ? list[at - 1] : null;
+            const after = at < list.length - 1 ? list[at + 1] : null;
+            const classes: (string | null)[] = [];
+
+            // Nothing between two bordered sections: their own rule
+            // and padding do the separating.
+            if (before && !drawnAsCard(before.kind) && !drawnAsCard(section.kind)) {
+                classes.push(gap);
+            }
+
+            // The breathing room inside the first and last rule of a
+            // run of link rows. The rule is on this block rather than
+            // on the row inside it, so the 12px lands under the line
+            // rather than over it.
+            if (LINK_ROWS.has(section.kind)) {
+                if (!before || !LINK_ROWS.has(before.kind)) classes.push(runStart);
+                if (!after || !LINK_ROWS.has(after.kind)) classes.push(runEnd);
+            }
+
+            return classes;
+        };
+
+        const drawn = order.filter((one) => showsSomething(one.kind));
+        const pile = drawn.filter((one) =>
+            LEFT_ON_DESKTOP.has(one.kind) === LEFT_ON_DESKTOP.has(section.kind),
+        );
+        const onTheRight = !LEFT_ON_DESKTOP.has(section.kind);
+
+        return [
+            // The one column, 14 apart (212).
+            ...inColumn(drawn, "@max-3xl:-mt-[14px]", "@max-3xl:pt-3", "@max-3xl:pb-3"),
+            // Its own pile: 18 on the left, 14 on the right (213).
+            ...inColumn(
+                pile,
+                onTheRight ? "@3xl:-mt-[14px]" : "@3xl:-mt-[18px]",
+                "@3xl:pt-3",
+                "@3xl:pb-3",
+            ),
+            // The right pile starts at the top of its column; on a
+            // phone the header is above it, so the gap stands.
+            onTheRight && pile.indexOf(section) === 0 ? "@3xl:-mt-[14px]" : null,
+        ]
+            .filter(Boolean)
+            .join(" ");
+    };
+
     // The order prop is what puts a phone's single column back into
     // the business's order, now that the two desktop piles are
     // display:contents below the breakpoint. Above it the piles are
@@ -662,8 +879,16 @@ export function PlacePage({
             // display:contents inside the editor's 380px preview, and
             // a block that is contents is not a flex item -- so its
             // order was ignored and the piles' DOM order won.
-            className="flex flex-col @3xl:contents"
-            style={{ order: shown.indexOf(section) }}
+            // empty:hidden, because a section that renders nothing
+            // still leaves this wrapper behind, and a wrapper with no
+            // height is still a flex item taking the column's 18px
+            // gap. A place with half its sections off was reading as
+            // 144px of blank page between the offers and the hours.
+            // 215: only what exists is shown.
+            className={`flex min-w-0 flex-col empty:hidden ${
+                LINK_ROWS.has(section.kind) ? "border-t border-[#D3CDBF]" : ""
+            } ${spaceAbove(section)}`}
+            style={{ order: order.indexOf(section) }}
         >
         <Block
             kind={section.kind}
@@ -679,6 +904,8 @@ export function PlacePage({
             noticeUntil={noticeUntil}
             now={now}
             accent={accent}
+            justJoined={justJoined}
+            mapUrl={mapUrl}
             onward={onward}
         />
         </div>
@@ -695,7 +922,10 @@ export function PlacePage({
                 />
             ))}
 
-            <div className="mx-auto w-full max-w-lg px-5 lg:max-w-[1040px] lg:px-8">
+            <div className="mx-auto w-full max-w-lg px-5 lg:max-w-[1104px] lg:px-8"> {/* 1104 less the 32px either side is the 1040 column 213
+                   draws, cover and all. It was max-w-[1040px], so
+                   every row on the page sat 64px narrower than the
+                   mockup. */}
                 {/* Somebody scanned a poster for something that has
                     gone. The reason rides in on the address from
                     proxy.ts, and this is where it gets answered -- the
@@ -708,63 +938,19 @@ export function PlacePage({
                     </div>
                 )}
 
-                {/* No banner. Mockups 142 to 144 open on cream with
-                    the logo and the name; photos appear only in the
-                    photos section, in the order the business set. */}
-                {/* Mockup 142's top: the logo beside the name, not
-                    over it, and the line under it says whether they
-                    are open and where they are. */}
-                <header className="flex flex-col gap-5 pt-6">
-                    <PlacePageHeader
+                {/* The place's first photo, across the top (212 and
+                    213). Optional: without one the page opens on
+                    cream with the logo beside the name, exactly as it
+                    did (215's "just joined"). */}
+                {cover && (
+                    <PlaceCoverPhoto
+                        cover={cover}
                         name={business.name}
                         logoUrl={business.logo_url}
                         accent={accent}
-                        statusLine={
-                            // Mockup 142 draws this as "Open till 5 ·
-                            // Gloucester Road", for a place whose name
-                            // already says it is a coffee shop. A
-                            // business that fits none of our categories
-                            // types their own words, and this line is
-                            // the only place a visitor reads them, so
-                            // what they are stays in it.
-                            [
-                                (hours ?? []).length > 0
-                                    ? openingLabel(hours ?? [], new Date(), timeZoneFor(business))
-                                    : null,
-                                business.category,
-                                where,
-                            ]
-                                .filter(Boolean)
-                                .join(" · ") || null
-                        }
-                        description={
-                            business.description
-                                ? truncate(business.description, 160)
-                                : justJoined
-                                    ? "This place is just getting set up. Follow and you'll hear when there's something on."
-                                    : null
-                        }
                     />
+                )}
 
-                    <div className="flex gap-2">
-                        <span className="flex flex-1 rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#151412] [&>button]:min-h-[50px] [&>button]:w-full [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-[#151412] [&>button]:font-heading [&>button]:text-base [&>button]:font-extrabold [&>button]:text-brand-paper">
-                            <FollowButton
-                                businessId={business.id}
-                                initialFollowing={Boolean(follow)}
-                                isSignedIn={Boolean(viewer)}
-                                tone="ink"
-                            />
-                        </span>
-
-                        {directions && (
-                            <Button variant="outline" className="flex-1 self-stretch no-underline" render={<a href={directions}
-                                target="_blank"
-                                rel="noreferrer" />} nativeButton={false}>
-                                Directions
-                            </Button>
-                        )}
-                    </div>
-                </header>
 
                 {/* Only on the link we sent them, and only with the
                     token on it. The ordinary "is this your business?"
@@ -824,15 +1010,104 @@ export function PlacePage({
                     wrapper is 472px wide below lg and 945px at 1024,
                     so anything between the two keeps the real page
                     exactly as it was. 48rem sits in the middle. */}
-                <div className="@container mt-7">
-                    <div className="flex flex-col gap-[18px] @3xl:flex-row @3xl:flex-wrap @3xl:items-start @3xl:gap-x-14 @3xl:gap-y-[18px]">
+                <div className="@container">
+                    <div className="flex flex-col gap-[14px] @3xl:flex-row @3xl:flex-wrap @3xl:items-start @3xl:gap-x-14 @3xl:gap-y-7">
                         <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-[1_1_340px] @3xl:flex-col @3xl:gap-[18px]">
+                    {/* 213 puts the name, the description and the two
+                                buttons at the top of the left pile
+                                rather than across the whole width.
+                                order -1 keeps it first on a phone,
+                                where this pile is display:contents
+                                and the sections carry their own
+                                order. */}
+                            <header
+                                style={{ order: -1 }}
+                                // The gap above the name: 10 on a phone (212's
+                                // 14px gap less the 4px it pulls the name block
+                                // back up by) and 18 on a desktop (213's gap),
+                                // 20 without a cover at all (215).
+                                className={`flex flex-col gap-5 ${
+                                    cover ? "pt-[10px] lg:pt-[18px]" : "pt-5"
+                                }`}
+                            >
+                        <PlacePageHeader
+                            name={business.name}
+                            logoUrl={business.logo_url}
+                            accent={accent}
+                            // With a cover the logo is over the photo, so
+                            // the name row does not draw a second one.
+                            withoutLogo={Boolean(cover)}
+                            statusLine={
+                                // Mockup 142 draws this as "Open till 5 ·
+                                // Gloucester Road", for a place whose name
+                                // already says it is a coffee shop. A
+                                // business that fits none of our categories
+                                // types their own words, and this line is
+                                // the only place a visitor reads them, so
+                                // what they are stays in it.
+                                [
+                                    (hours ?? []).length > 0
+                                        ? openingLabel(hours ?? [], new Date(), timeZoneFor(business))
+                                        : null,
+                                    business.category,
+                                    where,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ") || null
+                            }
+                            tagline={business.bio_tagline}
+                            description={
+                                business.description
+                                    ? truncate(business.description, 160)
+                                    : justJoined
+                                        ? "This place is just getting set up. Follow and you'll hear when there's something on."
+                                        : null
+                            }
+                        />
+
+                        {/* Two equal halves, said as two equal
+                            halves. flex-1 on both did not give them:
+                            they came out 214 and 270 in a 492 row,
+                            and neither min-content nor min-width
+                            explained it. A pair of columns cannot
+                            drift. On its own, Follow takes the row. */}
+                        <div className={directions ? "grid grid-cols-2 gap-2" : "flex"}>
+                            {/* 213 draws these as one pair: equal
+                                halves, the ask filled ink and the
+                                second choice filled cream. The ink
+                                used to be painted on from here --
+                                colour, height, radius and face in a
+                                [&>button] override -- which the
+                                button rules forbid and which the
+                                signed-out Follow ignored anyway,
+                                because it is a link, not a button. */}
+                            <span className="flex min-w-0 [&>*]:w-full">
+                                <FollowButton
+                                    businessId={business.id}
+                                    initialFollowing={Boolean(follow)}
+                                    isSignedIn={Boolean(viewer)}
+                                    tone="ink"
+                                />
+                            </span>
+
+                            {directions && (
+                                <Button variant="soft" className="min-w-0 self-stretch no-underline" render={<a href={directions}
+                                    target="_blank"
+                                    rel="noreferrer" />} nativeButton={false}>
+                                    Directions
+                                </Button>
+                            )}
+                        </div>
+                    </header>
                             {shown
                                 .filter((section) => LEFT_ON_DESKTOP.has(section.kind))
                                 .map(blockFor)}
                         </div>
 
-                        <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-[1.2_1_400px] @3xl:flex-col @3xl:gap-3.5">
+                        {/* The same basis as the pile beside it: 213 draws two
+                            equal columns of 492 in the 1040, not a
+                            wider one for the cards. */}
+                        <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-[1_1_340px] @3xl:flex-col @3xl:gap-3.5">
                             {shown
                                 .filter((section) => !LEFT_ON_DESKTOP.has(section.kind))
                                 .map(blockFor)}
@@ -907,7 +1182,11 @@ function PlaceStampCard({
     const line = !held && closed
         ? "Not taking new members. The people already collecting keep every stamp they have."
         : held
-          ? stampCardLine(Math.min(stamps, card.stamps_required), card.stamps_required)
+          // Not stampCardLine(): that one carries the count, for a
+          // page where it is not otherwise shown. The band's label
+          // says "6 of 10" right above this (214), so the line is
+          // what is left and what it is for.
+          ? cardFaceLine(Math.min(stamps, card.stamps_required), card.stamps_required)
           : "Collect a stamp every visit. No app to download.";
 
     return (

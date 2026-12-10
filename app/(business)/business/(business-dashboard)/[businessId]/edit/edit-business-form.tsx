@@ -59,6 +59,7 @@ type Business = {
     category: string;
     category_id: string | null;
     description: string | null;
+    bio_tagline: string | null;
     website_url: string | null;
     menu_url: string | null;
     booking_url: string | null;
@@ -101,6 +102,7 @@ const businessShape = {
     // 300, like the other three screens that edit this field. The hint
     // says one or two sentences, and the longest anybody has written is
     // 168 characters (L8).
+    tagline: optionalText("The line", 60),
     description: optionalText("The description", 300),
     // Their address on Promotello, and the one thing on this form that
     // somebody else might already have taken.
@@ -241,7 +243,7 @@ export default function EditBusinessForm({
                     supabase
                         .from("businesses")
                         .select(
-                            "name, slug, category, category_id, description, website_url, menu_url, booking_url, phone, whatsapp, bio_accent, contact_email, logo_url, cover_image_url, google_review_url, instagram_url, facebook_url, tiktok_url, x_url, youtube_url, linkedin_url",
+                            "name, slug, category, category_id, description, bio_tagline, website_url, menu_url, booking_url, phone, whatsapp, bio_accent, contact_email, logo_url, cover_image_url, google_review_url, instagram_url, facebook_url, tiktok_url, x_url, youtube_url, linkedin_url",
                         )
                         .eq("id", businessId)
                         .single(),
@@ -393,6 +395,7 @@ function BusinessForm({
             // an empty box that will not save.
             category: business.category_id ?? (business.category ? OTHER_CATEGORY : ""),
             otherCategory: business.category_id ? "" : (business.category ?? ""),
+            tagline: business.bio_tagline ?? "",
             description: business.description ?? "",
             handle: handle ?? "",
             website: business.website_url ?? "",
@@ -481,6 +484,7 @@ function BusinessForm({
         profile: [
             "businessName",
             "category",
+            "tagline",
             "description",
             "website",
             "handle",
@@ -514,6 +518,7 @@ function BusinessForm({
                 ...(values.category === OTHER_CATEGORY
                     ? { category_id: null, category: values.otherCategory.trim() }
                     : { category_id: values.category }),
+                bio_tagline: values.tagline || null,
                 description: values.description || null,
                 website_url: values.website || null,
                 menu_url: values.menuUrl || null,
@@ -700,6 +705,28 @@ function BusinessForm({
                                             />
                                         </Field>
                                     )}
+
+                                    {/* The one line across the top of
+                                        their page (212, 213), above the
+                                        description. Short on purpose:
+                                        a line that wraps to three lines
+                                        stops being a line. */}
+                                    <Field
+                                        id="tagline"
+                                        label="Your line"
+                                        hint="The one line across the top of your page. &ldquo;Good coffee, mismatched mugs.&rdquo; Leave it empty and your name goes there."
+                                        error={
+                                            <AlertFieldError id="tagline-error">{errors.tagline?.message}</AlertFieldError>
+                                        }
+                                    >
+                                        <input
+                                            id="tagline"
+                                            maxLength={60}
+                                            className={FIELD}
+                                            {...register("tagline")}
+                                            {...invalidProps("tagline-error", errors.tagline)}
+                                        />
+                                    </Field>
 
                                     <Field
                                         id="description"

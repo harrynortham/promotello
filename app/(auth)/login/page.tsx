@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+
+import { Wordmark } from "@/components/wordmark";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -43,19 +44,9 @@ function LoginContent() {
             <div className="flex min-h-dvh flex-col">
                 <section className="flex flex-1 flex-col px-6 py-7 sm:px-12 lg:px-16">
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                        <Link
-                            href="/"
-                            aria-label="Promotello home"
-                            className="inline-flex"
-                        >
-                            <Image
-                                src="/brand/promotello-horizontal-primary.svg"
-                                alt="Promotello"
-                                width={180}
-                                height={48}
-                                priority
-                            />
-                        </Link>
+                        {/* The mark on cream, from the one place
+                            that answers which file the logo is. */}
+                        <Wordmark on="paper" className="w-[180px]" priority />
                     </div>
 
                     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12 lg:py-20">

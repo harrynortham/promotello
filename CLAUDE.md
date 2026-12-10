@@ -181,7 +181,19 @@ Tailwind CSS v4 with Turbopack. Brand colours used directly in classnames: `#172
 ```
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+GOOGLE_MAPS_STATIC_KEY       # optional: the map on a place's page
+GOOGLE_MAPS_SIGNING_SECRET   # optional, and only with the one above
 ```
+
+Without `GOOGLE_MAPS_STATIC_KEY` a place's page draws the tile mockup 213
+draws -- the flat block with the place marked on it -- so nothing breaks;
+it simply is not a map. The key travels in the image's address, because
+that is how Static Maps works, so restrict it to our own referrers in
+Google Cloud. With `GOOGLE_MAPS_SIGNING_SECRET` set as well, every
+address is signed, and one lifted out of the page source cannot be
+pointed anywhere else. Both are read in `lib/static-map.ts`, on the
+server only: the block that draws the map is rendered inside the page
+editor's client preview, so a key read there would ship in the bundle.
 
 The Supabase project hostname is `owdxoarqivpoplpqiylt.supabase.co` (also allowlisted in `next.config.ts` for `next/image`).
 

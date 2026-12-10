@@ -2,6 +2,8 @@
 
 import { DIRECTORY_ENABLED } from "@/lib/features";
 import Link from "next/link";
+
+import { Wordmark } from "@/components/wordmark";
 import { FiExternalLink } from "react-icons/fi";
 
 import { company, companyDisclosure } from "@/lib/legal";
@@ -89,13 +91,11 @@ export function MarketingFooter() {
                 <div className="flex flex-col gap-11 border-t-2 border-[#3A3731] pt-12">
                     <div className="flex flex-wrap gap-x-8 gap-y-10">
                         <div className="flex min-w-0 flex-[2_1_280px] flex-col items-start gap-4">
-                            <Link
-                                href={config.homeHref}
-                                aria-label="Promotello home"
-                                className="font-heading text-3xl font-extrabold leading-none tracking-[-1px]"
-                            >
-                                promotello<span className="text-brand-accent">.</span>
-                            </Link>
+                            {/* The mark at the width the 30px drawing
+                                measured. The giant one further down
+                                stays type: it is tinted #24221F, which
+                                a file cannot be. */}
+                            <Wordmark href={config.homeHref} className="w-[164px]" />
 
                             <p className="max-w-80 text-[17px] leading-relaxed text-[#D9D4C8]">
                                 {config.tagline}

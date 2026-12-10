@@ -28,6 +28,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { canMove, droppedOn, moved, noticeShowing, type BioKind, type BioSection } from "@/lib/bio-sections";
 import { PlacePage, rightNow, type PlacePageProps } from "@/components/place-page";
+import { CoverPhotoPanel, type CoverPhoto } from "@/components/cover-photo-panel";
 import { addLink, moveLink, removeLink, saveArrangement, saveBioDetails } from "./actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -149,10 +150,12 @@ export function PageEditor({
     accent,
     hasLiveOffer,
     previewPage,
+    cover,
     previewOffers,
     previewCard,
     previewAddress,
     previewDirections,
+    previewMapUrl,
     previewWhere,
     previewPageUrl,
     previewHandle,
@@ -179,10 +182,14 @@ export function PageEditor({
     // Everything the real page needs, so the preview is that page and
     // not a drawing of it. Nothing here is edited on this screen.
     previewPage: PlacePageProps["page"];
+    // The first photo, which is the cover.
+    cover: CoverPhoto | null;
     previewOffers: PlacePageProps["offers"];
     previewCard: PlacePageProps["card"];
     previewAddress: string[];
     previewDirections: string | null;
+    // The map on the real page, built where the key is.
+    previewMapUrl: string | null;
     previewWhere: string;
     previewPageUrl: string;
     previewHandle: string;
@@ -300,6 +307,10 @@ export function PageEditor({
                     profile.
                 </p>
             </Panel>
+
+            {/* Between the link and what's on the page: the thing
+                at the very top of it (mockups 59 and 149). */}
+            <CoverPhotoPanel businessId={businessId} cover={cover} />
 
             <Panel>
                 <div className="flex items-center justify-between gap-3">
@@ -483,6 +494,7 @@ export function PageEditor({
                 <PlacePage
                     business={previewPage}
                     page={previewPage}
+                    mapUrl={previewMapUrl}
                     sections={sections}
                     accent={accent}
                     now={rightNow()}

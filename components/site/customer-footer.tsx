@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Wordmark } from "@/components/wordmark";
+
 import { companyDisclosure } from "@/lib/legal";
 import { CUSTOMER_HOME } from "@/lib/customer-menu";
 import { cn } from "@/lib/utils";
@@ -71,12 +73,7 @@ export function CustomerFooter({ variant }: { variant: "public" | "area" }) {
                 children, 8px apart, which is how 209 draws it. */}
             <div className="max-lg:contents lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-7">
                 <div className="flex flex-col gap-1.5">
-                    <Link
-                        href={CUSTOMER_HOME}
-                        className="font-heading text-[22px] font-extrabold leading-[normal] tracking-[-0.5px] text-brand-paper"
-                    >
-                        promotello<span className="text-brand-accent">.</span>
-                    </Link>
+                    <Wordmark href={CUSTOMER_HOME} className="w-[120px]" />
 
                     <span className="text-[14.5px] leading-[1.45] text-[#A8A39A]">
                         Stamp cards and offers from the places you go.

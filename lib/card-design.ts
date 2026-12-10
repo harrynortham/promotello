@@ -59,46 +59,86 @@ export const CARD_RULE = "#D3CDBF";
 // card, so they read as cut out of it rather than drawn on it.
 export const CARD_BEHIND = "#F4F0E6";
 
-export const CARD_RADIUS = "7.14cqw";
+// How wide a card is ever drawn (214). Everything else here is in
+// cqw, measured against the card's own width, so this one number is
+// what keeps a card in a wide column from growing its corners, its
+// band and its headline along with it.
+//
+// 500 since 9 December 2026, raised from 420 so that the cards fill
+// their column on the desktop place page, where 213 now draws two
+// equal piles of 492.
+export const CARD_MAX_WIDTH = 500;
+
+// The sizes are in container query units, so a card is the same
+// drawing at any width -- up to a point. Past CARD_HELD_AT a share of
+// the width stops growing: at 492 the band came out 84px tall with a
+// 37px headline and 35px corners, which is the same drawing wearing a
+// 17% magnifying glass. A card can fill a wide column; its band and
+// its type should not grow with the room.
+//
+// Under that width nothing changes: a 350px card is what 214 draws,
+// to the pixel.
+const CARD_HELD_AT = 420;
+
+// A share of the card's width, held at what that share comes to on a
+// CARD_HELD_AT card. Exported because the two card components have a
+// few gaps of their own, and a gap that keeps growing when nothing
+// around it does is the same fault in miniature.
+export function held(share: number) {
+    return `min(${share}cqw, ${Number((share * CARD_HELD_AT) / 100).toFixed(2)}px)`;
+}
+
+// The same, for a value that pulls outwards (a bite sitting half
+// outside the card): the bigger of two negatives is the smaller pull.
+function pulled(share: number) {
+    return `max(-${share}cqw, -${Number((share * CARD_HELD_AT) / 100).toFixed(2)}px)`;
+}
+
+export const CARD_RADIUS = held(7.14);
 
 // The band. Its own type is the small capitals on the right; the
 // place's name inside it sets its own.
 export const CARD_BAND = {
-    padding: "3.93cqw 5.71cqw",
-    minHeight: "9.29cqw",
-    gap: "3.21cqw",
-    fontSize: "3.39cqw",
+    padding: `${held(3.93)} ${held(5.71)}`,
+    // 9.29cqw is how tall the band's contents are at least -- a logo's
+    // worth -- and 214 measures it against the content box, where the
+    // sheet has no border-box rule. Everything here is border-box, so
+    // the padding has to be in the number or the band comes out 18px
+    // short at 350 and the whole card with it.
+    minHeight: `calc(${held(9.29)} + 2 * ${held(3.93)})`,
+    gap: held(3.21),
+    fontSize: held(3.39),
     fontWeight: 600,
     letterSpacing: "0.1em",
 } as const;
 
-export const CARD_LOGO = { size: "9.29cqw", fontSize: "calc(9.29cqw * 0.4)" } as const;
+export const CARD_LOGO = { size: held(9.29), fontSize: `calc(${held(9.29)} * 0.4)` } as const;
 
 export const CARD_PLACE_NAME = {
-    fontSize: "5.36cqw",
+    fontSize: held(5.36),
     letterSpacing: "-0.02em",
     lineHeight: 1.05,
 } as const;
 
 // A status on an ink label, with the place's colour as its words.
-export const CARD_STATUS = { padding: "1.61cqw 2.86cqw", borderRadius: "1.79cqw" } as const;
+export const CARD_STATUS = { padding: `${held(1.61)} ${held(2.86)}`, borderRadius: held(1.79) } as const;
 
 // The body. The headline is never in the band.
 export const CARD_HEADLINE = {
-    fontSize: "7.50cqw",
+    fontSize: held(7.50),
     lineHeight: 1,
     letterSpacing: "-0.025em",
 } as const;
 
-export const CARD_LINE = { fontSize: "4.46cqw", fontWeight: 500 } as const;
+export const CARD_LINE = { fontSize: held(4.46), fontWeight: 500 } as const;
 
 // Where the offer tears: a bite from each side, half outside the card
 // so its own overflow clips them, and a dashed ink line between.
 export const CARD_TEAR = {
-    height: "6.43cqw",
-    bite: "6.43cqw",
-    biteOffset: "-3.21cqw",
-    inset: "5.71cqw",
+    height: held(6.43),
+    bite: held(6.43),
+    biteOffset: pulled(3.21),
+    inset: held(5.71),
     border: `2px dashed ${CARD_INK}`,
     opacity: 0.85,
 } as const;
@@ -123,17 +163,17 @@ export const CARD_STAMPS = {
     gap: "4%",
     ring: `2px solid ${CARD_RING}`,
     icon: "46%",
-    freeFontSize: "3.39cqw",
+    freeFontSize: held(3.39),
 } as const;
 
 // What the full card adds: the QR on its own white tile, then the
 // code under it.
 export const CARD_QR = {
-    tileRadius: "4.29cqw",
-    tilePadding: "3.57cqw",
-    size: "42.86cqw",
-    gap: "2.86cqw",
-    codeFontSize: "6.07cqw",
+    tileRadius: held(4.29),
+    tilePadding: held(3.57),
+    size: held(42.86),
+    gap: held(2.86),
+    codeFontSize: held(6.07),
     codeLetterSpacing: "0.12em",
 } as const;
 
@@ -144,11 +184,11 @@ export const CARD_QR_PAGE = { tile: "216px", tileRadius: "18px", tilePadding: "1
 
 // The code on a light card's stub, which is smaller than the full
 // card's.
-export const CARD_CODE = { fontSize: "4.46cqw", letterSpacing: "0.08em" } as const;
+export const CARD_CODE = { fontSize: held(4.46), letterSpacing: "0.08em" } as const;
 
 // When and Ends, then Terms and View page.
-export const CARD_FACTS = { labelFontSize: "3.04cqw", valueFontSize: "4.11cqw" } as const;
-export const CARD_LINKS = { fontSize: "4.11cqw", underlineOffset: "3px" } as const;
+export const CARD_FACTS = { labelFontSize: held(3.04), valueFontSize: held(4.11) } as const;
+export const CARD_LINKS = { fontSize: held(4.11), underlineOffset: "3px" } as const;
 
 // The two faces, named so a card never spells them out.
 export const CARD_DISPLAY = "'Bricolage Grotesque', sans-serif";
@@ -158,16 +198,16 @@ export const CARD_MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 // The body's padding, which differs by what sits under it.
 export const CARD_BODY_PADDING = {
     // Down to a tear line.
-    toTear: "5.00cqw 5.71cqw 2.86cqw",
+    toTear: `${held(5.00)} ${held(5.71)} ${held(2.86)}`,
     // Down to the foot of the card.
-    toFoot: "5.00cqw 5.71cqw 5.71cqw",
+    toFoot: `${held(5.00)} ${held(5.71)} ${held(5.71)}`,
     // A stub between a tear line and the foot.
-    stub: "2.86cqw 5.71cqw 5.71cqw",
+    stub: `${held(2.86)} ${held(5.71)} ${held(5.71)}`,
     // A stub holding the QR, which has the facts under it.
-    qrStub: "3.57cqw 5.71cqw",
+    qrStub: `${held(3.57)} ${held(5.71)}`,
     // A full stamp card, which ends with the links rather than a line
     // of its own.
-    toLinks: "5.00cqw 5.71cqw",
+    toLinks: `${held(5.00)} ${held(5.71)}`,
     // The last block of a full offer: the facts, then the links.
-    facts: "3.57cqw 5.71cqw 5.00cqw",
+    facts: `${held(3.57)} ${held(5.71)} ${held(5.00)}`,
 } as const;

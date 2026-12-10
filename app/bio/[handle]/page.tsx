@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { staticMapUrl } from "@/lib/static-map";
 import { PlacePage, rightNow } from "@/components/place-page";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
@@ -56,6 +57,7 @@ type BioBusiness = {
     closed_at: string | null;
     is_sample: boolean | null;
     description: string | null;
+    bio_tagline: string | null;
     logo_url: string | null;
     cover_image_url: string | null;
     category: string;
@@ -75,6 +77,8 @@ type BioBusiness = {
     linkedin_url: string | null;
     tiktok_url: string | null;
     business_locations: {
+        latitude: number | null;
+        longitude: number | null;
         address_line_1: string | null;
         address_line_2: string | null;
         city: string | null;
@@ -108,11 +112,11 @@ async function findByHandle(handle: string) {
                 closed_at,
                 contact_email,
                 website_url, menu_url, booking_url, phone,
-                whatsapp, bio_notice, bio_notice_until, bio_accent, google_review_url,
+                whatsapp, bio_notice, bio_notice_until, bio_accent, bio_tagline, google_review_url,
                 instagram_url, facebook_url, x_url, youtube_url, linkedin_url, tiktok_url,
                 business_locations (
                     address_line_1, address_line_2, city, region, postal_code, country_code,
-                    street_private, time_zone
+                    street_private, time_zone, latitude, longitude
                 )
             `,
         )
@@ -313,7 +317,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             .eq("business_id", business.id),
         supabase
             .from("business_photos")
-            .select("id, storage_path, caption, sort_order")
+            .select("id, storage_path, caption, sort_order, cover_position")
             .eq("business_id", business.id)
             .is("plan_paused_at", null)
             .order("sort_order")
@@ -472,6 +476,7 @@ async function BioContent({ params, searchParams }: PageProps) {
             notice={notice}
             noticeUntil={noticeUntil}
             justJoined={justJoined}
+            mapUrl={staticMapUrl(business.business_locations?.[0] ?? { latitude: null, longitude: null })}
             viewer={viewer}
             follow={follow}
             handle={handle}

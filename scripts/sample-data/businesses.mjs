@@ -48,6 +48,7 @@ export const sampleBusinesses = [
         name: "Harbour Grind",
         stampCard: { stampsRequired: 8, reward: "A free coffee of your choice" },
         category: "cafes-coffee",
+        tagline: "Roasted out the back, poured out the front.",
         description: "A small-batch roastery and café on the water, roasting beans on site every Tuesday. Expect flat whites, seasonal filter coffee and pastries from the bakery up the road.",
         street: "Narrow Quay", area: areas.harbourside, hours: hours.cafe,
         website_url: null, logo: { color: "#3B2A20", accent: "#E8C9A0" },
@@ -60,6 +61,7 @@ export const sampleBusinesses = [
         name: "Little Loaf",
         stampCard: { stampsRequired: 6, reward: "A free loaf of sourdough" },
         category: "bakeries",
+        tagline: "Sourdough from five in the morning.",
         description: "A neighbourhood bakery baking sourdough, focaccia and cinnamon buns from 5am. Loaves usually sell out by lunchtime on Saturdays.",
         street: "Gloucester Road", area: areas.gloucesterRoad, hours: hours.bakery,
         logo: { color: "#C8553D", accent: "#FFF1E0" },
@@ -72,6 +74,7 @@ export const sampleBusinesses = [
         name: "Forno Rosso",
         stampCard: { stampsRequired: 8, reward: "A free pizza" },
         category: "restaurants",
+        tagline: "Ninety seconds in a very hot oven.",
         description: "Neapolitan-style pizza from a wood-fired oven, with a short list of natural wines and house-made tiramisu.",
         street: "Stokes Croft", area: areas.stokesCroft, hours: hours.restaurant,
         logo: { color: "#B3261E", accent: "#FFE7C2" },
@@ -84,6 +87,7 @@ export const sampleBusinesses = [
         name: "Tidewater Taproom",
         stampCard: { stampsRequired: 10, reward: "A free pint" },
         category: "pubs-bars",
+        tagline: "Twelve lines, and the board changes weekly.",
         description: "An independent brewery taproom with twelve lines of house and guest beers, board games behind the bar and a dog-friendly beer garden.",
         street: "North Street", area: areas.bedminster, hours: hours.bar,
         logo: { color: "#1F4E5F", accent: "#F4C95D" },
@@ -96,6 +100,7 @@ export const sampleBusinesses = [
         name: "Scoop Theory",
         stampCard: { stampsRequired: 8, reward: "A free double scoop" },
         category: "ice-cream-desserts",
+        tagline: "Made this morning, gone by Sunday.",
         description: "Small-batch gelato made every morning with milk from a Somerset dairy. Around sixteen flavours, always two vegan.",
         street: "Princess Victoria Street", area: areas.clifton, hours: hours.cafe,
         logo: { color: "#E07A9A", accent: "#FFF6E9" },
@@ -109,6 +114,7 @@ export const sampleBusinesses = [
     {
         name: "Granite & Grip",
         category: "fitness-sport",
+        tagline: "Two hundred problems, reset every week.",
         description: "A bouldering centre with over 200 problems reset every week, a kids' wall, a training area and a café upstairs.",
         street: "Feeder Road", area: areas.stPhilips, hours: hours.leisure,
         logo: { color: "#2E3A59", accent: "#9BE15D" },
@@ -120,6 +126,7 @@ export const sampleBusinesses = [
     {
         name: "Lockbox Escape Rooms",
         category: "activities-experiences",
+        tagline: "Sixty minutes, one door, no phones.",
         description: "Three escape rooms built in an old print works, for groups of two to six. Most teams get out with seconds to spare.",
         street: "West Street", area: areas.oldMarket, hours: hours.leisure,
         logo: { color: "#141414", accent: "#FF593F" },
@@ -130,6 +137,7 @@ export const sampleBusinesses = [
     {
         name: "The Reel Room",
         category: "cinema-theatre",
+        tagline: "One screen, forty seats, proper popcorn.",
         description: "A 40-seat independent cinema showing new releases, cult classics and a monthly silent film with live piano.",
         street: "North Street", area: areas.southville, hours: hours.leisure,
         logo: { color: "#7A1F2B", accent: "#F2D16B" },
@@ -143,6 +151,7 @@ export const sampleBusinesses = [
     {
         name: "Second Spin Records",
         category: "books-music",
+        tagline: "Crates worth digging through.",
         description: "New and second-hand vinyl, with a soft spot for soul, dub and Bristol's own sound. Listening decks at the back.",
         street: "Stokes Croft", area: areas.stokesCroft, hours: hours.shop,
         logo: { color: "#22223B", accent: "#F9C74F" },
@@ -155,6 +164,7 @@ export const sampleBusinesses = [
         name: "Fern & Fig",
         stampCard: { stampsRequired: 6, reward: "A free small houseplant" },
         category: "plants-flowers",
+        tagline: "Plants that survive a Bristol flat.",
         description: "A plant shop full of houseplants, terracotta and hanging planters, with free care advice for anything you buy.",
         street: "Picton Street", area: areas.montpelier, hours: hours.shop,
         logo: { color: "#2D6A4F", accent: "#D8F3DC" },
@@ -166,6 +176,7 @@ export const sampleBusinesses = [
     {
         name: "Loop Vintage",
         category: "fashion-vintage",
+        tagline: "Everything in here has been somewhere.",
         description: "Hand-picked vintage clothing from the 70s to the 00s, with a repairs rail and new stock every Thursday.",
         street: "Gloucester Road", area: areas.gloucesterRoad, hours: hours.shop,
         logo: { color: "#6D597A", accent: "#FFCDB2" },
@@ -177,6 +188,7 @@ export const sampleBusinesses = [
     {
         name: "The Folded Page",
         category: "books-music",
+        tagline: "Books somebody has actually read.",
         description: "An independent bookshop with a strong fiction table, a children's corner and author events once a month.",
         street: "Cotham Hill", area: areas.cotham, hours: hours.shop,
         logo: { color: "#264653", accent: "#E9C46A" },
@@ -191,6 +203,7 @@ export const sampleBusinesses = [
         name: "Northside Barbers",
         stampCard: { stampsRequired: 6, reward: "A free haircut" },
         category: "hair-barbers",
+        tagline: "Walk in, hot towel, out in half an hour.",
         description: "Traditional cuts and skin fades, hot towel shaves and beard trims. Walk-ins welcome, or book online.",
         street: "Gloucester Road", area: areas.bishopston, hours: hours.salon,
         logo: { color: "#1D3557", accent: "#E63946" },
@@ -203,6 +216,7 @@ export const sampleBusinesses = [
         name: "Still Point Yoga",
         stampCard: { stampsRequired: 10, reward: "A free class" },
         category: "yoga-wellbeing",
+        tagline: "Warm floor, no mirrors, no hurry.",
         description: "A light-filled studio running vinyasa, yin and beginners' classes, with mats and props provided.",
         street: "Chandos Road", area: areas.redland, hours: hours.studio,
         logo: { color: "#B5838D", accent: "#FFF4E6" },
@@ -214,6 +228,7 @@ export const sampleBusinesses = [
     {
         name: "Willow Skin Rooms",
         category: "beauty-nails",
+        tagline: "An hour where nobody can reach you.",
         description: "Facials, massage and skin treatments in two calm treatment rooms. Every first visit includes a skin consultation.",
         street: "North Street", area: areas.southville, hours: hours.salon,
         logo: { color: "#5E6472", accent: "#FAD2E1" },
@@ -227,6 +242,7 @@ export const sampleBusinesses = [
     {
         name: "Spoke & Chain",
         category: "bike-repair",
+        tagline: "Most things fixed while you wait.",
         description: "A friendly bike workshop doing services, puncture repairs and wheel builds, usually turned around in two days.",
         street: "St Marks Road", area: areas.easton, hours: hours.workshop,
         logo: { color: "#3A5A40", accent: "#FFB703" },
@@ -238,6 +254,7 @@ export const sampleBusinesses = [
     {
         name: "Suds & Snips",
         category: "pet-care",
+        tagline: "One dog at a time, start to finish.",
         description: "A calm, one-dog-at-a-time grooming salon for baths, cuts, nail trims and puppy introductions.",
         street: "Fishponds Road", area: areas.fishponds, hours: hours.salon,
         logo: { color: "#4361EE", accent: "#FFE66D" },
@@ -250,6 +267,7 @@ export const sampleBusinesses = [
     {
         name: "The Wharf House",
         category: "hotels-bnbs",
+        tagline: "Eight rooms over the water.",
         description: "Eight boutique rooms in a converted warehouse on the harbour, a short walk from the city centre and the SS Great Britain.",
         street: "Wapping Road", area: areas.harbourside, hours: hours.stay,
         logo: { color: "#0B3C5D", accent: "#D9B310" },
@@ -261,6 +279,7 @@ export const sampleBusinesses = [
     {
         name: "The Lantern Rooms",
         category: "hotels-bnbs",
+        tagline: "Five rooms, and the city under the window.",
         description: "A Georgian townhouse guesthouse with five rooms and city views, known for its cooked breakfasts.",
         street: "Kingsdown Parade", area: areas.kingsdown, hours: hours.stay,
         logo: { color: "#9C6644", accent: "#FFE8D6" },

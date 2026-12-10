@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+
+import { WORDMARK_ON_CREAM, WORDMARK_ON_INK } from "@/lib/brand";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -180,8 +182,8 @@ function HeaderContent({
           <Image
             src={
               variant === "dark"
-                ? "/brand/promotello-horizontal-white.svg"
-                : "/brand/promotello-horizontal-primary.svg"
+                ? WORDMARK_ON_INK
+                : WORDMARK_ON_CREAM
             }
             alt="Promotello"
             width={180}
@@ -352,7 +354,7 @@ function HeaderContent({
                 <SheetHeader className="flex-row items-center justify-between border-b border-border px-5 py-4">
                   <SheetTitle className="sr-only">Menu</SheetTitle>
                   <Image
-                    src="/brand/promotello-horizontal-primary.svg"
+                    src={WORDMARK_ON_CREAM}
                     alt="Promotello"
                     width={140}
                     height={37}

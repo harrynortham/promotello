@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+
+import { WORDMARK_ON_INK } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -139,7 +141,7 @@ export function MarketingMenu({
         >
             <div className="flex items-center justify-between">
                 <Image
-                    src="/brand/promotello-horizontal-white.svg"
+                    src={WORDMARK_ON_INK}
                     alt="Promotello"
                     width={140}
                     height={37}

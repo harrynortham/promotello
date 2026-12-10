@@ -86,3 +86,30 @@ export function isGeneratedCover(url: string | null | undefined) {
 export function uploadedCover(url: string | null | undefined) {
     return url && !isGeneratedCover(url) ? url : null;
 }
+
+// A cover is shown 1040 wide. Anything narrower than this is being
+// stretched, and a stretched photo of somebody's shopfront looks like
+// a mistake we made.
+export const MIN_COVER_WIDTH = 1600;
+
+// Read the file to find out, which means waiting for the browser to
+// decode it. Said as what to do about it, not as a measurement: "at
+// least 1600px wide" is on the screen beside the button, so the
+// message repeats the number rather than making them go and look.
+export async function coverTooNarrow(file: File) {
+    try {
+        const bitmap = await createImageBitmap(file);
+        const width = bitmap.width;
+
+        bitmap.close();
+
+        return width < MIN_COVER_WIDTH
+            ? `That photo is ${width}px wide. A cover needs to be at least ${MIN_COVER_WIDTH}px wide, or it will look soft across the top of your page.`
+            : null;
+    } catch {
+        // A file the browser cannot decode is not a photo. The type
+        // check has already run by here, so this is a broken file
+        // rather than a PDF.
+        return "That file couldn't be read as an image.";
+    }
+}

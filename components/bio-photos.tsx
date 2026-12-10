@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { storedImage } from "@/lib/images";
+import { photoSrc } from "@/lib/business-photos";
 
 // The room, the counter, what they make.
 //
@@ -16,7 +16,7 @@ export function BioPhotos({
     businessName: string;
 }) {
     const shown = photos
-        .map((photo) => ({ ...photo, src: storedImage(photo.storage_path) }))
+        .map((photo) => ({ ...photo, src: photoSrc(photo.storage_path) }))
         .filter((photo) => photo.src);
 
     if (shown.length === 0) return null;

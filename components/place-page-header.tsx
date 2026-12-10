@@ -15,24 +15,35 @@ export function PlacePageHeader({
     logoUrl,
     accent,
     statusLine,
+    tagline,
     description,
     size = "page",
+    withoutLogo = false,
 }: {
     name: string;
     logoUrl: string | null;
     accent: string;
     // "Open till 5 · Gloucester Road", or whatever of it is true.
     statusLine: string | null;
+    // Their one line: "Good coffee, mismatched mugs." The place's
+    // name when they have not written one, which is what 215 draws
+    // for a page nobody has filled in yet.
+    tagline: string | null;
     description: string | null;
     // The preview is the same thing at two thirds the size.
     size?: "page" | "preview";
+    // With a cover photo the logo sits over it (212, 213), so this
+    // row does not draw a second one.
+    withoutLogo?: boolean;
 }) {
     const small = size === "preview";
 
     return (
         <div className="flex flex-col gap-5">
             <div className="flex items-center gap-3">
-                <ShopLogo name={name} logoUrl={logoUrl} accent={accent} size={small ? 36 : 48} />
+                {!withoutLogo && (
+                    <ShopLogo name={name} logoUrl={logoUrl} accent={accent} size={small ? 36 : 48} />
+                )}
 
                 <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
                     {/* The name is the page's one h1. The preview is
@@ -60,15 +71,30 @@ export function PlacePageHeader({
                 </span>
             </div>
 
-            {description && (
+            {/* The biggest thing on the page after the cover: 34px
+                on a phone, 44px on a desktop, and the description
+                reads as the line under it rather than as the opening
+                (212, 213). 10px between them, which is the gap the
+                mockups put there. */}
+            <div className="flex flex-col gap-2.5">
                 <p
-                    className={`m-0 leading-[1.45] text-[#4F4A42] ${
-                        small ? "line-clamp-2 text-[13px]" : "text-[15px]"
+                    className={`m-0 font-heading font-extrabold leading-none tracking-[-0.6px] ${
+                        small ? "text-[22px]" : "text-[34px] lg:text-[44px]"
                     }`}
                 >
-                    {description}
+                    {tagline ?? name}
                 </p>
-            )}
+
+                {description && (
+                    <p
+                        className={`m-0 leading-[1.45] text-[#4F4A42] ${
+                            small ? "line-clamp-2 text-[13px]" : "text-[15px]"
+                        }`}
+                    >
+                        {description}
+                    </p>
+                )}
+            </div>
         </div>
     );
 }
