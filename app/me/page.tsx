@@ -167,6 +167,15 @@ export default function MePage() {
                                 </li>
                             ))}
                         </ol>
+
+                        {/* This page is the short version; the long
+                            one is its own page (218, 219). */}
+                        <Link
+                            href="/me/how-it-works"
+                            className="inline-flex min-h-11 w-fit items-center text-[15.5px] font-semibold leading-[normal] text-brand-ink underline underline-offset-[3px]"
+                        >
+                            More on how it works
+                        </Link>
                     </section>
 
                     <section className="flex flex-col gap-2">
