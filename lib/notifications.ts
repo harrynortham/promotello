@@ -453,7 +453,7 @@ export function voucherExpiring(voucher: {
 }): NotificationContent {
     return {
         type: "voucher_expiring",
-        title: `Your voucher at ${voucher.businessName} runs out tomorrow`,
+        title: `Your offer at ${voucher.businessName} runs out tomorrow`,
         body: `“${voucher.offerTitle}” — today or tomorrow is the last of it.`,
         href: `/offers/${voucher.offerSlug}`,
         dedupeKey: `voucher-expiring:${voucher.id}`,
@@ -488,7 +488,7 @@ export function voucherUsed(voucher: {
 }): NotificationContent {
     return {
         type: "voucher_used",
-        title: `Voucher used at ${voucher.businessName}`,
+        title: `Offer used at ${voucher.businessName}`,
         body: `“${voucher.offerTitle}” was marked used just now. If that wasn't you, say so while you're still there.`,
         href: "/dashboard/offers",
         // A voucher is used once, for good.
@@ -578,7 +578,7 @@ export function voucherIssued(voucher: {
     return {
         type: "voucher_issued",
         title: `${voucher.businessName} sent you ${voucher.reward}`,
-        body: "It's in your vouchers. Show the code when you're there.",
+        body: "It's in your offers. Show the code when you're there.",
         href: "/dashboard/offers",
         dedupeKey: `voucher:${voucher.id}`,
     };

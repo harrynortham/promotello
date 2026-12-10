@@ -98,8 +98,17 @@ test.describe("the dot and the menu", () => {
         await expect(whatsNew).toBeVisible({ timeout: 10_000 });
         await expect(whatsNew).toContainText("1");
 
-        // And it is the way to the list.
+        // And it is the way in. Since mockup 229 it opens the panel
+        // over the page rather than sending anybody to another area;
+        // "See everything" inside it is the way to the full list.
         await whatsNew.click();
+
+        const panel = page.getByRole("dialog", { name: "What's new" });
+
+        await expect(panel).toBeVisible({ timeout: 15_000 });
+        await expect(page).toHaveURL(/\/dashboard$/);
+
+        await panel.getByRole("link", { name: "See everything" }).click();
         await page.waitForURL("**/notifications", { timeout: 15_000 });
     });
 });
@@ -142,9 +151,11 @@ test.describe.serial("the list", () => {
         await expect(rows(page).nth(2)).toContainText("E2E oldest");
 
         // Not colour alone, and not everything.
-        await expect(page.getByText("Unread")).toHaveCount(2);
-        await expect(page.getByText("E2E newest", { exact: true })).toHaveClass(/font-semibold/);
-        await expect(page.getByText("E2E middle", { exact: true })).not.toHaveClass(/font-semibold/);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(2);
+        // Unread is the bolder of the two (229): bold against the
+        // semibold a read row keeps.
+        await expect(page.getByText("E2E newest", { exact: true })).toHaveClass(/font-bold/);
+        await expect(page.getByText("E2E middle", { exact: true })).not.toHaveClass(/font-bold/);
 
         // UK time, and a date once it is old enough for one.
         await expect(rows(page).nth(1)).toContainText("hour ago");
@@ -164,7 +175,7 @@ test.describe.serial("the list", () => {
 
         await page.goto("/notifications");
         await expect(page.getByText("E2E click me")).toBeVisible();
-        await expect(page.getByText("Unread")).toHaveCount(0);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(0);
         // No reload: the dot above the list agrees with the list.
         await expect(dot(page)).toHaveCount(0);
         expect(await unreadInTheDatabase(customerUserId)).toBe(0);
@@ -179,7 +190,7 @@ test.describe.serial("the list", () => {
         await expect(page.getByRole("link", { name: /E2E nowhere to go/ })).toHaveCount(0);
 
         await page.getByRole("button", { name: "Mark as read" }).click();
-        await expect(page.getByText("Unread")).toHaveCount(0);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(0);
         await expect(dot(page)).toHaveCount(0);
 
         await expect(async () => {
@@ -197,16 +208,16 @@ test.describe.serial("the list", () => {
         ]);
 
         await page.goto("/notifications");
-        await expect(page.getByText("Unread")).toHaveCount(3);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(3);
 
         await page.getByRole("button", { name: "Mark all as read" }).click();
-        await expect(page.getByText("Unread")).toHaveCount(0);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
         await expect(dot(page)).toHaveCount(0);
 
         await page.reload();
         await expect(page.getByText("E2E all two")).toBeVisible();
-        await expect(page.getByText("Unread")).toHaveCount(0);
+        await expect(page.locator('[aria-label="Not read yet"]')).toHaveCount(0);
     });
 
     test("deleting one is permanent", async ({ page }) => {
@@ -296,7 +307,7 @@ test("approving an offer tells the business in the app", async ({ browser }) => 
         await page.goto("/notifications");
         const row = rows(page).filter({ hasText: title });
         await expect(row).toBeVisible({ timeout: 15_000 });
-        await expect(row.getByText("Unread")).toBeVisible();
+        await expect(row.locator('[aria-label="Not read yet"]')).toBeVisible();
 
         // It goes where the business would want to go.
         await row.getByRole("link").first().click();

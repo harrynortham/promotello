@@ -89,8 +89,12 @@ export function timeAgo(iso: string, now = new Date()) {
     // A clock a little ahead of the server shouldn't read "in 3 seconds".
     if (seconds < 60) return "Just now";
 
+    // "20 min ago", which is how mockup 229 writes it on a
+    // notification row -- the only place this is read by anybody but
+    // us. Hours and days stay written out: "2 hr ago" saves nothing
+    // and reads like a train board.
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes === 1 ? "1 minute ago" : `${minutes} minutes ago`;
+    if (minutes < 60) return `${minutes} min ago`;
 
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;

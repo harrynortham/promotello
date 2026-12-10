@@ -13,9 +13,10 @@ const day = 24 * hour;
 
 test("the newest ones are counted in minutes, then hours", () => {
     assert.equal(timeAgo(ago(5_000), now), "Just now");
-    assert.equal(timeAgo(ago(minute), now), "1 minute ago");
-    assert.equal(timeAgo(ago(5 * minute), now), "5 minutes ago");
-    assert.equal(timeAgo(ago(59 * minute), now), "59 minutes ago");
+    // 229 writes minutes short, and nothing else reads them.
+    assert.equal(timeAgo(ago(minute), now), "1 min ago");
+    assert.equal(timeAgo(ago(5 * minute), now), "5 min ago");
+    assert.equal(timeAgo(ago(59 * minute), now), "59 min ago");
     assert.equal(timeAgo(ago(hour), now), "1 hour ago");
     assert.equal(timeAgo(ago(5 * hour), now), "5 hours ago");
 });

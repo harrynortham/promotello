@@ -13,6 +13,7 @@ import {
 
 import { useCurrentUser } from "@/components/site/use-current-user";
 import { useUnreadNotifications } from "@/components/site/use-unread-notifications";
+import { WhatsNewPanel } from "@/components/site/whats-new-panel";
 import { useIsPlatformAdmin, useSignOut } from "@/components/site/user-menu";
 
 // The account menu inside the dashboard
@@ -38,11 +39,15 @@ function MenuLinks({
     isAdmin,
     unread,
     onNavigate,
+    onOpenPanel,
 }: {
     shopCount: number;
     isAdmin: boolean;
     unread: number;
     onNavigate: () => void;
+    // What's new opens over the dashboard rather than sending an
+    // owner to the customer area to read it (mockup 229).
+    onOpenPanel: () => void;
 }) {
     const item =
         "flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-semibold text-brand-ink hover:bg-brand-ink/[0.06]";
@@ -76,9 +81,20 @@ function MenuLinks({
             </li>
 
             <li>
-                <Link href="/notifications" role="menuitem" className={item} onClick={onNavigate}>
+                <Link
+                    href="/notifications"
+                    role="menuitem"
+                    className={item}
+                    // The href stays, so without JavaScript this is
+                    // still a link to the full list.
+                    onClick={(event) => {
+                        event.preventDefault();
+                        onNavigate();
+                        onOpenPanel();
+                    }}
+                >
                     <FiBell aria-hidden="true" className="size-5" />
-                    <span className="flex-1">Notifications</span>
+                    <span className="flex-1">What&rsquo;s new</span>
                     {unread > 0 && (
                         <span className="rounded-full bg-brand-ink px-2 py-0.5 text-xs font-semibold text-brand-paper">
                             {unread}
@@ -126,6 +142,7 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
     const isAdmin = useIsPlatformAdmin();
     const unread = useUnreadNotifications();
     const [open, setOpen] = useState(false);
+    const [whatsNew, setWhatsNew] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const panel = useRef<HTMLDivElement>(null);
 
@@ -273,6 +290,7 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                             isAdmin={isAdmin}
                             unread={unread}
                             onNavigate={close}
+                            onOpenPanel={() => setWhatsNew(true)}
                         />
                     </div>
                 ) : (
@@ -312,10 +330,18 @@ export function DashboardAccountMenu({ shopCount, role, variant = "rail" }: Prop
                                 isAdmin={isAdmin}
                                 unread={unread}
                                 onNavigate={close}
+                                onOpenPanel={() => setWhatsNew(true)}
                             />
                         </div>
                     </>
                 ))}
+
+            {whatsNew && (
+                <WhatsNewPanel
+                    onClose={() => setWhatsNew(false)}
+                    returnFocus={() => trigger.current}
+                />
+            )}
         </div>
     );
 }

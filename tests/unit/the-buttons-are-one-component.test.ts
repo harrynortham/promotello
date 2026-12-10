@@ -185,6 +185,12 @@ const NOT_BUTTONS = [
     // aria-current="page" on the one being shown. Its action buttons
     // on the same page are Buttons.
     "app/dashboard/offers/offer-parts.tsx",
+    // The same thing again in the What's new panel (mockup 229):
+    // Everything, one chip per place you run, Just me, with
+    // aria-pressed on the one being shown. Its "Try again" is a
+    // Button, and the X and "Mark all read" are an icon and a text
+    // link rather than pills.
+    "components/site/whats-new-panel.tsx",
     // The account menu behind the avatar.
     //
     // components/site/customer-nav.tsx came off this list when it
@@ -197,7 +203,6 @@ const NOT_BUTTONS = [
     "app/(business)/business/setup/[businessId]/step-link-colour.tsx",
     // The nav: an active page, and a bell that carries a count.
     "components/site/marketing-menu.tsx",
-    "components/dashboard-bell.tsx",
     "components/dashboard-phone-bar.tsx",
     "components/account-settings-nav.tsx",
     // A save bar that appears when something is dirty and has to match

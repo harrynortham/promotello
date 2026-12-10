@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { AlertFieldError } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { UserAvatar } from "@/components/site/user-avatar";
 import { useMyShops } from "@/components/site/use-my-shops";
 import { useIsPlatformAdmin, useSignOut } from "@/components/site/user-menu";
 import { useUnreadNotifications } from "@/components/site/use-unread-notifications";
+import { WhatsNewPanel } from "@/components/site/whats-new-panel";
 import { accountMenu, type MenuIcon, type MenuRow } from "@/lib/account-menu";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { UserProfile } from "@/lib/user-profile";
@@ -154,6 +155,9 @@ export function AvatarMenu({
     const unread = useUnreadNotifications(user.id);
     const beside = useMediaQuery("(min-width: 1024px)");
     const [open, setOpen] = useState(false);
+    // What's new, over whatever page this menu was opened from (229).
+    const [whatsNew, setWhatsNew] = useState(false);
+    const avatar = useRef<HTMLButtonElement | null>(null);
 
     const label =
         unread > 0
@@ -188,8 +192,9 @@ export function AvatarMenu({
     // already use (components/filter-drawer.tsx).
     if (!beside) {
         return (
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger aria-label={label} className={TRIGGER}>
+            <>
+                <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger ref={avatar} aria-label={label} className={TRIGGER}>
                     {circle}
                 </DialogTrigger>
 
@@ -205,15 +210,20 @@ export function AvatarMenu({
                         unread={unread}
                         signOutRedirect={signOutRedirect}
                         onGo={() => setOpen(false)}
+                        onOpenPanel={() => setWhatsNew(true)}
                     />
                 </DialogContent>
-            </Dialog>
+                </Dialog>
+
+                {whatsNew && <WhatsNewPanel onClose={() => setWhatsNew(false)} returnFocus={() => avatar.current} />}
+            </>
         );
     }
 
     return (
+        <>
         <DropdownMenu open={open} onOpenChange={setOpen}>
-            <DropdownMenuTrigger aria-label={label} className={TRIGGER}>
+            <DropdownMenuTrigger ref={avatar} aria-label={label} className={TRIGGER}>
                 {circle}
             </DropdownMenuTrigger>
 
@@ -228,9 +238,13 @@ export function AvatarMenu({
                     signOutRedirect={signOutRedirect}
                     asMenu
                     onGo={() => setOpen(false)}
+                    onOpenPanel={() => setWhatsNew(true)}
                 />
             </DropdownMenuContent>
         </DropdownMenu>
+
+        {whatsNew && <WhatsNewPanel onClose={() => setWhatsNew(false)} returnFocus={() => avatar.current} />}
+        </>
     );
 }
 
@@ -244,12 +258,14 @@ function Rows({
     unread,
     signOutRedirect,
     onGo,
+    onOpenPanel,
     asMenu = false,
 }: {
     user: UserProfile;
     unread: number;
     signOutRedirect: string;
     onGo: () => void;
+    onOpenPanel?: () => void;
     asMenu?: boolean;
 }) {
     const { signOut, isSigningOut, error } = useSignOut(signOutRedirect);
@@ -297,6 +313,7 @@ function Rows({
                                 unread={unread}
                                 asMenu={asMenu}
                                 onGo={onGo}
+                                onOpenPanel={onOpenPanel}
                             />
                         ))}
 
@@ -344,12 +361,30 @@ function Row({
     unread,
     asMenu,
     onGo,
+    onOpenPanel,
 }: {
     row: MenuRow;
     unread: number;
     asMenu: boolean;
     onGo: () => void;
+    // What's new opens over the page rather than sending anybody to
+    // another area (229). The href stays, so without JavaScript the
+    // row is still a link to the full list.
+    onOpenPanel?: () => void;
 }) {
+    const opensPanel = Boolean(onOpenPanel) && row.href === "/notifications";
+
+    function press(event: React.MouseEvent) {
+        if (!opensPanel) {
+            onGo();
+            return;
+        }
+
+        event.preventDefault();
+        onGo();
+        onOpenPanel?.();
+    }
+
     const inside = (
         <>
             <Glyph>{GLYPHS[row.icon]}</Glyph>
@@ -382,11 +417,11 @@ function Row({
     );
 
     return asMenu ? (
-        <DropdownMenuItem render={<Link href={row.href} />} onClick={onGo} className={ROW}>
+        <DropdownMenuItem render={<Link href={row.href} />} onClick={press} className={ROW}>
             {inside}
         </DropdownMenuItem>
     ) : (
-        <Link href={row.href} onClick={onGo} className={ROW}>
+        <Link href={row.href} onClick={press} className={ROW}>
             {inside}
         </Link>
     );

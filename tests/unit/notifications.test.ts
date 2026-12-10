@@ -361,7 +361,10 @@ test("a used voucher names the place, the offer, and what to do about it", () =>
         businessName: "Quayside Coffee",
     });
 
-    assert.equal(receipt.title, "Voucher used at Quayside Coffee");
+    // "offer", not "voucher": the customer reads this one
+    // (docs/VOICE.md). voucher-used: stays as the dedupe key, which
+    // nobody reads.
+    assert.equal(receipt.title, "Offer used at Quayside Coffee");
     assert.match(receipt.body!, /Free pastry before 10am/);
     assert.match(receipt.body!, /while you're still there/);
     assert.equal(receipt.href, "/dashboard/offers");
