@@ -34,7 +34,9 @@ import {
 // the offer's and the stamp card's drifted apart.
 
 export type CardUse = "picture" | "place" | "list";
-export type CardSize = "light" | "full";
+// "small" is the row a place's page draws (230 to 232): the same
+// card, said shorter, in fixed px rather than cqw.
+export type CardSize = "light" | "full" | "small";
 
 export type CardPlace = {
     name: string;

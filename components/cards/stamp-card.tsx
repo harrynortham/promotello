@@ -6,6 +6,7 @@ import {
     cardColourOf,
 } from "@/lib/card-design";
 
+import { SmallRow, SmallStamps, SmallStub, SmallWords } from "./small-row";
 import { Stamps } from "./stamps";
 import {
     Band,
@@ -106,6 +107,24 @@ export function StampCard({
     const named = use !== "place";
     const full = size === "full";
     const collected = Math.min(stamps, required);
+
+    // A place's own page (230, 232). No tear -- a card is not torn
+    // off anything -- and the stamps go in the stub above the button,
+    // where there is room for them at 24px.
+    if (size === "small") {
+        return (
+            <SmallRow
+                label={`Stamp card: ${headline}, ${collected} of ${required} stamps`}
+                spent={muted}
+            >
+                <SmallWords label={status} headline={headline} line={line} />
+                <SmallStub colour={action ? band : null}>
+                    <SmallStamps collected={collected} required={required} />
+                    {action}
+                </SmallStub>
+            </SmallRow>
+        );
+    }
 
     return (
         <CardShell

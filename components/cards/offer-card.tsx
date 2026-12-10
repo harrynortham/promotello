@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SmallRow, SmallSaid, SmallStub, SmallTear, SmallWords } from "./small-row";
 import {
     held,
     CARD_BODY_PADDING,
@@ -91,6 +92,28 @@ export function OfferCard({
     // already said, or in a list that mixes places.
     const named = use !== "place";
     const full = size === "full";
+
+    // A place's own page (230, 232): words, a tear stood on its end,
+    // and a stub holding the one button. The state picks the stub's
+    // colour and whether there is anything to press at all.
+    if (size === "small") {
+        return (
+            <SmallRow label={`Offer: ${headline}, from ${place.name}`} spent={spent}>
+                <SmallWords label={status} headline={headline} line={line} />
+                <SmallTear />
+                {/* A spent offer has nothing to press at all (232):
+                    the stub says what happened to it instead, in the
+                    same shape as "None left". */}
+                <SmallStub colour={spent ? null : band}>
+                    {spent ? (
+                        <SmallSaid>{state === "used" ? "Done" : "None left"}</SmallSaid>
+                    ) : (
+                        action
+                    )}
+                </SmallStub>
+            </SmallRow>
+        );
+    }
 
     return (
         <CardShell

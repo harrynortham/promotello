@@ -136,6 +136,106 @@ export default async function TheCardsPage() {
                 </Slot>
             </Section>
 
+            <Section
+                title="The small row"
+                note="A third size (light, full, small), for a place's own page only. Fixed px, not cqw: a row is as wide as its column and never scaled. 230 to 232."
+            >
+                <Slot width={492} label="An offer" note="Words, a tear stood on its end, and a stub holding the one button. The stub is the place's colour while there is something to press.">
+                    <div className="flex flex-col gap-2.5">
+                        <OfferCard
+                            size="small"
+                            use="place"
+                            colour="lime"
+                            place={PLACE}
+                            status="Ends Sunday"
+                            headline="Free flat white with any breakfast"
+                            line="Weekdays before 11am. One each."
+                            action={<Button variant="ink" size="sm" block>Grab it</Button>}
+                        />
+                        <OfferCard
+                            size="small"
+                            use="place"
+                            state="grabbed"
+                            colour="lime"
+                            place={PLACE}
+                            status="Ready to use"
+                            headline="Free flat white with any breakfast"
+                            line="Show it when you pay. Ends Sunday."
+                            action={<Button variant="ink" size="sm" block>Open it</Button>}
+                        />
+                        <OfferCard
+                            size="small"
+                            use="place"
+                            state="used"
+                            colour="lime"
+                            place={PLACE}
+                            status="Used"
+                            headline="Free flat white with any breakfast"
+                            line="Used on 14 November."
+                        />
+                        {/* Nothing to press, so no button at all and a
+                            cream stub (232). */}
+                        <OfferCard
+                            size="small"
+                            use="place"
+                            state="ended"
+                            colour="lime"
+                            place={PLACE}
+                            status="All gone"
+                            headline="Free cookie with any hot drink"
+                            line="The last one went this morning."
+                        />
+                    </div>
+                </Slot>
+
+                <Slot width={492} label="A stamp card" note="No tear line. The stamps sit in the stub, above the button, five to a row.">
+                    <div className="flex flex-col gap-2.5">
+                        <StampCard
+                            size="small"
+                            use="place"
+                            state="new"
+                            colour="lime"
+                            place={PLACE}
+                            icon="coffee"
+                            status="0 of 10 stamps"
+                            headline="Your 10th coffee's free"
+                            line="A stamp every visit. No app to download."
+                            stamps={0}
+                            required={10}
+                            action={<Button variant="ink" size="sm" block>Start my card</Button>}
+                        />
+                        <StampCard
+                            size="small"
+                            use="place"
+                            state="going"
+                            colour="lime"
+                            place={PLACE}
+                            icon="coffee"
+                            status="3 of 10 stamps"
+                            headline="Your 10th coffee's free"
+                            line="7 more and it's yours."
+                            stamps={3}
+                            required={10}
+                            action={<Button variant="ink" size="sm" block>Open my card</Button>}
+                        />
+                        <StampCard
+                            size="small"
+                            use="place"
+                            state="full"
+                            colour="lime"
+                            place={PLACE}
+                            icon="coffee"
+                            status="Reward ready"
+                            headline="Your free coffee is ready"
+                            line="Show it when you pay."
+                            stamps={10}
+                            required={10}
+                            action={<Button variant="ink" size="sm" block>Open my card</Button>}
+                        />
+                    </div>
+                </Slot>
+            </Section>
+
             <Section title="Three uses of the light card" note="The card is the same. Only the band's words and the last row change.">
                 <Slot width={358} label="1 · As a picture (/me, marketing)" note="Logo and name in the band. Nothing to press: the stub is words. May lean 2 degrees.">
                     <div className="flex flex-col gap-3.5">
