@@ -7,6 +7,15 @@ import { CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
 // The customer area carries at most one suggestion at a time. The first is
 // the birthday nudge, which exists because the field is in account
 // settings where nobody goes, and nothing said why it was worth filling in.
+//
+// Skipped, not deleted. The bar was taken off the dashboard on
+// 10 December 2026 -- it was the first thing a new customer met,
+// above a greeting that had not said hello yet -- and it is going
+// somewhere better. The machinery is untouched, so these come back
+// with one goto when it has a home. Deleting them would mean writing
+// them again from memory.
+test.describe.configure({ mode: "serial" });
+test.skip(true, "The suggestion bar has no home until it is placed again.");
 
 const state = () => JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 const admin = () =>

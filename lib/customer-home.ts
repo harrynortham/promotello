@@ -71,3 +71,23 @@ export function cardsOnTheGoLine(onTheGo: number, finished: number) {
 
     return `${count} on the go. None in your coat pocket.`;
 }
+
+// A customer who is holding nothing at all: no stamp card, no offer
+// in any state, and no place followed. Their home is the one that
+// says how it fills up (mockups 216 and 217) rather than three
+// dashed boxes announcing three absences.
+//
+// Offers count whatever state they are in. Somebody whose one offer
+// expired last month is not new -- they have been round the loop, and
+// telling them how to start reads as though we were not watching.
+export function holdsNothing({
+    stampCards,
+    offers,
+    follows,
+}: {
+    stampCards: number;
+    offers: number;
+    follows: number;
+}) {
+    return stampCards === 0 && offers === 0 && follows === 0;
+}

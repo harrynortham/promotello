@@ -129,7 +129,7 @@ const ACCOUNT_ROWS: MenuRow[] = [
     { label: "Your account", href: "/account", icon: "account" },
     // The customer help pages, not /help, which opens the business
     // side's articles first.
-    { label: "Help", href: "/help/shoppers", icon: "help" },
+    { label: "Help", href: "/me/help", icon: "help" },
 ];
 
 // The group above their own things, for somebody who runs a place or
