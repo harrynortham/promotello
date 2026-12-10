@@ -1159,9 +1159,19 @@ test("the card in the list opens its own page, and the name still opens the busi
         await expect(page).toHaveURL(new RegExp(`/stamp-card/${program!.id}$`), { timeout: 20_000 });
 
         await page.goBack();
-        await page.getByRole("link", { name: "E2E Test Business", exact: true }).click();
-        // A shop's page is its handle now (20270327090000).
-        await expect(page).toHaveURL(/\/@[a-z0-9-]+$/, { timeout: 20_000 });
+
+        // Found and pressed in one go, and retried. This list is live
+        // (components/stamp-cards-live.tsx): it calls router.refresh()
+        // whenever the subscription answers, and every spec in this
+        // file shares one customer. A refresh between resolving the
+        // link and pressing it detaches the element, and the press
+        // then waits out the whole test on something that is no
+        // longer in the page.
+        await expect(async () => {
+            await page.getByRole("link", { name: "E2E Test Business", exact: true }).click({ timeout: 5_000 });
+            // A shop's page is its handle now (20270327090000).
+            await expect(page).toHaveURL(/\/@[a-z0-9-]+$/, { timeout: 5_000 });
+        }).toPass({ timeout: 30_000 });
     } finally {
         await admin.from("stamp_card_programs").delete().eq("id", program!.id);
     }

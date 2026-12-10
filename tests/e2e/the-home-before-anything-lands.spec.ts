@@ -16,7 +16,12 @@ const THE_THREE = ["Your stamp cards", "Offers you've grabbed", "New from places
 
 async function holdingNothing(userId: string) {
     await admin().from("stamp_cards").delete().eq("user_id", userId);
+    // Both halves of the wallet. getWallet() reads offers they
+    // grabbed and rewards they were given, and the page counts the
+    // lot -- so emptying one of the two left this customer holding
+    // "one offer to use" and reading the ordinary home.
     await admin().from("offer_redemptions").delete().eq("user_id", userId);
+    await admin().from("reward_vouchers").delete().eq("user_id", userId);
     await admin().from("business_followers").delete().eq("user_id", userId);
 }
 
