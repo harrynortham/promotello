@@ -1122,6 +1122,13 @@ test("the card in the list opens its own page, and the name still opens the busi
         .select("id")
         .single();
 
+    // Anything this customer was still holding goes first. Every spec
+    // in this file makes what it needs, so a card left over belongs
+    // to nobody -- and an attempt of this one that timed out before
+    // its finally ran leaves exactly the card that makes the list
+    // ambiguous on the retry. The suite runs one worker, so there is
+    // nothing else mid-sentence with these.
+    await admin.from("stamp_cards").delete().eq("user_id", customerUserId);
     await admin.from("stamp_cards").insert({ program_id: program!.id, user_id: customerUserId });
 
     const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
@@ -1131,8 +1138,22 @@ test("the card in the list opens its own page, and the name still opens the busi
 
         // A real press on the stamps themselves, which is anywhere on
         // the card but the name. Nothing there is a link of its own,
-        // so this lands on the card.
-        const stamps = page.getByRole("img", { name: "0 of 6 stamps" });
+        // so this lands on the card. The press is a raw one at a
+        // point because the card lays a link over itself: pressing
+        // the stamps through a locator would be refused as covered,
+        // which is the thing being checked.
+        //
+        // The card is found by the link to this program, not by the
+        // stamps alone. Every spec in this file shares one customer,
+        // so "0 of 6 stamps" matched two cards in the list under the
+        // whole suite and boundingBox() failed on the ambiguity --
+        // once an hour, and never on its own.
+        const card = page
+            .locator("li")
+            .filter({ has: page.locator(`a[href="/stamp-card/${program!.id}"]`) });
+        const stamps = card.getByRole("img", { name: "0 of 6 stamps" });
+        await expect(stamps).toBeVisible();
+
         const box = await stamps.boundingBox();
         await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
         await expect(page).toHaveURL(new RegExp(`/stamp-card/${program!.id}$`), { timeout: 20_000 });
