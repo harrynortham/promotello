@@ -1,4 +1,4 @@
-type AddressFields = {
+export type AddressFields = {
     address_line_1?: string | null;
     address_line_2?: string | null;
     // What the business typed. Since 20270513090000 this is always

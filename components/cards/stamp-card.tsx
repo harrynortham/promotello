@@ -10,6 +10,7 @@ import { Stamps } from "./stamps";
 import {
     Band,
     Body,
+    CardFacts,
     CardLinks,
     CardShell,
     Headline,
@@ -63,6 +64,14 @@ export type StampCardProps = {
     // already looking.
     note?: ReactNode;
     terms?: ReactNode;
+    // Under the code: what staff will do with it (224).
+    qrNote?: ReactNode;
+    // "page": the card is the screen, and the QR is drawn at 216px
+    // whatever the column does (224).
+    qrScale?: "card" | "page";
+    // What the card says about itself, under a rule: when it was
+    // started, when it was last stamped (224).
+    facts?: ReactNode[];
     // Between them: when the card closes, or where the place is.
     middle?: ReactNode;
     viewPage?: ReactNode;
@@ -86,6 +95,9 @@ export function StampCard({
     qr,
     note,
     terms,
+    qrNote,
+    qrScale,
+    facts,
     middle,
     viewPage,
     action,
@@ -123,9 +135,11 @@ export function StampCard({
 
                 {full && qr && code && (
                     <div style={{ padding: `${held(2.14)} 0` }}>
-                        <QrBlock qr={qr} code={code} />
+                        <QrBlock qr={qr} code={code} note={qrNote} scale={qrScale} />
                     </div>
                 )}
+
+                {full && facts && <CardFacts lines={facts} />}
 
                 {full && <CardLinks terms={terms} middle={middle} viewPage={viewPage} />}
 

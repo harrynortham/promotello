@@ -2,10 +2,17 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 
-import { CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
+import { STATE_PATH } from "../global-setup";
+import { signInWithCode } from "../sign-in";
 
 // The customer's home before they hold anything (216, 217), and the
 // line it switches on.
+//
+// Its own customer, signed in through the real form. This spec is
+// about a person holding nothing, and the suite's shared customer is
+// holding what four other specs read -- emptying that wallet is how
+// this one used to leave the offers, places and stamp card specs
+// looking at a page that says "no offers yet".
 
 const admin = () =>
     createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -13,6 +20,21 @@ const admin = () =>
     });
 
 const THE_THREE = ["Your stamp cards", "Offers you've grabbed", "New from places you follow"];
+
+// Nobody else's rows: this customer is made here and holds nothing
+// to begin with. The deletes are what makes a re-run clean.
+async function aCustomerHoldingNothing(page: Parameters<typeof signInWithCode>[0]) {
+    const email = "home-holding-nothing@example.test";
+    const { data: list } = await admin().auth.admin.listUsers({ perPage: 1000 });
+    const found = list.users.find((one) => one.email === email);
+    const user =
+        found ?? (await admin().auth.admin.createUser({ email, email_confirm: true })).data.user!;
+
+    await holdingNothing(user.id);
+    await signInWithCode(page, email, "/dashboard");
+
+    return user;
+}
 
 async function holdingNothing(userId: string) {
     await admin().from("stamp_cards").delete().eq("user_id", userId);
@@ -26,11 +48,8 @@ async function holdingNothing(userId: string) {
 }
 
 test("a customer holding nothing is told how it fills up", async ({ browser }) => {
-    const { customerUserId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    await holdingNothing(customerUserId);
-
-    const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-    await page.goto("/dashboard");
+    const page = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+    await aCustomerHoldingNothing(page);
 
     await expect(page.getByRole("heading", { name: "Get your first one" })).toBeVisible();
     // Either apostrophe: the page sets it as a typographic one, the
@@ -50,14 +69,16 @@ test("a customer holding nothing is told how it fills up", async ({ browser }) =
 });
 
 test("one place followed is the normal home", async ({ browser }) => {
-    const { customerUserId, businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
-    await holdingNothing(customerUserId);
+    const { businessId } = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+
+    const page = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+    const user = await aCustomerHoldingNothing(page);
+    const customerUserId = user.id;
+
     await admin().from("business_followers").insert({ user_id: customerUserId, business_id: businessId });
 
-    const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-
     try {
-        await page.goto("/dashboard");
+        await page.reload();
 
         await expect(page.getByText("New from places you follow")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Get your first one" })).toHaveCount(0);

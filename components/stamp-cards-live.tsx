@@ -25,8 +25,23 @@ import { createClient } from "@/utils/supabase/client";
 // server for it again. Realtime sends a row only to a client whose RLS
 // lets it read the row, and stamp_cards_select_own says these are
 // theirs.
+//
+// A stamp landing is the third, and it is the list's alone:
+// everyChange. On the list the cards are drawn by the server, so a
+// stamp added at a counter moves nothing until the server is asked
+// again -- it changes the count, the order and whether a reward is
+// waiting. On a card's own page the card is live and holds its own
+// count, and asking the server there is how a late answer walked that
+// count backwards ("a late answer about the card cannot undo a stamp
+// that has landed").
 
-export function StampCardCardsLive({ userId }: { userId: string }) {
+export function StampCardCardsLive({
+    userId,
+    everyChange = false,
+}: {
+    userId: string;
+    everyChange?: boolean;
+}) {
     const router = useRouter();
 
     useEffect(() => {
@@ -64,9 +79,9 @@ export function StampCardCardsLive({ userId }: { userId: string }) {
                 .channel(`stamp card-cards-${userId}-${Math.random().toString(36).slice(2)}`)
                 .on("postgres_changes", { event: "INSERT", ...theirs }, catchUp)
                 .on("postgres_changes", { event: "UPDATE", ...theirs }, ({ new: row }) => {
-                    // Stamps and rewards are the card's own business.
-                    // A card finishing changes the list around it.
-                    if (row.finished_at != null) catchUp();
+                    // A card finishing changes the list around it. On
+                    // a list, so does every stamp.
+                    if (everyChange || row.finished_at != null) catchUp();
                 })
                 // The seconds between the server drawing this list and
                 // the channel being ready are the seconds somebody is
@@ -83,7 +98,7 @@ export function StampCardCardsLive({ userId }: { userId: string }) {
             document.removeEventListener("visibilitychange", onVisible);
             if (channel) void supabase.removeChannel(channel);
         };
-    }, [userId, router]);
+    }, [userId, everyChange, router]);
 
     return null;
 }

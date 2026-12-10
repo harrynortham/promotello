@@ -18,8 +18,10 @@ import {
     CARD_NOTE,
     CARD_PLACE_NAME,
     CARD_QR,
+    CARD_QR_PAGE,
     CARD_QUIET,
     CARD_RADIUS,
+    CARD_FACTS_BLOCK,
     CARD_RULE,
     CARD_STATUS,
     CARD_TEAR,
@@ -342,7 +344,26 @@ export function Quiet({ children }: { children: ReactNode }) {
 
 // The QR on its own white tile, with the code under it. The QR itself
 // is passed in: what it encodes is the page's business, not the card's.
-export function QrBlock({ qr, code }: { qr: ReactNode; code: string }) {
+export function QrBlock({
+    qr,
+    code,
+    note,
+    scale = "card",
+}: {
+    qr: ReactNode;
+    code: string;
+    // "page": a card that is the whole screen rather than one in a
+    // column, where the tile is 216px however wide the column is
+    // (224, and the voucher's own page before it).
+    scale?: "card" | "page";
+    // What staff will do with it, under the code (224). It changes
+    // when the reward is ready, so the card is told rather than
+    // working it out.
+    note?: ReactNode;
+}) {
+    const page = scale === "page";
+    const tile = page ? CARD_QR_PAGE.tilePadding : CARD_QR.tilePadding;
+
     return (
         <div
             style={{
@@ -350,7 +371,7 @@ export function QrBlock({ qr, code }: { qr: ReactNode; code: string }) {
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: CARD_QR.gap,
+                gap: page ? CARD_QR_PAGE.gap : CARD_QR.gap,
             }}
         >
             <Quiet>Show it when you pay</Quiet>
@@ -358,14 +379,20 @@ export function QrBlock({ qr, code }: { qr: ReactNode; code: string }) {
             <span
                 style={{
                     background: "#FFFFFF",
-                    borderRadius: CARD_QR.tileRadius,
-                    padding: CARD_QR.tilePadding,
+                    borderRadius: page ? CARD_QR_PAGE.tileRadius : CARD_QR.tileRadius,
+                    padding: tile,
                     display: "flex",
                 }}
             >
                 <span
                     aria-hidden="true"
-                    style={{ flex: "none", width: CARD_QR.size, height: CARD_QR.size, display: "flex" }}
+                    style={{
+                        flex: "none",
+                        // 216 less its 16px of padding each side.
+                        width: page ? `calc(${CARD_QR_PAGE.tile} - 2 * ${tile})` : CARD_QR.size,
+                        height: page ? `calc(${CARD_QR_PAGE.tile} - 2 * ${tile})` : CARD_QR.size,
+                        display: "flex",
+                    }}
                 >
                     {qr}
                 </span>
@@ -377,13 +404,54 @@ export function QrBlock({ qr, code }: { qr: ReactNode; code: string }) {
                 data-slot="card-code"
                 style={{
                     fontFamily: CARD_MONO,
-                    fontSize: CARD_QR.codeFontSize,
+                    fontSize: page ? CARD_QR_PAGE.codeFontSize : CARD_QR.codeFontSize,
                     fontWeight: 700,
-                    letterSpacing: CARD_QR.codeLetterSpacing,
+                    letterSpacing: page ? CARD_QR_PAGE.codeLetterSpacing : CARD_QR.codeLetterSpacing,
                 }}
             >
                 {code}
             </span>
+
+            {note && (
+                <span
+                    style={{
+                        fontSize: CARD_FACTS_BLOCK.noteFontSize,
+                        lineHeight: CARD_FACTS_BLOCK.lineHeight,
+                        color: CARD_QUIET,
+                        textAlign: "center",
+                    }}
+                >
+                    {note}
+                </span>
+            )}
+        </div>
+    );
+}
+
+// What the card says about itself, under a rule: when it was started,
+// when it was last stamped (224). A line with nothing behind it is
+// left out rather than drawn empty.
+export function CardFacts({ lines }: { lines: ReactNode[] }) {
+    const said = lines.filter(Boolean);
+
+    if (said.length === 0) return null;
+
+    return (
+        <div
+            style={{
+                borderTop: `1px solid ${CARD_RULE}`,
+                paddingTop: CARD_FACTS_BLOCK.paddingTop,
+                display: "flex",
+                flexDirection: "column",
+                gap: CARD_FACTS_BLOCK.gap,
+                fontSize: CARD_FACTS_BLOCK.fontSize,
+                lineHeight: CARD_FACTS_BLOCK.lineHeight,
+                color: CARD_QUIET,
+            }}
+        >
+            {said.map((line, at) => (
+                <span key={at}>{line}</span>
+            ))}
         </div>
     );
 }

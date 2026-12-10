@@ -1,4 +1,7 @@
-import { liveCardsFirst } from "@/lib/stamp-card-state";
+import { addressParts, directionsUrl, type AddressFields } from "@/lib/address";
+import { byLatestStamp, liveCardsFirst } from "@/lib/stamp-card-state";
+
+export { byLatestStamp };
 import { createClient } from "@/utils/supabase/server";
 
 // The signed-in customer's stamp cards, newest first. Shared by the
@@ -9,6 +12,7 @@ type CardRow = {
     card_code: string;
     stamps: number;
     rewards_redeemed: number;
+    created_at: string;
     last_stamped_at: string | null;
     finished_at: string | null;
     stamp_card_programs: {
@@ -26,7 +30,32 @@ type CardRow = {
     } | null;
 };
 
-type CardBusiness = { id: string; slug: string; name: string; logo_url: string | null; is_sample: boolean };
+type CardBusiness = {
+    id: string;
+    slug: string;
+    name: string;
+    logo_url: string | null;
+    is_sample: boolean;
+    // A place's page is at its handle (20270327090000), not its
+    // slug. The card's band links to it.
+    business_handles?: { handle: string; is_current: boolean }[] | null;
+    // Where it is, for the directions button on a card's own page
+    // (224). A place that has not said where it is has no button.
+    business_locations?: AddressFields[] | null;
+};
+
+// Where to send somebody who wants to walk there, or nothing when the
+// place has not said where it is.
+export function directionsFor(business: CardBusiness | null | undefined) {
+    return directionsUrl(addressParts(business?.business_locations?.[0]));
+}
+
+// Where the place's page is, or nothing when it has no handle.
+export function placePath(business: CardBusiness | null | undefined) {
+    const handle = business?.business_handles?.find((one) => one.is_current)?.handle;
+
+    return handle ? `/@${handle}` : undefined;
+}
 
 export type CustomerStampCardCard = {
     id: string;
@@ -49,6 +78,8 @@ export type CustomerStampCardCard = {
     // (20261226090000_a_closed_card_gets_one_last_lap.sql).
     closed: boolean;
     finished: boolean;
+    // When they started collecting on it (224 says so).
+    startedAt: string;
     // When the wallet was last used, and when this card was done with:
     // what the list is put in order by (lib/stamp-card-state.ts).
     lastStampedAt: string | null;
@@ -66,8 +97,8 @@ export async function getStampCards(userId: string): Promise<CustomerStampCardCa
         .from("stamp_cards")
         .select(
             `
-                id, card_code, stamps, rewards_redeemed, last_stamped_at, finished_at,
-                stamp_card_programs ( id, closed_at, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon, is_active, businesses ( id, slug, name, logo_url, is_sample ) )
+                id, card_code, stamps, rewards_redeemed, created_at, last_stamped_at, finished_at,
+                stamp_card_programs ( id, closed_at, stamps_required, reward, terms, card_colour, card_header, card_accent, stamp_icon, is_active, businesses ( id, slug, name, logo_url, is_sample, business_handles ( handle, is_current ), business_locations ( address_line_1, address_line_2, city, region, postal_code ) ) )
             `,
         )
         .eq("user_id", userId)
@@ -97,6 +128,7 @@ export async function getStampCards(userId: string): Promise<CustomerStampCardCa
             rewardReady: card.stamps >= program.stamps_required && card.finished_at === null,
             closed: program.closed_at !== null,
             finished: card.finished_at !== null,
+            startedAt: card.created_at,
             lastStampedAt: card.last_stamped_at,
             finishedAt: card.finished_at,
             newCardProgramId: null,
@@ -125,7 +157,9 @@ export async function getStampCards(userId: string): Promise<CustomerStampCardCa
         .sort(liveCardsFirst);
 }
 
-// Rewards ready first, then the cards closest to one.
+// Rewards ready first, then the cards closest to one. The home shows
+// two cards, where nearest-to-full is the better pair to pick; the
+// list uses byLatestStamp.
 export function byNextReward(a: CustomerStampCardCard, b: CustomerStampCardCard) {
     if (a.rewardReady !== b.rewardReady) return a.rewardReady ? -1 : 1;
     return b.stamps / b.stampsRequired - a.stamps / a.stampsRequired;

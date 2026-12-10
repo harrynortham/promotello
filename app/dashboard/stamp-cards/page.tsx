@@ -8,7 +8,7 @@ import { StampCardCardsLive } from "@/components/stamp-cards-live";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageOf } from "@/lib/listing-filters";
 import { cardsOnTheGoLine } from "@/lib/customer-home";
-import { byNextReward } from "./cards";
+import { byLatestStamp } from "./cards";
 import {
     CardTile,
     CardsHeader,
@@ -31,17 +31,16 @@ async function Cards({ show }: { show?: string }) {
 
     const { groups, counts, userId } = await getGroupedCards("/dashboard/stamp-cards");
 
-    // 76: one list, full ones first, then the rest nearest to full.
-    // byNextReward already puts a ready card above a part-filled one
-    // and sorts the rest by how close they are.
-    const onTheGo = [...groups.ready, ...groups.collecting].sort(byNextReward);
+    // 76: one list, a reward waiting first, then the card they used
+    // most recently -- the one they are in the middle of.
+    const onTheGo = [...groups.ready, ...groups.collecting].sort(byLatestStamp);
     const page = pageOf(onTheGo, show, PER_SCREEN);
 
     if (counts.finished === 0 && onTheGo.length === 0) {
         // 159: never added one.
         return (
             <>
-                <StampCardCardsLive userId={userId} />
+                <StampCardCardsLive userId={userId} everyChange />
 
                 <CardsHeader subtitle={cardsOnTheGoLine(0, 0)} />
 
@@ -60,7 +59,7 @@ async function Cards({ show }: { show?: string }) {
         // 160: finished some, none on the go.
         return (
             <>
-                <StampCardCardsLive userId={userId} />
+                <StampCardCardsLive userId={userId} everyChange />
 
                 <CardsHeader subtitle={cardsOnTheGoLine(0, counts.finished)} />
 
@@ -84,11 +83,14 @@ async function Cards({ show }: { show?: string }) {
 
     return (
         <>
-            <StampCardCardsLive userId={userId} />
+            <StampCardCardsLive userId={userId} everyChange />
 
             <CardsHeader subtitle={cardsOnTheGoLine(onTheGo.length, counts.finished)} />
 
-            <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2 lg:gap-6">
+            {/* Three across on a desktop, each aligned to the top of
+                its row, because a full card and a new one are not the
+                same height (221). */}
+            <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-3 lg:items-start lg:gap-6">
                 {page.shown.map((card) => (
                     <CardTile key={card.id} card={card} />
                 ))}
@@ -122,8 +124,14 @@ function CardsLoading() {
     return (
         <div role="status" aria-label="Loading your stamp cards" className="flex flex-col gap-[18px]">
             <Skeleton className="h-16 w-64 rounded-xl" />
-            <Skeleton className="h-72 rounded-[26px]" />
-            <Skeleton className="h-72 rounded-[26px]" />
+
+            {/* The shape of the page under it: cards, three across
+                where they will be (221). */}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
+                {[1, 2, 3].map((card) => (
+                    <Skeleton key={card} className="h-[320px] rounded-[26px]" />
+                ))}
+            </div>
         </div>
     );
 }
