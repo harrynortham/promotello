@@ -18,11 +18,10 @@ async function followingNothing(userId: string) {
     await admin().from("business_followers").delete().eq("user_id", userId);
 }
 
-// Whatever another spec left them holding. The label is about what
-// there is still to take, so a leftover voucher decides it.
-async function holdingNoOffers(userId: string) {
-    await admin().from("offer_redemptions").delete().eq("user_id", userId);
-}
+// Never delete this customer's redemptions wholesale: global-setup
+// pre-claims one and puts its code in the state file, and
+// redeem-offer.spec.ts is the spec that scans it. Taking that row
+// out leaves a later spec with nothing to find.
 
 test("following none is the page that says how to start", async ({ browser }) => {
     const { customerUserId } = state();
@@ -129,19 +128,26 @@ test("the switch here is the one in account settings, both ways round", async ({
 test("New offer shows on a place with one to take, and goes when it is taken", async ({ browser }) => {
     const { customerUserId, businessId } = state();
     await followingNothing(customerUserId);
-    await holdingNoOffers(customerUserId);
-    await admin().from("business_followers").insert({ user_id: customerUserId, business_id: businessId });
 
+    // Somewhere other than the shared business: this customer is
+    // holding a pre-claimed offer from that one before the suite
+    // starts, so it would never have anything left to take.
     const today = new Date().toISOString().slice(0, 10);
-    const { data: offers } = await admin()
+    const { data: candidates } = await admin()
         .from("offers")
-        .select("id, expires_at")
-        .eq("business_id", businessId)
+        .select("id, business_id, expires_at, businesses!inner ( approval_status )")
+        .neq("business_id", businessId)
         .eq("approval_status", "approved")
         .is("plan_paused_at", null);
 
-    const live = (offers ?? []).filter((offer) => !offer.expires_at || offer.expires_at >= today);
-    test.skip(live.length === 0, "no live offer on the shared business to take");
+    const live = (candidates ?? []).filter(
+        (offer) => !offer.expires_at || offer.expires_at >= today,
+    );
+    const elsewhere = live[0]?.business_id;
+    test.skip(!elsewhere, "no other business with a live offer");
+
+    const theirs = live.filter((offer) => offer.business_id === elsewhere);
+    await admin().from("business_followers").insert({ user_id: customerUserId, business_id: elsewhere! });
 
     const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
 
@@ -154,12 +160,17 @@ test("New offer shows on a place with one to take, and goes when it is taken", a
         // to go and get, which is what the label means.
         await admin()
             .from("offer_redemptions")
-            .insert(live.map((offer) => ({ user_id: customerUserId, offer_id: offer.id })));
+            .insert(theirs.map((offer) => ({ user_id: customerUserId, offer_id: offer.id })));
 
         await page.reload();
         await expect(page.getByText("New offer", { exact: true })).toHaveCount(0);
     } finally {
-        await holdingNoOffers(customerUserId);
+        // Only the rows this test made.
+        await admin()
+            .from("offer_redemptions")
+            .delete()
+            .eq("user_id", customerUserId)
+            .in("offer_id", theirs.map((offer) => offer.id));
         await followingNothing(customerUserId);
     }
 });
