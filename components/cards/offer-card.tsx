@@ -4,6 +4,7 @@ import {
     held,
     CARD_BODY_PADDING,
     CARD_CODE,
+    CARD_SPENT_BAND,
     CARD_FACTS,
     CARD_MONO,
     CARD_NOTE,
@@ -82,7 +83,10 @@ export function OfferCard({
     viewPage,
     action,
 }: OfferCardProps) {
-    const band = cardColourOf(colour);
+    // Spent cards take the grey band (214): used and ended are a
+    // record of something, not something to do.
+    const spent = state === "used" || state === "ended";
+    const band = spent ? CARD_SPENT_BAND : cardColourOf(colour);
     // A picture says whose it is; the other two sit where the page has
     // already said, or in a list that mixes places.
     const named = use !== "place";

@@ -28,7 +28,7 @@ async function Finished({ show }: { show?: string }) {
 
     return (
         <>
-            <StampCardCardsLive userId={userId} />
+            <StampCardCardsLive userId={userId} everyChange />
 
             <CardsHeader
                 subtitle={

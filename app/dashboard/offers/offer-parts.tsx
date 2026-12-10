@@ -1,14 +1,10 @@
 import Link from "next/link";
 
-import { GrabbedOffer } from "../home-parts";
 import { Button } from "@/components/ui/button";
 
-// The offers page, drawn in mockups 77, 157 and 158.
-//
-// The ready ticket is GrabbedOffer, the same component the home page
-// uses -- 77 and 81 draw the identical thing, so there is one of it.
-
-export { GrabbedOffer };
+// The pieces around the offers themselves (77, 157, 158): the
+// heading, the three chips, the nothing-here panels and the nudge
+// under a list. The offers are the shared card -- see offer-list.tsx.
 
 export type Chip = { label: string; href: string; count: number; here: boolean };
 
@@ -72,12 +68,14 @@ export function SpentOffer({
 
 export function OffersHeader({ subtitle }: { subtitle: string }) {
     return (
-        <div className="flex max-w-[560px] flex-col gap-1.5">
-            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.1px]">
+        <div className="flex max-w-[560px] flex-col gap-1.5 lg:max-w-none lg:gap-1">
+            {/* 64px on a desktop (220), the same as the other
+                customer lists. */}
+            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.1px] lg:text-[64px] lg:leading-[0.94] lg:tracking-[-2.2px]">
                 Your offers
             </h1>
 
-            <p className="m-0 text-[16px] text-[#4F4A42]">{subtitle}</p>
+            <p className="m-0 text-[16px] text-[#4F4A42] lg:text-[18px]">{subtitle}</p>
         </div>
     );
 }

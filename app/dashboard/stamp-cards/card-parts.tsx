@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FiCreditCard } from "react-icons/fi";
 
 import { StampCard } from "@/components/stamp-card";
-import type { CustomerStampCardCard } from "./cards";
+import { placePath, type CustomerStampCardCard } from "./cards";
 import { Button } from "@/components/ui/button";
 
 // The stamp cards page, drawn in mockups 76, 159 and 160. The tile is
@@ -12,12 +12,13 @@ import { Button } from "@/components/ui/button";
 
 export function CardsHeader({ subtitle, title = "Stamp cards" }: { subtitle: string; title?: string }) {
     return (
-        <div className="flex max-w-[560px] flex-col gap-1.5">
-            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.2px]">
+        <div className="flex max-w-[560px] flex-col gap-1.5 lg:max-w-none lg:gap-1">
+            {/* 64px on a desktop (221). */}
+            <h1 className="m-0 font-heading text-[38px] font-extrabold leading-[0.96] tracking-[-1.2px] lg:text-[64px] lg:leading-[0.94] lg:tracking-[-2.2px]">
                 {title}
             </h1>
 
-            <p className="m-0 text-[16px] text-[#4F4A42]">{subtitle}</p>
+            <p className="m-0 text-[16px] text-[#4F4A42] lg:text-[18px]">{subtitle}</p>
         </div>
     );
 }
@@ -29,6 +30,9 @@ export function CardTile({
     card: CustomerStampCardCard;
     finished?: boolean;
 }) {
+    const open = `/stamp-card/${card.programId}`;
+    const full = card.rewardReady && !finished;
+
     return (
         <li>
             <StampCard
@@ -38,9 +42,7 @@ export function CardTile({
                 // one link, but a card is how most people find the
                 // place again, and the component already lifts this
                 // above the overlay the way it does the new-card link.
-                businessHref={
-                    card.business?.slug ? `/@${card.business.slug}` : undefined
-                }
+                businessHref={placePath(card.business)}
                 stampsRequired={card.stampsRequired}
                 reward={card.reward}
                 stamps={card.stamps}
@@ -60,17 +62,32 @@ export function CardTile({
                 newCardHref={
                     card.newCardProgramId ? `/stamp-card/${card.newCardProgramId}` : undefined
                 }
-                href={`/stamp-card/${card.programId}`}
+                href={open}
+                // Inside the card, where 76 draws it: ink when there
+                // is a reward to collect, the soft pill when there is
+                // still collecting to do. A finished card asks for
+                // nothing.
+                action={
+                    finished ? undefined : (
+                        <Button
+                            variant={full ? "ink" : "soft"}
+                            render={
+                                <Link
+                                    href={open}
+                                    // Three of these on a page say the
+                                    // same few words, so the label
+                                    // says which card it opens.
+                                    aria-label={`${full ? "Show" : "Open"} your ${card.business?.name ?? "card"} card`}
+                                />
+                            }
+                            nativeButton={false}
+                            block
+                        >
+                            {full ? "Show it when you pay" : "Open my card"}
+                        </Button>
+                    )
+                }
             />
-
-            {card.rewardReady && !finished && (
-                <Button variant="ink" className="mt-2.5" render={<Link href={`/stamp-card/${card.programId}`}
-                    // Three of these on a page say the same four
-                    // words, so the label says which card it opens.
-                    aria-label={`Show your ${card.business?.name ?? "card"} card when you pay`} />} nativeButton={false}>
-                    Show it when you pay
-                </Button>
-            )}
         </li>
     );
 }

@@ -13,7 +13,7 @@ import { getStatus, todayInUk } from "../voucher-status";
 import { getWallet } from "../wallet";
 
 export const metadata: Metadata = {
-    title: "Your voucher",
+    title: "Your offer",
 };
 
 type PageProps = {
@@ -29,14 +29,14 @@ function BackLink() {
             className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink/70 hover:text-brand-ink"
         >
             <FiArrowLeft aria-hidden="true" />
-            My vouchers
+            Offers
         </Link>
     );
 }
 
 function LoadingState() {
     return (
-        <section role="status" aria-label="Loading your voucher" className="mx-auto max-w-xl space-y-6">
+        <section role="status" aria-label="Loading your offer" className="mx-auto max-w-xl space-y-6 py-6">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-[36rem] rounded-xl" />
         </section>
@@ -72,9 +72,9 @@ async function VoucherContent({ params }: PageProps) {
     }
 
     return (
-        <section className="mx-auto max-w-xl space-y-6">
+        <section className="mx-auto max-w-xl space-y-6 py-6">
             <BackLink />
-            <h1 className="sr-only">Your voucher</h1>
+            <h1 className="sr-only">Your offer</h1>
             <VoucherCard
                 redemption={voucher}
                 status={getStatus(voucher, todayInUk())}

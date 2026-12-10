@@ -47,6 +47,32 @@ export function liveCardsFirst(
     return Number(a.finished ?? false) - Number(b.finished ?? false);
 }
 
+// The same reading, on the card's own page, where the reward is the
+// headline above it and the person is holding the phone out (224).
+// "the next one's on the house" is the list's and the staff page's,
+// where what the reward is has not just been said.
+export function cardPageLine(collected: number, required: number) {
+    if (collected >= required) return "Card full. Show this when you pay and it's yours.";
+
+    if (collected === 0) return "Show it when you pay for your first stamp.";
+
+    const left = required - collected;
+
+    return `${left} more and it's yours.`;
+}
+
+// The customer's list (76): a reward waiting is the thing to act on,
+// and after that the card they used most recently is the one they are
+// in the middle of.
+export function byLatestStamp(
+    a: { rewardReady: boolean; lastStampedAt: string | null },
+    b: { rewardReady: boolean; lastStampedAt: string | null },
+) {
+    if (a.rewardReady !== b.rewardReady) return a.rewardReady ? -1 : 1;
+
+    return (b.lastStampedAt ?? "").localeCompare(a.lastStampedAt ?? "");
+}
+
 // ---------------------------------------------------------------------------
 // A wallet with more than a couple of cards in it
 // ---------------------------------------------------------------------------

@@ -6,26 +6,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import {
     Filters,
-    GrabbedOffer,
     NothingPanel,
     OffersHeader,
-    SpentOffer,
     WantMore,
     type Chip,
 } from "./offer-parts";
+import { OfferList } from "./offer-list";
 import { WalletError } from "./voucher-list";
 import { getGroupedWallet } from "./wallet";
-import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
-
 export const metadata: Metadata = {
     title: "Your offers",
 };
-
-const ENDED = new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    timeZone: DEFAULT_TIME_ZONE,
-});
 
 export function chipsFor(
     counts: { ready: number; used: number; expired: number },
@@ -93,17 +84,7 @@ async function Offers() {
             <Filters chips={chipsFor(counts, "ready")} />
 
             {ready.length > 0 ? (
-                <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
-                    {ready.map(({ voucher }) => (
-                        <GrabbedOffer
-                            key={voucher.id}
-                            placeName={voucher.business?.name ?? "Promotello"}
-                            title={voucher.offer?.title ?? "Your offer"}
-                            when={voucher.offer?.availability ?? null}
-                            href={`/dashboard/offers/${voucher.id}`}
-                        />
-                    ))}
-                </ul>
+                <OfferList items={ready} label="Offers ready to use" />
             ) : (
                 /* 158: nothing ready, but there is a history to look at. */
                 <NothingPanel
@@ -128,21 +109,10 @@ async function Offers() {
                         Ran out
                     </h2>
 
-                    <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2">
-                        {ranOut.slice(0, 2).map(({ voucher }) => (
-                            <SpentOffer
-                                key={voucher.id}
-                                placeName={voucher.business?.name ?? "Promotello"}
-                                title={voucher.offer?.title ?? "Your offer"}
-                                ended={
-                                    voucher.offer?.expiresAt
-                                        ? `Ended ${ENDED.format(new Date(voucher.offer.expiresAt))}.`
-                                        : "Ended."
-                                }
-                                href={`/dashboard/offers/${voucher.id}`}
-                            />
-                        ))}
-                    </ul>
+                    {/* The first two, as it has always shown: this
+                        is the tail of the ready page, and the Ran out
+                        page is where the rest of them live. */}
+                    <OfferList items={ranOut.slice(0, 2)} label="Offers that ran out" />
                 </>
             )}
 
@@ -156,8 +126,15 @@ function OffersLoading() {
         <div role="status" aria-label="Loading your offers" className="flex flex-col gap-[18px]">
             <Skeleton className="h-16 w-64 rounded-xl" />
             <Skeleton className="h-11 w-72 rounded-full" />
-            <Skeleton className="h-44 rounded-[20px]" />
-            <Skeleton className="h-44 rounded-[20px]" />
+
+            {/* Card-shaped, and three across where the cards are
+                (220): a pair of bars turned into a grid of cards as
+                the page landed. */}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
+                {[1, 2, 3].map((card) => (
+                    <Skeleton key={card} className="h-[260px] rounded-[20px]" />
+                ))}
+            </div>
         </div>
     );
 }

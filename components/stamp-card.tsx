@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { StampCard as TheCard } from "@/components/cards/stamp-card";
 import { cardTheme, rewardHeading } from "@/lib/stamp-card-design";
-import { cardFaceLine } from "@/lib/stamp-card-state";
+import { cardFaceLine, cardPageLine } from "@/lib/stamp-card-state";
 import { initialsOf } from "@/lib/shop-initials";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,11 @@ export function StampCard({
     landedAt,
     note,
     href,
+    action,
+    qrNote,
+    qrScale,
+    facts,
+    footLinks = true,
     lastOne = false,
     finished = false,
     newCardHref,
@@ -75,6 +80,17 @@ export function StampCard({
     landedAt?: number;
     note?: ReactNode;
     href?: string;
+    // What the card asks for, drawn inside its body (76): "Show it
+    // when you pay" on a full one, "Open my card" on one on the go.
+    action?: ReactNode;
+    // Under the code, and under a rule at the card's foot (224).
+    qrNote?: ReactNode;
+    qrScale?: "card" | "page";
+    facts?: ReactNode[];
+    // Terms and View page inside the card (132). A card's own page
+    // draws them under it instead, as buttons and a row that opens
+    // (224), so it turns these off.
+    footLinks?: boolean;
     lastOne?: boolean;
     finished?: boolean;
     newCardHref?: string;
@@ -98,13 +114,28 @@ export function StampCard({
     // underneath. "progress" is a list of several (214's third use),
     // where how close each one is matters more than what each gives.
     const sentence = cardFaceLine(stamps, stampsRequired, businessName);
-    const count = `${collected} of ${stampsRequired} stamps`;
-    const top = headline === "progress" ? sentence : rewardHeading(reward);
 
-    // A finished card is a record: what happened to it, not what to
-    // do next. The band says "Finished"; this says why it is.
+    // A full card leads with what they have won rather than with how
+    // many stamps are on it: 76 draws "Your free coffee is waiting"
+    // over "Card full. Show this when you pay." The count is in the
+    // band, where it says "Reward ready".
+    const top = headline === "progress" && !rewardReady ? sentence : rewardHeading(reward);
+
+    // A card's own page says it differently: the reward is the line
+    // above, so this one is only how far along they are (224).
+    const page = cardPageLine(collected, stampsRequired);
+
+    // What to do with it, under the stamps (76). A finished card is a
+    // record instead: what happened to it, not what to do next.
+    const doing =
+        headline === "progress"
+            ? rewardReady
+                ? "Card full. Show this when you pay."
+                : "Show your card when you pay."
+            : page;
+
     const line = [
-        finished ? "You claimed the reward on this one." : headline === "progress" ? count : sentence,
+        finished ? "You claimed the reward on this one." : doing,
         rewardsRedeemed > 0 ? `${rewardsRedeemed} redeemed` : null,
         active ? null : "paused by the business",
         lastOne ? "Last one: this card won't restart." : null,
@@ -134,9 +165,16 @@ export function StampCard({
             {href && (
                 <Link
                     href={href}
+                    // With a button on the card saying the same words
+                    // and going to the same place, this would be read
+                    // out twice and tabbed through twice. It stays a
+                    // tap target and leaves the announcing to the
+                    // button.
+                    aria-hidden={action ? true : undefined}
+                    tabIndex={action ? -1 : undefined}
                     className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-accent-text"
                 >
-                    <span className="sr-only">Open your {businessName} card</span>
+                    {action ? null : <span className="sr-only">Open your {businessName} card</span>}
                 </Link>
             )}
 
@@ -159,9 +197,12 @@ export function StampCard({
                 muted={finished}
                 code={code}
                 qr={qr}
-                terms={terms}
+                terms={footLinks ? terms : undefined}
+                qrNote={qrNote}
+                qrScale={qrScale}
+                facts={facts}
                 viewPage={
-                    businessHref ? (
+                    footLinks && businessHref ? (
                         <Link
                             href={businessHref}
                             className="relative z-20 underline underline-offset-[3px]"
@@ -170,6 +211,11 @@ export function StampCard({
                         </Link>
                     ) : undefined
                 }
+                // Above the overlay link, like the other links on
+                // the card: the overlay covers the whole card, so
+                // without this a press on the button lands on it
+                // instead and the button is never pressed.
+                action={action ? <span className="relative z-20 block">{action}</span> : undefined}
                 note={
                     <>
                         {note}

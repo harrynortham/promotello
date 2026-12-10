@@ -11,7 +11,6 @@ import { byNextReward, getStampCards } from "./stamp-cards/cards";
 import { StampCard } from "@/components/stamp-card";
 import {
     FollowRow,
-    GrabbedOffer,
     Greeting,
     NothingYet,
     ReviewPrompt,
@@ -20,6 +19,7 @@ import {
 } from "./home-parts";
 import { holdsNothing, homeGreeting, homeSummary } from "@/lib/customer-home";
 import { NothingYetHome } from "./nothing-yet-home";
+import { OfferList } from "./offers/offer-list";
 import { groupVouchers } from "./offers/voucher-status";
 import { getWallet } from "./offers/wallet";
 
@@ -165,17 +165,11 @@ async function CustomerDashboardContent() {
             />
 
             {grabbed.length > 0 ? (
-                <ul className="m-0 flex list-none flex-col gap-3 p-0">
-                    {grabbed.map(({ voucher }) => (
-                        <GrabbedOffer
-                            key={voucher.id}
-                            placeName={voucher.business?.name ?? "Promotello"}
-                            title={voucher.offer?.title ?? "Your offer"}
-                            when={voucher.offer?.availability ?? null}
-                            href={`/dashboard/offers#${voucher.id}`}
-                        />
-                    ))}
-                </ul>
+                /* The same card the offers pages draw. This drew its
+                   own -- an ink box with a lime pill -- which was the
+                   last place on the customer's side still doing
+                   that. */
+                <OfferList items={grabbed} label="Offers you've grabbed" />
             ) : (
                 <NothingYet
                     line="Nothing grabbed yet. Find an offer and it waits here until you use it."

@@ -235,15 +235,31 @@ test("a scanned card lands on its own page, all of it on a phone", async ({ brow
         const card = page.locator("article").first();
         await expect(card).toBeVisible({ timeout: 20_000 });
 
-        // The whole card — the stamps, the code and the QR under it —
-        // on screen without scrolling.
+        // What has to be on screen without scrolling is the code and
+        // the QR over it: that is what somebody at a counter is
+        // holding the phone out to show. The whole card no longer
+        // fits a phone and is not meant to -- 224 draws it 904px tall
+        // on an 844px screen, with the dates and the buttons below
+        // the fold.
         const box = await card.boundingBox();
-        expect(box!.y, "nothing above it but the header").toBeLessThan(120);
-        expect(box!.y + box!.height, "and its last line is on screen").toBeLessThan(844);
+
+        // The back link above it, and nothing else: 224 puts the
+        // card's top at 136 on this phone, and so does this page.
+        expect(box!.y, "the header and the back link above it, and nothing else").toBeLessThan(140);
+
+        const shown = await page.locator('[data-slot="card-code"]').boundingBox();
+        expect(shown!.y + shown!.height, "the code is on screen").toBeLessThan(844);
 
         // Nothing else on the page to read past.
         await expect(page.getByText("Get a birthday treat")).toHaveCount(0);
-        await expect(page.getByRole("link", { name: "All my stamp cards" })).toBeVisible();
+
+        // The way back to the rest of them, which 224 moved to the
+        // top and writes out in full -- a card is opened from a
+        // poster as often as from the list.
+        await expect(page.getByRole("link", { name: "Your stamp cards" })).toHaveAttribute(
+            "href",
+            "/dashboard/stamp-cards",
+        );
     } finally {
         await client.from("qr_codes").delete().eq("code", code!.code);
         await client.from("stamp_card_programs").delete().eq("id", program!.id);

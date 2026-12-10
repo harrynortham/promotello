@@ -59,6 +59,13 @@ export const CARD_RULE = "#D3CDBF";
 // card, so they read as cut out of it rather than drawn on it.
 export const CARD_BEHIND = "#F4F0E6";
 
+// The band on a card that has been spent: used, ended, or a stamp
+// card that has closed (214 draws it three times). The place's colour
+// is for something somebody can still do; once it is done the card is
+// a record, and keeping the colour on it makes a list of spent ones
+// shout as loudly as the live one.
+export const CARD_SPENT_BAND = "#E8E2D3";
+
 // How wide a card is ever drawn (214). Everything else here is in
 // cqw, measured against the card's own width, so this one number is
 // what keeps a card in a wide column from growing its corners, its
@@ -107,7 +114,10 @@ export const CARD_BAND = {
     // short at 350 and the whole card with it.
     minHeight: `calc(${held(9.29)} + 2 * ${held(3.93)})`,
     gap: held(3.21),
-    fontSize: held(3.39),
+    // The count and "Reward ready": 3.04cqw in 214, and in 76, 77 and
+    // 221 alike. It was 3.39 here, which widened the pill enough to
+    // wrap a place's name onto a second line.
+    fontSize: held(3.04),
     fontWeight: 600,
     letterSpacing: "0.1em",
 } as const;
@@ -115,7 +125,8 @@ export const CARD_BAND = {
 export const CARD_LOGO = { size: held(9.29), fontSize: `calc(${held(9.29)} * 0.4)` } as const;
 
 export const CARD_PLACE_NAME = {
-    fontSize: held(5.36),
+    // 5.00cqw: the same in all four mockups that draw a band.
+    fontSize: held(5.00),
     letterSpacing: "-0.02em",
     lineHeight: 1.05,
 } as const;
@@ -180,7 +191,30 @@ export const CARD_QR = {
 // The QR at a page's scale, where a voucher is the hero of its own
 // page rather than a card in a column (200 and 202): a 216px tile
 // with the code under it.
-export const CARD_QR_PAGE = { tile: "216px", tileRadius: "18px", tilePadding: "16px" } as const;
+export const CARD_QR_PAGE = {
+    tile: "216px",
+    tileRadius: "18px",
+    tilePadding: "16px",
+    // A stamp card's own page draws the code the same size (224).
+    gap: "14px",
+    codeFontSize: "30px",
+    codeLetterSpacing: "4px",
+} as const;
+
+// What the card says about itself under a rule: when it was started,
+// when it was last stamped (224). Quiet, and stacked.
+//
+// px, not cqw: these are only drawn on a card's own page, where the
+// card is the screen rather than one in a column -- the same reason
+// CARD_QR_PAGE is px. The note under the code is a shade larger than
+// the facts, which is how 224 has them.
+export const CARD_FACTS_BLOCK = {
+    fontSize: "14px",
+    noteFontSize: "15px",
+    lineHeight: 1.45,
+    gap: "6px",
+    paddingTop: "14px",
+} as const;
 
 // The code on a light card's stub, which is smaller than the full
 // card's.

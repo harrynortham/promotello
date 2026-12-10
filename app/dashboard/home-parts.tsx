@@ -94,41 +94,6 @@ export function SectionHead({
 
 // A voucher they have already grabbed: ink, with the lime button
 // that is the whole point of it.
-export function GrabbedOffer({
-    placeName,
-    title,
-    when,
-    href,
-}: {
-    placeName: string;
-    title: string;
-    when: string | null;
-    href: string;
-}) {
-    return (
-        <li>
-            <Link
-                href={href}
-                className="flex flex-col gap-2 rounded-[20px] bg-[#151412] px-6 py-[18px] text-[#F4F0E6]"
-            >
-                <span className="text-[13px] font-semibold uppercase tracking-[1px] text-[#D9D4C8]">
-                    {placeName}
-                </span>
-
-                <span className="font-heading text-[23px] font-extrabold leading-[1.02] tracking-[-0.5px]">
-                    {title}
-                </span>
-
-                {when && <span className="text-[14px]">{when}</span>}
-
-                <span className="self-stretch rounded-full bg-[#C8F53C] p-3 text-center font-heading text-[16px] font-extrabold text-[#151412]">
-                    Show when you pay
-                </span>
-            </Link>
-        </li>
-    );
-}
-
 export function FollowRow({
     title,
     detail,
