@@ -416,7 +416,9 @@ test("a guest's closed card finishes the same way, and their link leads to the n
         const page = await (await browser.newContext()).newPage();
 
         await page.goto(`/card/${card.guest_token}`);
-        await expect(page.getByText("Ready to claim. Show this when you pay.")).toBeVisible({ timeout: 20_000 });
+        await expect(
+            page.getByText("Card full. Show this when you pay and it's yours."),
+        ).toBeVisible({ timeout: 20_000 });
         await page.getByRole("link", { name: /Your new card here/ }).click();
         await page.waitForURL(`**/card/${given!.guest_token}`, { timeout: 20_000 });
         await expect(page.getByRole("img", { name: "0 of 3 stamps" })).toBeVisible();
@@ -476,7 +478,7 @@ test("the staff page offers the reward on the old card and the stamp on the new"
         // The customer's list: the old card is still a reward to claim.
         const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
         await customer.goto("/dashboard/stamp-cards");
-        await expect(customer.getByText("Ready to claim. Show this when you pay.").first()).toBeVisible({
+        await expect(customer.getByText("Card full. Show this when you pay.").first()).toBeVisible({
             timeout: 20_000,
         });
         await expect(customer.getByRole("link", { name: /Your new card here/ }).first()).toBeVisible();

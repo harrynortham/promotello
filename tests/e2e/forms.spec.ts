@@ -213,7 +213,7 @@ test.describe("business forms", () => {
 
             const dialog = page.getByRole("dialog");
             await expect(dialog.getByText("1 customer has claimed it.")).toBeVisible();
-            await expect(dialog.getByText(/vouchers go with the offer/)).toBeVisible();
+            await expect(dialog.getByText(/copy goes with the offer/)).toBeVisible();
             await expect(dialog.getByText("1 QR code points at it.")).toBeVisible();
             await expect(dialog.getByText(/lands on your business page/)).toBeVisible();
         } finally {

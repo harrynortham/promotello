@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
     MOST_SHOPS_SHOWN,
+    SHOPS_SHOWN_WHEN_MANY,
     accountMenu,
     dashboardFor,
     myPageFor,
@@ -231,15 +232,26 @@ test("nobody is sold a free page from inside the menu", () => {
     }
 });
 
-test("a long list of places is capped, and says what it is holding back", () => {
-    const many = Array.from({ length: MOST_SHOPS_SHOWN + 3 }, (_, index) =>
+// More than two and the menu names one, not a list it has trimmed:
+// four of twenty-one still pushed Your account and Sign out off the
+// bottom of a phone.
+test("a long list of places names one, and says what it is holding back", () => {
+    const many = Array.from({ length: 5 }, (_, index) =>
         shop({ id: `shop-${index}`, name: `Place ${index}` }),
     );
     const menu = accountMenu(reader({ shops: many }));
     const named = menu[0].rows.filter((row) => row.label.startsWith("Place "));
 
+    assert.equal(named.length, SHOPS_SHOWN_WHEN_MANY);
+    assert.equal(rowOf(menu, "All my places")?.note, "4 more");
+});
+
+test("exactly two are both named", () => {
+    const two = [shop({ id: "a", name: "Place A" }), shop({ id: "b", name: "Place B" })];
+    const menu = accountMenu(reader({ shops: two }));
+    const named = menu[0].rows.filter((row) => row.label.startsWith("Place "));
+
     assert.equal(named.length, MOST_SHOPS_SHOWN);
-    assert.equal(rowOf(menu, "All my places")?.note, "3 more");
 });
 
 test("a short list is not capped, and says nothing about more", () => {

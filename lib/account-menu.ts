@@ -103,7 +103,13 @@ const owns = (shop: MenuShop) => shop.role === "owner";
 
 // How many places the menu names before it stops and points at the
 // full list instead.
-export const MOST_SHOPS_SHOWN = 4;
+//
+// Two, and only when there are two: with three or more it names one
+// and sends the rest behind the link. Naming two of twenty-one is a
+// list that has stopped being a list, and on a phone every row here
+// pushes Your account and Sign out nearer the bottom of the screen.
+export const MOST_SHOPS_SHOWN = 2;
+export const SHOPS_SHOWN_WHEN_MANY = 1;
 
 // What the address is called when it is shown to somebody, which is
 // how it is printed on a poster and in the page editor: no scheme and
@@ -201,7 +207,10 @@ function placeGroup(shops: MenuShop[]): MenuGroup | null {
     // menu pushes Your account and Sign out off the bottom of the
     // screen. The rest are a press away behind "All my places", which
     // says how many it is holding.
-    const shown = theirs.slice(0, MOST_SHOPS_SHOWN);
+    const shown = theirs.slice(
+        0,
+        theirs.length > MOST_SHOPS_SHOWN ? SHOPS_SHOWN_WHEN_MANY : MOST_SHOPS_SHOWN,
+    );
     const rest = theirs.length - shown.length;
 
     return {

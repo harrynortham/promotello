@@ -231,11 +231,11 @@ test.describe("business setup and trial emails", () => {
         // A visit is what makes the numbers worth reciting. Claims and
         // page views without one are interest, and say so.
         const results = lifecycleEmail(due("results", { visits: 6, views: 40, claims: 3 }), "a@b.c")!;
-        expect(results.text).toContain("6 customer visits, 3 vouchers claimed, 40 page views");
+        expect(results.text).toContain("6 customer visits, 3 offers grabbed, 40 page views");
 
         const interest = lifecycleEmail(due("results", { views: 40, claims: 3 }), "a@b.c")!;
         expect(interest.subject).toMatch(/^People are finding /);
-        expect(interest.text).toContain("3 vouchers have been claimed");
+        expect(interest.text).toContain("3 offers have been grabbed");
         expect(interest.text).not.toContain("40 page views");
         const quiet = lifecycleEmail(due("results", { has_poster: false }), "a@b.c")!;
         expect(quiet.text).toContain(`/business/${businessId}/posters`);

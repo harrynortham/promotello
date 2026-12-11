@@ -89,7 +89,7 @@ test("claiming says nothing, and being marked used says what and where", async (
         const receipts = await notifications(customerUserId, "voucher_used");
 
         expect(receipts, "a receipt for the voucher").toHaveLength(1);
-        expect(receipts[0].title).toMatch(/Voucher used at /);
+        expect(receipts[0].title).toMatch(/Offer used at /);
         expect(receipts[0].body).toMatch(/E2E Receipt Test Offer/);
         expect(receipts[0].body, "and how to query it there and then").toMatch(/wasn't you/);
         expect(receipts[0].href).toBe("/dashboard/offers");
