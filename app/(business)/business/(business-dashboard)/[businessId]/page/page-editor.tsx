@@ -148,7 +148,6 @@ export function PageEditor({
     notice,
     noticeUntil,
     accent,
-    hasLiveOffer,
     previewPage,
     cover,
     previewOffers,
@@ -178,7 +177,6 @@ export function PageEditor({
     accent: string;
     // A live offer is held at the top and nothing may be dragged over
     // it, which is what the Offers row promises.
-    hasLiveOffer: boolean;
     // Everything the real page needs, so the preview is that page and
     // not a drawing of it. Nothing here is edited on this screen.
     previewPage: PlacePageProps["page"];
@@ -269,37 +267,49 @@ export function PageEditor({
         // preview column and the colour panel that used to sit here
         // are gone, and so is the save button at the top -- the order
         // and the switches save as you change them.
-        // Mockup 59: the editor at 549 and the live page at 380
-        // beside it, 24 apart. One column below the breakpoint, where
+        // Two equal columns filling the width, the same shape the
+        // offers page uses beside it: wrap, 32 apart, each wanting
+        // 380. 11 Dec 2026, over mockup 59, which draws the editor at
+        // 549 and the preview at 380 and so leaves the page 953 wide
+        // whatever the screen. One column below the breakpoint, where
         // "See my page" takes the preview's place.
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-4 lg:max-w-[549px]">
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-6">
+        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
             <Panel>
                 <PanelHeading>Your link</PanelHeading>
 
                 <div className="flex flex-wrap items-center gap-2">
                     {/* The address sits in a field of its own: ink on
                         ink, 52 high, radius 14. It is the thing they
-                        came to copy. */}
-                    <span className="flex h-[52px] min-w-0 flex-1 items-center truncate rounded-[14px] bg-[#151412] px-4 text-[16px] font-semibold text-[#F4F0E6]">
+                        came to copy.
+                        
+                        It asks for 240 before anything else gets a
+                        say, so a narrow column drops the buttons
+                        underneath instead of squeezing the address
+                        down to a few characters. */}
+                    <span className="flex h-[52px] min-w-[180px] flex-1 basis-[240px] items-center truncate rounded-[14px] bg-[#151412] px-4 text-[16px] font-semibold text-[#F4F0E6]">
                         {bioLabel}
                     </span>
 
-                    <Button type="button" variant="onInk" size="sm" onClick={copy}>
-                        {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
-                        {copied ? "Copied" : "Copy"}
-                    </Button>
+                    {/* The pair wraps together: one above and one
+                        below would read as two different things. */}
+                    <div className="flex flex-none gap-2">
+                        <Button type="button" variant="onInk" size="sm" onClick={copy}>
+                            {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+                            {copied ? "Copied" : "Copy"}
+                        </Button>
 
-                    <Button
-                        variant="onInk"
-                        size="sm"
-                        nativeButton={false}
-                        render={
-                            <a href={bioUrl} target="_blank" rel="noopener noreferrer" />
-                        }
-                    >
-                        Open it
-                    </Button>
+                        <Button
+                            variant="onInk"
+                            size="sm"
+                            nativeButton={false}
+                            render={
+                                <a href={bioUrl} target="_blank" rel="noopener noreferrer" />
+                            }
+                        >
+                            Open it
+                        </Button>
+                    </div>
                 </div>
 
                 <p className="text-[13px] text-[#A8A39A]">
@@ -358,7 +368,7 @@ export function PageEditor({
                                 // arrows do the same thing and are
                                 // what a keyboard reaches, so nothing
                                 // here is the only way in.
-                                draggable={!(hasLiveOffer && section.kind === "offers")}
+                                draggable
                                 onDragStart={(event) => {
                                     setDragging(section.kind);
                                     event.dataTransfer.effectAllowed = "move";
@@ -376,7 +386,7 @@ export function PageEditor({
                                 onDrop={(event) => {
                                     event.preventDefault();
                                     if (dragging && dragging !== section.kind) {
-                                        commit(droppedOn(sections, dragging as typeof section.kind, section.kind, hasLiveOffer));
+                                        commit(droppedOn(sections, dragging as typeof section.kind, section.kind));
                                     }
                                     setDragging(null);
                                     setOver(null);
@@ -393,9 +403,9 @@ export function PageEditor({
                                         variant="quietOnInk"
                                         size="icon-sm"
                                         aria-label={`Move ${name} up`}
-                                        disabled={!canMove(sections, section.kind, -1, hasLiveOffer) || saving}
+                                        disabled={!canMove(sections, section.kind, -1) || saving}
                                         onClick={() =>
-                                            commit(moved(sections, section.kind, -1, hasLiveOffer))
+                                            commit(moved(sections, section.kind, -1))
                                         }
                                         >
                                             <FiChevronUp aria-hidden="true" className="size-4" />
@@ -405,9 +415,9 @@ export function PageEditor({
                                         variant="quietOnInk"
                                         size="icon-sm"
                                         aria-label={`Move ${name} down`}
-                                        disabled={!canMove(sections, section.kind, 1, hasLiveOffer) || saving}
+                                        disabled={!canMove(sections, section.kind, 1) || saving}
                                         onClick={() =>
-                                            commit(moved(sections, section.kind, 1, hasLiveOffer))
+                                            commit(moved(sections, section.kind, 1))
                                         }
                                         >
                                             <FiChevronDown aria-hidden="true" className="size-4" />
@@ -481,7 +491,7 @@ export function PageEditor({
             it, which is only as tall as its own content, so the
             preview scrolled away the moment the list of rows got
             longer than it -- which is always. */}
-        <aside className="hidden w-[380px] shrink-0 flex-col gap-3 lg:flex lg:sticky lg:top-6">
+        <aside className="hidden min-w-0 flex-[1_1_380px] flex-col gap-3 lg:flex lg:sticky lg:top-6">
             <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]">
                 Your page, live
             </span>
@@ -490,7 +500,11 @@ export function PageEditor({
                 than from what is saved: reorder a row or switch one
                 off and this follows. It is the same component the
                 route at /@handle renders. */}
-            <div className="overflow-hidden rounded-[22px]">
+            {/* flex, so the cover's top margin cannot collapse out
+                through <main> and push the whole preview down: it
+                left the rounded box empty at the top and the cream
+                below it showing its own square corners. */}
+            <div className="flex flex-col overflow-hidden rounded-[22px]">
                 <PlacePage
                     business={previewPage}
                     page={previewPage}

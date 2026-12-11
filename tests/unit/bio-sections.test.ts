@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { BIO_ACCENTS, BIO_DEFAULT_ACCENT, BIO_KINDS, DEFAULT_ORDER, arrangement, bioAccent, canMove, droppedOn, inkOn, moved, noticeShowing, offersPinned, tidyUrl, type BioSection, waUrl } from "@/lib/bio-sections";
+import { BIO_ACCENTS, BIO_DEFAULT_ACCENT, BIO_KINDS, DEFAULT_ORDER, arrangement, bioAccent, canMove, droppedOn, inkOn, moved, noticeShowing, tidyUrl, type BioSection, waUrl } from "@/lib/bio-sections";
 
 // A business that has never opened the screen has no rows at all, and
 // must keep exactly the page it had before any of this existed.
@@ -127,74 +127,55 @@ test("a dark colour still takes paper", () => {
     assert.equal(inkOn("#17233B"), "#FFFFFF");
 });
 
-// A live offer is pinned to the top, because the editor's row says it
-// is: "always shown first when you have one". The words came from
-// mockup 59 and described nothing -- any row could be dragged
-// anywhere -- so the rule was written to make them true.
-test("a live offer is held at the top", () => {
+// A live offer was pinned to the top until 11 Dec 2026, because the
+// editor's row said it was. It is an ordinary row now: a place knows
+// what its page is for, and the pin meant a page with an offer on it
+// had one row nobody could touch and several that could not climb
+// past it.
+test("an offer moves like any other row, live or not", () => {
     const order = arrangement([
         { kind: "hours", position: 0, enabled: true },
         { kind: "offers", position: 1, enabled: true },
         { kind: "find_us", position: 2, enabled: true },
     ]);
 
-    const pinned = offersPinned(order, true);
+    const only = (sections: BioSection[]) =>
+        sections.map((one) => one.kind).filter((kind) => ["hours", "offers", "find_us"].includes(kind));
 
-    assert.equal(pinned[0].kind, "offers");
-    assert.equal(pinned[0].position, 0);
-    // And the rows that were saved keep their order behind it.
-    // arrangement() fills in every other kind too, so compare only
-    // the ones this test put there.
-    assert.deepEqual(
-        pinned.map((one) => one.kind).filter((kind) => ["hours", "find_us", "offers"].includes(kind)),
-        ["offers", "hours", "find_us"],
-    );
+    // Up over the row above it...
+    assert.equal(canMove(order, "offers", -1), true);
+    assert.deepEqual(only(moved(order, "offers", -1)), ["offers", "hours", "find_us"]);
+
+    // ...and down under the one below.
+    assert.equal(canMove(order, "offers", 1), true);
+    assert.deepEqual(only(moved(order, "offers", 1)), ["hours", "find_us", "offers"]);
 });
 
-test("with nothing on, offers is an ordinary row", () => {
+test("a row may climb over an offer", () => {
     const order = arrangement([
-        { kind: "hours", position: 0, enabled: true },
-        { kind: "offers", position: 1, enabled: true },
+        { kind: "offers", position: 0, enabled: true },
+        { kind: "stamp_card", position: 1, enabled: true },
+        { kind: "menu", position: 2, enabled: true },
     ]);
 
-    const asSaved = offersPinned(order, false);
-
-    assert.equal(asSaved[0].kind, "hours");
-    // There is nothing for it to be first with.
-    assert.equal(canMove(asSaved, "offers", -1, false), true);
+    assert.equal(canMove(order, "stamp_card", -1), true);
+    assert.deepEqual(
+        moved(order, "stamp_card", -1)
+            .map((one) => one.kind)
+            .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
+        ["stamp_card", "offers", "menu"],
+    );
 });
 
-test("nothing can be dragged over a live offer", () => {
-    const pinned = offersPinned(
-        arrangement([
-            { kind: "offers", position: 0, enabled: true },
-            { kind: "stamp_card", position: 1, enabled: true },
-            { kind: "menu", position: 2, enabled: true },
-        ]),
-        true,
-    );
+// The ends still hold: nothing moves off either edge of the list.
+test("the top row cannot go up and the last cannot go down", () => {
+    const order = arrangement([
+        { kind: "offers", position: 0, enabled: true },
+        { kind: "hours", position: 1, enabled: true },
+    ]);
 
-    // The offer cannot come down...
-    assert.equal(canMove(pinned, "offers", 1, true), false);
-    assert.equal(moved(pinned, "offers", 1, true)[0].kind, "offers");
-
-    // ...and the row under it cannot climb over.
-    assert.equal(canMove(pinned, "stamp_card", -1, true), false);
-    assert.deepEqual(
-        moved(pinned, "stamp_card", -1, true)
-            .map((one) => one.kind)
-            .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
-        ["offers", "stamp_card", "menu"],
-    );
-
-    // Everything below it still moves freely.
-    assert.equal(canMove(pinned, "menu", -1, true), true);
-    assert.deepEqual(
-        moved(pinned, "menu", -1, true)
-            .map((one) => one.kind)
-            .filter((kind) => ["offers", "stamp_card", "menu"].includes(kind)),
-        ["offers", "menu", "stamp_card"],
-    );
+    assert.equal(canMove(order, order[0].kind, -1), false);
+    assert.equal(canMove(order, order[order.length - 1].kind, 1), false);
 });
 
 // Dropping a row, which the grip on each row has always implied.
@@ -218,20 +199,15 @@ test("a row dropped on another lands where a list would put it", () => {
         ["offers", "website", "stamp_card", "menu"],
     );
 
-    // The pinned offer does not move, and nothing goes above it.
+    // The offers row is dragged like any other, and dropped on like
+    // any other.
     assert.deepEqual(
-        droppedOn(sections, "offers", "menu", true).map((s) => s.kind),
-        ["offers", "stamp_card", "menu", "website"],
-    );
-    assert.deepEqual(
-        droppedOn(sections, "website", "offers", true).map((s) => s.kind),
-        ["offers", "stamp_card", "menu", "website"],
-    );
-
-    // With no live offer the offers row is just a row.
-    assert.deepEqual(
-        droppedOn(sections, "offers", "menu", false).map((s) => s.kind),
+        droppedOn(sections, "offers", "menu").map((s) => s.kind),
         ["stamp_card", "menu", "offers", "website"],
+    );
+    assert.deepEqual(
+        droppedOn(sections, "website", "offers").map((s) => s.kind),
+        ["website", "offers", "stamp_card", "menu"],
     );
 
     // Positions are renumbered from zero, never left with gaps.

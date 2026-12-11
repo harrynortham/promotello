@@ -78,56 +78,30 @@ export function arrangement(rows: BioSectionRow[] | null | undefined): BioSectio
     return all.sort((a, b) => a.position - b.position || DEFAULT_ORDER.indexOf(a.kind) - DEFAULT_ORDER.indexOf(b.kind));
 }
 
-// A live offer goes at the top and stays there. It is the thing a
-// person came to the page for, and the editor says so on its row
-// ("always shown first when you have one"), so the words and the
-// behaviour have to agree.
-//
-// Only when there is one. With nothing on, "offers" is an ordinary
-// row that can sit wherever the place wants it, because there is
-// nothing for it to be first with.
-export function offersPinned(sections: BioSection[], hasLiveOffer: boolean): BioSection[] {
-    if (!hasLiveOffer) return renumbered(sections);
-
-    const offers = sections.find((section) => section.kind === "offers");
-
-    if (!offers) return renumbered(sections);
-
-    return renumbered([offers, ...sections.filter((section) => section.kind !== "offers")]);
-}
+// A live offer used to be held at the top and could not be moved.
+// 11 Dec 2026: it is an ordinary row. A place knows what its page is
+// for better than we do -- a bar whose notice matters more than its
+// offer should be able to say so -- and the rule meant a page with
+// an offer on it had one row nobody could touch and several that
+// could not climb past it. The notice is the one thing still placed
+// for them, by components/place-page.tsx, and that is about something
+// having changed rather than about what the page is selling.
 
 // Whether a row can be dragged at all. The pinned offer cannot, and
 // nothing else can be dragged above it.
-export function canMove(
-    sections: BioSection[],
-    kind: BioKind,
-    direction: -1 | 1,
-    hasLiveOffer: boolean,
-): boolean {
+export function canMove(sections: BioSection[], kind: BioKind, direction: -1 | 1): boolean {
     const from = sections.findIndex((section) => section.kind === kind);
     const to = from + direction;
 
-    if (from === -1 || to < 0 || to >= sections.length) return false;
-    if (!hasLiveOffer) return true;
-
-    // The offer itself is held at the top, and the row below it
-    // cannot climb over it.
-    if (kind === "offers") return false;
-
-    return sections[to].kind !== "offers";
+    return from !== -1 && to >= 0 && to < sections.length;
 }
 
 // Moving one row. Returns the whole list renumbered from zero, because
 // a saved position with gaps in it is a position that drifts.
-export function moved(
-    sections: BioSection[],
-    kind: BioKind,
-    direction: -1 | 1,
-    hasLiveOffer = false,
-): BioSection[] {
+export function moved(sections: BioSection[], kind: BioKind, direction: -1 | 1): BioSection[] {
     const order = [...sections];
 
-    if (!canMove(order, kind, direction, hasLiveOffer)) return renumbered(order);
+    if (!canMove(order, kind, direction)) return renumbered(order);
 
     const from = order.findIndex((section) => section.kind === kind);
     const to = from + direction;
@@ -146,21 +120,12 @@ export function moved(
 // above it, which is what a list does everywhere else. The pinned
 // offer is the one rule: it does not move, and nothing is placed above
 // it.
-export function droppedOn(
-    sections: BioSection[],
-    kind: BioKind,
-    onto: BioKind,
-    hasLiveOffer = false,
-): BioSection[] {
+export function droppedOn(sections: BioSection[], kind: BioKind, onto: BioKind): BioSection[] {
     const order = [...sections];
     const from = order.findIndex((section) => section.kind === kind);
     const target = order.findIndex((section) => section.kind === onto);
 
     if (from === -1 || target === -1 || from === target) return renumbered(order);
-
-    // The offer is held at the top: it is not dragged, and nothing is
-    // dropped onto it, because either would put a row above it.
-    if (hasLiveOffer && (kind === "offers" || onto === "offers")) return renumbered(order);
 
     const [row] = order.splice(from, 1);
     const landing = order.findIndex((section) => section.kind === onto);

@@ -178,6 +178,35 @@ test("an offer this visitor holds says so, and offers nothing twice", async ({ b
     }
 });
 
+// Production, 11 Dec 2026: a place with no cover photo had the label
+// over its offers behind the navigation bar. The right column was
+// pulled up 14px to start under the cover, and with no cover the
+// column begins at the header's bottom edge.
+test("with no cover photo, the right column clears the navigation bar", async ({ page }) => {
+    const place = await aPlaceWith(1);
+
+    try {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto(`/@${place.handle}`);
+
+        const label = page.getByText(/Offers · \d+ on now/);
+        await expect(label).toBeVisible();
+
+        const clear = await page.evaluate(() => {
+            const header = document.querySelector("header")!.getBoundingClientRect();
+            const said = [...document.querySelectorAll("span")].find((one) =>
+                /Offers ·/.test(one.textContent ?? ""),
+            )!;
+
+            return said.getBoundingClientRect().top - header.bottom;
+        });
+
+        expect(clear, "the label sits below the header, not behind it").toBeGreaterThanOrEqual(0);
+    } finally {
+        await tidy(place.businessId);
+    }
+});
+
 test("an offer with none left is still shown, and is not counted as on", async ({ page }) => {
     const place = await aPlaceWith(2);
 

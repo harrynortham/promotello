@@ -13,7 +13,7 @@ import {
     imageFileError,
     uploadBusinessImage,
 } from "@/lib/business-images";
-import { storedImage } from "@/lib/images";
+import { photoSrc } from "@/lib/business-photos";
 import { createClient } from "@/utils/supabase/client";
 
 // The "Cover photo" section of the Your page editor (mockups 59 and
@@ -54,7 +54,10 @@ export function CoverPhotoPanel({
     const [moving, setMoving] = useState<number | null>(null);
     const [, startSaving] = useTransition();
 
-    const src = cover ? storedImage(cover.storage_path) : null;
+    // photoSrc(), not storedImage(): storage_path is a bare path and
+    // storedImage() wants a URL, so this panel said "No cover photo
+    // yet" about a photo the page was drawing.
+    const src = cover ? photoSrc(cover.storage_path) : null;
     const position = moving ?? cover?.cover_position ?? 50;
 
     async function choose(chosen: File) {
