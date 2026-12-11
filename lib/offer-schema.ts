@@ -177,8 +177,9 @@ export function offerSchema({ minRedemptions = 1, allowPastExpiry = false } = {}
                         : "Use a number greater than zero.",
             }),
         // Optional, which is what the field says: "Any small print?
-        // The line under the offer. Leave it empty if there isn't
-        // one." It was required, so an offer written from scratch
+        // Shown under 'Offer terms' on the offer's own page. Leave it
+        // empty if there isn't one." It was required, so an offer
+        // written from scratch
         // could not be saved at all -- the publish button failed on a
         // rule the screen promised did not apply, including the offer
         // somebody writes on the last step of setup.

@@ -2,6 +2,12 @@
 
 import { OfferImageField } from "@/components/offer-image-field";
 import Link from "next/link";
+import {
+    Children,
+    cloneElement,
+    isValidElement,
+    type ReactElement,
+} from "react";
 import { AlertFieldError } from "@/components/ui/alert";
 import { Controller, type Control, type UseFormRegister } from "react-hook-form";
 
@@ -102,6 +108,48 @@ function Field({
     error?: string;
     children: React.ReactNode;
 }) {
+    const base = htmlFor ?? label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const hintId = hint ? `${base}-hint` : undefined;
+    const errorId = error ? `${base}-error` : undefined;
+
+    // The hint and the error describe the control, so they have to be
+    // announced with it. They were text sitting beside it and nothing
+    // pointed at them: a screen reader read the label and the box and
+    // stopped, so "Leave it empty if there isn't one." -- the line
+    // whose whole job is to say a required-looking field is optional
+    // -- was never heard, and neither was the mistake under it. The
+    // control belongs to the caller, so the ids are handed down here,
+    // to the one child the label already points at. A Field may hold
+    // more than one (the expiry date has a pill beside it), and a
+    // Field wrapping a picker or a group has no single control at
+    // all, which is why this is by id rather than by position.
+    const described = [hintId, errorId].filter(Boolean).join(" ");
+
+    type Described = {
+        id?: string;
+        "aria-describedby"?: string;
+        "aria-invalid"?: boolean;
+    };
+
+    const control = htmlFor
+        ? Children.map(children, (child) => {
+              if (!isValidElement(child)) return child;
+
+              const props = child.props as Described;
+              if (props.id !== htmlFor) return child;
+
+              return cloneElement(child as ReactElement<Described>, {
+                  "aria-describedby":
+                      [props["aria-describedby"], described]
+                          .filter(Boolean)
+                          .join(" ") || undefined,
+                  // Which is also what draws the coral border the dark
+                  // field carries for it (245).
+                  "aria-invalid": error ? true : props["aria-invalid"],
+              });
+          })
+        : children;
+
     return (
         <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
             {/* A real label where there is one control to point at, and
@@ -115,13 +163,13 @@ function Field({
             ) : (
                 <span className={LABEL}>{label}</span>
             )}
-            {children}
-            {hint && <span className={HINT}>{hint}</span>}
-            {error && (
-                <AlertFieldError id={`${htmlFor ?? label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-error`}>
-                    {error}
-                </AlertFieldError>
+            {control}
+            {hint && (
+                <span id={hintId} className={HINT}>
+                    {hint}
+                </span>
             )}
+            {error && <AlertFieldError id={`${base}-error`}>{error}</AlertFieldError>}
         </div>
     );
 }
@@ -300,10 +348,20 @@ export function OfferEditorFields({
                 />
 
                 <div className="flex">
+                {/* Not "the line under the offer on the card": the card
+                    from 214 has one line under its headline and that line
+                    is when the offer can be used, which is the thing that
+                    stops somebody turning up on a Sunday. So this never
+                    appeared where the hint sent people looking -- not on
+                    the preview beside this field, and not on the card at
+                    the top of the offer's own page. It does appear, under
+                    "What you get", in all three places that show it: the
+                    offer's page, the customer's voucher and the voucher
+                    email. The hint now names that heading. */}
                 <Field
                     htmlFor="description"
                     label="Description"
-                    hint="The line under the offer on the card."
+                    hint={`The sentence under "What you get" on the offer's own page.`}
                     error={errors.description?.message}
                 >
                     <textarea
@@ -536,7 +594,7 @@ export function OfferEditorFields({
                 <Field
                     htmlFor="terms"
                     label="Any small print?"
-                    hint="The line under the offer. Leave it empty if there isn't one."
+                    hint={`Shown under "Offer terms" on the offer's own page. Leave it empty if there isn't one.`}
                     error={errors.terms?.message}
                 >
                     <textarea

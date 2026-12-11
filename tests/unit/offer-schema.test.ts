@@ -4,8 +4,9 @@ import { test } from "node:test";
 import { offerSchema } from "@/lib/offer-schema";
 
 // The small print is optional, which is what the field says: "Any
-// small print? The line under the offer. Leave it empty if there isn't
-// one." It was required, so an offer written from scratch could not be
+// small print? Shown under 'Offer terms' on the offer's own page.
+// Leave it empty if there isn't one." It was required, so an offer
+// written from scratch could not be
 // saved at all -- including the one somebody writes on the last step
 // of setup.
 //
