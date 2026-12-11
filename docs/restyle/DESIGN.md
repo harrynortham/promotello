@@ -85,7 +85,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Posters | The other jobs (236, 237). 236: the place's page, follow and the door sticker, none of which names an offer. 237: reviews (never tied to an offer or a stamp), Wi-Fi (a Wi-Fi code, not a Promotello link, so it can't be counted) and menu and booking. Drawn 10 Dec 2026; not built. | `236-posters-page-follow-door`, `237-posters-review-wifi-menu` |
 | Dashboard | QR posters as a gallery (238 desktop, 239 phone). Every poster is on show from day one, grouped by job, in the business's name and colour. A group that needs something first is dimmed, with the reason and one button ("Make an offer", "Add Wi-Fi details", "Add a link"). "Up at your place" is one summary row. On a phone each group is a row to swipe and "Make a poster" is pinned to the bottom. 238 also draws the three other places a poster is offered: after making an offer or stamp card, in the getting-started list, and on Today after three days with no scans. Drawn 10 Dec 2026; not built. | `238-qr-posters-gallery`, `239-qr-posters-gallery-phone` |
 | Dashboard | Business profile with dark fields (243 desktop, 244 phone), and every state of the field (245). **Decided 11 Dec 2026: dark fields replace cream fields on every business dashboard form.** 243 and 244 replace 60 and 150. 245 has the states (empty, filled in, cursor in it, wrong, can't be changed, a list, Category is Other, a longer answer, two parts in one field, the tick box), the values and the measured contrast. Every field is dark, not cream: fill `#2E2B27`, a 2px `#8C877D` outline, cream text, `#A8A39A` placeholder, a lime outline when the cursor is in it. The fields now match the site: "Your line" under Category, and Where to find you in the site's order (Location name; Address line 1 and 2; Postcode, Town or city, Area; "Keep my street address private"). It is one shared field style for every dashboard form. Drawn and built 11 Dec 2026. | `243-dashboard-business-profile-dark-fields`, `244-dashboard-business-profile-dark-fields-phone`, `245-dashboard-dark-field-states` |
-| Dashboard | An offer's photo (246): the photo part of the new offer and edit offer forms, in the dark field style. A dashed box the whole of which is the button ("Add a photo", "Choose a photo", "or drop one here"); a lime outline while a photo is dragged over it; the chosen photo full width at 16 to 10 with "Line it up", "Change photo" and "Remove"; coral for a wrong file or a failed upload. The chosen photo also
+| Dashboard | An offer's photo (246): the photo part of the new offer and edit offer forms, in the dark field style. A dashed box the whole of which is the button ("Add a photo", "Choose a photo", "or drop one here"); a lime outline while a photo is dragged over it; the chosen photo as a small thumbnail (144px wide, 112px on a phone, 16 to 10) in a solid-outlined box with "Photo added", "Line it up", "Change photo" and "Remove" (**changed 11 Dec 2026** from full width, because the offer card in the preview now shows the photo at full size); coral for a wrong file or a failed upload. The chosen photo also
 appears on the preview's card, above the band, the way the offer's own
 page draws it (added 11 Dec 2026). "Line it up" is the cropper, redrawn dark: a centred box on a computer, a sheet from the bottom on a phone, with a zoom slider and "Use this photo". One word throughout: photo. Drawn 11 Dec 2026 from the code (`components/image-picker.tsx`, `offer-image-field.tsx`), not from the live page. Built 11 Dec 2026. | `246-offer-photo-field` |
 | Onboarding | Stamp card first (241, 242, phone). A proposal, not decided: step 6 becomes "Set up your stamp card." in place of the first offer, and the live screen says "We're posting you a card for where people pay." with "Show my code" for the days before it arrives. Open: how the posted card stands up, the print price, and "Show my code" itself is not drawn. Drawn 10 Dec 2026; not built. | `241-onboarding-step-6-stamp-card-phone`, `242-onboarding-live-card-in-the-post-phone` |
@@ -519,6 +519,34 @@ over inside this field rather than in everybody's copy.
 - **The error message has no "!" mark.** Same reason as the dark
   field: messages are `AlertFieldError`, which has no badge and one
   colour on purpose.
+
+### A thumbnail, not the photo twice
+
+Changed 11 December 2026, with the mockup. The chosen photo was drawn
+full width at 16 to 10, which was right while the field was the only
+place it appeared. Now the offer card in the preview shows it at full
+size, so the field draws it as a thumbnail in a solid box instead --
+144px wide, 112px on a phone -- with "Photo added" beside it and the
+three buttons under them. Every value is 246's.
+
+The line beside it says where the photo went, and that depends on the
+layout: the editor's two columns wrap when the row has less than 768px
+for them (420 + 320 + the 28px gap), and the preview then sits about
+two screens below the field rather than beside it -- 1738px below at
+390px wide, 1307px at 768px. The dashboard's own sidebar opens at `lg`
+and takes the row back under 768px, so a 1040px laptop wraps where a
+1000px one does not. No breakpoint says that, so the shell's row is a
+`@container` and the field asks it: "It's on your offer card in the
+preview." where it is beside the form, "It's on your offer card,
+further down." where it is not.
+
+Fixed with it: the cursor came back from the dialog on Escape and on
+"Choose another" but not from **"Use this photo"**, which left it on
+the body. `closeDialog` restored it and `useThisPhoto` did not. One
+place does it now, in an effect keyed on the dialog closing, because
+the button it hands the cursor to may not be on the page yet at that
+moment -- choosing the first photo draws the chosen state for the
+first time and the dashed box it was pressed from is gone.
 
 ### The photo on the preview's card
 

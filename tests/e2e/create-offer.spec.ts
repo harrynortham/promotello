@@ -565,8 +565,10 @@ test("an offer can carry a photo, and does not have to", async ({ page }) => {
     await expect(page.getByRole("dialog", { name: "Line it up" })).toBeVisible();
     await page.getByRole("button", { name: "Use this photo" }).click();
 
-    // And then the photo is shown at the size the card uses, with
-    // what can be done to it underneath.
+    // And then the field says so, with what can be done to it
+    // underneath. The photo itself is a thumbnail since 11 Dec: the
+    // offer card in the preview shows it at full size.
+    await expect(page.getByText("Photo added")).toBeVisible();
     await expect(page.getByRole("button", { name: "Change photo" })).toBeVisible();
 
     // It also reaches the preview's card, above the band, the way the

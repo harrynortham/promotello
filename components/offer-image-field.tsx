@@ -106,6 +106,21 @@ export function OfferImageField({
         if (croppedUrl) URL.revokeObjectURL(croppedUrl);
     }, [croppedUrl]);
 
+    // Back where they left, not at the top of a long form. This waits
+    // for the render that closes the dialog, because the button it
+    // hands the cursor to may not be on the page yet at the moment it
+    // closes: choosing the first photo draws the chosen state for the
+    // first time, and the dashed box it was pressed from is gone.
+    // "Use this photo" used to leave the cursor on the body.
+    const sendFocusBack = useRef(false);
+
+    useEffect(() => {
+        if (liningUp || !sendFocusBack.current) return;
+
+        sendFocusBack.current = false;
+        (box.current ?? lineUp.current)?.focus();
+    }, [liningUp]);
+
     const photo = croppedUrl ?? (removed ? null : savedImageUrl);
     const problem = fileError || error;
 
@@ -129,6 +144,7 @@ export function OfferImageField({
         setCropArea(null);
         setZoom(1);
         setLiningUp(true);
+        sendFocusBack.current = true;
     }
 
     function closeDialog() {
@@ -136,11 +152,6 @@ export function OfferImageField({
         setChosenUrl(null);
         setCropArea(null);
         setLiningUp(false);
-
-        // Back where they left, not at the top of a long form. Once
-        // a photo is chosen the dashed box is gone, so it is the
-        // button they pressed that takes the cursor back.
-        (box.current ?? lineUp.current)?.focus();
     }
 
     async function useThisPhoto() {
@@ -186,6 +197,7 @@ export function OfferImageField({
     function lineUpAgain() {
         setCropArea(null);
         setLiningUp(true);
+        sendFocusBack.current = true;
     }
 
     return (
@@ -195,15 +207,43 @@ export function OfferImageField({
             </span>
 
             {photo ? (
-                <div className="flex flex-col gap-3">
-                    {/* At the shape the card uses, full width. A
-                        thumbnail never showed them what they chose. */}
-                    <div className="aspect-[16/10] overflow-hidden rounded-[18px] bg-[#2E2B27]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={photo} alt="" className="block size-full object-cover" />
+                <div className="flex flex-col gap-3 rounded-[18px] border-2 border-[#8C877D] bg-[#2E2B27] p-3">
+                    <div className="flex items-center gap-3.5">
+                        {/* A thumbnail, not the photo full width: the
+                            offer card in the preview shows it at full
+                            size now, so drawing it twice made the
+                            field the biggest thing on the form
+                            (246, changed 11 Dec 2026). */}
+                        <span className="aspect-[16/10] w-[112px] flex-none overflow-hidden rounded-[12px] bg-[#24221F] sm:w-[144px]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={photo} alt="" className="block size-full object-cover" />
+                        </span>
+
+                        <span className="flex min-w-0 flex-col gap-[3px]">
+                            <span className="text-[16px] font-semibold text-[#F4F0E6]">
+                                Photo added
+                            </span>
+
+                            {/* Where it went. The two columns wrap when
+                                there is less than 768px for them, so
+                                the preview is beside the form or about
+                                two screens below it -- and which one is
+                                a container query on the row that wraps,
+                                not a guess at a breakpoint. A phone and
+                                a squeezed laptop both get the second
+                                line. */}
+                            <span className="text-[14px] leading-[1.4] text-[#A8A39A]">
+                                <span className="@max-[768px]:hidden">
+                                    It&apos;s on your offer card in the preview.
+                                </span>
+                                <span className="@min-[768px]:hidden">
+                                    It&apos;s on your offer card, further down.
+                                </span>
+                            </span>
+                        </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Button ref={lineUp} type="button" variant="onInk" size="sm" disabled={disabled} onClick={lineUpAgain}>
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5" />
