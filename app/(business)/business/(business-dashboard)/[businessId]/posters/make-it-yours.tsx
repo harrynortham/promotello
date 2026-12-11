@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FIELD } from "@/components/dark-field";
 import { CUSTOM_COLOUR } from "@/lib/poster-colour";
 import { POSTER_SIZES } from "@/lib/poster-sizes";
 
@@ -16,8 +17,7 @@ const PILL = "min-h-[46px] rounded-full border-2 px-[18px] text-[15px] font-semi
 const ON = "border-brand-paper bg-brand-paper text-[#151412]";
 const OFF = "border-[#4A463F] bg-transparent text-brand-paper";
 
-const FIELD =
-    "min-h-[46px] rounded-2xl border-2 border-[#4A463F] bg-transparent px-3.5 text-[15px] text-brand-paper placeholder:text-[#6B665E]";
+
 
 export type LayoutChoice = { value: string; label: string };
 

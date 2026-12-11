@@ -12,6 +12,7 @@ import {
     kindTakes,
     type OfferKind,
 } from "@/lib/offer-kinds";
+import { AREA, FIELD } from "@/components/dark-field";
 import { cn } from "@/lib/utils";
 
 // The three sections of docs/restyle/mockups/57 (desktop) and 55
@@ -29,8 +30,9 @@ const PILL =
 const PILL_ON = "bg-brand-paper text-brand-ink";
 const PILL_OFF = "bg-transparent text-brand-paper hover:bg-brand-paper/10";
 
-const INPUT =
-    "min-h-[52px] w-full rounded-[14px] border-2 border-brand-paper bg-brand-paper px-4 text-[16px] text-brand-ink placeholder:text-brand-ink/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent";
+// The dashboard's one field (243 to 245). This was a cream field on
+// a dark page, which is the thing those mockups replaced.
+const INPUT = FIELD;
 
 const LABEL = "text-sm font-semibold text-brand-paper";
 const HINT = "text-[13px] text-[#A8A39A]";
@@ -309,7 +311,7 @@ export function OfferEditorFields({
                         rows={3}
                         maxLength={2000}
                         placeholder="Made on the morning, gone by lunch."
-                        className={cn(INPUT, "min-h-[92px] resize-y py-3 leading-6")}
+                        className={AREA}
                         {...reg("description")}
                     />
                 </Field>
@@ -542,7 +544,7 @@ export function OfferEditorFields({
                         rows={3}
                         maxLength={5000}
                         placeholder="Not with any other offer."
-                        className={cn(INPUT, "min-h-[92px] resize-y py-3 leading-6")}
+                        className={AREA}
                         {...reg("terms")}
                     />
                 </Field>

@@ -33,6 +33,7 @@ import { ProfileSaveBar } from "@/components/profile-save-bar";
 import { BusinessProfileLoading } from "@/components/dashboard-skeletons";
 import { Textarea } from "@/components/ui/textarea";
 import { invalidProps } from "@/components/field-error";
+import { LinkField, SELECT, WithChevron } from "@/components/dark-field";
 import { LocationFields, StreetPrivateField } from "@/components/location-fields";
 import { storedImage } from "@/lib/images";
 import { WEEK, formatHour, openingLabel, type HoursRow } from "@/lib/business-hours";
@@ -673,11 +674,17 @@ function BusinessForm({
                                                 <AlertFieldError id="category-error">{errors.category?.message}</AlertFieldError>
                                             }
                                         >
+                                            {/* 245 draws the chevron
+                                                rather than leaving it
+                                                to the browser, which
+                                                paints its own in its
+                                                own colour. */}
+                                            <WithChevron>
                                             <CategorySelect
                                                 id="category"
                                                 name="category"
                                                 allowOther
-                                                className={FIELD}
+                                                className={SELECT}
                                                 defaultValue={
                                                     business.category_id ??
                                                     (business.category ? OTHER_CATEGORY : null)
@@ -685,6 +692,7 @@ function BusinessForm({
                                                 registration={register("category")}
                                                 invalid={invalidProps("category-error", errors.category)}
                                             />
+                                            </WithChevron>
                                         </Field>
                                     </Pair>
 
@@ -757,13 +765,25 @@ function BusinessForm({
                                             <AlertFieldError id="handle-error">{errors.handle?.message}</AlertFieldError>
                                         }
                                     >
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                id="handle"
-                                                className={FIELD}
-                                                {...register("handle")}
-                                                {...invalidProps("handle-error", errors.handle)}
-                                            />
+                                        {/* The button drops below the
+                                            address on a narrow screen
+                                            (244) rather than squeezing
+                                            it to nothing. */}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {/* Two parts in one field
+                                                (245): the bit we own
+                                                in grey, the bit they
+                                                own in cream and bold,
+                                                so the address reads
+                                                as one thing. */}
+                                            <LinkField fixed="promotello.com/@">
+                                                <input
+                                                    id="handle"
+                                                    className="min-w-0 flex-1 bg-transparent py-3 pr-4 text-[16px] font-bold text-[#F4F0E6] outline-none placeholder:font-normal placeholder:text-[#A8A39A]"
+                                                    {...register("handle")}
+                                                    {...invalidProps("handle-error", errors.handle)}
+                                                />
+                                            </LinkField>
 
                                             <Button variant="onInk" className="flex-none" render={<a href={`/@${draft.handle || handle}`}
                                                 target="_blank"
@@ -878,21 +898,19 @@ function BusinessForm({
                                         below the address rather than beside the
                                         location name. */}
                                     {location && (
-                                    // LocationFields is drawn for the
-                                    // paper card it was written for, and
-                                    // is shared with the setup flow and
-                                    // admin. Restyled from out here
-                                    // rather than changed, so the other
-                                    // two keep what they have.
-                                    <div className="flex flex-col gap-4 [&_a]:text-[#C8F53C] [&_input]:h-[52px] [&_input]:w-full [&_input]:rounded-[14px] [&_input]:border-0 [&_input]:bg-[#F4F0E6] [&_input]:px-4 [&_input]:text-[16px] [&_input]:text-[#151412] [&_label]:text-[14px] [&_label]:font-semibold [&_label]:text-[#F4F0E6] [&_p]:text-[13px] [&_p]:text-[#A8A39A] [&_select]:h-[52px] [&_select]:w-full [&_select]:rounded-[14px] [&_select]:border-0 [&_select]:bg-[#F4F0E6] [&_select]:px-4 [&_select]:text-[16px] [&_select]:text-[#151412]">
+                                    // LocationFields takes tone="dark"
+                                    // for the setup flow, which is the
+                                    // same field this page wants (243
+                                    // to 245). It used to be repainted
+                                    // from out here by a wrapper of
+                                    // descendant selectors, which
+                                    // reached the checkbox too and
+                                    // stretched it into a 52px field
+                                    // the width of the panel.
+                                    <div className="flex flex-col gap-4 [&_a]:text-[#C8F53C]">
                                     <LocationFields
                                         // This card is ink, like the
-                                        // rest of the dashboard. Said
-                                        // out loud, because the wrapper
-                                        // below restyles what it can
-                                        // reach and missed the
-                                        // "(optional)" marker, which
-                                        // was ink on ink at 1.10:1.
+                                        // rest of the dashboard.
                                         tone="dark"
                                         defaults={{ city: location.city, area: location.region }}
                                         fields={{
@@ -901,13 +919,20 @@ function BusinessForm({
                                             postalCode: register("postalCode"),
                                         }}
                                         errors={errors}
-                                        street={
-                                            <StreetPrivateField
-                                                defaultChecked={location.street_private ?? false}
-                                                field={register("streetPrivate")}
-                                                tone="dark"
-                                            />
-                                        }
+                                    />
+
+                                    {/* After the fields, not in the
+                                        street slot. That slot sits
+                                        between Postcode and Town, and
+                                        it is where the setup flow puts
+                                        Address line 1 (174, 182) --
+                                        this is a question about the
+                                        address above it, so 243 asks
+                                        it last. */}
+                                    <StreetPrivateField
+                                        defaultChecked={location.street_private ?? false}
+                                        field={register("streetPrivate")}
+                                        tone="dark"
                                     />
                                     </div>
                                     )}

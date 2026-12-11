@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FIELD } from "@/components/dark-field";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -66,8 +67,7 @@ const QUIET_LINK =
 
 
 // 52 high, radius 14, paper on ink.
-const FIELD =
-    "h-[52px] w-full rounded-[14px] bg-[#F4F0E6] px-4 text-[16px] text-[#151412] placeholder:text-[#151412]/45";
+
 
 const FIELD_LABEL = "text-[14px] font-semibold text-[#F4F0E6]";
 

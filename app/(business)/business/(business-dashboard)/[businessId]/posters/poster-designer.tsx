@@ -1,6 +1,7 @@
 "use client";
 
 import { nativeSelectClassName } from "@/components/category-select";
+import { SELECT, WithChevron } from "@/components/dark-field";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -249,6 +250,7 @@ export function PosterDesigner({
 
                 <div className="space-y-2">
                     <Label htmlFor="qr-target">What should it open?</Label>
+                    <WithChevron>
                     <select
                         id="qr-target"
                         name="target"
@@ -279,7 +281,7 @@ export function PosterDesigner({
                                 setLayout("classic");
                             }
                         }}
-                        className={nativeSelectClassName}
+                        className={SELECT}
                     >
                         <option value="business">Your business profile page</option>
                         <option value="follow">Follow us: a scan puts them on your list</option>
@@ -307,6 +309,7 @@ export function PosterDesigner({
                             );
                         })}
                     </select>
+                    </WithChevron>
 
                     {/* What a follower actually gets from this business
                         today, and what they would get on a bigger plan.

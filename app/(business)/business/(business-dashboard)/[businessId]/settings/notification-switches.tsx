@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FIELD } from "@/components/dark-field";
 import { FiCheck } from "react-icons/fi";
 
 import { Label } from "@/components/ui/label";
@@ -141,7 +142,7 @@ export function NotificationSwitches({
 
                             save({ low_inventory_threshold: value }, "threshold");
                         }}
-                        className="h-11 w-24 rounded-[14px] border border-brand-paper/15 bg-[#151412] px-3 text-brand-paper"
+                        className={`${FIELD} w-24`}
                     />
 
                     {saved === "threshold" && (

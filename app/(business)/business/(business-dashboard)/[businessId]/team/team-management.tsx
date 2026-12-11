@@ -1,6 +1,7 @@
 "use client";
 
 import { whatWentWrong } from "@/lib/save-errors";
+import { FIELD } from "@/components/dark-field";
 import { FormEvent, useState } from "react";
 
 import {
@@ -398,6 +399,7 @@ export default function TeamManagement({
                                 <Label htmlFor="email">Email address</Label>
 
                                 <Input
+                                    className={FIELD}
                                     id="email"
                                     name="email"
                                     type="email"
@@ -420,7 +422,11 @@ export default function TeamManagement({
                                                 name="role"
                                                 value={role.key}
                                                 defaultChecked={role.key === "member"}
-                                                className="mt-1 size-4 shrink-0 accent-brand-accent-text"
+                                                // color-scheme tells the browser to draw its own
+                                            // radio dark: unchecked it was a white
+                                            // circle on a dark panel, the one part of
+                                            // the row still in the light theme.
+                                            className="mt-1 size-4 shrink-0 accent-brand-accent-text [color-scheme:dark]"
                                             />
 
                                             <span className="min-w-0">
@@ -642,6 +648,7 @@ export default function TeamManagement({
                             <div className="flex-1 space-y-2">
                                 <Label htmlFor="ownerEmail">New owner&apos;s email</Label>
                                 <Input
+                                    className={FIELD}
                                     id="ownerEmail"
                                     name="ownerEmail"
                                     type="email"

@@ -1,6 +1,7 @@
 "use client";
 
 import { nativeSelectClassName } from "@/components/category-select";
+import { AREA, FIELD, SELECT, WithChevron } from "@/components/dark-field";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -99,6 +100,7 @@ export function ProgramFields({
             <div className="space-y-2">
                 <Label htmlFor="card-name">Card name</Label>
                 <Input
+                    className={FIELD}
                     id="card-name"
                     name="name"
                     required
@@ -117,13 +119,14 @@ export function ProgramFields({
             <div className="grid gap-5 sm:grid-cols-[160px_1fr]">
                 <div className="space-y-2">
                     <Label htmlFor="stamps-required">Stamps needed</Label>
+                    <WithChevron>
                     <select
                         id="stamps-required"
                         name="stampsRequired"
                         value={stampsRequired}
                         onChange={(event) => setStampsRequired(Number(event.target.value))}
                         disabled={lockTerms}
-                        className={nativeSelectClassName}
+                        className={SELECT}
                     >
                         {Array.from({ length: 18 }, (_, index) => index + 3).map((count) => (
                             <option key={count} value={count}>
@@ -131,6 +134,7 @@ export function ProgramFields({
                             </option>
                         ))}
                     </select>
+                    </WithChevron>
                 </div>
 
                 <div className="space-y-2">
@@ -145,7 +149,7 @@ export function ProgramFields({
                         onChange={(event) => setReward(event.target.value)}
                         readOnly={lockTerms}
                         aria-readonly={lockTerms || undefined}
-                        className={lockTerms ? "cursor-not-allowed opacity-70" : undefined}
+                        className={lockTerms ? `${FIELD} cursor-not-allowed opacity-70` : FIELD}
                         placeholder="A free coffee of your choice"
                     />
                 </div>
@@ -162,7 +166,7 @@ export function ProgramFields({
                     onChange={(event) => setTerms(event.target.value)}
                     readOnly={lockTerms}
                     aria-readonly={lockTerms || undefined}
-                    className={lockTerms ? "cursor-not-allowed opacity-70" : undefined}
+                    className={lockTerms ? `${AREA} cursor-not-allowed opacity-70` : AREA}
                     placeholder="One stamp per visit when you spend £3 or more."
                 />
             </div>

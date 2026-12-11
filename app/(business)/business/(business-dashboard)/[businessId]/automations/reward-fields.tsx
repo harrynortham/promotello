@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { AREA, FIELD } from "@/components/dark-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { automationDetails, type AutomationKind } from "@/lib/automations";
@@ -21,11 +22,15 @@ export function RewardFields({ kind, saved }: { kind: AutomationKind; saved: Sav
     const automation = saved;
     const canUse = true;
 
+    // The labels and hints only. The fields carry the dashboard's
+    // own style (243 to 245); repainting them from out here was a
+    // descendant selector, which beat the class on the field itself.
     return (
-        <div className="flex flex-col gap-4 text-brand-paper [&_input]:border-2 [&_input]:border-[#4A463F] [&_input]:bg-brand-ink [&_input]:text-brand-paper [&_label]:text-brand-paper [&_p]:text-[#A8A39A] [&_textarea]:border-2 [&_textarea]:border-[#4A463F] [&_textarea]:bg-brand-ink [&_textarea]:text-brand-paper">
+        <div className="flex flex-col gap-4 text-brand-paper [&_label]:text-brand-paper [&_p]:text-[#A8A39A]">
                 <div className="space-y-2">
                     <Label htmlFor={`${kind}-reward`}>Reward</Label>
                     <Input
+                        className={FIELD}
                         id={`${kind}-reward`}
                         name="reward"
                         required
@@ -40,6 +45,7 @@ export function RewardFields({ kind, saved }: { kind: AutomationKind; saved: Sav
                     <div className="space-y-2">
                         <Label htmlFor={`${kind}-valid`}>Valid for (days)</Label>
                         <Input
+                            className={FIELD}
                             id={`${kind}-valid`}
                             name="validDays"
                             type="number"
@@ -54,6 +60,7 @@ export function RewardFields({ kind, saved }: { kind: AutomationKind; saved: Sav
                         <div className="space-y-2">
                             <Label htmlFor="winback-inactive">After no visit for (days)</Label>
                             <Input
+                                className={FIELD}
                                 id="winback-inactive"
                                 name="inactiveDays"
                                 type="number"
@@ -69,6 +76,7 @@ export function RewardFields({ kind, saved }: { kind: AutomationKind; saved: Sav
                 <div className="space-y-2">
                     <Label htmlFor={`${kind}-terms`}>Terms (optional)</Label>
                     <Textarea
+                        className={AREA}
                         id={`${kind}-terms`}
                         name="terms"
                         rows={2}

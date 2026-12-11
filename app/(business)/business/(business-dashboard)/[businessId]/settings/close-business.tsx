@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FIELD } from "@/components/dark-field";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -143,6 +144,7 @@ export function CloseBusiness({
                                 confirm
                             </Label>
                             <Input
+                                className={FIELD}
                                 id="confirmName"
                                 name="confirmName"
                                 autoComplete="off"
