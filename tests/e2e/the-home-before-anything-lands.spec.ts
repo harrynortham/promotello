@@ -64,7 +64,11 @@ test("a customer holding nothing is told how it fills up", async ({ browser }) =
     // Either apostrophe: the page sets it as a typographic one, the
     // way the rest of this copy does.
     await expect(page.getByText(/You.re in\. Nothing here yet, so here.s how it fills up\./)).toBeVisible();
-    await expect(page.getByRole("link", { name: "How Promotello works" })).toHaveAttribute("href", "/me");
+    // The page that answers it, not /me's overview.
+    await expect(page.getByRole("link", { name: "How Promotello works" })).toHaveAttribute(
+        "href",
+        "/me/how-it-works",
+    );
 
     // The three sections are not drawn at all -- not as headings, not
     // as empty boxes, not as "See all" links.

@@ -1,5 +1,24 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Every dashboard page is ink (#151412). Skeleton's own bg-muted is a
+// light-theme token and reads as a pale slab on it, so blocks tint
+// from the paper instead -- /15 for the one thing that should read
+// heavier (docs/DASHBOARD-PAGES.md).
+const BLOCK = "bg-brand-paper/10";
+
+// The panel the dashboard's cards are, from the page editor:
+// rounded-[24px], #24221F, 24 of padding. The cream pages keep the
+// white card they draw.
+const PANEL = "rounded-[24px] bg-[#24221F] p-6";
+const PAPER_CARD = "rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8";
+
+// Which surface the page sits on. components/dashboard-surface.tsx
+// decides that from the path: most of the dashboard is ink now, but
+// Description, Logo, Address, Hours and Events are still the paper
+// card, and a skeleton has to be told which it is or it flashes the
+// wrong one.
+const tint = (dark: boolean) => (dark ? BLOCK : "");
+
 // The waiting shapes for the business dashboard.
 //
 // A skeleton is a promise about what is coming, so each of these is laid
@@ -18,25 +37,32 @@ function PageHeading({
     back = false,
     eyebrow = true,
     action = true,
+    dark = false,
 }: {
     back?: boolean;
     eyebrow?: boolean;
     action?: boolean;
+    dark?: boolean;
 }) {
+    const block = tint(dark);
     return (
         <>
-            {back && <Skeleton className="h-9 w-24 rounded-lg" />}
+            {back && <Skeleton className={`h-9 w-24 rounded-lg ${block}`} />}
 
             <div
                 className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${back ? "mt-8" : ""}`}
             >
                 <div className="w-full">
-                    {eyebrow && <Skeleton className="h-5 w-24 rounded-lg" />}
-                    <Skeleton className={`${eyebrow ? "mt-3 " : ""}h-10 w-72 max-w-full rounded-lg`} />
-                    <Skeleton className="mt-4 h-5 w-[32rem] max-w-full rounded-lg" />
+                    {eyebrow && <Skeleton className={`h-5 w-24 rounded-lg ${block}`} />}
+                    <Skeleton
+                        className={`${eyebrow ? "mt-3 " : ""}h-10 w-72 max-w-full rounded-xl ${block}`}
+                    />
+                    <Skeleton className={`mt-4 h-5 w-[32rem] max-w-full rounded-lg ${block}`} />
                 </div>
 
-                {action && <Skeleton className="h-9 w-32 shrink-0 rounded-lg" />}
+                {/* The dashboard's buttons are 52px pills, not 36px
+                    rectangles. */}
+                {action && <Skeleton className={`h-[52px] w-32 shrink-0 rounded-full ${block}`} />}
             </div>
         </>
     );
@@ -44,21 +70,31 @@ function PageHeading({
 
 // A card of fields: a heading, rows of label-and-box, then the button
 // that saves them.
-function FieldsCard({ fields = 4, heading = true }: { fields?: number; heading?: boolean }) {
+function FieldsCard({
+    fields = 4,
+    heading = true,
+    dark = false,
+}: {
+    fields?: number;
+    heading?: boolean;
+    dark?: boolean;
+}) {
+    const block = tint(dark);
+
     return (
-        <div className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8">
-            {heading && <Skeleton className="h-6 w-48 rounded-lg" />}
+        <div className={dark ? PANEL : PAPER_CARD}>
+            {heading && <Skeleton className={`h-6 w-48 rounded-lg ${block}`} />}
 
             <div className={`space-y-5 ${heading ? "mt-6" : ""}`}>
                 {Array.from({ length: fields }, (_, field) => (
                     <div key={field} className="space-y-2">
-                        <Skeleton className="h-4 w-28 rounded-lg" />
-                        <Skeleton className="h-12 w-full rounded-lg" />
+                        <Skeleton className={`h-4 w-28 rounded-lg ${block}`} />
+                        <Skeleton className={`h-12 w-full rounded-[14px] ${block}`} />
                     </div>
                 ))}
             </div>
 
-            <Skeleton className="mt-8 h-12 w-40 rounded-lg" />
+            <Skeleton className={`mt-8 h-[52px] w-40 rounded-full ${block}`} />
         </div>
     );
 }
@@ -69,18 +105,22 @@ export function FormPageLoading({
     back = false,
     eyebrow = true,
     fields = 4,
+    dark = false,
 }: {
     back?: boolean;
     eyebrow?: boolean;
     fields?: number;
+    // The stamp card's pages are on the ink shell; Description, Logo,
+    // Address and Hours are still the paper card.
+    dark?: boolean;
 }) {
     return (
-        <div className="text-brand-ink">
+        <div className={dark ? "text-[#F4F0E6]" : "text-brand-ink"}>
             <div>
-                <PageHeading back={back} eyebrow={eyebrow} action={false} />
+                <PageHeading back={back} eyebrow={eyebrow} action={false} dark={dark} />
 
                 <div className="mt-10">
-                    <FieldsCard fields={fields} heading={false} />
+                    <FieldsCard fields={fields} heading={false} dark={dark} />
                 </div>
             </div>
         </div>
@@ -105,10 +145,7 @@ export function CardStackLoading({
 
                 <div className="mt-10 space-y-5">
                     {Array.from({ length: cards }, (_, card) => (
-                        <div
-                            key={card}
-                            className="rounded-xl border border-brand-ink/10 bg-white p-6 sm:p-8"
-                        >
+                        <div key={card} className={PAPER_CARD}>
                             <Skeleton className="h-6 w-56 max-w-full rounded-lg" />
                             <Skeleton className="mt-3 h-4 w-full max-w-lg rounded-lg" />
                             <Skeleton className="mt-6 h-12 w-full rounded-lg" />
@@ -120,69 +157,22 @@ export function CardStackLoading({
     );
 }
 
-// A header, the tile that makes another one, then what there is: the QR
-// posters, laid out like the offers.
-export function CardGridLoading({ cards = 2 }: { cards?: number }) {
-    return (
-        <div className="text-brand-ink">
-            <div>
-                <PageHeading />
-
-                <div className="mt-10 grid gap-5 md:grid-cols-2">
-                    <div className="flex h-full min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-brand-ink/20 bg-white p-8">
-                        <Skeleton className="size-10 rounded-full" />
-                        <Skeleton className="mt-4 h-6 w-40 rounded-lg" />
-                        <Skeleton className="mt-3 h-4 w-56 max-w-full rounded-lg" />
-                        <Skeleton className="mt-5 h-11 w-36 rounded-lg" />
-                    </div>
-
-                    {Array.from({ length: cards }, (_, card) => (
-                        <div
-                            key={card}
-                            className="rounded-xl border border-brand-ink/10 bg-white p-6"
-                        >
-                            <div className="flex gap-4">
-                                <Skeleton className="size-24 shrink-0 rounded-lg" />
-
-                                <div className="w-full space-y-2">
-                                    <Skeleton className="h-5 w-32 rounded-lg" />
-                                    <Skeleton className="h-4 w-full rounded-lg" />
-                                    <Skeleton className="h-4 w-24 rounded-lg" />
-                                </div>
-                            </div>
-
-                            <div className="mt-6 grid grid-cols-3 gap-3">
-                                {[1, 2, 3].map((stat) => (
-                                    <Skeleton key={stat} className="h-12 rounded-lg" />
-                                ))}
-                            </div>
-
-                            <div className="mt-6 flex gap-3">
-                                <Skeleton className="h-9 w-28 rounded-lg" />
-                                <Skeleton className="h-9 w-24 rounded-lg" />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-}
-
 // A form with the thing it makes beside it: the stamp card.
 export function FormAndPreviewLoading() {
     return (
-        <div className="text-brand-ink">
+        <div className="text-[#F4F0E6]">
             <div>
-                <PageHeading />
+                <PageHeading dark />
 
                 <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <FieldsCard fields={4} />
+                    <FieldsCard fields={4} dark />
 
                     <aside>
-                        <Skeleton className="h-4 w-44 rounded-lg" />
-                        <Skeleton className="mt-3 h-64 w-full rounded-2xl" />
-                        <Skeleton className="mt-3 h-4 w-full rounded-lg" />
+                        <Skeleton className={`h-4 w-44 rounded-lg ${BLOCK}`} />
+                        {/* The card it makes, which reads heavier
+                            than the panel behind it. */}
+                        <Skeleton className="mt-3 h-64 w-full rounded-[24px] bg-brand-paper/15" />
+                        <Skeleton className={`mt-3 h-4 w-full rounded-lg ${BLOCK}`} />
                     </aside>
                 </div>
             </div>
@@ -276,7 +266,6 @@ export function OffersLoading() {
 // slab on ink, which is what made these white. Every block here tints
 // from the paper instead.
 
-const BLOCK = "bg-brand-paper/10";
 const HEAVY = "bg-brand-paper/15";
 
 // One of the editor's dark panels, with its heading.

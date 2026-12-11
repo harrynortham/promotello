@@ -179,7 +179,7 @@ async function EditStampCardCard({ params }: PageProps) {
 
 export default function EditStampCardCardPage(props: PageProps) {
     return (
-        <Suspense fallback={<FormPageLoading fields={5} />}>
+        <Suspense fallback={<FormPageLoading dark fields={5} />}>
             <EditStampCardCard {...props} />
         </Suspense>
     );

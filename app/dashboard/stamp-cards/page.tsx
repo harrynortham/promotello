@@ -29,6 +29,7 @@ const PER_SCREEN = 8;
 async function Cards({ show }: { show?: string }) {
     await connection();
 
+
     const { groups, counts, userId } = await getGroupedCards("/dashboard/stamp-cards");
 
     // 76: one list, a reward waiting first, then the card they used
@@ -122,16 +123,25 @@ async function Cards({ show }: { show?: string }) {
 
 function CardsLoading() {
     return (
+        // Ink tints, not Skeleton's own bg-muted: this page is cream.
         <div role="status" aria-label="Loading your stamp cards" className="flex flex-col gap-[18px]">
-            <Skeleton className="h-16 w-64 rounded-xl" />
+            {/* The heading and the line under it, which says how many
+                are on the go. */}
+            <div className="flex flex-col gap-1.5 lg:gap-1">
+                <Skeleton className="h-[60px] w-64 rounded-xl bg-brand-ink/10" />
+                <Skeleton className="h-[27px] w-80 max-w-full rounded-lg bg-brand-ink/10" />
+            </div>
 
             {/* The shape of the page under it: cards, three across
                 where they will be (221). */}
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
                 {[1, 2, 3].map((card) => (
-                    <Skeleton key={card} className="h-[320px] rounded-[26px]" />
+                    <Skeleton key={card} className="h-[369px] rounded-[26px] bg-brand-ink/10" />
                 ))}
             </div>
+
+            {/* "How you get a stamp", which is always under them. */}
+            <Skeleton className="h-[120px] max-w-[560px] rounded-[22px] bg-brand-ink/10" />
         </div>
     );
 }

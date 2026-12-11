@@ -115,7 +115,7 @@ async function NewStampCardCard({ params }: PageProps) {
 
 export default function NewStampCardCardPage(props: PageProps) {
     return (
-        <Suspense fallback={<FormPageLoading fields={5} />}>
+        <Suspense fallback={<FormPageLoading dark fields={5} />}>
             <NewStampCardCard {...props} />
         </Suspense>
     );

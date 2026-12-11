@@ -48,7 +48,15 @@ rearranges. Three were wrong at once before anybody noticed:
 - `Skeleton`'s `bg-muted` is a **light-theme token**. On `#151412` it
   is a pale slab. Dark pages tint from the paper instead:
   `bg-brand-paper/10`, or `/15` for the one block that should read as
-  heavier.
+  heavier. **It is wrong on the cream pages too** -- a cold near-white
+  on `#F4F0E6`. The customer area and a place's page tint from the ink:
+  `bg-brand-ink/10`. **11 Dec 2026:** all four customer pages and the
+  place page were drawing it.
+- **Which surface a dashboard page is on is a list, not a guess.**
+  `components/dashboard-surface.tsx` holds it. `FormPageLoading` takes
+  a `dark` flag because two of its six routes are ink (the stamp
+  card's) and four are the paper card (Description, Logo, Address,
+  Hours); darkening all six put ink panels on cream pages.
 - The counts must match. Today drew four stat tiles where the page has
   three; Offers drew a two-column grid where the page lists one
   column.

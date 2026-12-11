@@ -10,7 +10,7 @@ const WAYS = [
 
 export function NothingFollowed() {
     return (
-        <div className="flex max-w-[560px] flex-col gap-3">
+        <div className="flex flex-col gap-3">
             <section className="flex flex-col gap-3 rounded-[22px] border-2 border-[#151412] p-[18px]">
                 <span
                     aria-hidden="true"

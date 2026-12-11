@@ -31,19 +31,26 @@ const ON_THIS_PAGE = 3;
 
 function LoadingState() {
     return (
+        // The page is cream, and Skeleton's own bg-muted is a
+        // light-theme token that reads as a cold near-white on it.
+        // These tint from the ink instead (DASHBOARD-PAGES.md -- the
+        // skeleton is part of the page).
         <div role="status" aria-label="Loading your home" className="flex flex-col gap-[18px]">
-            <Skeleton className="h-16 w-72 rounded-xl" />
+            {/* The greeting is 64 with its line under it, not one
+                block: leaving the line out drops everything below by
+                its height when the page lands. */}
+            <div className="flex flex-col gap-1">
+                <Skeleton className="h-[60px] w-72 rounded-xl bg-brand-ink/10" />
+                <Skeleton className="h-[27px] w-80 max-w-full rounded-lg bg-brand-ink/10" />
+            </div>
 
-            {/* The shape under it: a heading and a row of cards, twice
-                (DASHBOARD-PAGES.md -- the skeleton is part of the
-                page). */}
             {[1, 2].map((section) => (
                 <div key={section} className="flex flex-col gap-3 lg:gap-6">
-                    <Skeleton className="h-8 w-48 rounded-lg" />
+                    <Skeleton className="mt-1.5 h-[42px] w-48 rounded-lg bg-brand-ink/10 lg:mt-2.5" />
 
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
                         {[1, 2, 3].map((card) => (
-                            <Skeleton key={card} className="h-[300px] rounded-[26px]" />
+                            <Skeleton key={card} className="h-[369px] rounded-[26px] bg-brand-ink/10" />
                         ))}
                     </div>
                 </div>
@@ -187,6 +194,7 @@ async function placesYouFollow(userId: string, today: string) {
 
 async function CustomerHome() {
     await connection();
+
 
     const supabase = await createClient();
 
