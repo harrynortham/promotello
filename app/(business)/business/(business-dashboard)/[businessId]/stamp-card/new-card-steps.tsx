@@ -240,7 +240,13 @@ export function NewCardSteps({
                     </Alert>
                 )}
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+            {/* 420px is the card's own CARD_HELD_AT: below it the card
+                is 214's drawing shrunk, and above it a share of the
+                width stops growing anyway, so it is the width at which
+                the card is drawn at full size and no larger. It was
+                320, which drew it small while the single-line fields
+                beside it ran to 776px on a wide screen. */}
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
                 <div className="flex flex-col gap-6">
                     {step === 0 && (
                         <>

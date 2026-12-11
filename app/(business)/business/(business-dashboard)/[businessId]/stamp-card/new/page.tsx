@@ -74,15 +74,24 @@ async function NewStampCardCard({ params }: PageProps) {
         : { count: 0 };
 
     return (
-        <div className="text-brand-paper">
-            <Button render={<Link href={back} />} nativeButton={false} variant="quietOnInk" size="sm">
+        // One gap down the page rather than a margin on whichever
+        // thing happens to be second. The steps carried none at all,
+        // so "1 of 3" sat flush against the notice above it -- and
+        // against the back button on a business whose first card this
+        // is, where there is no notice. mt-6 is what the edit page
+        // next door puts under the same back button.
+        <div className="flex flex-col gap-6 text-brand-paper">
+            {/* self-start, because a flex column stretches its
+                children across: the button went full width and its own
+                justify-center then put "Stamp cards" in the middle of
+                the page. The notice and the steps do want the width. */}
+            <Button className="self-start" render={<Link href={back} />} nativeButton={false} variant="quietOnInk" size="sm">
                 <FiArrowLeft aria-hidden="true" />
                 Stamp cards
             </Button>
 
-
             {current && (
-                <Alert kind="info" className="mt-8">
+                <Alert kind="info">
                     <AlertTitle>
                         {current.name} stops being handed out
                     </AlertTitle>
