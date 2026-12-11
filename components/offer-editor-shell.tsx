@@ -96,7 +96,15 @@ export function OfferEditorShell({
 
             </header>
 
-            <div className="mt-7 flex flex-wrap items-start gap-7">
+            {/* A container, so what is inside can ask whether the
+                preview ended up beside the form or under it. These two
+                columns wrap when the row has less than 768px for them
+                (420 + 320 + the 28px gap), which is not a breakpoint:
+                the dashboard's own sidebar opens at lg and takes the
+                row back under it, so a 1040px laptop wraps where a
+                1000px one does not. The photo field's "further down"
+                reads this. */}
+            <div className="@container mt-7 flex flex-wrap items-start gap-7">
                 <div className="flex min-w-0 flex-[3_1_420px] flex-col gap-4">
                     {children}
 

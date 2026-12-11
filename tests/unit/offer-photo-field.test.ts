@@ -65,12 +65,81 @@ test("one word for it: photo, never image or device", () => {
     assert.match(source, /The photo must be/);
 });
 
-test("the chosen photo is shown at the shape the card uses", () => {
-    assert.match(source, /aspect-\[16\/10\]/);
-    assert.match(source, /object-cover/);
+// The chosen state, redrawn 11 Dec 2026: a thumbnail in a solid box,
+// because the offer card in the preview now shows the photo at full
+// size and drawing it twice made the field the biggest thing on the
+// form. Every value is 246's.
+const chosen = source.slice(source.indexOf("{photo ? ("), source.indexOf(") : ("));
 
-    // Not a thumbnail with a width in pixels.
-    assert.doesNotMatch(source, /width: 128/);
+test("the chosen photo sits in 246's solid box", () => {
+    assert.match(chosen, /rounded-\[18px\] border-2 border-\[#8C877D\] bg-\[#2E2B27\] p-3/);
+    // 12px between the row and the buttons, 14px across the row.
+    assert.match(chosen, /flex flex-col gap-3 rounded-\[18px\]/);
+    assert.match(chosen, /flex items-center gap-3\.5/);
+});
+
+test("it is a thumbnail now, not the photo full width", () => {
+    // 144px, and 112px on a phone, at 16 to 10 with 12px corners.
+    assert.match(chosen, /aspect-\[16\/10\] w-\[112px\] flex-none overflow-hidden rounded-\[12px\] bg-\[#24221F\] sm:w-\[144px\]/);
+    assert.match(chosen, /object-cover/);
+
+    // The box it used to be drawn in was the photo's own, full width.
+    assert.doesNotMatch(chosen, /aspect-\[16\/10\] overflow-hidden rounded-\[18px\]/);
+});
+
+test("it says a photo was added, and where it went", () => {
+    assert.match(chosen, /text-\[16px\] font-semibold text-\[#F4F0E6\]/);
+    assert.match(chosen, /Photo added/);
+    assert.match(chosen, /text-\[14px\] leading-\[1\.4\] text-\[#A8A39A\]/);
+    assert.match(chosen, /It&apos;s on your offer card in the preview\./);
+});
+
+test("\"further down\" is for the widths where it really is", () => {
+    // The two columns wrap when the row has less than 768px for them
+    // (420 + 320 + the 28px gap), and the dashboard's sidebar opens
+    // at lg and takes the row back under it -- so a 1040px laptop
+    // wraps where a 1000px one does not. A breakpoint cannot say
+    // that; the container query on the row can.
+    assert.match(chosen, /@max-\[768px\]:hidden/);
+    assert.match(chosen, /@min-\[768px\]:hidden/);
+    assert.match(chosen, /It&apos;s on your offer card, further down\./);
+
+    const shell = readFileSync("components/offer-editor-shell.tsx", "utf8");
+    assert.match(shell, /@container mt-7 flex flex-wrap items-start gap-7/);
+});
+
+test("the buttons sit 8px apart, under the words", () => {
+    assert.match(chosen, /flex flex-wrap items-center gap-2"/);
+
+    const row = chosen.indexOf("flex flex-wrap items-center gap-2\"");
+    assert.ok(row > chosen.indexOf("Photo added"), "the buttons are above the words");
+});
+
+test("a failed upload still shows its message under the box", () => {
+    // The error is drawn outside the branch, so it is the box's
+    // next sibling in both states.
+    assert.doesNotMatch(chosen, /AlertFieldError/);
+    assert.match(source, /<AlertFieldError id=\{`\$\{id\}-error`\}>\{problem \|\| undefined\}<\/AlertFieldError>/);
+});
+
+test("the cursor comes back from both ways out of the dialog", () => {
+    // "Use this photo" used to leave it on the body: closeDialog
+    // restored it and useThisPhoto did not. One place does it now,
+    // after the render that closes the dialog -- the button it hands
+    // the cursor to may not be on the page yet when it closes.
+    assert.match(source, /const sendFocusBack = useRef\(false\);/);
+    assert.match(source, /if \(liningUp \|\| !sendFocusBack\.current\) return;/);
+    assert.match(source, /\(box\.current \?\? lineUp\.current\)\?\.focus\(\);/);
+
+    // Both ways in arm it, so both ways out return it.
+    const take = source.slice(source.indexOf("function take("), source.indexOf("function closeDialog"));
+    const again = source.slice(source.indexOf("function lineUpAgain("), source.indexOf("return (", source.indexOf("function lineUpAgain(")));
+
+    assert.match(take, /sendFocusBack\.current = true;/);
+    assert.match(again, /sendFocusBack\.current = true;/);
+
+    // And "Line it up" is what it comes back to.
+    assert.match(chosen, /<Button ref=\{lineUp\}/);
 });
 
 test("the three things you can do to it", () => {
