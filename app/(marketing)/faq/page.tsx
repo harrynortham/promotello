@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
     title: { absolute: "Frequently Asked Questions | Promotello for Business" },
     description:
-        "Answers about your page and handle, offers and vouchers, stamp cards, QR posters, follower emails, your team and what it costs.",
+        "Answers about your page and handle, offers, stamp cards, QR posters, follower emails, your team and what it costs.",
 };
 
 const sections = [
@@ -62,12 +62,12 @@ const sections = [
             {
                 question: "How do customers claim an offer?",
                 answer:
-                    "They find it on your page — from the link in your bio or by scanning your poster — then tap to claim it. They get their own voucher with a QR code and a short code, kept in their account. Each customer can claim each offer once, and each code works once.",
+                    "They find it on your page — from the link in your bio or by scanning your poster — then tap to grab it. They get their own copy with a QR code and a short code, kept in their account. Each customer can claim each offer once, and each code works once.",
             },
             {
-                question: "How do my staff redeem a voucher?",
+                question: "How do my staff redeem an offer?",
                 answer:
-                    "The customer shows the voucher and your staff scan the QR code with their phone camera, then tap \"Mark as used\". If it's already been used or the offer has ended, they'll see a clear warning. Vouchers can also be found on your Redemptions page.",
+                    "The customer shows the offer and your staff scan the QR code with their phone camera, then tap \"Mark as used\". If it's already been used or the offer has ended, they'll see a clear warning. Offers grabbed can also be found on your Redemptions page.",
             },
             {
                 question: "Can I limit how many people claim it?",
@@ -148,7 +148,7 @@ const sections = [
             {
                 question: "What do customers have to give you?",
                 answer:
-                    "A name and an email address to join a stamp card, and an account to claim an offer so the voucher has somewhere to live. Nothing to grab a card in person beyond that — there is no app to download.",
+                    "A name and an email address to join a stamp card, and an account to grab an offer so it has somewhere to live. Nothing to grab a card in person beyond that — there is no app to download.",
             },
             {
                 question: "Can customers unsubscribe?",
@@ -163,7 +163,7 @@ const sections = [
             {
                 question: "How do Google review prompts work?",
                 answer:
-                    "Add your Google review link. Customers who used a voucher or got a stamp from you in the last two weeks are asked to leave a review, and aren't asked again for three months. Review prompts are part of Pro.",
+                    "Add your Google review link. Customers who used an offer or got a stamp from you in the last two weeks are asked to leave a review, and aren't asked again for three months. Review prompts are part of Pro.",
             },
         ],
     },
@@ -175,7 +175,7 @@ const sections = [
             {
                 question: "Can my staff help?",
                 answer:
-                    "Yes. Invite them by email from the Team page. Members can scan vouchers and stamp stamp cards; admins can also create offers and manage settings. There's no charge per team member.",
+                    "Yes. Invite them by email from the Team page. Members can scan offers and stamp stamp cards; admins can also create offers and manage settings. There's no charge per team member.",
             },
             {
                 question: "Can I manage more than one business?",
@@ -190,7 +190,7 @@ const sections = [
             {
                 question: "How do I see whether it's working?",
                 answer:
-                    "Analytics shows the last 30 days against the 30 before: page and offer views, claims, vouchers used, QR scans, stamps and review clicks. On Growth, owners also get a monthly report by email.",
+                    "Analytics shows the last 30 days against the 30 before: page and offer views, claims, offers used, QR scans, stamps and review clicks. On Growth, owners also get a monthly report by email.",
             },
         ],
     },

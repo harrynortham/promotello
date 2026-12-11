@@ -92,7 +92,7 @@ export function stockAlertEmail(alert: StockAlert, to: string): Email {
             : `${alert.business_name}: only ${plural(alert.remaining, "claim", "claims")} left on "${alert.offer_title}"`,
         paragraphs: soldOut
             ? [
-                "Nobody else can claim it now. Customers who already have a voucher can still use it until it expires.",
+                "Nobody else can grab it now. Customers who already have it can still use it until it expires.",
                 "If it's going well, raise the limit or start a new offer to keep the momentum going.",
             ]
             : [

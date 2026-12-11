@@ -36,6 +36,12 @@ async function aCustomerHoldingNothing(page: Parameters<typeof signInWithCode>[0
     await holdingNothing(user.id);
     await signInWithCode(page, email, "/dashboard");
 
+    // Settled before the test does anything: signing in is still
+    // navigating for a moment after it returns, and a reload on top
+    // of that aborts.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
     return user;
 }
 
@@ -81,7 +87,7 @@ test("one place followed is the normal home", async ({ browser }) => {
     await admin().from("business_followers").insert({ user_id: customerUserId, business_id: businessId });
 
     try {
-        await page.reload();
+        await page.goto("/dashboard");
 
         await expect(page.getByText("From places you follow")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Get your first one" })).toHaveCount(0);

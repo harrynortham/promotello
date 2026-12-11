@@ -91,8 +91,8 @@ export function PeriodSummary({ analytics }: { analytics: BusinessAnalytics }) {
                 <CardTitle>What Promotello brought you</CardTitle>
                 <p className="text-sm text-brand-ink/70">
                     {used.current > 0
-                        ? `${used.current} ${used.current === 1 ? "customer" : "customers"} came in and used a voucher.`
-                        : "Once customers use their vouchers in store, you'll see them here."}
+                        ? `${used.current} ${used.current === 1 ? "customer" : "customers"} came in and used an offer.`
+                        : "Once customers use their offers in store, you'll see them here."}
                     {conversion !== null && ` ${conversion}% of page views turned into a claim.`}
                 </p>
             </CardHeader>
@@ -105,8 +105,8 @@ export function PeriodSummary({ analytics }: { analytics: BusinessAnalytics }) {
                         metric={views}
                         hint={`Visits to your business and offer pages, ${(totals.shared_views ?? empty).current} from shared links.`}
                     />
-                    <Tile icon={<FiTag />} label="Vouchers claimed" metric={claims} hint="Customers who saved one of your offers." />
-                    <Tile icon={<FiCheckCircle />} label="Vouchers used" metric={used} hint="Claims your staff marked as used in store." />
+                    <Tile icon={<FiTag />} label="Offers grabbed" metric={claims} hint="Customers who took one of your offers." />
+                    <Tile icon={<FiCheckCircle />} label="Offers used" metric={used} hint="The ones your staff marked as used in store." />
                     <Tile icon={<FiGrid />} label="QR poster scans" metric={totals.qr_scans ?? empty} hint="Scans of your printed QR posters." />
                     <Tile icon={<FiAward />} label="Stamps" metric={totals.stamp_card_stamps ?? empty} hint="Stamps given on digital stamp cards." />
                     <Tile icon={<FiStar />} label="Google review clicks" metric={totals.review_clicks ?? empty} hint="Customers sent to leave you a review." />
@@ -114,7 +114,7 @@ export function PeriodSummary({ analytics }: { analytics: BusinessAnalytics }) {
 
                 <div className="mt-8">
                     <h3 className="text-sm font-semibold">Page views per day</h3>
-                    <p className="mb-4 text-xs text-brand-ink/70">Hover a day to see its claims and used vouchers.</p>
+                    <p className="mb-4 text-xs text-brand-ink/70">Hover a day to see its claims and used offers.</p>
                     <DailyBars
                         data={analytics.daily.map((d) => ({
                             day: d.day,

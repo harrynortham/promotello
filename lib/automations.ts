@@ -83,7 +83,7 @@ export const automationDetails: Record<AutomationKind, AutomationShape> = {
     reward_ready: {
         title: "Reward ready",
         when: "When their card is full",
-        description: "They have earned it; this is the telling. No voucher -- the card is the reward.",
+        description: "They have earned it; this is the telling. Nothing to hand over -- the card is the reward.",
         defaultMessage: "Your card's full. {reward} is waiting when you pay.",
         defaultReward: null,
         plan: "pro",
@@ -242,7 +242,7 @@ export function automationEmail(voucher: IssuedVoucher): Email {
         // The reward itself, not the pile of every voucher they hold. My
         // vouchers is the back link on the page this opens.
         action: {
-            label: "Open this voucher",
+            label: "Open this reward",
             url: absoluteUrl(`/dashboard/offers/${voucher.voucher_id}`),
         },
         footer: `You're getting this because you follow ${voucher.business_name} on Promotello.`,

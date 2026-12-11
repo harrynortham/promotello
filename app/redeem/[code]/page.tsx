@@ -16,7 +16,7 @@ import { VoucherUsed } from "./voucher-used";
 import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export const metadata: Metadata = {
-    title: "Redeem a voucher",
+    title: "Redeem an offer",
     robots: { index: false, follow: false },
 };
 

@@ -104,7 +104,7 @@ export function CloseBusiness({
                             <strong className="font-semibold text-brand-ink">
                                 Nothing is deleted.
                             </strong>{" "}
-                            The stamps and vouchers customers are holding stay theirs. The
+                            The stamps and offers customers are holding stay theirs. The
                             {posters > 0 ? ` ${plural(posters, "poster", "posters")} in your windows` : " posters in your windows"}
                             {" "}still scan, but what they open is a page saying you have
                             left — so take them down.

@@ -109,7 +109,7 @@ const steps = [
     {
         art: <WorkArt />,
         title: "You share the work",
-        body: "Everyone uses their own login, so stamps, vouchers used and changes are recorded against the person who made them.",
+        body: "Everyone uses their own login, so stamps, offers used and changes are recorded against the person who made them.",
     },
     {
         art: <ChangeArt />,

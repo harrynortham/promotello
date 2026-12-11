@@ -108,9 +108,12 @@ and picking one would be picking wrong most of the time.
 drew. Adding a second place is a thing people do once; the chooser the
 row above opens offers it.
 
-At most `MOST_SHOPS_SHOWN` are named. The mockup draws two; the sample
-account runs twenty-one, and naming them all pushes Notifications and
-Sign out off the bottom of the screen.
+At most `MOST_SHOPS_SHOWN` (two) are named, and only when there are
+exactly two. With three or more, **one** is named and the rest sit
+behind "All my places", which says how many it is holding
+(`SHOPS_SHOWN_WHEN_MANY`). The mockup draws two; the sample account
+runs twenty-one, and naming four of them pushed Your account and Sign
+out off the bottom of a phone. **11 Dec 2026.**
 
 ### Staff on someone's team
 

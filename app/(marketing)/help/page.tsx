@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
     title: "Business Help Centre",
     description:
-        "Practical guides to offers, vouchers, stamp cards, QR posters, followers, automations, your team and billing.",
+        "Practical guides to offers, stamp cards, QR posters, followers, automations, your team and billing.",
 };
 
 const guides: HelpGuide[] = [
@@ -102,7 +102,7 @@ const guides: HelpGuide[] = [
             "Once the limit is reached, nobody else can claim it.",
         ],
         note:
-            "The limit counts claims, not visits. Someone can claim a voucher and never come in.",
+            "The limit counts claims, not visits. Someone can grab an offer and never come in.",
     },
     {
         id: "when-an-offer-runs",
@@ -196,7 +196,7 @@ const guides: HelpGuide[] = [
                 title: "What a suspension does and doesn't do",
                 items: [
                 "Your page or offer comes down, and a poster pointing at a suspended offer sends people to your page instead of nowhere.",
-                "Vouchers customers already claimed are not cancelled. Somebody turning up with one is holding something real, and you should honour it.",
+                "Offers customers already grabbed are not cancelled. Somebody turning up with one is holding something real, and you should honour it.",
                 "Stamp cards keep running: stamps already collected stay collected, and nobody loses a reward over this.",
                 "Nothing is deleted. Your profile, offers, photos, followers and analytics are all exactly as you left them.",
                     "It is not a cancellation and it does not touch your plan or your billing.",
@@ -236,17 +236,17 @@ const guides: HelpGuide[] = [
     {
         id: "validate-code",
         category: "Customer redemptions",
-        title: "Redeem a customer’s voucher",
+        title: "Redeem a customer’s offer",
         description: "Scan it on your phone and mark it as used.",
         steps: [
             "Sign in to Promotello on your phone with your business account.",
-            "Point your phone camera at the QR code on the customer’s voucher and open the link.",
+            "Point your phone camera at the QR code on the customer’s offer and open the link.",
             "Check the offer shown matches what the customer is asking for.",
             "Tap Mark as used, then give them the deal.",
             "No QR code? Find the customer’s code on your Redemptions page instead.",
         ],
         note:
-            "You’ll see a warning if the voucher was already used, the offer has ended, or it’s outside its set hours. Reward vouchers from automations (codes starting with G) work the same way.",
+            "You’ll see a warning if it was already used, the offer has ended, or it’s outside its set hours. Rewards from automations (codes starting with G) work the same way.",
     },
     {
         id: "unused-claims",
@@ -254,13 +254,13 @@ const guides: HelpGuide[] = [
         title: "Understand unused claims",
         description: "Why claims and completed redemptions are different.",
         steps: [
-            "A claim means someone has taken a voucher for your offer.",
+            "A claim means someone has taken your offer.",
             "A used redemption means your team has scanned it and given them the deal.",
-            "Leave a voucher unused until the customer has actually had it.",
+            "Leave an offer unused until the customer has actually had it.",
             "Compare the two numbers to see how many claims turned into visits.",
         ],
         note:
-            "Do not mark vouchers used to tidy up the list. An unused voucher is not a visit, and the gap between the two is worth knowing.",
+            "Do not mark offers used to tidy up the list. An unused one is not a visit, and the gap between the two is worth knowing.",
     },
     {
         id: "redemption-problem",
@@ -304,7 +304,7 @@ const guides: HelpGuide[] = [
         steps: [
             "Owners invite people and manage who has access.",
             "Owners and admins can edit the business and its offers.",
-            "Members can see redemptions and mark vouchers as used when a customer pays.",
+            "Members can see redemptions and mark offers as used when a customer pays.",
             "Missing a page you expected? Ask the owner to check your role.",
         ],
         note:
@@ -332,7 +332,7 @@ const guides: HelpGuide[] = [
         steps: [
             "Open your business overview to see how your offers are doing.",
             "Check the claim count on each offer.",
-            "Open Redemptions to see which vouchers your team has marked used.",
+            "Open Redemptions to see which offers your team has marked used.",
             "Open How it's going, and pick the period you want: this week, this month, the last 3 months, or since you joined.",
         ],
         note:
@@ -356,8 +356,8 @@ const guides: HelpGuide[] = [
                     "Walked in: offers used plus stamps given. Somebody who uses an offer and collects a stamp on the same visit counts twice \u2014 a stamp belongs to a card and an offer to an account, and a guest card has no account, so there is nothing the two share to join them by.",
                     "Saw your page: every view of your page and your offers, not every person. One customer who looks three times is three.",
                     "Tapped something: a press on anything your page offers \u2014 an offer, your directions, your phone number, a link. It appears once there is something in it.",
-                    "Grabbed an offer: a voucher claimed, whether or not it was ever used.",
-                    "Used it: a voucher your staff marked used.",
+                    "Grabbed an offer: taken, whether or not it was ever used.",
+                    "Used it: an offer your staff marked used.",
                     "Came back for more: somebody who used a second offer or earned a second stamp.",
                 ],
             },
@@ -394,8 +394,8 @@ const guides: HelpGuide[] = [
                 items: [
                     "Nearly there: one stamp from their reward.",
                     "Reward ready: their card is full and they have not taken the reward yet.",
-                    "Gone quiet: on your stamp card, with no stamp and no used voucher for 30 days.",
-                    "Last visit: the later of their last stamp and their last used voucher.",
+                    "Gone quiet: on your stamp card, with no stamp and no used offer for 30 days.",
+                    "Last visit: the later of their last stamp and their last used offer.",
                     "Joined: the month they started their card, or \u201cthis week\u201d if it was the last seven days.",
                 ],
             },
@@ -411,7 +411,7 @@ const guides: HelpGuide[] = [
             },
         ],
         note:
-            "Dates are London ones, and a month without a stamp or a used voucher is what counts as gone quiet.",
+            "Dates are London ones, and a month without a stamp or a used offer is what counts as gone quiet.",
         link: {
             label: "Open your dashboard",
             href: "/business/dashboard",
@@ -482,7 +482,7 @@ const guides: HelpGuide[] = [
             "Print it, or save it as a PDF and send it to your team.",
         ],
         note:
-            "One sheet of A4: what to do when somebody holds out a voucher or a stamp card, and what each message on the screen means. It names your own card, so whoever reads it knows what they are promising, and it carries a QR code that opens the staff tools on their phone.",
+            "One sheet of A4: what to do when somebody holds out an offer or a stamp card, and what each message on the screen means. It names your own card, so whoever reads it knows what they are promising, and it carries a QR code that opens the staff tools on their phone.",
         link: { label: "Open business dashboard", href: "/business/dashboard" },
     },
     {
@@ -533,7 +533,7 @@ const guides: HelpGuide[] = [
         steps: [
             "In Google Business Profile, choose Ask for reviews and copy your link.",
             "Open your business, choose Business profile and paste it into Google review link.",
-            "Customers who used a voucher or got a stamp in the last two weeks are asked for a review.",
+            "Customers who used an offer or got a stamp in the last two weeks are asked for a review.",
         ],
         note: "Review prompts are part of Pro and Growth. Customers aren’t asked again for three months after clicking.",
     },
@@ -568,7 +568,7 @@ const guides: HelpGuide[] = [
         id: "quiet-hours",
         category: "Growth",
         title: "Hold staff to an offer's times",
-        description: "A voucher that can only be marked used in its window.",
+        description: "An offer that can only be marked used in its window.",
         steps: [
             "Create or edit an offer and choose Certain days and times.",
             "Tick Only let staff redeem it at these times.",

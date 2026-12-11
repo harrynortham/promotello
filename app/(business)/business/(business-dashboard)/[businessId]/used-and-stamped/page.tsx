@@ -360,7 +360,7 @@ async function UsedAndStamped({ params, searchParams }: PageProps) {
                         <section className={CARD}>
                             <h2 className={HEADING}>Something look wrong?</h2>
                             <p className={CAPTION}>
-                                If a scan was a mistake, take it back within seven days. A voucher
+                                If a scan was a mistake, take it back within seven days. An offer
                                 goes back to unused and a stamp comes off the card. A reward
                                 already handed over stays — it is in the customer&apos;s hand.
                             </p>

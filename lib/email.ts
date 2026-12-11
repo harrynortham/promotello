@@ -454,9 +454,9 @@ ${code ? `<tr><td style="padding:20px 0 0">
 </td></tr>
 ` : ""}${voucher ? `<tr><td style="padding:20px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_INK};border:1px solid ${BRAND_LINE};border-radius:14px"><tr><td align="center" style="padding:26px 20px">
-<span style="display:inline-block;padding:5px 12px;border:1px solid #FFFFFF;border-radius:999px;font-size:12px;font-weight:600;color:#FFFFFF">Your claimed voucher</span>
+<span style="display:inline-block;padding:5px 12px;border:1px solid #FFFFFF;border-radius:999px;font-size:12px;font-weight:600;color:#FFFFFF">The offer you grabbed</span>
 <p style="margin:18px 0 0;font-size:13px;color:#FFFFFF">Your redemption code</p>
-<img src="${e(voucher.qrUrl)}" width="160" height="160" alt="QR code for your voucher" style="display:block;margin:14px auto 0;width:160px;height:160px;border:0;outline:none;border-radius:12px;background:#ffffff">
+<img src="${e(voucher.qrUrl)}" width="160" height="160" alt="QR code for your offer" style="display:block;margin:14px auto 0;width:160px;height:160px;border:0;outline:none;border-radius:12px;background:#ffffff">
 <p style="margin:14px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:.2em;text-indent:.2em;color:#ffffff">${e(voucher.code)}</p>
 <p style="margin:14px auto 0;max-width:340px;font-size:13px;line-height:1.6;color:${BRAND_FAINT_ON_INK}">Show this to staff when you pay. They can scan it or type the code.</p>
 </td></tr></table>

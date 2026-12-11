@@ -42,7 +42,7 @@ test("staff scan a customer's voucher and mark it used once", async ({ browser }
     // to scan. The list itself only carries the code and a way in.
     const customer = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
     await customer.goto("/dashboard/offers");
-    await customer.getByRole("link", { name: /Show when you pay/ }).first().click();
+    await customer.getByRole("link", { name: /Show it when you pay/ }).first().click();
     await customer.waitForURL(/\/dashboard\/offers\/[0-9a-f-]+$/);
     await expect(customer.getByRole("img", { name: "The QR code for staff to scan" }).first()).toBeVisible();
 
@@ -58,14 +58,14 @@ test("staff scan a customer's voucher and mark it used once", async ({ browser }
     await expect(staff.getByText("A test offer for scan-to-redeem."), needsMigration).toBeVisible();
     await expect(staff.getByText("For automated tests only."), needsMigration).toBeVisible();
     await staff.getByRole("button", { name: "Mark as used" }).click();
-    // Exact: "The first voucher used here today" sits on the same card.
+    // Exact: "The first offer used here today" sits on the same card.
     await expect(staff.getByText("Voucher used", { exact: true })).toBeVisible({ timeout: 10_000 });
 
     // What somebody at a till needs in that second is the discount, at a
     // size they can read with a queue behind them — not a note that a row
     // was updated.
     await expect(staff.getByText("10% off", { exact: true })).toBeVisible();
-    await expect(staff.getByText(/voucher used here today|vouchers used here today/)).toBeVisible();
+    await expect(staff.getByText(/offer used here today|offers used here today/)).toBeVisible();
 
     // The business is on Pro, so it isn't sold anything.
     await expect(staff.getByRole("link", { name: "Try Pro free" })).toHaveCount(0);

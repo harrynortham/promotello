@@ -36,8 +36,8 @@ type Report = {
 };
 
 const rows: { key: keyof Report["figures"]["metrics"]; label: string }[] = [
-    { key: "visits", label: "Customer visits (vouchers used and stamps)" },
-    { key: "claims", label: "Vouchers claimed" },
+    { key: "visits", label: "Customer visits (offers used and stamps)" },
+    { key: "claims", label: "Offers grabbed" },
     { key: "views", label: "Views of your page and offers" },
     { key: "qr_scans", label: "QR poster scans" },
     { key: "bio_taps", label: "Taps on your bio link" },
@@ -120,7 +120,7 @@ export function monthlyReportEmail(
         ? `${visits.current} customer ${visits.current === 1 ? "visit" : "visits"} came through Promotello in ${monthName}.`
         : strength === "interest"
             ? claims.current > 0
-                ? `${claims.current} ${claims.current === 1 ? "voucher was" : "vouchers were"} claimed in ${monthName}, and nobody has come in with one yet.`
+                ? `${claims.current} ${claims.current === 1 ? "offer was" : "offers were"} grabbed in ${monthName}, and nobody has come in with one yet.`
                 : `${report.figures.followers} ${report.figures.followers === 1 ? "person is" : "people are"} following ${report.business_name} on Promotello.`
             : strength === "looking"
                 ? `${looks} ${looks === 1 ? "person looked" : "people looked"} at ${report.business_name} in ${monthName}, and none of them claimed anything yet.`

@@ -60,7 +60,7 @@ test("the staff sheet says what to do, in the business's own terms", async ({ br
         await staff.waitForURL(new RegExp(`/staff-guide/${businessId}$`), { timeout: 60_000 });
 
         // Both halves of the counter.
-        await expect(staff.getByRole("heading", { name: "A voucher" })).toBeVisible({ timeout: 30_000 });
+        await expect(staff.getByRole("heading", { name: "An offer" })).toBeVisible({ timeout: 30_000 });
         await expect(staff.getByRole("heading", { name: "A stamp card" })).toBeVisible();
 
         // Their card, so whoever reads it knows what they are promising.

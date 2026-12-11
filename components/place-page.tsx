@@ -805,6 +805,17 @@ export function PlacePage({
     const order = (() => {
         const list = [...shown];
 
+        // A notice is what has changed since somebody last looked --
+        // closed Thursday, back Friday -- so it goes first whatever
+        // order the place put its sections in. Reading about an offer
+        // and then learning the door is shut is the wrong way round.
+        const noticeAt = list.findIndex((section) => section.kind === "notice");
+
+        if (noticeAt > 0) {
+            const [first] = list.splice(noticeAt, 1);
+            list.unshift(first);
+        }
+
         if (offers.length > 0 || !held) return list;
 
         const card = list.findIndex((section) => section.kind === "stamp_card");

@@ -156,12 +156,12 @@ async function Guide({ params }: PageProps) {
                     </header>
 
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 print:grid-cols-2">
-                        <section aria-labelledby="voucher-heading">
-                            <h2 id="voucher-heading" className="text-lg font-semibold">
-                                A voucher
+                        <section aria-labelledby="offer-heading">
+                            <h2 id="offer-heading" className="text-lg font-semibold">
+                                An offer
                             </h2>
                             <p className="mt-1 text-sm text-brand-ink/65">
-                                A discount they claimed on Promotello. One voucher, used once.
+                                A discount they grabbed on Promotello. One offer, used once.
                             </p>
 
                             <ol className="mt-3 space-y-2.5 text-sm">

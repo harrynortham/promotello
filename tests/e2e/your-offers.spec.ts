@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import fs from "fs";
 
-import { CUSTOMER_AUTH, STATE_PATH } from "../global-setup";
 import { signInWithCode } from "../sign-in";
 
 // The three offers pages (77, 220) and the two nothing-here states
@@ -13,13 +11,15 @@ const admin = () =>
         auth: { autoRefreshToken: false, persistSession: false },
     });
 
-const state = () => JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
 
 // Their own customer, signed in through the real form. The suite
 // shares one customer whose pre-claimed offer redeem-offer.spec.ts
 // scans, and emptying that wallet to see an empty page is how this
 // spec would break two others.
-async function aCustomerWho(holds: "nothing" | "only used", page: Parameters<typeof signInWithCode>[0]) {
+async function aCustomerWho(
+    holds: "nothing" | "only used" | "one of each",
+    page: Parameters<typeof signInWithCode>[0],
+) {
     const email = `offers-${holds.replace(/ /g, "-")}@example.test`;
     const { data: list } = await admin().auth.admin.listUsers({ perPage: 1000 });
     const found = list.users.find((one) => one.email === email);
@@ -29,26 +29,36 @@ async function aCustomerWho(holds: "nothing" | "only used", page: Parameters<typ
 
     await admin().from("offer_redemptions").delete().eq("user_id", user.id);
 
-    if (holds === "only used") {
+    if (holds !== "nothing") {
         const today = new Date().toISOString().slice(0, 10);
         const { data: offers } = await admin()
             .from("offers")
             .select("id, expires_at")
             .eq("approval_status", "approved")
             .is("plan_paused_at", null)
-            .limit(8);
+            .limit(12);
 
-        const live = (offers ?? []).find((offer) => !offer.expires_at || offer.expires_at >= today);
-        const { data: row } = await admin()
-            .from("offer_redemptions")
-            .insert({ user_id: user.id, offer_id: live!.id })
-            .select("id")
-            .single();
+        const live = (offers ?? []).filter((offer) => !offer.expires_at || offer.expires_at >= today);
 
-        await admin()
-            .from("offer_redemptions")
-            .update({ used_at: new Date().toISOString() })
-            .eq("id", row!.id);
+        // One to use, and for "one of each" a second left ready, so
+        // the counts under the chips are this customer's own and not
+        // a number another spec can move.
+        const wanted = holds === "one of each" ? 2 : 1;
+
+        for (const [at, offer] of live.slice(0, wanted).entries()) {
+            const { data: row } = await admin()
+                .from("offer_redemptions")
+                .insert({ user_id: user.id, offer_id: offer.id })
+                .select("id")
+                .single();
+
+            if (at === 0) {
+                await admin()
+                    .from("offer_redemptions")
+                    .update({ used_at: new Date().toISOString() })
+                    .eq("id", row!.id);
+            }
+        }
     }
 
     await signInWithCode(page, email, "/dashboard/offers");
@@ -57,22 +67,17 @@ async function aCustomerWho(holds: "nothing" | "only used", page: Parameters<typ
 }
 
 test("the three pages each carry their own offers, and the counts say how many", async ({ browser }) => {
-    const page = await (await browser.newContext({ storageState: CUSTOMER_AUTH })).newPage();
-    const { customerUserId } = state();
+    const page = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
 
-    const { count: used } = await admin()
-        .from("offer_redemptions")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", customerUserId)
-        .not("used_at", "is", null);
-
-    await page.goto("/dashboard/offers");
+    // Its own customer, holding one ready and one used. It read the
+    // shared customer's live counts before, which another spec in a
+    // full run marks used between the read and the page.
+    await aCustomerWho("one of each", page);
 
     // The page they are on says so, for a screen reader.
-    await expect(page.getByRole("link", { name: /^Ready \(\d+\)$/ })).toHaveAttribute("aria-current", "page");
-
-    // The counts are theirs, not a guess.
-    await expect(page.getByRole("link", { name: `Used (${used ?? 0})` })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ready (1)" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "Used (1)" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ran out (0)" })).toBeVisible();
 
     await page.getByRole("link", { name: /^Used \(/ }).click();
     await expect(page).toHaveURL(/\/dashboard\/offers\/used$/);

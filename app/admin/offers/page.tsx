@@ -806,7 +806,7 @@ export default function AdminOffersPage() {
 
                         <DialogDescription>
                             {reviewAction?.decision === "suspended"
-                                ? "It comes off the site and the business is told why. Vouchers already claimed are not cancelled."
+                                ? "It comes off the site and the business is told why. Offers already grabbed are not cancelled."
                                 : reviewAction?.decision === "rejected"
                                     ? "It stays hidden from customers, and the business is told why."
                                     : reviewAction?.previous === "suspended"

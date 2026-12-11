@@ -489,7 +489,7 @@ export default function EditOfferForm({
                         </DialogHeader>
 
                         {/* The two things people don't think of: the
-                            vouchers customers are holding, and the poster
+                            offers customers are holding, and the poster
                             already stuck in the window. */}
                         <ul className="space-y-2 text-sm text-brand-ink/75">
                             {attached.claims > 0 && (
@@ -499,7 +499,7 @@ export default function EditOfferForm({
                                             ? "1 customer has claimed it."
                                             : `${attached.claims} customers have claimed it.`}
                                     </strong>{" "}
-                                    Their vouchers go with the offer and can&rsquo;t be
+                                    Their copy goes with the offer and can&rsquo;t be
                                     redeemed afterwards.
                                 </li>
                             )}
