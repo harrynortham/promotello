@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SELECT, WithChevron } from "@/components/dark-field";
 
 // Mockup 100. Where scanning the poster should take people.
 //
@@ -97,11 +98,12 @@ export function WhatItsFor({
                                 <label htmlFor="n-offer" className="text-[14px] font-semibold">
                                     Which offer?
                                 </label>
+                                <WithChevron>
                                 <select
                                     id="n-offer"
                                     value={offerId}
                                     onChange={(event) => onOffer(event.target.value)}
-                                    className="min-h-[46px] rounded-2xl border-2 border-[#4A463F] bg-transparent px-3 text-[15px] text-brand-paper"
+                                    className={SELECT}
                                 >
                                     {offers.map((offer) => (
                                         <option
@@ -119,6 +121,7 @@ export function WhatItsFor({
                                         </option>
                                     ))}
                                 </select>
+                                </WithChevron>
                             </div>
                         )}
                     </div>

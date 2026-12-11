@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertFieldError } from "@/components/ui/alert";
+import { FIELD, SELECT, WithChevron } from "@/components/dark-field";
 import { useState } from "react";
 import Link from "next/link";
 import { StampCard } from "@/components/stamp-card";
@@ -46,8 +47,7 @@ const STEPS = ["The deal", "The look", "Check and start"] as const;
 
 const LABEL = "text-[13px] font-semibold uppercase tracking-[0.08em] text-[#A8A39A]";
 
-const FIELD =
-    "min-h-[46px] rounded-2xl border-2 border-[#4A463F] bg-transparent px-4 text-[15px] text-brand-paper placeholder:text-[#6B665E]";
+
 
 export function NewCardSteps({
     businessId,
@@ -289,13 +289,14 @@ export function NewCardSteps({
                                         chosen number whichever way it
                                         was chosen, and picking one here
                                         un-highlights the pills. */}
+                                    <WithChevron className="inline-block">
                                     <select
                                         aria-label="Another number of stamps"
                                         value={stampsRequired}
                                         onChange={(event) =>
                                             setStampsRequired(Number(event.target.value))
                                         }
-                                        className={`${FIELD} w-auto px-4`}
+                                        className={`${SELECT} w-auto`}
                                     >
                                         {EVERY_COUNT.map((count) => (
                                             <option key={count} value={count}>
@@ -303,6 +304,7 @@ export function NewCardSteps({
                                             </option>
                                         ))}
                                     </select>
+                                    </WithChevron>
                                 </div>
                             </div>
 

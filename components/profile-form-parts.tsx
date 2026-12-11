@@ -10,16 +10,12 @@ import type { ReactNode } from "react";
 
 export const PANEL = "flex flex-col gap-4 rounded-[24px] bg-[#24221F] p-6";
 
-export const FIELD =
-    "h-[52px] w-full rounded-[14px] bg-[#F4F0E6] px-4 text-[16px] text-[#151412] placeholder:text-[#151412]/45 disabled:opacity-60";
+// The field is components/dark-field.tsx now (243, 244, 245): one
+// style for every form in the dashboard, where this was one of five
+// definitions of a cream field.
+import { AREA, FIELD, HINT, LABEL } from "@/components/dark-field";
 
-// A description is the one field that is not one line.
-export const AREA =
-    "min-h-[120px] w-full rounded-[14px] bg-[#F4F0E6] p-4 text-[16px] leading-[1.45] text-[#151412] placeholder:text-[#151412]/45";
-
-export const LABEL = "text-[14px] font-semibold text-[#F4F0E6]";
-
-export const HINT = "text-[13px] leading-[1.35] text-[#A8A39A]";
+export { AREA, FIELD, HINT, LABEL };
 
 export function Panel({ children }: { children: ReactNode }) {
     return <section className={PANEL}>{children}</section>;

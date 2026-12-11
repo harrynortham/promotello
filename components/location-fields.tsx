@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD } from "@/components/dark-field";
 import { useState } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
@@ -13,8 +14,10 @@ import { looksLikeAPostcode } from "@/lib/places/town-name";
 // the frame's own colours. A prop rather than a second copy of this
 // component, and "light" by default so the screens already using it
 // cannot change.
-const darkField =
-    "min-h-[52px] w-full rounded-[14px] border-2 border-[#4A463F] bg-[#151412] px-3.5 text-[16px] text-[#F4F0E6] outline-none focus:border-[#C8F53C] placeholder:text-[#8A857B]";
+//
+// 11 Dec 2026: that is the dashboard's field now (243 to 245), so
+// "dark" is the shared FIELD rather than a second dark field drawn
+// here.
 
 type LocationField = "city" | "region" | "postalCode";
 
@@ -93,7 +96,7 @@ export function LocationFields({
                     defaultValue={defaults?.postalCode ?? ""}
                     placeholder="BS7 8AA"
                     autoComplete="postal-code"
-                    className={dark ? `${darkField} max-w-48` : "max-w-48"}
+                    className={dark ? `${FIELD} max-w-48` : "max-w-48"}
                     {...fields?.postalCode}
                     {...invalidProps("postalCode-error", errors?.postalCode)}
                 />
@@ -114,7 +117,7 @@ export function LocationFields({
                         maxLength={100}
                         defaultValue={defaults?.city ?? ""}
                         autoComplete="address-level2"
-                        className={dark ? darkField : undefined}
+                        className={dark ? FIELD : undefined}
                         {...fields?.city}
                         onBlur={(event) => {
                             void fields?.city?.onBlur(event);
@@ -147,7 +150,7 @@ export function LocationFields({
                         name="region"
                         maxLength={100}
                         defaultValue={defaults?.area ?? ""}
-                        className={dark ? darkField : undefined}
+                        className={dark ? FIELD : undefined}
                         {...fields?.region}
                         {...invalidProps("region-error", errors?.region)}
                     />

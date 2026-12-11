@@ -1,4 +1,5 @@
 import { nativeSelectClassName } from "@/components/category-select";
+import { SELECT, WithChevron } from "@/components/dark-field";
 import { Button } from "@/components/ui/button";
 import { pointQrCode } from "./actions";
 
@@ -37,11 +38,12 @@ export function PointQrCode({
                     Point this poster at
                 </label>
 
+                <WithChevron>
                 <select
                     id={selectId}
                     name="target"
                     defaultValue="business"
-                    className={nativeSelectClassName}
+                    className={SELECT}
                 >
                     <option value="business">Your business profile page</option>
                     {stampCard && <option value="stamp_card">Stamp card: {stampCard.name}</option>}
@@ -56,6 +58,7 @@ export function PointQrCode({
                         );
                     })}
                 </select>
+                </WithChevron>
             </div>
 
             <Button type="submit" size="sm" variant="onInk" className="shrink-0">
