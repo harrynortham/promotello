@@ -85,6 +85,7 @@ Made 25 Nov 2026 for the work in `docs/RESTYLE-PLAN.md`. This folder holds the p
 | Posters | The other jobs (236, 237). 236: the place's page, follow and the door sticker, none of which names an offer. 237: reviews (never tied to an offer or a stamp), Wi-Fi (a Wi-Fi code, not a Promotello link, so it can't be counted) and menu and booking. Drawn 10 Dec 2026; not built. | `236-posters-page-follow-door`, `237-posters-review-wifi-menu` |
 | Dashboard | QR posters as a gallery (238 desktop, 239 phone). Every poster is on show from day one, grouped by job, in the business's name and colour. A group that needs something first is dimmed, with the reason and one button ("Make an offer", "Add Wi-Fi details", "Add a link"). "Up at your place" is one summary row. On a phone each group is a row to swipe and "Make a poster" is pinned to the bottom. 238 also draws the three other places a poster is offered: after making an offer or stamp card, in the getting-started list, and on Today after three days with no scans. Drawn 10 Dec 2026; not built. | `238-qr-posters-gallery`, `239-qr-posters-gallery-phone` |
 | Dashboard | Business profile with dark fields (243 desktop, 244 phone), and every state of the field (245). **Decided 11 Dec 2026: dark fields replace cream fields on every business dashboard form.** 243 and 244 replace 60 and 150. 245 has the states (empty, filled in, cursor in it, wrong, can't be changed, a list, Category is Other, a longer answer, two parts in one field, the tick box), the values and the measured contrast. Every field is dark, not cream: fill `#2E2B27`, a 2px `#8C877D` outline, cream text, `#A8A39A` placeholder, a lime outline when the cursor is in it. The fields now match the site: "Your line" under Category, and Where to find you in the site's order (Location name; Address line 1 and 2; Postcode, Town or city, Area; "Keep my street address private"). It is one shared field style for every dashboard form. Drawn and built 11 Dec 2026. | `243-dashboard-business-profile-dark-fields`, `244-dashboard-business-profile-dark-fields-phone`, `245-dashboard-dark-field-states` |
+| Dashboard | An offer's photo (246): the photo part of the new offer and edit offer forms, in the dark field style. A dashed box the whole of which is the button ("Add a photo", "Choose a photo", "or drop one here"); a lime outline while a photo is dragged over it; the chosen photo full width at 16 to 10 with "Line it up", "Change photo" and "Remove"; coral for a wrong file or a failed upload. "Line it up" is the cropper, redrawn dark: a centred box on a computer, a sheet from the bottom on a phone, with a zoom slider and "Use this photo". One word throughout: photo. Drawn 11 Dec 2026 from the code (`components/image-picker.tsx`, `offer-image-field.tsx`), not from the live page. Built 11 Dec 2026. | `246-offer-photo-field` |
 | Onboarding | Stamp card first (241, 242, phone). A proposal, not decided: step 6 becomes "Set up your stamp card." in place of the first offer, and the live screen says "We're posting you a card for where people pay." with "Show my code" for the days before it arrives. Open: how the posted card stands up, the print price, and "Show my code" itself is not drawn. Drawn 10 Dec 2026; not built. | `241-onboarding-step-6-stamp-card-phone`, `242-onboarding-live-card-in-the-post-phone` |
 | Public | A place's page with the small rows (230 phone, 231 desktop), drawn 10 December 2026 because the light cards from 214 were too big here: at 492px wide each one was about 283px tall, so three offers and a stamp card ran to 1,377px beside a short left column. On this page only, an offer and a stamp card are a row about 90px tall: words on the left (when it ends, the headline at 19px, one line), and a stub on the right in the place's colour holding the one ink button. The offer keeps its tear line, turned upright, with a bite top and bottom; the stamp card has no tear and shows its stamps small (24px, five to a row, the last one saying Free) in the stub above the button. The bites are 24px across, centred where the words meet the stub. Every state is on 232: an offer on now, grabbed ("Open it"), used and all gone (dimmed, a cream stub, nothing to press); a stamp card new, on the go and reward ready ("Open my card"). More than three offers: three show, soonest to end first, then "Show 2 more offers" opens the rest in place. Fixed sizes, not cqw. Each kind sits under a small label ("Offers · 2 on now", "Stamp card"). Everything else on the page is 212/213. This is a third size of the shared cards (light, full, small), not a new card. **10 Dec 2026, built:** `CARD_SMALL` in `lib/card-design.ts` is the only px block in a file that is otherwise all cqw, and `components/cards/small-row.tsx` holds the pieces both cards share; each card gained one branch and the other two sizes are untouched. Four things the drawing settled. The label inherited the page's 1.5 leading and made every row 2.5px taller than 231 draws it, where 232 leaves it at normal. "Done" and "None left" are words in the stub, not buttons -- a spent offer has nothing to press, which is what the caption says. The card's button is "Open my card" whether it is full or not, not "Claim it". And its three lines are 232's, two of which `cardPageLine()` already said. The label counts what is actually on: an offer with none left is still shown, because somebody who scanned its poster is owed the reason, but counting it would promise something the page then takes away. Filled stamps are ink rather than the place's colour, since they sit on the place's colour. | `230-place-page-small-cards-phone`, `231-place-page-small-cards-desktop`, `232-place-page-small-cards-states` |
 | Shared | What's new as a panel, not a page (229). One list of everything Promotello tells someone, as a customer and as a business, opened from "What's new" in the avatar menu over the page they are on: a 400px popover under the avatar on a desktop, a sheet from the bottom on a phone. One row shape for every kind (a 40px mark, a title, one or two lines, who it is from and when, a dot when unread). Five marks: lime tick (good news), the place's own mark, cream clock (running out), sunshine "!" (needs you, the only kind with a button), the p. tile (from Promotello). Chips (Everything, each place, Just me) only for someone who runs a place. `/notifications` stays as the full list behind "See everything" and for links from emails. The behaviour table is on the mockup. **10 Dec 2026, built:** `components/site/whats-new-panel.tsx`, with `components/site/notification-row.tsx` shared with the full list, and `lib/notification-marks.ts` mapping all 27 notification types onto the five marks (a kind nobody has written yet draws the Promotello one rather than going missing). Every way in opens it: both of `user-menu.tsx`'s two row paths, `avatar-menu.tsx`, the business rail's own menu and the phone bar's bell, all now labelled "What's new". Each keeps its href, so a browser without JavaScript still reaches the full list. Three things the build caught. The sheet came out underneath the phone's tab bar: the panel opens from inside the header, and a header with its own z-index is a stacking context, so it renders through a portal into the body. The dim was a full-screen `<button>` labelled "Close what's new", which a screen reader met before the dialog; it is an inert div, and the X, Escape and the swipe are the announced ways out. And `NotificationRow` carried no `type` -- the column exists and `lib/notify.ts` writes it, but neither query selected it, so nothing could have picked a mark. Two departures from the drawing: the error state keeps the Alert component's own "Problem" label, because CLAUDE.md says never to hand-style a message, and "What you hear about" goes to `/account/emails`, since `/account/notifications` is a redirect and those settings are about email. The top-right bell came off the business dashboard with this, and the 46px its row reserved went with it, so the content column now starts level with the rail beside it. | `229-whats-new-panel` |
@@ -475,6 +476,47 @@ of it.
 - **"Your colour" is labelled pills, not 243's round swatches.** A
   swatch with no name is a colour nobody can say out loud.
 - **The chevron is 20px at 18px in, not 18px at 16.** See above.
+
+## An offer's photo
+
+The photo field on the new offer and edit offer forms is
+`components/offer-image-field.tsx`, drawn from mockup 246. One dashed
+target the whole of which is the button, the chosen photo full width
+at 16 to 10, and "Line it up" as a dark dialog -- a centred box on a
+computer, a sheet from the bottom on a phone.
+
+It is built beside `ImagePicker`, not as a fourth shape inside it.
+That component already carries three (`surface`, `modal`, `bare`) for
+six callers -- the setup flow, the photos page, the cover photo, the
+category image and two admin screens -- and 246 shares almost no
+markup with any of them. What is shared is the work: `imageFileError`,
+`IMAGE_ACCEPT`, `cropImage` and `ImageCropper` itself.
+
+`ImageCropper` gained one prop, `bare`, which gives the dragging
+surface and nothing else -- no zoom row, no hint, no cream box -- so
+the dialog can draw 246's own frame and slider. It is off by default,
+and the two screens already using the cropper render exactly as they
+did.
+
+One word throughout: **photo**. The field never says image or device.
+`imageFileError` still says "image" and is shared with the logo, the
+cover photo, the category image and admin, so the wording is turned
+over inside this field rather than in everybody's copy.
+
+### Three places the build does not follow 246
+
+- **The three actions are the Button component**, so "Line it up" and
+  "Change photo" are `onInk` at 44px rather than 246's 46px pills, and
+  **"Remove" is `quietOnInk` rather than underlined text**. Every
+  button is one component and a unit test enforces it; a hand-drawn
+  pill is the thing that rule exists to stop.
+- **Focus is the Button's own cream outline**, not lime, for the same
+  reason: a colour in a Button's className is what the rules forbid.
+  The dashed box and the zoom slider are not buttons, so they do show
+  the lime outline.
+- **The error message has no "!" mark.** Same reason as the dark
+  field: messages are `AlertFieldError`, which has no badge and one
+  colour on purpose.
 
 ## Messages
 

@@ -21,18 +21,59 @@ export function ImageCropper({
     round = false,
     allowSpace = true,
     onCropChange,
+    // The offer's photo field (246) draws its own frame and its own
+    // zoom slider, on a dark dialog. "bare" gives it the dragging
+    // surface and nothing else: no zoom row, no hint, no rounded
+    // cream box. Off by default, so the screens already using this
+    // keep every part of it.
+    bare = false,
+    zoom: outerZoom,
+    onZoomChange,
 }: {
     src: string;
     aspect?: number;
     round?: boolean;
     allowSpace?: boolean;
     onCropChange: (area: Area) => void;
+    bare?: boolean;
+    // Lifted out only when bare, so the slider can live in the
+    // dialog's own row rather than under the frame.
+    zoom?: number;
+    onZoomChange?: (zoom: number) => void;
 }) {
     const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
+    const [ownZoom, setOwnZoom] = useState(1);
     const minZoom = allowSpace ? MIN_ZOOM : 1;
+    const zoom = outerZoom ?? ownZoom;
 
-    const changeZoom = (next: number) => setZoom(Math.min(MAX_ZOOM, Math.max(minZoom, Number(next.toFixed(2)))));
+    const changeZoom = (next: number) => {
+        const held = Math.min(MAX_ZOOM, Math.max(minZoom, Number(next.toFixed(2))));
+
+        if (onZoomChange) onZoomChange(held);
+        else setOwnZoom(held);
+    };
+
+    if (bare) {
+        return (
+            <div className="relative w-full overflow-hidden rounded-[14px] bg-black" style={{ aspectRatio: String(aspect) }}>
+                <Cropper
+                    image={src}
+                    crop={crop}
+                    zoom={zoom}
+                    minZoom={minZoom}
+                    maxZoom={MAX_ZOOM}
+                    zoomSpeed={0.2}
+                    aspect={aspect}
+                    cropShape={round ? "round" : "rect"}
+                    restrictPosition={!allowSpace}
+                    objectFit={allowSpace ? "contain" : "cover"}
+                    onCropChange={setCrop}
+                    onZoomChange={changeZoom}
+                    onCropComplete={(_, pixels) => onCropChange(pixels)}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-3">
@@ -110,9 +151,17 @@ export function ImageCropper({
     );
 }
 
-function loadImage(src: string) {
+function loadImage(src: string, fromAnotherOrigin = false) {
     return new Promise<HTMLImageElement>((resolve, reject) => {
         const image = new Image();
+
+        // Asked for by CORS only when the caller says the file is
+        // somewhere else -- a photo already saved to storage, which
+        // "Line it up" re-crops. Without it the canvas is tainted and
+        // toBlob throws; with it on a src that serves no CORS headers
+        // the image would not load at all, so it stays opt-in.
+        if (fromAnotherOrigin) image.crossOrigin = "anonymous";
+
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("The image couldn't be read."));
         image.src = src;
@@ -147,9 +196,10 @@ export async function cropImage(
         // between 0.92 and 0.82 on a photograph is hard to see and
         // roughly half the bytes.
         quality = 0.92,
-    }: { type?: string; maxSize?: number; quality?: number } = {},
+        fromAnotherOrigin = false,
+    }: { type?: string; maxSize?: number; quality?: number; fromAnotherOrigin?: boolean } = {},
 ) {
-    const image = await loadImage(src);
+    const image = await loadImage(src, fromAnotherOrigin);
     const scale = Math.min(1, maxSize / Math.max(area.width, area.height));
 
     const canvas = document.createElement("canvas");
