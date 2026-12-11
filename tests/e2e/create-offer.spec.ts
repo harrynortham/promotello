@@ -569,6 +569,30 @@ test("an offer can carry a photo, and does not have to", async ({ page }) => {
     // what can be done to it underneath.
     await expect(page.getByRole("button", { name: "Change photo" })).toBeVisible();
 
+    // It also reaches the preview's card, above the band, the way the
+    // offer's own page draws it. The preview says "How customers will
+    // see it", and it was showing a card with no photograph on it.
+    const preview = page.getByRole("complementary", { name: "How customers will see it" });
+    const onTheCard = preview.locator("img");
+
+    await expect(onTheCard).toHaveCount(1);
+    // Nothing is uploaded until Publish, so this is the photo held in
+    // this browser, not one fetched back from storage.
+    await expect(onTheCard).toHaveAttribute("src", /^blob:/);
+
+    // Taking it off takes it off the card too.
+    await page.getByRole("button", { name: "Remove" }).click();
+    await expect(onTheCard).toHaveCount(0);
+
+    // Put it back for the rest of the test.
+    await page.locator("#image").setInputFiles({
+        name: "latte.png",
+        mimeType: "image/png",
+        buffer: png,
+    });
+    await page.getByRole("button", { name: "Use this photo" }).click();
+    await expect(onTheCard).toHaveCount(1);
+
     await putItLive(page).click();
     await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
         timeout: 20_000,
