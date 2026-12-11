@@ -36,6 +36,7 @@ type Row = {
 async function Places() {
     await connection();
 
+
     const supabase = await createClient();
     const {
         data: { user },
@@ -115,6 +116,20 @@ async function Places() {
     return <PlacesList places={places} />;
 }
 
+// One block stood in for the whole page before: a 160px slab in the
+// light-theme tint, where the page lists 137px rows the full width of
+// the column with a 2px ink border. The heading above it is the
+// page's own, so the skeleton is only what sits under it.
+function PlacesLoading() {
+    return (
+        <div role="status" aria-label="Loading the places you follow" className="flex flex-col gap-3 lg:gap-6">
+            {[1, 2, 3].map((row) => (
+                <Skeleton key={row} className="h-[137px] rounded-[20px] bg-brand-ink/10" />
+            ))}
+        </div>
+    );
+}
+
 export default function PlacesPage() {
     return (
         // The customer's lists share the home page's 1120 column on a
@@ -130,7 +145,7 @@ export default function PlacesPage() {
                 </p>
             </header>
 
-            <Suspense fallback={<Skeleton className="h-40 rounded-[20px]" />}>
+            <Suspense fallback={<PlacesLoading />}>
                 <Places />
             </Suspense>
         </div>

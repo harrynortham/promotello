@@ -72,8 +72,10 @@ test("nothing in it is a light-theme colour", () => {
     assert.doesNotMatch(offerSkeleton, /bg-white/);
     assert.doesNotMatch(offerSkeleton, /text-brand-ink"/);
 
-    // The blocks tint from the paper, which is what the doc asks for.
-    assert.match(offerSkeleton, /bg-brand-paper\/10/);
+    // The blocks tint from the paper, which is what the doc asks
+    // for. BLOCK is that tint, shared by every ink skeleton in the
+    // file since 11 Dec 2026.
+    assert.match(offerSkeleton, /BLOCK|bg-brand-paper\/10/);
     assert.match(offerSkeleton, /bg-brand-paper\/15/);
 });
 

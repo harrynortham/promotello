@@ -886,15 +886,9 @@ export function PlacePage({
     // own. The first block in a pile has the header above it on the
     // left and nothing at all on the right.
     const spaceAbove = (section: (typeof shown)[number]) => {
-        const inColumn = (
-            list: typeof shown,
-            gap: string,
-            runStart: string,
-            runEnd: string,
-        ) => {
+        const inColumn = (list: typeof shown, gap: string) => {
             const at = list.indexOf(section);
             const before = at > 0 ? list[at - 1] : null;
-            const after = at < list.length - 1 ? list[at + 1] : null;
             const classes: (string | null)[] = [];
 
             // Nothing between two bordered sections: their own rule
@@ -903,14 +897,11 @@ export function PlacePage({
                 classes.push(gap);
             }
 
-            // The breathing room inside the first and last rule of a
-            // run of link rows. The rule is on this block rather than
-            // on the row inside it, so the 12px lands under the line
-            // rather than over it.
-            if (LINK_ROWS.has(section.kind)) {
-                if (!before || !LINK_ROWS.has(before.kind)) classes.push(runStart);
-                if (!after || !LINK_ROWS.has(after.kind)) classes.push(runEnd);
-            }
+            // No breathing room at either end of a run of link
+            // rows: each row is 52 tall with its own rule above it,
+            // and the 12px that used to sit inside the first and last
+            // rule read as the run drifting away from what is above
+            // and below it. 11 Dec 2026.
 
             return classes;
         };
@@ -923,14 +914,9 @@ export function PlacePage({
 
         return [
             // The one column, 14 apart (212).
-            ...inColumn(drawn, "@max-3xl:-mt-[14px]", "@max-3xl:pt-3", "@max-3xl:pb-3"),
+            ...inColumn(drawn, "@max-3xl:-mt-[14px]"),
             // Its own pile: 18 on the left, 14 on the right (213).
-            ...inColumn(
-                pile,
-                onTheRight ? "@3xl:-mt-[14px]" : "@3xl:-mt-[18px]",
-                "@3xl:pt-3",
-                "@3xl:pb-3",
-            ),
+            ...inColumn(pile, onTheRight ? "@3xl:-mt-[14px]" : "@3xl:-mt-[18px]"),
             // The right pile starts at the top of its column; on a
             // phone the header is above it, so the gap stands.
             //

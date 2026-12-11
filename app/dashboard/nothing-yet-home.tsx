@@ -82,7 +82,7 @@ export function NothingYetHome({ greeting }: { greeting: string }) {
                     </ol>
 
                     <Link
-                        href="/me"
+                        href="/me/how-it-works"
                         className="mt-1.5 inline-flex min-h-11 w-fit items-center self-start text-[15.5px] font-semibold leading-[normal] text-[#151412] underline underline-offset-[3px]"
                     >
                         How Promotello works

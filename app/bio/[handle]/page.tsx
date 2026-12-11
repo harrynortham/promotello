@@ -235,16 +235,46 @@ export default function BioPage({ params, searchParams }: PageProps) {
     );
 }
 
+// The page's own shape (212, 213): the column it stands in, the name
+// block on the left and the rows on the right. It drew a centred
+// max-w-lg stack with a logo tile above three bars, which is the page
+// this was two rebuilds ago -- so what loaded replaced a narrow
+// single column with a 1104 one in two piles.
+//
+// No cover photo in it. A cover is optional, and drawing one for a
+// place without it would be a worse jump than the 320px it saves for
+// a place with one.
 function Loading() {
+    const block = "animate-pulse rounded-[18px] bg-brand-ink/10";
+
     return (
         <main className="min-h-screen bg-brand-paper">
-            <div className="mx-auto w-full max-w-lg px-5 py-10" role="status" aria-label="Loading">
-                <div className="mx-auto size-20 animate-pulse rounded-2xl bg-brand-ink/10" />
-                <div className="mx-auto mt-4 h-7 w-48 animate-pulse rounded bg-brand-ink/10" />
-                <div className="mt-8 space-y-3">
-                    {[0, 1, 2].map((row) => (
-                        <div key={row} className="h-16 animate-pulse rounded-2xl bg-brand-ink/10" />
-                    ))}
+            <div
+                className="mx-auto w-full max-w-lg px-5 py-5 lg:max-w-[1104px] lg:px-8"
+                role="status"
+                aria-label="Loading"
+            >
+                <div className="flex flex-col gap-[14px] lg:flex-row lg:items-start lg:gap-[56px]">
+                    {/* The name block: the logo, the name, the line
+                        under it and the two buttons. */}
+                    <div className="flex min-w-0 flex-col gap-4 lg:flex-[1_1_340px]">
+                        <div className={`size-[72px] rounded-[50%] ${block}`} />
+                        <div className={`h-10 w-64 max-w-full ${block}`} />
+                        <div className={`h-5 w-full max-w-sm ${block}`} />
+
+                        <div className="flex gap-2.5">
+                            <div className={`h-[52px] flex-1 rounded-full ${block}`} />
+                            <div className={`h-[52px] flex-1 rounded-full ${block}`} />
+                        </div>
+                    </div>
+
+                    {/* An offer and a stamp card, at the small row's
+                        own height (230). */}
+                    <div className="flex min-w-0 flex-col gap-2.5 lg:flex-[1_1_340px]">
+                        <div className={`h-4 w-28 ${block}`} />
+                        <div className={`h-[86px] rounded-[16px] ${block}`} />
+                        <div className={`h-[86px] rounded-[16px] ${block}`} />
+                    </div>
                 </div>
             </div>
         </main>

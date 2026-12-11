@@ -37,6 +37,7 @@ export function chipsFor(
 async function Offers() {
     await connection();
 
+
     const { error, total, groups, counts } = await getGroupedWallet("/dashboard/offers");
 
     if (error) return <WalletError />;
@@ -123,16 +124,22 @@ async function Offers() {
 
 function OffersLoading() {
     return (
+        // Ink tints, not Skeleton's own bg-muted: this page is cream.
         <div role="status" aria-label="Loading your offers" className="flex flex-col gap-[18px]">
-            <Skeleton className="h-16 w-64 rounded-xl" />
-            <Skeleton className="h-11 w-72 rounded-full" />
+            <div className="flex flex-col gap-1.5 lg:gap-1">
+                <Skeleton className="h-[60px] w-64 rounded-xl bg-brand-ink/10" />
+                <Skeleton className="h-[27px] w-80 max-w-full rounded-lg bg-brand-ink/10" />
+            </div>
+
+            {/* Ready, Used, Ran out. */}
+            <Skeleton className="h-11 w-72 rounded-full bg-brand-ink/10" />
 
             {/* Card-shaped, and three across where the cards are
                 (220): a pair of bars turned into a grid of cards as
                 the page landed. */}
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-6">
                 {[1, 2, 3].map((card) => (
-                    <Skeleton key={card} className="h-[260px] rounded-[20px]" />
+                    <Skeleton key={card} className="h-[275px] rounded-[20px] bg-brand-ink/10" />
                 ))}
             </div>
         </div>
