@@ -548,7 +548,10 @@ test("an offer can carry a photo, and does not have to", async ({ page }) => {
     // The field is there at all, which it was not.
     await expect(page.getByText("A photo").first()).toBeVisible();
     // And says it is optional, rather than carrying a required star.
-    await expect(page.getByText(/Optional, and worth it/)).toBeVisible();
+    await expect(page.getByText("(optional)").first()).toBeVisible();
+    // The whole box is the button, and it says what it is for (246).
+    await expect(page.getByRole("button", { name: /Add a photo/ })).toBeVisible();
+    await expect(page.getByText("Landscape works best. JPG, PNG or WebP.")).toBeVisible();
 
     await fillPercentOff(page, "E2E photo latte");
     await page.locator("#image").setInputFiles({
@@ -557,9 +560,14 @@ test("an offer can carry a photo, and does not have to", async ({ page }) => {
         buffer: png,
     });
 
-    // The crop dialog confirms it, because people were walking on
-    // without confirming.
-    await page.getByRole("button", { name: "Use this image" }).click();
+    // "Line it up" opens on its own, because people were choosing a
+    // photo and walking on without confirming it.
+    await expect(page.getByRole("dialog", { name: "Line it up" })).toBeVisible();
+    await page.getByRole("button", { name: "Use this photo" }).click();
+
+    // And then the photo is shown at the size the card uses, with
+    // what can be done to it underneath.
+    await expect(page.getByRole("button", { name: "Change photo" })).toBeVisible();
 
     await putItLive(page).click();
     await expect(page.getByRole("heading", { name: "Your offer is live" })).toBeVisible({
