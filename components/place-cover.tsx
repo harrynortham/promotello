@@ -57,7 +57,13 @@ export function PlaceCoverPhoto({
                 height={320}
                 priority
                 sizes="(min-width: 1024px) 1040px, 100vw"
-                className="block h-[190px] w-full object-cover lg:h-[320px] lg:rounded-[22px]"
+                // 320 tall in the 1040 column (213), said as the shape it
+                // is rather than as a number: 13/4 is 320 at 1040, and
+                // it is still 320 there. It also means the page
+                // editor's preview, which renders these desktop
+                // styles inside a 548 column, gets a cover in
+                // proportion instead of a 320 slab.
+                className="block h-[190px] w-full object-cover lg:aspect-[13/4] lg:h-auto lg:rounded-[22px]"
                 style={{ objectPosition: `50% ${cover.cover_position ?? 50}%` }}
             />
 

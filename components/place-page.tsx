@@ -933,7 +933,18 @@ export function PlacePage({
             ),
             // The right pile starts at the top of its column; on a
             // phone the header is above it, so the gap stands.
-            onTheRight && pile.indexOf(section) === 0 ? "@3xl:-mt-[14px]" : null,
+            //
+            // Only when a cover is there to start under. Without one
+            // the column begins at the header's bottom edge, and
+            // pulling the first block up by 14 put it behind the
+            // navigation bar -- the label over the offers was the
+            // part that disappeared. It takes the space the name
+            // block takes on the other side instead (215).
+            onTheRight && pile.indexOf(section) === 0
+                ? cover
+                    ? "@3xl:-mt-[14px]"
+                    : "@3xl:pt-5"
+                : null,
         ]
             .filter(Boolean)
             .join(" ");

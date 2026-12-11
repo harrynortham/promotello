@@ -853,7 +853,7 @@ function Photos() {
 
 function YourPage() {
     const rows = [
-        ["Your offers", "Always first when one is live", true],
+        ["Your offers", "Move it wherever it works best", true],
         ["A notice", "One line for when something changes", false],
         ["Your stamp card", "", true],
         ["Book with us", "Needs a booking link", false],

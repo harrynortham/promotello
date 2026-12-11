@@ -17,7 +17,6 @@ import {
     arrangement,
     bioAccent,
     noticeShowing,
-    offersPinned,
 } from "@/lib/bio-sections";
 import { type HoursRow } from "@/lib/business-hours";
 import { createClient } from "@/utils/supabase/server";
@@ -342,10 +341,9 @@ async function BioContent({ params, searchParams }: PageProps) {
               .maybeSingle()
         : { data: null };
 
-    // A live offer sits at the top whatever the saved order says.
-    // The editor's row promises this ("always shown first when you
-    // have one"), so the page has to keep the promise.
-    const sections = offersPinned(arrangement(sectionRows), (offers ?? []).length > 0);
+    // The order the place saved, as it saved it. A live offer was
+    // held at the top until 11 Dec 2026; it is an ordinary row now.
+    const sections = arrangement(sectionRows);
     const accent = bioAccent(business.bio_accent);
     const now = rightNow();
     const justJoined =

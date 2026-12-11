@@ -713,3 +713,51 @@ export function PosterActionLoading({ rows = 5 }: { rows?: number }) {
         </div>
     );
 }
+
+// Your page: the heading with "View my page" beside it, then the two
+// equal columns -- the panels on the left and the live preview on the
+// right.
+//
+// It used to borrow FormPageLoading, which is a light-theme stack of
+// form fields: a pale slab on #151412, one column where the page has
+// two, and a row of inputs where the page has panels. The class
+// strings below are the page's own, so the two cannot drift
+// (docs/DASHBOARD-PAGES.md).
+export function YourPageLoading() {
+    // Your link, Cover photo, What's on it, Your own links, A notice.
+    const panels = [179, 427, 760, 360, 287];
+
+    return (
+        <div className="text-[#F4F0E6]">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <Skeleton className="h-[50px] w-[260px] rounded-xl bg-brand-paper/10" />
+                    <Skeleton className="mt-3 h-6 w-[560px] max-w-full rounded-lg bg-brand-paper/10" />
+                </div>
+
+                <Skeleton className="h-[52px] w-[171px] shrink-0 rounded-full bg-brand-paper/10" />
+            </header>
+
+            <div className="mt-6">
+                <div className="flex flex-wrap items-start gap-x-8 gap-y-6">
+                    <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+                        {panels.map((height) => (
+                            <Skeleton
+                                key={height}
+                                style={{ height }}
+                                className="w-full rounded-[24px] bg-brand-paper/10"
+                            />
+                        ))}
+                    </div>
+
+                    {/* The label above the preview, then the preview
+                        itself: cream on ink, so it reads heavier. */}
+                    <aside className="hidden min-w-0 flex-[1_1_380px] flex-col gap-3 lg:flex">
+                        <Skeleton className="h-4 w-[106px] rounded bg-brand-paper/10" />
+                        <Skeleton className="h-[900px] w-full rounded-[22px] bg-brand-paper/15" />
+                    </aside>
+                </div>
+            </div>
+        </div>
+    );
+}

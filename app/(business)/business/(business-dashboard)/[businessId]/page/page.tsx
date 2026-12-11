@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
-import { FormPageLoading } from "@/components/dashboard-skeletons";
+import { YourPageLoading } from "@/components/dashboard-skeletons";
 import { weekStarted } from "@/lib/this-week";
-import { offersPinned, arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
+import { arrangement, bioAccent, noticeShowing } from "@/lib/bio-sections";
 import { staticMapUrl } from "@/lib/static-map";
 import { addressParts, directionsUrl } from "@/lib/address";
 import { businessHasPro } from "@/lib/billing";
@@ -166,7 +166,7 @@ async function BioContent({ params }: PageProps) {
             empty: !noticeNow,
         },
         offers: {
-            note: offerCount ? "Always first when one is live" : "Needs a live offer",
+            note: offerCount ? "Move it wherever it works best" : "Needs a live offer",
             edit: `${dashboard}/offers`,
             empty: offerCount === 0,
         },
@@ -266,20 +266,38 @@ async function BioContent({ params }: PageProps) {
                 found it. */}
             {/* Mockup 59's top: the name of the screen at 48, one
                 line under it, and the way to see the real thing. */}
-            <h1 className="font-heading text-[32px] font-extrabold leading-[1.05] tracking-[-1px] lg:text-[48px]">
-                Your page
-            </h1>
+            {/* The heading and its line on the left, the one thing
+                this screen offers on the right -- the shape every
+                other page in the dashboard uses (Offers has "Drop an
+                offer" here). It sat under the line before, which put
+                a button between the words and the editor. */}
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="font-heading text-[32px] font-extrabold leading-[1.05] tracking-[-1px] lg:text-[48px]">
+                        Your page
+                    </h1>
 
-            <p className="mt-3 max-w-[874px] text-[17px] leading-[1.5] text-[#D9D4C8]">
-                One address for your Instagram bio, your posters and your tables. Everything
-                below is what people find on it.
-            </p>
+                    <p className="mt-3 max-w-[874px] text-[17px] leading-[1.5] text-[#D9D4C8]">
+                        One address for your Instagram bio, your posters and your tables.
+                        Everything below is what people find on it.
+                    </p>
+                </div>
 
-            <Button variant="onInk" className="mt-5" render={<a href={absoluteUrl(`/@${handle.handle}`)}
-                target="_blank"
-                rel="noopener noreferrer" />} nativeButton={false}>
-                View my page
-            </Button>
+                <Button
+                    variant="onInk"
+                    className="shrink-0"
+                    render={
+                        <a
+                            href={absoluteUrl(`/@${handle.handle}`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        />
+                    }
+                    nativeButton={false}
+                >
+                    View my page
+                </Button>
+            </header>
 
             <div className="mt-6">
                 <PageEditor
@@ -287,13 +305,12 @@ async function BioContent({ params }: PageProps) {
                     businessName={business.name}
                     bioUrl={absoluteUrl(`/@${handle.handle}`)}
                     bioLabel={`promotello.com/@${handle.handle}`}
-                    initialSections={offersPinned(arrangement(sectionRows), offerCount > 0)}
+                    initialSections={arrangement(sectionRows)}
                     rows={rows}
                     links={links ?? []}
                     notice={noticeNow ?? ""}
                     noticeUntil={business.bio_notice_until ?? ""}
                     accent={bioAccent(business.bio_accent)}
-                    hasLiveOffer={offerCount > 0}
                     cover={(photos ?? [])[0] ?? null}
                     previewPage={previewPage}
                     previewOffers={offers ?? []}
@@ -314,7 +331,7 @@ async function BioContent({ params }: PageProps) {
 
 export default function BioPage({ params }: PageProps) {
     return (
-        <Suspense fallback={<FormPageLoading back fields={8} eyebrow={false} />}>
+        <Suspense fallback={<YourPageLoading />}>
             <BioContent params={params} />
         </Suspense>
     );
