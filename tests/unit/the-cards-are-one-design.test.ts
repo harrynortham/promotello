@@ -119,3 +119,26 @@ test("a card is never wider than the sheet draws it", () => {
     // whichever page remembers.
     assert.match(shell, /maxWidth: CARD_MAX_WIDTH/);
 });
+
+test("the stamp card editor draws its card at the width it holds at", () => {
+    // CARD_HELD_AT is where a share of the width stops growing, so it
+    // is the width at which the card is 214's drawing at full size and
+    // no larger. The editor's preview column was 320px, which drew the
+    // card small while the single-line fields beside it ran to 776px
+    // on a wide screen.
+    const design = readFileSync("lib/card-design.ts", "utf8");
+    const heldAt = design.match(/const CARD_HELD_AT = (\d+);/)?.[1];
+
+    assert.ok(heldAt, "CARD_HELD_AT is not written where this can read it");
+
+    const steps = readFileSync(
+        "app/(business)/business/(business-dashboard)/[businessId]/stamp-card/new-card-steps.tsx",
+        "utf8",
+    );
+
+    assert.match(
+        steps,
+        new RegExp(`lg:grid-cols-\\[minmax\\(0,1fr\\)_${heldAt}px\\]`),
+        `the preview column is not ${heldAt}px`,
+    );
+});
