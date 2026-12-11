@@ -130,3 +130,64 @@ test("the cropper's other callers keep their own chrome", () => {
     assert.doesNotMatch(bareBranch, /Zoom out/);
     assert.doesNotMatch(bareBranch, /Drag to reposition/);
 });
+
+// The photo on the preview's card. The editor's whole claim is "How
+// customers will see it", and it was drawing a card with no
+// photograph on it while the offer's own page put one above the band.
+const card = readFileSync("components/cards/offer-card.tsx", "utf8");
+const preview = readFileSync("components/offer-preview.tsx", "utf8");
+const offerPage = readFileSync("app/(marketing)/offers/[slug]/page.tsx", "utf8");
+const newForm = readFileSync(
+    "app/(business)/business/(business-dashboard)/[businessId]/offers/new/new-offer-form.tsx",
+    "utf8",
+);
+const editForm = readFileSync(
+    "app/(business)/business/(business-dashboard)/[businessId]/offers/[offerId]/edit/edit-offer-form.tsx",
+    "utf8",
+);
+
+test("the card draws the photo above the band, as the offer's page does", () => {
+    const shell = card.slice(card.indexOf("<CardShell"), card.indexOf("<Body"));
+
+    assert.ok(
+        shell.indexOf("{photo && (") < shell.indexOf("<Band"),
+        "the photo is drawn under the band",
+    );
+
+    // 16:9 and cropped to fill, which is what the page draws.
+    assert.match(card, /aspectRatio: "16 \/ 9"/);
+    assert.match(card, /objectFit: "cover"/);
+    assert.match(offerPage, /aspect-video w-full object-cover/);
+});
+
+test("the photo is the card's only new prop, and it is optional", () => {
+    // 214 draws no photograph, so every other caller is untouched:
+    // a list, a place's page and /me draw exactly what they did.
+    assert.match(card, /photo\?: string \| null;/);
+    assert.doesNotMatch(card, /photo: string/);
+});
+
+test("alt is empty, because the shell already says what it is", () => {
+    const img = card.slice(card.indexOf("{photo && ("), card.indexOf("<Band"));
+
+    assert.match(img, /alt=""/);
+    assert.match(card, /label=\{`Offer: \$\{headline\}, from \$\{place\.name\}`\}/);
+});
+
+test("the preview hands it down, and both forms fill it", () => {
+    assert.match(preview, /photo=\{values\.photo \?\? null\}/);
+    assert.match(preview, /photo\?: string \| null;/);
+
+    // Nothing is uploaded until Publish or Save, so a photo just
+    // chosen is the object URL the field hands over with the file.
+    for (const [what, form] of [["new", newForm], ["edit", editForm]] as const) {
+        assert.match(form, /onImageChange=\{\(file, previewUrl\) => \{/, what);
+        assert.match(form, /setPhotoUrl\(previewUrl\);/, what);
+    }
+
+    // Only the edit form has a saved one to fall back to, and
+    // removing it has to take it off the card too.
+    assert.match(editForm, /photoUrl \?\?\s*\n\s*\(clearPhoto \? null : storedImage\(offer\.image_url\)\)/);
+    assert.match(editForm, /setPhotoUrl\(null\);/);
+    assert.match(newForm, /photo: photoUrl,/);
+});

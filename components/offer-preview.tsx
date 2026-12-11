@@ -27,6 +27,12 @@ export type PreviewValues = {
     terms?: string | null;
     description?: string | null;
     expiresAt?: string | null;
+    // The offer's photo, if it has one: the one just chosen (an object
+    // URL, since nothing is uploaded until Save) or the one already
+    // stored. The offer's own page draws it above the band, so the
+    // preview does too -- a card with no photograph was not what the
+    // customer would open.
+    photo?: string | null;
 };
 
 // "Ends Friday" only means something if the next Friday is the one
@@ -119,6 +125,7 @@ export function OfferPreview({
                 colour={accent}
                 place={{ name: businessName ?? "Your place", initials: initialsOf(businessName ?? "Your place") }}
                 status={ends ? `Ends ${ends}` : "On now"}
+                photo={values.photo ?? null}
                 headline={headline || "Your offer"}
                 // The line a customer reads under the offer is when
                 // they can use it, which is what a place's page draws

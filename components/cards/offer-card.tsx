@@ -65,6 +65,12 @@ export type OfferCardProps = {
     viewPage?: ReactNode;
     // The one thing the page asks for, where there is one.
     action?: ReactNode;
+    // The offer's photo, above the band, the way the offer's own page
+    // draws it (203/205). 214 draws no photo, so no page passes one
+    // unless its own does: today that is the editor's preview, which
+    // has to be the thing the customer will open or it is not worth
+    // having. 16:9 and cropped to fill, which is what the page does.
+    photo?: string | null;
 };
 
 export function OfferCard({
@@ -83,6 +89,7 @@ export function OfferCard({
     terms,
     viewPage,
     action,
+    photo,
 }: OfferCardProps) {
     // Spent cards take the grey band (214): used and ended are a
     // record of something, not something to do.
@@ -120,6 +127,22 @@ export function OfferCard({
             picture={use === "picture"}
             label={`Offer: ${headline}, from ${place.name}`}
         >
+            {/* alt="" because the card already says what it is: the
+                shell carries the label, and a photograph of a bag of
+                beans adds nothing a screen reader needs twice. */}
+            {photo && (
+                <img
+                    src={photo}
+                    alt=""
+                    style={{
+                        display: "block",
+                        width: "100%",
+                        aspectRatio: "16 / 9",
+                        objectFit: "cover",
+                    }}
+                />
+            )}
+
             <Band colour={band} place={named ? place : undefined} kind="Offer" status={status} />
 
             <Body padding={CARD_BODY_PADDING.toTear} gap={held(2.14)}>

@@ -33,6 +33,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { availabilityParts } from "@/lib/schedule";
+import { storedImage } from "@/lib/images";
 import { createClient } from "@/utils/supabase/client";
 import { tellUsTheOfferChanged } from "../../actions";
 
@@ -102,6 +103,11 @@ export default function EditOfferForm({
     // rather than a form value. null means "leave what is there";
     // removing sets it to be cleared.
     const [photo, setPhoto] = useState<File | null>(null);
+    // What the preview's card shows. The field hands it over with the
+    // file -- an object URL for one just chosen, since nothing is
+    // uploaded until Save -- so there is one of it and this does not
+    // make a second.
+    const [photoUrl, setPhotoUrl] = useState<string | null>(null);
     const [photoProblem, setPhotoProblem] = useState("");
     const [clearPhoto, setClearPhoto] = useState(false);
 
@@ -427,18 +433,27 @@ export default function EditOfferForm({
                             terms: draft.terms,
                             ...availabilityParts(draft),
                             expiresAt: draft.expiresAt,
+                            // The offer's own page draws the photo
+                            // above the band, so the preview has to:
+                            // the card the editor shows is meant to
+                            // be the one the customer opens.
+                            photo:
+                                photoUrl ??
+                                (clearPhoto ? null : storedImage(offer.image_url)),
                         }}
                     >
                         <OfferEditorFields
                             savedImageUrl={clearPhoto ? null : offer.image_url}
                             imageProblem={photoProblem || undefined}
-                            onImageChange={(file) => {
+                            onImageChange={(file, previewUrl) => {
                                 setPhoto(file);
+                                setPhotoUrl(previewUrl);
                                 setPhotoProblem("");
                                 if (file) setClearPhoto(false);
                             }}
                             onImageRemove={() => {
                                 setPhoto(null);
+                                setPhotoUrl(null);
                                 setClearPhoto(true);
                             }}
                             register={register}

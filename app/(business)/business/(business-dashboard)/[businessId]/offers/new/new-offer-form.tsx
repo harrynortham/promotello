@@ -122,6 +122,10 @@ export default function NewOfferForm({
     // OfferImageField has been written and connected to nothing since
     // the editor was rebuilt from mockup 57.
     const [photo, setPhoto] = useState<File | null>(null);
+    // What the preview's card shows: the field hands the object URL
+    // over with the file, so there is one of it. Nothing is uploaded
+    // until Publish.
+    const [photoUrl, setPhotoUrl] = useState<string | null>(null);
     const [photoProblem, setPhotoProblem] = useState("");
 
 
@@ -392,13 +396,17 @@ export default function NewOfferForm({
                             description: draft.description,
                             terms: draft.terms,
                             expiresAt: draft.expiresAt,
+                            // Above the band, where the offer's own
+                            // page draws it.
+                            photo: photoUrl,
                         }}
                     >
 
                         <OfferEditorFields
                             imageProblem={photoProblem || undefined}
-                            onImageChange={(file) => {
+                            onImageChange={(file, previewUrl) => {
                                 setPhoto(file);
+                                setPhotoUrl(previewUrl);
                                 setPhotoProblem("");
                             }}
                             register={register}
